@@ -1100,3 +1100,109 @@ together.
 - Verified: 86 tests across the 7 S55–S61 suites pass
   (malware_analysis, digital_forensics, security_metrics, api_security,
   supply_chain, social_engineering, security_forensics_training).
+
+## S62 — Identity Federation & SSO (`capri_runtime/identity_federation.py`)
+
+Dependency-free identity-federation reference model:
+
+- **Providers & trust** — `Provider(entity_id, realm, kind)`;
+  `TrustRegistry.add_trust/is_trusted` (IdP↔SP trust gate).
+- **Assertions** — `Assertion(issuer, subject, audience, issued_at,
+  expires_at, signature)`; `issue_assertion` (HMAC-signed);
+  `validate_assertion` checks signature, trust, audience, and validity
+  window (returns subject or raises).
+- **SSO** — `SSOService.login/propagate/sp_subject/single_logout` —
+  IdP-side sessions propagated to SPs, single logout ends all.
+- `FederationError`.
+
+## S63 — Threat Hunting (`capri_runtime/threat_hunting.py`)
+
+Dependency-free threat-hunting reference model:
+
+- **Telemetry** — `TelemetryEvent`/`TelemetryCorpus` with `by_source`.
+- **Hypotheses** — `Hypothesis(title, behavior, source)`;
+  `hunt_hypothesis` → `Finding(evidence, confidence)`.
+- **Behavioral analytics** — `build_profile` (mean/stdev baseline);
+  `score_anomaly` (z-score deviation, `AnomalyReport`).
+- **IOC hunting** — `hunt_iocs` reuses threat_intel matching.
+- `ThreatHuntingError`.
+
+## S64 — Post-Quantum Cryptography (`capri_runtime/post_quantum.py`)
+
+Dependency-free post-quantum crypto reference model:
+
+- **KEM** — `kem_keygen`/`kem_encaps`/`kem_decaps` over a
+  deterministic expansion function.
+- **Signatures** — `sig_keygen`/`sig_sign`/`sig_verify` (HMAC
+  hash-and-sign).
+- **Hybrid exchange** — `HybridPeer`, `hybrid_initiator`,
+  `hybrid_responder` — classical ECDH contribution + PQ KEM
+  contribution combined into `HybridKeyExchange.shared_secret`.
+- **Classical** — `classical_keygen`; commutative `derive_shared`
+  (both sides agree).
+- `PostQuantumError`.
+
+## S65 — Reverse Engineering (`capri_runtime/reverse_engineering.py`)
+
+Dependency-free reverse-engineering reference model:
+
+- **Disassembly** — `Instruction`/`Disassembly`; `disassemble` parses
+  text lines.
+- **Control flow** — `Block`; `ControlFlowGraph` with
+  `successors/predecessors/reachable/is_cyclic`.
+- **Call graph** — `Function`/`CallGraph` with transitive
+  `all_callees`.
+- **IR heuristics** — `extract_constants`, `find_call_targets`,
+  `detect_anti_analysis` (self-checks, delays, comparison density).
+- `ReverseEngineeringError`.
+
+## S66 — DevSecOps (`capri_runtime/devsecops.py`)
+
+Dependency-free DevSecOps reference model:
+
+- **Pipeline gates** — `Gate(name, blocking)`; `Pipeline.evaluate` +
+  `status`; `run_pipeline`.
+- **Secrets detection** — `scan_secrets` (AWS keys, GitHub/Slack
+  tokens, private keys, password assignments).
+- **IaC scanning** — `scan_iac` (public exposure, encryption disabled,
+  wildcard principals, open CIDRs).
+- **Deployment approval** — `Change`/`DeploymentGate`
+  (classification-based approval policy).
+- `DevSecOpsError`.
+
+## S67 — Attack-Technique Modeling (`capri_runtime/attack_techniques.py`)
+
+Dependency-free defensive attack-technique reference model:
+
+- **Scan detection** — `PortProbe`/`ScanDetector.scan_sources`,
+  `scanned_ports`.
+- **Injection classification** — `classify_input` → `InjectionVerdict`
+  (sql/command/ldap/clean).
+- **Escalation** — `Principal`/`find_escalation_paths`/
+  `can_escalate`.
+- **MITM detection** — `Session`/`MITMDetector.verify`
+  (ok/tampered/unknown).
+- **Evasion** — `EVASION_TECHNIQUES`, `EvasionProfile`,
+  `classify_evasion`.
+- `AttackTechniqueError`.
+
+## S68 — Security Advanced Training Corpus (`tests/test_security_advanced_training.py`)
+
+Fifth security training corpus in the same form as LL-13…LL-17: 18
+tests across 6 principle classes tying S62–S67 together.
+
+- **Principle1TrustIsValidatedAtTheConsumer** — full SSO flow with
+  assertion validation; rogue issuer rejected.
+- **Principle2HuntingIsEvidenceAgainstABaseline** — hypothesis hunts,
+  baseline-deviation anomaly scoring, IOC hunts.
+- **Principle3QuantumResistanceIsAdditive** — hybrid key exchange
+  agreement; classical agreement; PQ signatures.
+- **Principle4StructureProvesBehavior** — CFG cycle/reachability;
+  anti-analysis flags; constant extraction.
+- **Principle5DeliveryIsAGateSequence** — pipeline gates, secrets
+  detection, IaC scanning, deployment approvals.
+- **Principle6AttackModelsAreDetectors** — scan detection, injection
+  classification, escalation paths, MITM tamper detection.
+- Verified: 73 tests across the 7 S62–S68 suites pass
+  (identity_federation, threat_hunting, post_quantum, reverse_engineering,
+  devsecops, attack_techniques, security_advanced_training).

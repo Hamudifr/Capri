@@ -477,3 +477,71 @@ changes (malware, evidence, assets, APIs, artifacts, people), the
 structure does not: evidence chains, quantified risk, scoped and
 signed trust, and scored, trainable human risk.
 
+## LL-18 — Federation, hunting, PQC, reverse engineering, DevSecOps, attack techniques: security is trust chains, baselines, and hybrid trust
+
+**What was learned (S62–S68):** Six more pillars completing the security
+engineering curriculum:
+
+1. **Identity federation is a trust chain.** IdP/SP trust registries
+   gate cross-domain trust; assertions are issued with HMAC signatures
+   and validated at the consumer (signature, trust, audience,
+   validity); SSO sessions propagate across SPs with single logout.
+2. **Threat hunting is hypothesis + baseline.** Hypotheses state
+   expected behavior; evidence is collected from telemetry and scored
+   against per-source baselines (z-score deviation); IOC hunting reuses
+   the threat-intel matching primitives.
+3. **Post-quantum cryptography is hybrid.** KEMs encapsulate shared
+   secrets (keygen/encaps/decaps); PQ signatures hash-and-sign;
+   hybrid key exchange mixes a classical ECDH contribution with a PQ
+   KEM contribution so security survives either being broken;
+   commutative derivation lets both sides agree on the classical
+   secret.
+4. **Reverse engineering is structure + heuristics.** Disassembly
+   parses instructions; basic blocks build control-flow graphs with
+   reachability and cycle detection; call graphs track transitive
+   callees; IR heuristics extract constants, call targets, and
+   anti-analysis patterns (self-checks, sleep delays, comparison
+   density).
+5. **DevSecOps is gated delivery.** Pipeline gates with blocking
+   policy; secrets detection over content patterns; IaC scanning for
+   risky resource configurations; deployment approvals classify
+   changes and require approval for critical ones.
+6. **Attack techniques are modeled defensively.** Scan detection from
+   probe patterns; injection classification (SQL/command/LDAP);
+   privilege-escalation paths; MITM tamper detection via session
+   fingerprints; evasion-technique classification.
+
+**6 principles extracted:**
+1. **Trust is validated at the consumer** — an assertion is only as
+   good as its signature, trust relationship, audience binding, and
+   validity window; all four are checked before the subject is trusted.
+2. **Hunting is evidence against a baseline** — hypotheses structure the
+   search, but anomalies are measured deviation from normal, not
+   isolated events.
+3. **Quantum resistance is additive** — hybrid key exchange composes
+   classical and post-quantum contributions; neither alone is the
+   answer to both threat models.
+4. **Structure proves behavior** — control-flow and call graphs are the
+   proof of what code does; heuristics only flag what deserves human
+   attention.
+5. **Delivery is a gate sequence** — secrets, IaC, and deployment
+   approvals are blocking gates; nothing deploys with a failed gate.
+6. **Attack models are detectors, not playbooks** — every technique is
+   encoded as detection/classification primitives, keeping the
+   capability defensive and testable.
+
+**Correction / how to apply:** When extending security capabilities,
+ask: (a) where is trust validated, and against what (signature,
+audience, trust registry)? (b) what is the baseline, and how is
+deviation measured? (c) is cryptographic trust additive or single-
+factor? (d) does structure (CFG, call graph) prove the behavior?
+(e) what gates block delivery? (f) is every attack technique encoded
+as a detector? Encode the answer as an executable, tested model and
+verify the full flow with a training corpus.
+
+**Rule:** Security is trust chains, baselines, and hybrid trust. The
+domain changes (assertions, telemetry, keys, disassembly, pipelines,
+techniques), the structure does not: consumer-side validation,
+baseline-measured deviation, additive crypto, structure-proven
+behavior, gated delivery, and detector-encoded techniques.
+
