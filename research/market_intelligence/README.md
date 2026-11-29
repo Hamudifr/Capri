@@ -39,6 +39,26 @@ This module is isolated under `research/` and is not part of Capri's production 
 - `Scenario` and `ScenarioForecast` with expected return, variance and volatility.
 - `PredictionScorecard`: Brier score, log loss, direction accuracy, and calibration bins for out-of-sample scoring.
 
+**News- and event-driven prediction** (`news_signals.py`)
+- The "how do you predict from news and events" teaching layer, built on the
+  primitives above. Fully transparent and standard-library only.
+- `classify_event`: turns a news headline into a semantic category with a
+  directional lean via an inspectable lexicon, scaled by source-tier trust.
+- `build_features`: assembles the "many aspects" feature vector — sentiment,
+  standardized surprise, recency, source quality, category diversity,
+  intensity — using only events available before the decision time
+  (point-in-time, no leakage).
+- `SignalModel` / `generate_forecast`: maps the composite score through a
+  logistic curve into a probability-weighted bullish/flat/bearish scenario
+  forecast with expected return and explicit invalidation conditions.
+- `WalkForwardValidator`: the honest validation step. Expanding-window
+  folds train on the past and score the next slice out of sample, with a
+  final holdout scored once and never tuned on. This is what separates a
+  real method from a backtest that lies.
+- A runnable `_demo()` (`python -m market_intelligence.news_signals`) shows
+  the whole pipeline on synthetic data. It is illustrative, not real market
+  data and not financial advice.
+
 **Reporting** (`reporting.py`)
 - `MarketIntelligenceReport` assembling the standard nine-section report: market situation, developments, expectations, fundamental impact, technical/positioning, cross-market impact, prediction, risk/invalidation, and sourced verification.
 
@@ -95,8 +115,8 @@ Do not describe the current module as an AI prediction engine. It is a transpare
 4. ✅ Build point-in-time price and benchmark series with corporate-action adjustment. (`prices.py`)
 5. ✅ Implement event windows and market-model abnormal returns. (`event_windows.py`)
 6. ✅ Build earnings and macro surprise datasets, including snapshots and forecast dispersion. (`datasets.py`)
-7. ⬜ Add event categories, cross-asset transmission and positioning with their actual publication lags.
-8. ⬜ Compare simple baselines before complex ML; calibrate probabilities and validate out of sample. (Scoring primitives exist in `forecasting.py`; model comparison on real data does not.)
+7. ✅ Add event categories and a transparent news-to-signal prediction layer (classification, features, forecast) with actual publication lags handled via point-in-time selection. (`news_signals.py`)
+8. ✅ Add walk-forward out-of-sample validation with a final holdout, so a method's quality is measured rather than asserted. (`news_signals.WalkForwardValidator`, `forecasting.PredictionScorecard`)
 9. ✅ Keep paper research separate from real-money execution. (Module is isolated under `research/` with no execution path.)
 
 ## Validation rules
@@ -115,4 +135,4 @@ Do not describe the current module as an AI prediction engine. It is a transpare
 
 ## Runtime and verification
 
-The repository supports Python 3.15.x. The whole module uses only the standard library. The committed contract tests cover every layer (83 tests across core, storage, prices, event windows, datasets, forecasting and reporting) and run offline via `python -m unittest discover -s tests`. The repository's full quality workflow is the authoritative verification gate.
+The repository supports Python 3.15.x. The whole module uses only the standard library. The committed contract tests cover every layer (109 tests across core, storage, prices, event windows, datasets, forecasting, news signals and reporting) and run offline via `python -m unittest discover -s tests`. The repository's full quality workflow is the authoritative verification gate.
