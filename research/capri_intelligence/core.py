@@ -71,6 +71,8 @@ class CapriIntelligenceCore:
         self._ensemble = None
         self._planner = None
         self._calibrator = None
+        self._verifier = None
+        self._corrector = None
 
     @property
     def agent(self):
@@ -111,6 +113,22 @@ class CapriIntelligenceCore:
             from capri_intelligence.calibration import Calibrator
             self._calibrator = Calibrator()
         return self._calibrator
+
+    @property
+    def verifier(self):
+        """The ClaimVerifier that checks claims against their cited evidence."""
+        if self._verifier is None:
+            from capri_intelligence.claims import ClaimVerifier
+            self._verifier = ClaimVerifier(self.knowledge)
+        return self._verifier
+
+    @property
+    def corrector(self):
+        """The SelfCorrector that verifies, corrects, and learns from claims."""
+        if self._corrector is None:
+            from capri_intelligence.selfcorrect import SelfCorrector
+            self._corrector = SelfCorrector(self)
+        return self._corrector
 
     # -- Skills -----------------------------------------------------------
 

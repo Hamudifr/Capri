@@ -22,6 +22,10 @@ the market-intelligence knowledge base:
   memory they created and ranks them by reliability.
 - ``ensemble`` — the **SkillEnsemble** that combines forged skills into a
   consensus meta-skill better than any single skill.
+- ``claims`` — the **ClaimVerifier** that counters overclaiming by requiring
+  every claim to be backed by its cited evidence.
+- ``selfcorrect`` — the **SelfCorrector** that verifies claims, corrects the
+  answer when they fail, and learns from every correction.
 - ``reasoning`` — the **CapriAgent** that drives the whole loop: reason to a
   grounded answer (with optional self-critique), then reflect on outcomes to
   improve the system.
@@ -35,6 +39,11 @@ Only the Python standard library is used. Research/teaching layer under
 from __future__ import annotations
 
 from capri_intelligence.calibration import Calibrator, CalibrationPoint
+from capri_intelligence.claims import (
+    Claim,
+    ClaimVerifier,
+    VerificationReport,
+)
 from capri_intelligence.core import CapriIntelligenceCore
 from capri_intelligence.ensemble import (
     EnsembleMember,
@@ -54,6 +63,10 @@ from capri_intelligence.reasoning import (
     CapriAgent,
     Critique,
     Reflection,
+)
+from capri_intelligence.selfcorrect import (
+    SelfCorrectionResult,
+    SelfCorrector,
 )
 from capri_intelligence.simulation import (
     ScenarioScore,
@@ -78,6 +91,11 @@ __all__ = [
     "CapriIntelligenceCore",
     "Calibrator",
     "CalibrationPoint",
+    "Claim",
+    "ClaimVerifier",
+    "VerificationReport",
+    "SelfCorrector",
+    "SelfCorrectionResult",
     "EnsembleMember",
     "EnsemblePrediction",
     "SkillEnsemble",

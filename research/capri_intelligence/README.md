@@ -52,11 +52,20 @@ knowledge ──forge──▶ skills ──predict──▶ memory (episodes)
 **The skill ensemble (`ensemble.py`)**
 - `SkillEnsemble.predict(goal)` — the top of the skill hierarchy: forges several candidate skills, scores each by simulated reliability, and blends them into a **consensus** prediction whose confidence is discounted by member disagreement. `build_consensus_skill()` assembles the members into a single meta-skill — one skill that carries the combined procedure and provenance of the ensemble.
 
+**Claim verification (`claims.py`) — the counter**
+- `Claim` — a statement asserted by the system, with the knowledge entries cited as its evidence and the subject tags it is *about*.
+- `ClaimVerifier.verify(claim)` — checks, against the actual knowledge base, whether the cited evidence genuinely supports the claim. A claim citing no evidence is `unsupported`; evidence that does not cover the claim's subject is `unsupported`; a claim that overstates certainty on thin support is `overconfident`; only a fully grounded, appropriately calibrated claim is `verified`. It returns a suggested confidence that is **never higher** than the claim's own — verification only constrains.
+- This is the direct counter to overclaiming/hallucination: you cannot make a claim that cites nothing, and you cannot be more confident than your evidence supports.
+
+**Self-correction (`selfcorrect.py`) — counter, then improve**
+- `SelfCorrector.reason_checked(goal)` — wraps the agent: reason → verify the answer's claims → **correct** (lower confidence to the evidence's support, attach an explicit correction note) if any claim is unsupported/partial/overconfident.
+- `learn()` — turns every recorded correction into a durable knowledge rule, so a repeated overclaim becomes a guardrail rather than a repeated mistake. Verification counters the error; the correction feeds back into knowledge so the system is less likely to repeat it.
+
 **The Capri Agent (`reasoning.py`)**
 - `CapriAgent` — drives the whole loop end to end. `reason(goal)` retrieves knowledge, forges/selects a skill, produces a structured, caveated, capped `AgentAnswer` grounded in the knowledge, and stores the prediction as an episode. `reason(..., with_critique=True)` self-critiques the answer and only lowers confidence toward honesty. `critique()` exposes the transparency check (strengths, weaknesses, flags). `reflect(episode)` records feedback, revises the skill as a living skill, and promotes memory insights into knowledge — every outcome improves the system.
 
 **The unified core (`core.py`)**
-- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, and `.calibrator` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, and combine skills into a consensus — all layers improve over time.
+- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, `.calibrator`, `.verifier`, and `.corrector` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, combine skills into a consensus, verify claims, and self-correct — all layers improve over time.
 
 ## Running it
 
@@ -70,6 +79,8 @@ PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.planning
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.calibration
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.simulation
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.ensemble
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.claims
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.selfcorrect
 ```
 
 ## Verification

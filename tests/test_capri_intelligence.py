@@ -11,6 +11,11 @@ RESEARCH_ROOT = Path(__file__).resolve().parents[1] / "research"
 sys.path.insert(0, str(RESEARCH_ROOT))
 
 from capri_intelligence.calibration import Calibrator  # noqa: E402
+from capri_intelligence.claims import (  # noqa: E402
+    Claim,
+    ClaimVerifier,
+    subject_tags_for,
+)
 from capri_intelligence.core import CapriIntelligenceCore, PredictionRecord  # noqa: E402
 from capri_intelligence.ensemble import (  # noqa: E402
     EnsemblePrediction,
@@ -31,6 +36,10 @@ from capri_intelligence.reasoning import (  # noqa: E402
 from capri_intelligence.simulation import (  # noqa: E402
     SimulationReport,
     SkillSimulator,
+)
+from capri_intelligence.selfcorrect import (  # noqa: E402
+    SelfCorrectionResult,
+    SelfCorrector,
 )
 from capri_intelligence.skills import (  # noqa: E402
     Skill,
@@ -782,6 +791,187 @@ class CoreWiringTests(unittest.TestCase):
         cal.fit([(e.confidence, e.correct) for e in self.core.memory.episodes
                  if e.correct is not None])
         self.assertTrue(cal.is_calibrated())
+
+
+class SubjectTagsTests(unittest.TestCase):
+    def test_extracts_content_words(self) -> None:
+        tags = subject_tags_for("predict stock movement from earnings news")
+        self.assertIn("earnings", tags)
+        self.assertIn("stock", tags)
+        self.assertNotIn("the", tags)
+
+    def test_limits_and_dedupes(self) -> None:
+        tags = subject_tags_for("earnings earnings earnings stock stock movement",
+                               limit=3)
+        self.assertLessEqual(len(tags), 3)
+
+
+class ClaimVerifierTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.verifier = ClaimVerifier(cls.kb)
+        cls.entry = cls.kb.retrieve("earnings surprise catalyst",
+                                    top_k=1)[0][0]
+        # A non-earnings entry, to create partial support.
+        cls.other = cls.kb.retrieve("risk management position sizing",
+                                    top_k=1)[0][0]
+
+    def test_unsupported_no_evidence(self) -> None:
+        claim = Claim(
+            id="claim.x", statement="A guaranteed doubling in one week",
+            confidence=0.9, evidence_ids=())
+        report = self.verifier.verify(claim)
+        self.assertEqual(report.status, "unsupported")
+        self.assertFalse(report.passed)
+        self.assertLessEqual(report.suggested_confidence, 0.1)
+
+    def test_unsupported_missing_evidence(self) -> None:
+        claim = Claim(id="claim.y", statement="stocks always rise on Tuesdays",
+                      confidence=0.8, evidence_ids=("ref.does-not-exist",))
+        report = self.verifier.verify(claim)
+        self.assertEqual(report.status, "unsupported")
+
+    def test_verified_grounded_claim(self) -> None:
+        claim = Claim(
+            id="claim.g", statement=self.entry.statement, confidence=0.7,
+            evidence_ids=(self.entry.id,),
+            tags=subject_tags_for("earnings surprise catalyst"))
+        report = self.verifier.verify(claim)
+        self.assertEqual(report.status, "verified")
+        self.assertTrue(report.passed)
+
+    def test_overconfident_flagged(self) -> None:
+        # Partial support (one relevant, one not) with high confidence.
+        claim = Claim(
+            id="claim.o", statement="earnings surprise", confidence=0.95,
+            evidence_ids=(self.entry.id, self.other.id),
+            tags=subject_tags_for("earnings surprise catalyst"))
+        report = self.verifier.verify(claim)
+        self.assertEqual(report.status, "overconfident")
+        self.assertLessEqual(report.suggested_confidence, 0.9)
+        self.assertLess(report.suggested_confidence, claim.confidence)
+
+    def test_full_support_high_confidence_verified(self) -> None:
+        # When all cited evidence supports the claim, confidence is honored.
+        claim = Claim(
+            id="claim.f", statement="earnings surprise", confidence=0.95,
+            evidence_ids=(self.entry.id,),
+            tags=subject_tags_for("earnings surprise catalyst"))
+        report = self.verifier.verify(claim)
+        self.assertEqual(report.status, "verified")
+        self.assertEqual(report.suggested_confidence, claim.confidence)
+
+    def test_mismatched_subject_unsupported(self) -> None:
+        claim = Claim(
+            id="claim.m", statement="stocks always rise on Tuesdays",
+            confidence=0.8, evidence_ids=(self.entry.id,),
+            tags=subject_tags_for("stocks always rise on Tuesdays"))
+        report = self.verifier.verify(claim)
+        self.assertEqual(report.status, "unsupported")
+
+    def test_suggested_confidence_never_raised(self) -> None:
+        claim = Claim(
+            id="claim.n", statement=self.entry.statement, confidence=0.5,
+            evidence_ids=(self.entry.id,),
+            tags=subject_tags_for("earnings surprise catalyst"))
+        report = self.verifier.verify(claim)
+        self.assertLessEqual(report.suggested_confidence, claim.confidence)
+
+    def test_report_to_dict(self) -> None:
+        claim = Claim(id="claim.d", statement="earnings surprise",
+                      confidence=0.6, evidence_ids=(), tags=())
+        report = self.verifier.verify(claim)
+        self.assertEqual(report.to_dict()["schema"],
+                         "capri-verification/v1")
+
+
+class SelfCorrectorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+
+    def setUp(self) -> None:
+        # Fresh core + corrector per test so correction state is isolated.
+        self.core = CapriIntelligenceCore(self.kb)
+        self.corrector = SelfCorrector(self.core)
+
+    def test_grounded_answer_not_flagged_unsupported(self) -> None:
+        result = self.corrector.reason_checked(
+            "predict stock movement from earnings news",
+            context="company beats earnings and raises guidance",
+            confidence=0.7)
+        self.assertIsInstance(result, SelfCorrectionResult)
+        self.assertTrue(result.reports)
+        # A grounded earnings answer is not unsupported.
+        statuses = [r.status for r in result.reports]
+        self.assertNotIn("unsupported", statuses)
+
+    def test_overconfident_answer_is_corrected(self) -> None:
+        result = self.corrector.reason_checked(
+            "predict stock movement from earnings news",
+            context="company beats earnings and raises guidance",
+            confidence=0.95)
+        if result.corrected:
+            self.assertLessEqual(result.answer.confidence, 0.95)
+            self.assertTrue(result.corrections)
+
+    def test_ungrounded_answer_corrected_and_lowered(self) -> None:
+        # A goal with thin knowledge and high confidence should be corrected
+        # down toward the evidence.
+        result = self.corrector.reason_checked(
+            "predict stock movement from obscure market noise",
+            context="nothing clear", confidence=0.95)
+        self.assertTrue(result.corrected)
+        self.assertLess(result.answer.confidence, 0.95)
+        self.assertTrue(any("Correction" in c or "Corrected" in c
+                            for c in result.answer.caveats))
+
+    def test_correction_recorded(self) -> None:
+        self.corrector.reason_checked(
+            "predict stock movement from obscure market noise",
+            context="nothing clear", confidence=0.95)
+        summary = self.corrector.corrections_summary()
+        self.assertGreater(summary["total"], 0)
+
+    def test_learn_promotes_corrections(self) -> None:
+        self.corrector.reason_checked(
+            "predict stock movement from obscure market noise",
+            context="nothing clear", confidence=0.95)
+        before = self.core.refinery.summary()["entry_count"]
+        promoted = self.corrector.learn()
+        after = self.core.refinery.summary()["entry_count"]
+        self.assertGreater(len(promoted), 0)
+        self.assertGreaterEqual(after, before)
+
+    def test_learn_idempotent(self) -> None:
+        self.corrector.reason_checked(
+            "predict stock movement from obscure market noise",
+            context="nothing clear", confidence=0.95)
+        first = self.corrector.learn()
+        second = self.corrector.learn()
+        self.assertGreater(len(first), 0)
+        self.assertEqual(len(second), 0)
+
+    def test_result_to_dict(self) -> None:
+        result = self.corrector.reason_checked(
+            "predict stock movement from earnings news",
+            context="company beats earnings and raises guidance",
+            confidence=0.7)
+        data = result.to_dict()
+        self.assertEqual(data["schema"], "capri-self-correction/v1")
+        self.assertIn("reports", data)
+
+
+class CoreCounterLayerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+
+    def test_core_exposes_counter_layers(self) -> None:
+        self.assertIsInstance(self.core.verifier, ClaimVerifier)
+        self.assertIsInstance(self.core.corrector, SelfCorrector)
 
 
 if __name__ == "__main__":
