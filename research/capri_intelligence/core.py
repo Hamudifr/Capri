@@ -78,6 +78,8 @@ class CapriIntelligenceCore:
         self._audit = None
         self._runner = None
         self._state = None
+        self._policy = None
+        self._sync = None
 
     @property
     def agent(self):
@@ -175,6 +177,22 @@ class CapriIntelligenceCore:
             self._state = StateStore(self)
         return self._state
 
+    @property
+    def policy(self):
+        """The PolicyEngine that governs every answer with explicit rules."""
+        if self._policy is None:
+            from capri_intelligence.policy import PolicyEngine
+            self._policy = PolicyEngine()
+        return self._policy
+
+    @property
+    def sync(self):
+        """The KnowledgeSync that merges learned knowledge into skills."""
+        if self._sync is None:
+            from capri_intelligence.knowledge_sync import KnowledgeSync
+            self._sync = KnowledgeSync(self)
+        return self._sync
+
     # -- Skills -----------------------------------------------------------
 
     def forge_skill(self, goal: str, *, skill_id: str | None = None) -> Skill:
@@ -214,6 +232,7 @@ class CapriIntelligenceCore:
         capped = max(0.05, min(0.95, confidence))
         episode = self.memory.store(
             timestamp, context, prediction, confidence=capped, tags=tags,
+            skill_id=skill.id,
         )
         return PredictionRecord(skill=skill, episode=episode)
 

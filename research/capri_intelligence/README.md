@@ -9,10 +9,10 @@ knowledge ──forge──▶ skills ──predict──▶ memory (episodes)
    ▲                    ▲                      │
    │                    │                      │ feedback
    └─── refinery ◀── consolidate ◀────────────┘
-                        │                        │
-              calibrate │◀── simulation ── memory
-                        │
-   ensemble (consensus) ◀─ planner (goal → plan) ◀─ agent (reason + critique + reflect)
+        ▲                    ▲
+        │ sync (learned → base) │ policy (govern every answer)
+        └──────────────────────────────────────────▶ agent (reason + critique + reflect)
+                           ensemble (consensus) ◀─ planner (goal → plan)
 ```
 
 ## What is here
@@ -76,11 +76,18 @@ knowledge ──forge──▶ skills ──predict──▶ memory (episodes)
 **The runner (`runner.py`) — drive everything at once**
 - `CapriRunner.run(goal)` — the top-level orchestrator: deliberate (council or agent) → verify and correct → plan (optional) → improve (optional), with every step recorded in the audit log, returning a `GoalRun`. This is the single "overcome everything" entry point that drives the entire pipeline.
 
+**The policy engine (`policy.py`) — govern every answer**
+- `PolicyEngine` — a proactive governance layer of explicit, configurable rules that every answer must satisfy *before* it is released. Default policies enforce the system's honesty rules: a confidence cap, no certainty, required caveats, and required grounding.
+- `enforce(answer)` evaluates the answer against every policy, reports the violations it broke, and caps its confidence to the limit. Adding a governance rule is a one-liner, so honesty is a matter of policy rather than a side effect of a heuristic.
+
+**The knowledge sync (`knowledge_sync.py`) — close the loop**
+- `KnowledgeSync.sync()` — merges refined, learned knowledge back into the base knowledge base (skipping duplicates) and **re-forges** every registered skill so its knowledge citations include what the system has learned. The re-forged skills preserve their living state (revision history, evaluation confidence) while adopting the refreshed body, so the knowledge improvement actually reaches the skills that use it.
+
 **The Capri Agent (`reasoning.py`)**
-- `CapriAgent` — drives the whole loop end to end. `reason(goal)` retrieves knowledge, forges/selects a skill, produces a structured, caveated, capped `AgentAnswer` grounded in the knowledge, and stores the prediction as an episode. `reason(..., with_critique=True)` self-critiques the answer and only lowers confidence toward honesty. `critique()` exposes the transparency check (strengths, weaknesses, flags). `reflect(episode)` records feedback, revises the skill as a living skill, and promotes memory insights into knowledge — every outcome improves the system.
+- `CapriAgent` — drives the whole loop end to end. `reason(goal)` retrieves knowledge, forges/selects a skill, produces a structured, caveated, capped `AgentAnswer` grounded in the knowledge, applies the policy engine's governance caps, and stores the prediction as an episode. `reason(..., with_critique=True)` self-critiques the answer and only lowers confidence toward honesty. `critique()` exposes the transparency check (strengths, weaknesses, flags). `reflect(episode)` records feedback, revises the exact skill the episode was produced with (episodes now carry their `skill_id`, so reflection links outcomes to the precise skill), and promotes memory insights into knowledge — every outcome improves the system.
 
 **The unified core (`core.py`)**
-- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, `.calibrator`, `.verifier`, `.corrector`, `.council`, `.improver`, `.audit`, `.runner`, and `.state` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, combine skills into a consensus, verify claims, self-correct, deliberate across roles, run the full improvement cycle, audit every action, drive the whole pipeline from one goal, and persist the entire system — all layers improve over time.
+- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, `.calibrator`, `.verifier`, `.corrector`, `.council`, `.improver`, `.audit`, `.runner`, `.state`, `.policy`, and `.sync` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, combine skills into a consensus, verify claims, self-correct, deliberate across roles, run the full improvement cycle, govern every answer with policy, sync learned knowledge back into the skills, audit every action, drive the whole pipeline from one goal, and persist the entire system — all layers improve over time.
 
 ## Running it
 
@@ -101,6 +108,8 @@ PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.improver
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.audit
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.state
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.runner
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.policy
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.knowledge_sync
 ```
 
 ## Verification

@@ -37,6 +37,11 @@ the market-intelligence knowledge base:
   so improvement endures across runs.
 - ``runner`` — the **CapriRunner** that drives the entire pipeline (deliberate,
   verify, correct, plan, improve) for a goal in a single audited call.
+- ``policy`` — the **PolicyEngine** that governs every answer with explicit,
+  enforceable rules (confidence caps, no certainty, caveats and grounding).
+- ``knowledge_sync`` — the **KnowledgeSync** that merges refined, learned
+  knowledge back into the base and re-forges skills so improvement reaches the
+  skills that use it.
 - ``reasoning`` — the **CapriAgent** that drives the whole loop: reason to a
   grounded answer (with optional self-critique), then reflect on outcomes to
   improve the system.
@@ -77,8 +82,10 @@ from capri_intelligence.knowledge_refinery import (
     KnowledgeVersion,
     RefinedKnowledge,
 )
+from capri_intelligence.knowledge_sync import KnowledgeSync, SyncReport
 from capri_intelligence.memory import Episode, MemoryStore, SemanticMemory
 from capri_intelligence.planning import Plan, PlanStep, Planner
+from capri_intelligence.policy import Policy, PolicyEngine
 from capri_intelligence.reasoning import (
     AgentAnswer,
     CapriAgent,
@@ -148,6 +155,10 @@ __all__ = [
     "Reflection",
     "CapriRunner",
     "GoalRun",
+    "Policy",
+    "PolicyEngine",
+    "KnowledgeSync",
+    "SyncReport",
     "Skill",
     "SkillEvaluator",
     "SkillForge",

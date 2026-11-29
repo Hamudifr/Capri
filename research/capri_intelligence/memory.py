@@ -52,6 +52,9 @@ class Episode:
     lesson: str = ""
     importance: float = 0.5
     tags: tuple[str, ...] = ()
+    # The skill that produced this prediction (set at store time), so
+    # reflection can link the outcome back to the exact skill that made it.
+    skill_id: str = ""
     # Feedback-driven state.
     reinforcement: float = 0.5
 
@@ -97,12 +100,13 @@ class MemoryStore:
 
     def store(self, timestamp: str, context: str, prediction: str,
               *, confidence: float = 0.5, tags: Sequence[str] = (),
-              episode_id: str | None = None) -> Episode:
+              episode_id: str | None = None,
+              skill_id: str = "") -> Episode:
         """Record a prediction as an episodic memory."""
         ep = Episode(
             id=episode_id or self._next_id("ep"),
             timestamp=timestamp, context=context, prediction=prediction,
-            confidence=confidence, tags=tuple(tags),
+            confidence=confidence, tags=tuple(tags), skill_id=skill_id,
         )
         self.episodes.append(ep)
         return ep
@@ -186,7 +190,7 @@ class MemoryStore:
             detail = (
                 f"Distilled from {total} episode(s); "
                 f"{correct} correct ({conf:.0%}). "
-                + (eps[0].lesson or ""),
+                + (eps[0].lesson or "")
             )
             sem = SemanticMemory(
                 id=self._next_id("sem"), statement=statement,

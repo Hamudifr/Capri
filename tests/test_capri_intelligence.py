@@ -30,6 +30,8 @@ from capri_intelligence.improver import (  # noqa: E402
     ImprovementReport,
     SystemImprover,
 )
+from capri_intelligence.knowledge_sync import KnowledgeSync, SyncReport  # noqa: E402
+from capri_intelligence.policy import PolicyEngine  # noqa: E402
 from capri_intelligence.runner import CapriRunner, GoalRun  # noqa: E402
 from capri_intelligence.state import CapriState, StateStore  # noqa: E402
 from capri_intelligence.knowledge_refinery import (  # noqa: E402
@@ -1291,6 +1293,145 @@ class CoreDurableLayerTests(unittest.TestCase):
         self.assertIsInstance(self.core.audit, AuditLog)
         self.assertIsInstance(self.core.runner, CapriRunner)
         self.assertIsInstance(self.core.state, StateStore)
+
+
+class EpisodeSkillLinkTests(unittest.TestCase):
+    """The episode records the exact skill that produced the prediction."""
+
+    def setUp(self) -> None:
+        self.kb = build_full_prediction_knowledge()
+        self.core = CapriIntelligenceCore(self.kb)
+        self.skill = self.core.forge_skill(
+            "predict stock movement from earnings news")
+
+    def test_predict_records_producing_skill(self) -> None:
+        rec = self.core.predict(
+            "2026-11-29T09:00:00Z", self.skill.id, "earnings beat",
+            "bullish", confidence=0.7)
+        self.assertEqual(rec.episode.skill_id, self.skill.id)
+
+    def test_reflect_revises_the_linked_skill(self) -> None:
+        rec = self.core.predict(
+            "2026-11-29T09:00:00Z", self.skill.id, "earnings beat",
+            "bullish", confidence=0.7)
+        before = self.core.get_skill(self.skill.id).revision_count
+        reflection = self.core.agent.reflect(
+            rec.episode.id, outcome="rose 2%", correct=True,
+            lesson="beat with guidance lifts the stock.")
+        # Reflection must touch the skill the episode was produced with.
+        after = self.core.get_skill(self.skill.id)
+        self.assertTrue(reflection.skill_revised)
+        self.assertGreater(after.revision_count, before)
+
+
+class PolicyEngineTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.kb = build_full_prediction_knowledge()
+        self.core = CapriIntelligenceCore(self.kb)
+        self.skill = self.core.forge_skill(
+            "predict stock movement from earnings news")
+        self.engine = self.core.policy
+
+    def _answer(self, **kw):
+        from capri_intelligence.reasoning import AgentAnswer
+        base = dict(
+            goal="goal", answer="ans", direction="bullish",
+            confidence=0.7, skill_id=self.skill.id,
+            knowledge_ids=("k1",), caveats=("caveat",),
+            invalidation=("inv",), episode_id="ep-1")
+        base.update(kw)
+        return AgentAnswer(**base)
+
+    def test_core_exposes_policy_engine(self) -> None:
+        self.assertIsInstance(self.engine, PolicyEngine)
+
+    def test_default_policies_registered(self) -> None:
+        ids = [p.id for p in self.engine.policies()]
+        self.assertIn("max_confidence", ids)
+        self.assertIn("forbid_certainty", ids)
+        self.assertIn("require_caveats", ids)
+        self.assertIn("require_grounding", ids)
+
+    def test_enforce_caps_overconfident_answer(self) -> None:
+        ans = self._answer(confidence=0.99)
+        enforced, violations = self.engine.enforce(ans)
+        self.assertLessEqual(enforced.confidence, 0.95)
+        self.assertTrue(any("max_confidence" in v for v in violations))
+
+    def test_enforce_flags_ungrounded_answer(self) -> None:
+        ans = self._answer(knowledge_ids=())
+        _, violations = self.engine.enforce(ans)
+        self.assertTrue(any("require_grounding" in v for v in violations))
+
+    def test_enforce_flags_missing_caveats(self) -> None:
+        ans = self._answer(caveats=())
+        _, violations = self.engine.enforce(ans)
+        self.assertTrue(any("require_caveats" in v for v in violations))
+
+    def test_clean_answer_has_no_violations(self) -> None:
+        ans = self._answer(confidence=0.5)
+        _, violations = self.engine.enforce(ans)
+        self.assertEqual(violations, [])
+
+    def test_reason_applies_policy_cap(self) -> None:
+        # Confidence 0.99 must be capped by the policy in the agent path.
+        ans = self.core.agent.reason(
+            "predict stock movement from earnings news",
+            context="earnings beat with guidance", confidence=0.99)
+        self.assertLessEqual(ans.confidence, 0.95)
+
+
+class KnowledgeSyncTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.kb = build_full_prediction_knowledge()
+        self.core = CapriIntelligenceCore(self.kb)
+        self.skill = self.core.forge_skill(
+            "predict stock movement from earnings news")
+        # Learn something via a correct outcome + consolidation.
+        rec = self.core.predict(
+            "2026-11-29T09:00:00Z", self.skill.id, "earnings beat",
+            "bullish", confidence=0.7, tags=("earnings",))
+        self.core.record_outcome(
+            rec.episode.id, outcome="rose 2%", correct=True,
+            lesson="Earnings beats with guidance lift stocks.")
+        self.core.consolidate()
+        self.sync = self.core.sync
+
+    def test_core_exposes_knowledge_sync(self) -> None:
+        self.assertIsInstance(self.sync, KnowledgeSync)
+
+    def test_sync_merges_learned_knowledge_into_base(self) -> None:
+        before = len(self.core.knowledge.entries)
+        report = self.sync.sync()
+        self.assertGreater(report.synced_knowledge, 0)
+        self.assertGreater(len(self.core.knowledge.entries), before)
+        self.assertEqual(report.skills_refreshed, 1)
+
+    def test_sync_report_schema(self) -> None:
+        report = self.sync.sync()
+        self.assertIsInstance(report, SyncReport)
+        self.assertEqual(
+            report.to_dict()["schema"], "capri-knowledge-sync/v1")
+
+    def test_synced_skill_cites_learned_knowledge(self) -> None:
+        before_cites = len(self.skill.knowledge_ids)
+        self.sync.sync()
+        refreshed = self.core.get_skill(self.skill.id)
+        # Re-forging adopts the new knowledge the base now contains.
+        self.assertGreaterEqual(
+            len(refreshed.knowledge_ids), before_cites)
+        # The living-skill revision state is preserved across the sync.
+        self.assertEqual(refreshed.id, self.skill.id)
+
+    def test_sync_preserves_living_skill_state(self) -> None:
+        self.core.evaluate_skill(self.skill.id, [
+            {"correct": True, "confidence": 0.7}])
+        conf_before = self.core.get_skill(self.skill.id).confidence
+        rev_before = self.core.get_skill(self.skill.id).revision_count
+        self.sync.sync()
+        after = self.core.get_skill(self.skill.id)
+        self.assertEqual(after.confidence, conf_before)
+        self.assertEqual(after.revision_count, rev_before)
 
 
 if __name__ == "__main__":

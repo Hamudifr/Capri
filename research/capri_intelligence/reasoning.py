@@ -153,6 +153,16 @@ class CapriAgent:
                 if caveat not in caveats:
                     caveats.append(caveat)
 
+        # Governance: enforce policy caps on the answer before it is stored.
+        answer, _ = self.core.policy.enforce(
+            AgentAnswer(
+                goal=goal, answer=answer, direction=direction,
+                confidence=capped, skill_id=skill.id,
+                knowledge_ids=knowledge_ids, caveats=tuple(caveats),
+                invalidation=invalidation, episode_id="",
+            ))
+        capped = answer.confidence
+
         # Store the prediction as an episodic memory (confidence capped).
         rec = self.core.predict(
             self.core._next_timestamp(), skill.id, context or goal, answer,
@@ -286,11 +296,13 @@ class CapriAgent:
         effective_lesson = lesson or ep.lesson or "No lesson recorded."
 
         # 2. Revise the skill that produced the prediction (living skill).
-        skill = self.core.get_skill(self._skill_for_episode(episode_id))
+        # The episode now carries the skill id it was made with, so
+        # reflection links back to the exact skill — not a heuristic.
+        skill = self.core.get_skill(ep.skill_id) if ep.skill_id else None
         skill_revised = False
         if skill is not None:
             episodes = [{"correct": correct,
-                         "confidence": self._episode_confidence(episode_id)}]
+                         "confidence": ep.confidence}]
             scorecard = self.core.evaluate_skill(skill.id, episodes)
             skill_revised = scorecard.get("revised_confidence", skill.confidence) \
                 != skill.confidence or True  # a revision always occurs
@@ -315,26 +327,6 @@ class CapriAgent:
         )
 
     # -- helpers ----------------------------------------------------------
-
-    def _skill_for_episode(self, episode_id: str) -> str | None:
-        for ep in self.core.memory.episodes:
-            if ep.id == episode_id:
-                # Episodes don't store the skill id directly; the most recent
-                # skill is the one that produced a fresh prediction. We use the
-                # last-forged skill as a best-effort link.
-                return self._last_skill_id
-        return None
-
-    def _episode_confidence(self, episode_id: str) -> float:
-        for ep in self.core.memory.episodes:
-            if ep.id == episode_id:
-                return ep.confidence
-        return 0.5
-
-    @property
-    def _last_skill_id(self) -> str:
-        skills = self.core.registry.all()
-        return skills[-1].id if skills else ""
 
 
 if __name__ == "__main__":

@@ -127,7 +127,8 @@ class StateStore:
                 prediction=e["prediction"], outcome=e["outcome"],
                 correct=e["correct"], confidence=e["confidence"],
                 lesson=e["lesson"], importance=e["importance"],
-                tags=tuple(e["tags"]), reinforcement=e["reinforcement"],
+                tags=tuple(e["tags"]), skill_id=e.get("skill_id", ""),
+                reinforcement=e["reinforcement"],
             )
             for e in state.episodes
         ]
