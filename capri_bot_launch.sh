@@ -178,7 +178,7 @@ do_edit() {
 # --- set the bot token without any editor -------------------------------
 # Usage: bash launch.sh settoken 'MTU3...'
 do_settoken() {
-  if [ -z "${2:-}" ]; then
+  if [ -z "${1:-}" ]; then
     die "No token given. Usage:  bash launch.sh settoken 'your-token-here'"
   fi
   # Preserve any existing config; just set/replace the bot token line.
@@ -187,7 +187,7 @@ do_settoken() {
   fi
   # Remove any existing DISCORD_BOT_TOKEN line, then append the new one.
   grep -v '^DISCORD_BOT_TOKEN=' "$ENV_FILE" 2>/dev/null > "$ENV_FILE.tmp" || true
-  printf "DISCORD_BOT_TOKEN='%s'\n" "$2" >> "$ENV_FILE.tmp"
+  printf "DISCORD_BOT_TOKEN='%s'\n" "$1" >> "$ENV_FILE.tmp"
   mv "$ENV_FILE.tmp" "$ENV_FILE"
   ok "Bot token saved to $ENV_FILE"
 }
