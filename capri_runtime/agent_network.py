@@ -40,7 +40,7 @@ import sqlite3
 import threading
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Protocol, runtime_checkable
+from typing import Any, Callable, Protocol, runtime_checkable
 from uuid import uuid4
 
 from .agent_forum import (
@@ -50,7 +50,7 @@ from .agent_forum import (
     _stamp,
     _text,
 )
-from .tools import HmacApprovalKeyRing
+from .tools import HmacApprovalKeyRing, HostAuthorityError
 
 
 class AgentNetworkError(Exception):
@@ -283,6 +283,7 @@ class SQLiteAgentNetwork:
         *,
         permission_policy: AgentPermissionPolicy | None = None,
         ratification_policy: HostRatificationPolicy | None = None,
+        host_credential_validator: Callable[[Any], bool] | None = None,
     ) -> None:
         if not isinstance(forum, SQLiteAgentForum):
             raise AgentNetworkValidationError("agent network requires a SQLiteAgentForum")
@@ -292,6 +293,12 @@ class SQLiteAgentNetwork:
         self.verifier = verifier
         self.permission_policy = permission_policy
         self.ratification_policy = ratification_policy
+        # Optional validator for host credentials on host-authority methods
+        # (issue_verification, ratify_decision). When set, these methods
+        # validate the credential themselves rather than relying on a
+        # wrapper. The validator returns True if the credential is
+        # authorized; any exception or False result is a rejection.
+        self.host_credential_validator = host_credential_validator
         self._lock = threading.RLock()
         self._connect()
 
@@ -436,6 +443,23 @@ class SQLiteAgentNetwork:
                     f"agent '{agent_id}' is not permitted to '{action}'"
                 )
 
+    def _validate_host_credential(self, host_credential: Any) -> None:
+        """Validate a host credential via the configured validator.
+
+        If no validator is configured, the credential is accepted (the
+        host wrapper is responsible for enforcement). When a validator is
+        set, it must return True for the credential to be authorized;
+        any exception or False result raises ``HostAuthorityError``.
+        """
+        if self.host_credential_validator is None:
+            return
+        try:
+            authorized = self.host_credential_validator(host_credential)
+        except Exception as exc:
+            raise HostAuthorityError("host credential validation failed") from exc
+        if not authorized:
+            raise HostAuthorityError("host credential is not authorized")
+
     # -------------------------------------------------------- token issuance
 
     def issue_verification(
@@ -450,6 +474,9 @@ class SQLiteAgentNetwork:
         checked against the key ring's active key ID.
         """
         agent_id = _text(agent_id, "agent_id", 128)
+        # The host credential is validated by this method directly, not
+        # only by a wrapper — host-only token issuance is enforced here.
+        self._validate_host_credential(host_credential)
         # Verify the agent exists in the forum
         try:
             self.forum.get_agent(agent_id)
@@ -800,6 +827,10 @@ class SQLiteAgentNetwork:
         final authority.
         """
         proposal_id = _text(proposal_id, "proposal_id", 64)
+        # The host credential is validated by this method directly —
+        # host-only ratification authority is enforced here, not only by
+        # a wrapper.
+        self._validate_host_credential(host_credential)
         stamp = _stamp(now)
         try:
             proposal = self.forum.get_proposal(proposal_id)
