@@ -177,6 +177,14 @@ from .forecasting import (
     compare_models,
     forecast_all,
 )
+from .model_evaluation import (
+    ModelAggregate,
+    ModelEvaluationError,
+    ModelEvaluationReport,
+    deterministic_series,
+    default_evaluation_series,
+    evaluate_models,
+)
 from .memory_retrieval import (
     MemoryDoc,
     MemoryIndex,
@@ -458,6 +466,12 @@ __all__ = [
     "ForecastModel",
     "MeanModel",
     "ModelComparison",
+    "ModelAggregate",
+    "ModelEvaluationReport",
+    "ModelEvaluationError",
+    "evaluate_models",
+    "deterministic_series",
+    "default_evaluation_series",
     "ModelMetrics",
     "NaiveModel",
     "Series",

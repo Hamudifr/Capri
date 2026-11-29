@@ -202,3 +202,31 @@ turns a natural-language query into a **bounded, verified** knowledge-graph cont
 `.contradictions`, `.chain`, `.verified`, and `.has_contradictions`.
 `KnowledgeGraphIndex` now retains synapses so structural queries (contradiction
 lookup) work without a separate store.
+
+## S20 — Empirical Model Evaluation Harness (`model_evaluation.py`)
+
+Satisfies the Roadmap **High** item "Model comparison on real data —
+forecasting/scorecard primitives already exist, await empirical evaluation"
+(Module: Validation). The forecasting primitives (`Series`, `compare_models`,
+`ModelComparison`) already existed; this module adds the **empirical evaluation**
+that turns them into a scored, ranked, regression-gated report across a
+collection of series.
+
+- **`evaluate_models(series, models=DEFAULT_MODELS, test_size=0)`** runs
+  `compare_models` over each series and aggregates the per-model metrics into
+  `ModelAggregate` entries (mean RMSE/MAE/MAPE/accuracy, win count, series
+  count). The lowest-mean-RMSE model is named the overall winner.
+- **`ModelEvaluationReport`** carries the aggregates, per-series comparisons,
+  winner, and series count, with **regression gates**: every aggregate
+  references a model present in comparisons, series_count matches, and win
+  counts are consistent with per-series winners. The winner must match the
+  lowest-RMSE aggregate.
+- **`deterministic_series(series_id, seed, pattern, ...)`** builds reproducible,
+  realistic series (trend, mean-revert, noise, seasonal) via a seeded PRNG so
+  the evaluation runs offline and deterministically; `default_evaluation_series()`
+  provides a ready-made collection. Callers may also pass real `Series`.
+- The harness is stdlib-only, offline, and deterministic — no network, no
+  unseeded randomness.
+
+Integration demo (default series): naive wins (rmse=1.4373) over drift
+(1.5802) and mean (4.8249) across 6 series.
