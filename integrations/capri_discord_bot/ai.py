@@ -15,13 +15,14 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 
 # Primary model — Google retires old model IDs over time, so keep a fallback
 # chain. complete() tries each in order; on a 404 (model unavailable) it
-# automatically moves to the next, and reports a clear error if all fail.
-# Overridable via GEMINI_MODEL.
+# moves to the next, and on a transient overload (5xx) it retries then moves
+# on. Reports a clear error if all fail. Overridable via GEMINI_MODEL.
 DEFAULT_MODEL = "gemini-3.8-flash"
 FALLBACK_MODELS = [
     "gemini-3.8-flash",
@@ -29,6 +30,11 @@ FALLBACK_MODELS = [
     "gemini-3.1-flash-lite",
 ]
 API_BASE = "https://generativelanguage.googleapis.com/v1beta"
+
+# HTTP codes that mean "temporarily overloaded, try again" (vs 404 = gone,
+# 429 = rate-limited, both of which shouldn't be blindly retried).
+TRANSIENT_CODES = frozenset({500, 502, 503})
+RETRY_DELAYS = (1.0, 2.0, 4.0)  # backoff in seconds before each retry
 
 
 class GeminiError(Exception):
@@ -68,8 +74,9 @@ def parse_response(data: dict) -> str:
 class GeminiClient:
     """Minimal, dependency-free client for the Gemini generateContent API.
 
-    A list of candidate models is tried in order; if a model is unavailable
-    (HTTP 404 — Google retires model IDs), the next one is used automatically.
+    A list of candidate models is tried in order. If a model is gone (HTTP 404)
+    it moves to the next; if a model is temporarily overloaded (HTTP 5xx) it
+    retries with backoff, then moves on. Reports a clear error if all fail.
     """
 
     def __init__(self, api_key: str, model: str = DEFAULT_MODEL,
@@ -86,11 +93,11 @@ class GeminiClient:
                 seen.append(m)
         return seen
 
-    def _request(self, model: str, payload: dict) -> str:
-        """Send one generateContent request for ``model``; return reply text.
+    def _attempt(self, model: str, payload: dict) -> str:
+        """One generateContent request for ``model``; return reply text.
 
-        Raises :class:`GeminiError`. The ``model_unavailable`` flag is set on
-        the raised error when the failure is a 404 (so the caller can fall back).
+        Raises :class:`GeminiError` classified with flags so the caller can
+        decide how to recover: ``model_gone`` (404) or ``transient`` (5xx).
         """
         url = f"{self.base}/models/{model}:generateContent?key={self.api_key}"
         req = urllib.request.Request(
@@ -117,7 +124,8 @@ class GeminiClient:
                 except Exception:
                     body = ""
             err = GeminiError(f"Gemini API error {exc.code}. {body[:200]}")
-            err.model_unavailable = exc.code == 404
+            err.model_gone = exc.code == 404
+            err.transient = exc.code in TRANSIENT_CODES
             raise err
         except (urllib.error.URLError, OSError) as exc:
             raise GeminiError(f"Can't reach the Gemini API: {exc}")
@@ -127,12 +135,30 @@ class GeminiClient:
             raise GeminiError("Gemini returned an empty reply — try again.")
         return text
 
+    def _request(self, model: str, payload: dict) -> str:
+        """Request ``model`` with retries on transient (5xx) overload."""
+        last: GeminiError | None = None
+        for delay in (0.0, *RETRY_DELAYS):
+            if delay:
+                time.sleep(delay)
+            try:
+                return self._attempt(model, payload)
+            except GeminiError as exc:
+                if getattr(exc, "transient", False):
+                    last = exc
+                    continue  # overloaded — wait and retry
+                raise  # 404 / 429 / network: not worth retrying
+        # All retries for this model exhausted on transient errors.
+        if last is not None:
+            raise last
+        raise GeminiError("Gemini request failed.")
+
     def complete(self, system: str, history: list[dict]) -> str:
         """Send a chat request and return the assistant's reply text.
 
-        Tries each model in the fallback chain; if a model is unavailable
-        (404) it transparently moves to the next. Raises :class:`GeminiError`
-        on any unrecoverable failure (rate limit, network, all models gone).
+        Tries each model in the fallback chain. A model that is gone (404) or
+        stays overloaded (5xx) after retries is skipped for the next one.
+        Raises :class:`GeminiError` on any unrecoverable failure.
         """
         payload = build_payload(system, history)
         last_error: GeminiError | None = None
@@ -140,14 +166,16 @@ class GeminiClient:
             try:
                 return self._request(model, payload)
             except GeminiError as exc:
-                if getattr(exc, "model_unavailable", False):
+                if getattr(exc, "model_gone", False) or getattr(
+                    exc, "transient", False
+                ):
                     last_error = exc
                     continue  # try the next model
-                raise  # non-404 error: don't fall back
+                raise  # 429 / network: surface immediately
         if last_error is not None:
             raise GeminiError(
-                "None of the available Gemini models responded "
-                f"({last_error})."
+                "Capri's AI is temporarily unavailable (all Gemini models "
+                f"are busy or gone — {last_error}). Try again in a moment."
             )
         raise GeminiError("No Gemini models configured.")
 

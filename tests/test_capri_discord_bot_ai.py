@@ -154,9 +154,7 @@ class FallbackTests(unittest.TestCase):
         client = GeminiClient("AIza-test", model="gemini-retired")
 
         def make_404(*args, **kwargs):
-            err = urllib.error.HTTPError("http://x", 404, "Not Found", {}, None)
-            err.model_unavailable = True
-            return err
+            return urllib.error.HTTPError("http://x", 404, "Not Found", {}, None)
 
         # First model (retired) -> 404, second model succeeds.
         with mock.patch(
@@ -177,9 +175,7 @@ class FallbackTests(unittest.TestCase):
         client = GeminiClient("AIza-test", model="gemini-retired")
 
         def raise_404(*args, **kwargs):
-            err = urllib.error.HTTPError("http://x", 404, "Not Found", {}, None)
-            err.model_unavailable = True
-            raise err
+            raise urllib.error.HTTPError("http://x", 404, "Not Found", {}, None)
 
         # Every model returns 404.
         with mock.patch(
@@ -188,20 +184,86 @@ class FallbackTests(unittest.TestCase):
         ):
             with self.assertRaises(GeminiError) as ctx:
                 client.complete("SYS", [{"role": "user", "text": "hi"}])
-        self.assertIn("None of the available Gemini models", str(ctx.exception))
+        self.assertIn("temporarily unavailable", str(ctx.exception))
 
-    def test_non_404_error_does_not_fall_back(self):
+    def test_non_recoverable_error_does_not_fall_back(self):
+        # 401 is neither 404 (gone) nor 5xx (transient) -> surface immediately.
         import urllib.error
 
         client = GeminiClient("AIza-test", model="gemini-primary")
-        err = urllib.error.HTTPError("http://x", 500, "Server Error", {}, None)
+        err = urllib.error.HTTPError("http://x", 401, "Unauthorized", {}, None)
         with mock.patch(
             "integrations.capri_discord_bot.ai.urllib.request.urlopen",
             side_effect=err,
         ):
             with self.assertRaises(GeminiError) as ctx:
                 client.complete("SYS", [{"role": "user", "text": "hi"}])
-        self.assertIn("500", str(ctx.exception))
+        self.assertIn("401", str(ctx.exception))
+
+
+class RetryTests(unittest.TestCase):
+    """Transient 5xx overload: retry with backoff, then fall back to next model."""
+
+    def setUp(self):
+        # Avoid real sleeps during retry backoff.
+        self._sleep = mock.patch(
+            "integrations.capri_discord_bot.ai.time.sleep", return_value=None
+        )
+        self._sleep.start()
+
+    def tearDown(self):
+        self._sleep.stop()
+
+    def test_retries_transient_then_succeeds(self):
+        import urllib.error
+
+        client = GeminiClient("AIza-test", model="gemini-3.8-flash")
+        ok_body = {"candidates": [{"content": {"parts": [{"text": "recovered"}]}}]}
+
+        def make_503():
+            return urllib.error.HTTPError("http://x", 503, "Unavailable", {}, None)
+
+        # 503, then success on retry of the same model.
+        with mock.patch(
+            "integrations.capri_discord_bot.ai.urllib.request.urlopen",
+            side_effect=[make_503(), _fake_response(ok_body)],
+        ):
+            out = client.complete("SYS", [{"role": "user", "text": "hi"}])
+        self.assertEqual(out, "recovered")
+
+    def test_falls_back_when_model_stays_overloaded(self):
+        import urllib.error
+
+        client = GeminiClient("AIza-test", model="gemini-3.8-flash")
+        ok_body = {"candidates": [{"content": {"parts": [{"text": "alt ok"}]}}]}
+
+        def make_503():
+            return urllib.error.HTTPError("http://x", 503, "Unavailable", {}, None)
+
+        # First model: 503 every retry (initial + 3 retries = 4 calls), then the
+        # next model (3.5-flash) succeeds.
+        with mock.patch(
+            "integrations.capri_discord_bot.ai.urllib.request.urlopen",
+            side_effect=[make_503() for _ in range(4)] + [_fake_response(ok_body)],
+        ):
+            out = client.complete("SYS", [{"role": "user", "text": "hi"}])
+        self.assertEqual(out, "alt ok")
+
+    def test_all_models_overloaded_raises(self):
+        import urllib.error
+
+        client = GeminiClient("AIza-test", model="gemini-3.8-flash")
+
+        def overloaded(*args, **kwargs):
+            raise urllib.error.HTTPError("http://x", 503, "Unavailable", {}, None)
+
+        with mock.patch(
+            "integrations.capri_discord_bot.ai.urllib.request.urlopen",
+            side_effect=overloaded,
+        ):
+            with self.assertRaises(GeminiError) as ctx:
+                client.complete("SYS", [{"role": "user", "text": "hi"}])
+        self.assertIn("temporarily unavailable", str(ctx.exception))
 
 
 if __name__ == "__main__":
