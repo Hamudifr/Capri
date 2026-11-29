@@ -290,6 +290,13 @@ from .redaction import (
     default_redactor,
     redact,
 )
+from .metrics import (
+    MetricKind,
+    MetricSnapshot,
+    MetricsCollector,
+    MetricsError,
+    MetricsReport,
+)
 from .provenance import (
     ProvenanceChain,
     ProvenanceError,
@@ -585,6 +592,11 @@ __all__ = [
     "retryable_exceptions",
     "FuzzyMatcher",
     "Redactor",
+    "MetricsCollector",
+    "MetricKind",
+    "MetricSnapshot",
+    "MetricsReport",
+    "MetricsError",
     "RedactionRule",
     "RedactionReport",
     "RedactionError",

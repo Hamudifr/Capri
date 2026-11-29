@@ -403,3 +403,31 @@ scrubbed so no key material or identity metadata leaks into durable records.
 Integration demo: a log line carrying an API key, AWS key, bearer token,
 email, IP and SSN is scrubbed to six `[REDACTED:*]` tokens (secret=3,
 pii=1, identity=2); the fail-closed guard confirms no forbidden value survived.
+
+## S27 — Bounded Metrics Collector (`metrics.py`)
+
+Grounded in the Notion "AI Capability & Repository Radar" signal "host-owned
+observability." Capri runs long-lived host processes (worker supervision,
+session stores, connector hubs); observing them is necessary, but unbounded
+telemetry would grow without limit. A **host-owned** metrics collector that
+records counters, gauges and timers with **bounded** sample retention and a
+deterministic, inspectable snapshot.
+
+- **`MetricsCollector(collector_id, max_samples=1000, clock=None)`** — owned by
+  the host, not the observed operations, so telemetry cannot be inflated or
+  tampered with by the code being observed. Thread-safe via a lock.
+- **Three metric kinds** (`MetricKind`): **counter** (monotonic running total;
+  `tick()` adds 1, `record()` adds a value), **gauge** (last recorded value),
+  **timer** (duration samples with count/min/max/mean/sum).
+- **Bounded retention**: each metric keeps a `deque` capped at `max_samples`;
+  eviction is counted and reported, so the collector never grows past its
+  budget. `snapshot()` returns a frozen `MetricsReport` (collector_id,
+  generated_at, total_recorded, total_evicted, per-metric `MetricSnapshot`).
+- **Deterministic**: an injected `clock` (default a monotonic sequence counter)
+  orders snapshots reproducibly in tests; `reset(name)` clears one metric or
+  all.
+
+Integration demo: a host collector with counter `requests`, gauge `load`, and
+timer `latency_ms` (max_samples=3) records 13 observations and evicts 4,
+reporting per-metric stats (e.g. latency mean 21.33 over the 3 retained
+samples).
