@@ -19,7 +19,9 @@
 #   bash launch.sh edit       -> open the token config file for editing
 #   bash launch.sh start      -> start the bot in tmux (uses ~/.capri/capri.env)
 #   bash launch.sh stop       -> stop the bot
-#   bash launch.sh status     -> show whether the bot is running
+#   bash launch.sh status     -> show whether the bot process is actually alive
+#   bash launch.sh log        -> show the bot's log file (last 50 lines)
+#   bash launch.sh settoken 'TOKEN'   -> set the bot token without an editor
 
 set -e
 
@@ -27,6 +29,7 @@ REPO_URL="https://github.com/Hamudifr/Capri.git"
 BRANCH="arena/0fc404eb-capri"
 REPO_DIR="$HOME/Capri"
 ENV_FILE="$HOME/.capri/capri.env"
+LOG_FILE="$HOME/.capri/bot.log"
 TMUX_SESSION="capri"
 
 mkdir -p "$HOME/.capri"
@@ -108,16 +111,22 @@ EOF
   fi
 }
 
-# --- start the bot in tmux ------------------------------------------------
+# --- start the bot in tmux -----------------------------------------------
 do_start() {
   if ! have tmux; then die "tmux not installed — run: bash launch.sh setup"; fi
   if [ ! -f "$ENV_FILE" ]; then die "No config — run: bash launch.sh setup"; fi
 
-  # Source the env file, export everything, run the bot in a fresh tmux session.
+  # If the session exists but the process is dead, kill the stale session so
+  # we start clean (a leftover tmux session with a dead bot is a false "running").
   if tmux has-session -t "$TMUX_SESSION" 2>/dev/null; then
-    info "Bot already running in session '$TMUX_SESSION'."
-    info "Attach:  tmux attach -t $TMUX_SESSION"
-    return 0
+    if pgrep -f "capri_discord_bot.bot" >/dev/null 2>&1; then
+      info "Bot already running in session '$TMUX_SESSION'."
+      info "Watch:   tmux capture-pane -t $TMUX_SESSION -p"
+      info "Log:     bash launch.sh log"
+      return 0
+    fi
+    warn "Stale tmux session found (bot process died) — clearing it."
+    tmux kill-session -t "$TMUX_SESSION" 2>/dev/null || true
   fi
 
   info "Starting Capri Discord bot in tmux session '$TMUX_SESSION'..."
@@ -135,10 +144,14 @@ do_start() {
     termux-wake-lock 2>/dev/null || true
   fi
 
+  # Fresh log for this run. Run Python UNBUFFERED (-u) so output is visible
+  # immediately; tee copies it to the pane AND the log file for later reading.
+  : > "$LOG_FILE" 2>/dev/null || true
   tmux new-session -d -s "$TMUX_SESSION" \
-    "cd '$REPO_DIR' && python -m integrations.capri_discord_bot.bot"
+    "cd '$REPO_DIR' && python -u -m integrations.capri_discord_bot.bot 2>&1 | tee -a '$LOG_FILE'"
   ok "Bot started."
-  info "Watch it:      tmux attach -t $TMUX_SESSION   (Ctrl-b then d to detach)"
+  info "Watch it:      tmux capture-pane -t $TMUX_SESSION -p"
+  info "Read the log:  bash launch.sh log"
   info "In Discord, type:  !capri help"
 }
 
@@ -151,12 +164,27 @@ do_stop() {
   fi
 }
 
+# --- status: check the real process, not just the tmux session ------------
 do_status() {
-  if tmux has-session -t "$TMUX_SESSION" 2>/dev/null; then
-    ok "Bot is RUNNING (session: $TMUX_SESSION)."
-    info "Attach:  tmux attach -t $TMUX_SESSION"
+  if tmux has-session -t "$TMUX_SESSION" 2>/dev/null && pgrep -f "capri_discord_bot.bot" >/dev/null 2>&1; then
+    ok "Bot is RUNNING (session: $TMUX_SESSION, process alive)."
+    info "Watch:   tmux capture-pane -t $TMUX_SESSION -p"
+    info "Log:     bash launch.sh log"
+  elif tmux has-session -t "$TMUX_SESSION" 2>/dev/null; then
+    warn "tmux session exists but the bot process is NOT alive (it exited/crashed)."
+    info "Read the last output:  bash launch.sh log"
   else
     warn "Bot is NOT running. Start with:  bash launch.sh start"
+  fi
+}
+
+# --- show the bot's log file ----------------------------------------------
+do_log() {
+  if [ -f "$LOG_FILE" ]; then
+    info "Last lines of $LOG_FILE :"
+    tail -n 50 "$LOG_FILE"
+  else
+    warn "No log file yet ($LOG_FILE). Start the bot first."
   fi
 }
 
@@ -175,7 +203,7 @@ do_edit() {
   fi
 }
 
-# --- set the bot token without any editor -------------------------------
+# --- set the bot token without any editor ------------------------------
 # Usage: bash launch.sh settoken 'MTU3...'
 do_settoken() {
   if [ -z "${1:-}" ]; then
@@ -198,7 +226,8 @@ case "${1:-setup}" in
   start)    do_start ;;
   stop)     do_stop ;;
   status)   do_status ;;
+  log)      do_log ;;
   edit)     do_edit ;;
   settoken) do_settoken "$2" ;;
-  *)        die "Unknown command: $1 (use setup|start|stop|status|edit|settoken)" ;;
+  *)        die "Unknown command: $1 (use setup|start|stop|status|log|edit|settoken)" ;;
 esac
