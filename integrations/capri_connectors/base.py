@@ -15,10 +15,10 @@ Standard library only.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
-import urllib.error
-import urllib.request
+import urllib.parse
 import zlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -86,46 +86,105 @@ class ConnectorResult:
 
 
 class HttpClient:
-    """Minimal stdlib HTTP client with JSON in/out and credential headers."""
+    """Minimal stdlib HTTP client with JSON in/out and credential headers.
+
+    Uses a small keep-alive connection pool (``http.client``) keyed by host so
+    repeated calls to the same provider reuse one TCP+TLS connection instead of
+    opening and tearing down a fresh handshake on every request. This cuts
+    latency and resource use (connections, sockets, TLS renegotiation) for the
+    fan-out that fans one record to several targets, and for read paths that
+    hit the same host repeatedly.
+
+    A stale pooled connection (the server closed it between calls) is dropped
+    and retried once with a fresh connection, so reuse never breaks correctness.
+    """
 
     def __init__(self, *, token: str = "", extra_headers: dict[str, str] | None = None,
                  api_base: str = "") -> None:
         self.token = token
         self.extra_headers = extra_headers or {}
         self.api_base = api_base
+        self._pool: dict[tuple, http.client.HTTPConnection] = {}
 
     def _headers(self, content_type: bool) -> dict[str, str]:
         headers = dict(self.extra_headers)
+        # GitHub's API (and most providers) require a User-Agent; urllib set
+        # one automatically, but http.client does not, so set it explicitly.
+        headers.setdefault("User-Agent", "CapriConnector/1.0")
         if self.token:
             headers.setdefault("Authorization", f"Bearer {self.token}")
         if content_type:
             headers["Content-Type"] = "application/json"
         return headers
 
+    def _key(self, parts: urllib.parse.SplitResult) -> tuple:
+        return (parts.scheme or "https", parts.hostname or "", parts.port)
+
+    def _get_conn(self, parts: urllib.parse.SplitResult, timeout: int):
+        scheme, host = parts.scheme or "https", parts.hostname
+        if not host:
+            raise CapriConnectorError("cannot parse host from request URL")
+        key = self._key(parts)
+        conn = self._pool.get(key)
+        if conn is None:
+            if scheme == "https":
+                conn = http.client.HTTPSConnection(
+                    host, parts.port or 443, timeout=timeout)
+            else:
+                conn = http.client.HTTPConnection(
+                    host, parts.port or 80, timeout=timeout)
+            self._pool[key] = conn
+        return conn
+
+    def _drop(self, parts: urllib.parse.SplitResult) -> None:
+        conn = self._pool.pop(self._key(parts), None)
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:  # pragma: no cover - best-effort cleanup
+                pass
+
+    def close(self) -> None:
+        """Close all pooled keep-alive connections."""
+        for conn in self._pool.values():
+            try:
+                conn.close()
+            except Exception:  # pragma: no cover - best-effort cleanup
+                pass
+        self._pool.clear()
+
     def request(self, method: str, path: str, *, body: dict | None = None,
                 timeout: int = 30) -> dict:
         url = path if path.startswith("http") else f"{self.api_base}{path}"
         data = json.dumps(body).encode("utf-8") if body is not None else None
-        req = urllib.request.Request(
-            url, data=data, method=method,
-            headers=self._headers(content_type=body is not None),
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw = resp.read().decode("utf-8")
-                return json.loads(raw) if raw else {}
-        except urllib.error.HTTPError as exc:
-            detail = ""
+        headers = self._headers(content_type=body is not None)
+
+        parts = urllib.parse.urlsplit(url)
+        request_path = parts.path or "/"
+        if parts.query:
+            request_path += "?" + parts.query
+
+        last_exc: Exception | None = None
+        for attempt in (0, 1):
+            conn = self._get_conn(parts, timeout)
             try:
-                detail = exc.read().decode("utf-8")[:200]
-            except Exception:  # pragma: no cover - best-effort body read
-                pass
-            raise CapriConnectorError(
-                f"{method} {path} -> HTTP {exc.code}: {detail}") from exc
-        except urllib.error.URLError as exc:
-            raise CapriConnectorError(f"{method} {path} -> network error: {exc}") from exc
-        except (OSError, ValueError) as exc:
-            raise CapriConnectorError(f"{method} {path} -> {exc}") from exc
+                conn.request(method, request_path, body=data, headers=headers)
+                resp = conn.getresponse()
+                raw = resp.read().decode("utf-8", "replace")
+                if resp.status >= 400:
+                    raise CapriConnectorError(
+                        f"{method} {path} -> HTTP {resp.status}: {raw[:200]}")
+                return json.loads(raw) if raw else {}
+            except CapriConnectorError:
+                # HTTP-level error (4xx/5xx): not a connection problem, do not
+                # retry; report it as before.
+                raise
+            except (http.client.HTTPException, OSError) as exc:
+                # Stale/broken pooled connection: drop it and retry once fresh.
+                last_exc = exc
+                self._drop(parts)
+        raise CapriConnectorError(
+            f"{method} {path} -> network error: {last_exc}") from last_exc
 
 
 class ConnectorConfig:

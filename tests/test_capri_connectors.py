@@ -7,8 +7,9 @@ isolation. Provider transport is mocked at the HttpClient.request boundary.
 
 from __future__ import annotations
 
+import http.client
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 from integrations.capri_connectors import (
     CapriConnectorError,
@@ -49,11 +50,56 @@ class RecordModelTests(unittest.TestCase):
 
 
 class HttpClientTests(unittest.TestCase):
-    def test_network_error_wrapped(self):
+    def test_http_error_wrapped(self):
         client = HttpClient(token="t", api_base="https://x")
-        with patch("urllib.request.urlopen", side_effect=OSError("down")):
+        # A 500 response is raised as CapriConnectorError (not retried).
+        conn = Mock()
+        resp = Mock()
+        resp.status = 500
+        resp.read.return_value = b"boom"
+        conn.getresponse.return_value = resp
+        with patch.object(HttpClient, "_get_conn", return_value=conn):
             with self.assertRaises(CapriConnectorError):
                 client.request("GET", "/path", body=None)
+
+    def test_connection_reused_for_same_host(self):
+        client = HttpClient(token="t", api_base="https://x")
+        conn = Mock()
+        resp = Mock()
+        resp.status = 200
+        resp.read.return_value = b'{"ok": true}'
+        conn.getresponse.return_value = resp
+        with patch.object(HttpClient, "_get_conn", return_value=conn):
+            client.request("GET", "/a", body=None)
+            client.request("GET", "/b", body=None)
+        # Both calls must reuse the SAME pooled connection (one handshake).
+        self.assertEqual(conn.request.call_count, 2)
+
+    def test_stale_connection_retried_once(self):
+        client = HttpClient(token="t", api_base="https://x")
+        resp = Mock()
+        resp.status = 200
+        resp.read.return_value = b'{"ok": true}'
+        # First connection is stale (raises), second succeeds.
+        stale = Mock()
+        stale.request.side_effect = http.client.RemoteDisconnected("stale")
+        fresh = Mock()
+        fresh.getresponse.return_value = resp
+        with patch.object(HttpClient, "_get_conn", side_effect=[stale, fresh]), \
+                patch.object(HttpClient, "_drop") as drop:
+            result = client.request("GET", "/path", body=None)
+        self.assertTrue(result)
+        self.assertEqual(drop.call_count, 1)  # stale dropped, fresh reused
+
+    def test_close_clears_pool(self):
+        client = HttpClient(token="t", api_base="https://x")
+        conn = Mock()
+        # Simulate a pooled connection (as the real _get_conn would store).
+        client._pool[("https", "x", None)] = conn
+        self.assertTrue(client._pool)
+        client.close()
+        self.assertFalse(client._pool)
+        conn.close.assert_called_once()
 
 
 class LinearTrackerTests(unittest.TestCase):
@@ -125,6 +171,21 @@ class SheetsLedgerTests(unittest.TestCase):
         with self.assertRaises(CapriConnectorError):
             ledger.read_rows()
 
+    def test_ensure_ledger_header_check_cached(self):
+        ledger = self._ledger()
+        record = CapriRecord(kind="work_item", title="T")
+        # First append: header check GET + append POST.
+        # Second append: header check is cached, only append POST.
+        with patch.object(ledger.client, "request",
+                          return_value={"updates": {"rowsAdded": 1}}) as req:
+            ledger.append(record)
+            ledger.append(record)
+        # Two append POSTs, but only one header-check GET (the GET is cached).
+        gets = [c for c in req.call_args_list if c.args[0] == "GET"]
+        posts = [c for c in req.call_args_list if c.args[0] == "POST"]
+        self.assertEqual(len(posts), 2)
+        self.assertEqual(len(gets), 1)
+
 
 class SupabaseStoreTests(unittest.TestCase):
     def _store(self):
@@ -152,6 +213,28 @@ class SupabaseStoreTests(unittest.TestCase):
         with self.assertRaises(CapriConnectorError):
             SupabaseStore("", "key", "ref")
 
+    def test_ensure_table_runs_once(self):
+        store = self._store()
+        record = CapriRecord(kind="work_item", title="T")
+        with patch.object(store.base, "request",
+                          return_value=[{"id": record.id}]) as req:
+            store.insert(record)
+            store.insert(record)
+            store.insert(record)
+        # ensure_table caches: only the first insert triggers the SQL call,
+        # the two later inserts skip it (resource optimization).
+        sql_calls = [c for c in req.call_args_list
+                     if "query" in (c.kwargs.get("body") or {})]
+        self.assertEqual(len(sql_calls), 1)
+        self.assertEqual(store._table_ensured, True)
+
+    def test_ensure_table_manual_caches(self):
+        store = self._store()
+        with patch.object(store.base, "request", return_value={}) as req:
+            store.ensure_table()
+            store.ensure_table()
+        self.assertEqual(req.call_count, 1)
+
 
 class VercelReporterTests(unittest.TestCase):
     def _reporter(self):
@@ -172,6 +255,20 @@ class VercelReporterTests(unittest.TestCase):
     def test_missing_token_raises(self):
         with self.assertRaises(CapriConnectorError):
             VercelReporter(token="")
+
+    def test_status_summary_single_project_skips_listing(self):
+        reporter = self._reporter()
+        dep = {"state": "READY", "url": "https://app.vercel.app",
+               "createdAt": "2026-11-29T00:00:00Z"}
+        # With a known project_id: no project listing, one deployment read.
+        with patch.object(reporter, "list_projects") as list_projects, \
+                patch.object(reporter, "latest_deployment", return_value=dep) as latest:
+            res = reporter.status_summary(project_id="proj-1")
+        list_projects.assert_not_called()
+        latest.assert_called_once_with("proj-1")
+        self.assertTrue(res.ok)
+        self.assertEqual(res.payload["count"], 1)
+        self.assertEqual(res.payload["projects"][0]["project"], "proj-1")
 
 
 class DiscordNotifierTests(unittest.TestCase):

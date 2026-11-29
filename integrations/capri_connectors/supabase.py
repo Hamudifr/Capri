@@ -48,9 +48,16 @@ class SupabaseStore:
         self.ref = ref
         self.table = table
         self.sql_endpoint = sql_endpoint or f"{url.rstrip('/')}/rest/v1/"
+        # CREATE TABLE IF NOT EXISTS only needs to run once per store instance;
+        # cache it so repeated inserts skip the redundant SQL round-trip + DB
+        # operation (a major per-record resource saving).
+        self._table_ensured = False
 
     def ensure_table(self) -> ConnectorResult:
-        """Create the records table if it does not yet exist."""
+        """Create the records table if it does not yet exist (once per store)."""
+        if self._table_ensured:
+            return ConnectorResult(ok=True, action="supabase.ensure_table",
+                                   target=self.table)
         sql = TABLE_SCHEMA.format(table=self.table)
         try:
             self.base.request("POST", self.sql_endpoint, body={"query": sql})
@@ -58,6 +65,7 @@ class SupabaseStore:
             # Already exists, or the SQL endpoint rejected the call; the
             # table is created elsewhere. Either way the data path can proceed.
             pass
+        self._table_ensured = True
         return ConnectorResult(ok=True, action="supabase.ensure_table",
                                target=self.table)
 

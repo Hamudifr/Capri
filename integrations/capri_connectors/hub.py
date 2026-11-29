@@ -192,3 +192,11 @@ class CapriConnectorHub:
             except CapriConnectorError as exc:
                 out["supabase_error"] = str(exc)
         return out
+
+    def close(self) -> None:
+        """Release all pooled keep-alive connections held by the adapters."""
+        for adapter in (self._linear, self._sheets, self._supabase,
+                        self._vercel, self._discord):
+            client = getattr(adapter, "client", None)
+            if client is not None and hasattr(client, "close"):
+                client.close()

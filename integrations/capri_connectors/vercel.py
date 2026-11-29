@@ -43,19 +43,34 @@ class VercelReporter:
         deployments = self.list_deployments(project_id, limit=1)
         return deployments[0] if deployments else {}
 
-    def status_summary(self) -> ConnectorResult:
-        """Summarize delivery health across all accessible projects."""
-        projects = self.list_projects()
-        summary = []
-        for proj in projects:
-            pid = proj.get("id", "")
-            latest = self.latest_deployment(pid)
-            summary.append({
-                "project": proj.get("name", pid),
+    def status_summary(self, project_id: str = "") -> ConnectorResult:
+        """Summarize delivery health.
+
+        With no ``project_id`` this lists every accessible project and fetches
+        each one's latest deployment (an N+1 read path). Pass a known
+        ``project_id`` to skip the project listing and read that single project
+        directly — one request instead of N+1, which is the common case.
+        """
+        if project_id:
+            latest = self.latest_deployment(project_id)
+            summary = [{
+                "project": project_id,
                 "latest_state": latest.get("state", "none"),
                 "url": latest.get("url", ""),
                 "created_at": latest.get("createdAt", ""),
-            })
+            }]
+        else:
+            projects = self.list_projects()
+            summary = []
+            for proj in projects:
+                pid = proj.get("id", "")
+                latest = self.latest_deployment(pid)
+                summary.append({
+                    "project": proj.get("name", pid),
+                    "latest_state": latest.get("state", "none"),
+                    "url": latest.get("url", ""),
+                    "created_at": latest.get("createdAt", ""),
+                })
         return ConnectorResult(
             ok=True, action="vercel.status_summary", target="vercel",
             payload={"projects": summary, "count": len(summary)},

@@ -30,6 +30,9 @@ class SheetsLedger:
             raise CapriConnectorError("GOOGLE_SHEETS_TOKEN not set")
         self.client = HttpClient(token=token, api_base=SHEETS_API)
         self.spreadsheet_id = spreadsheet_id
+        # The header-row check (a GET) only needs to run once per ledger; cache
+        # it so repeated appends skip the redundant round-trip.
+        self._header_ready = False
 
     def create_spreadsheet(self, title: str) -> str:
         data = self.client.request("POST", "/spreadsheets", body={
@@ -44,12 +47,14 @@ class SheetsLedger:
         """Return a spreadsheet id, creating the ledger (and header) if absent."""
         if not self.spreadsheet_id:
             self.spreadsheet_id = self.create_spreadsheet(title)
-        else:
+            self._header_ready = False
+        if not self._header_ready:
             # Make sure the header row exists; create it if the sheet is empty.
             try:
                 self._read("Sheet1!A1:H1")
             except CapriConnectorError:
                 self._write("Sheet1!A1:H1", [LEDGER_HEADER])
+            self._header_ready = True
         return self.spreadsheet_id
 
     def _row(self, record: CapriRecord) -> list[str]:

@@ -131,6 +131,7 @@ def main(argv: list[str] | None = None) -> int:
         pass
     finally:
         server.server_close()
+        hub.close()
     return 0
 
 
