@@ -81,6 +81,29 @@ that have the required capability, the one with the highest proven skill wins
 after a dispatch to feed the round back in. The swarm therefore gets better the
 more verified work it does — without any manual tuning.
 
+## Evaluation & reliability
+
+`capri_runtime/swarm_eval.py` turns the swarm into a measurable system,
+operationalising the Agent Evaluation & Reliability Engineering doctrine
+(Notion): explicit denominators, distinct measures, injected-failure cases,
+and baseline comparison — never one opaque score, never fabricated numbers.
+
+`SwarmEvaluator(fleet).run(cases, baseline=...)` runs a fleet over
+`EvalCase`s. Each case scripts a verifier behaviour per capability
+(`verified` / `partial` / `refuted` / `unverifiable`); a task whose
+capability no agent holds is dispatched unassigned (the injected
+"unavailable tool" failure mode). The resulting `EvalReport` reports:
+
+- **task-level success rate** — fraction of dispatched tasks that verified;
+- **swarm-level verified rate** — fraction of cases whose whole swarm verified;
+- **failure-cause breakdown** — refuted / unassigned / partial / unverifiable,
+  each with a raw count;
+- **baseline delta** — swarm verified rate minus a supplied baseline (only
+  meaningful on the same cases and conditions).
+
+It is deterministic and offline, so reliability is measured against
+controlled failure modes rather than luck.
+
 ## Testing
 
 `tests/test_swarm.py` — 38 offline tests covering agent/task validation,
@@ -88,8 +111,10 @@ capability routing (match / no-match / most-capable / tie), verification
 aggregation (verified / partial / failed), weakest-confidence bounding,
 multi-agent dispatch, and bounds.
 
+`tests/test_swarm_eval.py` — 22 offline tests covering case validation, counting of each failure mode, per-task vs swarm rates, baseline delta, and determinism.
+
 `tests/test_swarm_learning.py` — 27 offline tests covering skill updates
 (verified / refuted / no-op, isolation, never-inflate ceiling), ranking, and
 dispatcher integration (the ledger drives routing after learning).
 
-Run: `python -m unittest tests.test_swarm tests.test_swarm_learning`
+Run: `python -m unittest tests.test_swarm tests.test_swarm_learning tests.test_swarm_eval`
