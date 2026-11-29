@@ -261,3 +261,46 @@ most tolerant; and compound generalizations through shared, tested primitives.
 This meta-pattern transfers from images to any content type (JSON, documents,
 artifacts) — the key and the boundary change, the structure does not.
 
+## LL-14 — Security capability is layered defense, fail-closed defaults, verified identity, and model-first analysis
+
+**What happened:** The user asked to learn cybersecurity, hacking, and
+networking "to the fullest, leaving nothing behind." The S36–S41 batch built a
+complete security stack as tested capability modules (networking fundamentals,
+cryptography, web/application security, STRIDE threat modeling, network
+defense), then consolidated it into an executable training corpus
+(`tests/test_security_training.py`, 15 tests, 4 principle classes).
+
+**Root cause of the earlier gap:** Security knowledge kept in prose is
+useless at runtime — the same lesson as LL-13, applied to a new domain. A
+firewall rule, an SSRF guard, or an HMAC check only exists as *capability*
+when it is encoded as a tested primitive with a defined default behavior.
+
+**4 principles extracted:**
+1. **Defense in depth** — no single control is sufficient; layers compose
+   (URL scheme check → IP classification → pattern signature → cryptographic
+   verification). Each layer catches what the others miss.
+2. **Least privilege / fail closed** — the default verdict is *deny*:
+   implicit deny-all at the end of a firewall, deny-by-default segmentation
+   zones, SSRF blocking every special range. Everything must be explicitly
+   allowed.
+3. **Verify, never trust** — identity and integrity are proven with
+   constant-time verification (HMAC, PBKDF2 password checks, CSRF compare),
+   never assumed from format or presence.
+4. **Model the attack, then defend** — threat-model first (STRIDE categories,
+   trust boundaries, unprotected-flow analysis, attack-tree cost ranking);
+   defense follows the model, and the model's gaps are the first place to
+   look for missing controls.
+
+**Correction / how to apply:** When building any security capability, ask:
+(a) what is the default verdict when nothing matches (must be deny); (b) which
+layers compose and in what order (cheapest structural checks first); (c) what
+is verified rather than assumed (use constant-time comparisons); (d) what
+does the threat model say is exposed (model gaps = control gaps). Encode each
+answer as a shared, tested primitive and verify the whole pipeline with a
+training corpus that exercises it end-to-end.
+
+**Rule:** Defense is layered, defaults deny, identity is verified never
+assumed, and the attack is modeled before it is defended. The structure
+transfers to any security domain — the specific controls change, the
+principles do not.
+

@@ -620,3 +620,124 @@ files* — which requires moving detection to the boundary.
   `tests/test_upload_ingest.py` cover colliding-filename duplicate detection,
   collision preservation (no overwrite), exact grouping, no-duplicate, empty,
   store-dir creation, and collision-proof generated names.
+
+## S36 — Networking Fundamentals (`capri_runtime/net_core.py`)
+
+A dependency-free reference model of the network layer, encoded as tested
+primitives (pure computation, no sockets). Part of the cybersecurity learning
+arc (LL-14).
+
+- **IPv4/IPv6** — `parse_ipv4` / `format_ipv4` (dotted-quad ↔ 32-bit int),
+  `parse_ipv6` with `::` compression (8 16-bit groups).
+- **CIDR math** — `parse_cidr`, `cidr_network_address`, `cidr_broadcast_address`,
+  `cidr_host_count`, `cidr_contains` (bitmask containment).
+- **IP classification** — `is_private_ip` (RFC 1918 + CGNAT + link-local),
+  `is_loopback_ip`, `is_multicast_ip`, `ip_class` (private / loopback /
+  multicast / reserved / public).
+- **Ports and protocols** — `port_class` (well-known / registered / dynamic),
+  `COMMON_PORTS` registry, `service_for_port`, `protocol_characteristics`
+  (TCP/UDP/ICMP).
+- **TCP** — `decode_tcp_flags` (FIN/SYN/RST/PSH/ACK/URG/ECE/CWR), the full
+  RFC 793 state machine via `tcp_state_transition` (11 states).
+- Wired into `capri_runtime/__init__.py`. 22 tests in `tests/test_net_core.py`.
+
+## S37 — Cryptography Fundamentals (`capri_runtime/crypto_core.py`)
+
+A dependency-free reference model of the cryptographic layer (stdlib
+hashlib/hmac/secrets only). Part of the cybersecurity learning arc (LL-14).
+
+- **Hashing** — `hash_bytes` / `hash_hex` / `verify_digest` over SHA-2 and
+  SHA-3; `digest_bits` sizes.
+- **HMAC** — `hmac_bytes` / `hmac_hex` / `verify_hmac` (constant-time).
+- **Key derivation** — `derive_key_pbkdf2` (600k iterations, OWASP 2023),
+  `derive_key_scrypt` (memory-hard, n=2^14).
+- **Password hashing** — `hash_password` (random 16-byte salt) and
+  `verify_password` (constant-time); identical passwords hash differently.
+- **Cipher modes** — `CIPHER_MODES` registry (ECB/CBC/CTR/GCM/OAEP),
+  `cipher_mode_requirements`, `is_secure_mode` (ECB flagged as training-only).
+- **Randomness** — `secure_token` (CSPRNG URL-safe tokens), `secure_bytes`,
+  `xor_bytes` (one-time-pad construction).
+- Wired into `capri_runtime/__init__.py`. 18 tests in
+  `tests/test_crypto_core.py`.
+
+## S38 — Web/Application Security (`capri_runtime/web_security.py`)
+
+A dependency-free reference model of the application-security layer. Part of
+the cybersecurity learning arc (LL-14).
+
+- **OWASP Top 10** — `OWASP_TOP_10` registry (A01–A10), `owasp_category`.
+- **Injection detection** — `detect_injection` / `is_injection_risk` over
+  SQL, command-substitution, LDAP and NoSQL signatures.
+- **XSS detection** — `detect_xss` / `is_xss_risk` over script tags, event
+  handlers, `javascript:`/`data:` URIs, svg-onload.
+- **Path traversal** — `detect_path_traversal` / `is_traversal_risk` over
+  `../`, `..\`, URL-encoded variants.
+- **CSRF** — `generate_csrf_token` (CSPRNG) and `validate_csrf_token`
+  (constant-time compare).
+- **Security headers** — `SECURITY_HEADERS` registry (CSP, HSTS,
+  X-Content-Type-Options, X-Frame-Options, Referrer-Policy,
+  Permissions-Policy), `security_headers_report`, `is_hardened`.
+- **URL safety** — `is_safe_url` / `safe_url_or_error` (http/https allowlist;
+  blocks javascript:, data:, file:, vbscript:, blob:).
+- Wired into `capri_runtime/__init__.py`. 20 tests in
+  `tests/test_web_security.py`.
+
+## S39 — Threat Modeling (`capri_runtime/threat_model.py`)
+
+A dependency-free reference model of the security-analysis layer (STRIDE).
+Part of the cybersecurity learning arc (LL-14).
+
+- **STRIDE** — `STRIDE_CATEGORIES` (Spoofing, Tampering, Repudiation,
+  Information disclosure, DoS, Elevation of privilege).
+- **Assets** — `Asset` with sensitivity levels (public/internal/confidential/
+  restricted) and weight scoring.
+- **Threats** — `Threat` with likelihood × impact priority (0..9), STRIDE
+  category, mitigations.
+- **Model** — `ThreatModel` with assets, trust boundaries, data flows and
+  threats; `unprotected_flows()` finds boundary-crossing flows with no
+  recorded threat (defense-in-depth gap); `risks_by_priority()` and
+  `highest_risk()`.
+- **Attack trees** — `AttackNode` (goal/or/and), `min_attack_cost` (or =
+  cheapest child, and = sum of children), `is_attack_feasible` (budget test).
+- Wired into `capri_runtime/__init__.py`. 17 tests in
+  `tests/test_threat_model.py`.
+
+## S40 — Network Defense (`capri_runtime/net_defense.py`)
+
+A dependency-free reference model of the network-defense layer. Part of the
+cybersecurity learning arc (LL-14).
+
+- **Stateless firewall** — `FirewallRule` (action + optional source/dest
+  CIDR + port), `StatelessFirewall.evaluate` (first-match wins, implicit
+  deny-all, `FirewallVerdict`).
+- **SSRF guard** — `check_ssrf_target` / `is_ssrf_safe`: blocks loopback,
+  RFC 1918 private, link-local, multicast, reserved ranges, and cloud
+  metadata endpoints (169.254.169.254 etc.).
+- **Port-scan detection** — `PortScanDetector` counting distinct attempted
+  ports per host with a threshold; `alerts()` reports flagged hosts.
+- **Segmentation** — `SegmentationZone` with explicit allowed peers
+  (deny-by-default), `SegmentationPolicy.can_communicate`, `violations()`
+  lists the denied pairs.
+- Wired into `capri_runtime/__init__.py`. 21 tests in
+  `tests/test_net_defense.py`.
+
+## S41 — Security Training Corpus (`tests/test_security_training.py`)
+
+Executable encoding of **LL-14** (the cybersecurity meta-learning), in the
+same form as the LL-13 identity training corpus: 15 tests across 4 principle
+classes exercising the full pipeline end-to-end.
+
+- **Principle1DefenseInDepth** — a malicious request is caught at every
+  layer it touches; layers are independent (XSS vs injection); cheapest
+  checks run first.
+- **Principle2LeastPrivilegeFailClosed** — firewall implicit deny, segmentation
+  deny-by-default, SSRF fails closed on every special range.
+- **Principle3VerifyNeverTrust** — HMAC integrity, password verification,
+  CSRF token comparison, CSPRNG unpredictability.
+- **Principle4ModelTheAttackThenDefend** — threat-model gaps surface
+  unprotected flows, attack trees rank feasibility, priority = likelihood ×
+  impact.
+- Verified: 236 tests across 13 suites pass (security training, net_core,
+  crypto_core, web_security, threat_model, net_defense, identity training,
+  upload_ingest, duplicate_detector, canonical_json, metrics, sqlite_backup,
+  coverage_audit, coverage_audit_cli).
