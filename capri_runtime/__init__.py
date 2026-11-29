@@ -230,6 +230,13 @@ from .graph_query import (
     GraphQueryError,
     KnowledgeGraphIndex,
 )
+from .capability_regression import (
+    DEFAULT_SCENARIOS,
+    RegressionError,
+    RegressionReport,
+    RegressionResult,
+    run_regression,
+)
 from .adversarial_stress import (
     AttackScenario,
     AdversarialStressTester,
@@ -526,6 +533,11 @@ __all__ = [
     "ContextContradiction",
     "AttackScenario",
     "AdversarialStressTester",
+    "RegressionReport",
+    "RegressionResult",
+    "RegressionError",
+    "run_regression",
+    "DEFAULT_SCENARIOS",
     "StressReport",
     "StressTestError",
     "default_scenarios",

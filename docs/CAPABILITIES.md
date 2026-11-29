@@ -295,3 +295,31 @@ was not yet public.
 
 Integration demo (AAPL→MSFT, 18h lag): source_car=0.060, target_car=0.090,
 beta=1.500, R²=1.000, window anchored at `available_at`.
+
+## S23 — Capability Regression Harness (`capability_regression.py`)
+
+Grounded in the Notion "Capability Growth & Benchmarking" direction, which
+states future tasks should be assessed by "task accuracy, and regressions" and
+that Capri should "track a small regression set for autonomy adherence, correct
+tool discovery, recovery after blockers, artifact production, verification
+honesty and continuity."
+
+A runnable, inspectable capability check (not a test runner) that exercises
+Capri's real capabilities end-to-end and reports whether each scenario passes.
+
+- **`run_regression(scenarios=DEFAULT_SCENARIOS)`** runs the default set of 10
+  scenarios, each a self-contained function returning `(passed, detail)`. A
+  scenario that raises is recorded as a failure with the exception message
+  rather than aborting the whole run, so one broken capability does not hide the
+  state of the others.
+- **`RegressionReport`** aggregates the results with `total`, `passed`,
+  `failed`, `all_passed` (the regression gate), and `failures`.
+- **`RegressionResult`** is one scenario's `scenario` / `passed` / `detail`.
+- The default scenarios exercise the real stack: fact_extraction,
+  graph_consolidation, graph_context (contradiction surfacing), provenance
+  (chain verification), model_evaluation (winner correctness), positioning
+  (net/changes), event_transmission (beta/lag), capability_registry,
+  adversarial_stress (0 leaks), and backup_restore (acceptance).
+
+Integration demo: 10/10 passed — every Capri capability verified end-to-end
+in one deterministic, offline run.
