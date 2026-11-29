@@ -191,6 +191,23 @@ from .pagination import (
     PaginationError,
     Paginator,
 )
+from .auth_review import (
+    AuthReviewError,
+    AuthReviewReport,
+    OAuthReviewer,
+    ReviewFinding,
+)
+from .goal_planner import (
+    GoalPlan,
+    GoalDecomposer,
+    GoalPlannerError,
+    PlanStep,
+)
+from .graph_query import (
+    GraphPath,
+    GraphQueryError,
+    KnowledgeGraphIndex,
+)
 from .agent_pipeline import (
     PipelineError,
     PipelineReport,
@@ -313,7 +330,7 @@ __all__ = [
     "GoalIdempotencyConflict",
     "GoalNotFoundError",
     "GoalPlanProposal",
-    "GoalPlanner",
+    "GoalDecomposer",
     "GoalRecord",
     "GoalValidationError",
     "SQLiteGoalStore",
@@ -428,6 +445,18 @@ __all__ = [
     "Page",
     "PaginationError",
     "Paginator",
+    "AuthReviewError",
+    "AuthReviewReport",
+    "OAuthReviewer",
+    "ReviewFinding",
+    "GoalPlan",
+    "GoalDecomposer",
+    "GoalPlanner",
+    "GoalPlannerError",
+    "PlanStep",
+    "GraphPath",
+    "GraphQueryError",
+    "KnowledgeGraphIndex",
     "ProvenanceChain",
     "ProvenanceError",
     "ProvenanceStep",

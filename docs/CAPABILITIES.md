@@ -68,12 +68,62 @@ source-backed).
 It pages and binds; it does not fetch or grant trust — the mapper is
 host-supplied. Tests: `tests/test_pagination.py` (24).
 
+## S17 — OAuth redirect, CSRF & authorization-code review
+`capri_runtime/auth_review.py` — implements **Notion skill S17** (Security,
+source-backed, RFC 9700).
+
+* **`OAuthReviewer`** — reviews a *declared* OAuth configuration against
+  RFC 9700 rules and reports violations. It makes **no network calls, stores
+  no secrets, and changes no live config**: it reviews a declaration.
+* **Rules** — redirect matching (exact scheme/host/path; open redirectors
+  flagged), CSRF (state binding), PKCE (challenge + method for the
+  authorization-code flow), issuer binding (multi-issuer mix-up), and code
+  binding (injected/reused codes).
+* **`AuthReviewReport` / `ReviewFinding`** — the result with per-rule
+  severities; `passed` is False if any critical violation is found.
+
+It reviews; it does not grant or execute authorization. Tests:
+`tests/test_auth_review.py` (18).
+
+## Knowledge-graph query engine
+`capri_runtime/graph_query.py` — the query layer over the knowledge graph.
+
+* **`KnowledgeGraphIndex`** — build from the `(neurons, synapses)` tuple
+  (`from_graph`) or by adding nodes/edges. Symmetric adjacency for
+  traversal.
+* **Queries** — `get`, `by_tag`, `by_kind`, `by_evidence_state`,
+  `neighbors`, `find_path` (BFS shortest path, bounded depth),
+  `connected`, `components`, `stats`.
+* **`GraphPath`** — a node-id path plus the edge relationships crossed.
+
+It answers structural queries; a path existing is a structural fact, not an
+endorsement of the connected claims. Tests: `tests/test_graph_query.py` (20).
+
+## Goal planner
+`capri_runtime/goal_planner.py` — decompose a goal into a bounded,
+provenance-tagged plan that feeds the swarm.
+
+* **`GoalDecomposer`** — plans a goal using a **host-supplied strategy**
+  `(goal_id, context) -> steps` (planning logic stays with the host, same
+  trust model as the swarm/pipeline); the planner owns the bounded contract,
+  validation and provenance.
+* **`GoalPlan` / `PlanStep`** — an ordered, validated plan. Each step carries
+  a description, required capability, and dependencies. The **dependency
+  graph is validated**: every dependency must reference an *earlier* step (no
+  forward/self/dangling references) — a bad plan is rejected, never repaired.
+* A **provenance chain** (via :mod:`.provenance`) is built over the steps, so
+  the plan's derivation is auditable and tamper-evident.
+
+It plans and validates; it does not execute (execution is the swarm's job).
+Tests: `tests/test_goal_planner.py` (17).
+
 ## Combined suite
 
-All four compose with the Verified Research Pipeline and the prior stack.
-Combined suite (this batch + prior capability modules): **285 tests green**.
+All seven compose with the Verified Research Pipeline and the prior stack.
+Combined suite (this batch + prior capability modules): **340 tests green**.
 
-Run: `python -m unittest tests.test_audit_report tests.test_memory_retrieval
+Run: `python -m unittest tests.test_auth_review tests.test_goal_planner
+tests.test_graph_query tests.test_audit_report tests.test_memory_retrieval
 tests.test_forecasting tests.test_pagination tests.test_agent_pipeline
 tests.test_provenance tests.test_proof tests.test_swarm tests.test_swarm_learning
 tests.test_swarm_eval tests.test_source_adapters tests.test_authz_matrix`
