@@ -154,6 +154,15 @@ from .swarm_eval import (
     SwarmEvalError,
     SwarmEvaluator,
 )
+from .provenance import (
+    ProvenanceChain,
+    ProvenanceError,
+    ProvenanceStep,
+    build_chain,
+    step_digest,
+    tamper_check,
+    verify_chain,
+)
 from .authz_matrix import (
     AuthzAuditReport,
     AuthzCell,
@@ -343,6 +352,13 @@ __all__ = [
     "EcbAdapter",
     "FredAdapter",
     "FinraAdapter",
+    "ProvenanceChain",
+    "ProvenanceError",
+    "ProvenanceStep",
+    "build_chain",
+    "step_digest",
+    "tamper_check",
+    "verify_chain",
     "AuthzAuditReport",
     "AuthzCell",
     "AuthzMatrixChecker",
