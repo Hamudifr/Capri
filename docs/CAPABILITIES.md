@@ -741,3 +741,126 @@ classes exercising the full pipeline end-to-end.
   crypto_core, web_security, threat_model, net_defense, identity training,
   upload_ingest, duplicate_detector, canonical_json, metrics, sqlite_backup,
   coverage_audit, coverage_audit_cli).
+
+## S42 — Authentication & Session Security (`capri_runtime/auth_session.py`)
+
+A dependency-free reference model of the identity layer. Part of the
+cybersecurity learning arc (LL-15).
+
+- **Password policy** — `PasswordPolicy` (length/complexity/breach-words),
+  `evaluate_password` returns a `PasswordReport` with every failure listed
+  and a strength score.
+- **Brute-force protection** — `BruteForceGuard`: per-account failure
+  tracking within a window, lockout with expiry, attempt counting; success
+  clears history.
+- **Sessions** — `SessionManager`: CSPRNG tokens, TTL expiry, revocation,
+  regeneration on login (anti-fixation), per-user session limits with
+  oldest-evicted.
+- **TOTP (RFC 6238)** — `totp_code` / `verify_totp` with verification
+  window for clock skew (HMAC-SHA1 dynamic truncation).
+- **Login flow** — `login()` composes lockout -> password -> TOTP ->
+  session, failing closed at each stage; `CredentialStore` persists
+  PBKDF2 hashes only (constant-time verification).
+- Wired into `capri_runtime/__init__.py`. 22 tests in
+  `tests/test_auth_session.py`.
+
+## S43 — Cryptographic Protocols (`capri_runtime/crypto_protocols.py`)
+
+A dependency-free reference model of the protocol layer. Part of the
+cybersecurity learning arc (LL-15).
+
+- **TLS handshake** — `TLS_HANDSHAKE_PHASES`, `tls_phase_transition`,
+  `handshake_complete` validate the phase sequence (order is security).
+- **Diffie-Hellman** — `DiffieHellman` / `make_diffie_hellman` /
+  `dh_shared_secret`: real modular exponentiation; both parties derive the
+  same secret independently (eavesdropper cannot).
+- **Certificates & PKI** — `Certificate`, `sign_certificate` /
+  `verify_certificate` (HMAC model), `CertificateChain.validate` walks
+  leaf -> root checking signatures, issuer links, validity windows and
+  root trust.
+- **Signatures** — `sign_message` / `verify_signature` (constant-time).
+- **Cipher suites** — `CIPHER_SUITES` registry (secure/legacy/insecure),
+  `negotiate_cipher_suite` picks the strongest common suite (server
+  preference).
+- Wired into `capri_runtime/__init__.py`. 19 tests in
+  `tests/test_crypto_protocols.py`.
+
+## S44 — Incident Response & Forensics (`capri_runtime/incident_response.py`)
+
+A dependency-free reference model of the response layer. Part of the
+cybersecurity learning arc (LL-15).
+
+- **Severity & SLAs** — `INCIDENT_SEVERITIES` (P1–P4) with response SLAs;
+  `severity_sla`, `severity_rank`.
+- **Lifecycle** — `Incident` with the ordered state machine
+  (NEW -> TRIAGED -> CONTAINED -> ERADICATED -> RECOVERED -> CLOSED ->
+  LESSONS_LEARNED); `incident_transition` enforces legal moves.
+- **Playbooks** — `PLAYBOOKS` registry (data_breach, phishing, intrusion,
+  ddos, insider_threat) with ordered response steps.
+- **Forensics** — `ForensicTimeline` with hash-chained events: each event's
+  hash links to the previous, so tampering with any event breaks the chain
+  (`chain_valid`).
+- **Containment** — `ContainmentAction` / `ContainmentLog` record
+  quarantine/revoke/block/isolate actions.
+- Wired into `capri_runtime/__init__.py`. 16 tests in
+  `tests/test_incident_response.py`.
+
+## S45 — Network Protocol Security (`capri_runtime/network_protocols.py`)
+
+A dependency-free reference model of protocol-level security. Part of the
+cybersecurity learning arc (LL-15).
+
+- **DNS** — `DNSRecord` / `DNSMessage` with validation;
+  `is_response_spoofed` detects cache-poisoning (ID/question mismatch);
+  `validate_dnssec` models data-origin authentication.
+- **HTTP methods** — `HTTP_METHOD_SECURITY` (safe/unsafe),
+  `is_safe_method`, `requires_csrf_protection`, `is_cache_safe`.
+- **Protocol risk registry** — `PROTOCOL_PROFILES` (encrypts /
+  carries_credentials / risk level); `is_credential_safe` flags
+  cleartext-credential protocols (FTP, Telnet); `high_risk_protocols`.
+- **URL validation** — `is_valid_http_url` rejects control characters and
+  non-http(s) schemes.
+- Wired into `capri_runtime/__init__.py`. 17 tests in
+  `tests/test_network_protocols.py`.
+
+## S46 — Security Operations (`capri_runtime/security_ops.py`)
+
+A dependency-free reference model of the operations layer. Part of the
+cybersecurity learning arc (LL-15).
+
+- **Log events** — `LogEvent` with severity ranking.
+- **Correlation rules (SIEM-style)** — `CorrelationRule` base;
+  `BruteForceRule`, `PortScanRule`, `PrivilegeEscalationRule`;
+  `evaluate_rules` runs the rule set over an event stream.
+- **Anomaly detection** — `Baseline` (mean/stddev) with z-score
+  thresholding; `build_baseline` from historical values.
+- **Metrics** — MTTD / MTTC / MTTR computed from `IncidentTiming`.
+- **Alert pipeline** — `AlertPipeline` correlates events into alerts,
+  dedupes by fingerprint (rule + source + window), and prioritizes by
+  severity.
+- Wired into `capri_runtime/__init__.py`. 16 tests in
+  `tests/test_security_ops.py`.
+
+## S47 — Security Operations Training Corpus (`tests/test_security_ops_training.py`)
+
+Executable encoding of **LL-15** (the second-wave meta-learning), in the
+same form as the LL-13/LL-14 corpora: 12 tests across 4 principle classes.
+
+- **Principle1IdentityIsALifecycle** — the full login flow
+  (lockout -> password -> TOTP -> session) in order; lockout precedes all
+  work; weak passwords blocked by policy.
+- **Principle2CryptoIsAProtocol** — handshake phase order is enforced;
+  DH key exchange agrees on both sides; negotiation picks the strongest
+  common cipher suite.
+- **Principle3DetectionIsAPipeline** — brute-force detection end-to-end
+  (events -> alert), dedupe in the same window, injection guard as the
+  first pipeline stage.
+- **Principle4ResponseIsALifecycle** — incident advances through ordered
+  phases while hash-chained evidence stays tamper-evident; tampering breaks
+  the chain; illegal incident skips are rejected.
+- Verified: 338 tests across 20 suites pass (security ops training,
+  security training, auth_session, crypto_protocols, incident_response,
+  network_protocols, security_ops, net_core, crypto_core, web_security,
+  threat_model, net_defense, identity training, upload_ingest,
+  duplicate_detector, canonical_json, metrics, sqlite_backup,
+  coverage_audit, coverage_audit_cli).

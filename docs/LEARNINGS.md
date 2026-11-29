@@ -304,3 +304,47 @@ assumed, and the attack is modeled before it is defended. The structure
 transfers to any security domain — the specific controls change, the
 principles do not.
 
+## LL-15 — Security depth compounds across lifecycles and pipelines
+
+**What happened:** The user directed to continue until nothing was left to
+learn. The second security wave (S42–S47) extended the stack into
+authentication/session security, crypto protocols, incident response,
+network protocols, and security operations — then consolidated it into a
+second executable training corpus (`tests/test_security_ops_training.py`,
+12 tests, 4 principle classes).
+
+**Root cause of the pattern:** Each wave of security learning revealed that
+depth is not a single layer but a *composition of lifecycles*: identity is
+a flow, crypto is a protocol, detection is a pipeline, response is a
+lifecycle. Prose could not express the ordering constraints (a handshake
+phase out of order is broken; a locked account must be rejected before any
+credential work) — only executable, tested models can.
+
+**4 principles extracted:**
+1. **Identity is a lifecycle** — authentication is a flow (lockout check ->
+   password -> second factor -> session issue), not a single check. Order
+   matters: fail closed before expensive work.
+2. **Crypto is a protocol** — handshakes have phase order, key exchange
+   requires both parties to agree, certificate chains must link leaf to
+   trusted root. Structure is the security; skipping a phase breaks it.
+3. **Detection is a pipeline** — events -> correlation rules -> deduped,
+   prioritized alerts -> response. Dedupe prevents alert fatigue; priority
+   ranks by severity.
+4. **Response is a lifecycle** — incidents advance through ordered phases
+   (detected -> triaged -> contained -> eradicated -> recovered -> closed),
+   and evidence must be preserved tamper-evident (hash-chained timelines)
+   so the response is provable.
+
+**Correction / how to apply:** When extending any security capability, ask:
+(a) what is the lifecycle or pipeline it belongs to, and what is the correct
+ordering of its phases? (b) what must fail closed and when? (c) what
+structure (handshake, chain, rule set) enforces the security, and what
+happens when a phase is skipped? (d) how is the response measured and
+evidenced? Encode the answer as an executable model and verify the full
+flow with a training corpus.
+
+**Rule:** Security depth compounds across lifecycles and pipelines — identity
+is a flow, crypto is a protocol, detection is a pipeline, response is a
+lifecycle. The structure (order, fail-closed points, evidence chains) is the
+capability; the specific domain changes, the structure generalizes.
+
