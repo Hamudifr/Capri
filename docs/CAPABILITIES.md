@@ -452,3 +452,23 @@ API (which includes committed WAL content), validated it with
   leaves no destination or temp artifacts; custom error type propagates; no
   temp files after success.
 - **File modes**: published backup is owner-only (0600).
+
+## S29 — Module-Coverage Audit (`coverage_audit.py`)
+
+Motivated by learning **LL-08**: "no same-named test file" is not a reliable
+coverage signal. This deterministic, stdlib-only (``ast`` + ``re``) audit tool
+mechanically maps every runtime module to the test files that reference it (by
+dotted import path or public symbol), so a false "untested" list cannot recur.
+
+- **`audit_coverage(packages_dir, tests_dir)`** → frozen `CoverageReport` of
+  `ModuleCoverage` entries (module, path, public symbols, sorted covering test
+  files). A module is *covered* if any test references its dotted path or any
+  public symbol (whole-word match, so substrings don't false-positive).
+- **`render_report(report)`** → human-readable `[covered]/[UNCOVERED]` listing.
+- Public symbols derived from `__all__`, else top-level defs/classes (via `ast`);
+  `__init__.py` and `__pycache__` skipped; output sorted and stable.
+
+**Verified on the live repo: 71/71 `capri_runtime` modules are referenced by
+tests** — definitively refuting the prior "untested modules" note. `orchestration`
+is covered by 14 test files, `tools` by 30, `tool_bridge` by 18; the only module
+that previously lacked direct coverage was `sqlite_backup` (now covered by S28).

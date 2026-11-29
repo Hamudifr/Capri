@@ -124,6 +124,12 @@ from .notion_knowledge_graph import (
     NotionKnowledgeGraphProvider,
     create_notion_knowledge_graph_provider_from_environment,
 )
+from .coverage_audit import (
+    CoverageReport,
+    ModuleCoverage,
+    audit_coverage,
+    render_report,
+)
 from .learning_consent import HostLearningConsentAuthority, LearningConsentAuthorityError
 from .sqlite_sessions import SQLiteSessionStore
 from .security_store import SQLiteSecurityStore
@@ -593,6 +599,10 @@ __all__ = [
     "FuzzyMatcher",
     "Redactor",
     "MetricsCollector",
+    "ModuleCoverage",
+    "CoverageReport",
+    "audit_coverage",
+    "render_report",
     "MetricKind",
     "MetricSnapshot",
     "MetricsReport",

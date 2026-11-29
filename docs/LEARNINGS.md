@@ -80,3 +80,23 @@ root cause once (see `docs/ENVIRONMENT.md`) and don't re-diagnose it.
 are formatted multi-line; a naive single-line anchor replacement fails.
 **Rule:** Always `grep` the actual surrounding text before wiring a new module
 into `__init__.py`, and verify the export via an import check afterwards.
+
+## LL-08 — "No same-named test file" is NOT a reliable coverage signal
+
+**What happened:** A working note listed `host`, `idempotency`,
+`notion_knowledge_graph`, `orchestration`, `sqlite_backup` as "untested
+capri_runtime modules (no dedicated test)" because each lacks a
+`tests/test_<module>.py` file. On verification, **every one is covered**:
+`idempotency` via `test_tool_idempotency.py` (17 tests), `host` via
+`test_host_gateway.py` (5 tests), `notion_knowledge_graph` via
+`test_knowledge_graph.py`, `orchestration` across 14 test files (each
+constructing `ToolOrchestrator` directly), and `sqlite_backup` was the only
+one with zero direct coverage.
+**Root cause:** Coverage is established by integration/behavior test files
+that import and exercise a module without naming it in the filename. The
+filename-matching heuristic silently produces false negatives.
+**Rule:** To assess coverage, search for imports/constructions of the module
+(and its public symbols) across `tests/`, not for a same-named test file.
+This motivated building a coverage-audit tool (S29) that does the search
+mechanically so the false-untested list cannot recur.
+
