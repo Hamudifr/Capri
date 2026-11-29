@@ -154,6 +154,15 @@ from .swarm_eval import (
     SwarmEvalError,
     SwarmEvaluator,
 )
+from .authz_matrix import (
+    AuthzAuditReport,
+    AuthzCell,
+    AuthzMatrixChecker,
+    AuthzMatrixError,
+    AuthzPolicy,
+    RuleBasedAuthzPolicy,
+    summarize,
+)
 from .source_adapters import (
     SOURCE_ADAPTERS,
     BeaAdapter,
@@ -334,6 +343,13 @@ __all__ = [
     "EcbAdapter",
     "FredAdapter",
     "FinraAdapter",
+    "AuthzAuditReport",
+    "AuthzCell",
+    "AuthzMatrixChecker",
+    "AuthzMatrixError",
+    "AuthzPolicy",
+    "RuleBasedAuthzPolicy",
+    "summarize",
     "SourceAdapter",
     "SourceAdapterError",
     "SourceSpec",
