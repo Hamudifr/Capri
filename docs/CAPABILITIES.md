@@ -230,3 +230,35 @@ collection of series.
 
 Integration demo (default series): naive wins (rmse=1.4373) over drift
 (1.5802) and mean (4.8249) across 6 series.
+
+## S21 — Positioning & Positioning-Change Analysis (`positioning_analysis.py`)
+
+Satisfies the Roadmap **Medium** item "Positioning and positioning-change
+analysis using publication lags" (Module: Event study), depending on the CFTC
+COT and FINRA short-interest adapters and the point-in-time event clocks in
+`research/market_intelligence/core.py`.
+
+Positioning data is reported with a **publication lag**: the positioning existed
+at a report date but the public only learns it at `available_at`. This module
+keeps `report_at` / `published_at` / `available_at` separate to prevent temporal
+leakage.
+
+- **`PositioningRecord`** — one point-in-time observation with separate clocks,
+  `long`/`short`/`open_interest` levels, a `net` (long − short) property, and a
+  `publication_lag` (seconds from report to availability).
+- **`PositioningChange`** — the change between two consecutive observations
+  (delta long/short/open_interest/net) with an `expanding`/`contracting`
+  direction.
+- **`PositioningAnalysis`** — aggregated analysis for one instrument: record
+  count, change count, latest net, latest publication lag, and `concentration`
+  (share of latest open interest held net-long, 0..1).
+- **`analyze_positioning(records, instrument=None, as_of=None)`** sorts records
+  by `report_at`, dedupes by report date (keeping the latest availability on
+  ties), computes consecutive changes, and **filters to a decision time**: with
+  `as_of`, only records `available_at <= as_of` are used (point-in-time — a
+  decision maker could not have seen later positioning).
+- **`net_positioning_series(records, as_of=None)`** returns the net-positioning
+  time series.
+
+Integration demo (3 COT records, 48h lag): latest_net=80000, lag=48h,
+concentration=0.659; two changes expanding then contracting.

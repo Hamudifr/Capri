@@ -259,6 +259,14 @@ from .provenance import (
     tamper_check,
     verify_chain,
 )
+from .positioning_analysis import (
+    PositioningAnalysis,
+    PositioningChange,
+    PositioningError,
+    PositioningRecord,
+    analyze_positioning,
+    net_positioning_series,
+)
 from .authz_matrix import (
     AuthzAuditReport,
     AuthzCell,
@@ -520,6 +528,12 @@ __all__ = [
     "CapabilityRegistryError",
     "default_registry",
     "ProvenanceChain",
+    "PositioningAnalysis",
+    "PositioningChange",
+    "PositioningError",
+    "PositioningRecord",
+    "analyze_positioning",
+    "net_positioning_series",
     "ProvenanceError",
     "ProvenanceStep",
     "build_chain",
