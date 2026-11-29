@@ -16,6 +16,7 @@ on:
   pull_request:
     branches:
       - main
+      - arena/0fc404eb-capri
   schedule:
     # Weekly sweep, offset from the keep-alive (04:17) and pg_cron
     # (03:43) windows so free-plan minutes never stack.
