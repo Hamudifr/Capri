@@ -65,19 +65,24 @@ This module is isolated under `research/` and is not part of Capri's production 
   the whole pipeline on synthetic data. It is illustrative, not real market
   data and not financial advice.
 
-**Structured knowledge** (`knowledge.py`)
-- A stdlib-only `KnowledgeBase` that codifies the prediction methodology as
-  reusable, queryable Capri knowledge: `KnowledgeEntry` records of kind
-  `principle`, `step`, `definition`, `rule`, or `caveat`.
-- `build_prediction_knowledge()` assembles the guiding principles (a forecast
-  is a probability distribution, not a guess; point-in-time correctness;
-  source quality and surprise over headline count; validation discipline),
-  the four pipeline steps, definitions, signal/validation rules, and the
-  honest caveats (nobody reliably predicts stocks; efficient and
-  non-stationary markets; overfitting is the norm; risk management matters
-  more than prediction; research, not advice).
-- `render_knowledge_report()` / `knowledge_summary()` render the base for
-  documentation and `python -m market_intelligence.knowledge` prints it.
+**Structured knowledge prediction system** (`knowledge.py`)
+- A stdlib-only **knowledge prediction system** designed to be consumed by AI
+  agents and LLMs. It codifies the prediction methodology as structured,
+  machine-readable Capri knowledge and grounds predictions in that knowledge
+  (retrieval-augmented reasoning, not a black box).
+- `KnowledgeEntry` records carry a stable `id`, `kind`, `topic`, `statement`,
+  `detail`, `tags`, `confidence`, `applies_to`, and `related` (cross-links),
+  forming a lightweight knowledge graph.
+- `KnowledgeBase.retrieve(query, top_k)` ranks entries by transparent
+  keyword/tag relevance so an agent pulls only the knowledge it needs.
+- `to_dict()` / `to_json()` emit a clean `capri-knowledge/v2` JSON schema for
+  programmatic ingestion; `render_for_llm()` produces a compact, labeled
+  context block optimized for LLM reasoning.
+- `KnowledgePredictor.predict(query)` retrieves relevant knowledge and returns
+  a structured, auditable `KnowledgePrediction` (direction, capped confidence,
+  reasoning, invalidation, caveats, and the knowledge IDs used) — with honesty
+  caveats wired in so it cannot overstate. `python -m market_intelligence.knowledge`
+  demos the full system.
 
 **Reporting** (`reporting.py`)
 - `MarketIntelligenceReport` assembling the standard nine-section report: market situation, developments, expectations, fundamental impact, technical/positioning, cross-market impact, prediction, risk/invalidation, and sourced verification.
@@ -155,4 +160,4 @@ Do not describe the current module as an AI prediction engine. It is a transpare
 
 ## Runtime and verification
 
-The repository supports Python 3.15.x. The whole module uses only the standard library. The committed contract tests cover every layer (127 tests across core, storage, prices, event windows, datasets, forecasting, news signals, knowledge and reporting) and run offline via `python -m unittest discover -s tests`. The repository's full quality workflow is the authoritative verification gate.
+The repository supports Python 3.15.x. The whole module uses only the standard library. The committed contract tests cover every layer (145 tests across core, storage, prices, event windows, datasets, forecasting, news signals, knowledge and reporting) and run offline via `python -m unittest discover -s tests`. The repository's full quality workflow is the authoritative verification gate.
