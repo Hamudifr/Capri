@@ -15,13 +15,16 @@ RESEARCH_ROOT = Path(__file__).resolve().parents[1] / "research"
 sys.path.insert(0, str(RESEARCH_ROOT))
 
 from market_intelligence.core import MarketEvent  # noqa: E402
+from market_intelligence.forecasting import PredictionScorecard  # noqa: E402
 from market_intelligence.news_signals import (  # noqa: E402
     EVENT_CATEGORIES,
     FeatureVector,
     SignalModel,
     WalkForwardValidator,
     build_features,
+    calibrate_probability,
     classify_event,
+    cross_asset_transmission,
     generate_forecast,
 )
 
@@ -297,6 +300,56 @@ class WalkForwardTests(unittest.TestCase):
             WalkForwardValidator(holdout_fraction=0.8)
         with self.assertRaises(ValueError):
             WalkForwardValidator(n_folds=1)
+
+
+class CrossAssetTests(unittest.TestCase):
+    def test_transmission_spreads_lean(self) -> None:
+        # A bullish source lean propagates to positively correlated assets.
+        result = cross_asset_transmission(
+            1.0, {"NASDAQ:A": 0.8, "NASDAQ:B": -0.3, "NASDAQ:C": 0.0},
+        )
+        self.assertGreater(result["NASDAQ:A"], 0.0)
+        self.assertLess(result["NASDAQ:B"], 0.0)
+        self.assertEqual(result["NASDAQ:C"], 0.0)
+
+    def test_transmission_is_dampened(self) -> None:
+        # Full correlation does not transmit the full lean — dampening applies.
+        result = cross_asset_transmission(1.0, {"X": 1.0}, dampening=0.5)
+        self.assertAlmostEqual(result["X"], 0.5)
+
+    def test_transmission_clamped(self) -> None:
+        result = cross_asset_transmission(
+            1.0, {"X": 1.0}, dampening=1.0,
+        )
+        self.assertLessEqual(result["X"], 1.0)
+
+    def test_transmission_rejects_bad_correlation(self) -> None:
+        with self.assertRaises(ValueError):
+            cross_asset_transmission(1.0, {"X": 1.5})
+
+
+class CalibrationTests(unittest.TestCase):
+    def test_no_records_returns_predicted(self) -> None:
+        self.assertEqual(calibrate_probability(0.7, PredictionScorecard()), 0.7)
+
+    def test_recalibrates_toward_empirical_rate(self) -> None:
+        # Model is overconfident: predicts 0.8 but is right only ~50%.
+        card = PredictionScorecard()
+        for _ in range(10):
+            card.add(0.8, 0.01)   # up
+            card.add(0.8, -0.01)  # down
+        # 50% up rate; calibration should pull 0.8 down toward ~0.5.
+        calibrated = calibrate_probability(0.8, card)
+        self.assertLess(calibrated, 0.8)
+        self.assertGreater(calibrated, 0.0)
+
+    def test_low_count_falls_back_to_overall(self) -> None:
+        # A single record in the bin is below min_count; use overall rate.
+        card = PredictionScorecard()
+        card.add(0.8, 0.01)
+        calibrated = calibrate_probability(0.8, card, min_count=5)
+        self.assertGreaterEqual(calibrated, 0.05)
+        self.assertLessEqual(calibrated, 0.95)
 
 
 if __name__ == "__main__":

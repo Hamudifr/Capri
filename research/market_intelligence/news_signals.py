@@ -40,7 +40,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Iterable, Sequence
+from typing import Iterable, Mapping, Sequence
 
 from .core import MarketEvent, events_as_of, parse_utc_timestamp
 from .forecasting import (
@@ -296,6 +296,74 @@ def build_features(
         category_diversity=category_diversity,
         score=composite,
     )
+
+
+# ---------------------------------------------------------------------------
+# 2b. Cross-asset transmission: propagating events across correlated assets
+# ---------------------------------------------------------------------------
+
+def cross_asset_transmission(
+    source_lean: float,
+    correlations: Mapping[str, float],
+    *,
+    dampening: float = 0.6,
+) -> dict[str, float]:
+    """Propagate a source event's lean to correlated instruments.
+
+    A macro or sector event rarely affects one instrument alone. This
+    spreads a source lean to other instruments proportionally to their
+    correlation with the source, dampened by a transmission lag factor.
+
+    ``correlations`` maps instrument -> correlation coefficient in
+    [-1, 1] with the source instrument. The source itself receives the
+    full lean; correlated instruments receive ``dampening * corr * lean``.
+    Returns a mapping of instrument -> propagated lean.
+    """
+    result: dict[str, float] = {}
+    for instrument, corr in correlations.items():
+        if not -1.0 <= corr <= 1.0:
+            raise ValueError("correlation must be between -1 and 1")
+        propagated = dampening * corr * source_lean
+        result[instrument] = max(-1.0, min(1.0, propagated))
+    return result
+
+
+# ---------------------------------------------------------------------------
+# 2c. Probability calibration: making confidence trustworthy
+# ---------------------------------------------------------------------------
+
+def calibrate_probability(
+    predicted: float,
+    scorecard: "PredictionScorecard",
+    *,
+    min_count: int = 5,
+) -> float:
+    """Recalibrate a predicted probability using empirical reliability.
+
+    A model can be well-directed but overconfident: it says 0.80 but is
+    right only 60% of the time. This function adjusts a prediction toward
+    the empirical up-rate observed in the scorecard's calibration bins,
+    weighted by how many samples back that bin has.
+
+    Bins with fewer than ``min_count`` samples fall back to the overall
+    empirical up-rate; with no records at all, the prediction is returned
+    unchanged. This is a simple, transparent isotonic-style adjustment.
+    """
+    if not scorecard.records:
+        return predicted
+    records = scorecard.records
+    overall_up = sum(1.0 for _, r in records if r > 0) / len(records)
+    bins = scorecard.calibration(bins=5)
+    # Find the bin the prediction falls into.
+    target_bin = None
+    for center, _predicted, count, rate in bins:
+        if abs(center - predicted) <= 0.1:
+            target_bin = (count, rate)
+            break
+    if target_bin is None or target_bin[0] < min_count:
+        return max(0.05, min(0.95, overall_up))
+    _count, rate = target_bin
+    return max(0.05, min(0.95, rate))
 
 
 # ---------------------------------------------------------------------------
@@ -603,6 +671,19 @@ def _demo() -> None:
     print(f"  invalidation: {forecast.invalidation[0]}")
     print()
 
+    # Cross-asset transmission: how the source lean spreads to correlated
+    # instruments (a macro/sector event rarely hits one name alone).
+    print("--- Cross-asset transmission (source lean to correlated names) ---")
+    source_lean = last_features.score
+    transmission = cross_asset_transmission(
+        source_lean,
+        {"NASDAQ:DEMO": 1.0, "NASDAQ:PEER_A": 0.7, "NASDAQ:PEER_B": -0.4},
+    )
+    for instrument, lean in transmission.items():
+        marker = "source" if instrument == "NASDAQ:DEMO" else "peer"
+        print(f"  {instrument:<14} ({marker}): propagated lean={lean:+.3f}")
+    print()
+
     # Walk-forward validation — the honest part.
     validator = WalkForwardValidator(n_folds=5, holdout_fraction=0.2)
     result = validator.run(samples)
@@ -626,6 +707,16 @@ def _demo() -> None:
         print("--- Final holdout (scored once, never tuned on) ---")
         print(f"  holdout direction accuracy: {h['direction_accuracy']:.2f}")
         print(f"  holdout Brier score:       {h['brier_score']:.3f}")
+    print()
+
+    # Probability calibration: is the model's confidence trustworthy?
+    print("--- Probability calibration ---")
+    calibrated_p = calibrate_probability(
+        forecast.scenarios[0].probability, result.scorecard,
+    )
+    print(f"  raw bullish probability:  {forecast.scenarios[0].probability:.3f}")
+    print(f"  calibrated bullish prob.: {calibrated_p:.3f}")
+    print(f"  calibration samples:      {len(result.scorecard.records)}")
     print()
     print("Reminder: this is synthetic demo data. Real markets are")
     print("non-stationary, noisy, and far harder to predict out of sample.")

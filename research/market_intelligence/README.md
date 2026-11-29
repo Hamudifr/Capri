@@ -55,9 +55,29 @@ This module is isolated under `research/` and is not part of Capri's production 
   folds train on the past and score the next slice out of sample, with a
   final holdout scored once and never tuned on. This is what separates a
   real method from a backtest that lies.
+- `cross_asset_transmission`: propagates a source event's lean to correlated
+  instruments, dampened by a transmission factor, so macro/sector events
+  can be followed across a basket rather than a single name.
+- `calibrate_probability`: recalibrates a predicted probability against the
+  empirical up-rate in the scorecard's calibration bins, so confidence is
+  measured rather than assumed.
 - A runnable `_demo()` (`python -m market_intelligence.news_signals`) shows
   the whole pipeline on synthetic data. It is illustrative, not real market
   data and not financial advice.
+
+**Structured knowledge** (`knowledge.py`)
+- A stdlib-only `KnowledgeBase` that codifies the prediction methodology as
+  reusable, queryable Capri knowledge: `KnowledgeEntry` records of kind
+  `principle`, `step`, `definition`, `rule`, or `caveat`.
+- `build_prediction_knowledge()` assembles the guiding principles (a forecast
+  is a probability distribution, not a guess; point-in-time correctness;
+  source quality and surprise over headline count; validation discipline),
+  the four pipeline steps, definitions, signal/validation rules, and the
+  honest caveats (nobody reliably predicts stocks; efficient and
+  non-stationary markets; overfitting is the norm; risk management matters
+  more than prediction; research, not advice).
+- `render_knowledge_report()` / `knowledge_summary()` render the base for
+  documentation and `python -m market_intelligence.knowledge` prints it.
 
 **Reporting** (`reporting.py`)
 - `MarketIntelligenceReport` assembling the standard nine-section report: market situation, developments, expectations, fundamental impact, technical/positioning, cross-market impact, prediction, risk/invalidation, and sourced verification.
@@ -135,4 +155,4 @@ Do not describe the current module as an AI prediction engine. It is a transpare
 
 ## Runtime and verification
 
-The repository supports Python 3.15.x. The whole module uses only the standard library. The committed contract tests cover every layer (109 tests across core, storage, prices, event windows, datasets, forecasting, news signals and reporting) and run offline via `python -m unittest discover -s tests`. The repository's full quality workflow is the authoritative verification gate.
+The repository supports Python 3.15.x. The whole module uses only the standard library. The committed contract tests cover every layer (127 tests across core, storage, prices, event windows, datasets, forecasting, news signals, knowledge and reporting) and run offline via `python -m unittest discover -s tests`. The repository's full quality workflow is the authoritative verification gate.
