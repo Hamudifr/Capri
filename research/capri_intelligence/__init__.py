@@ -26,6 +26,11 @@ the market-intelligence knowledge base:
   every claim to be backed by its cited evidence.
 - ``selfcorrect`` — the **SelfCorrector** that verifies claims, corrects the
   answer when they fail, and learns from every correction.
+- ``council`` — the **AgentCouncil** that deliberates across multiple agent
+  roles and cross-criticizes to beat a single agent's blind spots.
+- ``improver`` — the **SystemImprover** that runs the full self-improvement
+  cycle (consolidate, promote, calibrate, revise, learn) autonomously and
+  reports the delta.
 - ``reasoning`` — the **CapriAgent** that drives the whole loop: reason to a
   grounded answer (with optional self-critique), then reflect on outcomes to
   improve the system.
@@ -44,11 +49,20 @@ from capri_intelligence.claims import (
     ClaimVerifier,
     VerificationReport,
 )
+from capri_intelligence.council import (
+    AgentCouncil,
+    CouncilMember,
+    CouncilVerdict,
+)
 from capri_intelligence.core import CapriIntelligenceCore
 from capri_intelligence.ensemble import (
     EnsembleMember,
     EnsemblePrediction,
     SkillEnsemble,
+)
+from capri_intelligence.improver import (
+    ImprovementReport,
+    SystemImprover,
 )
 from capri_intelligence.knowledge_refinery import (
     EvidenceRecord,
@@ -96,6 +110,11 @@ __all__ = [
     "VerificationReport",
     "SelfCorrector",
     "SelfCorrectionResult",
+    "AgentCouncil",
+    "CouncilMember",
+    "CouncilVerdict",
+    "SystemImprover",
+    "ImprovementReport",
     "EnsembleMember",
     "EnsemblePrediction",
     "SkillEnsemble",

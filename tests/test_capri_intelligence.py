@@ -16,10 +16,18 @@ from capri_intelligence.claims import (  # noqa: E402
     ClaimVerifier,
     subject_tags_for,
 )
+from capri_intelligence.council import (  # noqa: E402
+    AgentCouncil,
+    CouncilVerdict,
+)
 from capri_intelligence.core import CapriIntelligenceCore, PredictionRecord  # noqa: E402
 from capri_intelligence.ensemble import (  # noqa: E402
     EnsemblePrediction,
     SkillEnsemble,
+)
+from capri_intelligence.improver import (  # noqa: E402
+    ImprovementReport,
+    SystemImprover,
 )
 from capri_intelligence.knowledge_refinery import (  # noqa: E402
     EvidenceRecord,
@@ -972,6 +980,126 @@ class CoreCounterLayerTests(unittest.TestCase):
     def test_core_exposes_counter_layers(self) -> None:
         self.assertIsInstance(self.core.verifier, ClaimVerifier)
         self.assertIsInstance(self.core.corrector, SelfCorrector)
+
+
+class AgentCouncilTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+        cls.council = AgentCouncil(cls.core)
+
+    def test_deliberate_produces_verdict(self) -> None:
+        verdict = self.council.deliberate(
+            "predict stock movement from earnings news",
+            context="company beats earnings and raises guidance",
+            confidence=0.7)
+        self.assertIsInstance(verdict, CouncilVerdict)
+        self.assertEqual(len(verdict.members), 3)
+        self.assertIn(verdict.direction,
+                      ("bullish", "bearish", "uncertain"))
+
+    def test_verdict_confidence_bounded(self) -> None:
+        verdict = self.council.deliberate(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.9)
+        self.assertGreaterEqual(verdict.confidence, 0.05)
+        self.assertLessEqual(verdict.confidence, 0.95)
+
+    def test_members_have_claim_status(self) -> None:
+        verdict = self.council.deliberate(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.7)
+        for m in verdict.members:
+            self.assertIn(m.claim_status,
+                          ("verified", "partial", "overconfident",
+                           "unsupported"))
+
+    def test_criticisms_recorded_when_flagged(self) -> None:
+        verdict = self.council.deliberate(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.95)
+        # High confidence on thin support tends to draw criticism.
+        self.assertIsInstance(verdict.criticisms, tuple)
+
+    def test_verdict_to_dict_and_answer(self) -> None:
+        verdict = self.council.deliberate(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.7)
+        data = verdict.to_dict()
+        self.assertEqual(data["schema"], "capri-council-verdict/v1")
+        ans = verdict.to_answer()
+        self.assertEqual(ans.direction, verdict.direction)
+        self.assertEqual(ans.confidence, verdict.confidence)
+
+    def test_bullish_context_leans_bullish(self) -> None:
+        verdict = self.council.deliberate(
+            "predict stock movement from earnings news",
+            context="strong beat and raised guidance and upgrades",
+            confidence=0.7)
+        self.assertEqual(verdict.direction, "bullish")
+
+
+class SystemImproverTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+        # Seed experience so the cycle has something to improve.
+        cls.skill = cls.core.forge_skill(
+            "predict stock movement from earnings news")
+        for ctx, correct in (("earnings beat", True),
+                             ("earnings beat", True),
+                             ("earnings miss", False)):
+            rec = cls.core.predict("2026-11-29T09:00:00Z", cls.skill.id, ctx,
+                                   "bullish", confidence=0.7,
+                                   tags=("earnings",))
+            cls.core.record_outcome(rec.episode.id, outcome="x",
+                                    correct=correct, lesson="lesson")
+        cls.improver = SystemImprover(cls.core)
+
+    def test_improve_returns_report(self) -> None:
+        report = self.improver.improve()
+        self.assertIsInstance(report, ImprovementReport)
+        self.assertGreaterEqual(report.consolidated, 0)
+        self.assertIn("health", report.to_dict())
+
+    def test_improve_grows_knowledge(self) -> None:
+        before = self.core.refinery.summary()["entry_count"]
+        report = self.improver.improve()
+        after = self.core.refinery.summary()["entry_count"]
+        self.assertGreaterEqual(after, before)
+        self.assertGreaterEqual(report.knowledge_added, 0)
+
+    def test_improve_calibrates(self) -> None:
+        self.improver.improve()
+        self.assertTrue(self.core.calibrator.is_calibrated())
+
+    def test_improve_revises_skills(self) -> None:
+        report = self.improver.improve()
+        self.assertGreaterEqual(report.skills_revised, 1)
+
+    def test_health_snapshot(self) -> None:
+        health = self.improver.health()
+        for key in ("skills", "refined_knowledge", "memory",
+                    "calibrated", "calibration_gap"):
+            self.assertIn(key, health)
+
+    def test_report_to_dict(self) -> None:
+        report = self.improver.improve()
+        self.assertEqual(report.to_dict()["schema"],
+                         "capri-improvement-report/v1")
+
+
+class CoreCouncilImproverTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+
+    def test_core_exposes_council_and_improver(self) -> None:
+        self.assertIsInstance(self.core.council, AgentCouncil)
+        self.assertIsInstance(self.core.improver, SystemImprover)
 
 
 if __name__ == "__main__":

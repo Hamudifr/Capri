@@ -61,11 +61,17 @@ knowledge ──forge──▶ skills ──predict──▶ memory (episodes)
 - `SelfCorrector.reason_checked(goal)` — wraps the agent: reason → verify the answer's claims → **correct** (lower confidence to the evidence's support, attach an explicit correction note) if any claim is unsupported/partial/overconfident.
 - `learn()` — turns every recorded correction into a durable knowledge rule, so a repeated overclaim becomes a guardrail rather than a repeated mistake. Verification counters the error; the correction feeds back into knowledge so the system is less likely to repeat it.
 
+**The agent council (`council.py`) — beat a single agent**
+- `AgentCouncil.deliberate(goal)` — several complementary roles (analyst, skeptic, risk) reason on the same goal, **cross-criticize** each other's claims, and a judge synthesizes a `CouncilVerdict`. Each role's vote is weighted by how well its claim survived review; confidence is discounted by disagreement and by how many claims were criticized. Adversarial review makes a single biased answer harder to slip through.
+
+**The system improver (`improver.py`) — improve everything at once**
+- `SystemImprover.improve()` — the autonomous controller that runs the full self-improvement cycle in one pass: consolidate memory → promote insights → calibrate → backtest and revise skills → learn corrections, and returns an `ImprovementReport` with the delta and current `health()`. This is the "overcome everything" unification — the whole system advances together and the improvement is inspectable.
+
 **The Capri Agent (`reasoning.py`)**
 - `CapriAgent` — drives the whole loop end to end. `reason(goal)` retrieves knowledge, forges/selects a skill, produces a structured, caveated, capped `AgentAnswer` grounded in the knowledge, and stores the prediction as an episode. `reason(..., with_critique=True)` self-critiques the answer and only lowers confidence toward honesty. `critique()` exposes the transparency check (strengths, weaknesses, flags). `reflect(episode)` records feedback, revises the skill as a living skill, and promotes memory insights into knowledge — every outcome improves the system.
 
 **The unified core (`core.py`)**
-- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, `.calibrator`, `.verifier`, and `.corrector` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, combine skills into a consensus, verify claims, and self-correct — all layers improve over time.
+- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, `.calibrator`, `.verifier`, `.corrector`, `.council`, and `.improver` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, combine skills into a consensus, verify claims, self-correct, deliberate across roles, and run the full improvement cycle — all layers improve over time.
 
 ## Running it
 
@@ -81,6 +87,8 @@ PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.simulation
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.ensemble
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.claims
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.selfcorrect
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.council
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.improver
 ```
 
 ## Verification

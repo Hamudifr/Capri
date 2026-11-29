@@ -73,6 +73,8 @@ class CapriIntelligenceCore:
         self._calibrator = None
         self._verifier = None
         self._corrector = None
+        self._council = None
+        self._improver = None
 
     @property
     def agent(self):
@@ -129,6 +131,22 @@ class CapriIntelligenceCore:
             from capri_intelligence.selfcorrect import SelfCorrector
             self._corrector = SelfCorrector(self)
         return self._corrector
+
+    @property
+    def council(self):
+        """The AgentCouncil that deliberates across multiple agent roles."""
+        if self._council is None:
+            from capri_intelligence.council import AgentCouncil
+            self._council = AgentCouncil(self)
+        return self._council
+
+    @property
+    def improver(self):
+        """The SystemImprover that runs the full self-improvement cycle."""
+        if self._improver is None:
+            from capri_intelligence.improver import SystemImprover
+            self._improver = SystemImprover(self)
+        return self._improver
 
     # -- Skills -----------------------------------------------------------
 
