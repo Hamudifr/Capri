@@ -431,3 +431,24 @@ Integration demo: a host collector with counter `requests`, gauge `load`, and
 timer `latency_ms` (max_samples=3) records 13 observations and evicts 4,
 reporting per-metric stats (e.g. latency mean 21.33 over the 3 retained
 samples).
+
+## S28 — SQLite Online-Backup Primitive (`sqlite_backup.py`)
+
+`backup_sqlite_database` is the shared, security-conscious SQLite online-backup
+primitive used by five Capri stores (agent_forum, budgets, goals, memory,
+tasks). It produced a consistent private snapshot via SQLite's online backup
+API (which includes committed WAL content), validated it with
+`integrity_check` + `foreign_key_check`, and published it with
+`publish_no_replace` — but had **no direct test coverage**.
+
+**Added `tests/test_sqlite_backup.py` (16 tests)** pinning the primitive:
+
+- **Happy path**: publishes a consistent snapshot; returns the absolute
+  destination path; copies committed WAL content; source remains usable after.
+- **Validation/rejection**: empty/whitespace destination, destination == source
+  (including after abspath), missing parent, existing destination, symlink
+  parent, non-directory parent.
+- **Failure semantics**: validator failure raises the configured error type and
+  leaves no destination or temp artifacts; custom error type propagates; no
+  temp files after success.
+- **File modes**: published backup is owner-only (0600).
