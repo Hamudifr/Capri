@@ -8,6 +8,7 @@ became ``"True"``).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import unittest
 
@@ -15,6 +16,7 @@ from capri_core.canonical_json import (
     CanonicalJsonError,
     canonical_json,
     canonical_json_bytes,
+    content_digest,
 )
 
 
@@ -146,6 +148,48 @@ class TestCrossModuleConsistency(unittest.TestCase):
             "record": {"tags": ["a", "b"], "id": "r1"},
         }
         self.assertEqual(canonical_json(value), canonical_json(reordered))
+
+
+class TestContentDigest(unittest.TestCase):
+    """content_digest is the SHA-256 of the canonical form — one digest per value."""
+
+    def test_digest_is_64_hex_chars(self) -> None:
+        digest = content_digest({"a": 1})
+        self.assertEqual(len(digest), 64)
+        self.assertTrue(all(c in "0123456789abcdef" for c in digest))
+
+    def test_digest_matches_canonical_sha256(self) -> None:
+        value = {"b": 2, "a": 1}
+        expected = hashlib.sha256(
+            canonical_json(value, as_bytes=True)
+        ).hexdigest()
+        self.assertEqual(content_digest(value), expected)
+
+    def test_digest_is_deterministic(self) -> None:
+        value = {"record": {"id": "r1"}, "meta": {"z": 1, "a": 2}}
+        self.assertEqual(content_digest(value), content_digest(value))
+
+    def test_digest_independent_of_key_order(self) -> None:
+        self.assertEqual(
+            content_digest({"a": 1, "b": 2}),
+            content_digest({"b": 2, "a": 1}),
+        )
+
+    def test_digest_differs_for_different_values(self) -> None:
+        self.assertNotEqual(content_digest({"a": 1}), content_digest({"a": 2}))
+
+    def test_digest_scalar_boolean_uses_canonical_form(self) -> None:
+        # Same divergence fix: digest of True must match canonical "true".
+        expected = hashlib.sha256(b"true").hexdigest()
+        self.assertEqual(content_digest(True), expected)
+
+    def test_digest_rejects_non_serializable(self) -> None:
+        with self.assertRaises(CanonicalJsonError):
+            content_digest({"x": object()})
+
+    def test_digest_rejects_nan(self) -> None:
+        with self.assertRaises(CanonicalJsonError):
+            content_digest({"x": float("nan")})
 
 
 if __name__ == "__main__":

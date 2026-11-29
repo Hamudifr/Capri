@@ -33,13 +33,14 @@ from .canonical_json import (
     CanonicalJsonError,
     canonical_json,
     canonical_json_bytes,
+    content_digest,
 )
 from .validation import RecordValidationError, contains_surrogate, validate_record
 
 __all__ = [
     "EvaluationRecord", "EvidenceStage", "EvaluatorType", "Status",
     "RecordValidationError", "contains_surrogate", "validate_record",
-    "CanonicalJsonError", "canonical_json", "canonical_json_bytes",
+    "CanonicalJsonError", "canonical_json", "canonical_json_bytes", "content_digest",
     "HashChainLedger",
     "LedgerIntegrityError", "HealthState", "build_health_report",
     "StrategyEvaluation", "StrategyEvaluationError", "StrategyMetrics",

@@ -522,3 +522,21 @@ produce different digests, silently breaking cross-module integrity.
 
 Adoption of the per-module call sites is a deliberate, test-verified follow-up
 (error-type contracts differ per module), not a blind bulk replace.
+
+## S32 — Content-Addressing Digest (`content_digest`)
+
+Companion to S31. Capri integrity modules repeatedly compute
+``hashlib.sha256(_canonical(value)).hexdigest()`` (action capsule, ledger,
+execution evidence, ...). ``content_digest(value)`` is the single
+content-addressing primitive: the SHA-256 hex digest of the value's canonical
+JSON form, built on ``canonical_json``.
+
+- Guarantees one digest per value everywhere; raises ``CanonicalJsonError`` for
+  non-serializable / non-finite input.
+- **Backward-compatible**: verified to produce the exact same digest as
+  ``action_capsule``'s existing ``hashlib.sha256(_canonical(...)).hexdigest()``
+  pattern for an identical payload, so existing call sites can adopt it as a
+  safe drop-in.
+- Wired into ``capri_core/__init__.py``. 34 total tests in
+  ``tests/test_canonical_json.py`` cover determinism, scalar handling, return
+  types, rejections, cross-module consistency, and digest correctness.

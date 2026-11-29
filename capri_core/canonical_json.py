@@ -28,6 +28,7 @@ The contract is deliberately explicit:
 
 from __future__ import annotations
 
+import hashlib
 import json
 from typing import Any
 
@@ -37,6 +38,7 @@ __all__ = [
     "CanonicalJsonError",
     "canonical_json",
     "canonical_json_bytes",
+    "content_digest",
 ]
 
 
@@ -75,3 +77,15 @@ def canonical_json(value: Any, *, as_bytes: bool = False) -> str | bytes:
 def canonical_json_bytes(value: Any) -> bytes:
     """Convenience wrapper returning the canonical form as UTF-8 ``bytes``."""
     return canonical_json(value, as_bytes=True)
+
+
+def content_digest(value: Any) -> str:
+    """Return the SHA-256 hex digest of ``value``'s canonical JSON form.
+
+    The single content-addressing primitive for Capri integrity modules: every
+    module that hashes a canonical payload (ledger, action capsule, execution
+    evidence, ...) should use this so the same value always yields the same
+    digest everywhere. Raises ``CanonicalJsonError`` if ``value`` is not
+    canonically serializable.
+    """
+    return hashlib.sha256(canonical_json(value, as_bytes=True)).hexdigest()
