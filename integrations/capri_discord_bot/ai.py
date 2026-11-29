@@ -18,8 +18,16 @@ import os
 import urllib.error
 import urllib.request
 
-# A stable, fast model with a generous free tier. Overridable via GEMINI_MODEL.
-DEFAULT_MODEL = "gemini-2.5-flash"
+# Primary model — Google retires old model IDs over time, so keep a fallback
+# chain. complete() tries each in order; on a 404 (model unavailable) it
+# automatically moves to the next, and reports a clear error if all fail.
+# Overridable via GEMINI_MODEL.
+DEFAULT_MODEL = "gemini-3.8-flash"
+FALLBACK_MODELS = [
+    "gemini-3.8-flash",
+    "gemini-3.5-flash",
+    "gemini-3.1-flash-lite",
+]
 API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 
@@ -58,7 +66,11 @@ def parse_response(data: dict) -> str:
 
 
 class GeminiClient:
-    """Minimal, dependency-free client for the Gemini generateContent API."""
+    """Minimal, dependency-free client for the Gemini generateContent API.
+
+    A list of candidate models is tried in order; if a model is unavailable
+    (HTTP 404 — Google retires model IDs), the next one is used automatically.
+    """
 
     def __init__(self, api_key: str, model: str = DEFAULT_MODEL,
                  base: str = API_BASE):
@@ -66,14 +78,21 @@ class GeminiClient:
         self.model = model
         self.base = base
 
-    def complete(self, system: str, history: list[dict]) -> str:
-        """Send a chat request and return the assistant's reply text.
+    def _models(self) -> list[str]:
+        """The ordered list of models to try: the chosen one first, then fallbacks."""
+        seen: list[str] = []
+        for m in [self.model, *FALLBACK_MODELS]:
+            if m and m not in seen:
+                seen.append(m)
+        return seen
 
-        Raises :class:`GeminiError` on any failure (rate limit, network,
-        malformed response) with a message safe to show the user.
+    def _request(self, model: str, payload: dict) -> str:
+        """Send one generateContent request for ``model``; return reply text.
+
+        Raises :class:`GeminiError`. The ``model_unavailable`` flag is set on
+        the raised error when the failure is a 404 (so the caller can fall back).
         """
-        payload = build_payload(system, history)
-        url = f"{self.base}/models/{self.model}:generateContent?key={self.api_key}"
+        url = f"{self.base}/models/{model}:generateContent?key={self.api_key}"
         req = urllib.request.Request(
             url,
             data=json.dumps(payload).encode("utf-8"),
@@ -97,7 +116,9 @@ class GeminiClient:
                     ) else str(raw)
                 except Exception:
                     body = ""
-            raise GeminiError(f"Gemini API error {exc.code}. {body[:200]}")
+            err = GeminiError(f"Gemini API error {exc.code}. {body[:200]}")
+            err.model_unavailable = exc.code == 404
+            raise err
         except (urllib.error.URLError, OSError) as exc:
             raise GeminiError(f"Can't reach the Gemini API: {exc}")
 
@@ -105,6 +126,30 @@ class GeminiClient:
         if not text:
             raise GeminiError("Gemini returned an empty reply — try again.")
         return text
+
+    def complete(self, system: str, history: list[dict]) -> str:
+        """Send a chat request and return the assistant's reply text.
+
+        Tries each model in the fallback chain; if a model is unavailable
+        (404) it transparently moves to the next. Raises :class:`GeminiError`
+        on any unrecoverable failure (rate limit, network, all models gone).
+        """
+        payload = build_payload(system, history)
+        last_error: GeminiError | None = None
+        for model in self._models():
+            try:
+                return self._request(model, payload)
+            except GeminiError as exc:
+                if getattr(exc, "model_unavailable", False):
+                    last_error = exc
+                    continue  # try the next model
+                raise  # non-404 error: don't fall back
+        if last_error is not None:
+            raise GeminiError(
+                "None of the available Gemini models responded "
+                f"({last_error})."
+            )
+        raise GeminiError("No Gemini models configured.")
 
 
 def build_ai():

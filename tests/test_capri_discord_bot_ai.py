@@ -144,7 +144,64 @@ class BuildAiTests(unittest.TestCase):
             "os.environ", {"GEMINI_API_KEY": "AIza-xyz"}, clear=True
         ):
             ai = build_ai()
-        self.assertEqual(ai.model, "gemini-2.5-flash")
+        self.assertEqual(ai.model, "gemini-3.8-flash")
+
+
+class FallbackTests(unittest.TestCase):
+    def test_falls_back_on_404(self):
+        import urllib.error
+
+        client = GeminiClient("AIza-test", model="gemini-retired")
+
+        def make_404(*args, **kwargs):
+            err = urllib.error.HTTPError("http://x", 404, "Not Found", {}, None)
+            err.model_unavailable = True
+            return err
+
+        # First model (retired) -> 404, second model succeeds.
+        with mock.patch(
+            "integrations.capri_discord_bot.ai.urllib.request.urlopen",
+            side_effect=[
+                make_404(),
+                _fake_response(
+                    {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
+                ),
+            ],
+        ):
+            out = client.complete("SYS", [{"role": "user", "text": "hi"}])
+        self.assertEqual(out, "ok")
+
+    def test_raises_when_all_models_fail(self):
+        import urllib.error
+
+        client = GeminiClient("AIza-test", model="gemini-retired")
+
+        def raise_404(*args, **kwargs):
+            err = urllib.error.HTTPError("http://x", 404, "Not Found", {}, None)
+            err.model_unavailable = True
+            raise err
+
+        # Every model returns 404.
+        with mock.patch(
+            "integrations.capri_discord_bot.ai.urllib.request.urlopen",
+            side_effect=raise_404,
+        ):
+            with self.assertRaises(GeminiError) as ctx:
+                client.complete("SYS", [{"role": "user", "text": "hi"}])
+        self.assertIn("None of the available Gemini models", str(ctx.exception))
+
+    def test_non_404_error_does_not_fall_back(self):
+        import urllib.error
+
+        client = GeminiClient("AIza-test", model="gemini-primary")
+        err = urllib.error.HTTPError("http://x", 500, "Server Error", {}, None)
+        with mock.patch(
+            "integrations.capri_discord_bot.ai.urllib.request.urlopen",
+            side_effect=err,
+        ):
+            with self.assertRaises(GeminiError) as ctx:
+                client.complete("SYS", [{"role": "user", "text": "hi"}])
+        self.assertIn("500", str(ctx.exception))
 
 
 if __name__ == "__main__":
