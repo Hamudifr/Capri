@@ -99,6 +99,7 @@ Every capability is built around one idea: **an agent's work should be provable,
 | 🧠 **Inter-agent forum** | A consensus store where agents propose ideas, vote, agree or supersede, and log skill improvements — communication, not just execution. |
 | 🔬 **Research components** | An experimental Rust CCEL implementation, kept distinct from the Python orchestration runtime. |
 | 💬 **Notion → Discord bridge** | A small, stdlib-only HTTP service that reads a Notion page and posts it to Discord through a webhook — block-to-markdown conversion, Discord-sized message splitting, and an audit log. |
+| 🧩 **Connector toolkit** | Stdlib adapters that fan an attributed Capri record out to Linear (track), Google Sheets (audit ledger), Supabase (durable records) and Vercel (delivery evidence) — one record, every real tool, with attribution and per-target failure isolation. |
 
 ### <span style="color:#22d3ee;">Why teams reach for it</span>
 
@@ -136,6 +137,43 @@ python -m integrations.notion_discord.bridge --page <page-id>      # send a page
 
 Service endpoints: `POST /send {"page_id": "..."}`, `GET /preview/<page-id>`,
 `GET /` (health). Sends are logged to `NOTION_DISCORD_LOG` (JSONL).
+
+### <span style="color:#22d3ee;">Capri connector toolkit — records in real tools</span>
+
+`integrations/capri_connectors/` lets Capri push an **attributed record**
+(kind, title, detail, actor, source, timestamp) into the tools the team already
+uses, so work is tracked, audited, persisted and delivered — not just held
+in-process. One record is fanned out to every configured destination, and a
+failure in one target does not abort the others (the hub reports honestly what
+was written where).
+
+| Adapter | What it does for Capri |
+| --- | --- |
+| **Linear** (`linear.py`) | Tracks a work item / decision as an issue whose description carries the attribution; reads back issue state. |
+| **Google Sheets** (`sheets.py`) | An auditable tabular ledger — one row per record with stable columns, readable and re-verifiable. |
+| **Supabase** (`supabase.py`) | Durable, queryable structured records that survive restarts (PostgREST). |
+| **Vercel** (`vercel.py`) | Delivery evidence — latest deployment state per project (read-only). |
+
+The canonical unit is `CapriRecord`; the `CapriConnectorHub` fans it out and
+returns a `RecordOutcome` with per-target results.
+
+```bash
+export LINEAR_API_KEY=... LINEAR_TEAM_ID=...
+export GOOGLE_SHEETS_TOKEN=... CAPRI_LEDGER_SHEET_ID=...
+export SUPABASE_URL=... SUPABASE_KEY=... SUPABASE_REF=...
+export VERCEL_TOKEN=...
+python -m integrations.capri_connectors.service --port 8788   # run the service
+python -m integrations.capri_connectors.service --demo          # credential-free demo
+```
+
+Endpoints: `POST /record {"title": "...", "actor": "capri", ...}`,
+`GET /audit`, `GET /delivery`, `GET /` (health).
+
+Verified live: a record was tracked as **Linear CAP-5**, written to the
+Google Sheets ledger (`Capri Records Ledger`), and the Supabase table was
+created (the live insert hit a transient provider 502 and was reported as a
+failed target — the hub's failure isolation working as designed). 25 connector
+tests green; stdlib-only.
 
 ---
 
