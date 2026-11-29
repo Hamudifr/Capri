@@ -99,8 +99,17 @@ implementations:
 - `rust/ccel-core/` — Rust reference (`lib.rs`, benches, examples),
   `rust-toolchain.toml` pins stable + clippy + rustfmt.
 
-The shared concept is **CCEL** (claim-carrying execution ledger), implemented
-across Python/C/Rust.
+The shared concept is **CCEL** — **Causal Compression and Experiment Loop**, a
+research-only, non-LLM cognitive component (see `docs/CCEL_RESEARCH_PROTOTYPE.md`).
+It learns a bounded family of grid-transformation programs from examples,
+predicts unseen inputs, and selects an informative supplied probe; it preserves
+ambiguity among equally shallow (minimum-depth) consistent programs. The
+canonical CCEL computational core is the **Rust** implementation
+(`rust/ccel-core` — a bounded program-synthesis DSL over 30×30 integer grids,
+integrated via PR #143); Python is for Capri orchestration/integration, not the
+canonical CCEL engine. **C** (`c/ccel.c`) is a parity reference, and
+`benchmarks/ccel-transfer/` is a held-out transfer pilot. (An earlier version
+of this doc mislabeled CCEL as "claim-carrying execution ledger" — corrected.)
 
 ## Supabase / skills / CI
 
