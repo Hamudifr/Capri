@@ -143,6 +143,11 @@ from .swarm import (
     SwarmTask,
     task_id_for,
 )
+from .swarm_learning import (
+    SwarmLearningError,
+    SwarmSkillLedger,
+    combine_learning,
+)
 from .goal_reports import GoalEvidenceReport, GoalReport, build_goal_report
 from .goals import (
     GoalConflictError, GoalError, GoalIdempotencyConflict, GoalNotFoundError,
@@ -291,6 +296,9 @@ __all__ = [
     "SwarmResult",
     "SwarmTask",
     "task_id_for",
+    "SwarmLearningError",
+    "SwarmSkillLedger",
+    "combine_learning",
     "NotionKnowledgeGraphProvider",
     "create_notion_knowledge_graph_provider_from_environment",
     "ToolOrchestrator",

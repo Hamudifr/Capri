@@ -171,8 +171,12 @@ class SwarmDispatcher:
     routing, aggregation, and the evidence boundary — never execution authority.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, skill_ledger: object | None = None) -> None:
         self._agents: dict[str, SwarmAgent] = {}
+        # Optional SwarmSkillLedger (from .swarm_learning). When present,
+        # routing prefers the agent with the highest proven skill for the
+        # required capability, so the swarm improves over time.
+        self._skills = skill_ledger
 
     def register_agent(self, agent: SwarmAgent) -> SwarmAgent:
         if type(agent) is not SwarmAgent:
@@ -188,13 +192,17 @@ class SwarmDispatcher:
     def _best_agent(self, task: SwarmTask) -> SwarmAgent | None:
         """Pick the agent whose capabilities best cover the required one.
 
-        Among agents that have the required capability, prefer the one with the
-        most total capabilities (most specialized/capable); ties broken by id.
+        When a skill ledger is attached, prefer the capable agent with the
+        highest proven skill for the required capability (long-horizon
+        self-improvement). Otherwise prefer the most capable specialist, with
+        ties broken by the smallest agent id for determinism.
         """
         candidates = [a for a in self._agents.values()
                       if task.required_capability in a.capabilities]
         if not candidates:
             return None
+        if self._skills is not None and hasattr(self._skills, "ranked_agents"):
+            return self._skills.ranked_agents(task, candidates)[0]
         max_caps = max(len(a.capabilities) for a in candidates)
         top = [a for a in candidates if len(a.capabilities) == max_caps]
         return min(top, key=lambda a: a.agent_id)

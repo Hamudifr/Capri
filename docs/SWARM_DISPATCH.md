@@ -62,6 +62,25 @@ against the provenance-tagged fact foundation, and a contradicting known fact
 refutes it. This is how the swarm stays honest: **routing is cheap, evidence is
 the gate**.
 
+## Skill learning — a swarm that improves
+
+`capri_runtime/swarm_learning.py` adds long-horizon self-improvement. A
+`SwarmSkillLedger` tracks per-`(agent, capability)` skill confidence, updated
+from each dispatch result's proof:
+
+- **verified** → skill rises toward the reported confidence (first proven result
+  sets it; later ones use a bounded EMA capped at the observed confidence).
+- **refuted** → skill halves (evidence against the agent).
+- **unverified / partial** → no change (absence of proof is not proof).
+
+Skills are per-`(agent, capability)`, so a generalist proven at `code` does not
+inflate its `math` skill. Pass a ledger to `SwarmDispatcher(skill_ledger=...)`
+and routing switches from capability-only to **skill-preferring**: among agents
+that have the required capability, the one with the highest proven skill wins
+(ties → most capabilities → smallest id). Call `combine_learning(ledger, outcome)`
+after a dispatch to feed the round back in. The swarm therefore gets better the
+more verified work it does — without any manual tuning.
+
 ## Testing
 
 `tests/test_swarm.py` — 38 offline tests covering agent/task validation,
@@ -69,4 +88,8 @@ capability routing (match / no-match / most-capable / tie), verification
 aggregation (verified / partial / failed), weakest-confidence bounding,
 multi-agent dispatch, and bounds.
 
-Run: `python -m unittest tests.test_swarm`
+`tests/test_swarm_learning.py` — 27 offline tests covering skill updates
+(verified / refuted / no-op, isolation, never-inflate ceiling), ranking, and
+dispatcher integration (the ledger drives routing after learning).
+
+Run: `python -m unittest tests.test_swarm tests.test_swarm_learning`
