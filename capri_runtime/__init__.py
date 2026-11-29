@@ -131,6 +131,18 @@ from .memory import MemoryErrorBase, MemoryNotFoundError, MemoryProvider, Memory
 from .notion_memory import MemorySyncError, NotionMemoryAdapter, NotionMemoryTransport
 from .notion_rest import NotionRateLimitError, NotionRESTTransport, NotionTransportError, create_notion_memory_adapter_from_environment
 from .goal_coordinator import GoalCoordinator, GoalExecution
+from .swarm import (
+    SWARM_FAILED,
+    SWARM_PARTIAL,
+    SWARM_VERIFIED,
+    SwarmAgent,
+    SwarmDispatcher,
+    SwarmError,
+    SwarmOutcome,
+    SwarmResult,
+    SwarmTask,
+    task_id_for,
+)
 from .goal_reports import GoalEvidenceReport, GoalReport, build_goal_report
 from .goals import (
     GoalConflictError, GoalError, GoalIdempotencyConflict, GoalNotFoundError,
@@ -269,6 +281,16 @@ __all__ = [
     "UNVERIFIABLE",
     "proof_id_for",
     "verify_claim",
+    "SWARM_FAILED",
+    "SWARM_PARTIAL",
+    "SWARM_VERIFIED",
+    "SwarmAgent",
+    "SwarmDispatcher",
+    "SwarmError",
+    "SwarmOutcome",
+    "SwarmResult",
+    "SwarmTask",
+    "task_id_for",
     "NotionKnowledgeGraphProvider",
     "create_notion_knowledge_graph_provider_from_environment",
     "ToolOrchestrator",
