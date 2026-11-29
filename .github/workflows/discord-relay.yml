@@ -47,10 +47,16 @@ jobs:
               headers={"Content-Type": "application/json"})
           try:
               with urllib.request.urlopen(req, timeout=30) as resp:
-                  print(f"Discord relay OK: HTTP {resp.status}")
+                  print(f"::notice::Discord relay OK: HTTP {resp.status}")
           except urllib.error.HTTPError as e:
               detail = e.read().decode("utf-8", "replace")[:300]
-              raise SystemExit(f"Discord relay failed: HTTP {e.code}: {detail}")
+              # Emit as an annotation so the failure reason is readable via the
+              # API even when the raw log host is unreachable.
+              print(f"::error::Discord relay failed: HTTP {e.code}: {detail}")
+              raise SystemExit(1)
+          except Exception as e:
+              print(f"::error::Discord relay failed: {type(e).__name__}: {e}")
+              raise SystemExit(1)
           PY
         env:
           CONTENT: ${{ inputs.content }}
