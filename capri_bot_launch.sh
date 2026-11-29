@@ -22,6 +22,7 @@
 #   bash launch.sh status     -> show whether the bot process is actually alive
 #   bash launch.sh log        -> show the bot's log file (last 50 lines)
 #   bash launch.sh settoken 'TOKEN'   -> set the bot token without an editor
+#   bash launch.sh setkey 'KEY'       -> set the Gemini AI key without an editor
 
 set -e
 
@@ -87,7 +88,12 @@ do_setup() {
 # Fill in at least DISCORD_BOT_TOKEN. The rest are optional — leave blank to
 # skip a connector. Edit with:  bash launch.sh edit
 #
+# --- Required ---
 DISCORD_BOT_TOKEN=
+
+# Free Gemini AI key for conversation (get one at https://aistudio.google.com,
+# no credit card needed). Leave blank to disable talking, keep commands only.
+GEMINI_API_KEY=
 
 # Optional connector tokens (so !capri record fans out to your tools):
 # LINEAR_API_KEY=
@@ -220,6 +226,21 @@ do_settoken() {
   ok "Bot token saved to $ENV_FILE"
 }
 
+# --- set the Gemini AI key without any editor ---------------------------
+# Usage: bash launch.sh setkey 'AIza...'
+do_setkey() {
+  if [ -z "${1:-}" ]; then
+    die "No key given. Usage:  bash launch.sh setkey 'your-gemini-key'"
+  fi
+  if [ ! -f "$ENV_FILE" ]; then
+    : > "$ENV_FILE"
+  fi
+  grep -v '^GEMINI_API_KEY=' "$ENV_FILE" 2>/dev/null > "$ENV_FILE.tmp" || true
+  printf "GEMINI_API_KEY='%s'\n" "$1" >> "$ENV_FILE.tmp"
+  mv "$ENV_FILE.tmp" "$ENV_FILE"
+  ok "Gemini AI key saved to $ENV_FILE"
+}
+
 # --- main ------------------------------------------------------------------
 case "${1:-setup}" in
   setup)    do_setup ;;
@@ -229,5 +250,6 @@ case "${1:-setup}" in
   log)      do_log ;;
   edit)     do_edit ;;
   settoken) do_settoken "$2" ;;
-  *)        die "Unknown command: $1 (use setup|start|stop|status|log|edit|settoken)" ;;
+  setkey)    do_setkey "$2" ;;
+  *)        die "Unknown command: $1 (use setup|start|stop|status|log|edit|settoken|setkey)" ;;
 esac
