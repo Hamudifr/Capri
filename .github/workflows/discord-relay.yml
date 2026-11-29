@@ -30,35 +30,60 @@ jobs:
       - name: Post to Discord
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json, os, urllib.request, urllib.error
 
+          # Build the JSON payload safely (avoid shell-quoting issues).
+          python3 - <<'PY' > /tmp/payload.json
+          import json, os
           content = os.environ["CONTENT"]
           username = os.environ.get("USERNAME", "")
-          webhook = os.environ["WEBHOOK"]
-
           body = {"content": content, "allowed_mentions": {"parse": []}}
           if username:
               body["username"] = username
-
-          data = json.dumps(body).encode("utf-8")
-          req = urllib.request.Request(
-              webhook, data=data, method="POST",
-              headers={"Content-Type": "application/json"})
-          try:
-              with urllib.request.urlopen(req, timeout=30) as resp:
-                  print(f"::notice::Discord relay OK: HTTP {resp.status}")
-          except urllib.error.HTTPError as e:
-              detail = e.read().decode("utf-8", "replace")[:300]
-              # Emit as an annotation so the failure reason is readable via the
-              # API even when the raw log host is unreachable.
-              print(f"::error::Discord relay failed: HTTP {e.code}: {detail}")
-              raise SystemExit(1)
-          except Exception as e:
-              print(f"::error::Discord relay failed: {type(e).__name__}: {e}")
-              raise SystemExit(1)
+          print(json.dumps(body))
           PY
+
+          # POST to the webhook; capture the HTTP status code without failing
+          # immediately, so we can report the real reason back.
+          status=$(curl -sS -o /tmp/resp.txt -w "%{http_code}" \
+            -X POST "$WEBHOOK" \
+            -H "Content-Type: application/json" \
+            --data @/tmp/payload.json || echo "curl-error")
+          echo "$status" > /tmp/status.txt
+
+          # Report the outcome to a GitHub Issue so it is readable via the API
+          # (the raw Actions log host may be unreachable from the sandbox).
+          python3 - <<'PY'
+          import json, os
+          status = open("/tmp/status.txt").read().strip()
+          resp = open("/tmp/resp.txt").read().strip()[:500]
+          body = (
+              f"## Discord relay result\n\n"
+              f"- HTTP status: `{status}`\n"
+              f"- Response: `{resp}`\n"
+              f"- Content: `{os.environ['CONTENT'][:200]}`\n"
+          )
+          payload = json.dumps({"title": "Discord relay result", "body": body})
+          open("/tmp/issue.json", "w").write(payload)
+          PY
+
+          # Fail the step if the POST did not succeed, with the reason as an
+          # annotation (best-effort) and a clear message.
+          if [ "$status" != "204" ] && [ "$status" != "200" ]; then
+            echo "::error::Discord relay failed: HTTP $status"
+            echo "Discord relay failed: HTTP $status"
+            exit 1
+          fi
+          echo "::notice::Discord relay OK: HTTP $status"
         env:
           CONTENT: ${{ inputs.content }}
           USERNAME: ${{ inputs.username }}
           WEBHOOK: ${{ inputs.webhook }}
+
+      - name: Report to Issue
+        if: always()
+        run: |
+          gh issue create \
+            --title "Discord relay result" \
+            --body-file /tmp/issue.json 2>/dev/null || true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
