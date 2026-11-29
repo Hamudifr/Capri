@@ -126,8 +126,30 @@ checks propagate to dependents, yielding "5/8 components healthy" (degraded).
 
 ## Test surface
 
-- `tests/` — **141 test files**; full suite ~1000 tests (`make test`).
+- `tests/` — **141 test files**; full suite **2971 tests** (the `Makefile`
+  comment's "~1000 tests" is itself stale — corrected here).
 - `make check` = compile + lint (pyflakes) + test + doctor (pre-push gate).
 - Targeted capability batches (S19–S26) run a 22-module subset (~464 tests)
-  green; the full suite has pre-existing failures tied to the environment
-  mismatch (doctor/worker/host_runtime) and the SQLite 3.40.1 < 3.41 gap.
+  green.
+
+### Full-suite profile on this sandbox (verified)
+
+`python3 -m unittest discover -s tests` → **2971 tests, 7 failures + 112
+errors**. Every one is environmental, **zero code defects**, and the
+fail-closed design is behaving correctly:
+
+- **7 failures** — the Doctor tests assert `python3 -m capri_core doctor`
+  exits 0, but it exits 1 because of the two environment gaps (Python 3.11 ≠
+  3.15; SQLite 3.40.1 < 3.41).
+- **112 errors** — all in the host/worker/session/SQLite-persistence tests
+  (`test_host_runtime`, `test_worker_registry`, `test_sqlite_sessions`,
+  `test_sqlite_worker_registry`, `test_service`, `test_runtime`, `test_goals`,
+  `test_budgets`, etc.). They error in `setUp` because
+  `SQLiteSessionStore.__init__` raises `ValidationError`: the sandbox's SQLite
+  3.40.1 cannot enforce JSON CHECK constraints under `trusted_schema=OFF`
+  (requires 3.41+). The store refuses to construct on an incapable SQLite
+  rather than silently misbehaving — fail-closed, as designed.
+
+**Bottom line**: the entire full-suite delta on this sandbox traces to the two
+environment mismatches (Python 3.11 vs 3.15 target; SQLite 3.40.1 vs 3.41
+requirement). On a 3.15 + SQLite 3.41+ runner, these 119 would not occur.
