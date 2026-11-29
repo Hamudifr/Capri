@@ -170,17 +170,35 @@ do_edit() {
   elif have vim; then
     vim "$ENV_FILE"
   else
-    warn "No editor found. Edit this file manually:"
-    info "$ENV_FILE"
+    warn "No editor found. Use 'settoken' to set your bot token without editing:"
+    info "  bash launch.sh settoken 'your-token-here'"
   fi
+}
+
+# --- set the bot token without any editor -------------------------------
+# Usage: bash launch.sh settoken 'MTU3...'
+do_settoken() {
+  if [ -z "${2:-}" ]; then
+    die "No token given. Usage:  bash launch.sh settoken 'your-token-here'"
+  fi
+  # Preserve any existing config; just set/replace the bot token line.
+  if [ ! -f "$ENV_FILE" ]; then
+    : > "$ENV_FILE"
+  fi
+  # Remove any existing DISCORD_BOT_TOKEN line, then append the new one.
+  grep -v '^DISCORD_BOT_TOKEN=' "$ENV_FILE" 2>/dev/null > "$ENV_FILE.tmp" || true
+  printf "DISCORD_BOT_TOKEN='%s'\n" "$2" >> "$ENV_FILE.tmp"
+  mv "$ENV_FILE.tmp" "$ENV_FILE"
+  ok "Bot token saved to $ENV_FILE"
 }
 
 # --- main ------------------------------------------------------------------
 case "${1:-setup}" in
-  setup)  do_setup ;;
-  start)  do_start ;;
-  stop)   do_stop ;;
-  status) do_status ;;
-  edit)   do_edit ;;
-  *)      die "Unknown command: $1 (use setup|start|stop|status|edit)" ;;
+  setup)    do_setup ;;
+  start)    do_start ;;
+  stop)     do_stop ;;
+  status)   do_status ;;
+  edit)     do_edit ;;
+  settoken) do_settoken "$2" ;;
+  *)        die "Unknown command: $1 (use setup|start|stop|status|edit|settoken)" ;;
 esac
