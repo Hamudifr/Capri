@@ -72,6 +72,27 @@ class Reflection:
     skill_revised: bool
 
 
+@dataclass(frozen=True)
+class Critique:
+    """The agent's self-critique of an answer: strengths, weaknesses, flags."""
+
+    goal: str
+    strengths: tuple[str, ...]
+    weaknesses: tuple[str, ...]
+    flags: tuple[str, ...]
+    revised_confidence: float
+
+    def to_dict(self) -> dict:
+        return {
+            "schema": "capri-critique/v1",
+            "goal": self.goal,
+            "strengths": list(self.strengths),
+            "weaknesses": list(self.weaknesses),
+            "flags": list(self.flags),
+            "revised_confidence": round(self.revised_confidence, 3),
+        }
+
+
 # ---------------------------------------------------------------------------
 # The Capri Agent
 # ---------------------------------------------------------------------------
@@ -93,12 +114,16 @@ class CapriAgent:
     # -- Reasoning --------------------------------------------------------
 
     def reason(self, goal: str, *, context: str = "",
-               confidence: float = 0.6) -> AgentAnswer:
+               confidence: float = 0.6, with_critique: bool = False) -> AgentAnswer:
         """Reason to a structured, grounded answer for a goal.
 
         Forges (or reuses) a skill for the goal, grounds the answer in the
         retrieved knowledge, caps confidence, and stores the prediction as an
         episode. Returns a fully-caveated ``AgentAnswer``.
+
+        When ``with_critique`` is true, the answer is self-critiqued and its
+        confidence (and caveats) are revised in the direction of the critique
+        before being returned.
         """
         skill = self.core.forge_skill(goal)
 
@@ -113,8 +138,20 @@ class CapriAgent:
 
         answer = self._compose_answer(goal, context, skill, knowledge_ids,
                                       direction, capped)
-        caveats = self._caveats(skill)
+        caveats = list(self._caveats(skill))
         invalidation = self._invalidation(skill)
+        capped = capped
+
+        # Optional self-critique: revise confidence and caveats from critique.
+        if with_critique:
+            critique = self.critique(
+                goal, answer, direction, capped, knowledge_ids)
+            capped = critique.revised_confidence
+            if critique.weaknesses:
+                caveat = "Self-critique noted: " + "; ".join(
+                    critique.weaknesses[:2])
+                if caveat not in caveats:
+                    caveats.append(caveat)
 
         # Store the prediction as an episodic memory (confidence capped).
         rec = self.core.predict(
@@ -123,8 +160,9 @@ class CapriAgent:
         )
         return AgentAnswer(
             goal=goal, answer=answer, direction=direction, confidence=capped,
-            skill_id=skill.id, knowledge_ids=knowledge_ids, caveats=caveats,
-            invalidation=invalidation, episode_id=rec.episode.id,
+            skill_id=skill.id, knowledge_ids=knowledge_ids,
+            caveats=tuple(caveats), invalidation=invalidation,
+            episode_id=rec.episode.id,
         )
 
     def _direction(self, text: str) -> str:
@@ -172,6 +210,62 @@ class CapriAgent:
                 "recency decay invalidates this answer."
             )
         return tuple(inv)
+
+    def critique(self, goal: str, answer: str, direction: str,
+                 confidence: float,
+                 knowledge_ids: tuple[str, ...]) -> Critique:
+        """Self-critique an answer: check its grounding, confidence, and
+        coherence, and return a revised confidence with flags.
+
+        The critique is a transparency check: it records what the answer
+        is grounded in, where it is weak, and how its confidence should move
+        to stay honest (overconfident answers are marked down; uncertain ones
+        are kept low). The revised confidence is never raised by a critique —
+        a system that critiques itself only becomes more conservative.
+        """
+        strengths: list[str] = []
+        weaknesses: list[str] = []
+        flags: list[str] = []
+
+        if knowledge_ids:
+            strengths.append(
+                f"grounded in {len(knowledge_ids)} knowledge entries.")
+        else:
+            weaknesses.append("the answer is not grounded in retrieved "
+                              "knowledge.")
+            flags.append("ungrounded")
+
+        if confidence >= 0.9:
+            flags.append("overconfident")
+            weaknesses.append(
+                "confidence at or above 0.9 is never justified for a "
+                "prediction.")
+        if confidence < 0.15 and direction != "uncertain":
+            flags.append("underconfident")
+
+        if direction == "uncertain" and confidence > 0.4:
+            flags.append("uncertain-but-confident")
+            weaknesses.append(
+                "the direction is uncertain but the confidence is not low.")
+
+        if not weaknesses:
+            strengths.append("confidence is appropriately bounded.")
+
+        # A critique only ever lowers confidence.
+        revised = confidence
+        if "overconfident" in flags:
+            revised = min(revised, 0.75)
+        if "uncertain-but-confident" in flags:
+            revised = min(revised, 0.4)
+        if "ungrounded" in flags:
+            revised = min(revised, 0.5)
+        revised = max(0.05, min(0.95, revised))
+
+        return Critique(
+            goal=goal, strengths=tuple(strengths),
+            weaknesses=tuple(weaknesses), flags=tuple(flags),
+            revised_confidence=revised,
+        )
 
     # -- Reflection ------------------------------------------------------
 

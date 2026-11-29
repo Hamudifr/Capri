@@ -2,13 +2,17 @@
 
 Status: **an invented, self-improving set of Capri intelligence layers** — skills, a skill forge (something better than skills), a knowledge refinery (improves knowledge), and a memory system (improves memory) — all composing into one loop. Stdlib-only, isolated under `research/`, no execution path, not advice.
 
-This package builds on the `market_intelligence` knowledge base. It invents four things and unifies them into a single self-improving loop:
+This package builds on the `market_intelligence` knowledge base. It invents a stack of layers and unifies them into a single self-improving loop:
 
 ```
-knowledge  ──forge──▶  skills  ──predict──▶  memory (episodes)
-  ▲                       ▲                      │
-  │                       │                      │ feedback
-  └──── refinery ◀── consolidate ◀──────────────┘
+knowledge ──forge──▶ skills ──predict──▶ memory (episodes)
+   ▲                    ▲                      │
+   │                    │                      │ feedback
+   └─── refinery ◀── consolidate ◀────────────┘
+                        │                        │
+              calibrate │◀── simulation ── memory
+                        │
+   ensemble (consensus) ◀─ planner (goal → plan) ◀─ agent (reason + critique + reflect)
 ```
 
 ## What is here
@@ -36,11 +40,23 @@ knowledge  ──forge──▶  skills  ──predict──▶  memory (episode
 - `Workflow` / `WorkflowStep` — an ordered composition of forged skills with merged guardrails and acceptance criteria.
 - `WorkflowComposer` — composes skills into an ordered, validated workflow; `run()` produces an auditable execution trace and validates that the workflow carries guardrails and acceptance criteria.
 
+**Planning (`planning.py`)**
+- `Planner.plan(goal)` — the automatic composer: decomposes a free-form goal into subgoals, forges/selects a skill for each, merges guardrails and criteria, and orders them into a validated `Plan`. `execute()` runs the plan as a workflow.
+
+**Calibration (`calibration.py`)**
+- `Calibrator` — the honesty layer for confidence. `fit()` learns the confidence→accuracy relationship from a history of (confidence, correct) outcomes; `calibrate()` re-expresses new confidences so a 0.7 means "about 70% correct". Interpolates across sparse bands. Without data it refuses to claim calibration.
+
+**Skill simulation (`simulation.py`)**
+- `SkillSimulator.simulate(skill)` — backtests a skill against the episodic memory it created: accuracy, mean confidence, calibration gap, and per-scenario reliability (grouped by episode tags). `recommend()` ranks skills by simulated reliability. Skills with no memory history are not trusted at full weight.
+
+**The skill ensemble (`ensemble.py`)**
+- `SkillEnsemble.predict(goal)` — the top of the skill hierarchy: forges several candidate skills, scores each by simulated reliability, and blends them into a **consensus** prediction whose confidence is discounted by member disagreement. `build_consensus_skill()` assembles the members into a single meta-skill — one skill that carries the combined procedure and provenance of the ensemble.
+
 **The Capri Agent (`reasoning.py`)**
-- `CapriAgent` — drives the whole loop end to end. `reason(goal)` retrieves knowledge, forges/selects a skill, produces a structured, caveated, capped `AgentAnswer` grounded in the knowledge, and stores the prediction as an episode. `reflect(episode)` records feedback, revises the skill as a living skill, and promotes memory insights into knowledge — every outcome improves the system.
+- `CapriAgent` — drives the whole loop end to end. `reason(goal)` retrieves knowledge, forges/selects a skill, produces a structured, caveated, capped `AgentAnswer` grounded in the knowledge, and stores the prediction as an episode. `reason(..., with_critique=True)` self-critiques the answer and only lowers confidence toward honesty. `critique()` exposes the transparency check (strengths, weaknesses, flags). `reflect(episode)` records feedback, revises the skill as a living skill, and promotes memory insights into knowledge — every outcome improves the system.
 
 **The unified core (`core.py`)**
-- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent` (a `CapriAgent` wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, and evaluate/revise skills — all layers improve over time.
+- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, and `.calibrator` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, and combine skills into a consensus — all layers improve over time.
 
 ## Running it
 
@@ -49,6 +65,11 @@ PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.core
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.skills
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.knowledge_refinery
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.memory
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.workflows
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.planning
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.calibration
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.simulation
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.ensemble
 ```
 
 ## Verification

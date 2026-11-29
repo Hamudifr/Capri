@@ -10,13 +10,28 @@ from pathlib import Path
 RESEARCH_ROOT = Path(__file__).resolve().parents[1] / "research"
 sys.path.insert(0, str(RESEARCH_ROOT))
 
+from capri_intelligence.calibration import Calibrator  # noqa: E402
 from capri_intelligence.core import CapriIntelligenceCore, PredictionRecord  # noqa: E402
+from capri_intelligence.ensemble import (  # noqa: E402
+    EnsemblePrediction,
+    SkillEnsemble,
+)
 from capri_intelligence.knowledge_refinery import (  # noqa: E402
     EvidenceRecord,
     KnowledgeRefinery,
 )
 from capri_intelligence.memory import MemoryStore, SemanticMemory  # noqa: E402
-from capri_intelligence.reasoning import AgentAnswer, CapriAgent, Reflection  # noqa: E402
+from capri_intelligence.planning import Plan, Planner  # noqa: E402
+from capri_intelligence.reasoning import (  # noqa: E402
+    AgentAnswer,
+    CapriAgent,
+    Critique,
+    Reflection,
+)
+from capri_intelligence.simulation import (  # noqa: E402
+    SimulationReport,
+    SkillSimulator,
+)
 from capri_intelligence.skills import (  # noqa: E402
     Skill,
     SkillEvaluator,
@@ -508,6 +523,265 @@ class CapriAgentTests(unittest.TestCase):
 
     def test_core_exposes_agent(self) -> None:
         self.assertIsInstance(self.core.agent, CapriAgent)
+
+    def test_critique_flags_overconfidence(self) -> None:
+        ans = self.agent.reason("predict stock movement from earnings news",
+                                context="beat", confidence=0.95)
+        crit = self.agent.critique(
+            ans.goal, ans.answer, ans.direction, ans.confidence,
+            ans.knowledge_ids)
+        self.assertIsInstance(crit, Critique)
+        self.assertIn("overconfident", crit.flags)
+        self.assertLess(crit.revised_confidence, ans.confidence)
+
+    def test_critique_grounded_answer_has_strengths(self) -> None:
+        ans = self.agent.reason("predict stock movement from earnings news",
+                                context="beat", confidence=0.6)
+        crit = self.agent.critique(
+            ans.goal, ans.answer, ans.direction, ans.confidence,
+            ans.knowledge_ids)
+        self.assertTrue(crit.strengths)
+        self.assertNotIn("overconfident", crit.flags)
+
+    def test_reason_with_critique_lowers_overconfidence(self) -> None:
+        ans = self.agent.reason("predict stock movement from earnings news",
+                                context="beat", confidence=0.95,
+                                with_critique=True)
+        self.assertLessEqual(ans.confidence, 0.75)
+        self.assertTrue(any("Self-critique" in c for c in ans.caveats))
+
+    def test_critique_to_dict(self) -> None:
+        ans = self.agent.reason("predict stock movement from earnings news",
+                                context="beat", confidence=0.95)
+        crit = self.agent.critique(
+            ans.goal, ans.answer, ans.direction, ans.confidence,
+            ans.knowledge_ids)
+        self.assertEqual(crit.to_dict()["schema"], "capri-critique/v1")
+
+
+class CalibratorTests(unittest.TestCase):
+    def test_unfitted_returns_unchanged(self) -> None:
+        cal = Calibrator()
+        self.assertFalse(cal.is_calibrated())
+        self.assertEqual(cal.calibrate(0.7), 0.7)
+
+    def test_fit_and_calibrate(self) -> None:
+        cal = Calibrator()
+        cal.fit([(0.7, True), (0.7, True), (0.7, False), (0.7, True),
+                 (0.7, True)])
+        self.assertTrue(cal.is_calibrated())
+        # 0.7 band has 80% accuracy.
+        self.assertAlmostEqual(cal.calibrate(0.7), 0.8, places=1)
+
+    def test_calibration_interpolates(self) -> None:
+        cal = Calibrator()
+        cal.fit([(0.7, True), (0.7, True), (0.7, True),
+                 (0.3, False), (0.3, False), (0.3, False)])
+        # 0.5 sits between the 0.3 (0%) and 0.7 (100%) bands.
+        val = cal.calibrate(0.5)
+        self.assertGreater(val, 0.0)
+        self.assertLess(val, 1.0)
+
+    def test_points_and_dict(self) -> None:
+        cal = Calibrator(n_bins=5)
+        cal.fit([(0.8, True)])
+        data = cal.to_dict()
+        self.assertEqual(data["schema"], "capri-calibrator/v1")
+        self.assertEqual(len(data["points"]), 5)
+
+    def test_invalid_bins(self) -> None:
+        with self.assertRaises(ValueError):
+            Calibrator(n_bins=1)
+
+
+class SkillSimulatorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+        cls.skill = cls.core.forge_skill("predict stock movement from earnings")
+        # Two correct earnings predictions, one wrong.
+        for ctx, pred, correct in (
+            ("earnings beat", "bullish", True),
+            ("earnings beat", "bullish", True),
+            ("earnings miss", "bullish", False),
+        ):
+            rec = cls.core.predict(
+                "2026-11-29T09:00:00Z", cls.skill.id, ctx, pred,
+                confidence=0.7, tags=("earnings",))
+            cls.core.record_outcome(rec.episode.id, outcome="x",
+                                    correct=correct, lesson="lesson")
+        cls.sim = SkillSimulator(cls.core.memory)
+
+    def test_simulate_returns_report(self) -> None:
+        report = self.sim.simulate(self.skill)
+        self.assertIsInstance(report, SimulationReport)
+        self.assertEqual(report.skill_id, self.skill.id)
+        self.assertEqual(report.episodes_used, 3)
+        self.assertGreaterEqual(report.accuracy, 0.0)
+        self.assertLessEqual(report.accuracy, 1.0)
+
+    def test_simulate_calibration_gap(self) -> None:
+        report = self.sim.simulate(self.skill)
+        self.assertGreaterEqual(report.calibration_gap, 0.0)
+        self.assertLessEqual(report.calibration_gap, 1.0)
+
+    def test_simulate_scenario(self) -> None:
+        report = self.sim.simulate(self.skill)
+        self.assertIn(report.best_scenario, ("earnings", ""))
+
+    def test_recommend_ranks(self) -> None:
+        s1 = self.core.forge_skill("classify the market")
+        s2 = self.core.forge_skill("validate a forecast")
+        ranked = self.sim.recommend([s1, s2, self.skill])
+        self.assertEqual(len(ranked), 3)
+        # Most robust first.
+        self.assertTrue(all(isinstance(r, SimulationReport)
+                            for _, r in ranked))
+
+    def test_report_to_dict(self) -> None:
+        report = self.sim.simulate(self.skill)
+        self.assertEqual(report.to_dict()["schema"], "capri-simulation/v1")
+
+    def test_no_memory_falls_back(self) -> None:
+        empty = MemoryStore()
+        sim = SkillSimulator(empty)
+        report = sim.simulate(self.skill)
+        self.assertEqual(report.episodes_used, 0)
+
+
+class SkillEnsembleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+        cls.ensemble = SkillEnsemble(cls.core)
+
+    def test_predict_produces_consensus(self) -> None:
+        pred = self.ensemble.predict(
+            "predict stock movement from earnings news",
+            context="company beats earnings and raises guidance",
+            confidence=0.7)
+        self.assertIsInstance(pred, EnsemblePrediction)
+        self.assertTrue(pred.members)
+        self.assertIn(pred.direction, ("bullish", "bearish", "uncertain"))
+        self.assertGreaterEqual(pred.confidence, 0.05)
+        self.assertLessEqual(pred.confidence, 0.95)
+
+    def test_bullish_consensus(self) -> None:
+        pred = self.ensemble.predict(
+            "predict stock movement from earnings news",
+            context="strong beat and raised guidance", confidence=0.7)
+        self.assertEqual(pred.direction, "bullish")
+
+    def test_uncertain_confidence_capped(self) -> None:
+        pred = self.ensemble.predict(
+            "predict stock movement from market noise",
+            context="nothing clear", confidence=0.8)
+        self.assertEqual(pred.direction, "uncertain")
+        self.assertLessEqual(pred.confidence, 0.4)
+
+    def test_disagreement_computed(self) -> None:
+        pred = self.ensemble.predict(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.7)
+        self.assertGreaterEqual(pred.disagreement, 0.0)
+        self.assertLessEqual(pred.disagreement, 1.0)
+
+    def test_build_consensus_skill(self) -> None:
+        pred = self.ensemble.predict(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.7)
+        meta = self.ensemble.build_consensus_skill("goal", pred.members)
+        self.assertEqual(meta.tags, ("consensus", "ensemble"))
+        self.assertTrue(meta.steps)
+        self.assertTrue(meta.knowledge_ids)
+
+    def test_consensus_skill_empty_raises(self) -> None:
+        with self.assertRaises(ValueError):
+            self.ensemble.build_consensus_skill("goal", ())
+
+    def test_prediction_to_dict(self) -> None:
+        pred = self.ensemble.predict(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.7)
+        data = pred.to_dict()
+        self.assertEqual(data["schema"], "capri-ensemble/v1")
+        self.assertEqual(len(data["members"]), len(pred.members))
+
+
+class PlannerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+        cls.planner = Planner(cls.core)
+
+    def test_plan_decomposes_goal(self) -> None:
+        plan = self.planner.plan("classify the market and forecast movement")
+        self.assertIsInstance(plan, Plan)
+        self.assertGreater(len(plan.steps), 1)
+
+    def test_plan_steps_grounded_in_skills(self) -> None:
+        plan = self.planner.plan("classify the market and validate the forecast")
+        for step in plan.steps:
+            skill = self.core.get_skill(step.skill_id)
+            self.assertIsNotNone(skill)
+            self.assertEqual(step.knowledge_ids, skill.knowledge_ids)
+
+    def test_plan_guardrails_and_criteria(self) -> None:
+        plan = self.planner.plan("classify the market and validate the forecast")
+        self.assertTrue(plan.guardrails)
+        self.assertTrue(plan.acceptance_criteria)
+
+    def test_plan_id_deterministic(self) -> None:
+        a = self.planner.plan("classify the market and forecast movement")
+        b = self.planner.plan("classify the market and forecast movement")
+        self.assertEqual(a.id, b.id)
+
+    def test_execute_runs_workflow(self) -> None:
+        plan = self.planner.plan("classify the market and validate the forecast")
+        result = self.planner.execute(plan, inputs="NVDA earnings beat")
+        self.assertTrue(result.passed)
+        self.assertEqual(len(result.trace), len(plan.steps))
+
+    def test_to_workflow(self) -> None:
+        plan = self.planner.plan("classify the market and forecast movement")
+        wf = plan.to_workflow(self.planner.composer)
+        self.assertIsInstance(wf, Workflow)
+        self.assertEqual(len(wf.steps), len(plan.steps))
+
+    def test_plan_to_dict(self) -> None:
+        plan = self.planner.plan("classify the market and forecast movement")
+        data = plan.to_dict()
+        self.assertEqual(data["schema"], "capri-plan/v1")
+        self.assertEqual(len(data["steps"]), len(plan.steps))
+
+
+class CoreWiringTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+
+    def test_core_exposes_all_layers(self) -> None:
+        self.assertIsInstance(self.core.agent, CapriAgent)
+        self.assertIsInstance(self.core.ensemble, SkillEnsemble)
+        self.assertIsInstance(self.core.planner, Planner)
+        self.assertIsInstance(self.core.simulator, SkillSimulator)
+        self.assertIsInstance(self.core.calibrator, Calibrator)
+
+    def test_calibrator_uses_memory_history(self) -> None:
+        skill = self.core.forge_skill("predict stock movement from earnings")
+        rec = self.core.predict("2026-11-29T09:00:00Z", skill.id,
+                                "earnings beat", "bullish", confidence=0.7,
+                                tags=("earnings",))
+        self.core.record_outcome(rec.episode.id, outcome="up", correct=True)
+        # Calibrator can be fit from the memory's answered episodes.
+        cal = self.core.calibrator
+        cal.fit([(e.confidence, e.correct) for e in self.core.memory.episodes
+                 if e.correct is not None])
+        self.assertTrue(cal.is_calibrated())
 
 
 if __name__ == "__main__":

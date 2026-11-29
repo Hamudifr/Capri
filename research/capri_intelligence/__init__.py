@@ -14,8 +14,17 @@ the market-intelligence knowledge base:
   reinforcement/decay.
 - ``workflows`` — the **Workflow Composer** that composes forged skills into
   ordered, validated workflows.
+- ``planning`` — the **Planner** that decomposes a free-form goal into a
+  validated plan of skills automatically.
+- ``calibration`` — the **Calibrator** that turns raw confidence into honest,
+  evidence-calibrated confidence.
+- ``simulation`` — the **SkillSimulator** that backtests skills against the
+  memory they created and ranks them by reliability.
+- ``ensemble`` — the **SkillEnsemble** that combines forged skills into a
+  consensus meta-skill better than any single skill.
 - ``reasoning`` — the **CapriAgent** that drives the whole loop: reason to a
-  grounded answer, then reflect on outcomes to improve the system.
+  grounded answer (with optional self-critique), then reflect on outcomes to
+  improve the system.
 - ``core`` — the **CapriIntelligenceCore** that composes all of the above into
   one self-improving loop.
 
@@ -25,7 +34,13 @@ Only the Python standard library is used. Research/teaching layer under
 
 from __future__ import annotations
 
+from capri_intelligence.calibration import Calibrator, CalibrationPoint
 from capri_intelligence.core import CapriIntelligenceCore
+from capri_intelligence.ensemble import (
+    EnsembleMember,
+    EnsemblePrediction,
+    SkillEnsemble,
+)
 from capri_intelligence.knowledge_refinery import (
     EvidenceRecord,
     KnowledgeRefinery,
@@ -33,10 +48,17 @@ from capri_intelligence.knowledge_refinery import (
     RefinedKnowledge,
 )
 from capri_intelligence.memory import Episode, MemoryStore, SemanticMemory
+from capri_intelligence.planning import Plan, PlanStep, Planner
 from capri_intelligence.reasoning import (
     AgentAnswer,
     CapriAgent,
+    Critique,
     Reflection,
+)
+from capri_intelligence.simulation import (
+    ScenarioScore,
+    SkillSimulator,
+    SimulationReport,
 )
 from capri_intelligence.skills import (
     Skill,
@@ -54,6 +76,17 @@ from capri_intelligence.workflows import (
 
 __all__ = [
     "CapriIntelligenceCore",
+    "Calibrator",
+    "CalibrationPoint",
+    "EnsembleMember",
+    "EnsemblePrediction",
+    "SkillEnsemble",
+    "Plan",
+    "PlanStep",
+    "Planner",
+    "ScenarioScore",
+    "SkillSimulator",
+    "SimulationReport",
     "EvidenceRecord",
     "KnowledgeRefinery",
     "KnowledgeVersion",
@@ -63,6 +96,7 @@ __all__ = [
     "SemanticMemory",
     "AgentAnswer",
     "CapriAgent",
+    "Critique",
     "Reflection",
     "Skill",
     "SkillEvaluator",

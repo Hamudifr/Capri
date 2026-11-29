@@ -67,6 +67,10 @@ class CapriIntelligenceCore:
         self.memory = MemoryStore()
         self._timestamps: list[str] = []
         self._agent = None
+        self._simulator = None
+        self._ensemble = None
+        self._planner = None
+        self._calibrator = None
 
     @property
     def agent(self):
@@ -75,6 +79,38 @@ class CapriIntelligenceCore:
             from capri_intelligence.reasoning import CapriAgent
             self._agent = CapriAgent(self)
         return self._agent
+
+    @property
+    def simulator(self):
+        """The SkillSimulator that backtests skills on this core's memory."""
+        if self._simulator is None:
+            from capri_intelligence.simulation import SkillSimulator
+            self._simulator = SkillSimulator(self.memory)
+        return self._simulator
+
+    @property
+    def ensemble(self):
+        """The SkillEnsemble that combines skills into a consensus."""
+        if self._ensemble is None:
+            from capri_intelligence.ensemble import SkillEnsemble
+            self._ensemble = SkillEnsemble(self)
+        return self._ensemble
+
+    @property
+    def planner(self):
+        """The Planner that decomposes goals into validated plans."""
+        if self._planner is None:
+            from capri_intelligence.planning import Planner
+            self._planner = Planner(self)
+        return self._planner
+
+    @property
+    def calibrator(self):
+        """The Calibrator that makes confidence honest from memory history."""
+        if self._calibrator is None:
+            from capri_intelligence.calibration import Calibrator
+            self._calibrator = Calibrator()
+        return self._calibrator
 
     # -- Skills -----------------------------------------------------------
 
