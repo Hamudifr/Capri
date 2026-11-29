@@ -84,14 +84,29 @@ class SelfCorrector:
         answer = self.agent.reason(
             goal, context=context, confidence=confidence,
             with_critique=with_critique)
+        answer, reports, corrections = self._correct(answer)
+        return SelfCorrectionResult(
+            answer=answer, reports=reports, corrected=bool(corrections),
+            corrections=corrections)
+
+    def check(self, answer: AgentAnswer) -> tuple[AgentAnswer, tuple, tuple]:
+        """Verify an already-produced answer and correct it if needed.
+
+        Returns ``(answer, reports, corrections)``. Unlike
+        ``reason_checked``, this does not re-reason — it verifies the
+        claims of an existing answer, so other layers (the runner, the
+        council) can check an answer they produced themselves.
+        """
+        return self._correct(answer)
+
+    def _correct(self, answer: AgentAnswer) -> tuple[AgentAnswer, tuple, tuple]:
+        """Verify the answer's claims and correct it in place if flagged."""
         claims = self._claims_for(answer)
         reports = tuple(self.verifier.verify(c) for c in claims)
 
         flagged = [r for r in reports if r.status in self.FLAGGED]
         if not flagged:
-            return SelfCorrectionResult(
-                answer=answer, reports=reports, corrected=False,
-                corrections=())
+            return answer, reports, ()
 
         # Correct: lower confidence to the weakest suggested value and note
         # exactly what was flagged.
@@ -101,8 +116,7 @@ class SelfCorrector:
             corrected_conf = min(corrected_conf, report.suggested_confidence)
             note = (
                 f"Corrected: claim '{report.statement[:60]}' is "
-                f"{report.status} ({'; '.join(report.problems) or 'weak support'})."
-            )
+                f"{report.status} ({'; '.join(report.problems) or 'weak support'}).")
             corrections.append(note)
         corrected_conf = max(0.05, min(0.95, corrected_conf))
 
@@ -117,17 +131,14 @@ class SelfCorrector:
 
         for report in flagged:
             self.corrections.append({
-                "goal": goal,
+                "goal": answer.goal,
                 "statement": report.statement,
                 "status": report.status,
                 "problems": list(report.problems),
                 "lesson": self._lesson_for(report),
             })
 
-        return SelfCorrectionResult(
-            answer=corrected_answer, reports=reports, corrected=True,
-            corrections=tuple(corrections),
-        )
+        return corrected_answer, reports, tuple(corrections)
 
     def learn(self) -> list[str]:
         """Promote recorded corrections into durable knowledge.

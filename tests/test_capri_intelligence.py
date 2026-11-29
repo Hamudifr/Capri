@@ -10,6 +10,7 @@ from pathlib import Path
 RESEARCH_ROOT = Path(__file__).resolve().parents[1] / "research"
 sys.path.insert(0, str(RESEARCH_ROOT))
 
+from capri_intelligence.audit import AuditEvent, AuditLog  # noqa: E402
 from capri_intelligence.calibration import Calibrator  # noqa: E402
 from capri_intelligence.claims import (  # noqa: E402
     Claim,
@@ -29,6 +30,8 @@ from capri_intelligence.improver import (  # noqa: E402
     ImprovementReport,
     SystemImprover,
 )
+from capri_intelligence.runner import CapriRunner, GoalRun  # noqa: E402
+from capri_intelligence.state import CapriState, StateStore  # noqa: E402
 from capri_intelligence.knowledge_refinery import (  # noqa: E402
     EvidenceRecord,
     KnowledgeRefinery,
@@ -1100,6 +1103,194 @@ class CoreCouncilImproverTests(unittest.TestCase):
     def test_core_exposes_council_and_improver(self) -> None:
         self.assertIsInstance(self.core.council, AgentCouncil)
         self.assertIsInstance(self.core.improver, SystemImprover)
+
+
+class AuditLogTests(unittest.TestCase):
+    def test_record_and_sequence(self) -> None:
+        log = AuditLog()
+        e1 = log.record("forge", "first")
+        e2 = log.record("predict", "second")
+        self.assertEqual(e1.seq, 1)
+        self.assertEqual(e2.seq, 2)
+        self.assertEqual(len(log), 2)
+
+    def test_by_kind_and_kinds(self) -> None:
+        log = AuditLog()
+        log.record("verify", "a")
+        log.record("verify", "b")
+        log.record("improve", "c")
+        self.assertEqual(len(log.by_kind("verify")), 2)
+        self.assertEqual(set(log.kinds()), {"verify", "improve"})
+
+    def test_event_data(self) -> None:
+        log = AuditLog()
+        ev = log.record("predict", "bullish", direction="bullish",
+                        confidence=0.7)
+        self.assertEqual(ev.data["direction"], "bullish")
+        self.assertEqual(ev.to_dict()["schema"], "capri-audit-event/v1")
+
+    def test_summary(self) -> None:
+        log = AuditLog()
+        log.record("a", "x")
+        log.record("a", "y")
+        log.record("b", "z")
+        s = log.summary()
+        self.assertEqual(s["total"], 3)
+        self.assertEqual(s["by_kind"]["a"], 2)
+
+    def test_to_dict(self) -> None:
+        log = AuditLog()
+        log.record("a", "x")
+        data = log.to_dict()
+        self.assertEqual(data["schema"], "capri-audit-log/v1")
+        self.assertEqual(len(data["events"]), 1)
+
+    def test_event_is_immutable(self) -> None:
+        log = AuditLog()
+        ev = log.record("a", "x")
+        self.assertIsInstance(ev, AuditEvent)
+        with self.assertRaises(Exception):
+            ev.kind = "b"  # frozen dataclass
+
+
+class StateStoreTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+        skill = cls.core.forge_skill(
+            "predict stock movement from earnings news")
+        rec = cls.core.predict("2026-11-29T09:00:00Z", skill.id,
+                               "earnings beat", "bullish", confidence=0.7,
+                               tags=("earnings",))
+        cls.core.record_outcome(rec.episode.id, outcome="rose", correct=True,
+                                lesson="Earnings beats lift stocks.")
+        cls.core.consolidate()
+        cls.store = StateStore()
+
+    def test_capture_returns_state(self) -> None:
+        state = self.store.capture(self.core)
+        self.assertIsInstance(state, CapriState)
+        self.assertGreater(len(state.skills), 0)
+        self.assertGreater(len(state.episodes), 0)
+
+    def test_state_to_dict_schema(self) -> None:
+        state = self.store.capture(self.core)
+        self.assertEqual(state.to_dict()["schema"], "capri-state/v1")
+
+    def test_restore_roundtrip(self) -> None:
+        state = self.store.capture(self.core)
+        fresh = CapriIntelligenceCore(build_full_prediction_knowledge())
+        self.store.restore(fresh, state)
+        self.assertEqual(len(fresh.registry.all()),
+                         len(self.core.registry.all()))
+        self.assertEqual(len(fresh.memory.episodes),
+                         len(self.core.memory.episodes))
+        self.assertEqual(
+            fresh.refinery.summary()["entry_count"],
+            self.core.refinery.summary()["entry_count"])
+
+    def test_restore_preserves_skill(self) -> None:
+        state = self.store.capture(self.core)
+        fresh = CapriIntelligenceCore(build_full_prediction_knowledge())
+        self.store.restore(fresh, state)
+        skill_id = self.core.registry.all()[0].id
+        self.assertIsNotNone(fresh.get_skill(skill_id))
+
+    def test_restore_preserves_corrections(self) -> None:
+        # Trigger a correction so there is state to preserve.
+        self.core.corrector.reason_checked(
+            "predict stock movement from obscure market noise",
+            context="nothing clear", confidence=0.95)
+        state = self.store.capture(self.core)
+        fresh = CapriIntelligenceCore(build_full_prediction_knowledge())
+        self.store.restore(fresh, state)
+        self.assertEqual(len(fresh.corrector.corrections),
+                         len(self.core.corrector.corrections))
+
+    def test_save_and_load_file(self) -> None:
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = self.store.save(self.core, f"{d}/capri-state.json")
+            data = json.loads(path.read_text())
+            self.assertEqual(data["schema"], "capri-state/v1")
+            fresh = CapriIntelligenceCore(build_full_prediction_knowledge())
+            self.store.load(fresh, path)
+            self.assertEqual(len(fresh.registry.all()),
+                             len(self.core.registry.all()))
+
+
+class CapriRunnerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+        cls.runner = CapriRunner(cls.core)
+
+    def test_run_produces_goal_run(self) -> None:
+        run = self.runner.run(
+            "predict stock movement from earnings news",
+            context="company beats earnings and raises guidance",
+            confidence=0.7)
+        self.assertIsInstance(run, GoalRun)
+        self.assertEqual(run.goal,
+                         "predict stock movement from earnings news")
+        self.assertIn(run.answer.direction,
+                      ("bullish", "bearish", "uncertain"))
+
+    def test_run_records_audit(self) -> None:
+        before = len(self.core.audit)
+        self.runner.run("predict stock movement from earnings news",
+                        context="beat", confidence=0.7)
+        after = len(self.core.audit)
+        self.assertGreater(after, before)
+        kinds = self.core.audit.kinds()
+        self.assertIn("run.start", kinds)
+        self.assertIn("run.end", kinds)
+
+    def test_run_with_council(self) -> None:
+        run = self.runner.run(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.7, with_council=True)
+        self.assertIsNotNone(run.verdict)
+
+    def test_run_without_council(self) -> None:
+        run = self.runner.run(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.7, with_council=False)
+        self.assertIsNone(run.verdict)
+
+    def test_run_plan_steps(self) -> None:
+        run = self.runner.run(
+            "classify the market and forecast movement",
+            context="market", confidence=0.6, plan=True)
+        self.assertGreater(run.plan_steps, 0)
+
+    def test_run_improve(self) -> None:
+        run = self.runner.run(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.7, improve=True)
+        self.assertTrue(run.improved)
+        self.assertIsNotNone(run.improvement)
+
+    def test_run_to_dict(self) -> None:
+        run = self.runner.run(
+            "predict stock movement from earnings news",
+            context="beat", confidence=0.7)
+        self.assertEqual(run.to_dict()["schema"], "capri-goal-run/v1")
+
+
+class CoreDurableLayerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+
+    def test_core_exposes_audit_runner_state(self) -> None:
+        self.assertIsInstance(self.core.audit, AuditLog)
+        self.assertIsInstance(self.core.runner, CapriRunner)
+        self.assertIsInstance(self.core.state, StateStore)
 
 
 if __name__ == "__main__":

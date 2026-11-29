@@ -31,6 +31,12 @@ the market-intelligence knowledge base:
 - ``improver`` — the **SystemImprover** that runs the full self-improvement
   cycle (consolidate, promote, calibrate, revise, learn) autonomously and
   reports the delta.
+- ``audit`` — the **AuditLog** that records every system action as an
+  immutable, queryable event for provenance.
+- ``state`` — the **StateStore** that captures and restores the whole system
+  so improvement endures across runs.
+- ``runner`` — the **CapriRunner** that drives the entire pipeline (deliberate,
+  verify, correct, plan, improve) for a goal in a single audited call.
 - ``reasoning`` — the **CapriAgent** that drives the whole loop: reason to a
   grounded answer (with optional self-critique), then reflect on outcomes to
   improve the system.
@@ -43,6 +49,7 @@ Only the Python standard library is used. Research/teaching layer under
 
 from __future__ import annotations
 
+from capri_intelligence.audit import AuditEvent, AuditLog
 from capri_intelligence.calibration import Calibrator, CalibrationPoint
 from capri_intelligence.claims import (
     Claim,
@@ -78,6 +85,7 @@ from capri_intelligence.reasoning import (
     Critique,
     Reflection,
 )
+from capri_intelligence.runner import CapriRunner, GoalRun
 from capri_intelligence.selfcorrect import (
     SelfCorrectionResult,
     SelfCorrector,
@@ -94,6 +102,7 @@ from capri_intelligence.skills import (
     SkillRegistry,
     SkillStep,
 )
+from capri_intelligence.state import CapriState, StateStore
 from capri_intelligence.workflows import (
     Workflow,
     WorkflowComposer,
@@ -103,6 +112,8 @@ from capri_intelligence.workflows import (
 
 __all__ = [
     "CapriIntelligenceCore",
+    "AuditEvent",
+    "AuditLog",
     "Calibrator",
     "CalibrationPoint",
     "Claim",
@@ -135,11 +146,15 @@ __all__ = [
     "CapriAgent",
     "Critique",
     "Reflection",
+    "CapriRunner",
+    "GoalRun",
     "Skill",
     "SkillEvaluator",
     "SkillForge",
     "SkillRegistry",
     "SkillStep",
+    "CapriState",
+    "StateStore",
     "Workflow",
     "WorkflowComposer",
     "WorkflowResult",

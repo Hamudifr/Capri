@@ -67,11 +67,20 @@ knowledge ──forge──▶ skills ──predict──▶ memory (episodes)
 **The system improver (`improver.py`) — improve everything at once**
 - `SystemImprover.improve()` — the autonomous controller that runs the full self-improvement cycle in one pass: consolidate memory → promote insights → calibrate → backtest and revise skills → learn corrections, and returns an `ImprovementReport` with the delta and current `health()`. This is the "overcome everything" unification — the whole system advances together and the improvement is inspectable.
 
+**The audit log (`audit.py`) — provenance**
+- `AuditLog.record(kind, detail, **data)` — an append-only, queryable log of every system action (forge, predict, verify, correct, deliberate, improve, …). Each `AuditEvent` is immutable with a monotonic sequence, so the system's behavior is inspectable and traceable rather than a black box.
+
+**The state store (`state.py`) — durable improvement**
+- `StateStore.capture(core)` / `restore(core, state)` — serializes the whole system (skills, refined knowledge, memory, calibration, corrections, counters) to a JSON-serializable `CapriState` and rebuilds a live core from it. `save()`/`load()` handle files. Improvement that happened in one run endures into the next.
+
+**The runner (`runner.py`) — drive everything at once**
+- `CapriRunner.run(goal)` — the top-level orchestrator: deliberate (council or agent) → verify and correct → plan (optional) → improve (optional), with every step recorded in the audit log, returning a `GoalRun`. This is the single "overcome everything" entry point that drives the entire pipeline.
+
 **The Capri Agent (`reasoning.py`)**
 - `CapriAgent` — drives the whole loop end to end. `reason(goal)` retrieves knowledge, forges/selects a skill, produces a structured, caveated, capped `AgentAnswer` grounded in the knowledge, and stores the prediction as an episode. `reason(..., with_critique=True)` self-critiques the answer and only lowers confidence toward honesty. `critique()` exposes the transparency check (strengths, weaknesses, flags). `reflect(episode)` records feedback, revises the skill as a living skill, and promotes memory insights into knowledge — every outcome improves the system.
 
 **The unified core (`core.py`)**
-- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, `.calibrator`, `.verifier`, `.corrector`, `.council`, and `.improver` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, combine skills into a consensus, verify claims, self-correct, deliberate across roles, and run the full improvement cycle — all layers improve over time.
+- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, `.calibrator`, `.verifier`, `.corrector`, `.council`, `.improver`, `.audit`, `.runner`, and `.state` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, combine skills into a consensus, verify claims, self-correct, deliberate across roles, run the full improvement cycle, audit every action, drive the whole pipeline from one goal, and persist the entire system — all layers improve over time.
 
 ## Running it
 
@@ -89,6 +98,9 @@ PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.claims
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.selfcorrect
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.council
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.improver
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.audit
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.state
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.runner
 ```
 
 ## Verification

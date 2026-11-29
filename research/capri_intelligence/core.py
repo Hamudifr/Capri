@@ -75,6 +75,9 @@ class CapriIntelligenceCore:
         self._corrector = None
         self._council = None
         self._improver = None
+        self._audit = None
+        self._runner = None
+        self._state = None
 
     @property
     def agent(self):
@@ -147,6 +150,30 @@ class CapriIntelligenceCore:
             from capri_intelligence.improver import SystemImprover
             self._improver = SystemImprover(self)
         return self._improver
+
+    @property
+    def audit(self):
+        """The AuditLog that records the system's actions."""
+        if self._audit is None:
+            from capri_intelligence.audit import AuditLog
+            self._audit = AuditLog()
+        return self._audit
+
+    @property
+    def runner(self):
+        """The CapriRunner that drives the whole pipeline for a goal."""
+        if self._runner is None:
+            from capri_intelligence.runner import CapriRunner
+            self._runner = CapriRunner(self)
+        return self._runner
+
+    @property
+    def state(self):
+        """The StateStore that captures/restores the whole system."""
+        if self._state is None:
+            from capri_intelligence.state import StateStore
+            self._state = StateStore(self)
+        return self._state
 
     # -- Skills -----------------------------------------------------------
 
