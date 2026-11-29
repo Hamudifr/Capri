@@ -83,6 +83,14 @@ This module is isolated under `research/` and is not part of Capri's production 
   reasoning, invalidation, caveats, and the knowledge IDs used) — with honesty
   caveats wired in so it cannot overstate. `python -m market_intelligence.knowledge`
   demos the full system.
+- `build_extended_prediction_knowledge()` adds deeper practical knowledge:
+  per-category event deep-dives (earnings, guidance, product, regulatory,
+  management, m&a, macro, litigation), feature-aspect definitions, failure modes
+  (look-ahead, overfitting, survivorship, regime drift, overconfidence, costs,
+  rumor-chasing, stale decay, confounded events, calibration neglect), risk
+  management rules, evaluation metrics (Brier, log loss, direction accuracy,
+  calibration), and LLM/agent usage guardrails. `build_full_prediction_knowledge()`
+  combines core + extended into the complete 67-entry base.
 
 **Reporting** (`reporting.py`)
 - `MarketIntelligenceReport` assembling the standard nine-section report: market situation, developments, expectations, fundamental impact, technical/positioning, cross-market impact, prediction, risk/invalidation, and sourced verification.
@@ -160,4 +168,4 @@ Do not describe the current module as an AI prediction engine. It is a transpare
 
 ## Runtime and verification
 
-The repository supports Python 3.15.x. The whole module uses only the standard library. The committed contract tests cover every layer (145 tests across core, storage, prices, event windows, datasets, forecasting, news signals, knowledge and reporting) and run offline via `python -m unittest discover -s tests`. The repository's full quality workflow is the authoritative verification gate.
+The repository supports Python 3.15.x. The whole module uses only the standard library. The committed contract tests cover every layer (157 tests across core, storage, prices, event windows, datasets, forecasting, news signals, knowledge and reporting) and run offline via `python -m unittest discover -s tests`. The repository's full quality workflow is the authoritative verification gate.

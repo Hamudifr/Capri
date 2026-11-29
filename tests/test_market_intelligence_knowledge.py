@@ -13,6 +13,8 @@ sys.path.insert(0, str(RESEARCH_ROOT))
 from market_intelligence.knowledge import (  # noqa: E402
     KnowledgeEntry,
     KnowledgePredictor,
+    build_extended_prediction_knowledge,
+    build_full_prediction_knowledge,
     build_prediction_knowledge,
     knowledge_summary,
     render_for_llm,
@@ -210,6 +212,76 @@ class KnowledgePredictorTests(unittest.TestCase):
         pred = self.predictor.predict("company raises guidance")
         with self.assertRaises(Exception):
             pred.direction = "changed"  # type: ignore[misc]
+
+
+class ExtendedKnowledgeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.ext = build_extended_prediction_knowledge()
+        cls.full = build_full_prediction_knowledge()
+
+    def test_extended_is_non_empty(self) -> None:
+        self.assertGreater(len(self.ext.entries), 30)
+
+    def test_extended_ids_unique_and_retrievable(self) -> None:
+        ids = [e.id for e in self.ext.entries]
+        self.assertEqual(len(ids), len(set(ids)))
+        for entry_id in ids:
+            self.assertIsNotNone(self.ext.get(entry_id))
+
+    def test_has_all_reference_kinds(self) -> None:
+        kinds = {e.kind for e in self.ext.entries}
+        self.assertIn("reference", kinds)
+        self.assertIn("definition", kinds)
+        self.assertIn("rule", kinds)
+
+    def test_event_category_deep_dives_cover_eight_categories(self) -> None:
+        refs = self.ext.by_topic("event_categories")
+        self.assertEqual(len(refs), 8)
+        cats = {e.id.split(".")[-1] for e in refs}
+        for cat in ("earnings", "guidance", "product", "regulatory",
+                    "management", "ma", "macro", "litigation"):
+            self.assertIn(cat, cats)
+
+    def test_feature_aspects_cover_seven(self) -> None:
+        aspects = self.ext.by_topic("feature_aspects")
+        self.assertEqual(len(aspects), 7)
+
+    def test_failure_modes_present(self) -> None:
+        fails = self.ext.by_topic("failure_modes")
+        self.assertGreaterEqual(len(fails), 8)
+
+    def test_risk_management_present(self) -> None:
+        risk = self.ext.by_topic("risk_management")
+        self.assertGreaterEqual(len(risk), 4)
+
+    def test_metrics_present(self) -> None:
+        metrics = self.ext.by_topic("metrics")
+        self.assertGreaterEqual(len(metrics), 4)
+
+    def test_llm_usage_guardrails_present(self) -> None:
+        llm = self.ext.by_topic("llm_usage")
+        self.assertGreaterEqual(len(llm), 4)
+
+    def test_full_combines_core_and_extended(self) -> None:
+        self.assertEqual(
+            len(self.full.entries),
+            len(build_prediction_knowledge().entries)
+            + len(self.ext.entries),
+        )
+        # No duplicate IDs across the combined base.
+        ids = [e.id for e in self.full.entries]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_full_retrieval_still_ranks(self) -> None:
+        results = self.full.retrieve("earnings surprise beat", top_k=3)
+        self.assertGreater(len(results), 0)
+        ids = [e.id for e, _ in results]
+        self.assertTrue(any("earnings" in i for i in ids))
+
+    def test_full_json_valid(self) -> None:
+        data = json.loads(self.full.to_json())
+        self.assertEqual(data["entry_count"], len(self.full.entries))
 
 
 if __name__ == "__main__":
