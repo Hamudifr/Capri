@@ -323,3 +323,30 @@ Capri's real capabilities end-to-end and reports whether each scenario passes.
 
 Integration demo: 10/10 passed — every Capri capability verified end-to-end
 in one deterministic, offline run.
+
+## S24 — Bounded Retry Policy (`retry_policy.py`)
+
+Grounded in the Notion "AI Capability & Repository Radar" signal that the most
+useful transfers from sampled repositories include "explicit bounded retries."
+The source adapters hit rate-limited external APIs (FRED, BLS, FINRA, ...);
+this module provides a deterministic, bounded, inspectable retry policy so a
+transient failure does not become an unbounded loop.
+
+- **`RetryPolicy`** — a bounded policy: `max_attempts`, exponential
+  `base_delay`/`max_delay`, optional deterministic `jitter`, and a `retryable`
+  predicate classifying which exceptions are worth retrying. `delay_for(attempt)`
+  computes the capped exponential backoff; `is_retryable(exc)` applies the
+  predicate (default: retry everything).
+- **`retry_call(func, policy, clock=None, rng=None)`** — invoke a callable under
+  the policy, returning `(result, RetryOutcome)`. Non-retryable exceptions
+  propagate immediately; if attempts are exhausted, the last exception is
+  re-raised. The `clock` callable observes each backoff delay without sleeping,
+  and a seeded `rng` makes jitter reproducible.
+- **`RetryOutcome`** — records `succeeded`, `attempts`, `total_delay`, and
+  `last_exception`.
+- **`retryable_exceptions(types)`** — build a predicate that retries only the
+  given exception types; **`default_retryable`** — a heuristic that retries
+  transient-looking exceptions (timeout/connection/rate-limit/unavailable/...).
+
+Integration demo: a flaky backend succeeding on the 3rd attempt yields
+attempts=3, total_delay=1.5s (backoff 0.5s + 1.0s).

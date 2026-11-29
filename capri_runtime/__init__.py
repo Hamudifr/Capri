@@ -264,6 +264,14 @@ from .agent_pipeline import (
     StageTrace,
     VerifiedResearchPipeline,
 )
+from .retry_policy import (
+    RetryOutcome,
+    RetryPolicy,
+    RetryPolicyError,
+    default_retryable,
+    retry_call,
+    retryable_exceptions,
+)
 from .provenance import (
     ProvenanceChain,
     ProvenanceError,
@@ -552,6 +560,12 @@ __all__ = [
     "CapabilityRegistryError",
     "default_registry",
     "ProvenanceChain",
+    "RetryPolicy",
+    "RetryOutcome",
+    "RetryPolicyError",
+    "retry_call",
+    "retryable_exceptions",
+    "default_retryable",
     "PositioningAnalysis",
     "PositioningChange",
     "PositioningError",
