@@ -30,6 +30,42 @@ __all__ = [
 # path or any of its public symbols. Whole-word symbol matching avoids
 # substring false positives.
 
+# Symbols too generic to be a coverage signal on their own (LL-09). Matching
+# these by name alone would flag a module as covered by every file that merely
+# happens to use a common name like ``main``. They are excluded from symbol
+# matching; a module exposing only generic symbols is covered by its dotted
+# import path instead.
+_GENERIC_SYMBOLS = frozenset(
+    {
+        "main",
+        "run",
+        "load",
+        "get",
+        "set",
+        "add",
+        "new",
+        "create",
+        "build",
+        "make",
+        "init",
+        "setup",
+        "start",
+        "stop",
+        "close",
+        "open",
+        "call",
+        "apply",
+        "use",
+        "base",
+        "root",
+    }
+)
+
+
+def _distinctive_symbols(symbols: tuple[str, ...]) -> tuple[str, ...]:
+    """Public symbols that are strong coverage evidence (not generic)."""
+    return tuple(s for s in symbols if s not in _GENERIC_SYMBOLS)
+
 
 @dataclass(frozen=True, slots=True)
 class ModuleCoverage:
@@ -116,10 +152,10 @@ def _scan_tests(tests_dir: str) -> list[tuple[str, str]]:
 
 
 def _references(module: str, symbols: tuple[str, ...], text: str) -> bool:
-    """True if test text references the module or any public symbol."""
+    """True if test text references the module or any distinctive public symbol."""
     if re.search(rf"\b{re.escape(module)}\b", text):
         return True
-    for symbol in symbols:
+    for symbol in _distinctive_symbols(symbols):
         if re.search(rf"\b{re.escape(symbol)}\b", text):
             return True
     return False

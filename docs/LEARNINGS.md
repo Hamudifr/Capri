@@ -100,3 +100,19 @@ filename-matching heuristic silently produces false negatives.
 This motivated building a coverage-audit tool (S29) that does the search
 mechanically so the false-untested list cannot recur.
 
+## LL-09 — Generic symbol names cause coverage false positives
+
+**What happened:** Running the S29 audit over `capri_core` reported
+`capri_core.__main__` as "covered" by 143 test files — but only because its
+public symbol `main` is a generic name that appears in countless test files,
+not because those files exercise the Doctor CLI. A module whose only
+distinctive symbols are generic names could be falsely reported as covered.
+**Root cause:** The audit matches any public symbol by whole word. Names like
+`main`, `run`, `load` are too common to be a coverage signal on their own.
+**Correction:** Exclude an explicit set of overly generic symbol names from
+symbol-based matching; a module is covered by a generic symbol only if the
+dotted import path is also present. Documented and tested.
+**Rule:** A coverage signal must be distinctive. When matching symbols, treat
+generic names as weak evidence and require the module's dotted import path for
+generic-named symbols.
+

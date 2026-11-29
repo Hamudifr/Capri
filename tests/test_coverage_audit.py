@@ -91,6 +91,31 @@ class TestCoverageMatching(AuditHarness):
         mod = next(m for m in report.modules if m.module == "pkg.delta")
         self.assertFalse(mod.covered)
 
+    def test_generic_symbol_is_not_coverage_evidence(self) -> None:
+        # LL-09: a module whose only public symbol is a generic name like
+        # ``main`` must NOT be flagged covered just because a test uses the
+        # word "main" without importing the module.
+        self._module("cli", "def main(): ...\n")
+        self._test("test_c", "result = main()\n")  # uses "main" but not pkg.cli
+        report = audit_coverage(self.pkg, self.tests)
+        mod = next(m for m in report.modules if m.module == "pkg.cli")
+        self.assertFalse(mod.covered)
+
+    def test_generic_symbol_covered_via_dotted_import(self) -> None:
+        # A generic symbol is strong evidence once the module is imported.
+        self._module("cli2", "def main(): ...\n")
+        self._test("test_c2", "from pkg.cli2 import main\n")
+        report = audit_coverage(self.pkg, self.tests)
+        mod = next(m for m in report.modules if m.module == "pkg.cli2")
+        self.assertTrue(mod.covered)
+
+    def test_distinctive_symbol_still_counts(self) -> None:
+        self._module("tool", "def run_doctor(): ...\n")
+        self._test("test_t", "run_doctor()\n")
+        report = audit_coverage(self.pkg, self.tests)
+        mod = next(m for m in report.modules if m.module == "pkg.tool")
+        self.assertTrue(mod.covered)
+
     def test_nested_package_module(self) -> None:
         nested = os.path.join(self.pkg, "sub")
         os.makedirs(nested)
