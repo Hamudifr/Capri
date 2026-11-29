@@ -222,6 +222,52 @@ class DiscordNotifierTests(unittest.TestCase):
         with self.assertRaises(CapriConnectorError):
             DiscordNotifier(webhook_url="")
 
+    def test_relay_dispatches_workflow(self):
+        n = DiscordNotifier(
+            webhook_url="https://discord.com/api/webhooks/x",
+            relay_repo="me/repo",
+            relay_token="gh-token",
+            relay_workflow="discord-relay.yml",
+            relay_ref="main",
+        )
+        record = CapriRecord(kind="work_item", title="Via relay")
+        with patch.object(n.client, "request") as direct, \
+                patch.object(HttpClient, "request", return_value={}) as relay:
+            res = n.send(record)
+        # direct path must NOT be used in relay mode
+        direct.assert_not_called()
+        # relay path posts to the workflow-dispatch endpoint on api.github.com
+        relay.assert_called_once()
+        args, kwargs = relay.call_args
+        method, url = args[0], args[1]
+        self.assertEqual(method, "POST")
+        self.assertIn("/repos/me/repo/actions/workflows/", url)
+        self.assertIn("dispatches", url)
+        body = kwargs["body"]
+        self.assertEqual(body["ref"], "main")
+        self.assertEqual(body["inputs"]["content"], n._format(record))
+        self.assertEqual(body["inputs"]["webhook"], "https://discord.com/api/webhooks/x")
+        self.assertTrue(res.ok)
+        self.assertEqual(res.payload["mode"], "relay")
+
+    def test_relay_token_used_in_headers(self):
+        n = DiscordNotifier(
+            webhook_url="https://discord.com/api/webhooks/x",
+            relay_repo="me/repo",
+            relay_token="gh-token",
+        )
+        record = CapriRecord(kind="work_item", title="T")
+        captured = {}
+
+        def fake_request(self, method, path, *, body=None, timeout=30):
+            captured["headers"] = self._headers(body is not None)
+            return {}
+
+        with patch.object(HttpClient, "request", fake_request):
+            n.send(record)
+        self.assertEqual(captured["headers"]["Authorization"], "Bearer gh-token")
+        self.assertIn("Accept", captured["headers"])
+
 
 class HubTests(unittest.TestCase):
     def _config(self, **kw):

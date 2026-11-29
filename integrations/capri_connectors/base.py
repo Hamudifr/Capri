@@ -140,6 +140,10 @@ class ConnectorConfig:
         supabase_key: str = "",
         vercel_token: str = "",
         discord_webhook: str = "",
+        discord_relay_repo: str = "",
+        discord_relay_token: str = "",
+        discord_relay_workflow: str = "discord-relay.yml",
+        discord_relay_ref: str = "main",
         linear_team_id: str = "",
         sheets_spreadsheet_id: str = "",
         supabase_ref: str = "",
@@ -151,6 +155,10 @@ class ConnectorConfig:
         self.supabase_key = supabase_key
         self.vercel_token = vercel_token
         self.discord_webhook = discord_webhook
+        self.discord_relay_repo = discord_relay_repo
+        self.discord_relay_token = discord_relay_token
+        self.discord_relay_workflow = discord_relay_workflow
+        self.discord_relay_ref = discord_relay_ref
         self.linear_team_id = linear_team_id
         self.sheets_spreadsheet_id = sheets_spreadsheet_id
         self.supabase_ref = supabase_ref
@@ -167,6 +175,15 @@ class ConnectorConfig:
             vercel_token=os.environ.get("VERCEL_TOKEN", "").strip(),
             discord_webhook=os.environ.get(
                 "DISCORD_WEBHOOK_URL", "").strip(),
+            discord_relay_repo=os.environ.get(
+                "DISCORD_RELAY_REPO", "").strip(),
+            discord_relay_token=os.environ.get(
+                "DISCORD_RELAY_TOKEN", "").strip(),
+            discord_relay_workflow=os.environ.get(
+                "DISCORD_RELAY_WORKFLOW", "discord-relay.yml").strip()
+            or "discord-relay.yml",
+            discord_relay_ref=os.environ.get(
+                "DISCORD_RELAY_REF", "main").strip() or "main",
             linear_team_id=os.environ.get("LINEAR_TEAM_ID", "").strip(),
             sheets_spreadsheet_id=os.environ.get(
                 "CAPRI_LEDGER_SHEET_ID", "").strip(),

@@ -93,7 +93,13 @@ class CapriConnectorHub:
                 self._vercel = None
         if cfg.discord_webhook:
             try:
-                self._discord = DiscordNotifier(cfg.discord_webhook)
+                self._discord = DiscordNotifier(
+                    cfg.discord_webhook,
+                    relay_repo=cfg.discord_relay_repo,
+                    relay_token=cfg.discord_relay_token,
+                    relay_workflow=cfg.discord_relay_workflow,
+                    relay_ref=cfg.discord_relay_ref,
+                )
             except CapriConnectorError:
                 self._discord = None
 
