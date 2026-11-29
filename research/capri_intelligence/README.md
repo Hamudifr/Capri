@@ -12,6 +12,7 @@ knowledge ──forge──▶ skills ──predict──▶ memory (episodes)
         ▲                    ▲
         │ sync (learned → base) │ policy (govern every answer)
         └──────────────────────────────────────────▶ agent (reason + critique + reflect)
+                           identity + attribution (who did what, on every action)
                            ensemble (consensus) ◀─ planner (goal → plan)
 ```
 
@@ -83,11 +84,19 @@ knowledge ──forge──▶ skills ──predict──▶ memory (episodes)
 **The knowledge sync (`knowledge_sync.py`) — close the loop**
 - `KnowledgeSync.sync()` — merges refined, learned knowledge back into the base knowledge base (skipping duplicates) and **re-forges** every registered skill so its knowledge citations include what the system has learned. The re-forged skills preserve their living state (revision history, evaluation confidence) while adopting the refreshed body, so the knowledge improvement actually reaches the skills that use it.
 
+**Identity (`identity.py`) — name every contributor**
+- `AgentIdentity` — a stable id, display name, role, kind (llm/agent/role/system) and traits for one contributor. `ContributorRegistry` registers and resolves them; ids are deterministic (crc32), so re-registering a name is idempotent and identity is stable across the whole system.
+- `CapriPersona` / `DEFAULT_CAPRI_PERSONA` — the Capri personality: a named, attributable identity with a consistent voice and an honesty stance. `style_guidelines()` shape the agent's answers; the stance is never traded away for a more confident line.
+
+**Attribution (`attribution.py`) — kill the provenance hallucination**
+- The failure this removes: several LLMs / Capri instances act on the same system with no identity, so none knows what the others did — and one Capri can believe *it* produced another Capri's work. `AttributionRecord` is one immutable action stamped with the acting identity; `AttributionLog` is an append-only, queryable record with `who_did_what(target)`, `by_actor`, `by_action` and `contributors()`. `AttributionRecorder` binds an identity to the log.
+- This is separate from the audit log: the audit log records *that* something happened; the attribution log records *who* did it. Every forge, predict, revise, reason, deliberative and consolidation action is attributed, and the identity registry + attribution log are persisted by the state store — so provenance endures across runs and no contributor can mistake another's work for its own.
+
 **The Capri Agent (`reasoning.py`)**
-- `CapriAgent` — drives the whole loop end to end. `reason(goal)` retrieves knowledge, forges/selects a skill, produces a structured, caveated, capped `AgentAnswer` grounded in the knowledge, applies the policy engine's governance caps, and stores the prediction as an episode. `reason(..., with_critique=True)` self-critiques the answer and only lowers confidence toward honesty. `critique()` exposes the transparency check (strengths, weaknesses, flags). `reflect(episode)` records feedback, revises the exact skill the episode was produced with (episodes now carry their `skill_id`, so reflection links outcomes to the precise skill), and promotes memory insights into knowledge — every outcome improves the system.
+- `CapriAgent` — drives the whole loop end to end. `reason(goal)` retrieves knowledge, forges/selects a skill, produces a structured, caveated, capped `AgentAnswer` grounded in the knowledge, applies the policy engine's governance caps, signs the answer with its `actor` identity and the Capri persona voice, and stores the prediction as an episode. `reason(..., with_critique=True)` self-critiques the answer and only lowers confidence toward honesty. `critique()` exposes the transparency check (strengths, weaknesses, flags). `reflect(episode)` records feedback, revises the exact skill the episode was produced with (episodes now carry their `skill_id`, so reflection links outcomes to the precise skill), and promotes memory insights into knowledge — every outcome improves the system.
 
 **The unified core (`core.py`)**
-- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, `.calibrator`, `.verifier`, `.corrector`, `.council`, `.improver`, `.audit`, `.runner`, `.state`, `.policy`, and `.sync` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, combine skills into a consensus, verify claims, self-correct, deliberate across roles, run the full improvement cycle, govern every answer with policy, sync learned knowledge back into the skills, audit every action, drive the whole pipeline from one goal, and persist the entire system — all layers improve over time.
+- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent`, `.ensemble`, `.planner`, `.simulator`, `.calibrator`, `.verifier`, `.corrector`, `.council`, `.improver`, `.audit`, `.runner`, `.state`, `.policy`, `.sync`, `.identity`, `.persona`, and `.attribution` (each lazily wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, calibrate confidence, backtest skills, plan goals, combine skills into a consensus, verify claims, self-correct, deliberate across named roles, run the full improvement cycle, govern every answer with policy, sync learned knowledge back into the skills, name and attribute every contributor, audit every action, drive the whole pipeline from one goal, and persist the entire system — all layers improve over time.
 
 ## Running it
 
@@ -110,6 +119,8 @@ PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.state
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.runner
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.policy
 PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.knowledge_sync
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.identity
+PYTHONPATH=/home/user/Capri/research python3 -m capri_intelligence.attribution
 ```
 
 ## Verification

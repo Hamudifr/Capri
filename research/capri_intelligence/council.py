@@ -127,6 +127,13 @@ class AgentCouncil:
         self.core = core
         self.agent = core.agent
         self.verifier = ClaimVerifier(core.knowledge)
+        # Every role is a named contributor, so each member's contribution is
+        # attributable — the council's members are exactly the "multiple LLMs"
+        # whose work must never be confused with one another.
+        self._recorders = {
+            role: core.actor(f"capri-{role}") for role, _ in ROLES
+        }
+        self._judge_rec = core.actor("capri-judge")
 
     def deliberate(self, goal: str, *, context: str = "",
                    confidence: float = 0.6) -> CouncilVerdict:
@@ -138,10 +145,17 @@ class AgentCouncil:
         for role, framing in ROLES:
             answer = self.agent.reason(
                 f"{role}: {goal} — {framing}",
-                context=context, confidence=confidence)
+                context=context, confidence=confidence,
+                actor=f"capri-{role}")
             answers.append(answer)
             claim = self._claim_for(answer, role)
             report = self.verifier.verify(claim)
+            self._recorders[role].record(
+                "deliberate", goal,
+                f"capri-{role} reasoned: {answer.direction} @ "
+                f"{answer.confidence:.2f} (claim {report.status})",
+                direction=answer.direction,
+                claim_status=report.status)
             if report.status != "verified":
                 note = (
                     f"{role}'s claim flagged {report.status}: "
@@ -157,6 +171,10 @@ class AgentCouncil:
 
         blended = self._judge(members, criticisms)
         answer_text = self._compose(goal, context, blended, members)
+        self._judge_rec.record(
+            "judge", goal,
+            f"capri-judge synthesized verdict: {blended['direction']} @ "
+            f"{blended['confidence']:.2f}")
         return CouncilVerdict(
             goal=goal, direction=blended["direction"],
             confidence=blended["confidence"], members=tuple(members),

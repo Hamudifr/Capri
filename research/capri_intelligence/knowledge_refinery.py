@@ -70,6 +70,7 @@ class RefinedKnowledge:
     confidence: float
     tags: tuple[str, ...] = ()
     history: list[KnowledgeVersion] = field(default_factory=list)
+    author: str = ""
 
     def to_entry(self):
         """Convert to a knowledge.KnowledgeEntry for use with the base."""
@@ -78,6 +79,7 @@ class RefinedKnowledge:
             id=self.id, topic=self.topic, kind=self.kind,
             statement=self.statement, detail=self.detail,
             tags=self.tags, confidence=self.confidence,
+            author=self.author,
         )
 
 
@@ -110,7 +112,8 @@ class KnowledgeRefinery:
     def ingest(self, evidence: EvidenceRecord, *,
                statement: str, detail: str, topic: str, kind: str,
                entry_id: str | None = None,
-               confidence: float | None = None) -> RefinedKnowledge:
+               confidence: float | None = None,
+               author: str = "") -> RefinedKnowledge:
         """Ingest one evidence record and distill it into a knowledge entry.
 
         If an entry with the given ``entry_id`` (or derived from ``statement``)
@@ -130,6 +133,7 @@ class KnowledgeRefinery:
             new_version = len(existing.history) + 1
             existing.statement = revised_statement
             existing.detail = detail or existing.detail
+            existing.author = author or existing.author
             existing.confidence = round(
                 max(0.1, min(0.95, (existing.confidence + conf) / 2.0)), 3,
             )
@@ -151,6 +155,7 @@ class KnowledgeRefinery:
         entry = RefinedKnowledge(
             id=sid, topic=topic, kind=kind, statement=statement,
             detail=detail, confidence=conf, tags=evidence.tags,
+            author=author,
             history=[KnowledgeVersion(
                 statement=statement, detail=detail, confidence=conf,
                 rationale=f"Distilled from evidence {evidence.id} "

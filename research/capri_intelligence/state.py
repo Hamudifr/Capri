@@ -43,6 +43,8 @@ class CapriState:
     corrections: list[dict] = field(default_factory=list)
     learned: list[str] = field(default_factory=list)
     counters: dict = field(default_factory=dict)
+    identities: list[dict] = field(default_factory=list)
+    attribution: list[dict] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {
@@ -86,6 +88,8 @@ class StateStore:
                 "memory_counter": core.memory._counter,
                 "timestamps": list(core._timestamps),
             },
+            identities=[i.to_dict() for i in core.identity.all()],
+            attribution=[r.to_dict() for r in core.attribution.records()],
         )
 
     # -- Restore ---------------------------------------------------------
@@ -109,6 +113,7 @@ class StateStore:
                 id=kd["id"], topic=kd["topic"], kind=kd["kind"],
                 statement=kd["statement"], detail=kd["detail"],
                 confidence=kd["confidence"], tags=tuple(kd["tags"]),
+                author=kd.get("author", ""),
                 history=[
                     KnowledgeVersion(
                         statement=v["statement"], detail=v["detail"],
@@ -156,6 +161,30 @@ class StateStore:
         # Counters.
         core.memory._counter = state.counters.get("memory_counter", 0)
         core._timestamps = list(state.counters.get("timestamps", []))
+
+        # Contributors and attribution: provenance endures across runs.
+        from capri_intelligence.attribution import AttributionRecord
+        from capri_intelligence.identity import AgentIdentity
+        registry = core.identity
+        for idd in state.identities:
+            identity = AgentIdentity(
+                id=idd["id"], label=idd["label"], role=idd["role"],
+                kind=idd.get("kind", "agent"),
+                traits=tuple(idd.get("traits", ())),
+                created_at=idd.get("created_at", ""),
+            )
+            registry._by_id[identity.id] = identity
+            registry._by_label[identity.label] = identity.id
+        core.attribution._records = [
+            AttributionRecord(
+                actor=r["actor"], actor_label=r["actor_label"],
+                action=r["action"], target=r["target"],
+                summary=r.get("summary", ""),
+                timestamp=r.get("timestamp", ""),
+                data=dict(r.get("data", {})),
+            )
+            for r in state.attribution
+        ]
         return core
 
     def _skill_from_dict(self, sd: dict) -> Skill:
@@ -177,6 +206,7 @@ class StateStore:
             confidence=sd["confidence"],
             revision_count=sd["revision_count"],
             evaluation_history=tuple(sd["evaluation_history"]),
+            author=sd.get("author", ""),
         )
 
     # -- File I/O --------------------------------------------------------

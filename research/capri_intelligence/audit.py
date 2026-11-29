@@ -22,13 +22,19 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class AuditEvent:
-    """One immutable record of a system action."""
+    """One immutable record of a system action.
+
+    ``actor`` is the identity (label) that performed the action, so the
+    audit record is attributable as well as immutable. It defaults to an
+    empty string for events recorded before an actor is known.
+    """
 
     seq: int
     kind: str
     detail: str
     timestamp: str
     data: dict = field(default_factory=dict)
+    actor: str = ""
 
     def to_dict(self) -> dict:
         return {
@@ -37,6 +43,7 @@ class AuditEvent:
             "kind": self.kind,
             "detail": self.detail,
             "timestamp": self.timestamp,
+            "actor": self.actor,
             "data": dict(self.data),
         }
 
@@ -53,12 +60,13 @@ class AuditLog:
         self._events: list[AuditEvent] = []
 
     def record(self, kind: str, detail: str = "", *,
-               timestamp: str = "", **data) -> AuditEvent:
+               timestamp: str = "", actor: str = "", **data) -> AuditEvent:
         """Append an event and return it."""
         seq = len(self._events) + 1
         event = AuditEvent(
             seq=seq, kind=kind, detail=detail,
             timestamp=timestamp or f"event-{seq:06d}", data=dict(data),
+            actor=actor,
         )
         self._events.append(event)
         return event

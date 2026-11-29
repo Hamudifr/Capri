@@ -69,6 +69,8 @@ class Skill:
     # Living-skill state, updated by the evaluator.
     revision_count: int = 0
     evaluation_history: tuple[float, ...] = ()
+    # Who forged/owns this skill (identity label), so provenance is explicit.
+    author: str = ""
 
 
 # ---------------------------------------------------------------------------
@@ -280,6 +282,7 @@ class SkillEvaluator:
             confidence=revised_conf,
             revision_count=skill.revision_count + 1,
             evaluation_history=history,
+            author=skill.author,
         )
 
 

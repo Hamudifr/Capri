@@ -42,6 +42,12 @@ the market-intelligence knowledge base:
 - ``knowledge_sync`` — the **KnowledgeSync** that merges refined, learned
   knowledge back into the base and re-forges skills so improvement reaches the
   skills that use it.
+- ``identity`` — the **ContributorRegistry** and **CapriPersona**: named
+  contributors so multiple agents/LLMs know who did what, plus the Capri
+  personality that signs the system's output.
+- ``attribution`` — the **AttributionLog** that records who did what, killing
+  the provenance hallucination where one Capri mistakes another's work for
+  its own.
 - ``reasoning`` — the **CapriAgent** that drives the whole loop: reason to a
   grounded answer (with optional self-critique), then reflect on outcomes to
   improve the system.
@@ -55,6 +61,11 @@ Only the Python standard library is used. Research/teaching layer under
 from __future__ import annotations
 
 from capri_intelligence.audit import AuditEvent, AuditLog
+from capri_intelligence.attribution import (
+    AttributionLog,
+    AttributionRecord,
+    AttributionRecorder,
+)
 from capri_intelligence.calibration import Calibrator, CalibrationPoint
 from capri_intelligence.claims import (
     Claim,
@@ -75,6 +86,12 @@ from capri_intelligence.ensemble import (
 from capri_intelligence.improver import (
     ImprovementReport,
     SystemImprover,
+)
+from capri_intelligence.identity import (
+    AgentIdentity,
+    CapriPersona,
+    ContributorRegistry,
+    DEFAULT_CAPRI_PERSONA,
 )
 from capri_intelligence.knowledge_refinery import (
     EvidenceRecord,
@@ -159,6 +176,13 @@ __all__ = [
     "PolicyEngine",
     "KnowledgeSync",
     "SyncReport",
+    "AgentIdentity",
+    "CapriPersona",
+    "ContributorRegistry",
+    "DEFAULT_CAPRI_PERSONA",
+    "AttributionLog",
+    "AttributionRecord",
+    "AttributionRecorder",
     "Skill",
     "SkillEvaluator",
     "SkillForge",

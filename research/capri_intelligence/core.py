@@ -26,9 +26,16 @@ Only the Python standard library is used. Research/teaching layer under
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Mapping, Sequence
 
+from capri_intelligence.attribution import AttributionLog, AttributionRecorder
+from capri_intelligence.identity import (
+    DEFAULT_CAPRI_PERSONA,
+    AgentIdentity,
+    CapriPersona,
+    ContributorRegistry,
+)
 from capri_intelligence.knowledge_refinery import (
     EvidenceRecord,
     KnowledgeRefinery,
@@ -80,6 +87,8 @@ class CapriIntelligenceCore:
         self._state = None
         self._policy = None
         self._sync = None
+        self._identity = None
+        self._attribution = None
 
     @property
     def agent(self):
@@ -193,22 +202,78 @@ class CapriIntelligenceCore:
             self._sync = KnowledgeSync(self)
         return self._sync
 
+    @property
+    def identity(self) -> ContributorRegistry:
+        """The ContributorRegistry of named contributors.
+
+        Registers the Capri persona and the default deliberation roles on
+        first access, so every actor in the system has a stable name.
+        """
+        if self._identity is None:
+            self._identity = ContributorRegistry()
+            self._identity.register(
+                DEFAULT_CAPRI_PERSONA.name, "core", kind="system",
+                traits=DEFAULT_CAPRI_PERSONA.traits,
+            )
+            for role in ("analyst", "skeptic", "risk", "judge"):
+                self._identity.register(f"capri-{role}", role, kind="llm")
+        return self._identity
+
+    @property
+    def persona(self) -> CapriPersona:
+        """The Capri personality that signs and shapes the system's output."""
+        return DEFAULT_CAPRI_PERSONA
+
+    def register_contributor(self, label: str, role: str, *,
+                             kind: str = "agent",
+                             traits: tuple[str, ...] = (),
+                             created_at: str = "") -> AgentIdentity:
+        """Register a new named contributor and return its identity."""
+        return self.identity.register(
+            label, role, kind=kind, traits=traits, created_at=created_at)
+
+    @property
+    def attribution(self) -> AttributionLog:
+        """The AttributionLog that records who did what."""
+        if self._attribution is None:
+            self._attribution = AttributionLog()
+        return self._attribution
+
+    def actor(self, label: str) -> AttributionRecorder:
+        """Return an AttributionRecorder bound to a named contributor.
+
+        ``core.actor("capri-analyst").record("forge", skill.id, ...)`` stamps
+        the action with that contributor's identity, so provenance is always
+        unambiguous.
+        """
+        identity = self.identity.resolve(label)
+        if identity is None:
+            identity = self.register_contributor(label, label)
+        return AttributionRecorder(identity, self.attribution)
+
     # -- Skills -----------------------------------------------------------
 
-    def forge_skill(self, goal: str, *, skill_id: str | None = None) -> Skill:
+    def forge_skill(self, goal: str, *, skill_id: str | None = None,
+                    author: str = "") -> Skill:
         """Forge a skill from knowledge and register it.
 
         Idempotent: forging the same goal twice yields the same skill (the
         forge produces a deterministic id), so the existing skill is returned
-        rather than re-registered.
+        rather than re-registered. The skill is stamped with ``author`` (the
+        identity that forged it) and the forge is recorded in the attribution
+        log, so provenance is explicit.
         """
         existing = self.registry.get(skill_id) if skill_id else None
         if existing is not None:
             return existing
+        author = author or self.persona.name
         skill = self.forge.forge(goal, skill_id=skill_id)
+        skill = replace(skill, author=author)
         if self.registry.get(skill.id) is not None:
             return self.registry.get(skill.id)  # type: ignore[return-value]
         self.registry.register(skill)
+        self.actor(author).record("forge", skill.id,
+                                  f"{author} forged skill for: {goal}")
         return skill
 
     def get_skill(self, skill_id: str) -> Skill | None:
@@ -234,6 +299,10 @@ class CapriIntelligenceCore:
             timestamp, context, prediction, confidence=capped, tags=tags,
             skill_id=skill.id,
         )
+        self.actor(skill.author or self.persona.name).record(
+            "predict", episode.id,
+            f"{skill.author or self.persona.name} predicted on skill "
+            f"{skill.id}", skill_id=skill.id)
         return PredictionRecord(skill=skill, episode=episode)
 
     def record_outcome(self, episode_id: str, *, outcome: str,
@@ -249,10 +318,12 @@ class CapriIntelligenceCore:
         """Distill memory into semantic lessons and feed them to the refinery.
 
         Closes the memory -> knowledge improvement loop: consolidated lessons
-        become new, versioned knowledge entries.
+        become new, versioned knowledge entries. Each entry is authored by the
+        Capri identity and the consolidation is recorded in the attribution
+        log.
         """
-        return self.memory.consolidate(
-            to_refinery=lambda **kw: self.refinery.ingest(
+        sem = self.memory.consolidate(
+            to_refinery=lambda **kw: self.refine_knowledge_from_evidence(
                 EvidenceRecord(
                     id=f"consolidated-{kw.get('entry_id', 'x')}",
                     source="memory consolidation",
@@ -260,9 +331,13 @@ class CapriIntelligenceCore:
                     content=kw.get("statement", ""),
                     source_tier="reputable_secondary",
                 ),
-                **kw,
+                author=self.persona.name, **kw,
             ),
         )
+        self.actor(self.persona.name).record(
+            "consolidate", "memory", f"{self.persona.name} consolidated "
+            f"{len(sem)} semantic lesson(s) into knowledge")
+        return sem
 
     def evaluate_skill(self, skill_id: str, episodes: Sequence[Mapping]) -> dict:
         """Score a skill against episodes and revise it as a living skill."""
@@ -273,6 +348,11 @@ class CapriIntelligenceCore:
         revised = self.evaluator.revise(skill, scorecard)
         # Replace in the registry with the revised (living) skill.
         self.registry._skills[skill_id] = revised
+        actor = skill.author or self.persona.name
+        self.actor(actor).record(
+            "revise", skill_id,
+            f"{actor} revised skill {skill_id} "
+            f"(confidence {revised.confidence:.2f})")
         return scorecard
 
     def refine_knowledge_from_evidence(self, evidence: EvidenceRecord, **kw):

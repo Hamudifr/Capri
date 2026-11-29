@@ -31,6 +31,16 @@ from capri_intelligence.improver import (  # noqa: E402
     SystemImprover,
 )
 from capri_intelligence.knowledge_sync import KnowledgeSync, SyncReport  # noqa: E402
+from capri_intelligence.attribution import (  # noqa: E402
+    AttributionLog,
+    AttributionRecorder,
+)
+from capri_intelligence.identity import (  # noqa: E402
+    DEFAULT_CAPRI_PERSONA,
+    AgentIdentity,
+    CapriPersona,
+    ContributorRegistry,
+)
 from capri_intelligence.policy import PolicyEngine  # noqa: E402
 from capri_intelligence.runner import CapriRunner, GoalRun  # noqa: E402
 from capri_intelligence.state import CapriState, StateStore  # noqa: E402
@@ -1432,6 +1442,180 @@ class KnowledgeSyncTests(unittest.TestCase):
         after = self.core.get_skill(self.skill.id)
         self.assertEqual(after.confidence, conf_before)
         self.assertEqual(after.revision_count, rev_before)
+
+
+class IdentityTests(unittest.TestCase):
+    """Contributor identities give every actor a stable, named identity."""
+
+    def test_register_and_resolve_by_label(self) -> None:
+        registry = ContributorRegistry()
+        registry.register("capri-analyst", "analyst", kind="llm")
+        identity = registry.resolve("capri-analyst")
+        self.assertIsNotNone(identity)
+        self.assertEqual(identity.role, "analyst")
+        self.assertEqual(identity.kind, "llm")
+
+    def test_register_is_idempotent(self) -> None:
+        registry = ContributorRegistry()
+        first = registry.register("Capri", "core")
+        second = registry.register("Capri", "core")
+        self.assertEqual(first.id, second.id)
+        self.assertEqual(len(registry), 1)
+
+    def test_resolve_by_id(self) -> None:
+        registry = ContributorRegistry()
+        identity = registry.register("capri-skeptic", "skeptic")
+        self.assertIs(registry.resolve(identity.id), identity)
+
+    def test_by_role(self) -> None:
+        registry = ContributorRegistry()
+        registry.register("a", "analyst")
+        registry.register("s", "skeptic")
+        registry.register("a2", "analyst")
+        self.assertEqual(len(registry.by_role("analyst")), 2)
+
+    def test_persona_has_identity_and_style(self) -> None:
+        self.assertEqual(DEFAULT_CAPRI_PERSONA.name, "Capri")
+        guidelines = DEFAULT_CAPRI_PERSONA.style_guidelines()
+        self.assertTrue(any("Capri" in g for g in guidelines))
+        self.assertIn("never", DEFAULT_CAPRI_PERSONA.stance_text())
+
+    def test_identity_sign(self) -> None:
+        identity = AgentIdentity(
+            id="x", label="capri-analyst", role="analyst")
+        signed = identity.sign("forge", "skill.1")
+        self.assertIn("capri-analyst", signed)
+        self.assertIn("forge", signed)
+
+
+class AttributionTests(unittest.TestCase):
+    """The attribution log records who did what, killing provenance error."""
+
+    def setUp(self) -> None:
+        self.registry = ContributorRegistry()
+        self.capri = self.registry.register("Capri", "core", kind="system")
+        self.analyst = self.registry.register(
+            "capri-analyst", "analyst", kind="llm")
+        self.skeptic = self.registry.register(
+            "capri-skeptic", "skeptic", kind="llm")
+        self.log = AttributionLog()
+
+    def _rec(self, identity):
+        return AttributionRecorder(identity, self.log)
+
+    def test_record_and_query_by_actor(self) -> None:
+        self._rec(self.analyst).record("forge", "skill.1", "forged")
+        self._rec(self.skeptic).record("revise", "skill.1", "revised")
+        self.assertEqual(len(self.log.by_actor(self.analyst.id)), 1)
+        self.assertEqual(len(self.log.by_actor(self.skeptic.id)), 1)
+
+    def test_who_did_what(self) -> None:
+        self._rec(self.analyst).record("forge", "skill.1", "forged")
+        self._rec(self.skeptic).record("revise", "skill.1", "revised")
+        self._rec(self.analyst).record("predict", "skill.1", "predicted")
+        self.assertEqual(
+            self.log.who_did_what("skill.1"),
+            ["capri-analyst", "capri-skeptic"])
+
+    def test_contributors(self) -> None:
+        self._rec(self.analyst).record("forge", "skill.1", "forged")
+        self._rec(self.capri).record("sync", "skill.1", "synced")
+        self.assertEqual(self.log.contributors(), ["capri-analyst", "Capri"])
+
+    def test_by_action(self) -> None:
+        self._rec(self.analyst).record("forge", "skill.1", "forged")
+        self._rec(self.analyst).record("forge", "skill.2", "forged")
+        self._rec(self.analyst).record("predict", "skill.1", "predicted")
+        self.assertEqual(len(self.log.by_action("forge")), 2)
+
+    def test_record_immutable_schema(self) -> None:
+        record = self._rec(self.analyst).record(
+            "forge", "skill.1", "forged", skill_id="skill.1")
+        self.assertEqual(record.to_dict()["schema"],
+                         "capri-attribution-record/v1")
+        self.assertEqual(record.to_dict()["actor_label"], "capri-analyst")
+
+
+class AttributionEndToEndTests(unittest.TestCase):
+    """The core attributes real actions to named contributors."""
+
+    def setUp(self) -> None:
+        self.kb = build_full_prediction_knowledge()
+        self.core = CapriIntelligenceCore(self.kb)
+
+    def test_core_exposes_identity_and_attribution(self) -> None:
+        self.assertIsInstance(self.core.identity, ContributorRegistry)
+        self.assertIsInstance(self.core.attribution, AttributionLog)
+        self.assertIsInstance(self.core.persona, CapriPersona)
+
+    def test_default_contributors_registered(self) -> None:
+        labels = self.core.identity.labels()
+        self.assertIn("Capri", labels)
+        for role in ("analyst", "skeptic", "risk", "judge"):
+            self.assertIn(f"capri-{role}", labels)
+
+    def test_forge_is_attributed_and_skill_has_author(self) -> None:
+        skill = self.core.forge_skill("predict stock movement from earnings")
+        self.assertEqual(skill.author, "Capri")
+        who = self.core.attribution.who_did_what(skill.id)
+        self.assertIn("Capri", who)
+
+    def test_predict_is_attributed(self) -> None:
+        skill = self.core.forge_skill("predict stock movement from earnings")
+        rec = self.core.predict(
+            "2026-11-29T09:00:00Z", skill.id, "earnings beat",
+            "bullish", confidence=0.7)
+        who = self.core.attribution.who_did_what(rec.episode.id)
+        self.assertIn("Capri", who)
+
+    def test_agent_answer_is_signed(self) -> None:
+        ans = self.core.agent.reason(
+            "predict stock movement from earnings news",
+            context="earnings beat", confidence=0.7)
+        self.assertEqual(ans.actor, "Capri")
+        self.assertIn("[Capri]", ans.answer)
+
+    def test_council_members_are_attributed(self) -> None:
+        verdict = self.core.council.deliberate(
+            "predict stock movement from earnings news",
+            context="earnings beat", confidence=0.7)
+        contributors = self.core.attribution.contributors()
+        for role in ("analyst", "skeptic", "risk", "judge"):
+            self.assertIn(f"capri-{role}", contributors)
+        # The judge recorded a synthesis on the goal.
+        self.assertTrue(self.core.attribution.by_action("judge"))
+        self.assertIn(verdict.direction, ("bullish", "bearish", "uncertain"))
+
+    def test_distinct_contributors_not_confused(self) -> None:
+        # Two contributors act on the same target; the record keeps them
+        # distinct, so neither can claim the other's work.
+        a = self.core.actor("capri-analyst")
+        s = self.core.actor("capri-skeptic")
+        a.record("forge", "skill.shared", "analyst forged")
+        s.record("revise", "skill.shared", "skeptic revised")
+        self.assertEqual(
+            self.core.attribution.who_did_what("skill.shared"),
+            ["capri-analyst", "capri-skeptic"])
+
+    def test_state_persists_identity_and_attribution(self) -> None:
+        skill = self.core.forge_skill("predict stock movement from earnings")
+        self.core.predict(
+            "2026-11-29T09:00:00Z", skill.id, "earnings beat",
+            "bullish", confidence=0.7)
+        store = StateStore()
+        state = store.capture(self.core)
+        self.assertTrue(state.identities)
+        self.assertTrue(state.attribution)
+
+        fresh = CapriIntelligenceCore(build_full_prediction_knowledge())
+        store.restore(fresh, state)
+        # Provenance survived the round trip.
+        self.assertEqual(fresh.identity.labels(), self.core.identity.labels())
+        self.assertEqual(
+            len(fresh.attribution.records()),
+            len(self.core.attribution.records()))
+        self.assertEqual(
+            fresh.get_skill(skill.id).author, self.core.get_skill(skill.id).author)
 
 
 if __name__ == "__main__":

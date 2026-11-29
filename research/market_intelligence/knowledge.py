@@ -68,6 +68,8 @@ class KnowledgeEntry:
     applies_to: str = "all"
     # IDs of related knowledge entries (a lightweight knowledge graph).
     related: tuple[str, ...] = ()
+    # Who authored/ingested this entry (identity label), for provenance.
+    author: str = ""
 
 
 @dataclass

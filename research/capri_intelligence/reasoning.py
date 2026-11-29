@@ -45,6 +45,7 @@ class AgentAnswer:
     caveats: tuple[str, ...]
     invalidation: tuple[str, ...]
     episode_id: str
+    actor: str = ""  # identity label that produced this answer
 
     def to_dict(self) -> dict:
         return {
@@ -58,6 +59,7 @@ class AgentAnswer:
             "caveats": list(self.caveats),
             "invalidation": list(self.invalidation),
             "episode_id": self.episode_id,
+            "actor": self.actor,
         }
 
 
@@ -114,18 +116,21 @@ class CapriAgent:
     # -- Reasoning --------------------------------------------------------
 
     def reason(self, goal: str, *, context: str = "",
-               confidence: float = 0.6, with_critique: bool = False) -> AgentAnswer:
+               confidence: float = 0.6, with_critique: bool = False,
+               actor: str = "") -> AgentAnswer:
         """Reason to a structured, grounded answer for a goal.
 
         Forges (or reuses) a skill for the goal, grounds the answer in the
         retrieved knowledge, caps confidence, and stores the prediction as an
-        episode. Returns a fully-caveated ``AgentAnswer``.
+        episode. Returns a fully-caveated ``AgentAnswer`` signed by ``actor``
+        (default: the Capri persona), so the answer's provenance is explicit.
 
         When ``with_critique`` is true, the answer is self-critiqued and its
         confidence (and caveats) are revised in the direction of the critique
         before being returned.
         """
-        skill = self.core.forge_skill(goal)
+        actor = actor or self.core.persona.name
+        skill = self.core.forge_skill(goal, author=actor)
 
         # Ground in the knowledge the skill cites, plus a fresh retrieval.
         retrieved = self.core.knowledge.retrieve(goal, top_k=5)
@@ -137,10 +142,9 @@ class CapriAgent:
             capped = min(capped, 0.4)
 
         answer = self._compose_answer(goal, context, skill, knowledge_ids,
-                                      direction, capped)
+                                      direction, capped, actor)
         caveats = list(self._caveats(skill))
         invalidation = self._invalidation(skill)
-        capped = capped
 
         # Optional self-critique: revise confidence and caveats from critique.
         if with_critique:
@@ -154,25 +158,31 @@ class CapriAgent:
                     caveats.append(caveat)
 
         # Governance: enforce policy caps on the answer before it is stored.
-        answer, _ = self.core.policy.enforce(
+        enforced, _ = self.core.policy.enforce(
             AgentAnswer(
                 goal=goal, answer=answer, direction=direction,
                 confidence=capped, skill_id=skill.id,
                 knowledge_ids=knowledge_ids, caveats=tuple(caveats),
-                invalidation=invalidation, episode_id="",
+                invalidation=invalidation, episode_id="", actor=actor,
             ))
-        capped = answer.confidence
+        answer = enforced.answer
+        capped = enforced.confidence
 
         # Store the prediction as an episodic memory (confidence capped).
         rec = self.core.predict(
             self.core._next_timestamp(), skill.id, context or goal, answer,
             confidence=capped, tags=tuple(knowledge_ids[:3]),
         )
+        # Record who produced this answer, so no contributor can mistake
+        # another's work for its own.
+        self.core.actor(actor).record(
+            "reason", goal, f"{actor} reasoned: {direction} @ {capped:.2f}",
+            direction=direction, skill_id=skill.id)
         return AgentAnswer(
             goal=goal, answer=answer, direction=direction, confidence=capped,
             skill_id=skill.id, knowledge_ids=knowledge_ids,
             caveats=tuple(caveats), invalidation=invalidation,
-            episode_id=rec.episode.id,
+            episode_id=rec.episode.id, actor=actor,
         )
 
     def _direction(self, text: str) -> str:
@@ -186,8 +196,12 @@ class CapriAgent:
         return "uncertain"
 
     def _compose_answer(self, goal, context, skill, knowledge_ids,
-                        direction, capped) -> str:
-        parts = [f"Goal: {goal}."]
+                        direction, capped, actor: str = "") -> str:
+        persona = self.core.persona
+        # The persona's voice and signature: the answer is clearly *who*
+        # reasoned, in a consistent character, without loosening the
+        # honesty guardrails below.
+        parts = [f"[{actor or persona.name}] Goal: {goal}."]
         if context:
             parts.append(f"Context: {context}.")
         parts.append(
@@ -198,6 +212,9 @@ class CapriAgent:
         parts.append(
             f"Directional lean: {direction}, confidence {capped:.2f} "
             "(capped; never certain)."
+        )
+        parts.append(
+            f"As {persona.name}: {persona.stance_text()}."
         )
         parts.append(
             "This is a probability-weighted, caveated reasoning output; "
