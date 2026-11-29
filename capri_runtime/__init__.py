@@ -208,6 +208,27 @@ from .graph_query import (
     GraphQueryError,
     KnowledgeGraphIndex,
 )
+from .adversarial_stress import (
+    AttackScenario,
+    AdversarialStressTester,
+    StressReport,
+    StressTestError,
+    default_scenarios,
+)
+from .backup_restore import (
+    BackupAcceptance,
+    BackupPlan,
+    BackupRestoreError,
+    RestoreCheck,
+    RestoreResult,
+    validate_restore,
+)
+from .capability_registry import (
+    Capability,
+    CapabilityRegistry,
+    CapabilityRegistryError,
+    default_registry,
+)
 from .agent_pipeline import (
     PipelineError,
     PipelineReport,
@@ -457,6 +478,21 @@ __all__ = [
     "GraphPath",
     "GraphQueryError",
     "KnowledgeGraphIndex",
+    "AttackScenario",
+    "AdversarialStressTester",
+    "StressReport",
+    "StressTestError",
+    "default_scenarios",
+    "BackupAcceptance",
+    "BackupPlan",
+    "BackupRestoreError",
+    "RestoreCheck",
+    "RestoreResult",
+    "validate_restore",
+    "Capability",
+    "CapabilityRegistry",
+    "CapabilityRegistryError",
+    "default_registry",
     "ProvenanceChain",
     "ProvenanceError",
     "ProvenanceStep",

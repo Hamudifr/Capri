@@ -117,12 +117,63 @@ provenance-tagged plan that feeds the swarm.
 It plans and validates; it does not execute (execution is the swarm's job).
 Tests: `tests/test_goal_planner.py` (17).
 
+## S06 — Backup & isolated-restore acceptance
+`capri_runtime/backup_restore.py` — implements **Notion skill S06**
+(Reliability, source-backed).
+
+* **`BackupPlan` / `RestoreResult`** — a declared backup plan (sources,
+  targets, retention, RPO, exclusions) and a declared restore outcome.
+* **`validate_restore`** — checks the plan is coherent and the restore meets
+  the declared recovery targets: completeness (every in-scope source
+  restored), recovery-point acceptance (within RPO), exclusion enforcement
+  (no excluded item restored), and isolation (a non-isolated/live restore is
+  rejected).
+* **`BackupAcceptance` / `RestoreCheck`** — per-check results; `passed` is
+  True only if every check passes.
+
+It validates a declaration; it does not perform backups or restores. Tests:
+`tests/test_backup_restore.py` (16).
+
+## Capability registry
+`capri_runtime/capability_registry.py` — the stack's self-description.
+
+* **`Capability`** — name, module, domain, the skill/roadmap item it
+  implements, description, maturity, and a stable digest.
+* **`CapabilityRegistry`** — bounded, queryable by name, domain, or skill;
+  `summary()` returns the whole-stack overview.
+* **`default_registry()`** — populates the registry with the current Capri
+  capability stack (19 capabilities across 7 domains).
+
+It describes the stack; it does not execute capabilities. Tests:
+`tests/test_capability_registry.py` (17).
+
+## Adversarial stress-test harness
+`capri_runtime/adversarial_stress.py` — measures the stack's resilience.
+
+* **`AttackScenario`** — one adversarial scenario (id, target capability,
+  description, payload).
+* **`AdversarialStressTester`** — applies each scenario to its target and
+  classifies the outcome: **rejected** (the capability refused the hostile
+  input), **contained** (processed but flagged, never executed/trusted), or
+  **leaked** (accepted unsafely — reported, never hidden).
+* **`default_scenarios()`** — the standard set: hostile-input injection
+  (S15), provenance tampering (S18), authorization denial (S03),
+  dependency-graph corruption (goal planner), cursor spoofing (S14), OAuth
+  config mismatch (S17), and non-isolated restore (S06).
+* **`StressReport`** — aggregate; `resilient` is True when no scenario
+  leaked.
+
+It measures resilience; it does not perform real attacks against external
+systems. Tests: `tests/test_adversarial_stress.py` (16).
+
 ## Combined suite
 
-All seven compose with the Verified Research Pipeline and the prior stack.
-Combined suite (this batch + prior capability modules): **340 tests green**.
+All ten compose with the Verified Research Pipeline and the prior stack.
+Combined suite (this batch + prior capability modules): **389 tests green**.
+The standard adversarial scenario set runs the whole stack with **0 leaks**.
 
-Run: `python -m unittest tests.test_auth_review tests.test_goal_planner
+Run: `python -m unittest tests.test_adversarial_stress tests.test_backup_restore
+tests.test_capability_registry tests.test_auth_review tests.test_goal_planner
 tests.test_graph_query tests.test_audit_report tests.test_memory_retrieval
 tests.test_forecasting tests.test_pagination tests.test_agent_pipeline
 tests.test_provenance tests.test_proof tests.test_swarm tests.test_swarm_learning

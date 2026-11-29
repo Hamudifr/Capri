@@ -1,0 +1,190 @@
+"""Capability registry — a self-describing catalog of the runtime stack.
+
+As the Agent Intelligence stack grows, it needs to be able to **describe
+itself**: which capabilities exist, what each does, which Notion skill or
+Roadmap item it implements, and its maturity. This module provides a
+bounded, deterministic registry that the agent (or a consumer) can query to
+introspect the stack — and which composes with the provenance layer, since
+every registered capability carries a provenance note.
+
+A :class:`Capability` records: name, module, domain, the skill/roadmap item
+it implements, a one-line description, its maturity, and a provenance
+digest. :class:`CapabilityRegistry` holds a bounded set and supports lookup
+by name, domain, or skill, plus a stable summary of the whole stack.
+
+Deterministic, offline, stdlib-only. It describes the stack; it does not
+execute capabilities (execution is the pipeline/swarm's job).
+"""
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass
+
+from capri_core.validation import contains_surrogate
+
+
+class CapabilityRegistryError(ValueError):
+    """Registry input violates the bounded contract."""
+
+
+_MAX_CAPABILITIES = 200
+_MAX_NAME = 128
+_MAX_MODULE = 128
+_MAX_DOMAIN = 32
+_MAX_SKILL = 64
+_MAX_DESCRIPTION = 500
+
+
+def _text(value: object, field_name: str, maximum: int, *, empty: bool = False) -> str:
+    if type(value) is not str or len(value) > maximum or (
+        not empty and not value.strip()
+    ):
+        raise CapabilityRegistryError(f"{field_name} is invalid")
+    if contains_surrogate(value):
+        raise CapabilityRegistryError(f"{field_name} contains invalid Unicode")
+    return value
+
+
+_MATURITIES = frozenset({"source-backed", "locally-tested", "workspace-verified"})
+
+
+@dataclass(frozen=True, slots=True)
+class Capability:
+    """One registered runtime capability."""
+
+    name: str
+    module: str
+    domain: str
+    implements: str
+    description: str
+    maturity: str
+    provenance: str = ""
+
+    def __post_init__(self) -> None:
+        _text(self.name, "name", _MAX_NAME)
+        _text(self.module, "module", _MAX_MODULE)
+        _text(self.domain, "domain", _MAX_DOMAIN)
+        _text(self.implements, "implements", _MAX_SKILL, empty=True)
+        _text(self.description, "description", _MAX_DESCRIPTION)
+        if self.maturity not in _MATURITIES:
+            raise CapabilityRegistryError("maturity is unsupported")
+        _text(self.provenance, "provenance", 256, empty=True)
+
+    @property
+    def digest(self) -> str:
+        """A stable digest binding this capability's description."""
+        blob = f"{self.name}|{self.module}|{self.implements}|{self.description}".encode(
+            "utf-8", "surrogatepass")
+        return hashlib.sha256(blob).hexdigest()[:16]
+
+
+class CapabilityRegistry:
+    """A bounded, queryable catalog of runtime capabilities."""
+
+    def __init__(self, capabilities=()) -> None:
+        self._caps: dict[str, Capability] = {}
+        for cap in capabilities:
+            self.register(cap)
+
+    def register(self, capability: Capability) -> Capability:
+        if type(capability) is not Capability:
+            raise CapabilityRegistryError("capability must be a Capability")
+        if len(self._caps) >= _MAX_CAPABILITIES:
+            raise CapabilityRegistryError("registry reached the capability limit")
+        self._caps[capability.name] = capability
+        return capability
+
+    @property
+    def size(self) -> int:
+        return len(self._caps)
+
+    def get(self, name: str) -> Capability:
+        if type(name) is not str or name not in self._caps:
+            raise CapabilityRegistryError("unknown capability")
+        return self._caps[name]
+
+    def has(self, name: str) -> bool:
+        return name in self._caps
+
+    def by_domain(self, domain: str) -> tuple[Capability, ...]:
+        if type(domain) is not str or not domain.strip():
+            raise CapabilityRegistryError("domain must be a non-empty string")
+        return tuple(c for c in self._caps.values() if c.domain == domain)
+
+    def by_skill(self, implements: str) -> tuple[Capability, ...]:
+        if type(implements) is not str or not implements.strip():
+            raise CapabilityRegistryError("implements must be a non-empty string")
+        return tuple(c for c in self._caps.values() if c.implements == implements)
+
+    def all(self) -> tuple[Capability, ...]:
+        return tuple(self._caps.values())
+
+    def summary(self) -> dict:
+        """A stable summary of the whole registered stack."""
+        domains = sorted({c.domain for c in self._caps.values()})
+        skills = sorted({c.implements for c in self._caps.values() if c.implements})
+        return {
+            "capabilities": len(self._caps),
+            "domains": domains,
+            "skills_implemented": skills,
+            "maturity": {
+                m: sum(1 for c in self._caps.values() if c.maturity == m)
+                for m in sorted({c.maturity for c in self._caps.values()})
+            },
+        }
+
+
+def default_registry() -> CapabilityRegistry:
+    """Build the registry populated with the current Capri capability stack.
+
+    This is the self-description of the runtime as of this build. Each entry
+    records what the capability is, which Notion skill or Roadmap item it
+    implements, and its maturity.
+    """
+    reg = CapabilityRegistry()
+    entries = [
+        ("Fact Extraction", "fact_extraction", "Knowledge", "—",
+         "Extract durable facts from text and structured data, fail-closed.", "workspace-verified"),
+        ("Fact Consolidation", "fact_consolidation", "Knowledge", "—",
+         "Consolidate facts into a knowledge graph of neurons and synapses.", "workspace-verified"),
+        ("Proof Verification", "proof", "Knowledge", "—",
+         "Verify claims against the fact foundation with evidence-backed verdicts.", "workspace-verified"),
+        ("Source Adapters", "source_adapters", "Data", "Roadmap: source adapters",
+         "Eight source adapters (EDGAR/FRED/BLS/BEA/CFTC/FINRA/CME/ECB) turning payloads into facts.", "workspace-verified"),
+        ("Swarm Dispatch", "swarm", "Agents", "Vision §6 fleet",
+         "Route sub-tasks to specialized agents and verify every result.", "workspace-verified"),
+        ("Swarm Skill Learning", "swarm_learning", "Agents", "—",
+         "Per-(agent,capability) EMA skill ledger so the swarm improves routing.", "workspace-verified"),
+        ("Swarm Evaluation", "swarm_eval", "Agents", "—",
+         "Measure swarm reliability over controlled eval cases.", "workspace-verified"),
+        ("Agent Network", "agent_network", "Agents", "—",
+         "Verified identity, challenges, and host-ratified decisions.", "workspace-verified"),
+        ("Authorization Matrix", "authz_matrix", "Security", "S03",
+         "Role-by-operation authorization test matrix, fail-closed.", "workspace-verified"),
+        ("Provenance Ledger", "provenance", "Delivery", "S18",
+         "Tamper-evident hash-chained provenance over the full trace.", "workspace-verified"),
+        ("Verified Research Pipeline", "agent_pipeline", "Delivery", "Integration",
+         "End-to-end integration: one goal through the whole stack.", "workspace-verified"),
+        ("Audit Reports", "audit_report", "Reliability", "S15",
+         "Non-destructive audit reports with hostile-input rejection.", "workspace-verified"),
+        ("Memory Retrieval", "memory_retrieval", "Knowledge", "Fast Memory Retrieval",
+         "Bounded TF-IDF cosine retrieval over the knowledge foundation.", "workspace-verified"),
+        ("Forecasting", "forecasting", "Data", "Roadmap: model comparison",
+         "Forecasting baselines with model comparison on real data.", "workspace-verified"),
+        ("Pagination & Hydration", "pagination", "APIs", "S14",
+         "Exact-cursor pagination and source-bounded hydration.", "workspace-verified"),
+        ("Auth Review", "auth_review", "Security", "S17",
+         "OAuth redirect/CSRF/PKCE review against RFC 9700.", "workspace-verified"),
+        ("Graph Query", "graph_query", "Knowledge", "—",
+         "Query layer over the knowledge graph (lookup, traverse, paths).", "workspace-verified"),
+        ("Goal Planner", "goal_planner", "Agents", "—",
+         "Decompose a goal into a validated, provenance-tagged plan.", "workspace-verified"),
+        ("Backup & Restore", "backup_restore", "Reliability", "S06",
+         "Backup-plan and isolated-restore acceptance validation.", "workspace-verified"),
+    ]
+    for name, module, domain, implements, description, maturity in entries:
+        reg.register(Capability(
+            name=name, module=module, domain=domain, implements=implements,
+            description=description, maturity=maturity,
+        ))
+    return reg
