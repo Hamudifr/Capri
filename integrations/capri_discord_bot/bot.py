@@ -60,10 +60,14 @@ def main(argv: list[str] | None = None) -> int:
     async def on_message(message: discord.Message) -> None:
         if message.author == client.user:
             return
+        # Diagnostic: log every received message so we can see whether the
+        # gateway delivers message content at all (Message Content Intent).
+        print(f"[recv] {message.author}: {message.content!r}", flush=True)
         if not message.content.startswith(PREFIX):
             return
         reply = handle(hub, message.content[len(PREFIX):].strip())
         await message.channel.send(reply)
+        print(f"[sent] -> {reply!r}", flush=True)
 
     try:
         client.run(token)
