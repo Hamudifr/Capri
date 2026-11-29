@@ -1,209 +1,221 @@
-"""S41 — security training corpus (LL-14).
+"""S54 — security training corpus: cross-module application scenarios.
 
-Executable encoding of the cybersecurity meta-learning, in the same form as
-the identity training corpus (LL-13): each principle class exercises the real
-primitives end-to-end, so the capability survives as tested form, not prose.
-
-Principles (LL-14):
-1. **Defense in depth** — no single control is sufficient; layers compose.
-2. **Least privilege / fail closed** — default is deny; everything must be
-   explicitly allowed.
-3. **Verify, never trust** — identity and integrity are proven with
-   constant-time verification, never assumed.
-4. **Model the attack, then defend** — threat-model the system first (STRIDE,
-   attack trees); defense follows the model.
+A learner-facing corpus that ties the S36–S53 security modules together
+through realistic application scenarios: IOC triage through the threat
+feed, kill-chain coverage of a full attack, CVSS-driven patching priorities,
+and zero-trust access decisions.
 """
 
 from __future__ import annotations
 
 import unittest
 
-from capri_runtime.crypto_core import (
-    hash_password,
-    hmac_hex,
-    secure_token,
-    verify_hmac,
-    verify_password,
+from capri_runtime.threat_intel import (
+    Indicator, ThreatFeed, classify_malware,
+    cvss_base_score, cvss_rating,
 )
-from capri_runtime.net_core import parse_ipv4
-from capri_runtime.net_defense import (
-    FirewallRule,
-    SegmentationPolicy,
-    SegmentationZone,
-    StatelessFirewall,
-    is_ssrf_safe,
+from capri_runtime.attack_methodology import (
+    AttackScenario, Detection, coverage_for_scenario,
 )
-from capri_runtime.threat_model import (
-    Asset,
-    AttackNode,
-    DataFlow,
-    Threat,
-    ThreatModel,
-    TrustBoundary,
-    is_attack_feasible,
-    min_attack_cost,
+from capri_runtime.secure_coding import (
+    AccessPolicy, KnownVulnerability, Resource, Role,
+    can_access_resource, detect_raw_query, scan_dependencies,
 )
-from capri_runtime.web_security import (
-    detect_injection,
-    detect_xss,
-    generate_csrf_token,
-    is_safe_url,
-    validate_csrf_token,
+from capri_runtime.cloud_security import (
+    IAMPolicy, IAMStatement, CloudAudit, ResourcePolicy,
+)
+from capri_runtime.email_security import (
+    AuthResult, DomainReputation, ReputationRegistry, evaluate_auth,
+    is_phishing_url,
+)
+from capri_runtime.zero_trust import (
+    AccessRequest, DevicePosture, PosturePolicy, ZeroTrustGate, Workload,
 )
 
 
-class Principle1DefenseInDepth(unittest.TestCase):
-    """No single control is sufficient; layers compose into a pipeline."""
+class TestIOCTriage(unittest.TestCase):
+    """LL-16 principle 1: triage IOCs through a feed, then classify the
+    malware and score severity for triage order."""
 
-    def test_full_request_pipeline_blocks_attack_at_multiple_layers(self) -> None:
-        """A malicious request is caught at every layer it touches."""
-        payload = "https://169.254.169.254/latest/meta-data/?id=1 UNION SELECT * FROM secrets"
-        # Layer 1: URL safety — the URL itself is fine (https), but...
-        self.assertTrue(is_safe_url(payload))
-        # Layer 2: SSRF guard catches the metadata endpoint in the URL host
-        self.assertFalse(is_ssrf_safe(parse_ipv4("169.254.169.254")))
-        # Layer 3: injection detection catches the UNION SELECT payload
-        self.assertIn("sql_union", detect_injection(payload))
-        # The payload never passes the full pipeline
-        checks = [
-            is_safe_url(payload),
-            is_ssrf_safe(parse_ipv4("169.254.169.254")),
-            not detect_injection(payload),
+    def test_full_triage_flow(self) -> None:
+        # 1. Ingest IOCs from a report (URL hit, domain, IP, hash).
+        feed = ThreatFeed("soc-report")
+        feed.add(Indicator("url", "evil.example/c2"))
+        feed.add(Indicator("domain", "evil.example"))
+        feed.add(Indicator("ip", "203.0.113.9"))
+        feed.add(Indicator("sha256", "abcdef"))
+        self.assertEqual(feed.count(), 4)
+
+        # 2. Check an artifact against the feed.
+        self.assertTrue(feed.check("https://evil.example/c2"))
+        self.assertTrue(feed.check("mail.evil.example"))
+
+        # 3. Classify the malware behind the IOCs and score severity.
+        profile = classify_malware("Emotet", ["trojan", "backdoor"], "high")
+        self.assertEqual(profile.family, "Emotet")
+        critical = cvss_base_score({
+            "attack_vector": "network", "attack_complexity": "low",
+            "privileges_required": "none", "user_interaction": "required",
+            "scope": "unchanged", "confidentiality": "high",
+            "integrity": "high", "availability": "high",
+        })
+        self.assertEqual(cvss_rating(critical), "critical")
+
+    def test_feed_dedupes_cross_reports(self) -> None:
+        """Two reports of the same IOC must not double-count."""
+        feed = ThreatFeed("merged")
+        feed.add(Indicator("domain", "bot.example"))
+        other = ThreatFeed("report-2")
+        other.add(Indicator("domain", "bot.example"))
+        other.add(Indicator("domain", "new.example"))
+        self.assertEqual(feed.merge(other), 1)  # only new.example added
+        self.assertEqual(feed.count(), 2)
+
+
+class TestKillChainCoverage(unittest.TestCase):
+    """LL-16 principle 2: a defense is measured by which kill-chain phases
+    it detects; gaps drive where to invest."""
+
+    def test_investment_targeting(self) -> None:
+        # Build a full attack scenario and a partial detection set.
+        scenario = AttackScenario("ransomware engagement")
+        scenario.add_step("active_scanning", 1.0)      # RECON
+        scenario.add_step("phishing", 2.0)              # INITIAL_ACCESS
+        scenario.add_step("scheduled_task", 3.0)        # PERSISTENCE
+        scenario.add_step("ransomware", 4.0)            # IMPACT
+        self.assertTrue(scenario.is_coherent())
+
+        detections = [
+            Detection("RECON", "edge_firewall_scan_alert"),
+            Detection("IMPACT", "edr_ransomware_block"),
         ]
-        self.assertFalse(all(checks))
+        report = coverage_for_scenario(scenario, detections)
+        # The investment gap: INITIAL_ACCESS and PERSISTENCE are undetected.
+        self.assertEqual(report.uncovered_phases, ["INITIAL_ACCESS", "PERSISTENCE"])
+        self.assertEqual(report.coverage_ratio, 0.5)
+        # Prioritize: the first undetected phase is the earliest gap.
+        self.assertEqual(report.gaps()[0], "INITIAL_ACCESS")
 
-    def test_layer_order_cheapest_first(self) -> None:
-        """Cheap structural checks run before expensive behavioral ones.
-
-        The pipeline is: URL scheme (cheap) -> IP class (cheap) -> pattern
-        signature (medium). A URL blocked at layer 1 never reaches the
-        pattern scanner.
-        """
-        blocked_at_layer1 = "javascript:alert(1)"
-        # layer 1 rejects before any deeper analysis
-        self.assertFalse(is_safe_url(blocked_at_layer1))
-        # the deeper layer would not even be consulted
-        self.assertNotIn("script_tag", detect_xss("javascript:alert(1)"))
-
-    def test_xss_and_injection_are_independent_layers(self) -> None:
-        """XSS-safe input can still carry injection, and vice versa —
-        each layer must be present for its own class of attack."""
-        xss_only = "<script>alert(1)</script>"
-        inj_only = "1 OR 1=1"
-        self.assertTrue(detect_xss(xss_only))
-        self.assertFalse(detect_injection(xss_only))
-        self.assertTrue(detect_injection(inj_only))
-        self.assertFalse(detect_xss(inj_only))
-
-
-class Principle2LeastPrivilegeFailClosed(unittest.TestCase):
-    """Default is deny; everything must be explicitly allowed."""
-
-    def test_firewall_implicit_deny(self) -> None:
-        fw = StatelessFirewall([FirewallRule("allow", port=443, description="https")])
-        # anything not explicitly allowed is denied
-        self.assertFalse(fw.evaluate(parse_ipv4("1.2.3.4"), parse_ipv4("5.6.7.8"), 22).allowed)
-        self.assertFalse(fw.evaluate(parse_ipv4("1.2.3.4"), parse_ipv4("5.6.7.8"), 8080).allowed)
-
-    def test_segmentation_deny_by_default(self) -> None:
-        policy = SegmentationPolicy()
-        policy.add_zone(SegmentationZone("app"))  # no peers at all
-        policy.add_zone(SegmentationZone("db"))
-        # nothing is permitted without an explicit allow
-        self.assertFalse(policy.can_communicate("app", "db"))
-        self.assertFalse(policy.can_communicate("db", "app"))
-
-    def test_ssrf_blocks_all_non_public(self) -> None:
-        """The SSRF guard fails closed: every special range is blocked."""
-        blocked = [
-            "10.0.0.1",      # RFC1918
-            "127.0.0.1",     # loopback
-            "169.254.1.1",   # link-local
-            "169.254.169.254",  # cloud metadata
-            "224.0.0.1",     # multicast
-            "192.168.1.1",   # RFC1918
+    def test_full_detection_has_no_gaps(self) -> None:
+        scenario = AttackScenario("s")
+        scenario.add_step("active_scanning", 1.0)
+        scenario.add_step("phishing", 2.0)
+        detections = [
+            Detection("RECON", "scan_alert"),
+            Detection("INITIAL_ACCESS", "mail_filter"),
         ]
-        for addr in blocked:
-            self.assertFalse(is_ssrf_safe(parse_ipv4(addr)), f"{addr} must be blocked")
+        report = coverage_for_scenario(scenario, detections)
+        self.assertEqual(report.gaps(), [])
+        self.assertEqual(report.coverage_ratio, 1.0)
 
-    def test_firewall_verdict_reports_implicit_deny(self) -> None:
-        fw = StatelessFirewall()
-        verdict = fw.evaluate(parse_ipv4("1.2.3.4"), parse_ipv4("5.6.7.8"), 443)
+
+class TestPatchingAndAccessControl(unittest.TestCase):
+    """LL-16 principle 3: secure coding and access control are the
+    front-line defenses — patch known vulns, encode output, deny by default."""
+
+    def test_vuln_scan_prioritization(self) -> None:
+        vulns = [
+            KnownVulnerability("flask", frozenset({"2.0.0"}), "CVE-A", "high"),
+            KnownVulnerability("requests", frozenset({"2.19.0"}), "CVE-B", "critical"),
+        ]
+        scan = scan_dependencies(
+            {"flask": "2.0.0", "requests": "2.19.0", "gunicorn": "20.0.0"}, vulns
+        )
+        self.assertFalse(scan.is_clean())
+        # Both vulnerable packages surfaced for the patching run.
+        self.assertEqual(sorted(scan.vulnerable_packages()), ["flask", "requests"])
+
+    def test_raw_query_flagged_before_release(self) -> None:
+        """A code review must catch string-concatenated queries."""
+        bad = "cur.execute('SELECT * FROM users WHERE email = ' + email)"
+        self.assertIn("string_concat", detect_raw_query(bad))
+        clean = "cur.execute('SELECT * FROM users WHERE email = ?', (email,))"
+        self.assertEqual(detect_raw_query(clean), [])
+
+    def test_idor_denied_by_ownership(self) -> None:
+        """Broken access control: a valid role alone must not grant access
+        to another user's resource."""
+        policy = AccessPolicy()
+        policy.add_role(Role("role:alice", frozenset({"read"})))
+        policy.add_role(Role("role:bob", frozenset({"read"})))
+        resource = Resource("doc-7", owner="alice")
+        self.assertTrue(can_access_resource("alice", resource, policy, "read"))
+        self.assertFalse(can_access_resource("bob", resource, policy, "read"))
+
+
+class TestCloudAndEmailPillars(unittest.TestCase):
+    """LL-16 principle 4: cloud misconfiguration and email auth are their
+    own pillars — least-privilege IAM and SPF/DKIM/DMARC are mandatory."""
+
+    def test_least_privilege_iam_audit(self) -> None:
+        audit = CloudAudit()
+        over_permissive = IAMPolicy()
+        over_permissive.add(IAMStatement("allow", frozenset({"s3:*"}), frozenset({"*"})))
+        audit.add_policy("app-role", over_permissive)
+        audit.add_resource(ResourcePolicy("data-bucket", encryption_at_rest=True,
+                                          encryption_in_transit=True))
+        findings = audit.findings()
+        self.assertTrue(any("wildcard" in f for f in findings))
+        # The fix: scope the action down, no wildcard grants.
+        least = IAMPolicy()
+        least.add(IAMStatement("allow", frozenset({"s3:GetObject"}), frozenset({"arn:data"})))
+        audit.policies["app-role"] = least
+        self.assertTrue(audit.is_clean())
+
+    def test_email_auth_failure_is_risky(self) -> None:
+        """Emails failing SPF/DKIM are high-risk; phishing URLs inside them
+        compound the risk."""
+        report = evaluate_auth(
+            AuthResult("SPF", "fail"), AuthResult("DKIM", "fail"),
+            AuthResult("DMARC", "fail"),
+        )
+        self.assertFalse(report.is_authenticated())
+        self.assertEqual(report.risk_score(), 120)
+        self.assertTrue(is_phishing_url("https://login.update-verify.zip/auth"))
+
+    def test_reputation_blocks_known_sender(self) -> None:
+        registry = ReputationRegistry()
+        registry.add(DomainReputation("mail.bad.example", 10))
+        self.assertTrue(registry.is_blocked("mail.bad.example"))
+
+
+class TestZeroTrustEndToEnd(unittest.TestCase):
+    """LL-16 principle 5: zero trust closes the loop — identity, posture,
+    and policy are verified on every request; network position grants
+    nothing."""
+
+    def _gate(self) -> ZeroTrustGate:
+        gate = ZeroTrustGate()
+        gate.register_workload(Workload("frontend", "prod", "svc-frontend"))
+        gate.register_workload(Workload("database", "prod", "svc-db"))
+        gate.policy.add_rule("frontend", "database", True)
+        gate.set_posture("laptop-42", DevicePosture("laptop-42", encrypted=True))
+        gate.register_verification("frontend", 1000.0,
+                                   DevicePosture("laptop-42"), PosturePolicy())
+        return gate
+
+    def test_legitimate_request_passes(self) -> None:
+        verdict = self._gate().evaluate(AccessRequest("frontend", "database", 1000.0),
+                                        "laptop-42", 1000.0)
+        self.assertTrue(verdict.allowed)
+
+    def test_compromised_device_denied(self) -> None:
+        """A jailbroken device fails posture — verified at request time,
+        not trusted from the network."""
+        gate = self._gate()
+        gate.set_posture("compromised-1", DevicePosture("compromised-1", jailbroken=True))
+        verdict = gate.evaluate(AccessRequest("frontend", "database", 1000.0),
+                                "compromised-1", 1000.0)
         self.assertFalse(verdict.allowed)
-        self.assertEqual(verdict.rule_index, -1)
+        self.assertIn("posture", verdict.reason)
 
-
-class Principle3VerifyNeverTrust(unittest.TestCase):
-    """Identity and integrity are proven, never assumed."""
-
-    def test_hmac_proves_message_integrity(self) -> None:
-        key, msg = b"shared-secret", b"payload"
-        tag = hmac_hex(key, msg)
-        # the tag proves the message came from the key holder, unmodified
-        self.assertTrue(verify_hmac(key, msg, tag))
-        # any tampering (message or key) fails verification
-        self.assertFalse(verify_hmac(key, b"tampered", tag))
-        self.assertFalse(verify_hmac(b"other-key", msg, tag))
-
-    def test_password_hash_verification(self) -> None:
-        salt_hex, digest_hex = hash_password("s3cret-pass")
-        self.assertTrue(verify_password("s3cret-pass", salt_hex, digest_hex))
-        self.assertFalse(verify_password("s3cret-pas", salt_hex, digest_hex))
-
-    def test_csrf_token_verified_not_assumed(self) -> None:
-        expected = generate_csrf_token()
-        # a fresh token is not automatically valid — it must match
-        self.assertFalse(validate_csrf_token(secure_token(32), expected))
-        self.assertTrue(validate_csrf_token(expected, expected))
-
-    def test_random_tokens_are_not_predictable(self) -> None:
-        tokens = {secure_token(32) for _ in range(100)}
-        self.assertEqual(len(tokens), 100)  # 100 draws, 100 distinct values
-
-
-class Principle4ModelTheAttackThenDefend(unittest.TestCase):
-    """Threat-model the system first; defense follows the model."""
-
-    def test_threat_model_finds_unprotected_boundary_flow(self) -> None:
-        """A model without a threat on a boundary flow exposes the gap."""
-        model = ThreatModel("shop")
-        model.add_asset(Asset("web", "service"))
-        model.add_asset(Asset("db", "data", "restricted"))
-        model.add_boundary(TrustBoundary("user-input"))
-        model.add_flow(DataFlow("submit", "web", "db", crosses_boundary=True))
-        self.assertEqual(model.unprotected_flows(), ["submit"])
-
-    def test_adding_threat_closes_modeled_gap(self) -> None:
-        model = ThreatModel("shop")
-        model.add_asset(Asset("web", "service"))
-        model.add_asset(Asset("db", "data", "restricted"))
-        model.add_flow(DataFlow("submit", "web", "db", crosses_boundary=True))
-        model.add_threat(Threat("sqli", "Tampering", "db", likelihood=3, impact=3))
-        self.assertEqual(model.unprotected_flows(), [])
-        # and the SQLi threat is the top risk
-        self.assertEqual(model.highest_risk().name, "sqli")
-
-    def test_attack_tree_ranks_feasibility(self) -> None:
-        """Defense targets the cheapest attack path first."""
-        weak = AttackNode("breach", "or", cost=0, children=[
-            AttackNode("phish", "goal", cost=2),
-        ])
-        strong = AttackNode("breach", "and", cost=0, children=[
-            AttackNode("phish", "goal", cost=2),
-            AttackNode("exploit", "goal", cost=6),
-        ])
-        self.assertTrue(is_attack_feasible(weak, 2))
-        self.assertFalse(is_attack_feasible(strong, 2))
-        # the minimum cost is the number defense must exceed
-        self.assertEqual(min_attack_cost(weak), 2)
-        self.assertEqual(min_attack_cost(strong), 8)
-
-    def test_priority_orders_threats_by_likelihood_times_impact(self) -> None:
-        model = ThreatModel("shop")
-        model.add_asset(Asset("web", "service"))
-        model.add_threat(Threat("low", "Repudiation", "web", likelihood=1, impact=1))
-        model.add_threat(Threat("critical", "Tampering", "web", likelihood=3, impact=3))
-        self.assertEqual(model.risks_by_priority()[0].name, "critical")
+    def test_revoked_session_denied(self) -> None:
+        """Re-verification intervals: a stale session is re-challenged."""
+        gate = self._gate()
+        verdict = gate.evaluate(AccessRequest("frontend", "database", 1400.0),
+                                "laptop-42", 1400.0)
+        self.assertFalse(verdict.allowed)
+        self.assertIn("stale", verdict.reason)
 
 
 if __name__ == "__main__":

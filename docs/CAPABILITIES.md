@@ -864,3 +864,127 @@ same form as the LL-13/LL-14 corpora: 12 tests across 4 principle classes.
   threat_model, net_defense, identity training, upload_ingest,
   duplicate_detector, canonical_json, metrics, sqlite_backup,
   coverage_audit, coverage_audit_cli).
+
+## S48 — Threat Intelligence (`capri_runtime/threat_intel.py`)
+
+Dependency-free threat-intelligence reference model:
+
+- **Indicators & IOCs** — `IOC_TYPES`; `Indicator(type, value, confidence,
+  source)` with validation; `matches_indicators` matches hashes exactly,
+  IPs via `net_core.cidr_contains`, domains by suffix, URLs/file names by
+  substring, emails exactly.
+- **Threat feeds** — `ThreatFeed(name)` with `add/merge/check/count`,
+  deduped by `(type, value)` so merged reports do not double-count.
+- **Malware classification** — `MALWARE_BEHAVIORS`;
+  `MalwareProfile`/`classify_malware` with behavior and severity validation.
+- **CVSS scoring** — `cvss_base_score(vector)` implementing the CVSS
+  3.1-style formula (ISC, exploitability, scope-changed multiplier,
+  roundup) + `cvss_rating` (critical/high/medium/low).
+- **Pattern rules** — YARA-like `PatternRule.add_pattern/match` with
+  descriptions + `scan_with_rules`; `file_hash(path)` streaming SHA-256.
+- `ThreatIntelError`.
+
+## S49 — Attack Methodology (`capri_runtime/attack_methodology.py`)
+
+Dependency-free attack-methodology reference model (ATT&CK-inspired):
+
+- **Kill chain** — `KILL_CHAIN_PHASES` (RECON, INITIAL_ACCESS, EXECUTION,
+  PERSISTENCE, PRIVILEGE_ESCALATION, DEFENSE_EVASION, CREDENTIAL_ACCESS,
+  COLLECTION, COMMAND_AND_CONTROL, EXFILTRATION, IMPACT);
+  `TECHNIQUES` registry mapping techniques to phases.
+- **Scenarios** — `AttackStep`/`AttackScenario.add_step` with
+  `phases_covered`, `first_phase`, and `is_coherent` (steps must follow
+  kill-chain order).
+- **Coverage** — `Detection(phase, name, description)`;
+  `coverage_for_scenario` → `CoverageReport(covered_phases,
+  uncovered_phases, coverage_ratio, gaps)` — coverage measured over the
+  phases the attack actually uses; `best_detection_for_phase`.
+- `AttackMethodologyError`.
+
+## S50 — Secure Coding (`capri_runtime/secure_coding.py`)
+
+Dependency-free secure-coding reference model:
+
+- **Output encoding** — `encode_html`, `encode_js`, `encode_url`,
+  `encode_sql_literal`.
+- **Parameterized queries** — `detect_raw_query` flags string
+  concatenation, f-strings, %-format and `.format` in execute calls;
+  `is_parameterized` checks for placeholder usage.
+- **Access control** — `Role`/`AccessPolicy` (deny-by-default),
+  `Resource(id, owner)` with `can_access_resource` ownership checks
+  (IDOR defense) and share grants.
+- **Dependency safety** — `KnownVulnerability`,
+  `scan_dependencies` → `DependencyScan.vulnerable_packages/is_clean`,
+  `generate_sbom`.
+- `SecureCodingError`.
+
+## S51 — Cloud Security (`capri_runtime/cloud_security.py`)
+
+Dependency-free cloud-security reference model:
+
+- **IAM** — `IAMStatement(effect, actions, resources, conditions)`;
+  `IAMPolicy.evaluate` with deny-overrides, wildcard-action and
+  prefix-wildcard (`s3:*`) matching, default deny.
+- **Resources** — `ResourcePolicy` (public, encryption at rest/in
+  transit, versioning) with `is_secure`; `audit_resource` misconfiguration
+  detection.
+- **Audit** — `find_wildcard_statements` (`*` and `s3:*` prefix);
+  `CloudAudit.findings/is_clean` across policies and resources.
+- **Encryption context** — `EncryptionContext.matches` on purpose, tenant,
+  key scope.
+- `CloudSecurityError`.
+
+## S52 — Email Security (`capri_runtime/email_security.py`)
+
+Dependency-free email-security reference model:
+
+- **Authentication** — `AuthResult(protocol, status, detail)`;
+  `evaluate_auth` → `EmailAuthReport.is_authenticated` (SPF+DKIM pass)
+  and `risk_score` (fail=40, softfail=20, neutral=10).
+- **Phishing heuristics** — `analyze_url`/`is_phishing_url`: suspicious
+  TLDs, IP-hosted URLs, cleartext HTTP, embedded credentials, punycode
+  homographs.
+- **Reputation** — `DomainReputation` with score-based classification
+  (trusted/neutral/suspicious/malicious), `is_blocked`;
+  `ReputationRegistry` with block lookup (unknown = allow).
+- `EmailSecurityError`.
+
+## S53 — Zero Trust Architecture (`capri_runtime/zero_trust.py`)
+
+Dependency-free zero-trust reference model:
+
+- **Workloads** — `Workload(name, namespace, identity, posture_ok,
+  last_verified)`; `AccessRequest`.
+- **Micro-segmentation** — `WorkloadPolicy` with deny-overrides rule
+  evaluation (default deny).
+- **Device posture** — `DevicePosture.compliant`; `PosturePolicy.check`.
+- **Continuous verification** — `VerificationState.needs_verification`
+  (re-verify intervals) and `verify` (posture re-check, revokes on
+  non-compliance).
+- **Zero-trust gate** — `ZeroTrustGate.evaluate` verifies workload
+  identity, device posture, session freshness, and policy for every
+  request; `Verdict(allowed, reason)`.
+- `ZeroTrustError`.
+
+## S54 — Security Training Corpus (`tests/test_security_training.py`)
+
+Third security training corpus in the same form as LL-13/LL-14/LL-15:
+13 tests across 5 principle classes tying S48–S53 together.
+
+- **Principle1TriageRequiresMatchability** — full IOC triage flow
+  (feed ingest → artifact check → malware classification → CVSS
+  severity); cross-report dedupe on merge.
+- **Principle2CoverageMeasuredOverPresentStructure** — investment
+  targeting via kill-chain coverage gaps; full detection has no gaps.
+- **Principle3DenyByDefaultEverywhere** — vulnerability scan
+  prioritization, raw-query code-review flagging, IDOR denied by
+  ownership.
+- **Principle4CloudAndEmailPillars** — least-privilege IAM audit and
+  fix; email-auth failure scoring with phishing URLs; reputation
+  blocking.
+- **Principle5VerificationIsContinuous** — zero-trust end-to-end:
+  legitimate requests pass, compromised devices and stale sessions are
+  denied.
+- Verified: 98 tests across the 7 S48–S54 suites pass
+  (threat_intel, attack_methodology, secure_coding, cloud_security,
+  email_security, zero_trust, security_training).

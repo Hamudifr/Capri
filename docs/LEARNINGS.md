@@ -348,3 +348,68 @@ is a flow, crypto is a protocol, detection is a pipeline, response is a
 lifecycle. The structure (order, fail-closed points, evidence chains) is the
 capability; the specific domain changes, the structure generalizes.
 
+## LL-16 — Threat intel, attack methodology, secure coding, cloud, email, zero trust: security is triage + coverage + least privilege, verified continuously
+
+**What was learned (S48–S54):** The security front lines are three new
+pillars, each modeled as executable capability and trained end-to-end:
+
+1. **Threat intelligence is triage, not storage.** An IOC is only useful
+   when it can be matched (hash exact, IP/CIDR, domain suffix, URL
+   substring) against artifacts; feeds dedupe by (type, value) so merged
+   reports do not double-count; malware profiles carry validated
+   behaviors; CVSS-style scoring turns a metric vector into an
+   exploitability-vs-impact score for patch prioritization. YARA-style
+   pattern rules scan content with descriptions.
+2. **Attack methodology is coverage, not narrative.** The kill chain is
+   an ordered phase sequence (recon -> impact); an attack scenario is
+   coherent only if steps follow kill-chain order; a defense is measured
+   by which *present* phases it detects, and uncovered phases are the
+   investment gap.
+3. **Secure coding is the first-line defense.** Output encoding (HTML,
+   JS, URL, SQL literal) closes injection at the boundary; raw query
+   construction (string concat, f-strings, %-format) is detectable in
+   code; parameterized queries are the primary defense; access control
+   is deny-by-default and IDOR is closed by resource ownership;
+   dependency scanning flags vulnerable versions and generates an SBOM.
+4. **Cloud security is least privilege + misconfiguration detection.**
+   IAM evaluation is deny-overrides with wildcard-action (and prefix
+   wildcard `s3:*`) detection; resource audits flag public buckets and
+   missing encryption; encryption context carries purpose and tenant.
+5. **Email security is authentication + reputation.** SPF/DKIM/DMARC
+   results combine into an authenticated verdict and risk score; phishing
+   URL heuristics flag suspicious TLDs, IP hosts, cleartext, embedded
+   credentials, punycode; domain reputation auto-classifies and blocks.
+6. **Zero trust is continuous verification, not a network boundary.**
+   Every request is verified against workload identity, device posture,
+   re-verification freshness, and micro-segmentation policy — network
+   position grants nothing; deny-overrides policy semantics match IAM.
+
+**5 principles extracted:**
+1. **Triage requires matchability** — an IOC stored without a matching
+   primitive (exact hash, CIDR, suffix) is inert; feeds must dedupe so
+   cross-report merges do not inflate counts.
+2. **Coverage is measured over the phases the attack uses** — ratio over
+   present phases, not the whole kill chain; the earliest uncovered phase
+   is the investment target.
+3. **Deny-by-default everywhere** — IAM, access control, workload
+   policy: unknown is denied, explicit allow required, explicit deny
+   overrides (fail-closed at every boundary).
+4. **Encoding and parameterization close injection** — encode at the
+   output boundary, parameterize at the query boundary; static
+   signatures catch the raw-construction patterns before release.
+5. **Verification is continuous** — posture and session freshness are
+   re-checked at request time, not trusted from location or history.
+
+**Correction / how to apply:** When extending security capabilities, ask:
+(a) is the model a *matchable* primitive or just storage? (b) where is
+deny-by-default enforced, and can an explicit deny override? (c) is
+coverage measured against the structure the attack actually uses?
+(d) what is verified continuously, and what expires (posture, session)?
+Encode the answer as an executable, tested model and verify the full
+flow with a training corpus.
+
+**Rule:** Security is triage + coverage + least privilege, verified
+continuously. The domain changes (IOCs, kill chains, IAM, email,
+workloads), the structure does not: matchable primitives, coverage
+over present structure, deny-by-default, and continuous re-verification.
+
