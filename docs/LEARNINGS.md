@@ -413,3 +413,67 @@ continuously. The domain changes (IOCs, kill chains, IAM, email,
 workloads), the structure does not: matchable primitives, coverage
 over present structure, deny-by-default, and continuous re-verification.
 
+## LL-17 — Malware, forensics, risk, API, supply chain, social engineering: security is provenance, integrity, and priced risk
+
+**What was learned (S55–S61):** Six more pillars of the security
+engineering curriculum, each modeled as executable capability:
+
+1. **Malware analysis is triage to verdict.** Static header triage,
+   suspicious-import and string extraction, packer/entropy heuristics;
+   sandbox-style behavioral event streams with severity weights;
+   family inference from behavior sets; final verdict from severity.
+2. **Digital forensics is integrity + order.** Evidence artifacts are
+   hashed; timelines are reconstructed in chronological order with
+   gap and anomaly detection; the chain of custody links every transfer
+   and tampering breaks integrity verification.
+3. **Quantitative risk is priced, not guessed.** SLE/ALE turn asset
+   value, frequency, and exposure into numbers; controls reduce ALE;
+   treatment decisions (mitigate/accept) fall out of the numbers;
+   heat maps rank likelihood x impact.
+4. **API security is authn + authz + limits.** API keys with scope and
+   revocation; client-credentials tokens with expiry; HMAC request
+   signing with replay prevention (timestamp + nonce windows);
+   token-bucket rate limiting; mass-assignment defense via field
+   allow-lists.
+5. **Supply-chain security is pinning + signatures + provenance.**
+   SLSA-style provenance levels gate acceptance; exact-version pinning
+   and SBOM scanning flag unpinned dependencies; artifact HMAC
+   signatures verify integrity and authenticity; vendor registers
+   apply SOC2/provenance acceptance policies.
+6. **Social-engineering defense scores manipulation.** Pretext red-flag
+   scoring (unknown domain, urgency, threats, authority impersonation,
+   vagueness); BEC signal detection (payment redirection, secrecy,
+   external sender); awareness training that measurably reduces staff
+   susceptibility.
+
+**5 principles extracted:**
+1. **A verdict needs evidence** — malware verdicts combine static
+   hints + behavioral observation; forensics verdicts combine
+   chronological order + tamper-evident custody.
+2. **Integrity is hashing + chained custody** — every artifact is
+   hashed, every transfer is linked; any tampering is detectable and
+   breaks completeness.
+3. **Risk is a price, not a feeling** — SLE x ARO = ALE; treatment
+   decisions follow the numbers, and controls are priced by their ALE
+   reduction.
+4. **Trust is scoped, signed, and time-limited** — API keys are
+   scoped and revocable; signed requests carry a freshness window;
+   artifacts carry provenance levels and signatures.
+5. **People are a control that can be trained** — pretext and BEC
+   signals are detectable; awareness training measurably lowers
+   susceptibility, and residual high-risk staff are tracked.
+
+**Correction / how to apply:** When extending security capabilities,
+ask: (a) what is the evidence chain, and where is integrity enforced
+(hashes, signatures, custody)? (b) what is the verdict flow, and does
+every stage produce a testable signal? (c) is risk quantified (SLE,
+ALE, control reduction) or guessed? (d) is trust scoped, signed, and
+time-limited? (e) can human manipulation be scored and reduced?
+Encode the answer as an executable, tested model and verify the full
+flow with a training corpus.
+
+**Rule:** Security is provenance, integrity, and priced risk. The domain
+changes (malware, evidence, assets, APIs, artifacts, people), the
+structure does not: evidence chains, quantified risk, scoped and
+signed trust, and scored, trainable human risk.
+

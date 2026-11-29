@@ -988,3 +988,115 @@ Third security training corpus in the same form as LL-13/LL-14/LL-15:
 - Verified: 98 tests across the 7 S48–S54 suites pass
   (threat_intel, attack_methodology, secure_coding, cloud_security,
   email_security, zero_trust, security_training).
+
+## S55 — Malware Analysis (`capri_runtime/malware_analysis.py`)
+
+Dependency-free malware-analysis reference model:
+
+- **Static analysis** — `PEHeader`/`analyze_header`;
+  `extract_strings` (printable strings ≥4); `extract_suspicious_imports`
+  (CreateProcess, ShellExecute, VirtualAlloc, …); `packer_heuristics`
+  (small-file, header entropy).
+- **Behavioral analysis** — `BEHAVIOR_KINDS`; `BehaviorEvent`/
+  `BehaviorReport` with `kinds()` and weighted `severity_score()`.
+- **Classification** — `infer_family` (ransomware/worm/banking_trojan/
+  spyware/downloader/rootkit rules, subset matching); `analyze_sample`
+  → `AnalysisResult.verdict` (malicious/suspicious/benign).
+- `MalwareAnalysisError`.
+
+## S56 — Digital Forensics (`capri_runtime/digital_forensics.py`)
+
+Dependency-free digital-forensics reference model:
+
+- **Evidence** — `EvidenceArtifact(name, source, timestamp, content)`
+  with `digest` (SHA-256 integrity).
+- **Timeline** — `Timeline`/`reconstruct_timeline`: chronological
+  sorting, `gaps()` (windows longer than max_gap), `anomalies()`
+  (isolated events vs local density).
+- **Chain of custody** — `CustodyTransfer`; `ChainOfCustody` with
+  `is_tampered`, `is_complete`, `holder_at`; `verify_chain`.
+- **Correlation** — `correlate_events` matches disk/log artifacts by
+  timestamp proximity and shared detail.
+- `ForensicsError`.
+
+## S57 — Security Metrics & Risk (`capri_runtime/security_metrics.py`)
+
+Dependency-free metrics and quantitative-risk reference model:
+
+- **Metrics** — `mean_time`/`median_time`; `compute_metrics` →
+  `MetricsSnapshot` (MTTD/MTTC/MTTR, alert volume, slack).
+- **Quantitative risk** — `Asset`; `Risk` with `sle`, `ale`,
+  `apply_controls`, `residual_ale`, `treatment`
+  (mitigate/accept_with_monitoring/accept).
+- **Heat map** — `heat_map_band` (1..5 likelihood x impact →
+  critical/high/medium/low).
+- **Register** — `RiskRegister.total_ale`, `top_risks`, `band_counts`.
+- `MetricsError`.
+
+## S58 — API Security (`capri_runtime/api_security.py`)
+
+Dependency-free API-security reference model:
+
+- **API keys** — `APIKey`/`APIKeyStore.authenticate` (scope check,
+  revocation), `APIKeyStore.revoke`.
+- **Tokens** — `TokenAuthority` client-credentials issuance with
+  scopes and expiry; `validate` (present, unexpired, scoped).
+- **Request signing** — `canonical_request`, `sign_request` (HMAC-SHA256);
+  `RequestVerifier.verify` with timestamp window and nonce replay
+  prevention.
+- **Rate limiting** — `RateLimiter` token-bucket admission control.
+- **Mass assignment** — `sanitize_body` field allow-listing.
+- `APISecurityError`.
+
+## S59 — Supply-Chain Security (`capri_runtime/supply_chain.py`)
+
+Dependency-free supply-chain-security reference model:
+
+- **Provenance** — `PROVENANCE_LEVELS` (SLSA-style 0..3);
+  `ArtifactProvenance.accepted` (level ≥2).
+- **Pinning** — `DependencySpec`/`is_pinned` (`==x.y.z`);
+  `validate_pins`.
+- **Signatures** — `sign_artifact`/`verify_signature` (SHA-256 digest +
+  HMAC).
+- **SBOM** — `SBOMEntry`/`SBOMScan.unpinned/is_clean`.
+- **Vendors** — `Vendor` (risk classification, SOC2, provenance,
+  `acceptable`); `VendorRegister.unacceptable`.
+- `SupplyChainError`.
+
+## S60 — Social Engineering Defense (`capri_runtime/social_engineering.py`)
+
+Dependency-free social-engineering-defense reference model:
+
+- **Pretext analysis** — `Pretext`/`analyze_pretext` → `PretextReport`
+  with red flags (unknown domain, urgency, threats, authority
+  impersonation, vagueness) and `suspicious`/`risk_score`.
+- **BEC detection** — `BECSignals`/`detect_bec` (bec_likely/suspicious/
+  benign); `bec_signals_from_message` derives signals from content.
+- **Awareness training** — `StaffProfile.susceptibility`;
+  `TrainingProgram.train`, `high_risk_staff`, `average_susceptibility`.
+- `SocialEngineeringError`.
+
+## S61 — Security & Forensics Training Corpus (`tests/test_security_forensics_training.py`)
+
+Fourth security training corpus in the same form as LL-13/LL-14/
+LL-15/LL-16: 16 tests across 5 principle classes tying S55–S60
+together.
+
+- **Principle1VerdictNeedsEvidence** — full malware triage (header
+  triage → sandbox behavior → family inference → verdict); static
+  import/string hints.
+- **Principle2IntegrityIsHashingPlusCustody** — reconstructed
+  timeline with tamper-evident chain of custody; tampering breaks
+  integrity.
+- **Principle3RiskIsAPriceNotAFeeling** — SLE/ALE treatment flow with
+  control reduction; register prioritization; metrics snapshot; heat
+  map ranking.
+- **Principle4TrustIsScopedSignedAndTimeLimited** — signed API
+  requests with replay prevention; scoped keys; mass-assignment
+  defense; pinning, SBOM scans, artifact signatures, provenance,
+  vendor acceptance.
+- **Principle5PeopleAreATrainableControl** — pretext scoring, BEC
+  detection, and training-driven susceptibility reduction.
+- Verified: 86 tests across the 7 S55–S61 suites pass
+  (malware_analysis, digital_forensics, security_metrics, api_security,
+  supply_chain, social_engineering, security_forensics_training).
