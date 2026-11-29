@@ -272,6 +272,15 @@ from .retry_policy import (
     retry_call,
     retryable_exceptions,
 )
+from .fuzzy_match import (
+    FuzzyMatch,
+    FuzzyMatchError,
+    FuzzyMatcher,
+    edit_similarity,
+    normalize_name,
+    reconcile,
+    trigram_similarity,
+)
 from .provenance import (
     ProvenanceChain,
     ProvenanceError,
@@ -565,6 +574,13 @@ __all__ = [
     "RetryPolicyError",
     "retry_call",
     "retryable_exceptions",
+    "FuzzyMatcher",
+    "FuzzyMatch",
+    "FuzzyMatchError",
+    "normalize_name",
+    "trigram_similarity",
+    "edit_similarity",
+    "reconcile",
     "default_retryable",
     "PositioningAnalysis",
     "PositioningChange",

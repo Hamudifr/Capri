@@ -350,3 +350,30 @@ transient failure does not become an unbounded loop.
 
 Integration demo: a flaky backend succeeding on the 3rd attempt yields
 attempts=3, total_delay=1.5s (backoff 0.5s + 1.0s).
+
+## S25 — Fuzzy Name Matching (`fuzzy_match.py`)
+
+Grounded in the Notion "AI Capability & Repository Radar" adoption candidate
+"trgm/unaccent for fuzzy name matching." Market-intelligence and graph layers
+deal with instrument/entity names in many forms ("Apple Inc.", "apple",
+"APPLE.", "Appl e"); this module normalizes and fuzzy-matches them so the same
+entity reconciles across sources without brittle exact-string comparison.
+
+- **`normalize_name(name)`** — NFKD-strip accents, lowercase, collapse
+  non-alphanumeric characters. The unaccent + normalization step.
+- **`trigram_similarity(a, b)`** — Jaccard overlap of character trigrams (à la
+  PostgreSQL ``pg_trgm``), robust to typos and word-order variation.
+- **`edit_similarity(a, b)`** — normalized Levenshtein similarity in [0, 1].
+- **`FuzzyMatcher(catalog, threshold=0.6, method="trigram")`** — matches a
+  query to the best catalog entry above `threshold`; `method` selects
+  trigram/edit/combined scoring. `best_match` returns `FuzzyMatch | None`,
+  `match` raises `FuzzyMatchError` when nothing meets the threshold, and
+  `score_all` returns every entry scored, sorted descending.
+- **`reconcile(names, threshold=0.6, method="trigram")`** — groups names with
+  union-find (a name links to a *different* name scoring >= threshold, never to
+  itself) and maps each to its group's canonical (first name in order), so
+  variants collapse to one canonical while distinct names stay distinct.
+
+Integration demo: catalog Apple/Microsoft/Samsung/Alphabet; "apple inc." →
+Apple Inc (1.00), "Appl e Inc" → Apple Inc (0.62), "goog" → None; reconcile
+collapses Apple variants to "Apple Inc" while keeping Microsoft distinct.
