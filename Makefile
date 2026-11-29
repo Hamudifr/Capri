@@ -6,7 +6,7 @@ export CPATH := .toolchain/sqlite2/include
 export LIBRARY_PATH := .toolchain/sqlite2/lib
 export LD_LIBRARY_PATH := .toolchain/sqlite2/lib:.toolchain/prefix/lib
 
-.PHONY: help compile lint test doctor parity profile check
+.PHONY: help compile lint coverage test doctor parity profile check
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -16,6 +16,9 @@ compile: ## Byte-compile source, tests, benchmarks, scripts
 
 lint: ## Static analysis: pyflakes over production code (tests intentionally hold references)
 	$(PY) -m pyflakes capri_core capri_runtime scripts benchmarks || python3 -m pyflakes capri_core capri_runtime scripts benchmarks
+
+coverage: ## Audit module coverage; fail if any module is unreferenced by tests (LL-08/LL-09)
+	$(PY) -m capri_runtime.coverage_audit_cli || python3 -m capri_runtime.coverage_audit_cli
 
 test: ## Full unit suite (~1000 tests, ~15-20s)
 	$(PY) -m unittest discover -s tests

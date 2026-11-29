@@ -472,3 +472,28 @@ dotted import path or public symbol), so a false "untested" list cannot recur.
 tests** — definitively refuting the prior "untested modules" note. `orchestration`
 is covered by 14 test files, `tools` by 30, `tool_bridge` by 18; the only module
 that previously lacked direct coverage was `sqlite_backup` (now covered by S28).
+
+## S30 — Integration Coverage + Coverage Gate
+
+Closed the only two genuine coverage gaps the S29 audit found, and turned the
+audit into a CI gate.
+
+- **`integrations/capri_connectors/service.py`** (HTTP service + CLI) —
+  previously skipped as "needing live services". In credential-free mode the
+  hub wires no adapters, so the whole service is testable offline. New
+  `tests/test_connector_service.py` (10 tests) runs a real `ThreadingHTTPServer`
+  on an ephemeral port and exercises every route over HTTP: `/`, `/health`,
+  `/audit`, `/delivery` (honest 400 when unconfigured), `POST /record` (200
+  with a mock linear adapter, 400 on invalid JSON / missing title), 404s, and
+  the `_demo` offline path.
+- **`integrations/capri_discord_bot/bot.py`** (gateway runner) — previously
+  skipped as "needing a live connection". New
+  `tests/test_discord_bot_runner.py` (5 tests) covers the offline guard paths:
+  missing `discord.py` → returns 1, missing/whitespace `DISCORD_BOT_TOKEN` →
+  returns 1, plus the `SYSTEM_PROMPT`/`MAX_HISTORY` constants.
+- **`capri_runtime/coverage_audit_cli.py`** + `tests/test_coverage_audit_cli.py`
+  (4 tests) — CLI that audits all four packages and exits non-zero on any
+  uncovered module. Wired as **`make coverage`** (added to `.PHONY`), a
+  pre-push/CI gate. **Verified: 154/154 modules covered** across
+  `capri_core` (11), `capri_runtime` (72), `research` (60), `integrations` (11);
+  `make coverage` exits 0.
