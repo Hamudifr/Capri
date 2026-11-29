@@ -262,3 +262,36 @@ leakage.
 
 Integration demo (3 COT records, 48h lag): latest_net=80000, lag=48h,
 concentration=0.659; two changes expanding then contracting.
+
+## S22 — Cross-Asset Event Transmission Modelling (`event_transmission.py`)
+
+Completes the Roadmap **Medium** item "Event categories and cross-asset
+transmission modelling with publication-lag handling" (Module: Event study).
+Event categorization is provided by `research/market_intelligence/news_signals.py`
+(`classify_event`); this module adds the **transmission** half, composing the
+event-study primitives in `event_windows.py` (market model, abnormal returns,
+CAR) and the point-in-time clocks in `core.py`.
+
+When an event hits a source asset, its abnormal return can transmit to a related
+target asset. But the target can only react **after the event is publicly
+available** (`available_at`), not at the moment the event occurred
+(`event_at`). This module anchors the target's reaction window at
+`available_at` so the model never assumes the target reacted to information that
+was not yet public.
+
+- **`TransmissionSource`** — the source event's clocks (`event_at`,
+  `available_at`) plus the source asset's abnormal returns around the event;
+  exposes `publication_lag` (seconds from event to availability).
+- **`transmission_window(source, before, after)`** — builds the target reaction
+  window centered on `available_at` (the publication-lag adjustment), not
+  `event_at`.
+- **`CrossAssetTransmission`** — the result: source CAR, target abnormal
+  returns/CAR over the lag-adjusted window, the transmission beta (zero-
+  intercept OLS of target abnormal on source abnormal), its R², and the
+  publication lag applied.
+- **`model_transmission(source, target_abnormal_returns, before, after)`** —
+  fits the transmission beta and assembles the result, failing closed on
+  malformed inputs, length mismatches, or degenerate (zero-variance) sources.
+
+Integration demo (AAPL→MSFT, 18h lag): source_car=0.060, target_car=0.090,
+beta=1.500, R²=1.000, window anchored at `available_at`.

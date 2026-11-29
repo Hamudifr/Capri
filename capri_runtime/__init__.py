@@ -163,6 +163,13 @@ from .audit_report import (
     HostileInputGuard,
     subject_unchanged,
 )
+from .event_transmission import (
+    CrossAssetTransmission,
+    EventTransmissionError,
+    TransmissionSource,
+    model_transmission,
+    transmission_window,
+)
 from .forecasting import (
     DEFAULT_MODELS,
     DriftModel,
@@ -470,6 +477,11 @@ __all__ = [
     "DEFAULT_MODELS",
     "DriftModel",
     "Forecast",
+    "CrossAssetTransmission",
+    "EventTransmissionError",
+    "TransmissionSource",
+    "model_transmission",
+    "transmission_window",
     "ForecastingError",
     "ForecastModel",
     "MeanModel",
