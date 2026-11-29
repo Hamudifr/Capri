@@ -562,3 +562,32 @@ contract-preserving: all 20 `test_action_capsule` tests pass.
 
 `tests/test_canonical_json.py` gained `TestAdoptionConsistency` cases pinning
 that both adopted modules agree with the shared primitive (36 tests total).
+
+## S33 — Layered Duplicate Detector (`capri_runtime/duplicate_detector.py`)
+
+Grounded in learning **LL-11**. Uploads keyed by raw filename silently discard
+same-named duplicates (a documented bug class confirmed across multiple
+independent reports: bank-statement uploads, multi-file result uploads sharing
+a basename, concurrent uploads racing on `File.create()`). The failure is
+silent and count-dishonest — all requests return success, yet fewer files land
+on disk than were uploaded.
+
+- **`unique_name(index, filename)`** — the LL-11 fix: generates a collision-proof
+  on-disk name (zero-padded index prefix) so same-named files never collapse to
+  one physical file. Strips directory components (basename only), closing a
+  path-traversal gap on the same line. Storage identity is a generated unique
+  name, never the raw client-supplied filename.
+- **Layered content hashing** (detects duplicates by content, not by name):
+  - Layer 1 — `sha256_file`: byte-identical copies (instant, exact).
+  - Layer 2 — `ahash`, `dhash`, `phash`: resized/recompressed/lightly-edited
+    copies via Hamming distance (≤5 ≈ duplicate, ≤10 ≈ near-duplicate).
+  - Layer 3 (documented, not implemented) — AI embeddings for crops/filters/
+    watermarks; out of scope for a dependency-free module.
+- **`detect_duplicates(paths)`** — union-find clustering over layered hashes;
+  reports `DuplicateGroup`s with exact/perceptual method and a `DuplicateReport`
+  (scanned/unique/groups). Dependency-free: pure-Python DCT for pHash, with a
+  PIL fast path and a built-in PGM fallback for grayscale fixtures.
+- Wired into `capri_runtime/__init__.py`. 12 tests in
+  `tests/test_duplicate_detector.py` cover exact grouping, two-duplicate-pair
+  clustering (the LL-11 scenario), no-duplicate and empty input, perceptual
+  hash invariance, and the `unique_name` collision-proofing.

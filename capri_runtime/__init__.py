@@ -130,6 +130,17 @@ from .coverage_audit import (
     audit_coverage,
     render_report,
 )
+from .duplicate_detector import (
+    DuplicateGroup,
+    DuplicateReport,
+    ahash,
+    dhash,
+    detect_duplicates,
+    hamming,
+    phash,
+    sha256_file,
+    unique_name,
+)
 from .learning_consent import HostLearningConsentAuthority, LearningConsentAuthorityError
 from .sqlite_sessions import SQLiteSessionStore
 from .security_store import SQLiteSecurityStore
@@ -603,6 +614,15 @@ __all__ = [
     "CoverageReport",
     "audit_coverage",
     "render_report",
+    "DuplicateGroup",
+    "DuplicateReport",
+    "detect_duplicates",
+    "sha256_file",
+    "unique_name",
+    "hamming",
+    "ahash",
+    "dhash",
+    "phash",
     "MetricKind",
     "MetricSnapshot",
     "MetricsReport",

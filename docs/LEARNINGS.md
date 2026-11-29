@@ -139,3 +139,46 @@ since error-type contracts differ per module).
 in one shared, tested primitive — and "identical" must be verified at the edge
 cases (scalars, error types, return types), not just the happy path.
 
+## LL-11 — Uploads keyed by filename silently discard same-named duplicates
+
+**What happened:** A user uploaded 3 unique images plus 2 duplicates of 2 of
+those images (5 files intended, 2 duplicate pairs). Only 3 files ever landed
+on disk — the 2 duplicates were silently lost, because each duplicate shared the
+**exact filename** of its original, so the upload layer overwrote the original
+instead of saving the duplicate as a separate file. Every re-upload reproduced
+the same loss, and it was invisible: no error, no "file already exists" prompt,
+just fewer files than were uploaded.
+**Root cause:** The upload destination was keyed by the client-supplied filename
+alone. Two files with the same name collapse to one physical file (last write
+wins). This is a documented, common bug class — bank-statement uploads
+(`statement.pdf` × N), multi-file result uploads sharing a basename, concurrent
+uploads racing on `File.create()` — all silently lose earlier content while the
+UI still reports success. Confirmed across multiple independent bug reports.
+**Why it's subtle:** The failure is *silent and count-dishonest*. All requests
+return success, the file counter advances, yet the on-disk count is less than
+the upload count. The missing files look like "not uploaded" rather than
+"overwritten," so the true cause (filename collision) is easy to miss.
+**Correction / fix pattern (verified from research):**
+1. **Never key storage by raw filename.** Give every upload a unique on-disk
+   name — an index/sequence prefix (`000_name.jpg`, `001_name.jpg`) or a UUID —
+   so same-named files stay distinct on disk. Strip directory components
+   (`Path(f.filename).name`) to also close a path-traversal gap on the same line.
+2. **Keep the user-visible name distinguishable end-to-end** so duplicates don't
+   collapse only at the storage layer.
+3. **Detect duplicates by content, not by name.** Use *layered hashing*:
+   - Layer 1 — **cryptographic hash (SHA-256)**: catches byte-identical copies
+     instantly. Any resize/re-save/edit breaks it.
+   - Layer 2 — **perceptual hash (pHash/dHash/aHash)**: catches resized,
+     recompressed, slightly edited copies via Hamming distance (≤5 ≈ duplicate,
+     ≤10 ≈ near-duplicate). Screenshots with overlays and crops are the hard
+     case — perceptual hashing may miss them; embeddings catch those.
+   - Layer 3 — **AI embeddings (CLIP-style)**: catches crops, filters,
+     watermarks, re-photographed copies (similarity ≥0.95 ≈ duplicate).
+   Never rely on filename similarity as a duplicate signal — same name does not
+   mean same content, and same content does not mean same name.
+**Rule:** Storage identity and content identity are different axes. Key stored
+files by a unique generated name (never the raw filename), and detect duplicates
+by layered content hashing (exact → perceptual → embeddings). A silent
+count mismatch between "files uploaded" and "files on disk" is the signature of
+filename-collision data loss — treat it as a bug, not a network hiccup.
+
