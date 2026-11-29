@@ -154,6 +154,12 @@ from .swarm_eval import (
     SwarmEvalError,
     SwarmEvaluator,
 )
+from .agent_pipeline import (
+    PipelineError,
+    PipelineReport,
+    StageTrace,
+    VerifiedResearchPipeline,
+)
 from .provenance import (
     ProvenanceChain,
     ProvenanceError,
@@ -352,6 +358,10 @@ __all__ = [
     "EcbAdapter",
     "FredAdapter",
     "FinraAdapter",
+    "PipelineError",
+    "PipelineReport",
+    "StageTrace",
+    "VerifiedResearchPipeline",
     "ProvenanceChain",
     "ProvenanceError",
     "ProvenanceStep",
