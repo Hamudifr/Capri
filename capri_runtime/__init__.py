@@ -281,6 +281,15 @@ from .fuzzy_match import (
     reconcile,
     trigram_similarity,
 )
+from .redaction import (
+    RedactionError,
+    RedactionReport,
+    RedactionRule,
+    Redactor,
+    assert_no_secret,
+    default_redactor,
+    redact,
+)
 from .provenance import (
     ProvenanceChain,
     ProvenanceError,
@@ -575,6 +584,13 @@ __all__ = [
     "retry_call",
     "retryable_exceptions",
     "FuzzyMatcher",
+    "Redactor",
+    "RedactionRule",
+    "RedactionReport",
+    "RedactionError",
+    "redact",
+    "default_redactor",
+    "assert_no_secret",
     "FuzzyMatch",
     "FuzzyMatchError",
     "normalize_name",

@@ -377,3 +377,29 @@ entity reconciles across sources without brittle exact-string comparison.
 Integration demo: catalog Apple/Microsoft/Samsung/Alphabet; "apple inc." →
 Apple Inc (1.00), "Appl e Inc" → Apple Inc (0.62), "goog" → None; reconcile
 collapses Apple variants to "Apple Inc" while keeping Microsoft distinct.
+
+## S26 — Sensitive-Data Redaction (`redaction.py`)
+
+Grounded in the Notion "AI Capability & Repository Radar" signal "metadata
+identity protection" and the "Capability Growth & Benchmarking" emphasis on
+verification honesty. Capri logs work to Notion and GitHub and holds audit
+reports; before any of that, secrets, credentials and personal data must be
+scrubbed so no key material or identity metadata leaks into durable records.
+
+- **`RedactionRule(name, pattern, replacement, category)`** — one deterministic
+  `re` rule; the pattern is compiled at construction so a bad regex fails fast.
+  `category` groups matches (secret / pii / identity).
+- **`Redactor(rules)`** — applies ordered rules via `redact(text)`, returning
+  `(redacted_text, RedactionReport)`. Each match is replaced with its label.
+- **`RedactionReport`** — `redactions` (per-rule counts), `categories`
+  (aggregated by category), `changed`, and `total`; `has(category)` checks
+  whether any rule in a category fired.
+- **`DEFAULT_RULES`** — cloud access keys (AWS/GCP/hex tokens), assigned
+  secrets (`api_key=...`, `password=...`), bearer tokens, JWTs, private-key
+  blocks, US SSNs, credit cards, emails and IPv4 addresses.
+- **`assert_no_secret(text, must_not_appear)`** — fail-closed guard that raises
+  if a forbidden literal survives redaction, guaranteeing a secret did not leak.
+
+Integration demo: a log line carrying an API key, AWS key, bearer token,
+email, IP and SSN is scrubbed to six `[REDACTED:*]` tokens (secret=3,
+pii=1, identity=2); the fail-closed guard confirms no forbidden value survived.
