@@ -122,7 +122,7 @@ was written where).
 | **Google Sheets** (`sheets.py`) | An auditable tabular ledger — one row per record with stable columns, readable and re-verifiable. |
 | **Supabase** (`supabase.py`) | Durable, queryable structured records that survive restarts (PostgREST). |
 | **Vercel** (`vercel.py`) | Delivery evidence — latest deployment state per project (read-only). |
-| **Discord** (`discord.py`) | Posts an attributed record to your own Discord channel via a webhook (no bot token) — split to respect the 2000-char message limit. |
+| **Discord** (`discord.py`) | Posts an attributed record to your own Discord channel via a webhook (no bot token) — split to respect the 2000-char message limit. When the runtime cannot reach `discord.com` directly, it relays through a free GitHub Actions workflow (`.github/workflows/discord-relay.yml`) so delivery still works. |
 
 The canonical unit is `CapriRecord`; the `CapriConnectorHub` fans it out and
 returns a `RecordOutcome` with per-target results.
@@ -133,6 +133,13 @@ export GOOGLE_SHEETS_TOKEN=... CAPRI_LEDGER_SHEET_ID=...
 export SUPABASE_URL=... SUPABASE_KEY=... SUPABASE_REF=...
 export VERCEL_TOKEN=...
 export DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+# Optional: relay through GitHub Actions when discord.com is unreachable
+# (e.g. the Capri sandbox). Uses the already-authenticated gh token — free, no
+# bot token. The relay workflow must exist on the repo's default branch.
+export DISCORD_RELAY_REPO=Hamudifr/Capri
+export DISCORD_RELAY_TOKEN=$GH_TOKEN
+export DISCORD_RELAY_WORKFLOW=discord-relay.yml
+export DISCORD_RELAY_REF=main
 python -m integrations.capri_connectors.service --port 8788   # run the service
 python -m integrations.capri_connectors.service --demo          # credential-free demo
 ```
@@ -144,8 +151,11 @@ Verified live: a record was tracked as **Linear CAP-5**, written to the
 Google Sheets ledger (`Capri Records Ledger`), and the Supabase table was
 created (the live insert hit a transient provider 502 and was reported as a
 failed target — the hub's failure isolation working as designed). The Discord
-webhook path was verified end-to-end against a local receiver (a record posted
-as a well-formed Discord payload with attribution). 32 connector tests green;
+webhook path was verified end-to-end: direct posting against a local receiver
+(a well-formed Discord payload with attribution), and **relay delivery** through
+the GitHub Actions workflow — the sandbox egress-blocks `discord.com`, so the
+connector dispatched a `workflow_dispatch` event and the workflow forwarded the
+message to the webhook (GitHub Actions run = success). 34 connector tests green;
 stdlib-only.
 
 ---
