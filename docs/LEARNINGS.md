@@ -213,3 +213,51 @@ after, move detection to the boundary (ingest time) with content-addressed
 identity. Post-hoc detection on stored artifacts is blind to what storage
 already discarded.
 
+## LL-13 — The layered-identity & boundary-detection meta-pattern
+
+**What happened:** The S31–S34 arc (canonical JSON → content digest → duplicate
+detector → boundary ingest) was built step-by-step to solve a concrete problem
+(find duplicate images uploaded under colliding filenames). Each step
+generalized the previous one, and the whole arc coheres around a single
+transferable meta-pattern that applies to *any* content, not just images.
+**The arc:**
+- S31: eight modules had divergent canonical JSON → one shared tested primitive
+  (LL-10).
+- S32: content_digest = SHA-256 of the canonical form → single content-addressing
+  identity, verified backward-compatible.
+- S33: layered duplicate detector (exact → perceptual) keyed by content.
+- S34: boundary ingest (LL-12) — detect before storage can destroy.
+**The transferable meta-pattern (four principles):**
+1. **Identity is layered, not monolithic.** Filename ≠ content ≠ semantics.
+   Always identify by *content*, never by label (filename, path, name). A label
+   can collide or change without the content changing; content identity is the
+   only reliable key. This is why `unique_name` (storage label) and content
+   digests (content identity) are separate, and why duplicate detection keys on
+   content, not filename.
+2. **Detection must precede destruction.** If a pipeline step can destroy the
+   thing you want to detect (storage overwriting same-named files), detect
+   *before* that step — at the boundary, while data is intact. Detecting after
+   destruction is structurally blind to what was lost.
+3. **Layer detection, escalate by cost.** Start with the cheapest, strongest
+   signal (exact SHA-256) and escalate to more expensive, more tolerant layers
+   only when needed: exact → perceptual (aHash/dHash/pHash) → semantic
+   (embeddings). Never jump to the expensive layer first.
+4. **Generalize from concrete to abstract via shared primitives.** Each step
+   extracted the reusable core (canonical form, content digest, layered hashes)
+   into a shared, tested primitive that the next step built on. The pattern
+   compounds: a primitive that solves a concrete case becomes the foundation
+   for the next abstraction.
+**Correction / how to apply:** Before building any "detect duplicates of X"
+capability, ask: (a) what is the *content* identity of X (the layered key),
+not its label? (b) can the storage/processing step destroy X before detection
+runs — if so, where is the boundary where X is still intact? (c) which
+detection layer is cheapest and sufficient for the expected variation (exact
+copies, re-encoded copies, semantically-same-but-different)? Encode the
+answer as a shared primitive + a boundary detector, and verify with a training
+corpus that exercises the full pipeline end-to-end.
+**Rule:** Treat identity as layered content, never as a label; place detection
+at the boundary where content is still intact; layer detection from cheapest to
+most tolerant; and compound generalizations through shared, tested primitives.
+This meta-pattern transfers from images to any content type (JSON, documents,
+artifacts) — the key and the boundary change, the structure does not.
+

@@ -29,9 +29,12 @@ perceptual hashes from S33 (aHash/dHash/pHash) for near-duplicate detection.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 from dataclasses import dataclass, field
 from typing import Iterable, Sequence
+
+from capri_core.canonical_json import CanonicalJsonError, content_digest
 
 from .duplicate_detector import (
     DuplicateGroup,
@@ -111,16 +114,21 @@ class ContentAddressedIngest:
         return name
 
     def _content_key(self, data: bytes) -> str:
-        """Content identity key: SHA-256 of the raw bytes.
+        """Content identity key: SHA-256 of the content's canonical form.
 
         For binary uploads (images, archives) the raw bytes are the content
         identity, so a direct SHA-256 is used (not the JSON-oriented
         ``content_digest`` from S32, which cannot serialize raw bytes). For
-        JSON/text payloads, callers can pre-canonicalize via
-        ``capri_core.canonical_json`` so semantically-equal payloads share a key
-        regardless of formatting before being passed in.
+        JSON content, the bytes are canonicalized first via the shared
+        ``canonical_json`` primitive (LL-13 principle 4: generalize via shared
+        primitives) so semantically-equal payloads share a key regardless of
+        key ordering or formatting. Non-JSON content falls back to raw
+        SHA-256.
         """
-        return hashlib.sha256(data).hexdigest()
+        try:
+            return content_digest(json.loads(data))
+        except (ValueError, UnicodeDecodeError, TypeError, CanonicalJsonError):
+            return hashlib.sha256(data).hexdigest()
 
     def ingest(self, files: Iterable[IncomingFile]) -> IngestReport:
         """Ingest incoming files, grouping duplicates at the boundary."""
@@ -195,15 +203,28 @@ class ContentAddressedIngest:
             for other in members[1:]:
                 union(members[0], other)
 
-        # Layer 2: perceptual near-duplicates (skip already-grouped pairs)
-        perceptual = {p: {"ahash": ahash(p), "dhash": dhash(p), "phash": phash(p)} for p in paths}
+        # Layer 2: perceptual near-duplicates (skip already-grouped pairs).
+        # The exact layer (SHA-256) covers ALL content types. The perceptual
+        # layer only applies to image-like content that can be loaded; files
+        # that fail to load (e.g. JSON, binary) are skipped gracefully — they
+        # are still covered by the exact layer. This makes the ingest
+        # content-type-agnostic (Principle 4: generalize via shared primitives).
+        perceptual: dict[str, dict[str, list[int]]] = {}
+        for p in paths:
+            try:
+                perceptual[p] = {"ahash": ahash(p), "dhash": dhash(p), "phash": phash(p)}
+            except (ValueError, OSError):
+                continue  # non-image content: exact layer covers it
         for i, a in enumerate(paths):
             for b in paths[i + 1:]:
                 if find(a) == find(b):
                     continue
+                ha, hb = perceptual.get(a), perceptual.get(b)
+                if ha is None or hb is None:
+                    continue  # perceptual layer not applicable to one of the pair
                 if (
-                    hamming(perceptual[a]["phash"], perceptual[b]["phash"]) <= BOUNDARY_NEAR_DUPLICATE_MAX
-                    or hamming(perceptual[a]["dhash"], perceptual[b]["dhash"]) <= BOUNDARY_NEAR_DUPLICATE_MAX
+                    hamming(ha["phash"], hb["phash"]) <= BOUNDARY_NEAR_DUPLICATE_MAX
+                    or hamming(ha["dhash"], hb["dhash"]) <= BOUNDARY_NEAR_DUPLICATE_MAX
                 ):
                     union(a, b)
 
