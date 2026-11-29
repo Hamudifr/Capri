@@ -540,3 +540,25 @@ JSON form, built on ``canonical_json``.
 - Wired into ``capri_core/__init__.py``. 34 total tests in
   ``tests/test_canonical_json.py`` cover determinism, scalar handling, return
   types, rejections, cross-module consistency, and digest correctness.
+
+## S33 — Adopt Shared Canonical Primitives in `action_capsule`
+
+First production adoption of S31/S32. `capri_core/action_capsule.py` removed its
+private `_canonical` (which reimplemented canonical JSON with its own error
+handling) and its four `hashlib.sha256(_canonical(...)).hexdigest()` call sites.
+It now delegates to the shared `content_digest`, wrapped in a new
+`_content_digest` helper that preserves the module's `ActionCapsuleError`
+contract. The now-dead `_canonical` was removed; the `hashlib` and `json`
+imports were dropped. Verified digest-identical and `ActionCapsuleError`
+contract-preserving: all 20 `test_action_capsule` tests pass.
+
+## S34 — Adopt Shared Canonical Primitive in `ledger`
+
+`capri_core/ledger.py`'s `_canonical` now delegates to the shared
+`canonical_json_bytes` (byte-identical to the previous inline
+`json.dumps(...)` form). The `json` import is retained (still used for
+`json.loads` / a separate `json.dumps` at line 467). All 37 ledger tests
+(`LedgerTests` + `LedgerPathSafetyTests`) pass.
+
+`tests/test_canonical_json.py` gained `TestAdoptionConsistency` cases pinning
+that both adopted modules agree with the shared primitive (36 tests total).

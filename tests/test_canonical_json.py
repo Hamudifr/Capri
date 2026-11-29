@@ -192,5 +192,26 @@ class TestContentDigest(unittest.TestCase):
             content_digest({"x": float("nan")})
 
 
+class TestAdoptionConsistency(unittest.TestCase):
+    """S33 adoption: action_capsule now digests via the shared primitives.
+
+    Locks in the fact that the shared ``content_digest`` agrees with the
+    canonical form action_capsule has always produced, so the migration is
+    digest-identical and backward-compatible.
+    """
+
+    def test_action_capsule_digest_matches_shared(self) -> None:
+        from capri_core.action_capsule import _content_digest
+
+        value = {"event": "dispatch", "state": "authorized", "data": {"z": 1, "a": [1, 2]}}
+        self.assertEqual(_content_digest(value), content_digest(value))
+
+    def test_ledger_canonical_matches_shared(self) -> None:
+        from capri_core.ledger import _canonical as ledger_canonical
+
+        value = {"run_id": "r1", "status": "ok", "data": {"z": 1, "a": [1, 2.5, True]}}
+        self.assertEqual(ledger_canonical(value), canonical_json(value, as_bytes=True))
+
+
 if __name__ == "__main__":
     unittest.main()

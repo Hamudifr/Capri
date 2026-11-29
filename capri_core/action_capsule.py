@@ -6,13 +6,13 @@ external side effects. Those responsibilities remain with the trusted host.
 """
 from __future__ import annotations
 
-import hashlib
-import json
 import re
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Iterable, Mapping
+
+from .canonical_json import CanonicalJsonError, content_digest
 from uuid import uuid4
 
 
@@ -104,13 +104,16 @@ def _timestamp(value: object, field: str) -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
-def _canonical(value: object) -> bytes:
+def _content_digest(value: object) -> str:
+    """Content-address ``value`` via the shared digest primitive.
+
+    Uses the single shared ``content_digest`` so every Capri integrity module
+    agrees on one digest per value, while preserving this module's
+    ``ActionCapsuleError`` contract.
+    """
     try:
-        return json.dumps(
-            value, ensure_ascii=False, sort_keys=True,
-            separators=(",", ":"), allow_nan=False,
-        ).encode("utf-8")
-    except (TypeError, ValueError, UnicodeEncodeError):
+        return content_digest(value)
+    except CanonicalJsonError:
         raise ActionCapsuleError("capsule event contains unsupported JSON data") from None
 
 
@@ -194,7 +197,7 @@ def _validate_capsule(capsule: object) -> ActionCapsule:
         raise ActionCapsuleError("budgets must be sorted and unique")
     _identifier(capsule.idempotency_key, "idempotency_key")
     _digest(capsule.input_digest, "input_digest")
-    expected_capsule_digest = hashlib.sha256(_canonical(_capsule_payload(capsule))).hexdigest()
+    expected_capsule_digest = _content_digest(_capsule_payload(capsule))
     if capsule.capsule_digest != expected_capsule_digest:
         raise CapsuleIntegrityError("capsule immutable metadata digest does not match")
     created = _timestamp(capsule.created_at, "created_at")
@@ -333,7 +336,7 @@ def create_action_capsule(
         created_at=created.isoformat(),
         updated_at=created.isoformat(),
     )
-    capsule = replace(capsule, capsule_digest=hashlib.sha256(_canonical(_capsule_payload(capsule))).hexdigest())
+    capsule = replace(capsule, capsule_digest=_content_digest(_capsule_payload(capsule)))
     return _validate_capsule(capsule)
 
 
@@ -534,7 +537,7 @@ def transition_action_capsule(
         previous_event_hash=current.last_event_hash,
         event_hash=ZERO_HASH,
     )
-    digest = hashlib.sha256(_canonical(_event_payload(event))).hexdigest()
+    digest = _content_digest(_event_payload(event))
     event = replace(event, event_hash=digest)
     updated = replace(
         current,
@@ -614,7 +617,7 @@ def verify_action_capsule_history(
             raise CapsuleIntegrityError("overdue action must expire, close an undispatched draft, or be indeterminate")
         if event.previous_event_hash != previous_hash:
             raise CapsuleIntegrityError("event previous hash does not match")
-        expected_hash = hashlib.sha256(_canonical(_event_payload(event))).hexdigest()
+        expected_hash = _content_digest(_event_payload(event))
         if event.event_hash != expected_hash:
             raise CapsuleIntegrityError("event hash does not match its content")
         previous_hash = event.event_hash
