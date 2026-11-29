@@ -141,6 +141,12 @@ from .duplicate_detector import (
     sha256_file,
     unique_name,
 )
+from .upload_ingest import (
+    ContentAddressedIngest,
+    IncomingFile,
+    IngestReport,
+    ingest_files,
+)
 from .learning_consent import HostLearningConsentAuthority, LearningConsentAuthorityError
 from .sqlite_sessions import SQLiteSessionStore
 from .security_store import SQLiteSecurityStore
@@ -623,6 +629,10 @@ __all__ = [
     "ahash",
     "dhash",
     "phash",
+    "ContentAddressedIngest",
+    "IncomingFile",
+    "IngestReport",
+    "ingest_files",
     "MetricKind",
     "MetricSnapshot",
     "MetricsReport",

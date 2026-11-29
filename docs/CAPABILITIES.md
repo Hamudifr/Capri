@@ -591,3 +591,32 @@ on disk than were uploaded.
   `tests/test_duplicate_detector.py` cover exact grouping, two-duplicate-pair
   clustering (the LL-11 scenario), no-duplicate and empty input, perceptual
   hash invariance, and the `unique_name` collision-proofing.
+
+## S34 — Content-Addressed Upload Ingestion (`capri_runtime/upload_ingest.py`)
+
+Evolution of **LL-11** (recorded as **LL-12**). LL-11's on-disk detector could
+not find duplicates that a filename collision had already destroyed before
+detection ran. The user asked for a way to find duplicates *without renaming
+files* — which requires moving detection to the boundary.
+
+- **`IncomingFile(name, data)`** — a file as it arrives at the upload boundary,
+  before any storage (name may collide; bytes are intact).
+- **`ContentAddressedIngest`** / **`ingest_files(store_dir, files)`** — ingests
+  incoming files with **content-addressed storage**:
+  1. Every file is written to a generated unique on-disk name (index prefix),
+     so filename collisions are impossible — nothing is overwritten.
+  2. Content identity (SHA-256 of bytes) is computed in memory.
+  3. Duplicates are grouped **during ingestion** via layered hashing
+     (Layer 1 exact SHA-256; Layer 2 perceptual aHash/dHash/pHash), reusing
+     S33's union-find clustering.
+- **`IngestReport`** — `ingested` paths, `duplicate_groups` (found at the
+  boundary), `collisions_resolved` (proof no file was lost), `scanned`, and
+  `unique_count`.
+- **Guarantee:** duplicates are found with **zero renaming** — colliding
+  duplicates are matched by content, not by filename. Verified on real JPEGs:
+  a 5-file set (3 uniques + 2 colliding duplicates) yields the 2 duplicate
+  duos, with 2 collisions resolved and all 5 files preserved.
+- Wired into `capri_runtime/__init__.py`. 7 tests in
+  `tests/test_upload_ingest.py` cover colliding-filename duplicate detection,
+  collision preservation (no overwrite), exact grouping, no-duplicate, empty,
+  store-dir creation, and collision-proof generated names.

@@ -182,3 +182,34 @@ by layered content hashing (exact → perceptual → embeddings). A silent
 count mismatch between "files uploaded" and "files on disk" is the signature of
 filename-collision data loss — treat it as a bug, not a network hiccup.
 
+## LL-12 — Move duplicate detection to the boundary, not after storage
+
+**What happened:** LL-11's fix (unique filenames + layered hashing on disk)
+worked, but a user asked for a way to find duplicates *without renaming files*.
+Post-hoc detection on disk has an irreducible gap: by the time the detector
+runs, the filename collision has already **destroyed** the duplicate bytes —
+there is nothing left to detect. No amount of hashing can recover bytes that
+were overwritten before they were read.
+**Root cause:** Detection was happening *after* storage, but the destructive
+event (filename collision overwrite) happens *at* storage. You cannot detect a
+collision's damage after the damage is done.
+**Evolution:** Move detection to the **boundary** — the moment files are in
+memory, before any filename can collide. `capri_runtime.upload_ingest`
+ingests incoming files (name + bytes) and: (1) writes every file to a
+generated unique on-disk name (collisions impossible, nothing overwritten);
+(2) computes content identity (SHA-256 of bytes) in memory; (3) groups
+duplicates *during* ingestion via layered hashing. Storage is
+**content-addressed** (keyed by content hash + unique sequence, never the raw
+filename), so filename is irrelevant to duplicate detection. The user never
+renames anything; colliding duplicates are found because both copies are
+preserved and matched by content.
+**Correction:** A detector that runs on already-stored files can only find
+duplicates that survived storage. To find duplicates that a filename collision
+would destroy, detection must happen *before* storage — at the boundary, with
+content-addressed keys. Generalizes: any "detect X after the destructive
+event" pattern is unreliable; detect at the moment the data is still intact.
+**Rule:** If the detection target can be destroyed by the storage step it runs
+after, move detection to the boundary (ingest time) with content-addressed
+identity. Post-hoc detection on stored artifacts is blind to what storage
+already discarded.
+
