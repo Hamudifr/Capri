@@ -40,13 +40,19 @@ class HostBase(unittest.TestCase):
                 "forum:system:consensus",
                 "forum:work:write",
                 "forum:skills:write",
+                "host:agents:register",
+                "host:decisions:ratify",
             ),
+            # A principal that authenticates but lacks host action grants
+            "guest": ("forum:read:shared",),
         }
         cls.authority = HostAuthorityResolver(
-            lambda credential: "host-admin"
-            if credential == "host"
-            or hasattr(credential, "token")
-            else None,
+            lambda credential: {
+                "host": "host-admin",
+                "guest-cred": "guest",
+            }.get(credential)
+            if isinstance(credential, str)
+            else ("host-admin" if hasattr(credential, "token") else None),
             lambda principal: cls._permissions.get(principal, ()),
         )
 
@@ -170,6 +176,31 @@ class TransportTests(HostBase):
             self.host.connect_agent(token, operation_id="op-alice-0")
         self.assertIn("no active principal binding", str(cm.exception))
 
+    def test_connect_blocks_revoked_token(self) -> None:
+        # A revoked token must not establish a connection even though
+        # its signature is still valid.
+        caps, token = self._register("alice")
+        self.host.network.revoke_verification(token)
+        with self.assertRaises(AgentTransportError) as cm:
+            self.host.connect_agent(token, operation_id="op-alice-revoked")
+        self.assertIn("revoked", str(cm.exception))
+
+    def test_failed_connection_permanently_consumes_operation_id(self) -> None:
+        # A failed connection attempt must permanently consume its
+        # operation ID so it cannot be replayed.
+        caps, token = self._register("alice")
+        # Suspend alice so connect_agent fails after the operation ID
+        # is reserved.
+        self.host.registry.set_state("alice", "suspended", credential="host")
+        with self.assertRaises(AgentTransportError):
+            self.host.connect_agent(token, operation_id="op-alice-fail")
+        # Re-activate and retry with the SAME operation ID — must be
+        # rejected as already consumed.
+        self.host.registry.set_state("alice", "active", credential="host")
+        with self.assertRaises(AgentTransportError) as cm:
+            self.host.connect_agent(token, operation_id="op-alice-fail")
+        self.assertIn("consumed", str(cm.exception))
+
     def test_connect_blocks_unbound_after_unbind(self) -> None:
         self._register("alice")
         self.host.registry.unbind_principal(
@@ -190,6 +221,19 @@ class TransportTests(HostBase):
     def test_connect_invalid_token(self) -> None:
         with self.assertRaises(AgentTransportError):
             self.host.connect_agent("not-a-token", operation_id="op-x")
+
+    def test_consumed_operations_are_bounded(self) -> None:
+        # The consumed-operation set must not grow unbounded: oldest
+        # entries are evicted once the cap is reached.
+        self.host._max_tracked_operations = 5
+        for i in range(10):
+            self.host._consume_operation_id(f"op-{i}")
+        self.assertLessEqual(
+            len(self.host._consumed_operations), 5,
+        )
+        # The oldest entries (op-0..op-4) are evicted; the newest remain
+        self.assertNotIn("op-0", self.host._consumed_operations)
+        self.assertIn("op-9", self.host._consumed_operations)
 
 
 class ParticipationTests(HostBase):
@@ -222,6 +266,54 @@ class ParticipationTests(HostBase):
         self.host.registry.set_state("alice", "suspended", credential="host")
         with self.assertRaises(Exception):
             self.host.challenge(inv, p.proposal_id, objections={"issue": "x"})
+
+
+class AuthorizationTests(HostBase):
+    """Action-level authorization for host-only operations.
+
+    A principal that authenticates but lacks the action-level grant must
+    be rejected — authentication alone is not sufficient for register
+    or ratify.
+    """
+
+    def test_register_requires_register_permission(self) -> None:
+        # guest-cred authenticates (maps to "guest") but lacks
+        # host:agents:register — registration must be rejected and no
+        # partial agent left behind.
+        from capri_runtime.agent_forum import ForumNotFoundError
+        with self.assertRaises(AgentNetworkHostError):
+            self.host.register_agent(
+                "alice", "Alice", host_credential="guest-cred",
+            )
+        with self.assertRaises(ForumNotFoundError):
+            self.host.forum.get_agent("alice")
+
+    def test_ratify_requires_ratify_permission(self) -> None:
+        # Register and propose with the admin credential, then attempt
+        # ratification with guest-cred (authenticated, no ratify grant).
+        caps, token = self.host.register_agent(
+            "alice", "Alice", host_credential="host",
+        )
+        self.host.bind_principal(
+            "alice", "host-admin", "proposer", host_credential="host",
+        )
+        inv = self.host.connect_agent(token, operation_id="op-alice-0")
+        proposal = self.host.propose(inv, "Idea", {"x": 1})
+        with self.assertRaises(AgentNetworkHostError):
+            self.host.ratify(
+                proposal.proposal_id, host_credential="guest-cred",
+            )
+
+    def test_network_validates_credential_directly(self) -> None:
+        # The underlying network method validates the credential itself,
+        # not only the host wrapper. A call with a bad credential must
+        # raise from the network layer.
+        self.host.register_agent("alice", "Alice", host_credential="host")
+        from capri_runtime.agent_network import HostAuthorityError
+        with self.assertRaises(HostAuthorityError):
+            self.host.network.issue_verification(
+                "alice", host_credential="bad-credential",
+            )
 
 
 class WorkflowTests(HostBase):

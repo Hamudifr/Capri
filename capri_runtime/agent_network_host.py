@@ -32,6 +32,7 @@ The unified host provides:
 from __future__ import annotations
 
 import threading
+from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
@@ -56,7 +57,7 @@ from .agent_registry import (
     PrincipalBinding,
     SQLiteAgentRegistry,
 )
-from .tools import HmacApprovalKeyRing, HostAuthorityResolver
+from .tools import HmacApprovalKeyRing, HostAuthorityError, HostAuthorityResolver
 
 
 class AgentNetworkHostError(Exception):
@@ -69,6 +70,32 @@ class AgentNetworkHostValidationError(AgentNetworkHostError):
 
 class AgentTransportError(AgentNetworkHostError):
     """A verified transport could not establish a valid agent session."""
+
+
+# Action-level permissions required of host principals for host-only
+# operations. These are checked against the authority-resolved permission
+# set, not just authentication, so that a principal may authenticate
+# without holding the action-level grant.
+HOST_PERMISSION_REGISTER = "host:agents:register"
+HOST_PERMISSION_RATIFY = "host:decisions:ratify"
+
+
+def _authority_validator(authority: HostAuthorityResolver):
+    """Return a host-credential validator backed by the authority.
+
+    Used as the network's ``host_credential_validator`` so that the
+    underlying ``issue_verification`` and ``ratify_decision`` methods
+    validate credentials themselves.
+    """
+    def _validate(credential: Any) -> bool:
+        try:
+            authority.resolve(credential)
+            return True
+        except HostAuthorityError:
+            return False
+        except Exception:
+            return False
+    return _validate
 
 
 # ---------------------------------------------------------------------------
@@ -137,12 +164,20 @@ class AgentNetworkHost:
 
         self.forum = SQLiteAgentForum(path)
         self.verifier = AgentIdentityVerifier(key_ring)
-        self.network = SQLiteAgentNetwork(self.forum, self.verifier)
+        # The network validates host credentials itself (not only via the
+        # wrapper) by calling back into the authority.
+        self.network = SQLiteAgentNetwork(
+            self.forum, self.verifier,
+            host_credential_validator=_authority_validator(authority),
+        )
         self._authority = authority
         # operation_id → agent_id, for transport-issued bindings
         self._pending_bindings: dict[str, str] = {}
-        # operation IDs already consumed by a successful connection
-        self._consumed_operations: set[str] = set()
+        # Operation IDs already consumed (successfully or on failure),
+        # bounded to prevent unbounded growth. OrderedDict preserves
+        # insertion order so the oldest entries are evicted first.
+        self._consumed_operations: OrderedDict[str, None] = OrderedDict()
+        self._max_tracked_operations = 10_000
         self._lock = threading.RLock()
 
         # Default agent-binding resolver: looks up the agent bound to the
@@ -190,7 +225,10 @@ class AgentNetworkHost:
             )
         # Authenticate the host BEFORE any write, so a failed
         # authentication never leaves a partially registered agent.
-        self._authenticate_host(host_credential)
+        # Action-level: the principal must hold the register grant.
+        self._authenticate_host(
+            host_credential, action=HOST_PERMISSION_REGISTER,
+        )
         # Register in forum
         profile = self.forum.register_agent(
             agent_id, display_name, capabilities=capabilities,
@@ -240,30 +278,19 @@ class AgentNetworkHost:
         host-issued invocation. This is how an external agent (like Arena)
         connects to the network.
 
-        The operation ID is consumed exactly once: a second connection
-        attempt with the same operation ID — whether pending or already
-        consumed — is rejected, preventing binding collisions.
+        The operation ID is reserved atomically FIRST, before any other
+        check. Any failure after reservation — revoked token, inactive
+        agent, missing binding, gateway error — PERMANENTLY consumes the
+        operation ID, so a failed connection attempt can never be replayed
+        with the same ID. A second attempt with a pending or consumed
+        operation ID is rejected, preventing binding collisions.
         """
         if not isinstance(token, VerificationToken):
             raise AgentTransportError("a VerificationToken is required")
         self.verifier.validate(token)
         agent_id = token.agent_id
-        # Check registry lifecycle — agent must be active
-        if not self.registry.can_participate(agent_id):
-            state = self.registry.get_lifecycle(agent_id).state
-            raise AgentTransportError(
-                f"agent '{agent_id}' is not active (state: {state})"
-            )
-        # Enforce principal-agent binding — the agent must be bound to a
-        # host principal with an active binding before it can connect.
-        if not self.registry.has_active_binding(agent_id):
-            raise AgentTransportError(
-                f"agent '{agent_id}' has no active principal binding; "
-                "the host must bind a principal before the agent can connect"
-            )
-        # Record the one-shot binding atomically. If the operation ID is
-        # already pending or already consumed, reject — each operation ID
-        # may be used exactly once.
+        # Reserve the operation ID atomically. If it is already pending
+        # or consumed, reject — each operation ID may be used exactly once.
         with self._lock:
             if operation_id in self._pending_bindings:
                 raise AgentTransportError(
@@ -276,21 +303,56 @@ class AgentNetworkHost:
                     "consumed; each operation ID may be used once"
                 )
             self._pending_bindings[operation_id] = agent_id
-        # Bind invocation through the gateway
+        # All checks below run after reservation. Any failure consumes
+        # the operation ID permanently so the attempt cannot be replayed.
         try:
+            # Reject revoked tokens — a token revoked after issuance must
+            # not establish a connection even though its signature is valid.
+            if self.network.is_token_revoked(token):
+                raise AgentTransportError(
+                    f"token for agent '{agent_id}' has been revoked"
+                )
+            # Check registry lifecycle — agent must be active
+            if not self.registry.can_participate(agent_id):
+                state = self.registry.get_lifecycle(agent_id).state
+                raise AgentTransportError(
+                    f"agent '{agent_id}' is not active (state: {state})"
+                )
+            # Enforce principal-agent binding — the agent must be bound to
+            # a host principal with an active binding before it can connect.
+            if not self.registry.has_active_binding(agent_id):
+                raise AgentTransportError(
+                    f"agent '{agent_id}' has no active principal binding; "
+                    "the host must bind a principal before the agent can "
+                    "connect"
+                )
+            # Bind invocation through the gateway
             invocation = self.gateway.bind_invocation(
                 _AgentTokenCredential(token), operation_id=operation_id,
             )
         except Exception:
-            # Consume the binding on failure so a retry uses a new operation ID
-            with self._lock:
-                self._pending_bindings.pop(operation_id, None)
+            # A failed connection attempt PERMANENTLY consumes its
+            # operation ID, so a retry with the same ID is rejected.
+            # This prevents replay of failed connection attempts.
+            self._consume_operation_id(operation_id)
             raise
         # Consume the one-shot binding after a successful connection
+        self._consume_operation_id(operation_id)
+        return invocation
+
+    def _consume_operation_id(self, operation_id: str) -> None:
+        """Mark an operation ID as consumed, bounding the tracked set.
+
+        Consumed operation IDs (both successful and failed connections)
+        are remembered so they can never be reused. The set is bounded
+        to ``_max_tracked_operations``; the oldest entries are evicted
+        first to prevent unbounded growth.
+        """
         with self._lock:
             self._pending_bindings.pop(operation_id, None)
-            self._consumed_operations.add(operation_id)
-        return invocation
+            self._consumed_operations[operation_id] = None
+            while len(self._consumed_operations) > self._max_tracked_operations:
+                self._consumed_operations.popitem(last=False)
 
     # ------------------------------------------------------------- operations
 
@@ -394,9 +456,12 @@ class AgentNetworkHost:
 
         The host credential is authenticated before ratification,
         ensuring only an authenticated host principal can exercise final
-        authority.
+        authority. Action-level: the principal must hold the ratify
+        grant.
         """
-        self._authenticate_host(host_credential)
+        self._authenticate_host(
+            host_credential, action=HOST_PERMISSION_RATIFY,
+        )
         return self.network.ratify_decision(
             proposal_id,
             host_credential=host_credential,
@@ -413,13 +478,17 @@ class AgentNetworkHost:
 
     # ------------------------------------------------------------- helpers
 
-    def _authenticate_host(self, host_credential: Any) -> str:
+    def _authenticate_host(
+        self, host_credential: Any, *, action: str | None = None
+    ) -> str:
         """Authenticate a host credential via the HostAuthorityResolver.
 
         Returns the principal ID on success; raises
-        ``AgentNetworkHostError`` on any authentication failure. Called
-        before any host-authority write so that a failed authentication
-        never leaves a partial write.
+        ``AgentNetworkHostError`` on any authentication failure. When
+        ``action`` is given, the resolved principal must also hold the
+        corresponding action-level permission. Called before any
+        host-authority write so that a failed authentication never leaves
+        a partial write.
         """
         try:
             context = self._authority.resolve(host_credential)
@@ -429,6 +498,11 @@ class AgentNetworkHost:
             ) from None
         if not isinstance(context.principal_id, str) or not context.principal_id.strip():
             raise AgentNetworkHostError("host authentication failed")
+        if action is not None and action not in context.permissions:
+            raise AgentNetworkHostError(
+                f"host principal '{context.principal_id}' is not "
+                f"authorized for action '{action}'"
+            )
         return context.principal_id
 
     def _require_active(self, agent_id: str) -> None:
