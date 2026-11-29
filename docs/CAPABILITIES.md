@@ -178,3 +178,27 @@ tests.test_graph_query tests.test_audit_report tests.test_memory_retrieval
 tests.test_forecasting tests.test_pagination tests.test_agent_pipeline
 tests.test_provenance tests.test_proof tests.test_swarm tests.test_swarm_learning
 tests.test_swarm_eval tests.test_source_adapters tests.test_authz_matrix`
+
+## S19 — Bounded Graph Context Builder (`graph_context.py`)
+
+Satisfies the **bounded traversal / context builder** gap on the Graph Retrieval
+roadmap. `GraphContextBuilder(graph, max_hops=2, max_seeds=10).build(query, top_k=10)`
+turns a natural-language query into a **bounded, verified** knowledge-graph context:
+
+- **Relevance seeding** — builds a `MemoryIndex` over neuron title/notes/tags and
+  selects seed neurons via TF-IDF retrieval, so the context starts from the graph
+  content most relevant to the query.
+- **Bounded expansion** — expands a synapse neighborhood to at most `max_hops`
+  from each seed, capped at `max_seeds` seeds and `_MAX_CONTEXT_NODES` (100)
+  total nodes, so context stays bounded regardless of graph size.
+- **Contradiction surfacing** — flags synapses labelled `Contradicts` whose
+  endpoints are both in-context, exposing conflicting evidence to the caller.
+- **Provenance chain** — the selection is chained as a `ProvenanceChain`; the
+  result is `verified` when every step verifies.
+- **Empty-relevance fallback** — a query with no relevant neurons yields an empty,
+  verified context rather than an error.
+
+`GraphContext` exposes `.neurons` (`ContextNeuron` with `hop`/`confidence`),
+`.contradictions`, `.chain`, `.verified`, and `.has_contradictions`.
+`KnowledgeGraphIndex` now retains synapses so structural queries (contradiction
+lookup) work without a separate store.

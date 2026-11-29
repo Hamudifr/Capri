@@ -203,6 +203,13 @@ from .goal_planner import (
     GoalPlannerError,
     PlanStep,
 )
+from .graph_context import (
+    ContextContradiction,
+    ContextNeuron,
+    GraphContext,
+    GraphContextBuilder,
+    GraphContextError,
+)
 from .graph_query import (
     GraphPath,
     GraphQueryError,
@@ -478,6 +485,11 @@ __all__ = [
     "GraphPath",
     "GraphQueryError",
     "KnowledgeGraphIndex",
+    "GraphContext",
+    "GraphContextBuilder",
+    "GraphContextError",
+    "ContextNeuron",
+    "ContextContradiction",
     "AttackScenario",
     "AdversarialStressTester",
     "StressReport",

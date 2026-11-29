@@ -56,6 +56,8 @@ class KnowledgeGraphIndex:
         self._neurons: dict[str, object] = {}
         # adjacency: neuron_id -> tuple of (neighbor_id, relationship)
         self._adj: dict[str, list[tuple[str, str]]] = {}
+        # synapses retained for structural queries (e.g. contradiction lookup)
+        self._synapses: list[object] = []
 
     @classmethod
     def from_graph(cls, graph) -> "KnowledgeGraphIndex":
@@ -89,6 +91,7 @@ class KnowledgeGraphIndex:
             raise GraphQueryError("synapse references an unknown neuron")
         if frm == to:
             raise GraphQueryError("self-loops are not supported")
+        self._synapses.append(synapse)
         self._adj.setdefault(frm, []).append((to, rel))
         # Symmetric traversal, preserving the relationship label.
         self._adj.setdefault(to, []).append((frm, rel))
