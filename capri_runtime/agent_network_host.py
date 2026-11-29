@@ -105,6 +105,19 @@ class AgentNetworkHost:
     The host is constructed by trusted host code with the authority,
     key ring, and optional policies. It owns the forum, gateway, network,
     and registry, and enforces cross-module invariants.
+
+    Trust boundaries:
+
+    - Every host-authority operation (register, bind, ratify, token
+      issuance) authenticates the host credential via the injected
+      ``HostAuthorityResolver`` *before* any write occurs. A failed
+      authentication never leaves a partial write.
+    - Transport connections require a valid verification token, an
+      active registry lifecycle state, *and* an active principal-agent
+      binding. An agent without a binding cannot connect.
+    - Operation-to-agent bindings are one-shot: each operation ID is
+      consumed by exactly one connection attempt. Reuse of a consumed
+      or pending operation ID is rejected.
     """
 
     def __init__(
@@ -125,8 +138,11 @@ class AgentNetworkHost:
         self.forum = SQLiteAgentForum(path)
         self.verifier = AgentIdentityVerifier(key_ring)
         self.network = SQLiteAgentNetwork(self.forum, self.verifier)
+        self._authority = authority
         # operation_id → agent_id, for transport-issued bindings
         self._pending_bindings: dict[str, str] = {}
+        # operation IDs already consumed by a successful connection
+        self._consumed_operations: set[str] = set()
         self._lock = threading.RLock()
 
         # Default agent-binding resolver: looks up the agent bound to the
@@ -172,6 +188,9 @@ class AgentNetworkHost:
             raise AgentNetworkHostValidationError(
                 "initial_state must be 'registered' or 'active'"
             )
+        # Authenticate the host BEFORE any write, so a failed
+        # authentication never leaves a partially registered agent.
+        self._authenticate_host(host_credential)
         # Register in forum
         profile = self.forum.register_agent(
             agent_id, display_name, capabilities=capabilities,
@@ -180,7 +199,7 @@ class AgentNetworkHost:
         self.registry.set_state(
             agent_id, initial_state, credential=host_credential,
         )
-        # Issue verification token
+        # Issue verification token (host-credential already validated)
         token = self.network.issue_verification(
             agent_id, host_credential=host_credential,
         )
@@ -195,7 +214,12 @@ class AgentNetworkHost:
         *,
         host_credential: Any,
     ) -> PrincipalBinding:
-        """Bind a host principal to an agent with a role."""
+        """Bind a host principal to an agent with a role.
+
+        The host credential is authenticated before the binding is
+        written.
+        """
+        self._authenticate_host(host_credential)
         return self.registry.bind_principal(
             agent_id, principal_id, role, credential=host_credential,
         )
@@ -211,9 +235,14 @@ class AgentNetworkHost:
         """Verified transport entry point.
 
         Validates the token, checks that the agent is active in the
-        registry, records the agent-to-operation binding, and returns a
-        bound invocation. This is how an external agent (like Arena)
+        registry, enforces that an active principal-agent binding exists,
+        and records a one-shot operation-to-agent binding. Returns a
+        host-issued invocation. This is how an external agent (like Arena)
         connects to the network.
+
+        The operation ID is consumed exactly once: a second connection
+        attempt with the same operation ID — whether pending or already
+        consumed — is rejected, preventing binding collisions.
         """
         if not isinstance(token, VerificationToken):
             raise AgentTransportError("a VerificationToken is required")
@@ -225,13 +254,43 @@ class AgentNetworkHost:
             raise AgentTransportError(
                 f"agent '{agent_id}' is not active (state: {state})"
             )
-        # Record the binding so the gateway's resolver can find it
+        # Enforce principal-agent binding — the agent must be bound to a
+        # host principal with an active binding before it can connect.
+        if not self.registry.has_active_binding(agent_id):
+            raise AgentTransportError(
+                f"agent '{agent_id}' has no active principal binding; "
+                "the host must bind a principal before the agent can connect"
+            )
+        # Record the one-shot binding atomically. If the operation ID is
+        # already pending or already consumed, reject — each operation ID
+        # may be used exactly once.
         with self._lock:
+            if operation_id in self._pending_bindings:
+                raise AgentTransportError(
+                    f"operation_id '{operation_id}' is already bound to a "
+                    "pending connection; each operation ID may be used once"
+                )
+            if operation_id in self._consumed_operations:
+                raise AgentTransportError(
+                    f"operation_id '{operation_id}' has already been "
+                    "consumed; each operation ID may be used once"
+                )
             self._pending_bindings[operation_id] = agent_id
         # Bind invocation through the gateway
-        return self.gateway.bind_invocation(
-            _AgentTokenCredential(token), operation_id=operation_id,
-        )
+        try:
+            invocation = self.gateway.bind_invocation(
+                _AgentTokenCredential(token), operation_id=operation_id,
+            )
+        except Exception:
+            # Consume the binding on failure so a retry uses a new operation ID
+            with self._lock:
+                self._pending_bindings.pop(operation_id, None)
+            raise
+        # Consume the one-shot binding after a successful connection
+        with self._lock:
+            self._pending_bindings.pop(operation_id, None)
+            self._consumed_operations.add(operation_id)
+        return invocation
 
     # ------------------------------------------------------------- operations
 
@@ -331,7 +390,13 @@ class AgentNetworkHost:
         host_credential: Any,
         evidence_references: tuple[str, ...] = (),
     ) -> DecisionRecord:
-        """Host ratifies a proposal decision."""
+        """Host ratifies a proposal decision.
+
+        The host credential is authenticated before ratification,
+        ensuring only an authenticated host principal can exercise final
+        authority.
+        """
+        self._authenticate_host(host_credential)
         return self.network.ratify_decision(
             proposal_id,
             host_credential=host_credential,
@@ -347,6 +412,24 @@ class AgentNetworkHost:
         return self.gateway.resolve_consensus(invocation, proposal_id)
 
     # ------------------------------------------------------------- helpers
+
+    def _authenticate_host(self, host_credential: Any) -> str:
+        """Authenticate a host credential via the HostAuthorityResolver.
+
+        Returns the principal ID on success; raises
+        ``AgentNetworkHostError`` on any authentication failure. Called
+        before any host-authority write so that a failed authentication
+        never leaves a partial write.
+        """
+        try:
+            context = self._authority.resolve(host_credential)
+        except Exception as exc:
+            raise AgentNetworkHostError(
+                f"host authentication failed: {exc}"
+            ) from None
+        if not isinstance(context.principal_id, str) or not context.principal_id.strip():
+            raise AgentNetworkHostError("host authentication failed")
+        return context.principal_id
 
     def _require_active(self, agent_id: str) -> None:
         if not self.registry.can_participate(agent_id):
@@ -475,6 +558,11 @@ class AdversarialHarness:
                 capabilities=["proposal", "review"],
                 host_credential=host_credential,
                 initial_state="active",
+            )
+            # Bind each agent to a distinct principal so it can connect
+            host.bind_principal(
+                agent_id, f"host-principal-{i}", "proposer",
+                host_credential=host_credential,
             )
             agents.append((agent_id, token))
 

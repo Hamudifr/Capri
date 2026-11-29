@@ -517,6 +517,23 @@ class SQLiteAgentRegistry:
                 return binding.role
         return None
 
+    def has_active_binding(self, agent_id: str) -> bool:
+        """Return True if the agent has at least one active principal binding."""
+        agent_id = _text(agent_id, "agent_id", 128)
+        with self._lock:
+            connection = self._connect()
+            try:
+                row = connection.execute(
+                    "SELECT 1 FROM agent_principal_bindings b "
+                    "LEFT JOIN agent_binding_unbindings u "
+                    "ON b.agent_id=u.agent_id AND b.principal_id=u.principal_id "
+                    "WHERE b.agent_id=? AND u.agent_id IS NULL LIMIT 1",
+                    (agent_id,),
+                ).fetchone()
+            finally:
+                connection.close()
+        return row is not None
+
     # ----------------------------------------------------------- integrity
 
     def integrity_check(self) -> str:

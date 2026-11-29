@@ -12,6 +12,7 @@ from pathlib import Path
 
 from capri_runtime.agent_network_host import (
     AgentNetworkHost,
+    AgentNetworkHostError,
     AgentNetworkHostValidationError,
     AgentTransportError,
     AdversarialHarness,
@@ -71,6 +72,13 @@ class RegistrationTests(HostBase):
         kwargs.setdefault("host_credential", "host")
         return self.host.register_agent(agent_id, agent_id, **kwargs)
 
+    def _register_bound(self, agent_id: str, **kwargs):
+        """Register and bind the agent to the host principal."""
+        self._register(agent_id, **kwargs)
+        self.host.bind_principal(
+            agent_id, "host-admin", "proposer", host_credential="host",
+        )
+
     def test_register_agent_returns_caps_and_token(self) -> None:
         caps, token = self._register(
             "alice", capabilities=["proposal", "review"],
@@ -92,11 +100,42 @@ class RegistrationTests(HostBase):
         with self.assertRaises(AgentNetworkHostValidationError):
             self._register("alice", initial_state="suspended")
 
+    def test_register_rejects_invalid_host_credential(self) -> None:
+        # Authentication must happen BEFORE the forum write — a failed
+        # auth must not leave a partially registered agent.
+        with self.assertRaises(AgentNetworkHostError):
+            self.host.register_agent(
+                "alice", "Alice", host_credential="bad-credential",
+            )
+        # No partial registration: alice should not exist in the forum
+        from capri_runtime.agent_forum import ForumNotFoundError
+        with self.assertRaises(ForumNotFoundError):
+            self.host.forum.get_agent("alice")
+
+    def test_ratify_rejects_invalid_host_credential(self) -> None:
+        # Register, propose, and try to ratify with a bad credential
+        caps, token = self.host.register_agent(
+            "alice", "Alice", host_credential="host",
+        )
+        self.host.bind_principal(
+            "alice", "host-admin", "proposer", host_credential="host",
+        )
+        inv = self.host.connect_agent(token, operation_id="op-alice-0")
+        proposal = self.host.propose(inv, "Idea", {"x": 1})
+        with self.assertRaises(AgentNetworkHostError):
+            self.host.ratify(
+                proposal.proposal_id, host_credential="bad-credential",
+            )
+
 
 class TransportTests(HostBase):
     def _register(self, agent_id: str, **kwargs):
         kwargs.setdefault("host_credential", "host")
-        return self.host.register_agent(agent_id, agent_id, **kwargs)
+        caps, token = self.host.register_agent(agent_id, agent_id, **kwargs)
+        self.host.bind_principal(
+            agent_id, "host-admin", "proposer", host_credential="host",
+        )
+        return caps, token
 
     def _connect(self, agent_id: str = "alice"):
         caps, token = self._register(agent_id)
@@ -122,6 +161,32 @@ class TransportTests(HostBase):
         with self.assertRaises(AgentTransportError):
             self.host.connect_agent(token, operation_id="op-alice-0")
 
+    def test_connect_requires_principal_binding(self) -> None:
+        # Register without binding — connection must be rejected
+        caps, token = self.host.register_agent(
+            "alice", "Alice", host_credential="host",
+        )
+        with self.assertRaises(AgentTransportError) as cm:
+            self.host.connect_agent(token, operation_id="op-alice-0")
+        self.assertIn("no active principal binding", str(cm.exception))
+
+    def test_connect_blocks_unbound_after_unbind(self) -> None:
+        self._register("alice")
+        self.host.registry.unbind_principal(
+            "alice", "host-admin", credential="host",
+        )
+        token = self.host.verifier.issue("alice")
+        with self.assertRaises(AgentTransportError):
+            self.host.connect_agent(token, operation_id="op-alice-0")
+
+    def test_operation_id_is_one_shot(self) -> None:
+        caps, token = self._register("alice")
+        self.host.connect_agent(token, operation_id="op-one-shot")
+        # Reuse the same operation ID — must be rejected
+        with self.assertRaises(AgentTransportError) as cm:
+            self.host.connect_agent(token, operation_id="op-one-shot")
+        self.assertIn("consumed", str(cm.exception))
+
     def test_connect_invalid_token(self) -> None:
         with self.assertRaises(AgentTransportError):
             self.host.connect_agent("not-a-token", operation_id="op-x")
@@ -131,6 +196,9 @@ class ParticipationTests(HostBase):
     def _invocation(self, agent_id: str = "alice"):
         caps, token = self.host.register_agent(
             agent_id, agent_id, host_credential="host",
+        )
+        self.host.bind_principal(
+            agent_id, "host-admin", "proposer", host_credential="host",
         )
         inv = self.host.connect_agent(token, operation_id=f"op-{agent_id}-0")
         return inv
@@ -166,6 +234,13 @@ class WorkflowTests(HostBase):
         caps2, token2 = self.host.register_agent(
             "bob", "Bob", capabilities=["proposal", "review"],
             host_credential="host",
+        )
+        # Bind principals so both agents can connect
+        self.host.bind_principal(
+            "alice", "host-admin", "proposer", host_credential="host",
+        )
+        self.host.bind_principal(
+            "bob", "host-admin", "reviewer", host_credential="host",
         )
         inv1 = self.host.connect_agent(token1, operation_id="op-alice-0")
         inv2 = self.host.connect_agent(token2, operation_id="op-bob-0")
