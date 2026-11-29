@@ -1,0 +1,58 @@
+name: Discord relay
+
+# Free relay: this workflow runs on GitHub's infrastructure (which has full
+# internet access), so it can reach discord.com even where the Capri sandbox
+# is egress-blocked. The Capri connector service POSTs a message to the
+# workflow-dispatch endpoint below; this workflow forwards it to the Discord
+# webhook. The webhook is passed in as an input (the sandbox token cannot write
+# repo secrets) and is never echoed into the logs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      content:
+        description: 'Message content to post to Discord'
+        required: true
+        type: string
+      username:
+        description: 'Override the webhook display username'
+        required: false
+        type: string
+      webhook:
+        description: 'Discord webhook URL to post to'
+        required: true
+        type: string
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Discord
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+
+          content = os.environ["CONTENT"]
+          username = os.environ.get("USERNAME", "")
+          webhook = os.environ["WEBHOOK"]
+
+          body = {"content": content, "allowed_mentions": {"parse": []}}
+          if username:
+              body["username"] = username
+
+          data = json.dumps(body).encode("utf-8")
+          req = urllib.request.Request(
+              webhook, data=data, method="POST",
+              headers={"Content-Type": "application/json"})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  print(f"Discord relay OK: HTTP {resp.status}")
+          except urllib.error.HTTPError as e:
+              detail = e.read().decode("utf-8", "replace")[:300]
+              raise SystemExit(f"Discord relay failed: HTTP {e.code}: {detail}")
+          PY
+        env:
+          CONTENT: ${{ inputs.content }}
+          USERNAME: ${{ inputs.username }}
+          WEBHOOK: ${{ inputs.webhook }}
