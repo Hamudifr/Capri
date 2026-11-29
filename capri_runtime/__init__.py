@@ -102,6 +102,7 @@ from .fact_extraction import (
     fact_id_for,
     serialize_facts,
 )
+from .fact_consolidation import consolidate_facts_to_graph, fact_to_neuron
 from .notion_knowledge_graph import (
     NotionKnowledgeGraphProvider,
     create_notion_knowledge_graph_provider_from_environment,
@@ -234,6 +235,8 @@ __all__ = [
     "extract_from_text",
     "fact_id_for",
     "serialize_facts",
+    "consolidate_facts_to_graph",
+    "fact_to_neuron",
     "NotionKnowledgeGraphProvider",
     "create_notion_knowledge_graph_provider_from_environment",
     "ToolOrchestrator",

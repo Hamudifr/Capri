@@ -59,11 +59,22 @@ knowledge graph uses for retrieved content.
 
 ## Feeding the foundation
 
-Extracted facts are the raw material for the durable layer: they can be
-projected into the knowledge graph (`GraphNeuron` with `kind="Fact"` and
-`evidence_state` set from `provenance`), stored in the memory layer, or
-audited through the evidence journal. This module owns *extraction and
-normalization*; persistence and retrieval stay in their existing stores.
+Extracted facts are the raw material for the durable layer. The
+**consolidation bridge** (`capri_runtime/fact_consolidation.py`) projects them
+into the knowledge graph:
+
+- `fact_to_neuron(fact)` → a `GraphNeuron` (`kind="Fact"`, `evidence_state`
+  derived from `provenance`, HTTP(S) source attached when valid, non-URL
+  sources recorded in notes).
+- `consolidate_facts_to_graph(facts)` → `(neurons, synapses)`; facts that
+  disagree about the same `(subject, predicate)` are linked with an active
+  `Contradicts` synapse (both sides preserved), so the contradiction survives
+  into retrieval rather than being resolved away.
+
+The full loop is therefore: **extract → consolidate → graph → retrieve**.
+Facts can also be stored in the memory layer or audited through the evidence
+journal. This module owns *extraction and normalization*; the consolidation
+bridge owns *projection*; persistence and retrieval stay in their stores.
 
 ## Example
 
