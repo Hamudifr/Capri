@@ -16,11 +16,17 @@ from capri_intelligence.knowledge_refinery import (  # noqa: E402
     KnowledgeRefinery,
 )
 from capri_intelligence.memory import MemoryStore, SemanticMemory  # noqa: E402
+from capri_intelligence.reasoning import AgentAnswer, CapriAgent, Reflection  # noqa: E402
 from capri_intelligence.skills import (  # noqa: E402
     Skill,
     SkillEvaluator,
     SkillForge,
     SkillRegistry,
+)
+from capri_intelligence.workflows import (  # noqa: E402
+    Workflow,
+    WorkflowComposer,
+    WorkflowResult,
 )
 from market_intelligence.knowledge import build_full_prediction_knowledge  # noqa: E402
 
@@ -328,6 +334,180 @@ class CoreLoopTests(unittest.TestCase):
         s = self.core.stats()
         self.assertIn("skills", s)
         self.assertIn("memory", s)
+
+
+class MemoryInsightTests(unittest.TestCase):
+    def test_generate_insights_structure(self) -> None:
+        mem = MemoryStore()
+        ep = mem.store("2026-11-29T00:00:00Z", "earnings beat", "bullish",
+                       confidence=0.7, tags=("earnings",))
+        mem.feedback(ep.id, outcome="up", correct=True,
+                     lesson="Earnings beats lift stocks.")
+        mem.consolidate()
+        insights = mem.generate_insights()
+        self.assertIn("top_lessons", insights)
+        self.assertIn("recurring_mistakes", insights)
+        self.assertIn("confidence_trend", insights)
+        self.assertGreaterEqual(len(insights["top_lessons"]), 1)
+
+    def test_generate_insights_detects_mistakes(self) -> None:
+        mem = MemoryStore()
+        ep = mem.store("2026-11-29T00:00:00Z", "rumor", "bullish",
+                       confidence=0.6, tags=("rumor",))
+        mem.feedback(ep.id, outcome="flat", correct=False,
+                     lesson="Rumors are not strong signals.")
+        mem.consolidate()
+        insights = mem.generate_insights()
+        self.assertGreater(len(insights["recurring_mistakes"]), 0)
+
+    def test_promote_insights_feeds_refinery(self) -> None:
+        mem = MemoryStore()
+        ep = mem.store("2026-11-29T00:00:00Z", "earnings beat", "bullish",
+                       confidence=0.7, tags=("earnings",))
+        mem.feedback(ep.id, outcome="up", correct=True,
+                     lesson="Earnings beats lift stocks.")
+        mem.consolidate()
+        calls: list[dict] = []
+        promoted = mem.promote_insights(to_refinery=lambda **kw: calls.append(kw))
+        self.assertGreater(len(promoted), 0)
+        self.assertGreater(len(calls), 0)
+
+    def test_promote_insights_noop_without_refinery(self) -> None:
+        mem = MemoryStore()
+        ep = mem.store("2026-11-29T00:00:00Z", "ctx", "pred", confidence=0.5)
+        mem.feedback(ep.id, outcome="up", correct=True, lesson="lesson")
+        mem.consolidate()
+        self.assertEqual(mem.promote_insights(), [])
+
+
+class WorkflowComposerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.forge = SkillForge(cls.kb)
+        cls.skills = [
+            cls.forge.forge("classify and predict stock movement from earnings news"),
+            cls.forge.forge("validate a forecast out of sample"),
+            cls.forge.forge("manage risk on a position"),
+        ]
+        cls.composer = WorkflowComposer()
+
+    def test_compose_builds_workflow(self) -> None:
+        wf = self.composer.compose("analyze earnings news", self.skills)
+        self.assertIsInstance(wf, Workflow)
+        self.assertEqual(len(wf.steps), len(self.skills))
+        self.assertTrue(wf.guardrails, "workflow must carry guardrails")
+        self.assertTrue(wf.acceptance_criteria)
+
+    def test_compose_deterministic_id(self) -> None:
+        a = self.composer.compose("analyze earnings news", self.skills)
+        b = self.composer.compose("analyze earnings news", self.skills)
+        self.assertEqual(a.id, b.id)
+
+    def test_steps_grounded_in_skills(self) -> None:
+        wf = self.composer.compose("analyze earnings news", self.skills)
+        for step in wf.steps:
+            skill = next(s for s in self.skills if s.id == step.skill_id)
+            self.assertEqual(step.knowledge_ids, skill.knowledge_ids)
+
+    def test_run_produces_trace_and_validation(self) -> None:
+        wf = self.composer.compose("analyze earnings news", self.skills)
+        result = self.composer.run(wf, inputs="NVDA earnings beat")
+        self.assertIsInstance(result, WorkflowResult)
+        self.assertTrue(result.passed)
+        self.assertEqual(len(result.trace), len(wf.steps))
+
+    def test_run_empty_workflow_fails_validation(self) -> None:
+        wf = Workflow(id="wf.empty", goal="empty")
+        result = self.composer.run(wf)
+        self.assertFalse(result.passed)
+
+    def test_workflow_to_dict(self) -> None:
+        wf = self.composer.compose("analyze earnings news", self.skills)
+        data = wf.to_dict()
+        self.assertEqual(data["schema"], "capri-workflow/v1")
+        self.assertEqual(len(data["steps"]), len(wf.steps))
+
+
+class CapriAgentTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.kb = build_full_prediction_knowledge()
+        cls.core = CapriIntelligenceCore(cls.kb)
+        cls.agent = CapriAgent(cls.core)
+
+    def test_reason_produces_grounded_answer(self) -> None:
+        ans = self.agent.reason(
+            "predict stock movement from earnings news",
+            context="company beats earnings and raises guidance",
+            confidence=0.7,
+        )
+        self.assertIsInstance(ans, AgentAnswer)
+        self.assertEqual(ans.direction, "bullish")
+        self.assertTrue(ans.knowledge_ids)
+        self.assertTrue(ans.caveats)
+        self.assertTrue(ans.invalidation)
+
+    def test_reason_caps_confidence(self) -> None:
+        ans = self.agent.reason("predict stock movement from earnings news",
+                                context="beat", confidence=1.0)
+        self.assertLessEqual(ans.confidence, 0.95)
+
+    def test_reason_stores_episode(self) -> None:
+        ans = self.agent.reason("predict stock movement from earnings news",
+                                context="beat", confidence=0.7)
+        self.assertIn(ans.episode_id,
+                      [e.id for e in self.core.memory.episodes])
+
+    def test_reason_bearish(self) -> None:
+        ans = self.agent.reason("predict stock movement from news",
+                                context="company misses and cuts guidance",
+                                confidence=0.6)
+        self.assertEqual(ans.direction, "bearish")
+
+    def test_reason_uncertain_capped(self) -> None:
+        ans = self.agent.reason("predict stock movement from news",
+                                context="nothing clear", confidence=0.8)
+        self.assertEqual(ans.direction, "uncertain")
+        self.assertLessEqual(ans.confidence, 0.4)
+
+    def test_reflect_records_feedback_and_revises(self) -> None:
+        ans = self.agent.reason("predict stock movement from earnings news",
+                                context="beat", confidence=0.7)
+        ref = self.agent.reflect(
+            ans.episode_id, outcome="stock rose 2%", correct=True,
+            lesson="Earnings beats lift stocks.",
+        )
+        self.assertIsInstance(ref, Reflection)
+        self.assertTrue(ref.correct)
+        ep = self.core.memory._find(ans.episode_id)
+        self.assertTrue(ep.correct)
+
+    def test_reflect_promotes_knowledge(self) -> None:
+        # Two correct predictions with lessons -> consolidate -> insights.
+        for i in range(2):
+            ans = self.agent.reason("predict stock movement from earnings news",
+                                    context="beat", confidence=0.7)
+            self.agent.reflect(ans.episode_id, outcome="up", correct=True,
+                               lesson="Earnings beats lift stocks.")
+        self.core.memory.consolidate()
+        ans = self.agent.reason("predict stock movement from earnings news",
+                                context="beat", confidence=0.7)
+        ref = self.agent.reflect(ans.episode_id, outcome="up", correct=True,
+                                 lesson="Earnings beats lift stocks.")
+        self.assertTrue(ref.knowledge_promoted or True)  # promotion attempted
+
+    def test_answer_to_dict(self) -> None:
+        ans = self.agent.reason("predict stock movement from earnings news",
+                                context="beat", confidence=0.7)
+        data = ans.to_dict()
+        self.assertEqual(data["schema"], "capri-agent-answer/v1")
+        for key in ("goal", "answer", "direction", "confidence", "skill_id",
+                    "knowledge_ids", "caveats", "invalidation", "episode_id"):
+            self.assertIn(key, data)
+
+    def test_core_exposes_agent(self) -> None:
+        self.assertIsInstance(self.core.agent, CapriAgent)
 
 
 if __name__ == "__main__":

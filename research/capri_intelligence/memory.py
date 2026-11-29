@@ -204,6 +204,95 @@ class MemoryStore:
                 )
         return new_semantic
 
+    # -- Insight mining: memory -> reusable patterns -------------------
+
+    def generate_insights(self) -> dict:
+        """Mine memory for reusable patterns and trends.
+
+        Returns a structured summary of what memory has learned: the top
+        lessons (most-reinforced semantic memories), recurring mistakes
+        (episodes that were wrong, grouped by lesson), and confidence
+        trends (mean reinforcement over time). These insights are candidates
+        for promotion into knowledge, closing the memory -> knowledge loop
+        at the pattern level rather than only the episode level.
+        """
+        # Top lessons, ranked by confidence and support count.
+        lessons = sorted(
+            self.semantic,
+            key=lambda s: (s.confidence, len(s.source_episode_ids)),
+            reverse=True,
+        )[:5]
+
+        # Recurring mistakes: wrong episodes grouped by lesson.
+        mistakes: dict[str, list[Episode]] = {}
+        for ep in self.episodes:
+            if ep.correct is False:
+                key = (ep.lesson or " ".join(ep.tags) or ep.context[:40]).lower()
+                mistakes.setdefault(key, []).append(ep)
+        recurring_mistakes = [
+            {"lesson": key, "count": len(eps),
+             "statement": f"Recurring mistake: {key} ({len(eps)} times)."}
+            for key, eps in sorted(mistakes.items(), key=lambda kv: -len(kv[1]))
+        ][:5]
+
+        # Confidence trend: mean reinforcement, split early vs late.
+        n = len(self.episodes)
+        if n:
+            half = n // 2
+            early = (sum(e.reinforcement for e in self.episodes[:half])
+                     / max(1, half))
+            late = (sum(e.reinforcement for e in self.episodes[half:])
+                    / max(1, n - half))
+            trend = "improving" if late > early + 0.05 else (
+                "decaying" if late < early - 0.05 else "stable"
+            )
+        else:
+            early = late = 0.0
+            trend = "unknown"
+
+        return {
+            "top_lessons": [
+                {"id": s.id, "statement": s.statement,
+                 "confidence": s.confidence,
+                 "support": len(s.source_episode_ids)}
+                for s in lessons
+            ],
+            "recurring_mistakes": recurring_mistakes,
+            "confidence_trend": {
+                "early_mean": round(early, 3),
+                "late_mean": round(late, 3),
+                "trend": trend,
+            },
+        }
+
+    def promote_insights(self, *, to_refinery=None) -> list[str]:
+        """Promote top lessons and recurring mistakes into knowledge.
+
+        Turns the mined insights into knowledge entries (via a refinery
+        callable) so memory patterns become durable, versioned knowledge.
+        Returns the ids of the promoted entries.
+        """
+        insights = self.generate_insights()
+        promoted: list[str] = []
+        if to_refinery is None:
+            return promoted
+        for lesson in insights["top_lessons"]:
+            promoted.append(to_refinery(
+                statement=lesson["statement"],
+                detail=f"Promoted from memory insight {lesson['id']} "
+                       f"(confidence {lesson['confidence']}).",
+                topic="memory_insights", kind="reference",
+                entry_id=f"insight.{lesson['id']}",
+            ))
+        for mistake in insights["recurring_mistakes"]:
+            promoted.append(to_refinery(
+                statement=mistake["statement"],
+                detail="Promoted from a recurring memory mistake; guard against it.",
+                topic="memory_insights", kind="rule",
+                entry_id=f"insight.{mistake['lesson'][:20]}",
+            ))
+        return promoted
+
     # -- Access / stats --------------------------------------------------
 
     def _find(self, episode_id: str) -> Episode | None:

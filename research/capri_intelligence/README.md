@@ -30,10 +30,17 @@ knowledge  ──forge──▶  skills  ──predict──▶  memory (episode
 **Something to improve memory — the Memory System (`memory.py`)**
 - `Episode` — an episodic memory: a context, the prediction made, the outcome, a lesson, and feedback-driven reinforcement.
 - `MemoryStore` — stores episodes, records outcomes as **feedback** (correct predictions reinforce, wrong ones decay), **retrieves** by relevance + recency + importance, and **consolidates** episodes into semantic lessons.
-- `consolidate()` can feed distilled lessons back into a knowledge refinery, closing the memory → knowledge loop.
+- **Insight mining** — `generate_insights()` mines memory for top lessons, recurring mistakes, and confidence trends; `promote_insights()` promotes those patterns into knowledge, closing the memory → knowledge loop at the pattern level.
+
+**Skill workflows (`workflows.py`)**
+- `Workflow` / `WorkflowStep` — an ordered composition of forged skills with merged guardrails and acceptance criteria.
+- `WorkflowComposer` — composes skills into an ordered, validated workflow; `run()` produces an auditable execution trace and validates that the workflow carries guardrails and acceptance criteria.
+
+**The Capri Agent (`reasoning.py`)**
+- `CapriAgent` — drives the whole loop end to end. `reason(goal)` retrieves knowledge, forges/selects a skill, produces a structured, caveated, capped `AgentAnswer` grounded in the knowledge, and stores the prediction as an episode. `reflect(episode)` records feedback, revises the skill as a living skill, and promotes memory insights into knowledge — every outcome improves the system.
 
 **The unified core (`core.py`)**
-- `CapriIntelligenceCore` composes all four into one loop: forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, and evaluate/revise skills. All three layers improve over time.
+- `CapriIntelligenceCore` composes all layers into one loop, and exposes `.agent` (a `CapriAgent` wired to itself). Forge skills from knowledge, predict (store episodes), record feedback, consolidate memory into knowledge, and evaluate/revise skills — all layers improve over time.
 
 ## Running it
 

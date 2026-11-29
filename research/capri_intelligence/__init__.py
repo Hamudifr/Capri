@@ -10,7 +10,12 @@ the market-intelligence knowledge base:
   by ingesting evidence, detecting contradictions, distilling, versioning and
   compacting it.
 - ``memory`` — the **Memory Store** that improves memory with episodic +
-  semantic memory, consolidation, and feedback-driven reinforcement/decay.
+  semantic memory, consolidation, insight mining, and feedback-driven
+  reinforcement/decay.
+- ``workflows`` — the **Workflow Composer** that composes forged skills into
+  ordered, validated workflows.
+- ``reasoning`` — the **CapriAgent** that drives the whole loop: reason to a
+  grounded answer, then reflect on outcomes to improve the system.
 - ``core`` — the **CapriIntelligenceCore** that composes all of the above into
   one self-improving loop.
 
@@ -28,12 +33,23 @@ from capri_intelligence.knowledge_refinery import (
     RefinedKnowledge,
 )
 from capri_intelligence.memory import Episode, MemoryStore, SemanticMemory
+from capri_intelligence.reasoning import (
+    AgentAnswer,
+    CapriAgent,
+    Reflection,
+)
 from capri_intelligence.skills import (
     Skill,
     SkillEvaluator,
     SkillForge,
     SkillRegistry,
     SkillStep,
+)
+from capri_intelligence.workflows import (
+    Workflow,
+    WorkflowComposer,
+    WorkflowResult,
+    WorkflowStep,
 )
 
 __all__ = [
@@ -45,9 +61,16 @@ __all__ = [
     "Episode",
     "MemoryStore",
     "SemanticMemory",
+    "AgentAnswer",
+    "CapriAgent",
+    "Reflection",
     "Skill",
     "SkillEvaluator",
     "SkillForge",
     "SkillRegistry",
     "SkillStep",
+    "Workflow",
+    "WorkflowComposer",
+    "WorkflowResult",
+    "WorkflowStep",
 ]

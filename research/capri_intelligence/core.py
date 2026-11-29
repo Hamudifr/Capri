@@ -66,6 +66,15 @@ class CapriIntelligenceCore:
         self.refinery = KnowledgeRefinery()
         self.memory = MemoryStore()
         self._timestamps: list[str] = []
+        self._agent = None
+
+    @property
+    def agent(self):
+        """The CapriAgent that drives this core (created lazily)."""
+        if self._agent is None:
+            from capri_intelligence.reasoning import CapriAgent
+            self._agent = CapriAgent(self)
+        return self._agent
 
     # -- Skills -----------------------------------------------------------
 
