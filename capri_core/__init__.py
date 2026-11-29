@@ -29,11 +29,18 @@ from .action_capsule import (
     verify_action_capsule_history,
 )
 
+from .canonical_json import (
+    CanonicalJsonError,
+    canonical_json,
+    canonical_json_bytes,
+)
 from .validation import RecordValidationError, contains_surrogate, validate_record
 
 __all__ = [
     "EvaluationRecord", "EvidenceStage", "EvaluatorType", "Status",
-    "RecordValidationError", "contains_surrogate", "validate_record", "HashChainLedger",
+    "RecordValidationError", "contains_surrogate", "validate_record",
+    "CanonicalJsonError", "canonical_json", "canonical_json_bytes",
+    "HashChainLedger",
     "LedgerIntegrityError", "HealthState", "build_health_report",
     "StrategyEvaluation", "StrategyEvaluationError", "StrategyMetrics",
     "StrategyObservation", "evaluate_strategies", "verify_strategy_evaluation",

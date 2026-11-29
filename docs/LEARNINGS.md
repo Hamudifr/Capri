@@ -116,3 +116,26 @@ dotted import path is also present. Documented and tested.
 generic names as weak evidence and require the module's dotted import path for
 generic-named symbols.
 
+## LL-10 — Identical inline logic drifts into subtle, integrity-breaking divergence
+
+**What happened:** Eight Capri integrity modules each reimplemented the same
+canonical JSON serialization
+(``json.dumps(..., ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+allow_nan=False)``) but with undocumented divergences: differing return types
+(``bytes`` vs ``str``), differing error handling (wrapped vs raw), and — the
+real defect — ``provenance.py`` serializing scalars via ``str(value)`` so
+``True`` became ``"True"`` instead of canonical ``"true"``. Two modules hashing
+the "same" payload could therefore produce different digests, silently breaking
+cross-module integrity.
+**Root cause:** The logic looked identical at a glance, so no one compared the
+edge cases. Copy-paste of a "simple" serialization let scalar handling and
+error contracts drift independently across modules that must agree.
+**Correction:** Built a single shared ``capri_core.canonical_json`` primitive
+(S31) as the canonical reference, with a dedicated ``CanonicalJsonError`` and
+explicit scalar handling. The divergence is fixed at the reference; per-module
+adoption is a deliberate, test-verified follow-up (not a blind bulk replace,
+since error-type contracts differ per module).
+**Rule:** When N modules implement the same non-trivial logic, the logic belongs
+in one shared, tested primitive — and "identical" must be verified at the edge
+cases (scalars, error types, return types), not just the happy path.
+

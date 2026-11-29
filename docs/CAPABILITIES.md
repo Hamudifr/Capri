@@ -497,3 +497,28 @@ audit into a CI gate.
   pre-push/CI gate. **Verified: 154/154 modules covered** across
   `capri_core` (11), `capri_runtime` (72), `research` (60), `integrations` (11);
   `make coverage` exits 0.
+
+## S31 — Shared Canonical JSON Primitive (`capri_core/canonical_json.py`)
+
+Grounded in learning **LL-10**. Eight Capri integrity modules (ledger, action
+capsule, execution evidence, provider usage, worker registry, strategy evidence,
+provenance, tools) each reimplemented the same canonical JSON serialization but
+with undocumented divergences — differing return types, error handling, and
+`provenance.py` serializing scalars via `str(value)` (so `True` → `"True"`
+instead of canonical `"true"`). Two modules hashing the same payload could
+produce different digests, silently breaking cross-module integrity.
+
+- **`canonical_json(value, *, as_bytes=False)`** — the single canonical
+  reference: deterministic (sorted keys, compact separators, non-ASCII
+  preserved, NaN/Infinity rejected), correct scalar handling via `json.dumps`
+  (so `True`/`None` serialize as `true`/`null` everywhere), returns `str` or
+  `bytes`. Raises a dedicated `CanonicalJsonError` (a `ValueError` subclass) for
+  non-serializable / non-finite / lone-surrogate input.
+- **`canonical_json_bytes(value)`** — convenience wrapper returning UTF-8 bytes.
+- Reuses the existing shared `contains_surrogate` helper (no duplication).
+- Wired into `capri_core/__init__.py`. 26 tests pin determinism, scalar
+  handling (the divergence fix), return types, rejections, and cross-module
+  consistency.
+
+Adoption of the per-module call sites is a deliberate, test-verified follow-up
+(error-type contracts differ per module), not a blind bulk replace.
