@@ -24,6 +24,7 @@ from .base import (
     ConnectorResult,
     HttpClient,
 )
+from .discord import DiscordNotifier
 from .hub import CapriConnectorHub, RecordOutcome
 from .linear import LinearTracker
 from .sheets import SheetsLedger
@@ -36,6 +37,7 @@ __all__ = [
     "ConnectorConfig",
     "ConnectorResult",
     "HttpClient",
+    "DiscordNotifier",
     "CapriConnectorHub",
     "RecordOutcome",
     "LinearTracker",

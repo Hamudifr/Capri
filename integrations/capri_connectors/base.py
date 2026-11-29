@@ -139,6 +139,7 @@ class ConnectorConfig:
         supabase_url: str = "",
         supabase_key: str = "",
         vercel_token: str = "",
+        discord_webhook: str = "",
         linear_team_id: str = "",
         sheets_spreadsheet_id: str = "",
         supabase_ref: str = "",
@@ -149,6 +150,7 @@ class ConnectorConfig:
         self.supabase_url = supabase_url
         self.supabase_key = supabase_key
         self.vercel_token = vercel_token
+        self.discord_webhook = discord_webhook
         self.linear_team_id = linear_team_id
         self.sheets_spreadsheet_id = sheets_spreadsheet_id
         self.supabase_ref = supabase_ref
@@ -163,6 +165,8 @@ class ConnectorConfig:
                 "SUPABASE_URL", "").strip().rstrip("/"),
             supabase_key=os.environ.get("SUPABASE_KEY", "").strip(),
             vercel_token=os.environ.get("VERCEL_TOKEN", "").strip(),
+            discord_webhook=os.environ.get(
+                "DISCORD_WEBHOOK_URL", "").strip(),
             linear_team_id=os.environ.get("LINEAR_TEAM_ID", "").strip(),
             sheets_spreadsheet_id=os.environ.get(
                 "CAPRI_LEDGER_SHEET_ID", "").strip(),

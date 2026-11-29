@@ -76,6 +76,7 @@ class _Handler(BaseHTTPRequestHandler):
             to_linear=bool(body.get("to_linear", True)),
             to_sheets=bool(body.get("to_sheets", True)),
             to_supabase=bool(body.get("to_supabase", True)),
+            to_discord=bool(body.get("to_discord", True)),
         )
         self._send_json(200 if outcome.ok else 400,
                         {"ok": outcome.ok, "outcome": outcome.to_dict()})

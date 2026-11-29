@@ -15,6 +15,7 @@ from integrations.capri_connectors import (
     CapriConnectorHub,
     CapriRecord,
     ConnectorConfig,
+    DiscordNotifier,
     LinearTracker,
     SheetsLedger,
     SupabaseStore,
@@ -173,6 +174,55 @@ class VercelReporterTests(unittest.TestCase):
             VercelReporter(token="")
 
 
+class DiscordNotifierTests(unittest.TestCase):
+    def _notifier(self):
+        return DiscordNotifier(webhook_url="https://discord.com/api/webhooks/x")
+
+    def test_format_includes_attribution(self):
+        n = self._notifier()
+        record = CapriRecord(kind="work_item", title="Ship it",
+                             actor="capri-a", source="capri",
+                             refs={"linear": "CAP-5"})
+        msg = n._format(record)
+        self.assertIn("**work_item** — Ship it", msg)
+        self.assertIn("capri-a", msg)
+        self.assertIn("CAP-5", msg)
+
+    def test_short_message_single_post(self):
+        n = self._notifier()
+        record = CapriRecord(kind="work_item", title="Short")
+        with patch.object(n.client, "request", return_value={}) as req:
+            res = n.send(record)
+        self.assertTrue(res.ok)
+        req.assert_called_once()
+        _, kwargs = req.call_args
+        self.assertEqual(kwargs["body"]["content"], n._format(record))
+        self.assertEqual(kwargs["body"]["allowed_mentions"], {"parse": []})
+
+    def test_long_message_splits(self):
+        n = self._notifier()
+        record = CapriRecord(kind="work_item", title="T",
+                             detail="x" * 5000)
+        with patch.object(n.client, "request", return_value={}) as req:
+            res = n.send(record)
+        self.assertTrue(res.ok)
+        self.assertEqual(req.call_count, 3)  # 5000+ chars -> 3 x 2000
+        self.assertEqual(res.payload["messages"], 3)
+
+    def test_username_applied(self):
+        n = DiscordNotifier(webhook_url="https://discord.com/api/webhooks/x",
+                            username="Capri")
+        record = CapriRecord(kind="work_item", title="T")
+        with patch.object(n.client, "request", return_value={}) as req:
+            n.send(record)
+        _, kwargs = req.call_args
+        self.assertEqual(kwargs["body"]["username"], "Capri")
+
+    def test_missing_webhook_raises(self):
+        with self.assertRaises(CapriConnectorError):
+            DiscordNotifier(webhook_url="")
+
+
 class HubTests(unittest.TestCase):
     def _config(self, **kw):
         base = dict(linear_token="lt", sheets_token="st",
@@ -185,6 +235,37 @@ class HubTests(unittest.TestCase):
         hub = CapriConnectorHub(self._config())
         self.assertEqual(
             set(hub.available), {"linear", "sheets", "supabase"})
+
+    def test_discord_in_available_and_fanout(self):
+        hub = CapriConnectorHub(self._config(discord_webhook="https://x"))
+        self.assertIn("discord", hub.available)
+        with patch.object(hub._linear, "create_issue",
+                          return_value=_ok("linear.create_issue", "CAP-1")), \
+                patch.object(hub._sheets, "append",
+                             return_value=_ok("sheets.append")), \
+                patch.object(hub._supabase, "insert",
+                             return_value=_ok("supabase.insert")), \
+                patch.object(hub._discord, "send",
+                             return_value=_ok("discord.send")):
+            outcome = hub.record_work_item("Ship thing", actor="capri-a")
+        self.assertTrue(outcome.ok)
+        self.assertIn("discord.send", outcome.delivered)
+        self.assertEqual(len(outcome.delivered), 4)
+
+    def test_discord_failure_isolated(self):
+        hub = CapriConnectorHub(self._config(discord_webhook="https://x"))
+        with patch.object(hub._linear, "create_issue",
+                          return_value=_ok("linear.create_issue")), \
+                patch.object(hub._sheets, "append",
+                             return_value=_ok("sheets.append")), \
+                patch.object(hub._supabase, "insert",
+                             return_value=_ok("supabase.insert")), \
+                patch.object(hub._discord, "send",
+                             side_effect=CapriConnectorError("discord down")):
+            outcome = hub.record_work_item("Ship thing")
+        self.assertFalse(outcome.ok)
+        self.assertEqual(outcome.failed, ["discord.send"])
+        self.assertEqual(len(outcome.delivered), 3)
 
     def test_fanout_writes_all(self):
         hub = CapriConnectorHub(self._config())

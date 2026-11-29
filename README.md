@@ -122,6 +122,7 @@ was written where).
 | **Google Sheets** (`sheets.py`) | An auditable tabular ledger — one row per record with stable columns, readable and re-verifiable. |
 | **Supabase** (`supabase.py`) | Durable, queryable structured records that survive restarts (PostgREST). |
 | **Vercel** (`vercel.py`) | Delivery evidence — latest deployment state per project (read-only). |
+| **Discord** (`discord.py`) | Posts an attributed record to your own Discord channel via a webhook (no bot token) — split to respect the 2000-char message limit. |
 
 The canonical unit is `CapriRecord`; the `CapriConnectorHub` fans it out and
 returns a `RecordOutcome` with per-target results.
@@ -131,6 +132,7 @@ export LINEAR_API_KEY=... LINEAR_TEAM_ID=...
 export GOOGLE_SHEETS_TOKEN=... CAPRI_LEDGER_SHEET_ID=...
 export SUPABASE_URL=... SUPABASE_KEY=... SUPABASE_REF=...
 export VERCEL_TOKEN=...
+export DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
 python -m integrations.capri_connectors.service --port 8788   # run the service
 python -m integrations.capri_connectors.service --demo          # credential-free demo
 ```
@@ -141,8 +143,10 @@ Endpoints: `POST /record {"title": "...", "actor": "capri", ...}`,
 Verified live: a record was tracked as **Linear CAP-5**, written to the
 Google Sheets ledger (`Capri Records Ledger`), and the Supabase table was
 created (the live insert hit a transient provider 502 and was reported as a
-failed target — the hub's failure isolation working as designed). 25 connector
-tests green; stdlib-only.
+failed target — the hub's failure isolation working as designed). The Discord
+webhook path was verified end-to-end against a local receiver (a record posted
+as a well-formed Discord payload with attribution). 32 connector tests green;
+stdlib-only.
 
 ---
 

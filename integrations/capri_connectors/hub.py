@@ -18,6 +18,7 @@ from .base import (
     ConnectorConfig,
     ConnectorResult,
 )
+from .discord import DiscordNotifier
 from .linear import LinearTracker
 from .sheets import SheetsLedger
 from .supabase import SupabaseStore
@@ -62,6 +63,7 @@ class CapriConnectorHub:
         self._sheets: SheetsLedger | None = None
         self._supabase: SupabaseStore | None = None
         self._vercel: VercelReporter | None = None
+        self._discord: DiscordNotifier | None = None
         self._wire()
 
     def _wire(self) -> None:
@@ -89,6 +91,11 @@ class CapriConnectorHub:
                 self._vercel = VercelReporter(cfg.vercel_token)
             except CapriConnectorError:
                 self._vercel = None
+        if cfg.discord_webhook:
+            try:
+                self._discord = DiscordNotifier(cfg.discord_webhook)
+            except CapriConnectorError:
+                self._discord = None
 
     @property
     def available(self) -> list[str]:
@@ -98,11 +105,13 @@ class CapriConnectorHub:
                 ("sheets", self._sheets is not None),
                 ("supabase", self._supabase is not None),
                 ("vercel", self._vercel is not None),
+                ("discord", self._discord is not None),
             ) if present
         ]
 
     def record(self, record: CapriRecord, *, to_linear: bool = True,
-               to_sheets: bool = True, to_supabase: bool = True) -> RecordOutcome:
+               to_sheets: bool = True, to_supabase: bool = True,
+               to_discord: bool = True) -> RecordOutcome:
         """Fan one record out to every configured destination."""
         results: list[ConnectorResult] = []
 
@@ -135,6 +144,14 @@ class CapriConnectorHub:
             except CapriConnectorError as exc:
                 results.append(ConnectorResult(
                     ok=False, action="supabase.insert", target=record.title,
+                    record_id=record.id, error=str(exc)))
+
+        if to_discord and self._discord is not None:
+            try:
+                results.append(self._discord.send(record))
+            except CapriConnectorError as exc:
+                results.append(ConnectorResult(
+                    ok=False, action="discord.send", target=record.title,
                     record_id=record.id, error=str(exc)))
 
         return RecordOutcome(record=record, results=results)
