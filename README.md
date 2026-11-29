@@ -98,7 +98,6 @@ Every capability is built around one idea: **an agent's work should be provable,
 | 📜 **Evidence and recovery** | Append-only evaluation records, integrity checks, operational diagnostics, and documented backup/recovery procedures. |
 | 🧠 **Inter-agent forum** | A consensus store where agents propose ideas, vote, agree or supersede, and log skill improvements — communication, not just execution. |
 | 🔬 **Research components** | An experimental Rust CCEL implementation, kept distinct from the Python orchestration runtime. |
-| 💬 **Notion → Discord bridge** | A small, stdlib-only HTTP service that reads a Notion page and posts it to Discord through a webhook — block-to-markdown conversion, Discord-sized message splitting, and an audit log. |
 | 🧩 **Connector toolkit** | Stdlib adapters that fan an attributed Capri record out to Linear (track), Google Sheets (audit ledger), Supabase (durable records) and Vercel (delivery evidence) — one record, every real tool, with attribution and per-target failure isolation. |
 
 ### <span style="color:#22d3ee;">Why teams reach for it</span>
@@ -107,36 +106,6 @@ Every capability is built around one idea: **an agent's work should be provable,
 - **Fails safely** — uncertainty is quarantined; nothing is blindly replayed.
 - **Host stays in control** — identity, secrets, budgets, and lifecycle stay with the host, not the model.
 - **No lock-in** — provider-neutral, standard-library-only, read-only retrieval.
-
-### <span style="color:#22d3ee;">Notion inside Discord</span>
-
-There is no Discord connector, so `integrations/notion_discord/bridge.py` is the bridge:
-a stdlib-only HTTP service that reads a Notion page and posts it to Discord.
-It fixes the real issues of moving Notion content into Discord:
-
-- **Message length** — a Notion page exceeds Discord's 2000-char limit, so the
-  formatter splits it into numbered, clearly-labelled chunks (re-splitting so
-  the part label itself never pushes a message over the limit).
-- **Block mapping** — headings, paragraphs, bullets, numbered lists, quotes,
-  code and dividers become Discord markdown; nested children are rendered;
-  unknown block types are skipped gracefully.
-- **Rich text** — bold/italic/strikethrough/code/links translate to Discord
-  markdown (`**`, `*`, `~~`, `` ` ``, `[text](url)`).
-- **Clear auth errors** — actionable messages when `NOTION_TOKEN` or
-  `DISCORD_WEBHOOK_URL` is missing, while still running in a credential-free
-  demo mode so it starts and is testable out of the box.
-
-```bash
-export NOTION_TOKEN=secret_xxx
-export DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
-python -m integrations.notion_discord.bridge --port 8787   # run the service
-python -m integrations.notion_discord.bridge --demo          # preview formatting, no tokens
-python -m integrations.notion_discord.bridge --preview <page-id>   # preview a real page
-python -m integrations.notion_discord.bridge --page <page-id>      # send a page once
-```
-
-Service endpoints: `POST /send {"page_id": "..."}`, `GET /preview/<page-id>`,
-`GET /` (health). Sends are logged to `NOTION_DISCORD_LOG` (JSONL).
 
 ### <span style="color:#22d3ee;">Capri connector toolkit — records in real tools</span>
 
