@@ -290,7 +290,7 @@ class DecisionTests(NetworkBase):
         self.assertEqual(proposal.state, "agreed")
         decision = self.network.ratify_decision(
             proposal.proposal_id,
-            host_credential="host",
+            host_credential="host", actor_id="host",
             evidence_references=("evt-001", "evt-002"),
         )
         self.assertEqual(decision.outcome, "approved")
@@ -314,7 +314,7 @@ class DecisionTests(NetworkBase):
             self.forum, self.verifier, ratification_policy=RejectPolicy(),
         )
         decision = policy_network.ratify_decision(
-            proposal.proposal_id, host_credential="host",
+            proposal.proposal_id, host_credential="host", actor_id="host",
         )
         self.assertEqual(decision.outcome, "rejected")
         self.assertIn("challenge-review", decision.evidence_references)
@@ -323,14 +323,14 @@ class DecisionTests(NetworkBase):
         proposal = self.forum.propose("alice", "Unresolved idea", {})
         # No votes, no consensus — proposal stays open
         decision = self.network.ratify_decision(
-            proposal.proposal_id, host_credential="host",
+            proposal.proposal_id, host_credential="host", actor_id="host",
         )
         self.assertEqual(decision.outcome, "abandoned")
 
     def test_decisions_append_only(self) -> None:
         proposal = self.forum.propose("alice", "Idea", {})
-        self.network.ratify_decision(proposal.proposal_id, host_credential="host")
-        self.network.ratify_decision(proposal.proposal_id, host_credential="host")
+        self.network.ratify_decision(proposal.proposal_id, host_credential="host", actor_id="host")
+        self.network.ratify_decision(proposal.proposal_id, host_credential="host", actor_id="host")
         decisions = self.network.decisions_for(proposal.proposal_id)
         self.assertEqual(len(decisions), 2)
         self.assertEqual(decisions[0].decision_id, 1)
@@ -339,7 +339,7 @@ class DecisionTests(NetworkBase):
     def test_latest_decision(self) -> None:
         proposal = self.forum.propose("alice", "Idea", {})
         self.assertIsNone(self.network.latest_decision(proposal.proposal_id))
-        self.network.ratify_decision(proposal.proposal_id, host_credential="host")
+        self.network.ratify_decision(proposal.proposal_id, host_credential="host", actor_id="host")
         decision = self.network.latest_decision(proposal.proposal_id)
         self.assertIsNotNone(decision)
         self.assertEqual(decision.proposal_id, proposal.proposal_id)
@@ -347,7 +347,7 @@ class DecisionTests(NetworkBase):
     def test_decision_signature_tampering_detected(self) -> None:
         proposal = self.forum.propose("alice", "Idea", {})
         decision = self.network.ratify_decision(
-            proposal.proposal_id, host_credential="host",
+            proposal.proposal_id, host_credential="host", actor_id="host",
         )
         # Tamper with the outcome
         tampered = DecisionRecord(
@@ -359,7 +359,78 @@ class DecisionTests(NetworkBase):
 
     def test_ratify_unknown_proposal(self) -> None:
         with self.assertRaises(AgentNetworkNotFoundError):
-            self.network.ratify_decision("nope", host_credential="host")
+            self.network.ratify_decision("nope", host_credential="host", actor_id="host")
+
+
+class RatificationSecurityTests(NetworkBase):
+    """Regression tests for CAP-222 / EVID-2026-11-29-01.
+
+    The raw host credential must never be persisted as ratification
+    attribution; the durable actor_id must be stored and covered by the
+    HMAC signature so a decision is attributable and tamper-evident.
+    """
+
+    def _agreed_proposal(self):
+        proposal = self.forum.propose("alice", "Secure idea", {})
+        self.forum.vote(proposal.proposal_id, "bob", "agree")
+        self.forum.vote(proposal.proposal_id, "carol", "agree")
+        self.forum.resolve_consensus(proposal.proposal_id)
+        return self.forum.get_proposal(proposal.proposal_id)
+
+    def test_raw_credential_never_persisted(self) -> None:
+        proposal = self._agreed_proposal()
+        secret = "super-secret-credential-value"
+        decision = self.network.ratify_decision(
+            proposal.proposal_id, host_credential=secret, actor_id="principal-7",
+        )
+        # The durable actor id is stored, not the raw credential.
+        self.assertEqual(decision.ratified_by, "principal-7")
+        self.assertNotIn(secret, decision.ratified_by)
+        # And it survives a round-trip from the database.
+        reloaded = self.network.latest_decision(proposal.proposal_id)
+        self.assertEqual(reloaded.ratified_by, "principal-7")
+        self.assertNotIn(secret, reloaded.ratified_by)
+
+    def test_actor_id_is_signed(self) -> None:
+        # Two ratifications by the same credential but different actors must
+        # produce different signatures (attribution is covered by the HMAC).
+        proposal = self._agreed_proposal()
+        d1 = self.network.ratify_decision(
+            proposal.proposal_id, host_credential="host", actor_id="actor-A",
+        )
+        d2 = self.network.ratify_decision(
+            proposal.proposal_id, host_credential="host", actor_id="actor-B",
+        )
+        self.assertNotEqual(d1.signature, d2.signature)
+        self.assertTrue(self.network.verify_decision_signature(d1))
+        self.assertTrue(self.network.verify_decision_signature(d2))
+
+    def test_tampered_actor_breaks_signature(self) -> None:
+        proposal = self._agreed_proposal()
+        decision = self.network.ratify_decision(
+            proposal.proposal_id, host_credential="host", actor_id="principal-1",
+        )
+        # Swap the actor after the fact — the signature must no longer verify.
+        forged = DecisionRecord(
+            decision.decision_id, decision.proposal_id, decision.outcome,
+            decision.evidence_references, "principal-999",
+            decision.ratified_at, decision.signature,
+        )
+        self.assertFalse(self.network.verify_decision_signature(forged))
+
+    def test_missing_actor_id_fails_closed(self) -> None:
+        proposal = self._agreed_proposal()
+        with self.assertRaises(AgentNetworkValidationError):
+            self.network.ratify_decision(
+                proposal.proposal_id, host_credential="host",
+            )
+
+    def test_blank_actor_id_fails_closed(self) -> None:
+        proposal = self._agreed_proposal()
+        with self.assertRaises(AgentNetworkValidationError):
+            self.network.ratify_decision(
+                proposal.proposal_id, host_credential="host", actor_id="  ",
+            )
 
 
 class PermissionPolicyTests(NetworkBase):
@@ -442,7 +513,7 @@ class FullWorkflowTests(NetworkBase):
 
         # 6. Host ratifies
         decision = self.network.ratify_decision(
-            proposal.proposal_id, host_credential="host",
+            proposal.proposal_id, host_credential="host", actor_id="host",
             evidence_references=("spec-v2", "review-001"),
         )
         self.assertEqual(decision.outcome, "approved")

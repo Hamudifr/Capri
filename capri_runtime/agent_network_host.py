@@ -457,14 +457,16 @@ class AgentNetworkHost:
         The host credential is authenticated before ratification,
         ensuring only an authenticated host principal can exercise final
         authority. Action-level: the principal must hold the ratify
-        grant.
+        grant. The authenticated principal ID is passed as the durable
+        ``actor_id``; the raw credential is never persisted.
         """
-        self._authenticate_host(
+        actor_id = self._authenticate_host(
             host_credential, action=HOST_PERMISSION_RATIFY,
         )
         return self.network.ratify_decision(
             proposal_id,
             host_credential=host_credential,
+            actor_id=actor_id,
             evidence_references=evidence_references,
         )
 

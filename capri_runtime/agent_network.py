@@ -811,7 +811,7 @@ class SQLiteAgentNetwork:
     # ----------------------------------------------------------- decisions
 
     def ratify_decision(
-        self, proposal_id: str, *, host_credential: str,
+        self, proposal_id: str, *, host_credential: str, actor_id: str | None = None,
         evidence_references: tuple[str, ...] = (),
         now: datetime | None = None,
     ) -> DecisionRecord:
@@ -825,11 +825,24 @@ class SQLiteAgentNetwork:
         If the proposal is still open (consensus not reached), the host can
         still ratify by setting the outcome directly — the host always holds
         final authority.
+
+        ``host_credential`` authenticates the caller and is validated but
+        **never persisted**. ``actor_id`` is the durable, non-secret
+        principal identity that is stored as ``ratified_by`` and covered by
+        the HMAC signature, so a decision is attributable and tamper-evident.
+        ``actor_id`` is required; ratification fails closed without it.
         """
         proposal_id = _text(proposal_id, "proposal_id", 64)
-        # The host credential is validated by this method directly —
-        # host-only ratification authority is enforced here, not only by
-        # a wrapper.
+        # Fail closed: ratification requires a durable, non-secret actor
+        # identity. The raw host credential authenticates but is never stored.
+        if actor_id is None or not isinstance(actor_id, str) or not actor_id.strip() or len(actor_id) > 128:
+            raise AgentNetworkValidationError(
+                "actor_id is required for ratification (principal attribution)"
+            )
+        actor_id = actor_id.strip()
+        # The host credential authenticates the caller and is validated here
+        # directly — host-only ratification authority is enforced here, not
+        # only by a wrapper. It is deliberately NOT persisted.
         self._validate_host_credential(host_credential)
         stamp = _stamp(now)
         try:
@@ -862,10 +875,12 @@ class SQLiteAgentNetwork:
             )
 
         all_evidence = tuple(evidence_references) + tuple(extra_evidence)
-        # Sign the decision
+        # Sign the decision. The actor_id is part of the signed payload so the
+        # decision is attributable to a specific principal and tamper-evident.
         sign_payload = json.dumps(
             {"proposal_id": proposal_id, "outcome": outcome,
-             "evidence": list(all_evidence), "ratified_at": stamp},
+             "evidence": list(all_evidence), "ratified_at": stamp,
+             "actor_id": actor_id},
             ensure_ascii=False, sort_keys=True, separators=(",", ":"),
         ).encode("utf-8")
         signature = self.verifier.key_ring.sign(
@@ -880,7 +895,7 @@ class SQLiteAgentNetwork:
                 cursor = connection.execute(
                     "INSERT INTO decision_records(proposal_id,outcome,evidence_json,ratified_by,ratified_at,signature) "
                     "VALUES(?,?,?,?,?,?)",
-                    (proposal_id, outcome, evidence_json, host_credential, stamp, signature),
+                    (proposal_id, outcome, evidence_json, actor_id, stamp, signature),
                 )
                 decision_id = int(cursor.lastrowid)
                 connection.execute("COMMIT")
@@ -894,7 +909,7 @@ class SQLiteAgentNetwork:
                 connection.close()
         return DecisionRecord(
             decision_id, proposal_id, outcome, all_evidence,
-            host_credential, stamp, signature,
+            actor_id, stamp, signature,
         )
 
     def decisions_for(self, proposal_id: str) -> tuple[DecisionRecord, ...]:
@@ -925,7 +940,8 @@ class SQLiteAgentNetwork:
         sign_payload = json.dumps(
             {"proposal_id": decision.proposal_id, "outcome": decision.outcome,
              "evidence": list(decision.evidence_references),
-             "ratified_at": decision.ratified_at},
+             "ratified_at": decision.ratified_at,
+             "actor_id": decision.ratified_by},
             ensure_ascii=False, sort_keys=True, separators=(",", ":"),
         ).encode("utf-8")
         try:
