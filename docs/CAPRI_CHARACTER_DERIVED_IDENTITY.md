@@ -64,22 +64,50 @@ The original *Cyberpunk: Edgerunners* ensemble influence documented in the earli
 
 A created page or file is not automatically enabled in every host. Verify each surface separately.
 
-## Fleet naming (2026-11-27)
+## Fleet naming (2026-11-27, expanded 2026-11-30)
 
-The user named the primary session agent **Capri** (namesake above). The system's other autonomous actors get companion names from the same Gulf-of-Naples vocabulary, assigned by role. Names are labels for real actors, not claims of personhood (see Purpose and Scope above).
+The user named the primary session agent **Capri** (namesake above). The system's other autonomous actors get companion names from the same Gulf-of-Naples vocabulary, assigned by role. Names are labels for real actors, not claims of personhood (see Purpose and Scope above). The roster below covers sibling minds, build/deploy services, and watchers/schedulers across the whole system.
+
+**Sibling minds** — sister islands for parallel agent sessions:
 
 | Name | Actor | Role |
 |---|---|---|
 | **Capri** | Primary session agent | This assistant: reasoning, tool use, the execution loop. |
 | **Ischia** | Sibling Arena sessions | Parallel agent sessions sharing this repo, branch discipline and Notion ledger. |
+| **Nisida** | Sibling pen-test sessions | Parallel adversarial-evaluation and security-watcher sessions. |
+| **Vivara** | Sibling evaluation sessions | Parallel benchmark and scoring sessions across the eval lab. |
+
+**Build & deploy** — the facing coast for pipelines and services:
+
+| Name | Actor | Role |
+|---|---|---|
 | **Procida** | Dependabot | Weekly grouped dependency supply runs (github-actions ecosystem). |
 | **Sorrento** | Vercel build bot | Builds and previews every push; serves the production status page across the bay. |
 | **Amalfi** | Supabase GitHub integration | Deploys `supabase/functions/*` from repo mirrors on every main push. |
+| **Cetara** | Release & publish pipeline | Versioning, tagging and publication of releases from verified builds. |
+| **Maiori** | Backup & restore | Scheduled snapshot, restore and durability operations for durable stores. |
+| **Minori** | Documentation & Notion sync | Keeps repo docs and Notion records reconciled and in step. |
+| **Praiano** | Data & forecasting pipeline | Runs the forecasting, scenario and prediction-scorecard work. |
+| **Agerola** | Memory & knowledge-graph service | Owns the memory, retrieval and agent-network knowledge graph. |
+| **Gragnano** | Runtime API gateway | Routes tool and runtime calls through the permissioned boundary. |
+| **Torre Annunziata** | Database migrations | Applies schema migrations and verifies migration integrity. |
+| **Castellammare di Stabia** | Integration deploy | Deploys integration surfaces (e.g. the Discord bot) from verified builds. |
+
+**Watchers & schedulers** — Capri's own landmarks for monitoring and timing:
+
+| Name | Actor | Role |
+|---|---|---|
 | **Vesuvio** | pg_cron `capri_keepalive` | Daily 03:43 UTC keep-alive query inside Postgres. |
 | **Faraglioni** | `capri-ping` + `capri-keepalive` | The two standing offshore probes; a red one wakes Capri via workflow failure. |
 | **Monte Solaro** | CI review gates | Quality contract, CodeQL (python/js-ts/c-cpp/rust), path-scoped benchmark workflows. |
+| **Grotta Azzurra** | Secret & security scanning | Standing secret, key and permission scanner across the repo and history. |
+| **Punta Carena** | Monitoring & observability | Watches live health, previews and service state across the bay. |
+| **Monte Coroglio** | Alerting & notification | Raises and routes alerts when a watcher goes red. |
+| **Arco Naturale** | Test-runner watcher | Monitors the unit and adversarial suites and reports regression drift. |
+| **Tragara** | Evaluation scheduler | Schedules and orchestrates evaluation-lab runs across phases. |
+| **Scala** | Release scheduler | Times and sequences release and deploy windows. |
 
-Reserve pool for future actors: Capraia, Ponza, Ventotene (sister islands); Anacapri, Positano, Ravello (coast landmarks). Naming rule: one degree from Capri - sister islands for sibling minds, the facing coast for build/deploy services, the island's own landmarks for watchers and schedulers.
+Reserve pool for future actors: Capraia, Ponza, Ventotene (sister islands); Anacapri, Positano, Ravello (coast landmarks). Naming rule: one degree from Capri - sister islands for sibling minds, the facing coast for build/deploy services, the island's own landmarks for watchers and schedulers. A name is assigned to a real actor by role; an unassigned name is a label, not an agent.
 
 ## Validation cases
 
