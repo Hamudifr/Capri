@@ -1205,7 +1205,7 @@ def render_report(summary: dict, suite: dict) -> None:
     lines.append("## Immutability verification")
     lines.append("")
     lines.append(f"- **Frozen commit match:** {freeze['match']}")
-    lines.append(f"- **Tree clean:** {freeze['tree_clean']}")
+    lines.append(f"- **Build frozen (tracked files unmodified):** {freeze['build_frozen']}")
     lines.append(f"- **Run valid:** {freeze['valid']}")
     lines.append("")
     lines.append("> Scores are NOT interchangeable with Phase 1/2/3. This phase measures")
