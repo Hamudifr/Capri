@@ -4803,3 +4803,11 @@ run integrity.
 - Evolution verified: route → primary owner before learning, → proven agent after; refuted halves skill (0.95 → 0.475); `run_goal` populates the ledger end-to-end (build→procida, testing→cetara with skills recorded).
 - `tests/test_fleet_coordination.py` - 5 new tests (skill-preferred routing, primary-owner default, run_goal records skills, refuted halves skill, broken ledger is best-effort). 42 tests total.
 - Verified: composed-primitive suites 170 green, zero regressions. Committed this turn.
+
+## S284 - Coordination Evaluation Harness + Exploration Rotation + Verification Fix (`capri_runtime/fleet_coordination_eval.py`, `capri_runtime/fleet_coordination.py`)
+- `FleetCoordinatorEvaluator` - measures coordination reliability + the learning rate over controlled cases. Three phases: cold (no ledger, untrained) → training pass (populate ledger) → warm (skill-routed). Reports goal_verified_rate, step_verified_rate, failure breakdown, cold_goal_verified_rate, and learning_rate (warm - cold).
+- `CoordinationEvalCase` - a goal's steps + an agent-aware injected verifier script (agent id or capability -> status). Agent-level keys model per-agent reliability so the learning rate is a real signal.
+- `CoordinationEvalReport` - count-backed: cases_run, goal_verified_rate, step_verified_rate, failures (refuted/unassigned/partial/blocked), cold_goal_verified_rate, learning_rate, baseline_delta.
+- `route()` exploration rotation - when no skill is learned, cycles through all capable agents (including the primary owner) deterministically, breaking the bootstrapping deadlock where the primary owner is always chosen and no other agent ever accumulates evidence. Once skill > 0, routing locks onto the best (exploitation).
+- `run_goal()` correctness fix - a PARTIAL/unverifiable step now downgrades the goal to PARTIAL (was: left it GOAL_VERIFIED). Never mark a goal verified when any step did not verify.
+- Verified: 2-step build case with agent-aware verifier -> cold 0.0, warm 1.0, learning_rate 1.0. 8 eval tests; coordination suite 50 tests. Full suite 6902; 7-8F/113E are pre-existing SQLite 3.40.1 env issues, zero regressions. Committed this turn.

@@ -183,6 +183,8 @@ def default_registry() -> CapabilityRegistry:
          "Backup-plan and isolated-restore acceptance validation.", "workspace-verified"),
         ("Fleet Coordination", "fleet_coordination", "Agents", "Fleet coordination & optimization",
          "44-agent fleet orchestrated as one system: dependency enforcement, verified handoffs, policy gate, consensus, watcher ring, shared snapshot.", "workspace-verified"),
+        ("Fleet Coordination Evaluation", "fleet_coordination_eval", "Agents", "Fleet coordination & optimization",
+         "Measure coordination reliability and the learning rate (cold vs warm) over controlled, agent-aware eval cases.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(

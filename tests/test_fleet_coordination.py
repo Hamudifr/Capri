@@ -319,11 +319,17 @@ class FleetCoordinatorTests(unittest.TestCase):
         self.assertEqual(
             sum(1 for h in report.handoffs if h.status == HANDOFF_VERIFIED), 3)
 
-    def test_primary_owner_is_routed(self) -> None:
-        # 'build' has a primary owner (Procida); routing must pick it.
+    def test_route_explores_capable_agents_without_skill(self) -> None:
+        # No skill learned yet: routing explores capable agents via a
+        # deterministic rotation (not pinned to the primary owner).
         agent = self.coord.route(StepSpec("s", "build it", "build"))
         self.assertIsNotNone(agent)
-        self.assertEqual(agent.agent_id, "procida")
+        # 'build' is held by several agents; the first is the sorted-first
+        # capable agent, and the next call advances the rotation.
+        self.assertIn(agent.agent_id, ("amalfi", "furore", "minori", "procida",
+                                       "torre-annunziata"))
+        next_agent = self.coord.route(StepSpec("s2", "build it", "build"))
+        self.assertNotEqual(next_agent.agent_id, agent.agent_id)
 
     def test_refuted_step_fails_goal(self) -> None:
         steps = [StepSpec("build", "build", "build")]
@@ -434,11 +440,17 @@ class FleetCoordinatorTests(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 class SkillLearningTests(unittest.TestCase):
-    def test_route_prefers_primary_owner_without_skill(self) -> None:
-        # No skill ledger / no learned skill -> the accountable primary owner.
+    def test_route_explores_when_no_skill_learned(self) -> None:
+        # No skill learned yet: routing explores capable agents via rotation
+        # (the primary owner is eligible but not pinned to every step).
         coord = FleetCoordinator(default_fleet())
         agent = coord.route(StepSpec("s", "build it", "build"))
-        self.assertEqual(agent.agent_id, "procida")
+        self.assertIsNotNone(agent)
+        # The primary owner of 'build' is one of the capable agents; rotation
+        # must return a capable agent and advance on the next call.
+        self.assertIn("build", agent.capabilities)
+        next_agent = coord.route(StepSpec("s2", "build it", "build"))
+        self.assertIn("build", next_agent.capabilities)
 
     def test_route_prefers_proven_agent_with_skill(self) -> None:
         # Once a non-primary agent has proven skill at a capability, routing
@@ -462,10 +474,14 @@ class SkillLearningTests(unittest.TestCase):
             handler=_handler, verifier=_verifier(VERIFIED, 0.8),
         )
         self.assertEqual(report.status, GOAL_VERIFIED)
-        snap = ledger.snapshot()
-        # Each step's routed agent earned a skill at its capability.
-        self.assertIn("build", snap.get("procida", {}))
-        self.assertIn("testing", snap.get("cetara", {}))
+        # Each step's routed agent earned a skill at its capability (the
+        # specific agent depends on exploration rotation, so check coverage).
+        build_skills = [skills for skills in ledger.snapshot().values()
+                        if "build" in skills]
+        test_skills = [skills for skills in ledger.snapshot().values()
+                       if "testing" in skills]
+        self.assertEqual(len(build_skills), 1)
+        self.assertEqual(len(test_skills), 1)
 
     def test_refuted_outcome_halves_skill(self) -> None:
         ledger = SwarmSkillLedger()

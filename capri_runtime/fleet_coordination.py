@@ -768,6 +768,13 @@ class FleetCoordinator:
         # prefers the agent with the highest *proven* skill for a capability,
         # so the fleet evolves its routing the more it runs.
         self._skill_ledger = skill_ledger
+        # Deterministic exploration rotation, keyed by capability. Used when no
+        # skill has been learned yet: the capable agents (including the primary
+        # owner) are cycled so every agent gets a turn to accumulate evidence.
+        # This breaks the bootstrapping deadlock where the primary owner is
+        # always chosen when skills are unknown, so no other agent ever gets
+        # an outcome and skills can never form.
+        self._rotation: dict[str, int] = {}
 
     @property
     def skill_ledger(self):
@@ -795,32 +802,54 @@ class FleetCoordinator:
         owner_id = self._owners.get(_capability(capability))
         return self._fleet.get(owner_id) if owner_id else None
 
+    def _capable_agents(self, capability: str) -> list[str]:
+        """Sorted agent ids that hold the capability (deterministic order)."""
+        return sorted(
+            aid for aid, a in self._fleet.items()
+            if capability in a.capabilities
+        )
+
     def route(self, step: StepSpec) -> FleetAgent | None:
-        """Route a step to its agent: learned skill first, then primary owner.
+        """Route a step to its agent: learned skill first, then exploration.
 
         Evolution: when a skill ledger is attached and at least one capable
         agent has *proven* skill (skill > 0) for the capability, the
-        highest-skilled agent is preferred — the fleet routes by evidence, not
-        merely by static ownership. When no skill has been learned yet (all
-        zero), the accountable primary owner is the default, so routing stays
-        unambiguous until evidence exists. Falls back to the dispatcher's
-        best-agent search when neither a primary owner nor a skill applies.
+        highest-skilled agent is preferred — the fleet routes by evidence.
+
+        When no skill has been learned yet, route via a **deterministic
+        rotation** across all capable agents (including the primary owner).
+        This is exploration: the primary owner alone would be a bootstrapping
+        deadlock (it is always chosen when skills are unknown, so no other
+        agent ever accumulates evidence and skills never form). The rotation
+        gives every capable agent a turn to prove itself; once skill forms,
+        routing locks onto the best.
+
+        Without a skill ledger, exploration rotation still applies, so even a
+        ledger-less fleet distributes work across capable agents rather than
+        pinning every step to a single owner. Falls back to the dispatcher's
+        best-agent search only when no capable agent exists.
         """
-        task = SwarmTask(step.description, step.required_capability)
+        cap = step.required_capability
+        task = SwarmTask(step.description, cap)
+
+        # 1. Route by proven skill (evidence) when the ledger has any.
         if self._skill_ledger is not None:
             ranked = self._skill_ledger.ranked_agents(
                 task, tuple(self._dispatcher.agents()))
             if ranked:
                 best = ranked[0]
-                best_skill = self._skill_ledger.skill(
-                    best.agent_id, step.required_capability)
-                if best_skill > 0.0:
+                if self._skill_ledger.skill(best.agent_id, cap) > 0.0:
                     return self._fleet.get(best.agent_id)
-        # No proven skill yet: prefer the accountable primary owner.
-        owner = self.primary_owner(step.required_capability)
-        if owner is not None:
-            return owner
-        # Fall back to the dispatcher's best-agent search.
+
+        # 2. No proven skill: deterministic exploration rotation.
+        capable = self._capable_agents(cap)
+        if capable:
+            idx = self._rotation.get(cap, 0)
+            agent_id = capable[idx % len(capable)]
+            self._rotation[cap] = idx + 1
+            return self._fleet.get(agent_id)
+
+        # 3. No capable agent at all -> unassignable (fail-closed partial).
         best = self._dispatcher._best_agent(task)
         return self._fleet.get(best.agent_id) if best else None
 
@@ -976,12 +1005,17 @@ class FleetCoordinator:
             # fleet routes by evidence on the next run.
             self._record_learning(step, agent, report)
 
-            # Verified pipeline execution: a refuted result fails the goal.
+            # Verified pipeline execution: a refuted result fails the goal; a
+            # partial/unverifiable result downgrades it to partial. Never mark
+            # a goal verified when any step did not verify (fail-closed: the
+            # goal is only as verified as its weakest step).
             if report.status == REFUTED:
                 status = GOAL_FAILED
                 continue
             if report.status == VERIFIED:
                 confidences.append(report.suggested_confidence)
+            elif status == GOAL_VERIFIED:
+                status = GOAL_PARTIAL
 
             # Structured handoff to the next step's owner.
             handoff = Handoff(
