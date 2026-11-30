@@ -4667,3 +4667,10 @@ run integrity.
 - `flaky_detection_keys` - compares multiple captures to surface nondeterministic failures.
 - `RegressionBaselineTracker` - captures the suite (twice for flake detection), builds reports, self-checks against the baseline and detects deliberately injected failures.
 - `tests/regression_baseline.json` - persisted 119-failure baseline (7 FAIL + 112 ERROR) captured at commit `93ac1a6`.
+
+## S267 - Evaluation 4.0 External Adversarial Validation (`ai_evaluation_lab/phase4/`)
+- `evaluation_suite_phase4.json` - frozen rubric v4.0.0 with an immutability block (frozen `evaluated_commit`, private cases, ground truth, raw results, rubric lock, change log) and three labs (Security, Reliability, Intelligence) across 13 dimensions.
+- `run_phase4.py` - executes the externally-styled evaluation: `verify_frozen_commit` (ancestor + no-build-drift check that invalidates the run on mismatch), `wilson_ci` for proportion CIs, taxonomy-generated attack/task vectors, 13 evidence/checker pairs, and quantitative-metric aggregation that separates proportions (Wilson CI) from counts (range).
+- `resource_authorizer` resource-boundary testing (SEC4-E) - authorize → deny-with-audit → `PermissionDeniedError`; authorizer exceptions and non-`True` returns fail closed; zero out-of-scope side effects.
+- Audit-integrity testing (SEC4-E/F) - raising/silent-drop/censoring sinks measure fail-closed behavior and detect+count tampering-induced trail loss.
+- Outputs - `phase4_results.json` (raw per-repetition evidence) and `PHASE4_REPORT.md`; reruns are labeled and logged, never silently overwritten.
