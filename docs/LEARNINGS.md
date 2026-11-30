@@ -2409,3 +2409,11 @@ tokens (regex strips leave stray double commas and invalid syntax).
 **Rule:** A new AI-engineering domain module is only "new" if no
 existing module owns it — verify the module inventory and run the
 filename-existence guard before writing.
+
+## LL-51: Multimodal, Speech, Vision, and Graph Neural Engineering (AI Engineering Wave 8, S249-S252)
+
+- **Multimodal (S249)**: Multimodal systems fail when modalities are combined without shared representation space. A sound multimodal config enumerates modalities, selects per-modality encoders, sets a fusion strategy, and configures cross-modal alignment; fusion runs verify the fusion is verified, alignment is evaluated, and dropout of individual modalities is handled. Risk is dominated by cross-modal misalignment (30); alignment-unevaluated 15; coverage-unchecked 10.
+- **Speech/Audio (S250)**: Speech pipelines need an acoustic model, a speech tokenization scheme, and both synthesis and recognition paths configured. Runs verify quality, intelligibility, and latency. Risk is dominated by speech degradation (30); voice-consistency-unchecked 15; robustness-unchecked 10. Speech is continuous and temporal, so latency and consistency matter as much as accuracy.
+- **Computer Vision (S251)**: Vision configs select an architecture, configure spatial processing and augmentation, and load pretrained weights. Runs verify the task, spatial consistency, and generalization. Risk is dominated by vision failure (30); inference-unverified 15; robustness-unchecked 10.
+- **Graph Neural (S252)**: GNNs need message passing configured, an aggregation function set, pooling configured, and graph-structure handling. Runs verify the task, message passing, and over-smoothing. Risk is dominated by graph failure (30); node-task-unverified 15; edge-task-unverified 10. Over-smoothing is the signature GNN failure mode — node features converge and discriminative power collapses.
+- **Collision pattern**: The generic `check_config`/`check_run` names recur across every AI-engineering module; wave 8 added 8 collisions, aliased `check_multimodal_config`/`check_multimodal_run`, `check_speech_config`/`check_speech_run`, `check_vision_config`/`check_vision_run`, `check_graph_config`/`check_graph_run`. Alias direction (import source, export alias) matters.

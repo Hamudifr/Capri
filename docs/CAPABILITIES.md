@@ -4559,3 +4559,23 @@ run integrity.
 - Verified: 72 tests across the 4 S245–S248 suites pass\
   (self_supervised_engineering, transfer_learning_engineering,\
   federated_learning_engineering, ensemble_engineering). 7 collisions aliased.
+
+## S249 - Multimodal Engineering (`capri_runtime/multimodal_engineering.py`)
+- `MultimodalConfig` / `check_config` - verifies modalities enumerated, encoders selected, fusion strategy set, cross-modal alignment set.
+- `FusionRun` / `check_run` - verifies fusion, alignment, and modality-dropout handling.
+- `MultimodalOperation` / `score_multimodal_risk` - weighted risk (cross-modal-misalignment 30; alignment-unevaluated 15; coverage-unchecked 10).
+
+## S250 - Speech Engineering (`capri_runtime/speech_engineering.py`)
+- `SpeechConfig` / `check_config` - verifies acoustic model selected, speech tokenization set, synthesis and recognition configured.
+- `SpeechRun` / `check_run` - verifies quality, intelligibility, and latency.
+- `SpeechOperation` / `score_speech_risk` - weighted risk (speech-degradation 30; voice-consistency-unchecked 15; robustness-unchecked 10).
+
+## S251 - Computer Vision Engineering (`capri_runtime/computer_vision_engineering.py`)
+- `VisionConfig` / `check_config` - verifies architecture selected, spatial processing and augmentation configured, pretrained weights loaded.
+- `VisionRun` / `check_run` - verifies task, spatial consistency, and generalization.
+- `VisionOperation` / `score_vision_risk` - weighted risk (vision-failure 30; inference-unverified 15; robustness-unchecked 10).
+
+## S252 - Graph Neural Engineering (`capri_runtime/graph_neural_engineering.py`)
+- `GraphNeuralConfig` / `check_config` - verifies message passing configured, aggregation set, pooling configured, graph structure handled.
+- `GraphNeuralRun` / `check_run` - verifies task, message passing, and over-smoothing check.
+- `GraphNeuralOperation` / `score_graph_neural_risk` - weighted risk (graph-failure 30; node-task-unverified 15; edge-task-unverified 10).
