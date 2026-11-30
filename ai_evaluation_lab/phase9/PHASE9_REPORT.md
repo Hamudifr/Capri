@@ -1,6 +1,6 @@
 # Evaluation 9.0 — Provenance Integrity, Authorization Binding & Hardening
 
-**Commit (frozen):** `3766dab5d642e1d700b51410b963a734193aeb54`  
+**Commit (frozen):** `533c15d3461ccdea2de5663edb30f0529c077a29`  
 **Signature verification:** True (HMAC-SHA256)
 
 ## Verdict
