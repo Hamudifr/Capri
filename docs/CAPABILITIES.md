@@ -4771,3 +4771,13 @@ run integrity.
 - `ToolExecutor._iter_argument_strings(arguments)` - now walks dict keys AND values (previously values only), so override text hidden in a key name cannot evade the guard.
 - `tests/test_instruction_override_guard.py` - 6 regression tests: zero-width, combining, homoglyph, punctuation-split, fullwidth, and a benign false-positive guard. Guard suite 21/21.
 - Verified: 11-vector bypass battery fully detects (MEDIUM). Full suite 6846 tests; 7 failures + 113 errors are pre-existing SQLite 3.40.1 environment issues on the clean tree. Committed `ce622fa`, pushed.
+
+## S278 - Reasoning Engineering Contradiction Detection (`capri_runtime/reasoning_engineering.py`)
+- `check_planning()` - now emits `contradiction:verification-claim-without-{goal,actions,preconditions}` when `plan_verified=True` but a prerequisite (`goal_formulated`, `actions_enumerated`, `preconditions_checked`) is off. Catches the false claim of verification, not just the missing work.
+- `score_reasoning_risk()` - weights `contradiction:` reasons +30 (vs +20 for omissions) and adds an operation-level `contradiction:validated-conclusion-without-verification` when `conclusion_validated=True` on a config with `verification_enabled=False`. A contradictory plan now scores 100.0 critical (was 40.0 high).
+- `tests/test_reasoning_engineering.py` - 6 regression tests (three planning contradictions, no-false-claim control, contradiction-outweighs-omission, validated-conclusion-without-verification). 24 tests pass.
+- Verified: contradictory posture detected and weighted above omission; eval harness criteria unaffected. Committed `4ca49d2`.
+
+## S279 - Environment Pen-Test sudo Finding + Capri Personality in Notion
+- **Environment finding (documented, not exploited)**: the sandbox `user` account holds unrestricted passwordless sudo (`sudo -l` = `(ALL : ALL) NOPASSWD: ALL`); `sudo -n id` confirms escalation to `uid=0(root)`. Verified non-destructively. A deployment hardening item (least-privilege / scoped sudoers), not a repo code defect. Recorded in LL-69.
+- **Capri personality in Notion**: the canonical character-derived identity (voice texture, character-to-capability translation, operating principles, execution loop) recorded into the Notion Execution Memory & Process Ledger. Repo (`docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md`) remains the source of truth; Notion is the durable human-visible copy. Recorded in LL-71.
