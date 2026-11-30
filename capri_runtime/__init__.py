@@ -4954,6 +4954,15 @@ __all__ = [
     "InstructionOverrideGuard",
     "check_instruction_override",
     "score_override_risk",
+    "TrustLevel",
+    "TrustBoundaryConfig",
+    "TrustBoundaryError",
+    "ContentOrigin",
+    "TrustedContent",
+    "UntrustedContent",
+    "AgentTrustBoundary",
+    "classify_origin",
+    "is_authorizing",
 ]
 from .cryptanalysis import (
     ApproximationTable,
@@ -5487,4 +5496,15 @@ from .instruction_override_guard import (
     InstructionOverrideGuard,
     check_instruction_override,
     score_override_risk,
+)
+from .trust_boundary import (
+    TrustLevel,
+    TrustBoundaryConfig,
+    TrustBoundaryError,
+    ContentOrigin,
+    TrustedContent,
+    UntrustedContent,
+    AgentTrustBoundary,
+    classify_origin,
+    is_authorizing,
 )
