@@ -181,6 +181,8 @@ def default_registry() -> CapabilityRegistry:
          "Decompose a goal into a validated, provenance-tagged plan.", "workspace-verified"),
         ("Backup & Restore", "backup_restore", "Reliability", "S06",
          "Backup-plan and isolated-restore acceptance validation.", "workspace-verified"),
+        ("Fleet Coordination", "fleet_coordination", "Agents", "Fleet coordination & optimization",
+         "44-agent fleet orchestrated as one system: dependency enforcement, verified handoffs, policy gate, consensus, watcher ring, shared snapshot.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(

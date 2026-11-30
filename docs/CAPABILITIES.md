@@ -4781,3 +4781,17 @@ run integrity.
 ## S279 - Environment Pen-Test sudo Finding + Capri Personality in Notion
 - **Environment finding (documented, not exploited)**: the sandbox `user` account holds unrestricted passwordless sudo (`sudo -l` = `(ALL : ALL) NOPASSWD: ALL`); `sudo -n id` confirms escalation to `uid=0(root)`. Verified non-destructively. A deployment hardening item (least-privilege / scoped sudoers), not a repo code defect. Recorded in LL-69.
 - **Capri personality in Notion**: the canonical character-derived identity (voice texture, character-to-capability translation, operating principles, execution loop) recorded into the Notion Execution Memory & Process Ledger. Repo (`docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md`) remains the source of truth; Notion is the durable human-visible copy. Recorded in LL-71.
+
+## S282 - Fleet Coordination Executable Layer (`capri_runtime/fleet_coordination.py`)
+- `FleetCoordinator` - orchestrates a goal through the ten coordination principles as one system. Composes `SwarmDispatcher`, `ProofReport`, `AgentTrustBoundary`, idempotency keys, and the durable `FileReplayStore`. Execution/proof authority stays host-supplied.
+- `FleetAgent` / `default_fleet()` - the 44-agent roster materialized as real agents across 4 categories (sibling-mind 6, build-deploy 18, watcher-scheduler 16, coordination 4). Each carries capabilities + a `primary_for` ownership set.
+- `_check_single_owner()` - fail-closed: rejects a fleet where two agents claim primary ownership of the same capability (one owner per capability).
+- `DependencyGraph` (Punta della Caccia) - validates and enforces build order; rejects forward/self/dangling refs and cycles; deterministic topological sort.
+- `Handoff` / `handoff_id_for()` (Belvedere di Tragara) - structured handoff (objective, owner, verifier, baseline commit, next step); `readback_matches()` verifies the recipient inherited the intended state before closing.
+- `PolicyGate` (Villa Jovis) - policy-as-code + trust boundary, fail-closed; system-restricted actions require SYSTEM authority; denial yields a blocked report, not a crash.
+- `ConsensusResolver` / `ConsensusVote` (Monte Caprile) - quorum + strict majority against an eligible population (`total_voters`); under-voted dispute fails closed and holds state.
+- `WatcherRing` / `run_watcher_ring()` - health/test/secret/drift/capacity watchers; any alert (or a broken watcher) wakes the orchestrator and holds the goal partial.
+- `FleetSnapshot` - the single canonical shared-state record (goal status, completed steps, open handoffs, watcher alerts, aggregate confidence); `to_dict()` for durable persistence.
+- `run_goal()` - the concrete task flow: authorize → dependency order → route (primary owner first) → idempotency-check → execute → verify → handoff → watcher ring → readback-verify → consensus → snapshot. Aggregate confidence is the weakest verified evidence, never inflated.
+- `tests/test_fleet_coordination.py` - 37 regression tests across roster, dependencies, handoffs, policy gate, consensus, watcher ring, and the end-to-end flow. Composed-primitive suites 121 green.
+- Verified: `Fleet Coordination` registered in `capability_registry.default_registry()`. Committed this turn.
