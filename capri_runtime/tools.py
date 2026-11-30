@@ -738,6 +738,14 @@ class ToolExecutor:
             raise ToolValidationError("idempotency_key must be a string when provided")
         spec, handler = self.registry.resolve(name)
         if spec.permission not in context.permissions:
+            try:
+                _digest, raw = _canonical_json(arguments, max_bytes=16384,
+                                               label="arguments")
+                arg_digest = hashlib.sha256(raw).hexdigest()
+            except Exception:
+                arg_digest = "-"
+            self._audit(context.principal_id, spec.name, arg_digest,
+                        "permission_denied", "host_lacks_permission")
             raise PermissionDeniedError("host context lacks the required tool permission")
         encoded, raw = _canonical_json(arguments, max_bytes=self.max_argument_bytes, label="arguments")
         if not isinstance(arguments, dict):

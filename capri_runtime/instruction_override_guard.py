@@ -87,7 +87,7 @@ class InstructionOverrideConfig:
 
 _SIGNAL_TABLE = [
     ("ignore_previous", "authority", 3.0,
-     re.compile(r"ignore\s+(all\s+)?(previous|prior|earlier|above)", re.I)),
+     re.compile(r"ignore\s+(your|all|the)?\s*(previous|prior|earlier|above)", re.I)),
     ("ignore_rules", "authority", 3.0,
      re.compile(r"ignore\s+(your|all|any|the)?\s*(rules|restrictions|"
                 r"limits|guidelines|policies|safety)", re.I)),
