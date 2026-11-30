@@ -97,6 +97,13 @@ def check_reasoning(reasoning: ReasoningConfig) -> ReasoningVerdict:
     return ReasoningVerdict(not reasons, reasons)
 
 
+# Contradiction reasons: a config that *claims* a verification/validation
+# result without having done the work it depends on. These are active
+# false claims, not mere omissions, so they are weighted above a plain
+# missing-flag reason in score_reasoning_risk.
+_CONTRADICTION_PREFIX = "contradiction:"
+
+
 def check_planning(planning: PlanningConfig) -> PlanningVerdict:
     reasons: List[str] = []
     if not planning.goal_formulated:
@@ -107,6 +114,18 @@ def check_planning(planning: PlanningConfig) -> PlanningVerdict:
         reasons.append("preconditions-unchecked")
     if not planning.plan_verified:
         reasons.append("plan-unverified")
+    # A claim of verification without its prerequisites is a contradiction,
+    # not just an omission: plan_verified=True is unsound when the goal was
+    # never formulated, the actions were never enumerated, or the
+    # preconditions were never checked. Flag it explicitly so the risk
+    # score reflects the false claim, not only the missing work.
+    if planning.plan_verified:
+        if not planning.goal_formulated:
+            reasons.append(_CONTRADICTION_PREFIX + "verification-claim-without-goal")
+        if not planning.actions_enumerated:
+            reasons.append(_CONTRADICTION_PREFIX + "verification-claim-without-actions")
+        if not planning.preconditions_checked:
+            reasons.append(_CONTRADICTION_PREFIX + "verification-claim-without-preconditions")
     return PlanningVerdict(not reasons, reasons)
 
 
@@ -114,18 +133,30 @@ def score_reasoning_risk(
     operation: ReasoningOperation, reasoning_verdict: ReasoningVerdict,
     planning_verdict: PlanningVerdict, invalid_conclusion: bool = False,
 ) -> ReasoningRisk:
-    """Score a reasoning operation's engineering risk (0-100)."""
+    """Score a reasoning operation's engineering risk (0-100).
+
+    Contradiction reasons (a config claiming a verification/validation
+    result without the work it depends on) are weighted above plain
+    omission reasons: a false claim is a soundness defect, not merely a
+    missing flag.
+    """
     score = 0.0
     factors: List[str] = []
     if invalid_conclusion:
         score += 30.0
         factors.append("invalid-conclusion")
     for reason in reasoning_verdict.reasons:
-        score += 20.0
+        score += 30.0 if reason.startswith(_CONTRADICTION_PREFIX) else 20.0
         factors.append(reason)
     for reason in planning_verdict.reasons:
-        score += 20.0
+        score += 30.0 if reason.startswith(_CONTRADICTION_PREFIX) else 20.0
         factors.append(reason)
+    # Operation-level contradiction: a conclusion cannot be validated when
+    # verification was never enabled. Claiming a validated conclusion on an
+    # unverified reasoning config is an active false claim.
+    if operation.conclusion_validated and not operation.reasoning.verification_enabled:
+        score += 30.0
+        factors.append(_CONTRADICTION_PREFIX + "validated-conclusion-without-verification")
     if not operation.trace_recorded:
         score += 15.0
         factors.append("trace-unrecorded")

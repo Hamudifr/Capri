@@ -134,6 +134,69 @@ class TestS236ReasoningEngineering(unittest.TestCase):
                             search_configured=True, verification_enabled=True,
                             step_budget_set=True)
 
+    # ---- contradiction detection (reasoning soundness) ----
+    # A config that claims a verification/validation result without the work
+    # it depends on is an active false claim, not a mere omission. These
+    # regression tests pin that the checker flags the contradiction and the
+    # scorer weights it above a plain missing-flag reason.
+
+    def test_plan_verified_without_preconditions_is_contradiction(self):
+        v = check_planning(_planning(preconditions_checked=False))
+        self.assertFalse(v.safe)
+        self.assertIn("preconditions-unchecked", v.reasons)
+        self.assertIn("contradiction:verification-claim-without-preconditions",
+                      v.reasons)
+
+    def test_plan_verified_without_actions_is_contradiction(self):
+        v = check_planning(_planning(actions_enumerated=False))
+        self.assertIn("contradiction:verification-claim-without-actions",
+                      v.reasons)
+
+    def test_plan_verified_without_goal_is_contradiction(self):
+        v = check_planning(_planning(goal_formulated=False))
+        self.assertIn("contradiction:verification-claim-without-goal",
+                      v.reasons)
+
+    def test_no_contradiction_when_plan_not_verified(self):
+        # plan_verified=False makes no false claim, so no contradiction
+        # reason is emitted even with other prerequisites off.
+        v = check_planning(_planning(plan_verified=False,
+                                     actions_enumerated=False))
+        self.assertIn("plan-unverified", v.reasons)
+        self.assertIn("actions-unenumerated", v.reasons)
+        self.assertFalse(any(r.startswith("contradiction:") for r in v.reasons))
+
+    def test_contradiction_outweighs_omission(self):
+        # Same two missing prerequisites; with plan_verified=True the
+        # contradiction pushes the score higher than the plain-omission
+        # case (plan_verified=False), where no contradiction is claimed.
+        with_claim = score_reasoning_risk(
+            _op(_reasoning(), _planning(actions_enumerated=False,
+                                        preconditions_checked=False)),
+            check_reasoning(_reasoning()),
+            check_planning(_planning(actions_enumerated=False,
+                                     preconditions_checked=False)))
+        without_claim = score_reasoning_risk(
+            _op(_reasoning(), _planning(plan_verified=False,
+                                        actions_enumerated=False,
+                                        preconditions_checked=False)),
+            check_reasoning(_reasoning()),
+            check_planning(_planning(plan_verified=False,
+                                     actions_enumerated=False,
+                                     preconditions_checked=False)))
+        self.assertGreater(with_claim.score, without_claim.score)
+        self.assertTrue(any("contradiction:" in f for f in with_claim.factors))
+
+    def test_validated_conclusion_without_verification_is_contradiction(self):
+        # conclusion_validated=True on a config with verification disabled.
+        rc = _reasoning(verification_enabled=False)
+        risk = score_reasoning_risk(
+            _op(rc, _planning(), conclusion_validated=True),
+            check_reasoning(rc), check_planning(_planning()))
+        self.assertIn(
+            "contradiction:validated-conclusion-without-verification",
+            risk.factors)
+
 
 if __name__ == "__main__":
     unittest.main()
