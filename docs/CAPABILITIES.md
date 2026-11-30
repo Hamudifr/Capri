@@ -1592,3 +1592,104 @@ auditable grants.
 - Verified: 70 tests across the 6 S86–S91 suites pass
   (dns_security, pki_security, secure_messaging, endpoint_security,
   fuzzing_security, secrets_management).
+
+## S92 — Risk Quantification (`capri_runtime/risk_quantification.py`)
+
+Dependency-free quantitative-risk toolkit:
+
+- **Distributions** — `Distribution` (expected value, tail
+  probability).
+- **Loss events** — `LossEvent` (frequency × magnitude × exposure
+  factor → annualized loss), `LossMagnitude` (direct/indirect).
+- **Quantification** — `RiskQuantifier` (aggregate annual loss,
+  correlated aggregation, top events).
+- **Appetite** — `RiskAppetite` (threshold, breach amount),
+  `RiskPool`, `evaluate_risk` → `RiskDecision`.
+- `RiskQuantError`.
+
+## S93 — Data Loss Prevention (`capri_runtime/data_loss_prevention.py`)
+
+Dependency-free DLP toolkit:
+
+- **Classification** — `classify_text` → `DataClass` (PII, PCI,
+  secrets via pattern detection).
+- **Policies** — `DLPPolicy`, `DLPRule` (channel + data class +
+  action), `PolicyEngine` → `PolicyVerdict` (block/encrypt/warn/
+  log, channel-scoped, strongest action wins).
+- **Exfiltration** — `ExfiltrationEvent`, `ExfiltrationDetector`
+  (volume-threshold detection, totals).
+- **Incidents** — `DLPIncident`, `DLPIncidentTracker` (report,
+  severity, resolve, verdict-to-incident).
+- `DLPError`.
+
+## S94 — Policy as Code (`capri_runtime/policy_as_code.py`)
+
+Dependency-free policy-as-code toolkit:
+
+- **Policy model** — `Rule` (allow/deny/warn, resource pattern,
+  conditions), `PolicyStatement`, `PolicyDocument` (versioned),
+  `PolicySet`.
+- **Evaluation** — `PolicyEngine` → `PolicyVerdict` (deny-first
+  evaluation, no-match fallback), `EvaluationContext`.
+- **Drift** — `DriftDetector` → `PolicyDrift` (rule-added/
+  rule-removed between expected and effective sets).
+- **Coverage** — `CoverageAnalyzer` → `CoverageReport` (covered/
+  uncovered resources, ratio).
+- `PolicyError`.
+
+## S95 — Insider Threat (`capri_runtime/insider_threat.py`)
+
+Dependency-free insider-threat toolkit:
+
+- **Baselines** — `UserBaseline` (hours, volume, access scope).
+- **Detection** — `ActivityEvent`, `InsiderThreatAnalyzer` →
+  `BehaviorAnomaly` (off-hours, volume-spike, mass-download,
+  sensitive-access).
+- **Risk** — `RiskFactor`, `risk_score`, `risk_level` (low/medium/
+  high/critical), `assess_insider` → `InsiderRiskAssessment`.
+- **Profiles** — `InsiderProfile` (anomalies, factors, persona).
+- `InsiderError`, `InsiderRiskLevel`.
+
+## S96 — Business Continuity & Disaster Recovery (`capri_runtime/business_continuity.py`)
+
+Dependency-free BCP/DR toolkit:
+
+- **Services** — `Service` (criticality, RTO/RPO).
+- **Dependencies** — `DependencyGraph` (add_dependency,
+  topological_order with cycle detection, dependents).
+- **Plans** — `RecoveryStep`, `RecoveryPlan` (ordered steps),
+  `RecoveryPlanSet` (plans + objectives + graph).
+- **Validation** — `validate_plans` → `PlanValidation` (missing
+  plans, RTO breaches, cycles).
+- **Simulation** — `RecoverySimulation` (dependency-ordered
+  stepping, per-service recovery times), `simulate_recovery` →
+  `SimulationResult` (meets-objectives report).
+- `BCError`, `Objective`.
+
+## S97 — Client-Side / Browser Security (`capri_runtime/client_side_security.py`)
+
+Dependency-free client-side-security toolkit:
+
+- **CSP** — `CSPDirective`, `CSPPolicy`, `evaluate_csp` →
+  `CSPVerdict` (directive resolution, self/inline/wildcard checks).
+- **Sandbox** — `SandboxFlags`, `check_sandbox` → `SandboxVerdict`
+  (fully-sandboxed, escape-risk combination).
+- **Storage** — `WebStorage`, `evaluate_storage` → `StorageVerdict`
+  (localStorage persistence risk).
+- **Framing** — `FramingPolicy`, `check_framing` → `FramingVerdict`
+  (X-Frame-Options, origin allowlist).
+- **DOM** — `analyze_dom` → `DomAnalysis` (dangerous sink +
+  untrusted source flow detection).
+- **Scripts** — `ScriptTrust`, `evaluate_scripts` → `ScriptVerdict`
+  (origin allowlist + SRI verification).
+- `ClientSideError`.
+
+**Principles (LL-23):** Quantified risk is loss events times
+exposure; DLP is classification plus channel control; policy as code
+is rules plus evaluation plus drift; insider threat is baseline
+deviation; business continuity is dependencies plus objectives;
+client-side security is content policy plus trust boundaries.
+
+- Verified: 71 tests across the 6 S92–S97 suites pass
+  (risk_quantification, data_loss_prevention, policy_as_code,
+  insider_threat, business_continuity, client_side_security).

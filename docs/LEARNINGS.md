@@ -837,3 +837,49 @@ DNSSEC verifies DNS, the trust anchor verifies the chain, the ratchet
 verifies the keystream, behavior verifies the endpoint, coverage
 verifies the fuzz search, and the audit log verifies the secret.
 
+
+## LL-23 — Risk quantification, DLP, policy-as-code, insider threat, business continuity, client-side security
+
+Six more domains, all encoded as dependency-free stdlib-only tested
+capability modules (S92–S97). The recurring insight: **risk is a
+model you can compute, not a feeling you can state** — every domain
+here turns a governance concern into executable, testable math.
+
+1. **Quantified risk is loss events times exposure** — FAIR-style
+   modeling computes annualized loss from frequency × magnitude ×
+   exposure factor, aggregates correlated and independent events, and
+   compares the result against a stated risk appetite.
+2. **Data loss prevention is classification plus channel control** —
+   content classification identifies sensitive data, policy rules map
+   data classes to channel actions (block/encrypt/warn), and
+   exfiltration detection watches volume per channel.
+3. **Policy as code is rules plus evaluation plus drift** — a policy
+   is a versioned set of allow/deny/warn rules evaluated deny-first;
+   drift detection compares expected vs effective policy, and coverage
+   analysis reports which resources the policy actually governs.
+4. **Insider threat is baseline deviation** — per-user behavioral
+   baselines (hours, volume, access scope) turn activity into
+   anomalies, weighted risk factors add context, and scores map to
+   risk levels; persona context refines the read.
+5. **Business continuity is dependencies plus objectives** —
+   RTO/RPO targets are checked against dependency-ordered recovery
+   plans; plan validation catches missing plans, objective breaches,
+   and cycles, and simulation measures recovery time per service.
+6. **Client-side security is content policy plus trust boundaries** —
+   CSP evaluation, sandbox flags, web-storage exposure, framing
+   policy, DOM sink/source analysis, and third-party script trust
+   (origin + SRI) are all boundary checks around untrusted input.
+
+**Correction / how to apply:** When extending security capabilities,
+ask: (a) what is the quantifiable unit (annualized loss, exposure
+bytes, deviation score, recovery time)? (b) what are the independent
+verifiers (appetite, channel, drift, baseline, RTO)? (c) what is the
+evaluation order (deny-first, dependencies-first, classification-
+first)? (d) what makes the model auditable (policy versions, access
+logs, plan validation)? Encode the answer as an executable, tested
+model.
+
+**Rule:** Risk is a computed quantity with explicit verifiers. State
+the unit, state the objective, state the evaluation order — then the
+domain becomes arithmetic instead of opinion.
+
