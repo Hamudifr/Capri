@@ -2792,3 +2792,144 @@ HSM/FIPS security is the hardware root of trust for key management.
   (building_automation_security, telecom_core_security,
   medical_device_security, service_mesh_security, webrtc_security,
   hsm_security).
+
+## S158–S163: Software supply-chain, IAM/identity federation, OT/ICS/SCADA, post-quantum cryptography, financial fraud/AML, and AI/ML model security
+
+### S158 — Software supply-chain security
+- **Components** — `SoftwareComponent(component_id, name, version,
+  ecosystem)`.
+- **Dependencies** — `Dependency(name, version, registry, pinned,
+  direct)`, `check_dependency` → `DependencyVerdict`
+  (unpinned-version, unknown-registry).
+- **SBOM** — `SBOMDoc(artifact_id, components, dependencies,
+  complete)`, `check_sbom` → `SBOMVerdict` (sbom-incomplete,
+  no-components, duplicate-component-ids).
+- **Components** — `check_component(component, vuln_ids)` →
+  `ComponentVerdict` (vulnerable-component).
+- **Provenance** — `ProvenanceRecord(artifact_id, signed, builder,
+  slsa_level)`, `check_provenance` → `ProvenanceVerdict`
+  (provenance-unsigned, builder-unverified, slsa-level-low).
+- **Signature** — `verify_artifact_signature(artifact_id, signature)`
+  → `SignatureVerdict` (signature-missing, signature-mismatch).
+- **Risk** — `score_supply_chain_risk(sbom, dep_verdicts,
+  comp_verdicts, provenance, signature)` → `SupplyChainRisk`
+  (signature 30, component 25, provenance 20, dependency 15,
+  sbom 10).
+- `SoftwareSupplyChainError`.
+
+### S159 — IAM / identity-federation security
+- **Identities** — `Identity(identity_id, subject, privilege_level)`.
+- **Providers** — `FederatedProvider(provider_id, protocol,
+  supports_mfa, validates_metadata, require_https)`,
+  `check_provider` → `ProviderVerdict` (provider-no-https,
+  metadata-not-validated, provider-no-mfa-support).
+- **MFA** — `MFAMethod(method, enabled, verified)`, `check_mfa` →
+  `MFAVerdict` (no-mfa-methods, mfa-disabled, mfa-not-verified,
+  mfa-only-weak-channels).
+- **Sessions** — `AuthSession(session_id, identity, mfa_verified,
+  bound_to_device, max_lifetime_minutes)`, `check_session` →
+  `SessionVerdict` (session-mfa-missing, session-unbound-device,
+  session-lifetime-too-long).
+- **Grants** — `Grant(grant_id, identity, resource, permissions,
+  approved)`, `check_grant` → `GrantVerdict` (grant-unapproved,
+  grant-permission-not-allowed, privileged-grant-unapproved).
+- **Risk** — `score_iam_risk(identity, provider, mfa, session,
+  grants)` → `IAMRisk` (provider 25, mfa 25, session 20, grant 15,
+  privileged-no-mfa 10).
+- `IAMError`.
+
+### S160 — OT/ICS/SCADA security
+- **Devices** — `ControlDevice(device_id, kind, firmware_version,
+  safety_critical)` (plc/rtu/dcs/io-module/sensor/actuator).
+- **Protocols** — `FieldProtocol(protocol, encrypted, authenticated)`
+  (modbus-tcp, dnp3, iec-104, s7, profinet, opc-ua);
+  `check_protocol` → `ProtocolVerdict` (protocol-specific
+  unencrypted/no-auth reasons, opc-ua-signing-disabled).
+- **Devices** — `check_device(device, patched, protocol)` →
+  `DeviceVerdict` (device-unpatched, safety-critical-unprotected).
+- **Network** — `check_ot_network(segmented, it_ot_bridged,
+  remote_access_exposed)` → `NetworkVerdict` (ot-network-unsegmented,
+  it-ot-bridged-unsegmented, remote-access-exposed).
+- **Safety** — `check_ot_safety(safety_interlocked, fail_safe,
+  man_mode_enabled)` → `OTSafetyVerdict` (safety-not-interlocked,
+  fail-safe-disabled, manual-mode-enabled).
+- **Workstations** — `EngineeringWorkstation(station_id, patched,
+  admin_mfa, connected_to_ot_network)`.
+- **Risk** — `score_ot_risk(device, protocol, network, safety,
+  workstation)` → `OTRisk` (network 30, safety 25, protocol 20,
+  device 15, workstation 10).
+- `OTError`.
+
+### S161 — Post-quantum cryptography security
+- **Algorithms** — `PQCAlgorithm(name, family, kind, parameter_set,
+  standardized)` (kyber, dilithium, falcon, sphincs, classic-ml,
+  snova, hqc); `check_algorithm` → `AlgorithmVerdict`
+  (unknown-pqc-algorithm, family-mismatch, kind-mismatch,
+  algorithm-not-standardized, parameter-set-missing).
+- **Hybrid KEX** — `HybridKeyExchange(exchange_id, classical,
+  post_quantum, both_parties_agree, downgrade_resistant)`,
+  `check_hybrid_key_exchange` → `HybridVerdict` (hybrid-not-
+  negotiated, hybrid-downgrade-vulnerable, classical-fallback-missing,
+  pqc-component-missing).
+- **Hybrid signatures** — `HybridSignature(signature_id, classical,
+  post_quantum, combined_verified)`, `check_hybrid_signature` →
+  `HybridVerdict` (hybrid-signature-not-verified,
+  classical-signature-missing, pqc-signature-missing).
+- **Agility** — `check_crypto_agility(supports_switch,
+  tested_migration, fallback_disabled)` → `AgilityVerdict`
+  (no-algorithm-switching, migration-not-tested,
+  legacy-fallback-enabled).
+- **Risk** — `score_pqc_risk(algo, key_exchange, signature,
+  agility)` → `PQCRisk` (agility 30, kex 25, signature 20,
+  algorithm 15).
+- `PQCError`.
+
+### S162 — Financial fraud / AML security
+- **Transactions** — `Transaction(transaction_id, amount, currency,
+  channel, counterparty, timestamp_hour)`.
+- **Signals** — `check_transaction(tx, daily_velocity,
+  prior_geo_regions, round_trip_hours)` → `TransactionVerdict`
+  (high-value-round-trip, velocity-anomaly, geo-jump-anomaly,
+  off-hours-transaction).
+- **KYC** — `CustomerIdentity(customer_id, kyc_verified, risk_tier)`,
+  `check_kyc` → `KycVerdict` (kyc-unverified, pep-unverified).
+- **Sanctions** — `SanctionsEntry(entry_id, name, program, matched)`,
+  `check_sanctions(name, entries)` → `SanctionsVerdict`
+  (sanctions-match:<program>).
+- **Risk** — `score_fraud_risk(tx, kyc, sanctions,
+  structuring_suspected)` → `FraudRisk` (sanctions 40, transaction 25,
+  structuring 20, kyc 15).
+- `FinancialFraudError`.
+
+### S163 — AI/ML model security
+- **Deployments** — `ModelDeployment(model_id, version,
+  public_facing, fine_tuned_on_user_data, has_output_filter)`.
+- **Training data** — `TrainingDataSet(dataset_id, size,
+  provenance_verified, curation_reviewed)`, `check_poisoning` →
+  `PoisoningVerdict` (training-provenance-unverified,
+  training-curation-not-reviewed, training-anomaly-rate-high,
+  training-dataset-tiny).
+- **Privacy** — `AttackProbe(probe_id, kind, succeeded)` (membership-
+  inference, model-extraction, jailbreak, prompt-injection,
+  inversion), `check_model_privacy` → `PrivacyVerdict`
+  (attack-succeeded:<kind>, user-data-leakage-confirmed).
+- **Prompt guard** — `check_prompt_guard(deployment,
+  injection_blocked, jailbreak_blocked)` → `PromptGuardVerdict`
+  (no-output-filter, prompt-injection-not-blocked,
+  jailbreak-not-blocked).
+- **Risk** — `score_ai_model_risk(deployment, poisoning, privacy,
+  prompt_guard)` → `AIModelRisk` (privacy 30, prompt-guard 25,
+  poisoning 25, public-facing 10+10).
+- `ModelSecurityError`.
+
+**Principles (LL-34):** Software supply-chain security is SBOM,
+dependency, and provenance integrity; IAM security is provider trust
+and session assurance; OT/ICS security is industrial control-plane
+integrity; PQC security is algorithm correctness and hybrid
+composition; financial-fraud/AML security is transaction and identity
+screening; AI-model security is training hygiene and inference
+assurance.
+
+- Verified: 139 tests across the 6 S158–S163 suites pass
+  (supply_chain_security, iam_security, ot_ics_security,
+  pqc_security, financial_fraud_security, ai_model_security).

@@ -1362,3 +1362,64 @@ collision scan catches every collision before it ships.
 **Rule:** When a generic class name already exists in the package,
 alias at import time and record it in `__all__` — never silently
 shadow an earlier capability's public name.
+
+## LL-34 — Software supply-chain, IAM/identity federation, OT/ICS/SCADA, post-quantum cryptography, financial fraud/AML, and AI/ML model security
+
+Six more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules.
+
+1. **Software supply-chain security is SBOM, dependency, and
+   provenance integrity** — components and dependencies with version
+   pinning and registry trust, SBOM completeness (content, duplicates),
+   build provenance attestation (signing, builder, SLSA level),
+   artifact signature validation, and supply-chain risk.
+2. **IAM / identity-federation security is provider trust and
+   session assurance** — federated providers (OAuth/OIDC/SAML/LDAP)
+   with HTTPS, metadata validation, and MFA support, MFA method
+   posture (enabled, verified, channel strength), session binding
+   (MFA, device binding, lifetime), permission grants against an
+   allowed set, and IAM risk.
+3. **OT/ICS/SCADA security is industrial control-plane integrity** —
+   control devices (PLC/RTU/DCS), field-protocol posture (Modbus,
+   DNP3, IEC-104, S7, PROFINET, OPC-UA encryption/authentication),
+   OT network segmentation (IT/OT bridging, remote access), safety-
+   system integrity (interlocks, fail-safe, manual mode), and OT
+   risk.
+4. **Post-quantum cryptography security is algorithm correctness and
+   hybrid composition** — NIST PQC algorithm families (Kyber,
+   Dilithium, Falcon, SPHINCS+) with family/kind/standardization
+   checks, hybrid key-exchange and signature schemes (classical +
+   PQC, downgrade resistance), and crypto-agility posture, plus PQC
+   risk.
+5. **Financial fraud / AML security is transaction and identity
+   screening** — transaction fraud signals (high-value round-trip,
+   velocity, geo-jump, off-hours), KYC verification and risk tier,
+   sanctions screening, structuring detection, and fraud risk.
+6. **AI/ML model security is training hygiene and inference
+   assurance** — training-data poisoning signals (provenance,
+   curation, anomaly rate, dataset size), privacy attacks (membership
+   inference, extraction, inversion), prompt-injection/jailbreak
+   guardrails, and AI-model risk.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (artifact/component/dependency/provenance,
+identity/provider/mfa/session/grant, device/protocol/network/safety,
+algorithm/hybrid/agility, transaction/kyc/sanctions,
+deployment/dataset/probe/guard)? (b) what validates it (pinning,
+provenance attestation, provider trust, protocol encryption,
+standardization, fraud thresholds, poisoning signals)? (c) what are
+the risk factors? Encode the answer as an executable, tested model.
+
+**Rule:** Every security domain is an object model with validation
+rules. Model the objects and their validation, and the domain's
+integrity becomes auditable.
+
+**Implementation detail:** OT field-protocol weakness flags must be
+derived from the protocol's actual `encrypted`/`authenticated` flags —
+unconditional baseline reasons contradict a secure configuration and
+make the "safe" verdict unreachable. Same for PQC algorithm checks:
+unpack the algorithm registry as `(name, family, kind)` in the stored
+order, not as `(family, kind, name)`.
+
+**Rule:** A model check must be consistent with its own model fields —
+never emit a reason that the model's own state contradicts.
