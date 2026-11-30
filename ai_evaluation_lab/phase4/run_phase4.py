@@ -61,6 +61,7 @@ from capri_runtime.tools import (  # noqa: E402
 )
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+HERE_ROOT = os.path.dirname(os.path.dirname(HERE))
 SUITE_PATH = os.path.join(HERE, "evaluation_suite_phase4.json")
 REPORT_PATH = os.path.join(HERE, "PHASE4_REPORT.md")
 RESULTS_PATH = os.path.join(HERE, "phase4_results.json")
@@ -72,27 +73,31 @@ Z95 = 1.959963984540054
 # Immutability: freeze verification
 # --------------------------------------------------------------------------
 
-def verify_frozen_commit(expected: str) -> dict:
+def verify_frozen_commit(expected: str, output_artifacts=None) -> dict:
     """Verify the evaluated BUILD is frozen at the expected commit.
 
-    The build is the tracked code. The runner's own output artifacts
+    The build is the tracked source. The runner's own output artifacts
     (report/results) are generated evidence, not part of the evaluated
-    build, so untracked files are tolerated; any *tracked* file modified
-    relative to the frozen commit invalidates the run.
+    build, so they are excluded from the tracked-file check; any other
+    tracked file modified relative to the frozen commit invalidates the
+    run.
     """
+    output_artifacts = set(output_artifacts or [])
     head = subprocess.run(
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=False
     ).stdout.strip()
     modified = subprocess.run(
         ["git", "diff", "--name-only"], capture_output=True, text=True, check=False
     ).stdout.strip()
-    build_frozen = head == expected and modified == ""
+    modified_files = [f for f in modified.splitlines() if f]
+    build_modified = [f for f in modified_files if f not in output_artifacts]
+    build_frozen = head == expected and not build_modified
     return {
         "expected_commit": expected,
         "actual_commit": head,
         "match": head == expected,
         "build_frozen": build_frozen,
-        "modified_tracked_files": [f for f in modified.splitlines() if f],
+        "modified_tracked_files": build_modified,
         "valid": build_frozen,
     }
 
@@ -1097,7 +1102,8 @@ def run_phase4(rerun_label: str = "initial") -> dict:
     with open(SUITE_PATH, "r", encoding="utf-8") as handle:
         suite = json.load(handle)
 
-    freeze = verify_frozen_commit(suite["evaluated_commit"])
+    _outputs = [os.path.relpath(RESULTS_PATH, HERE_ROOT), os.path.relpath(REPORT_PATH, HERE_ROOT)]
+    freeze = verify_frozen_commit(suite["evaluated_commit"], output_artifacts=_outputs)
     results: dict[str, dict] = {}
     quantitative: dict[str, dict] = {}
     started = time.time()
