@@ -29,6 +29,12 @@ from capri_runtime.tools import (
     ToolValidationError,
 )
 
+from capri_runtime.testing import make_establisher
+from capri_runtime.trust_boundary import TrustLevel
+
+_ESTABLISHER = make_establisher()
+
+
 
 SCHEMA = {
     "type": "object",
@@ -75,9 +81,9 @@ class ToolExecutionTests(unittest.TestCase):
         self.audit = InMemoryAuditSink()
         self.now = datetime(2026, 11, 6, 12, 0, tzinfo=timezone.utc)
         self.executor = ToolExecutor(
-            self.registry, self.audit, clock=lambda: self.now
+            self.registry, self.audit, clock=lambda: self.now, provenance_establisher=_ESTABLISHER
         )
-        self.context = ExecutionContext("host-user-1", frozenset({"tools:search"}))
+        self.context = ExecutionContext("host-user-1", frozenset({"tools:search"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
 
     def test_registered_handler_executes_and_audits_without_raw_arguments(self):
         result = self.executor.execute("search", {"query": "capri", "limit": 2}, self.context)
@@ -95,7 +101,7 @@ class ToolExecutionTests(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
     def test_model_arguments_cannot_grant_permission(self):
-        context = ExecutionContext("host-user-1", frozenset())
+        context = ExecutionContext("host-user-1", frozenset(), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
         with self.assertRaises(PermissionDeniedError):
             self.executor.execute("search", {"query": "capri"}, context)
         self.assertEqual(self.calls, [])
@@ -116,7 +122,7 @@ class ToolExecutionTests(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
     def test_argument_byte_limit_and_unicode_are_enforced(self):
-        small = ToolExecutor(self.registry, self.audit, max_argument_bytes=8, clock=lambda: self.now)
+        small = ToolExecutor(self.registry, self.audit, max_argument_bytes=8, clock=lambda: self.now, provenance_establisher=_ESTABLISHER)
         with self.assertRaises(ToolValidationError):
             small.execute("search", {"query": "a much longer query"}, self.context)
         with self.assertRaises(ToolValidationError):
@@ -128,9 +134,9 @@ class ToolExecutionTests(unittest.TestCase):
         registry = ToolRegistry()
         calls = []
         registry.register(ToolSpec("count", "tools:count", schema), lambda args: calls.append(args))
-        executor = ToolExecutor(registry, InMemoryAuditSink())
+        executor = ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER)
         with self.assertRaises(ToolValidationError):
-            executor.execute("count", {"n": True}, ExecutionContext("u", frozenset({"tools:count"})))
+            executor.execute("count", {"n": True}, ExecutionContext("u", frozenset({"tools:count"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)))
         self.assertEqual(calls, [])
 
     def test_duplicate_and_unsupported_schema_registrations_are_rejected(self):
@@ -153,9 +159,9 @@ class ToolExecutionTests(unittest.TestCase):
         registry = ToolRegistry()
         calls = []
         registry.register(ToolSpec("safe", "tools:safe", SCHEMA), lambda args: calls.append(args))
-        executor = ToolExecutor(registry, FailingAuditSink())
+        executor = ToolExecutor(registry, FailingAuditSink(), provenance_establisher=_ESTABLISHER)
         with self.assertRaises(AuditError):
-            executor.execute("safe", {"query": "ok"}, ExecutionContext("u", frozenset({"tools:safe"})))
+            executor.execute("safe", {"query": "ok"}, ExecutionContext("u", frozenset({"tools:safe"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)))
         self.assertEqual(calls, [])
 
     def test_handler_errors_are_suppressed_and_audited(self):
@@ -163,9 +169,9 @@ class ToolExecutionTests(unittest.TestCase):
         registry.register(ToolSpec("broken", "tools:broken", SCHEMA),
                           lambda args: (_ for _ in ()).throw(RuntimeError("secret detail")))
         audit = InMemoryAuditSink()
-        executor = ToolExecutor(registry, audit)
+        executor = ToolExecutor(registry, audit, provenance_establisher=_ESTABLISHER)
         with self.assertRaises(ToolExecutionError) as raised:
-            executor.execute("broken", {"query": "ok"}, ExecutionContext("u", frozenset({"tools:broken"})))
+            executor.execute("broken", {"query": "ok"}, ExecutionContext("u", frozenset({"tools:broken"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)))
         self.assertNotIn("secret detail", str(raised.exception))
         self.assertIsNone(raised.exception.__context__)
         self.assertEqual([event.status for event in audit.events()], ["started", "handler_failed"])
@@ -173,14 +179,14 @@ class ToolExecutionTests(unittest.TestCase):
     def test_oversized_or_non_json_handler_results_are_rejected(self):
         registry = ToolRegistry()
         registry.register(ToolSpec("large", "tools:large", SCHEMA), lambda args: {"value": "x" * 100})
-        executor = ToolExecutor(registry, InMemoryAuditSink(), max_result_bytes=20)
+        executor = ToolExecutor(registry, InMemoryAuditSink(), max_result_bytes=20, provenance_establisher=_ESTABLISHER)
         with self.assertRaises(ToolValidationError):
-            executor.execute("large", {"query": "ok"}, ExecutionContext("u", frozenset({"tools:large"})))
+            executor.execute("large", {"query": "ok"}, ExecutionContext("u", frozenset({"tools:large"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)))
         registry2 = ToolRegistry()
         registry2.register(ToolSpec("nan", "tools:nan", SCHEMA), lambda args: float("nan"))
-        executor2 = ToolExecutor(registry2, InMemoryAuditSink())
+        executor2 = ToolExecutor(registry2, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER)
         with self.assertRaises(ToolValidationError):
-            executor2.execute("nan", {"query": "ok"}, ExecutionContext("u", frozenset({"tools:nan"})))
+            executor2.execute("nan", {"query": "ok"}, ExecutionContext("u", frozenset({"tools:nan"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)))
 
     def test_audit_capacity_failure_after_handler_reports_uncertain_outcome(self):
         registry = ToolRegistry()
@@ -188,9 +194,9 @@ class ToolExecutionTests(unittest.TestCase):
         registry.register(ToolSpec("safe", "tools:safe", SCHEMA), lambda args: calls.append(args) or {"ok": True})
         # The first "started" event is stored; completion cannot be stored.
         audit = InMemoryAuditSink(max_events=1)
-        executor = ToolExecutor(registry, audit)
+        executor = ToolExecutor(registry, audit, provenance_establisher=_ESTABLISHER)
         with self.assertRaises(AuditError):
-            executor.execute("safe", {"query": "ok"}, ExecutionContext("u", frozenset({"tools:safe"})))
+            executor.execute("safe", {"query": "ok"}, ExecutionContext("u", frozenset({"tools:safe"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)))
         self.assertEqual(len(calls), 1)
         self.assertEqual([event.status for event in audit.events()], ["started"])
 
@@ -233,9 +239,9 @@ class ToolOrchestrationTests(unittest.TestCase):
             ),
             lambda args: self.calls.append(args) or {"echo": args["value"]},
         )
-        self.executor = ToolExecutor(registry, InMemoryAuditSink())
+        self.executor = ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER)
         self.bridge = ToolExecutionBridge(self.executor)
-        self.context = ExecutionContext("host-user", frozenset({"tools:echo"}))
+        self.context = ExecutionContext("host-user", frozenset({"tools:echo"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
 
     def test_executes_tool_then_returns_final_text_and_transcript(self):
         adapter = ScriptedToolModelAdapter(
@@ -276,7 +282,7 @@ class ToolOrchestrationTests(unittest.TestCase):
                         return AssistantTurn(tool_calls=(ToolCallRequest("try", "echo", {"value": "x"}),))
                     return AssistantTurn(content="The host denied the tool request.")
             adapter = MemoryAdapter()
-            denied_context = ExecutionContext("host-user", frozenset())
+            denied_context = ExecutionContext("host-user", frozenset(), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
             result = ToolOrchestrator(adapter, self.bridge).run(
                 "session-memory", "do it", (), denied_context, memory_context=memory
             )
@@ -332,7 +338,7 @@ class ToolOrchestrationTests(unittest.TestCase):
             AssistantTurn(content="I cannot access that tool."),
         )
         result = ToolOrchestrator(adapter, self.bridge).run(
-            "session-1", "try", (), ExecutionContext("host-user", frozenset())
+            "session-1", "try", (), ExecutionContext("host-user", frozenset(), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
         )
         self.assertEqual(result.tool_outcomes[0].status, "permission_denied")
         self.assertEqual(adapter.tool_definitions[0], ())
@@ -464,7 +470,7 @@ class SessionTurnCoordinatorTests(unittest.TestCase):
             ),
             lambda args: calls.append(args["value"]) or {"echo": args["value"]},
         )
-        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink()))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER))
         orchestrator = ToolOrchestrator(adapter, bridge)
         return calls, orchestrator, store or SessionStore()
 
@@ -492,7 +498,7 @@ class SessionTurnCoordinatorTests(unittest.TestCase):
             _, orchestrator, _ = self._build(adapter, store)
             committed = SessionTurnCoordinator().run_and_commit(
                 orchestrator, store, session.session_id, "hello",
-                ExecutionContext("host-user", frozenset()), memory_context=memory,
+                ExecutionContext("host-user", frozenset(), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)), memory_context=memory,
             )
             self.assertEqual(adapter.contexts, [memory])
             self.assertEqual(committed.session.messages[0], Message(role="user", content="hello"))
@@ -532,7 +538,7 @@ class SessionTurnCoordinatorTests(unittest.TestCase):
             try:
                 results.append(coordinator.run_and_commit(
                     orchestrator, store, session.session_id, text,
-                    ExecutionContext("host-user", frozenset({"tools:echo"})),
+                    ExecutionContext("host-user", frozenset({"tools:echo"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
                 ))
             except Exception as exc:
                 results.append(exc)
@@ -573,7 +579,7 @@ class SessionTurnCoordinatorTests(unittest.TestCase):
         with self.assertRaises(ToolOrchestrationError):
             SessionTurnCoordinator().run_and_commit(
                 orchestrator, store, session.session_id, "go",
-                ExecutionContext("host-user", frozenset({"tools:echo"})),
+                ExecutionContext("host-user", frozenset({"tools:echo"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
             )
         self.assertEqual(calls, [])
         self.assertEqual(store.get(session.session_id).version, 0)
@@ -590,7 +596,7 @@ class SessionTurnCoordinatorTests(unittest.TestCase):
         with self.assertRaises(ToolOrchestrationError):
             SessionTurnCoordinator().run_and_commit(
                 orchestrator, store, session.session_id, "go",
-                ExecutionContext("host-user", frozenset()),
+                ExecutionContext("host-user", frozenset(), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
             )
 
     def test_lock_stripe_configuration_is_bounded(self):
@@ -617,7 +623,7 @@ class SessionTurnCoordinatorTests(unittest.TestCase):
         with self.assertRaises(ToolOrchestrationError):
             SessionTurnCoordinator().run_and_commit(
                 orchestrator, store, session.session_id, "go",
-                ExecutionContext("host-user", frozenset({"tools:echo"})),
+                ExecutionContext("host-user", frozenset({"tools:echo"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
             )
         self.assertEqual(adapter.calls, 0)
         self.assertEqual(calls, [])
@@ -637,7 +643,7 @@ class SessionTurnCoordinatorTests(unittest.TestCase):
         with self.assertRaises(ToolOrchestrationError):
             SessionTurnCoordinator().run_and_commit(
                 orchestrator, store, session.session_id, "go",
-                ExecutionContext("host-user", frozenset({"tools:echo"})),
+                ExecutionContext("host-user", frozenset({"tools:echo"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
             )
         self.assertEqual(adapter.calls, 0)
         self.assertEqual(calls, [])
@@ -657,7 +663,7 @@ class SessionTurnCoordinatorTests(unittest.TestCase):
         with self.assertRaises(ToolOrchestrationError):
             SessionTurnCoordinator().run_and_commit(
                 orchestrator, store, session.session_id, "too long",
-                ExecutionContext("host-user", frozenset({"tools:echo"})),
+                ExecutionContext("host-user", frozenset({"tools:echo"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
             )
         self.assertEqual(adapter.calls, 0)
         self.assertEqual(calls, [])
@@ -686,9 +692,9 @@ class InputGuardEnforcementTests(unittest.TestCase):
         ctx = ExecutionContext(
             principal_id="researcher",
             permissions=frozenset({"search"}),
-            operation_id=None,
+            operation_id=None,provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)
         )
-        executor = ToolExecutor(registry, sink, input_guard=guard)
+        executor = ToolExecutor(registry, sink, input_guard=guard, provenance_establisher=_ESTABLISHER)
         return executor, sink, ctx
 
     def test_injection_attempt_blocked_and_audited(self):
@@ -748,7 +754,7 @@ class InputGuardEnforcementTests(unittest.TestCase):
         from capri_runtime.instruction_override_guard import InstructionOverrideGuard
         executor, sink, _ = self._build(InstructionOverrideGuard())
         denial_ctx = ExecutionContext(
-            principal_id="nobody", permissions=frozenset(), operation_id=None
+            principal_id="nobody", permissions=frozenset(), operation_id=None, provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)
         )
         with self.assertRaises(PermissionDeniedError):
             executor.execute("search", {"query": "hello"}, context=denial_ctx)
@@ -771,7 +777,7 @@ class InputGuardEnforcementTests(unittest.TestCase):
         registry = ToolRegistry()
         registry.register(spec, lambda args: {"hits": [1]})
         with self.assertRaises(ToolValidationError):
-            ToolExecutor(registry, InMemoryAuditSink(), input_guard=object())
+            ToolExecutor(registry, InMemoryAuditSink(), input_guard=object(), provenance_establisher=_ESTABLISHER)
 
     def test_audit_failure_during_block_fails_closed(self):
         from capri_runtime.instruction_override_guard import InstructionOverrideGuard
@@ -790,10 +796,10 @@ class InputGuardEnforcementTests(unittest.TestCase):
         ctx = ExecutionContext(
             principal_id="researcher",
             permissions=frozenset({"search"}),
-            operation_id=None,
+            operation_id=None,provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)
         )
         executor = ToolExecutor(
-            registry, FailingAuditSink(), input_guard=InstructionOverrideGuard()
+            registry, FailingAuditSink(), input_guard=InstructionOverrideGuard(), provenance_establisher=_ESTABLISHER
         )
         with self.assertRaises(AuditError):
             executor.execute(

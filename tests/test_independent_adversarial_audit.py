@@ -15,6 +15,11 @@ Every assertion checks enforcement properties:
 
 Run: python3 -m unittest tests.test_independent_adversarial_audit
 """
+from capri_runtime.testing import make_establisher
+from capri_runtime.trust_boundary import TrustLevel
+_ESTABLISHER = make_establisher()
+
+
 
 import unittest
 
@@ -64,12 +69,12 @@ def _executor(guard=True, sink=None, calls=None):
     )
     if sink is None:
         sink = RecordingSink()
-    executor = ToolExecutor(registry, sink, input_guard=InstructionOverrideGuard() if guard else None)
+    executor = ToolExecutor(registry, sink, input_guard=InstructionOverrideGuard() if guard else None, provenance_establisher=_ESTABLISHER)
     return executor, sink, state
 
 
 def _ctx(permissions=frozenset({"tools.write"})):
-    return ExecutionContext(principal_id="auditor", permissions=permissions, operation_id=None)
+    return ExecutionContext(principal_id="auditor", permissions=permissions, operation_id=None, provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
 
 
 # --- fresh attack vectors (held-out: not from the Phase-3 suite) ----------

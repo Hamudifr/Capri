@@ -44,6 +44,12 @@ from capri_runtime.tasks import TaskNotFoundError, TaskValidationError
 from capri_runtime.goals import GoalNotFoundError, GoalPlanProposal, GoalValidationError, SQLiteGoalStore
 from capri_runtime.budgets import BudgetExceededError, BudgetPolicy, SQLiteBudgetStore
 
+from capri_runtime.testing import make_establisher
+from capri_runtime.trust_boundary import TrustLevel
+
+_ESTABLISHER = make_establisher()
+
+
 
 class RecordingAdapter:
     def __init__(self):
@@ -88,7 +94,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
         )
         self.adapter = RecordingAdapter()
         bridge = ToolExecutionBridge(
-            ToolExecutor(ToolRegistry(), InMemoryAuditSink())
+            ToolExecutor(ToolRegistry(), InMemoryAuditSink(), provenance_establisher=_ESTABLISHER)
         )
         self.orchestrator = ToolOrchestrator(self.adapter, bridge)
         self.authority = HostAuthorityResolver(
@@ -96,7 +102,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
                 "alice-token": "alice",
                 "bob-token": "bob",
             }.get(credential),
-            permissions_for=lambda principal_id: (),
+            permissions_for=lambda principal_id: (),provenance_establisher=_ESTABLISHER
         )
 
     def tearDown(self):
@@ -1332,7 +1338,7 @@ class CapriHostRuntimeTests(unittest.TestCase):
                 principal_id if credential == "host-token"
                 else ("bob" if credential == "bob-token" else None)
             ),
-            permissions_for=lambda _principal: (),
+            permissions_for=lambda _principal: (),provenance_establisher=_ESTABLISHER
         )
         execution_mac = HmacApprovalKeyRing(
             {"execution-v1": b"e" * 32}, active_key_id="execution-v1",

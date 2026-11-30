@@ -18,6 +18,12 @@ from capri_runtime.tools import (
     ToolSpec,
 )
 
+from capri_runtime.testing import make_establisher
+from capri_runtime.trust_boundary import TrustLevel
+
+_ESTABLISHER = make_establisher()
+
+
 
 SCHEMA = {
     "type": "object",
@@ -46,10 +52,10 @@ class ToolExecutionBridgeTests(unittest.TestCase):
         self.audit = InMemoryAuditSink()
         self.now = datetime(2026, 11, 6, 12, 0, tzinfo=timezone.utc)
         self.executor = ToolExecutor(
-            self.registry, self.audit, clock=lambda: self.now
+            self.registry, self.audit, clock=lambda: self.now, provenance_establisher=_ESTABLISHER
         )
         self.bridge = ToolExecutionBridge(self.executor)
-        self.context = ExecutionContext("host-user", frozenset({"tools:search"}))
+        self.context = ExecutionContext("host-user", frozenset({"tools:search"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
 
     def test_success_routes_through_executor_and_returns_result(self):
         outcomes = self.bridge.execute_batch(
@@ -74,7 +80,7 @@ class ToolExecutionBridgeTests(unittest.TestCase):
     def test_permission_denial_never_invokes_handler(self):
         denied = self.bridge.execute_batch(
             [ToolCallRequest("c1", "search", {"query": "no"})],
-            ExecutionContext("host-user", frozenset()),
+            ExecutionContext("host-user", frozenset(), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
         )
         self.assertEqual(denied[0].status, "permission_denied")
         self.assertEqual(self.calls, [])
@@ -144,7 +150,7 @@ class ToolExecutionBridgeTests(unittest.TestCase):
             ToolSpec("delete_item", "tools:delete", SCHEMA),
             lambda args: self.calls.append(args) or {"deleted": True},
         )
-        context = ExecutionContext("host-user", frozenset({"tools:delete"}))
+        context = ExecutionContext("host-user", frozenset({"tools:delete"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
         args = {"query": "item-7"}
         outcome = self.bridge.execute_batch(
             [ToolCallRequest("delete", "delete_item", args)], context
@@ -167,9 +173,9 @@ class ToolExecutionBridgeTests(unittest.TestCase):
             ToolSpec("mutate", "tools:mutate", SCHEMA),
             lambda args: calls.append(args) or {"ok": True},
         )
-        executor = ToolExecutor(registry, CapacityAudit())
+        executor = ToolExecutor(registry, CapacityAudit(), provenance_establisher=_ESTABLISHER)
         bridge = ToolExecutionBridge(executor)
-        context = ExecutionContext("host-user", frozenset({"tools:mutate"}))
+        context = ExecutionContext("host-user", frozenset({"tools:mutate"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
         outcome = bridge.execute_batch(
             [ToolCallRequest("mutation", "mutate", {"query": "x"})], context
         )[0]
@@ -187,10 +193,10 @@ class ToolExecutionBridgeTests(unittest.TestCase):
             lambda args: calls.append(args) or {"not_json": object()},
         )
         audit = InMemoryAuditSink()
-        bridge = ToolExecutionBridge(ToolExecutor(registry, audit))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, audit, provenance_establisher=_ESTABLISHER))
         outcome = bridge.execute_batch(
             [ToolCallRequest("mutate-1", "mutate", {"query": "commit"})],
-            ExecutionContext("host-user", frozenset({"tools:mutate"})),
+            ExecutionContext("host-user", frozenset({"tools:mutate"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
         )[0]
         self.assertEqual(outcome.status, "outcome_uncertain")
         self.assertEqual(outcome.error_code, "handler_result_rejected")
@@ -209,11 +215,11 @@ class ToolExecutionBridgeTests(unittest.TestCase):
             lambda args: calls.append(args) or {"value": "x" * 100},
         )
         audit = InMemoryAuditSink()
-        executor = ToolExecutor(registry, audit, max_result_bytes=32)
+        executor = ToolExecutor(registry, audit, max_result_bytes=32, provenance_establisher=_ESTABLISHER)
         bridge = ToolExecutionBridge(executor)
         outcome = bridge.execute_batch(
             [ToolCallRequest("mutate-2", "mutate", {"query": "commit"})],
-            ExecutionContext("host-user", frozenset({"tools:mutate"})),
+            ExecutionContext("host-user", frozenset({"tools:mutate"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
         )[0]
         self.assertEqual(outcome.status, "outcome_uncertain")
         self.assertEqual(outcome.error_code, "handler_result_rejected")

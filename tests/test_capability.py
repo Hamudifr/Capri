@@ -1,4 +1,9 @@
 """Tests for local runtime capability probes."""
+from capri_runtime.testing import make_establisher
+from capri_runtime.trust_boundary import TrustLevel
+_ESTABLISHER = make_establisher()
+
+
 import sqlite3
 import unittest
 from unittest.mock import MagicMock, patch

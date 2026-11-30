@@ -20,6 +20,12 @@ from capri_core import (
     LedgerIntegrityError, RecordValidationError, Status, validate_record,
 )
 
+from capri_runtime.testing import make_establisher
+from capri_runtime.trust_boundary import TrustLevel
+
+_ESTABLISHER = make_establisher()
+
+
 
 def passing(run_id="r1", parent=None):
     return EvaluationRecord(

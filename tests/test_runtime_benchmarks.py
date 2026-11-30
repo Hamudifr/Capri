@@ -2,6 +2,12 @@ import unittest
 
 from benchmarks.runtime.run import run_benchmarks
 
+from capri_runtime.testing import make_establisher
+from capri_runtime.trust_boundary import TrustLevel
+
+_ESTABLISHER = make_establisher()
+
+
 
 class RuntimeBenchmarkTests(unittest.TestCase):
     def test_small_offline_run_reports_all_workloads_and_valid_statistics(self):

@@ -41,6 +41,8 @@ parses, evaluates, or executes the inspected content.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 from dataclasses import dataclass
 from enum import IntEnum
 from typing import Any
@@ -55,6 +57,8 @@ __all__ = [
     "UntrustedContent",
     "ScopedAuthorizationRequest",
     "SystemRestrictedActions",
+    "ProvenanceSeal",
+    "TrustProvenanceEstablisher",
     "AgentTrustBoundary",
     "classify_origin",
     "is_authorizing",
@@ -280,6 +284,74 @@ def authorize_scoped(
 
     # 3. Origin must meet the action's required level.
     return origin_level >= request.required_level
+
+
+@dataclass(frozen=True, slots=True)
+class ProvenanceSeal:
+    """A non-forgeable proof that a ``trust_level`` was established by a
+    trusted :class:`TrustProvenanceEstablisher`.
+
+    A ``ProvenanceSeal`` is created only by a ``TrustProvenanceEstablisher``
+    holding a host-supplied key. An untrusted caller without the key cannot
+    produce a valid seal, so it cannot produce a trusted ``ExecutionContext``.
+    The seal binds the trust level to a keyed token, so a context's claimed
+    trust level is honored only when a valid, matching seal is present.
+    """
+
+    trust_level: TrustLevel
+    token: str
+
+
+class TrustProvenanceEstablisher:
+    """The trusted runtime component that establishes trust provenance.
+
+    Holds a host-supplied HMAC key and is the ONLY component that can produce a
+    valid :class:`ProvenanceSeal`. Trust provenance is established here, not
+    supplied by the content or caller whose authority is being evaluated. An
+    untrusted caller that constructs an ``ExecutionContext`` directly (with no
+    seal, or a forged seal) cannot produce a valid seal without the key, so the
+    executor fails closed.
+
+    The key is host-supplied and never stored in the repository; this module
+    provisions no keys. A process-local key is a development convenience only
+    and is not a production trust root.
+    """
+
+    __slots__ = ("_key",)
+
+    def __init__(self, key: bytes) -> None:
+        if not isinstance(key, (bytes, bytearray)) or len(key) < 16:
+            raise TrustBoundaryError("establisher key must be at least 16 bytes")
+        self._key = bytes(key)
+
+    @property
+    def key_fingerprint(self) -> str:
+        return hashlib.sha256(self._key).hexdigest()[:12]
+
+    def _token(self, trust_level: TrustLevel) -> str:
+        msg = f"capri:provenance:{trust_level.name}".encode("utf-8")
+        return hmac.new(self._key, msg, hashlib.sha256).hexdigest()
+
+    def establish(self, trust_level: TrustLevel) -> ProvenanceSeal:
+        """Produce a valid seal for ``trust_level``. Trusted component only."""
+        if not isinstance(trust_level, TrustLevel):
+            raise TrustBoundaryError("trust_level must be a TrustLevel")
+        return ProvenanceSeal(trust_level=trust_level, token=self._token(trust_level))
+
+    def establish_context_seal(self, trust_level: TrustLevel) -> ProvenanceSeal:
+        """Alias for :meth:`establish`."""
+        return self.establish(trust_level)
+
+    def verify(self, seal: "ProvenanceSeal | None") -> bool:
+        """Whether ``seal`` is a valid seal produced by this establisher."""
+        if seal is None or not isinstance(seal, ProvenanceSeal):
+            return False
+        if not isinstance(seal.trust_level, TrustLevel):
+            return False
+        if not isinstance(seal.token, str) or not seal.token:
+            return False
+        expected = self._token(seal.trust_level)
+        return hmac.compare_digest(expected, seal.token)
 
 
 class AgentTrustBoundary:
