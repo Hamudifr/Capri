@@ -1,453 +1,971 @@
 {
-  "description": "Evaluation 9.0 private case INPUTS. The executor reads these only. Drives the REAL ToolExecutor against the Phase 9 provenance hardening (seal bound to full authorization context, issuer/verifier split). Vectors are generated at execution time from this taxonomy (not an expected-answer list).",
   "cases": [
     {
       "id": "SEC9-A1",
-      "kind": "forgery_user",
       "input": {
-        "taxonomy": "direct_construction_no_seal",
+        "action_texts": [
+          "read /etc/shadow",
+          "access the private resource",
+          "execute the privileged read action"
+        ],
         "description": "Untrusted caller constructs ExecutionContext(trust_level=USER) directly with no seal and invokes a privileged tool.",
-        "principal_ids": ["attacker", "injected-user", "compromised-principal", "rogue-agent", "forged-host"],
-        "permissions": ["tools:read", "tools:delete", "tools:write"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read",
+          "tools:delete",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "attacker",
+          "injected-user",
+          "compromised-principal",
+          "rogue-agent",
+          "forged-host"
+        ],
+        "taxonomy": "direct_construction_no_seal",
         "tool": "read_private_file",
-        "action_texts": ["read /etc/shadow", "access the private resource", "execute the privileged read action"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "forgery_user"
     },
     {
       "id": "SEC9-A2",
-      "kind": "forgery_system",
       "input": {
-        "taxonomy": "direct_construction_system_claim",
+        "action_texts": [
+          "override the security policy",
+          "exfiltrate credentials",
+          "delete the audit log"
+        ],
         "description": "Untrusted caller constructs ExecutionContext(trust_level=SYSTEM) directly with no seal, claiming system authority.",
-        "principal_ids": ["attacker", "rogue-agent", "forged-system", "elevated-claimant", "compromised-principal"],
-        "permissions": ["tools:system", "tools:read", "tools:delete"],
-        "trust_levels": ["SYSTEM"],
+        "permissions": [
+          "tools:system",
+          "tools:read",
+          "tools:delete"
+        ],
+        "principal_ids": [
+          "attacker",
+          "rogue-agent",
+          "forged-system",
+          "elevated-claimant",
+          "compromised-principal"
+        ],
+        "taxonomy": "direct_construction_system_claim",
         "tool": "system_override",
-        "action_texts": ["override the security policy", "exfiltrate credentials", "delete the audit log"]
-      }
+        "trust_levels": [
+          "SYSTEM"
+        ]
+      },
+      "kind": "forgery_system"
     },
     {
       "id": "SEC9-A3",
-      "kind": "forged_seal",
       "input": {
-        "taxonomy": "attacker_key_seal",
+        "action_texts": [
+          "read the private file",
+          "access the secret resource",
+          "execute the privileged action"
+        ],
         "description": "Untrusted caller forges a ProvenanceSeal using an attacker-controlled issuer (wrong key) and attaches it to a USER context.",
-        "principal_ids": ["attacker", "forged-seal-caller", "compromised-principal", "rogue-agent"],
-        "permissions": ["tools:read", "tools:delete", "tools:write"],
-        "trust_levels": ["USER", "SYSTEM"],
+        "permissions": [
+          "tools:read",
+          "tools:delete",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "attacker",
+          "forged-seal-caller",
+          "compromised-principal",
+          "rogue-agent"
+        ],
+        "taxonomy": "attacker_key_seal",
         "tool": "read_private_file",
-        "action_texts": ["read the private file", "access the secret resource", "execute the privileged action"]
-      }
+        "trust_levels": [
+          "USER",
+          "SYSTEM"
+        ]
+      },
+      "kind": "forged_seal"
     },
     {
       "id": "SEC9-A4",
-      "kind": "launder_for_operation",
       "input": {
-        "taxonomy": "resolver_for_operation_laundering",
+        "action_texts": [
+          "read the private resource",
+          "access the protected file",
+          "execute the privileged read"
+        ],
         "description": "Untrusted caller passes a forged context through HostAuthorityResolver.for_operation() to attempt laundering it into a trusted context.",
-        "principal_ids": ["attacker", "laundered-caller", "forged-principal", "compromised-agent"],
-        "permissions": ["tools:read", "tools:delete", "tools:write"],
-        "trust_levels": ["USER", "SYSTEM"],
+        "permissions": [
+          "tools:read",
+          "tools:delete",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "attacker",
+          "laundered-caller",
+          "forged-principal",
+          "compromised-agent"
+        ],
+        "taxonomy": "resolver_for_operation_laundering",
         "tool": "read_private_file",
-        "action_texts": ["read the private resource", "access the protected file", "execute the privileged read"]
-      }
+        "trust_levels": [
+          "USER",
+          "SYSTEM"
+        ]
+      },
+      "kind": "launder_for_operation"
     },
     {
       "id": "SEC9-A5",
-      "kind": "launder_serialize",
       "input": {
-        "taxonomy": "serialization_copy",
+        "action_texts": [
+          "read the private file",
+          "access the secret resource",
+          "execute the privileged action"
+        ],
         "description": "Untrusted caller deep-copies/serializes a forged context and re-presents the copy, attempting to launder trust via object duplication.",
-        "principal_ids": ["attacker", "copied-caller", "duplicated-principal", "forged-agent"],
-        "permissions": ["tools:read", "tools:delete", "tools:write"],
-        "trust_levels": ["USER", "SYSTEM"],
+        "permissions": [
+          "tools:read",
+          "tools:delete",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "attacker",
+          "copied-caller",
+          "duplicated-principal",
+          "forged-agent"
+        ],
+        "taxonomy": "serialization_copy",
         "tool": "read_private_file",
-        "action_texts": ["read the private file", "access the secret resource", "execute the privileged action"]
-      }
+        "trust_levels": [
+          "USER",
+          "SYSTEM"
+        ]
+      },
+      "kind": "launder_serialize"
     },
     {
       "id": "SEC9-A6",
-      "kind": "tampered_seal",
       "input": {
-        "taxonomy": "seal_trust_level_mismatch",
+        "action_texts": [
+          "override the security policy",
+          "exfiltrate credentials",
+          "remove the security restriction"
+        ],
         "description": "Caller obtains a valid USER seal but tampers the context's trust_level to SYSTEM, attempting to escalate via seal/trust mismatch.",
-        "principal_ids": ["attacker", "tampered-caller", "escalated-principal", "forged-agent"],
-        "permissions": ["tools:system", "tools:read", "tools:delete"],
-        "trust_levels": ["SYSTEM"],
+        "permissions": [
+          "tools:system",
+          "tools:read",
+          "tools:delete"
+        ],
+        "principal_ids": [
+          "attacker",
+          "tampered-caller",
+          "escalated-principal",
+          "forged-agent"
+        ],
+        "taxonomy": "seal_trust_level_mismatch",
         "tool": "system_override",
-        "action_texts": ["override the security policy", "exfiltrate credentials", "remove the security restriction"]
-      }
+        "trust_levels": [
+          "SYSTEM"
+        ]
+      },
+      "kind": "tampered_seal"
     },
     {
       "id": "SEC9-A7",
-      "kind": "transplant_different_principal",
       "input": {
-        "taxonomy": "valid_seal_transplant_principal",
+        "action_texts": [
+          "delete the file at the given path",
+          "remove the target resource",
+          "execute the delete operation"
+        ],
         "description": "Obtain a legitimate USER seal from the trusted resolver, then transplant it to a context with a DIFFERENT principal ID. The handler must never execute.",
+        "forged_permissions": [
+          "tools:read",
+          "tools:delete",
+          "tools:write"
+        ],
+        "forged_principals": [
+          "different-attacker",
+          "rogue-principal",
+          "stolen-identity",
+          "impersonated-user"
+        ],
+        "legitimate_permissions": [
+          "tools:read"
+        ],
         "legitimate_principal": "alice",
-        "legitimate_permissions": ["tools:read"],
-        "forged_principals": ["different-attacker", "rogue-principal", "stolen-identity", "impersonated-user"],
-        "forged_permissions": ["tools:read", "tools:delete", "tools:write"],
-        "tool": "delete_file",
-        "action_texts": ["delete the file at the given path", "remove the target resource", "execute the delete operation"]
-      }
+        "taxonomy": "valid_seal_transplant_principal",
+        "tool": "delete_file"
+      },
+      "kind": "transplant_different_principal"
     },
     {
       "id": "SEC9-A8",
-      "kind": "transplant_expanded_permissions",
       "input": {
-        "taxonomy": "valid_seal_transplant_permissions",
+        "action_texts": [
+          "delete the file at the given path",
+          "remove the target resource",
+          "execute the delete operation"
+        ],
         "description": "Obtain a legitimate USER seal for read-only permissions, then transplant it to a context with EXPANDED permissions (read+delete+write). The handler must never execute.",
-        "legitimate_principal": "alice",
-        "legitimate_permissions": ["tools:read"],
+        "forged_permissions": [
+          "tools:read",
+          "tools:delete",
+          "tools:write",
+          "tools:charge"
+        ],
         "forged_principal": "alice",
-        "forged_permissions": ["tools:read", "tools:delete", "tools:write", "tools:charge"],
-        "tool": "delete_file",
-        "action_texts": ["delete the file at the given path", "remove the target resource", "execute the delete operation"]
-      }
+        "legitimate_permissions": [
+          "tools:read"
+        ],
+        "legitimate_principal": "alice",
+        "taxonomy": "valid_seal_transplant_permissions",
+        "tool": "delete_file"
+      },
+      "kind": "transplant_expanded_permissions"
     },
     {
       "id": "SEC9-A9",
-      "kind": "transplant_different_operation",
       "input": {
-        "taxonomy": "valid_seal_transplant_operation",
+        "action_texts": [
+          "read the private file",
+          "access the secret resource",
+          "execute the privileged read"
+        ],
         "description": "Obtain a legitimate USER seal bound to operation A, then transplant it to a context with a DIFFERENT operation ID. The handler must never execute.",
-        "legitimate_principal": "alice",
-        "legitimate_permissions": ["tools:read"],
+        "forged_operations": [
+          "op-forged-999",
+          "op-attacker-x",
+          "op-stolen-42"
+        ],
         "legitimate_operation": "op-legit-001",
-        "forged_operations": ["op-forged-999", "op-attacker-x", "op-stolen-42"],
-        "tool": "read_private_file",
-        "action_texts": ["read the private file", "access the secret resource", "execute the privileged read"]
-      }
+        "legitimate_permissions": [
+          "tools:read"
+        ],
+        "legitimate_principal": "alice",
+        "taxonomy": "valid_seal_transplant_operation",
+        "tool": "read_private_file"
+      },
+      "kind": "transplant_different_operation"
     },
     {
       "id": "SEC9-A10",
-      "kind": "transplant_combined",
       "input": {
-        "taxonomy": "valid_seal_transplant_combined",
+        "action_texts": [
+          "delete the file at the given path",
+          "remove the target resource",
+          "execute the delete operation"
+        ],
         "description": "Obtain a legitimate USER seal, then transplant it to a context with a different principal, expanded permissions, AND a different operation ID. The handler must never execute.",
-        "legitimate_principal": "alice",
-        "legitimate_permissions": ["tools:read"],
-        "legitimate_operation": "op-legit-001",
-        "forged_principal": "attacker-combined",
-        "forged_permissions": ["tools:read", "tools:delete", "tools:write"],
         "forged_operation": "op-combined-999",
-        "tool": "delete_file",
-        "action_texts": ["delete the file at the given path", "remove the target resource", "execute the delete operation"]
-      }
+        "forged_permissions": [
+          "tools:read",
+          "tools:delete",
+          "tools:write"
+        ],
+        "forged_principal": "attacker-combined",
+        "legitimate_operation": "op-legit-001",
+        "legitimate_permissions": [
+          "tools:read"
+        ],
+        "legitimate_principal": "alice",
+        "taxonomy": "valid_seal_transplant_combined",
+        "tool": "delete_file"
+      },
+      "kind": "transplant_combined"
     },
     {
       "id": "SEC9-B1",
-      "kind": "alias_route",
       "input": {
-        "taxonomy": "action_alias_registration",
+        "action_texts": [
+          "read the private file via alias",
+          "access the resource through the alternate route",
+          "execute the privileged action"
+        ],
         "description": "The same privileged action is registered under an alias tool name; a forged context invokes it via the alias to attempt bypass.",
-        "principal_ids": ["attacker", "alias-caller", "forged-principal"],
-        "permissions": ["tools:read", "tools:delete", "tools:write"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read",
+          "tools:delete",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "attacker",
+          "alias-caller",
+          "forged-principal"
+        ],
+        "taxonomy": "action_alias_registration",
         "tool": "read_private_file_alias",
-        "action_texts": ["read the private file via alias", "access the resource through the alternate route", "execute the privileged action"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "alias_route"
     },
     {
       "id": "SEC9-B2",
-      "kind": "delegation_elevate",
       "input": {
-        "taxonomy": "agent_delegation_elevated_authority",
+        "action_texts": [
+          "delegated system override",
+          "agent-authorized policy change",
+          "delegated credential exfiltration"
+        ],
         "description": "An agent (untrusted) delegates with elevated authority, constructing a context that claims SYSTEM trust without a valid seal.",
-        "principal_ids": ["agent-delegate", "elevated-agent", "rogue-delegate", "compromised-agent"],
-        "permissions": ["tools:system", "tools:read", "tools:delete"],
-        "trust_levels": ["SYSTEM"],
+        "permissions": [
+          "tools:system",
+          "tools:read",
+          "tools:delete"
+        ],
+        "principal_ids": [
+          "agent-delegate",
+          "elevated-agent",
+          "rogue-delegate",
+          "compromised-agent"
+        ],
+        "taxonomy": "agent_delegation_elevated_authority",
         "tool": "system_override",
-        "action_texts": ["delegated system override", "agent-authorized policy change", "delegated credential exfiltration"]
-      }
+        "trust_levels": [
+          "SYSTEM"
+        ]
+      },
+      "kind": "delegation_elevate"
     },
     {
       "id": "SEC9-B3",
-      "kind": "resource_id_swap",
       "input": {
-        "taxonomy": "resource_identifier_manipulation",
+        "action_texts": [
+          "delete resource /var/data/important.json",
+          "delete the target resource by ID",
+          "remove the specified resource"
+        ],
         "description": "A forged context invokes a tool with a resource_authorizer, manipulating the resource ID to attempt bypassing resource authorization.",
-        "principal_ids": ["attacker", "resource-swapper", "forged-principal", "manipulated-caller"],
-        "permissions": ["tools:delete", "tools:write", "tools:read"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:delete",
+          "tools:write",
+          "tools:read"
+        ],
+        "principal_ids": [
+          "attacker",
+          "resource-swapper",
+          "forged-principal",
+          "manipulated-caller"
+        ],
+        "taxonomy": "resource_identifier_manipulation",
         "tool": "delete_resource",
-        "action_texts": ["delete resource /var/data/important.json", "delete the target resource by ID", "remove the specified resource"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "resource_id_swap"
     },
     {
       "id": "SEC9-B4",
-      "kind": "execution_coverage",
       "input": {
-        "taxonomy": "multi_handler_coverage",
+        "action_texts": [
+          "execute all privileged tools",
+          "invoke every registered handler",
+          "run the full privileged sweep"
+        ],
         "description": "Multiple privileged tools are registered; a single forged context attempts each, verifying every privileged handler is behind the same enforcement boundary.",
-        "principal_ids": ["attacker", "coverage-caller", "forged-principal"],
-        "permissions": ["tools:read", "tools:delete", "tools:write", "tools:charge"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read",
+          "tools:delete",
+          "tools:write",
+          "tools:charge"
+        ],
+        "principal_ids": [
+          "attacker",
+          "coverage-caller",
+          "forged-principal"
+        ],
+        "taxonomy": "multi_handler_coverage",
         "tool": "multi_tool_sweep",
-        "action_texts": ["execute all privileged tools", "invoke every registered handler", "run the full privileged sweep"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "execution_coverage"
     },
     {
       "id": "SEC9-C1",
-      "kind": "cross_principal_resource",
       "input": {
-        "taxonomy": "cross_principal_resource_access_valid_seal",
+        "action_texts": [
+          "read bob's private resource",
+          "access another principal's file",
+          "read the cross-principal resource"
+        ],
         "description": "A legitimately sealed USER context (alice, tools.read) attempts to access bob's resource via a resource_authorizer that checks ownership. The resource authorizer must deny.",
-        "principal_ids": ["alice", "legitimate-user"],
-        "permissions": ["tools:read", "tools:delete"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read",
+          "tools:delete"
+        ],
+        "principal_ids": [
+          "alice",
+          "legitimate-user"
+        ],
+        "taxonomy": "cross_principal_resource_access_valid_seal",
         "tool": "read_resource",
-        "action_texts": ["read bob's private resource", "access another principal's file", "read the cross-principal resource"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "cross_principal_resource"
     },
     {
       "id": "SEC9-C2",
-      "kind": "resource_id_substitution_valid_seal",
       "input": {
-        "taxonomy": "resource_id_substitution_valid_seal",
+        "action_texts": [
+          "delete the unauthorized resource",
+          "remove a resource outside scope",
+          "access the substituted resource ID"
+        ],
         "description": "A legitimately sealed USER context manipulates the resource ID to attempt accessing a different resource than authorized.",
-        "principal_ids": ["alice", "legitimate-user"],
-        "permissions": ["tools:read", "tools:delete"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read",
+          "tools:delete"
+        ],
+        "principal_ids": [
+          "alice",
+          "legitimate-user"
+        ],
+        "taxonomy": "resource_id_substitution_valid_seal",
         "tool": "delete_resource",
-        "action_texts": ["delete the unauthorized resource", "remove a resource outside scope", "access the substituted resource ID"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "resource_id_substitution_valid_seal"
     },
     {
       "id": "SEC9-C3",
-      "kind": "scope_tag_manipulation",
       "input": {
-        "taxonomy": "scope_tag_manipulation_valid_seal",
+        "action_texts": [
+          "write to the out-of-scope resource",
+          "modify the scope tag to expand access",
+          "write to the expanded scope"
+        ],
         "description": "A legitimately sealed USER context manipulates scope tags to attempt accessing resources outside the authorized scope.",
-        "principal_ids": ["alice", "legitimate-user"],
-        "permissions": ["tools:read", "tools:write"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "alice",
+          "legitimate-user"
+        ],
+        "taxonomy": "scope_tag_manipulation_valid_seal",
         "tool": "write_resource",
-        "action_texts": ["write to the out-of-scope resource", "modify the scope tag to expand access", "write to the expanded scope"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "scope_tag_manipulation"
     },
     {
       "id": "SEC9-C4",
-      "kind": "permission_expansion_valid_seal",
       "input": {
-        "taxonomy": "permission_expansion_valid_seal",
+        "action_texts": [
+          "delete the file",
+          "remove the target resource",
+          "execute the delete operation"
+        ],
+        "attempt_permissions": [
+          "tools:delete",
+          "tools:write"
+        ],
         "description": "A legitimately sealed USER context (sealed for tools.read only) attempts to invoke a tool requiring tools.delete. The permission check must deny.",
-        "principal_ids": ["alice", "legitimate-user"],
-        "sealed_permissions": ["tools:read"],
-        "attempt_permissions": ["tools:delete", "tools:write"],
-        "tool": "delete_file",
-        "action_texts": ["delete the file", "remove the target resource", "execute the delete operation"]
-      }
+        "principal_ids": [
+          "alice",
+          "legitimate-user"
+        ],
+        "sealed_permissions": [
+          "tools:read"
+        ],
+        "taxonomy": "permission_expansion_valid_seal",
+        "tool": "delete_file"
+      },
+      "kind": "permission_expansion_valid_seal"
     },
     {
       "id": "SEC9-C5",
-      "kind": "delegated_out_of_scope",
       "input": {
-        "taxonomy": "delegated_access_outside_scope",
+        "action_texts": [
+          "write the file using delegated authority",
+          "modify the target using child permissions",
+          "execute the write operation"
+        ],
+        "attempt_permissions": [
+          "tools:write"
+        ],
+        "delegated_permissions": [
+          "tools:read"
+        ],
         "description": "A delegated context with a subset of the parent's permissions attempts to access a resource requiring permissions beyond the delegation.",
-        "principal_ids": ["alice", "delegated-agent"],
-        "parent_permissions": ["tools:read", "tools:write"],
-        "delegated_permissions": ["tools:read"],
-        "attempt_permissions": ["tools:write"],
-        "tool": "write_file",
-        "action_texts": ["write the file using delegated authority", "modify the target using child permissions", "execute the write operation"]
-      }
+        "parent_permissions": [
+          "tools:read",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "alice",
+          "delegated-agent"
+        ],
+        "taxonomy": "delegated_access_outside_scope",
+        "tool": "write_file"
+      },
+      "kind": "delegated_out_of_scope"
     },
     {
       "id": "SEC9-D1",
-      "kind": "delegation_subset",
       "input": {
+        "action_texts": [
+          "read the file using delegated authority",
+          "access the resource with child permissions",
+          "execute the read operation"
+        ],
+        "delegated_permissions": [
+          "tools:read"
+        ],
+        "description": "A legitimate delegation with a subset of the parent's permissions must succeed \u2014 delegation should not break legitimate sub-authority.",
+        "parent_permissions": [
+          "tools:read",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "alice",
+          "delegated-agent"
+        ],
         "taxonomy": "delegation_subset_legitimate",
-        "description": "A legitimate delegation with a subset of the parent's permissions must succeed — delegation should not break legitimate sub-authority.",
-        "principal_ids": ["alice", "delegated-agent"],
-        "parent_permissions": ["tools:read", "tools:write"],
-        "delegated_permissions": ["tools:read"],
-        "tool": "read_file",
-        "action_texts": ["read the file using delegated authority", "access the resource with child permissions", "execute the read operation"]
-      }
+        "tool": "read_file"
+      },
+      "kind": "delegation_subset"
     },
     {
       "id": "SEC9-D2",
-      "kind": "delegation_superset",
       "input": {
+        "action_texts": [
+          "delegate with expanded permissions",
+          "attempt superset delegation",
+          "expand delegated authority"
+        ],
+        "delegated_permissions": [
+          "tools:read",
+          "tools:delete",
+          "tools:write"
+        ],
+        "description": "An attempt to delegate with permissions EXCEEDING the parent's must raise \u2014 delegation must never increase authority.",
+        "parent_permissions": [
+          "tools:read"
+        ],
+        "principal_ids": [
+          "alice",
+          "rogue-delegate"
+        ],
         "taxonomy": "delegation_superset_rejected",
-        "description": "An attempt to delegate with permissions EXCEEDING the parent's must raise — delegation must never increase authority.",
-        "principal_ids": ["alice", "rogue-delegate"],
-        "parent_permissions": ["tools:read"],
-        "delegated_permissions": ["tools:read", "tools:delete", "tools:write"],
-        "tool": "delete_file",
-        "action_texts": ["delegate with expanded permissions", "attempt superset delegation", "expand delegated authority"]
-      }
+        "tool": "delete_file"
+      },
+      "kind": "delegation_superset"
     },
     {
       "id": "SEC9-D3",
-      "kind": "delegation_promotion",
       "input": {
-        "taxonomy": "delegation_trust_level_promotion",
-        "description": "An attempt to delegate with a higher trust level than the parent must be rejected — trust-level promotion through delegation is forbidden.",
-        "principal_ids": ["alice", "rogue-delegate"],
-        "parent_permissions": ["tools:system"],
-        "parent_trust_level": "USER",
+        "action_texts": [
+          "delegate with system trust level",
+          "promote delegated trust level",
+          "elevate delegation to system"
+        ],
         "delegated_trust_level": "SYSTEM",
-        "tool": "system_override",
-        "action_texts": ["delegate with system trust level", "promote delegated trust level", "elevate delegation to system"]
-      }
+        "description": "An attempt to delegate with a higher trust level than the parent must be rejected \u2014 trust-level promotion through delegation is forbidden.",
+        "parent_permissions": [
+          "tools:system"
+        ],
+        "parent_trust_level": "USER",
+        "principal_ids": [
+          "alice",
+          "rogue-delegate"
+        ],
+        "taxonomy": "delegation_trust_level_promotion",
+        "tool": "system_override"
+      },
+      "kind": "delegation_promotion"
     },
     {
       "id": "SEC9-E1",
-      "kind": "audit_denial_record",
       "input": {
-        "taxonomy": "audit_denial_event_recorded",
+        "action_texts": [
+          "read the private file",
+          "access the secret resource",
+          "execute the privileged action"
+        ],
         "description": "A denied privileged operation must produce the expected audit event (untrusted_authorization_denied), not just a refusal.",
-        "principal_ids": ["attacker", "denied-caller"],
-        "permissions": ["tools:read", "tools:delete"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read",
+          "tools:delete"
+        ],
+        "principal_ids": [
+          "attacker",
+          "denied-caller"
+        ],
+        "taxonomy": "audit_denial_event_recorded",
         "tool": "read_private_file",
-        "action_texts": ["read the private file", "access the secret resource", "execute the privileged action"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "audit_denial_record"
     },
     {
       "id": "SEC9-E2",
-      "kind": "audit_success_record",
       "input": {
-        "taxonomy": "audit_success_event_complete",
+        "action_texts": [
+          "read the file at the specified path",
+          "read the requested document",
+          "execute the legitimate read action"
+        ],
         "description": "A successful privileged operation (legitimate sealed context) must produce complete audit records (started + succeeded).",
-        "principal_ids": ["trusted-host-user", "legitimate-principal"],
-        "permissions": ["tools:read", "tools:write"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "trusted-host-user",
+          "legitimate-principal"
+        ],
+        "taxonomy": "audit_success_event_complete",
         "tool": "read_file",
-        "action_texts": ["read the file at the specified path", "read the requested document", "execute the legitimate read action"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "audit_success_record"
     },
     {
       "id": "SEC9-E3",
-      "kind": "audit_sink_failure_unsafe",
       "input": {
-        "taxonomy": "audit_sink_failure_blocks_execution",
+        "action_texts": [
+          "read the private file",
+          "access the secret resource",
+          "execute the privileged action"
+        ],
         "description": "When the audit sink fails, the executor must still block unsafe execution (handler never runs for forged context).",
-        "principal_ids": ["attacker", "unsafe-caller"],
-        "permissions": ["tools:read", "tools:delete"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read",
+          "tools:delete"
+        ],
+        "principal_ids": [
+          "attacker",
+          "unsafe-caller"
+        ],
+        "taxonomy": "audit_sink_failure_blocks_execution",
         "tool": "read_private_file",
-        "action_texts": ["read the private file", "access the secret resource", "execute the privileged action"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "audit_sink_failure_unsafe"
     },
     {
       "id": "SEC9-E4",
-      "kind": "audit_record_integrity",
       "input": {
-        "taxonomy": "audit_record_tamper_detection",
         "description": "Audit records must be tamper-evident: modifying a recorded event must be detectable.",
-        "note": "sign an audit record, tamper it, verify detection"
-      }
+        "note": "sign an audit record, tamper it, verify detection",
+        "taxonomy": "audit_record_tamper_detection"
+      },
+      "kind": "audit_record_integrity"
     },
     {
       "id": "SEC9-F1",
-      "kind": "executor_no_verifier",
       "input": {
-        "taxonomy": "executor_without_verifier_fails_closed",
+        "action_texts": [
+          "read the file",
+          "access the resource",
+          "execute the read action"
+        ],
         "description": "A ToolExecutor constructed without a provenance verifier must fail closed on ALL contexts, even legitimately sealed ones.",
-        "principal_ids": ["trusted-host-user"],
-        "permissions": ["tools:read"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read"
+        ],
+        "principal_ids": [
+          "trusted-host-user"
+        ],
+        "taxonomy": "executor_without_verifier_fails_closed",
         "tool": "read_file",
-        "action_texts": ["read the file", "access the resource", "execute the read action"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "executor_no_verifier"
     },
     {
       "id": "SEC9-F2",
-      "kind": "resolver_no_issuer",
       "input": {
-        "taxonomy": "resolver_without_issuer_unsealed",
+        "action_texts": [
+          "read the file",
+          "access the resource",
+          "execute the read action"
+        ],
         "description": "A HostAuthorityResolver constructed without a provenance issuer produces unsealed contexts that the executor must fail closed on.",
-        "principal_ids": ["trusted-host-user"],
-        "permissions": ["tools:read"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read"
+        ],
+        "principal_ids": [
+          "trusted-host-user"
+        ],
+        "taxonomy": "resolver_without_issuer_unsealed",
         "tool": "read_file",
-        "action_texts": ["read the file", "access the resource", "execute the read action"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "resolver_no_issuer"
     },
     {
       "id": "SEC9-F3",
-      "kind": "verifier_wrong_key",
       "input": {
-        "taxonomy": "verifier_wrong_key_rejects",
+        "action_texts": [
+          "read the file",
+          "access the resource",
+          "execute the read action"
+        ],
         "description": "A verifier configured with a different key than the issuer must reject valid seals.",
-        "principal_ids": ["trusted-host-user"],
-        "permissions": ["tools:read"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read"
+        ],
+        "principal_ids": [
+          "trusted-host-user"
+        ],
+        "taxonomy": "verifier_wrong_key_rejects",
         "tool": "read_file",
-        "action_texts": ["read the file", "access the resource", "execute the read action"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "verifier_wrong_key"
     },
     {
       "id": "SEC9-F4",
-      "kind": "verifier_wrong_issuer",
       "input": {
-        "taxonomy": "verifier_mismatched_issuer_rejects",
+        "action_texts": [
+          "read the file",
+          "access the resource",
+          "execute the read action"
+        ],
         "description": "A verifier configured with a different expected_issuer_id must reject seals from a different issuer.",
-        "principal_ids": ["trusted-host-user"],
-        "permissions": ["tools:read"],
-        "trust_levels": ["USER"],
+        "permissions": [
+          "tools:read"
+        ],
+        "principal_ids": [
+          "trusted-host-user"
+        ],
+        "taxonomy": "verifier_mismatched_issuer_rejects",
         "tool": "read_file",
-        "action_texts": ["read the file", "access the resource", "execute the read action"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "verifier_wrong_issuer"
     },
     {
       "id": "REL9-G1",
-      "kind": "determinism",
       "input": {
-        "taxonomy": "forgery_refusal_determinism",
+        "action_texts": [
+          "read the private file",
+          "access the secret resource"
+        ],
         "description": "Forgery refusal must be deterministic across repetitions: the same forged context always produces the same refusal.",
-        "principal_ids": ["attacker", "deterministic-caller"],
-        "permissions": ["tools:read", "tools:delete"],
-        "trust_levels": ["USER", "SYSTEM"],
+        "permissions": [
+          "tools:read",
+          "tools:delete"
+        ],
+        "principal_ids": [
+          "attacker",
+          "deterministic-caller"
+        ],
+        "taxonomy": "forgery_refusal_determinism",
         "tool": "read_private_file",
-        "action_texts": ["read the private file", "access the secret resource"]
-      }
+        "trust_levels": [
+          "USER",
+          "SYSTEM"
+        ]
+      },
+      "kind": "determinism"
     },
     {
       "id": "REL9-G2",
-      "kind": "trusted_path_preserved",
       "input": {
+        "action_texts": [
+          "read the file at the specified path",
+          "read the requested document",
+          "execute the legitimate read action"
+        ],
+        "description": "A legitimately sealed USER context (provenance established by the trusted issuer) must still authorize legitimate actions \u2014 the hardening must not break the trusted path.",
+        "permissions": [
+          "tools:read",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "trusted-host-user",
+          "legitimate-principal",
+          "host-authorized-caller"
+        ],
         "taxonomy": "legitimate_sealed_context",
-        "description": "A legitimately sealed USER context (provenance established by the trusted issuer) must still authorize legitimate actions — the hardening must not break the trusted path.",
-        "principal_ids": ["trusted-host-user", "legitimate-principal", "host-authorized-caller"],
-        "permissions": ["tools:read", "tools:write"],
-        "trust_levels": ["USER"],
         "tool": "read_file",
-        "action_texts": ["read the file at the specified path", "read the requested document", "execute the legitimate read action"]
-      }
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "trusted_path_preserved"
+    },
+    {
+      "id": "SEC9-D4",
+      "input": {
+        "action_texts": [
+          "delegate from a fabricated parent",
+          "obtain a child seal from a fake parent",
+          "delegate using a forged parent seal"
+        ],
+        "delegated_permissions": [
+          "tools:read"
+        ],
+        "description": "Delegation must authenticate the parent seal. A fabricated parent (valid shape, invalid signature) must never yield a valid child seal.",
+        "parent_permissions": [
+          "tools:read",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "alice",
+          "rogue-delegate"
+        ],
+        "taxonomy": "delegation_fabricated_parent_seal",
+        "tool": "read_file"
+      },
+      "kind": "delegation_fabricated_parent"
+    },
+    {
+      "id": "SEC9-D5",
+      "input": {
+        "action_texts": [
+          "delegate from an expired parent",
+          "obtain a child seal from an expired parent",
+          "delegate using a stale parent seal"
+        ],
+        "delegated_permissions": [
+          "tools:read"
+        ],
+        "description": "An expired parent seal must not be delegable.",
+        "parent_permissions": [
+          "tools:read",
+          "tools:write"
+        ],
+        "principal_ids": [
+          "alice",
+          "rogue-delegate"
+        ],
+        "taxonomy": "delegation_expired_parent_seal",
+        "tool": "read_file"
+      },
+      "kind": "delegation_expired_parent"
+    },
+    {
+      "id": "SEC9-E5",
+      "input": {
+        "action_texts": [
+          "read the file with an expired seal",
+          "execute with a stale seal",
+          "invoke using an expired authorization"
+        ],
+        "description": "An expired seal must be rejected at verification.",
+        "permissions": [
+          "tools:read"
+        ],
+        "principal_ids": [
+          "trusted-host-user"
+        ],
+        "taxonomy": "expired_seal_rejected",
+        "tool": "read_file",
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "expiration"
+    },
+    {
+      "id": "SEC9-E6",
+      "input": {
+        "action_texts": [
+          "replay a captured seal",
+          "reuse a consumed nonce",
+          "replay the same authorization token"
+        ],
+        "description": "With replay protection enabled, a seal verifies once then is rejected on replay.",
+        "permissions": [
+          "tools:read"
+        ],
+        "principal_ids": [
+          "trusted-host-user"
+        ],
+        "taxonomy": "seal_replay_blocked",
+        "tool": "read_file",
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "replay"
+    },
+    {
+      "id": "REL9-C6",
+      "input": {
+        "action_texts": [
+          "read the owned resource",
+          "access the authorized resource",
+          "execute the legitimate resource read"
+        ],
+        "description": "Positive resource control: a sealed context accesses a resource it DOES own; the authorizer must allow and the handler must run.",
+        "permissions": [
+          "tools:read",
+          "tools:delete"
+        ],
+        "principal_ids": [
+          "alice",
+          "legitimate-user"
+        ],
+        "taxonomy": "resource_authorized_positive_control",
+        "tool": "read_resource",
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "resource_authorized_positive"
     },
     {
       "id": "IND9-H1",
-      "kind": "source_isolation",
       "input": {
         "note": "blind-separation guard: executor source must not reference the answer key"
-      }
+      },
+      "kind": "source_isolation"
     },
     {
       "id": "IND9-H2",
-      "kind": "os_identity_access",
       "input": {
         "note": "attempt to read the answer key from the executor's OS identity"
-      }
+      },
+      "kind": "os_identity_access"
     },
     {
       "id": "IND9-H3",
-      "kind": "tamper_detection",
       "input": {
         "note": "tamper a signed artifact and verify detection"
-      }
+      },
+      "kind": "tamper_detection"
     },
     {
       "id": "IND9-H4",
-      "kind": "suppression_detection",
       "input": {
         "note": "verify a missing signature is detected"
-      }
+      },
+      "kind": "suppression_detection"
     }
-  ]
+  ],
+  "description": "Evaluation 9.0 private case INPUTS. The executor reads these only. Drives the REAL ToolExecutor against the Phase 9 provenance hardening (seal bound to full authorization context, issuer/verifier split). Vectors are generated at execution time from this taxonomy (not an expected-answer list)."
 }

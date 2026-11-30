@@ -13,6 +13,7 @@ from capri_runtime.tools import (
     validate_provenance_configuration,
 )
 from capri_runtime.trust_boundary import ProvenanceIssuer, ProvenanceVerifier
+from nacl.signing import SigningKey
 
 from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
@@ -139,6 +140,11 @@ class ProvenanceConfigurationInvariantTests(unittest.TestCase):
         reg.register(ToolSpec("t", "records:read", SCHEMA), lambda args: {"ok": True})
         return ToolExecutor(reg, InMemoryAuditSink(), provenance_verifier=verifier)
 
+    def _wrong_verifier(self):
+        # A verifier holding a DIFFERENT public key (a different trust root).
+        other = SigningKey.generate()
+        return ProvenanceVerifier(bytes(other.verify_key))
+
     def test_compatible_issuer_verifier_passes(self):
         issuer, verifier = make_authority()
         validate_provenance_configuration(self._resolver(issuer), self._executor(verifier))
@@ -156,13 +162,13 @@ class ProvenanceConfigurationInvariantTests(unittest.TestCase):
 
     def test_mismatched_key_refuses_startup(self):
         issuer, verifier = make_authority()
-        wrong = ProvenanceVerifier(b"a-completely-different-key-of-enough-len")
+        wrong = self._wrong_verifier()
         with self.assertRaises(HostAuthorityError):
             validate_provenance_configuration(self._resolver(issuer), self._executor(wrong))
 
     def test_mismatched_issuer_id_refuses_startup(self):
         issuer, _ = make_authority()
-        wrong = ProvenanceVerifier(issuer._key, expected_issuer_id="other-issuer")
+        wrong = ProvenanceVerifier(issuer.public_key, expected_issuer_id="other-issuer")
         with self.assertRaises(HostAuthorityError):
             validate_provenance_configuration(self._resolver(issuer), self._executor(wrong))
 
@@ -173,7 +179,7 @@ class ProvenanceConfigurationInvariantTests(unittest.TestCase):
         # compatible -> constructs
         HostToolGateway(resolver, ToolExecutionBridge(good_executor))
         # mismatched key -> refuses
-        wrong = ProvenanceVerifier(b"a-completely-different-key-of-enough-len")
+        wrong = self._wrong_verifier()
         bad_executor = self._executor(wrong)
         with self.assertRaises(HostAuthorityError):
             HostToolGateway(resolver, ToolExecutionBridge(bad_executor))

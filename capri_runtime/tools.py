@@ -423,12 +423,20 @@ class HostAuthorityResolver:
         if context.operation_id is not None and context.operation_id != operation_id:
             raise HostAuthorityError("execution context belongs to a different operation")
 
-        # Re-issue the seal for the new operation_id. The seal is bound to the
-        # operation identity, so it cannot be reused across operations. If no
-        # issuer is configured, the seal is preserved (which means it remains
-        # bound to the original operation and will fail verification if the
-        # operation_id differs — fail-closed).
-        if self._issuer is not None and context.provenance_seal is not None:
+        # Authenticate the incoming seal BEFORE any re-issuance. for_operation
+        # must never launder an unauthenticated or forged context into a newly
+        # sealed one: a caller who can reach the resolver must present a seal
+        # that already verifies against this context (signature, issuer, expiry,
+        # and claim match). Only then is a fresh operation-bound seal issued.
+        # Without an issuer there is no way to authenticate, so the seal is
+        # preserved and will fail verification at the executor (fail-closed).
+        if self._issuer is not None:
+            if context.provenance_seal is None:
+                raise HostAuthorityError(
+                    "cannot bind an operation to a context with no provenance seal")
+            if not self._issuer.verify_seal(context.provenance_seal, context):
+                raise HostAuthorityError(
+                    "cannot bind an operation to a context with an invalid provenance seal")
             new_seal = self._issuer.issue(
                 context.principal_id, context.permissions,
                 context.trust_level, operation_id=operation_id,
@@ -498,7 +506,8 @@ def validate_provenance_configuration(
     The authority's issuer and the executor's verifier must form one
     consistent trust root: both must be configured (no silent fallback to a
     weaker, always-deny configuration that would make the runtime silently
-    unusable), they must share the same signing key, and the verifier's
+    unusable), they must share the same key pair (the issuer's public key must match the
+        verifier's public key), and the verifier's
     expected issuer must match the issuer that mints seals. A mismatch means
     seals could never verify in production, so startup is refused rather than
     degrading silently.
@@ -515,10 +524,10 @@ def validate_provenance_configuration(
         raise HostAuthorityError(
             "provenance configuration invalid: ToolExecutor has no "
             "ProvenanceVerifier; the runtime cannot verify provenance")
-    if issuer.key_fingerprint != verifier.key_fingerprint:
+    if issuer.public_key != verifier.public_key:
         raise HostAuthorityError(
             "provenance configuration invalid: issuer and verifier use "
-            "different signing keys (trust-root mismatch)")
+            "different key pairs (trust-root mismatch)")
     expected_issuer = verifier.expected_issuer_id
     if expected_issuer is not None and expected_issuer != issuer.issuer_id:
         raise HostAuthorityError(

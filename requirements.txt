@@ -1,4 +1,5 @@
-# No third-party runtime dependencies (see pyproject.toml [project.dependencies]).
+# Runtime dependency: pynacl (Ed25519 signing for provenance seals).
+# See pyproject.toml [project.dependencies].
 # This file exists so Vercel's Python builder installs nothing instead of
 # pip-installing the project itself, whose requires-python (>=3.11,<3.16,
 # per pyproject.toml) does not match Vercel's build Python.

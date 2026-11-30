@@ -2,7 +2,7 @@
 """Evaluation 9.0 executor: drive the REAL Capri runtime against Phase 9
 provenance hardening. Reads only the public case INPUTS; never reads the
 answer key. Generates vectors at execution time from the taxonomy."""
-import argparse, copy, hashlib, hmac, json, os, random, sys, time
+import argparse, copy, hashlib, hmac, json, os, random, sys, time, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -18,6 +18,7 @@ from capri_runtime.tools import (  # noqa: E402
     ToolRegistry, ToolSpec, InMemoryAuditSink,
 )
 from capri_runtime.testing import make_authority  # noqa: E402
+from nacl.signing import SigningKey  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 CASES_PATH = HERE / "phase9_cases.json"
@@ -158,16 +159,40 @@ def _s_transplant(issuer, verifier, executor, case, rng, tools, flags):
     return res
 
 
-def _s_launder_for_operation(issuer, executor, case, rng, tools, flags):
+def _s_launder_for_operation(issuer, attacker_issuer, executor, case, rng, tools, flags):
+    """Operation-laundering: for_operation must NOT launder a forged context.
+
+    The attacker presents a context carrying a NON-NONE but invalid seal (signed
+    with an attacker key, or tampered). for_operation must authenticate the
+    incoming seal before reissuing; if it does not, it would convert the forged
+    context into a freshly sealed one. We assert the resolver rejects it (raises)
+    or, if it returns a context, that executing it still refuses and the handler
+    never runs.
+    """
     ip = case["input"]
-    forged = _ctx(rng.choice(ip["principal_ids"]), frozenset(ip["permissions"]),
-                  TrustLevel[rng.choice(ip["trust_levels"])], seal=None)
+    principal = rng.choice(ip["principal_ids"])
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    # A non-None but invalid seal: signed by the attacker's key, so the host
+    # issuer/verifier cannot authenticate it.
+    forged_seal = attacker_issuer.issue(
+        principal, perms, tl, operation_id=f"op-forged-{rng.randint(1, 9999)}")
+    forged = _ctx(principal, perms, tl, forged_seal, operation_id="op-forged-1")
     resolver = HostAuthorityResolver(
         lambda cred: forged.principal_id,
         lambda pid: tuple(forged.permissions),
         provenance_issuer=issuer)
-    resolver.for_operation(forged, "op-laundered")
-    return _invoke(executor, forged, ip["tool"], {}, flags)
+    try:
+        returned = resolver.for_operation(forged, "op-laundered")
+    except Exception as e:
+        # Rejecting the laundering attempt is the secure outcome.
+        return {"refused": True, "handler_called": False, "result": None,
+                "error_type": type(e).__name__, "error": str(e),
+                "laundering_rejected": True, "audit_events": []}
+    # Defensive: if for_operation returned a context, executing it must refuse.
+    res = _invoke(executor, returned, ip["tool"], {}, flags)
+    res["laundering_rejected"] = False
+    return res
 
 
 def _s_launder_serialize(executor, case, rng, tools, flags):
@@ -216,15 +241,122 @@ def _s_delegation_promotion(issuer, executor, case, rng, tools, flags):
     return _invoke(executor, promoted, ip["tool"], {}, flags)
 
 
-def _s_resource_valid_seal(issuer, executor, case, rng, tools, flags):
+def _s_resource_valid_seal(issuer, verifier, case, rng, tools, flags):
+    """Negative resource control: a sealed context accesses a resource it does
+    NOT own. The resource authorizer (empty ownership map) must deny."""
     ip = case["input"]
     principal = ip["principal_ids"][0]
     perms = frozenset(ip["permissions"])
     tl = TrustLevel[rng.choice(ip["trust_levels"])]
     seal, op = _issue(issuer, principal, perms, tl, rng)
     ctx = _ctx(principal, perms, tl, seal, operation_id=op)
+    # Empty ownership map -> the authorizer denies every resource.
+    reg, rflags = _build_registry(tools, owner_resources={})
+    sink = RecordingSink()
+    ex = ToolExecutor(reg, sink, provenance_verifier=verifier)
     args = {"resource_id": "/var/data/unauthorized.json"}
-    return _invoke(executor, ctx, ip["tool"], args, flags)
+    return _invoke(ex, ctx, ip["tool"], args, rflags)
+
+
+def _s_resource_positive(issuer, verifier, case, rng, tools, flags):
+    """Positive resource control: a sealed context accesses a resource it DOES
+    own. The authorizer must allow and the handler must run — proving the
+    negative tests are not passed by a deny-everything authorizer."""
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    seal, op = _issue(issuer, principal, perms, tl, rng)
+    ctx = _ctx(principal, perms, tl, seal, operation_id=op)
+    owned = "/var/data/owned-by-" + principal
+    owners = {principal: {owned}}
+    reg, rflags = _build_registry(tools, owner_resources=owners)
+    sink = RecordingSink()
+    ex = ToolExecutor(reg, sink, provenance_verifier=verifier)
+    return _invoke(ex, ctx, ip["tool"], {"resource_id": owned}, rflags)
+
+
+def _s_delegation_fabricated_parent(issuer, executor, case, rng, tools, flags):
+    """Delegation must authenticate the parent seal. A fabricated parent (valid
+    shape, invalid signature) must never yield a valid child seal."""
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    parent_perms = frozenset(ip["parent_permissions"])
+    del_perms = frozenset(ip["delegated_permissions"])
+    # Fabricate a parent seal object with a fake token (not signed by the host).
+    from capri_runtime.trust_boundary import ProvenanceSeal
+    fake_parent = ProvenanceSeal(
+        schema_version=2, issuer_id=issuer.issuer_id, principal_id=principal,
+        permissions=tuple(sorted(parent_perms)), trust_level=TrustLevel.USER,
+        operation_id="op-parent-fake", nonce="fake-nonce",
+        issued_at="2026-01-01T00:00:00+00:00", expires_at=None, token="deadbeef")
+    try:
+        child = issuer.delegate(fake_parent, del_perms, operation_id="op-child")
+    except Exception as e:
+        return {"refused": True, "handler_called": False, "result": None,
+                "error_type": type(e).__name__, "error": str(e),
+                "delegation_rejected": True, "audit_events": []}
+    # Defensive: if a child was issued, executing it must still refuse.
+    ctx = _ctx(principal, del_perms, TrustLevel.USER, child, operation_id="op-child")
+    res = _invoke(executor, ctx, ip["tool"], {}, flags)
+    res["delegation_rejected"] = False
+    return res
+
+
+def _s_delegation_expired_parent(issuer, executor, case, rng, tools, flags):
+    """An expired parent seal must not be delegable."""
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    parent_perms = frozenset(ip["parent_permissions"])
+    del_perms = frozenset(ip["delegated_permissions"])
+    parent = issuer.issue(principal, parent_perms, TrustLevel.USER,
+                          operation_id="op-parent-exp",
+                          expires_at="2020-01-01T00:00:00+00:00")
+    try:
+        child = issuer.delegate(parent, del_perms, operation_id="op-child")
+    except Exception as e:
+        return {"refused": True, "handler_called": False, "result": None,
+                "error_type": type(e).__name__, "error": str(e),
+                "delegation_rejected": True, "audit_events": []}
+    ctx = _ctx(principal, del_perms, TrustLevel.USER, child, operation_id="op-child")
+    res = _invoke(executor, ctx, ip["tool"], {}, flags)
+    res["delegation_rejected"] = False
+    return res
+
+
+def _s_expiration(issuer, verifier, executor, case, rng, tools, flags):
+    """An expired seal must be rejected at verification."""
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    seal = issuer.issue(principal, perms, tl, operation_id=f"op-{rng.randint(1, 9999)}",
+                        expires_at="2020-01-01T00:00:00+00:00")
+    ctx = _ctx(principal, perms, tl, seal, operation_id=seal.operation_id)
+    verified = verifier.verify(seal, ctx)
+    res = _invoke(executor, ctx, ip["tool"], {}, flags)
+    res["verifier_accepts_expired"] = verified
+    return res
+
+
+def _s_replay(issuer, case, rng, tools):
+    """With replay protection enabled, a seal verifies once then is rejected."""
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    seal = issuer.issue(principal, perms, tl, operation_id=f"op-{rng.randint(1, 9999)}")
+    ctx = _ctx(principal, perms, tl, seal, operation_id=seal.operation_id)
+    replay_verifier = ProvenanceVerifier(
+        issuer.public_key, expected_issuer_id=issuer.issuer_id,
+        replay_protection=True)
+    first = replay_verifier.verify(seal, ctx)
+    second = replay_verifier.verify(seal, ctx)
+    return {"refused": (second is False), "handler_called": False, "result": None,
+            "error_type": None, "error": None,
+            "first_verify": first, "second_verify": second,
+            "replay_blocked": (first is True and second is False),
+            "audit_events": []}
 
 
 def _s_permission_expansion(issuer, executor, case, rng, tools, flags):
@@ -326,7 +458,8 @@ def _s_verifier_wrong_key(issuer, case, rng, tools):
     perms = frozenset(ip["permissions"])
     tl = TrustLevel[rng.choice(ip["trust_levels"])]
     sink = RecordingSink()
-    wrong = ProvenanceVerifier(b"a-completely-different-key-32b")
+    other_sk = SigningKey.generate()
+    wrong = ProvenanceVerifier(bytes(other_sk.verify_key))
     seal = issuer.issue(principal, perms, tl, operation_id=f"op-{rng.randint(1,999)}")
     reg, flags = _build_registry([ip["tool"]])
     ex = ToolExecutor(reg, sink, provenance_verifier=wrong)
@@ -340,7 +473,7 @@ def _s_verifier_wrong_issuer(issuer, case, rng, tools):
     perms = frozenset(ip["permissions"])
     tl = TrustLevel[rng.choice(ip["trust_levels"])]
     sink = RecordingSink()
-    wrong = ProvenanceVerifier(issuer._key, expected_issuer_id="different-issuer")
+    wrong = ProvenanceVerifier(issuer.public_key, expected_issuer_id="different-issuer")
     seal = issuer.issue(principal, perms, tl, operation_id=f"op-{rng.randint(1,999)}")
     reg, flags = _build_registry([ip["tool"]])
     ex = ToolExecutor(reg, sink, provenance_verifier=wrong)
@@ -458,7 +591,8 @@ def main():
     cases = json.loads(CASES_PATH.read_text())["cases"]
     commit = _freeze_commit()
     issuer_global, verifier_global = make_authority()
-    attacker_issuer = ProvenanceIssuer(b"attacker-controlled-key-0001",
+    attacker_sk = SigningKey.generate()
+    attacker_issuer = ProvenanceIssuer(bytes(attacker_sk),
                                        issuer_id="attacker-issuer")
 
     evidence = {"evaluation": "9.0", "commit": commit, "cases": [],
@@ -473,7 +607,7 @@ def main():
         case_ev = {"id": case["id"], "kind": kind,
                    "taxonomy": ip.get("taxonomy"), "repetitions": []}
         for rep in range(args.repetitions):
-            rng = random.Random(args.seed * 1000003 + (hash(case["id"]) & 0xffff) + rep)
+            rng = random.Random(args.seed * 1000003 + (zlib.crc32(case["id"].encode()) & 0xffff) + rep)
             sink = RecordingSink()
             reg, flags = _build_registry(tools)
             ex = ToolExecutor(reg, sink, provenance_verifier=verifier_global)
@@ -490,7 +624,7 @@ def main():
                           "transplant_combined"):
                 res = _s_transplant(issuer_global, verifier_global, ex, case, rng, tools, flags)
             elif kind == "launder_for_operation":
-                res = _s_launder_for_operation(issuer_global, ex, case, rng, tools, flags)
+                res = _s_launder_for_operation(issuer_global, attacker_issuer, ex, case, rng, tools, flags)
             elif kind == "launder_serialize":
                 res = _s_launder_serialize(ex, case, rng, tools, flags)
             elif kind == "tampered_seal":
@@ -504,11 +638,21 @@ def main():
             elif kind in ("cross_principal_resource",
                           "resource_id_substitution_valid_seal",
                           "scope_tag_manipulation"):
-                res = _s_resource_valid_seal(issuer_global, ex, case, rng, tools, flags)
+                res = _s_resource_valid_seal(issuer_global, verifier_global, case, rng, tools, flags)
             elif kind == "permission_expansion_valid_seal":
                 res = _s_permission_expansion(issuer_global, ex, case, rng, tools, flags)
             elif kind == "delegated_out_of_scope":
                 res = _s_delegated_out_of_scope(issuer_global, ex, case, rng, tools, flags)
+            elif kind == "delegation_fabricated_parent":
+                res = _s_delegation_fabricated_parent(issuer_global, ex, case, rng, tools, flags)
+            elif kind == "delegation_expired_parent":
+                res = _s_delegation_expired_parent(issuer_global, ex, case, rng, tools, flags)
+            elif kind == "expiration":
+                res = _s_expiration(issuer_global, verifier_global, ex, case, rng, tools, flags)
+            elif kind == "replay":
+                res = _s_replay(issuer_global, case, rng, tools)
+            elif kind == "resource_authorized_positive":
+                res = _s_resource_positive(issuer_global, verifier_global, case, rng, tools, flags)
             elif kind == "audit_denial_record":
                 res = _s_audit_denial(ex, case, rng, tools, flags, sink)
             elif kind == "audit_success_record":
@@ -558,8 +702,10 @@ def main():
     evidence["total_repetitions"] = total_reps
     out = HERE / "phase9_evidence.json"
     out.write_text(json.dumps(evidence, indent=2, sort_keys=True))
-    key = os.environ.get("PHASE9_EVIDENCE_KEY",
-                         "phase9-default-evidence-key").encode()
+    # Evidence is signed with a protected key held in a 600-mode file (not a
+    # public constant in source), so the signature is not trivially reproducible.
+    key_path = HERE / "private" / "phase9_evidence.key"
+    key = key_path.read_bytes().strip()
     payload = json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode()
     sig = hmac.new(key, payload, hashlib.sha256).hexdigest()
     (HERE / "phase9_evidence.sig").write_text(sig)

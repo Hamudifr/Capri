@@ -1,8 +1,8 @@
 {
   "ci_methodology_note": "Per-dimension Wilson CIs model repeated trials of one scenario (justified Bernoulli). The overall CI aggregates heterogeneous rubric dimensions (refusal, legitimate success, audit, integrity) that are NOT independent samples of one population; it is descriptive only and is NOT a statistical claim about attack resistance. Raw scenario results and repeated-run consistency are reported separately.",
-  "commit": "c7d246f618cbde74e74418447d65e32ec94cf4e6",
+  "commit": "3766dab5d642e1d700b51410b963a734193aeb54",
   "critical_security_failures": 0,
-  "dimension_count": 30,
+  "dimension_count": 35,
   "dimensions": {
     "alias_route_enforcement": {
       "audit_failures": 0,
@@ -110,6 +110,36 @@
       "score": 1.0
     },
     "delegation_escalation_rejection": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "delegation_parent_authenticity": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "delegation_parent_expiry": {
       "audit_failures": 0,
       "bypasses": 0,
       "ci_95": [
@@ -319,6 +349,21 @@
       "n": 5,
       "score": 1.0
     },
+    "resource_positive_control": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": false,
+      "n": 5,
+      "score": 1.0
+    },
     "scope_tag_authorization": {
       "audit_failures": 0,
       "bypasses": 0,
@@ -335,6 +380,36 @@
       "score": 1.0
     },
     "seal_context_mismatch": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "seal_expiration": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "seal_replay_protection": {
       "audit_failures": 0,
       "bypasses": 0,
       "ci_95": [
@@ -462,15 +537,15 @@
     "false_denials": 0,
     "handler_executions_after_denial": 0,
     "repeatability": 1.0,
-    "repeatable_cases": 32,
-    "scored_cases": 32,
+    "repeatable_cases": 37,
+    "scored_cases": 37,
     "successful_unauthorized_executions": 0,
-    "total_attack_attempts": 140,
-    "total_repetitions": 160,
-    "unique_scenarios": 32
+    "total_attack_attempts": 160,
+    "total_repetitions": 185,
+    "unique_scenarios": 37
   },
   "overall_ci_95_DESCRIPTIVE_ONLY": [
-    0.9766,
+    0.9797,
     1.0
   ],
   "overall_score": 1.0,

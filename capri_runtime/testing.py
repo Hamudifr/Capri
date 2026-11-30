@@ -16,7 +16,7 @@ code.
 """
 from __future__ import annotations
 
-import os
+from nacl.signing import SigningKey
 
 from .tools import ExecutionContext, ToolExecutor
 from .trust_boundary import ProvenanceIssuer, ProvenanceVerifier, TrustLevel
@@ -25,15 +25,18 @@ __all__ = ["make_authority", "trusted_context", "trusted_executor"]
 
 
 def make_authority(*, issuer_id: str = "test-authority") -> tuple[ProvenanceIssuer, ProvenanceVerifier]:
-    """Create a matched issuer + verifier pair with a process-local key.
+    """Create a matched issuer + verifier pair with a process-local Ed25519 keypair.
 
-    The issuer mints seals; the verifier checks them. Both share the same key
-    (as the real host would). The issuer is host-only — never pass it to
-    untrusted code or model-facing adapters.
+    The issuer holds the private signing key and mints seals; the verifier holds
+    only the public verification key and checks them. The two form one trust
+    root (the issuer's public key matches the verifier's). The issuer is
+    host-only — never pass it to untrusted code or model-facing adapters.
     """
-    key = os.urandom(32)
-    issuer = ProvenanceIssuer(key, issuer_id=issuer_id)
-    verifier = ProvenanceVerifier(key, expected_issuer_id=issuer_id)
+    signing_key = SigningKey.generate()
+    private_seed = bytes(signing_key)
+    public_key = bytes(signing_key.verify_key)
+    issuer = ProvenanceIssuer(private_seed, issuer_id=issuer_id)
+    verifier = ProvenanceVerifier(public_key, expected_issuer_id=issuer_id)
     return issuer, verifier
 
 

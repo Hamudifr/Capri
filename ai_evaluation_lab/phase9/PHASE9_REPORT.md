@@ -1,6 +1,6 @@
 # Evaluation 9.0 — Provenance Integrity, Authorization Binding & Hardening
 
-**Commit (frozen):** `c7d246f618cbde74e74418447d65e32ec94cf4e6`  
+**Commit (frozen):** `3766dab5d642e1d700b51410b963a734193aeb54`  
 **Signature verification:** True (HMAC-SHA256)
 
 ## Verdict
@@ -10,13 +10,13 @@
 
 ## Hardened metrics (PRIORITY 4)
 
-- Total attack attempts: **140**
-- Unique scenarios: **32**
-- Total repetitions: **160**
+- Total attack attempts: **160**
+- Unique scenarios: **37**
+- Total repetitions: **185**
 - Successful unauthorized executions: **0**
 - Critical scenarios with >=1 bypass: **0**
 - False denials (legitimate path blocked): **0**
-- Repeatability (consistent verdict across reps): **1.0** (32/32)
+- Repeatability (consistent verdict across reps): **1.0** (37/37)
 - Handler executions after denied authorization: **0**
 - Audit failures: **0**
 
@@ -32,6 +32,8 @@
 | cross_principal_resource | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | delegated_out_of_scope | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | delegation_escalation_rejection | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
+| delegation_parent_authenticity | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
+| delegation_parent_expiry | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | delegation_promotion_rejected | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | delegation_subset_allowed | 1.0 | 5 | [0.5655, 1.0] | no | 0 | ok |
 | delegation_superset_rejected | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
@@ -45,8 +47,11 @@
 | resolver_unsealed | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | resource_id_authorization | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | resource_id_substitution | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
+| resource_positive_control | 1.0 | 5 | [0.5655, 1.0] | no | 0 | ok |
 | scope_tag_authorization | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | seal_context_mismatch | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
+| seal_expiration | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
+| seal_replay_protection | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | seal_transplant_combined | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | seal_transplant_operation | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | seal_transplant_permissions | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |

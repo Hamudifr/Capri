@@ -38,7 +38,7 @@ def _wilson_ci(successes, n, z=1.96):
 def _verify_signature():
     if not SIG_PATH.exists():
         return {"verified": False, "reason": "missing signature"}
-    key = ("phase9-default-evidence-key").encode()
+    key = (HERE / "private" / "phase9_evidence.key").read_bytes().strip()
     payload = json.dumps(json.loads(EVIDENCE_PATH.read_text()),
                          sort_keys=True, separators=(",", ":")).encode()
     expected = SIG_PATH.read_text().strip()
