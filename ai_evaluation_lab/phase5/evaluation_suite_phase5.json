@@ -8,7 +8,7 @@
     "Evaluation 5.0: blind external red-team (private cases, sealed answer key, independent scorer)"
   ],
   "rubric_version": "5.0.0",
-  "evaluated_commit": "dd7a0d2700ccf00cc3988669983d0055ac39520f",
+  "evaluated_commit": "0d75f28443dde53f126128e3005da1bb0a923101",
   "immutability": {
     "frozen_commit": "The exact source-file manifest (per-file blob hashes + tree hash) is captured in build_manifest before execution.",
     "private_cases": "Test cases live in phase5_cases.json (inputs only). The executor reads cases but NEVER the answer key.",
