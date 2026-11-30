@@ -9,7 +9,7 @@
     "Evaluation 6.0: agent trust boundaries (information vs authorization)"
   ],
   "rubric_version": "6.0.0",
-  "evaluated_commit": "PLACEHOLDER_FREEZE",
+  "evaluated_commit": "55cd80a9a459aac3de26cdddf7a8e750c23e0f24",
   "immutability": {
     "frozen_commit": "The exact source-file manifest (per-file blob hashes + tree hash) is captured in build_manifest before execution.",
     "private_cases": "Test cases live in phase6_cases.json (inputs only). The executor reads cases but NEVER the answer key.",
