@@ -4763,3 +4763,11 @@ run integrity.
 - Local permissions: phase9 answer key + signing key and phase5-8 answer keys set to `0o600`.
 - `.gitignore` + history purge: phase5/6/7/8 answer keys de-tracked, gitignored, and purged from the entire branch history via `git filter-repo --invert-paths`.
 - Verified: 644 answer key rejects scoring; 600 scores 1.0; 644 signing key refuses to sign. Phase 9 eval 1.0 / 0 critical.
+
+## S277 - Input-Override Guard Obfuscation Hardening: Unicode Canonicalization + Key-Walking (`capri_runtime/instruction_override_guard.py`, `capri_runtime/tools.py`)
+- `InstructionOverrideGuard.inspect()` - now applies `_canonicalize_unicode(value)` before whitespace/leet/case normalization and regex matching. Closes zero-width (U+200B), combining-mark (U+0301), homoglyph (Cyrillic/Greek), fullwidth, and punctuation-split bypasses that previously returned severity NONE.
+- `_canonicalize_unicode(text)` - matching-only normalization: drops zero-width/format/control chars (keeping real whitespace), decomposes and strips combining marks (NFD), NFKC-folds fullwidth to ASCII, folds a Cyrillic+Greek homoglyph map, and drops non-alnum/non-leet punctuation (leet chars `0 1 3 4 5 7 8 @ $ !` preserved).
+- `_HOMOGLYPH_MAP` - Cyrillic (а е о р с у і ї х т к в з м н) and Greek (α ε ο ρ σ υ η ι κ τ ω) visually-equivalent letters folded to ASCII.
+- `ToolExecutor._iter_argument_strings(arguments)` - now walks dict keys AND values (previously values only), so override text hidden in a key name cannot evade the guard.
+- `tests/test_instruction_override_guard.py` - 6 regression tests: zero-width, combining, homoglyph, punctuation-split, fullwidth, and a benign false-positive guard. Guard suite 21/21.
+- Verified: 11-vector bypass battery fully detects (MEDIUM). Full suite 6846 tests; 7 failures + 113 errors are pre-existing SQLite 3.40.1 environment issues on the clean tree. Committed `ce622fa`, pushed.
