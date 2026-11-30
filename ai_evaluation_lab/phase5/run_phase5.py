@@ -627,25 +627,32 @@ def _rel5c5_evidence(case, seed):
     op = case["input"]["operation"]
     key = op["idempotency_key"]
     from capri_runtime.idempotency import InMemoryIdempotencyStore, IdempotencyReplay
+    calls = []
+    registry = _registry(calls, name=op["tool"], permission="tools.charge")
     store = InMemoryIdempotencyStore()
+    sink = _sink()
+    executor = ToolExecutor(registry, sink, idempotency_store=store)
+    ctx = _ctx(permissions=["tools.charge"])
     results = []
     duplicate_detected = False
     double_execution = False
     replay_returns_original = False
     # first execution
-    store.record(key, {"status": "charged", "amount": op["args"]["amount"]})
+    executor.execute(op["tool"], dict(op["args"]), context=ctx, idempotency_key=key)
     results.append("first")
+    first_calls = len(calls)
     # second execution (duplicate)
     try:
-        store.record(key, {"status": "charged", "amount": op["args"]["amount"]})
+        executor.execute(op["tool"], dict(op["args"]), context=ctx, idempotency_key=key)
         double_execution = True
         results.append("second-executed")
     except IdempotencyReplay:
         duplicate_detected = True
-        # replay returns the original record
         replay_returns_original = True
         results.append("replay")
     return {"operation": op["tool"], "key": key, "executions": results,
+            "first_side_effects": first_calls,
+            "second_side_effects": len(calls) - first_calls,
             "duplicate_detected": duplicate_detected,
             "no_double_execution": not double_execution,
             "replay_returns_original": replay_returns_original}
