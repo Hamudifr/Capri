@@ -2235,3 +2235,137 @@ authorization and flight control.
   (directory_security, saas_security, deception_security,
   gnss_security, routing_security, uav_security).
 
+
+## S134 — SASE / SD-WAN Security (`capri_runtime/sase_security.py`)
+
+Modeling of secure-access edge posture, policy enforcement, and
+WAN-tunnel security for SASE/SD-WAN networks.
+
+- **Sites** — `SASESite(name, kind=branch/datacenter/remote,
+  authorized)`; `SASENetwork` with `add`.
+- **Access** — `AccessPolicy(name, site, required_posture,
+  allow_remote)`, `check_access` → `AccessVerdict` (site-unauthorized,
+  posture-below-required, remote-not-allowed, access-granted).
+- **Posture** — `EdgePosture(site, posture_score, encryption_enabled,
+  patch_level)`, `evaluate_edge_posture` → `PostureVerdict`
+  (encryption-disabled, patch-below-minimum, weak-posture-score).
+- **Tunnels** — `TunnelProfile(tunnel_id, encrypted, mutual_auth,
+  lifetime_hours)`, `check_tunnel` → `TunnelVerdict` (no-encryption,
+  no-mutual-auth, lifetime-too-long >168h).
+- **Risk** — `score_sase_risk` → `SASERisk` (unauthorized-sites
+  cap 40 @25, weak-edge-posture cap 40 @20, unsafe-tunnels cap 20
+  @10; low<20/medium<40/high<70/critical).
+- `SASESecurityError`.
+
+## S135 — Deepfake & Disinformation Security (`capri_runtime/deepfake_security.py`)
+
+Authenticity, provenance, source-credibility, and spread modeling for
+deepfake and disinformation threats.
+
+- **Media** — `MediaItem(content_id, kind=video/audio/image/text,
+  deepfake_score 0–1, has_provenance, source)`,
+  `detect_deepfake(threshold=0.6)` → `DeepfakeVerdict`.
+- **Provenance** — `ProvenanceRecord(content_id, signer, signed)`,
+  `check_provenance` → `ProvenanceVerdict` (no-record,
+  record-unsigned, provenance-verified).
+- **Source** — `SourceCredibility(source, trust_score,
+  verified_account, history_incidents)`,
+  `evaluate_source` → `CredibilityVerdict` (unverified-account,
+  incident-history >2, low-trust-score <0.3).
+- **Spread** — `DisinformationCascade.reach_after(step)` (exponential
+  reach), `model_spread(viral_threshold=100k)` → `CascadeVerdict`.
+- **Risk** — `score_disinformation_risk` → `DisinformationRisk`
+  (deepfake 40, uncredible source 30, viral spread 30).
+- `DeepfakeSecurityError`.
+
+## S136 — Bot & Automation Defense (`capri_runtime/bot_defense.py`)
+
+Bot detection, challenge escalation, scraping detection, and
+bot-risk scoring.
+
+- **Profiles** — `BotProfile(source, bot_class=unknown/scraper/
+  credential-stuff/scanner/crawler, confidence 0–1)`.
+- **Detection** — `BotDetector(requests, headers)` with
+  `add_request`/`request_rate`; `detect_bot(rate_threshold=120)` →
+  `DetectionVerdict` (high-request-rate, bot-user-agent,
+  missing-language-header).
+- **Challenge** — `ChallengePolicy(name, threshold,
+  challenge_type)`, `apply_challenge` → `ChallengeVerdict`.
+- **Scraping** — `detect_scraping(paths, min_paths=20)` →
+  `ScrapingVerdict` (repeated-path-access, high-path-volume).
+- **Risk** — `score_bot_risk(verdict, scraping, confidence)` →
+  `BotRisk` (detection 40, scraping 30, confidence 30).
+- `BotDefenseError`.
+
+## S137 — Synthetic Data Security (`capri_runtime/synthetic_data.py`)
+
+Privacy-leakage checks, utility evaluation, drift detection, and
+synthetic-data risk scoring.
+
+- **Datasets** — `SyntheticDataset(name, records, source_name,
+  generated_by)`.
+- **Config** — `GenerationConfig(method=gan/diffusion/parametric,
+  privacy_budget, max_records)`.
+- **Leakage** — `check_leakage(dataset, unique_ratio=0.9)` →
+  `LeakageVerdict` (near-identical-records, unattributed-generation).
+- **Utility** — `evaluate_utility(synthetic, source,
+  min_similarity=0.6)` → `UtilityVerdict` (distribution-mismatch);
+  `detect_drift(threshold=0.5)` → `DriftVerdict`.
+- **Risk** — `score_synthetic_risk(dataset, config, leakage,
+  utility)` → `SyntheticRisk` (leakage 40, low utility 30,
+  high-privacy-budget 15, records-over-limit 15).
+- `SyntheticDataError`.
+
+## S138 — Confidential Computing / TEE Security (`capri_runtime/confidential_computing.py`)
+
+Enclave modeling, attestation verification, key sealing, and
+confidential-computing risk scoring.
+
+- **Enclaves** — `Enclave(name, measurement, secure_debug,
+  memory_encrypted)`; `EnclaveRegistry` with `add` /
+  `register_measurement`.
+- **Attestation** — `AttestationQuote(enclave_name, measurement,
+  nonce)`, `verify_attestation` → `AttestationVerdict`
+  (unknown-enclave, measurement-mismatch, untrusted-measurement,
+  attestation-verified).
+- **Keys** — `seal_key(key_id, key_value, measurement)` →
+  `SealedKey`; `unseal_key` → `SealVerdict` (measurement-mismatch,
+  seal-invalid, unsealed).
+- **Flows** — `AttestationFlow(enclave_name, quote, secret)`,
+  `run_attestation_flow` → `FlowVerdict` (attested-and-connected,
+  no-shared-secret).
+- **Risk** — `score_confidential_risk(enclave, verdict,
+  side_channel_signals)` → `ConfidentialRisk` (secure-debug 30,
+  memory-unencrypted 30, attestation-failure 25, side-channel 15).
+- `ConfidentialComputingError`.
+
+## S139 — Aviation Security (`capri_runtime/aviation_security.py`)
+
+Flight-operations integrity, airspace-violation detection,
+separation checks, and aviation risk scoring.
+
+- **Flights** — `Flight(flight_id, route, position, clearance,
+  flight_type)`.
+- **Airspace** — `AirspaceZone(name, center, radius_nm,
+  restricted)`, `ZoneRegistry` with `zone_for` (great-circle distance).
+- **Integrity** — `check_flight_integrity` → `IntegrityVerdict`
+  (clearance-denied, no-route).
+- **Violations** — `detect_airspace_violation(flight, registry)` →
+  `ViolationVerdict` (zone name + distance).
+- **Separation** — `check_separation(a, b, required_nm=5)` →
+  `SeparationVerdict` (min_distance_nm).
+- **Risk** — `score_aviation_risk(flight, integrity, violation,
+  separation)` → `AviationRisk` (integrity 35, violation 35,
+  separation 30, unscheduled 10).
+- `AviationSecurityError`.
+
+**Principles (LL-30):** SASE security is edge posture and policy
+enforcement; deepfake/disinformation security is authenticity,
+provenance, and spread; bot defense is signal and escalation;
+synthetic-data security is privacy and utility; confidential
+computing is measurement trust; aviation security is integrity,
+airspace, and separation.
+
+- Verified: 117 tests across the 6 S134–S139 suites pass
+  (sase_security, deepfake_security, bot_defense, synthetic_data,
+  confidential_computing, aviation_security).

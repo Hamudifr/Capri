@@ -1146,3 +1146,50 @@ score)? Encode the answer as an executable, tested model.
 validation rules. Model the graph and its validation, and the layer's
 integrity becomes auditable.
 
+
+## LL-30 — SASE, deepfake/disinformation, bot/automation, synthetic data, confidential computing, and aviation security
+
+**The lesson:** Six more security domains, each encoded as a
+dependency-free stdlib-only capability module with tested primitives.
+The unifying pattern across this wave:
+
+1. **SASE/SD-WAN security is edge posture and policy enforcement** —
+   sites and their authorization state, access policies with posture
+   requirements, edge posture evaluation (encryption, patch level,
+   posture score), tunnel security (encryption, mutual auth,
+   lifetime), and composite risk scoring.
+2. **Deepfake/disinformation security is authenticity, provenance,
+   and spread** — media items with deepfake scores, provenance
+   records, source credibility, cascade spread modeling (exponential
+   reach), and disinformation risk combining all three.
+3. **Bot/automation defense is signal and escalation** — request-rate
+   and header-based bot detection, challenge escalation policy,
+   scraping detection from path-access patterns, and risk scoring.
+4. **Synthetic-data security is privacy and utility** — leakage
+   checks (near-identical records, unattributed generation), utility
+   evaluation via distribution similarity, drift detection, and risk
+   combining privacy with generation config.
+5. **Confidential computing is measurement trust** — enclave
+   registries with trusted measurements, attestation quote
+   verification, keys sealed to measurements, prove-and-connect
+   flows, side-channel signals, and risk scoring.
+6. **Aviation security is integrity, airspace, and separation** —
+   flight integrity (clearance, route), restricted-airspace
+   violation detection via great-circle distance, aircraft separation
+   checks, and risk scoring.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (site, media item, bot signal, dataset,
+enclave, flight)? (b) what validates it (policy enforcement,
+provenance, detection rules, leakage/utility checks, attestation,
+integrity)? (c) what are the risk factors and how do they combine
+into a score? Encode the answer as an executable, tested model.
+
+**Rule:** Every security domain is an object model with validation
+rules. Model the objects and their validation, and the domain's
+integrity becomes auditable.
+
+**Correction (implementation detail):** haversine distance must use
+the Earth radius in the output unit (3440 NM) with `asin` in
+radians — a 60 NM/degree factor with a radian angle is off by
+π/180 and silently produces distances ~57× too small.
