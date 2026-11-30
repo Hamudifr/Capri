@@ -1245,3 +1245,55 @@ package `__init__`, reused generic names (`AccessVerdict`,
 `verify_signature`, …) are common across domains — alias them
 per-module at import time and register only the alias in `__all__`, or
 pyflakes flags redefinition.
+
+## LL-32 — VoIP/SIP, contactless (RFID/NFC), robotics, smart-city, rail, and VPN-protocol security
+
+**The lesson:** Six more security domains, each encoded as a
+dependency-free stdlib-only capability module with tested primitives.
+The unifying pattern across this wave:
+
+1. **VoIP/SIP security is signaling and registration integrity** —
+   SIP message validation (methods, call-ids, URIs), registration
+   authentication and hijack detection, INVITE/BYE call-sequence
+   validation, SRTP media posture, and VoIP risk.
+2. **Contactless (RFID/NFC) security is tag and reader trust** — tag
+   security levels, reader registration and auth requirements,
+   read-distance skimming detection, replay and clone-risk signals,
+   and contactless risk.
+3. **Robotics security is command and safety-control integrity** —
+   robot authorization, control-link posture (encryption,
+   authentication, latency), command validation, safety-controller
+   posture (interlocks, safe-stop, e-stop), firmware, and robotics
+   risk.
+4. **Smart-city security is subsystem and network governance** —
+   municipal subsystems (traffic, lighting, waste, parking,
+   environmental), sensor-network join/encryption posture,
+   subsystem-command authorization (critical-override blocking),
+   ops-center posture, and city risk.
+5. **Rail security is movement-authority integrity** — movement
+   authority bounds, interlocking safety (route locking, signal
+   consistency, fail-safe), CBTC position-report validation
+   (position-jump detection), and rail risk.
+6. **VPN-protocol security is protocol and key-exchange posture** —
+   modern vs legacy protocols, tunnel auth (PSK vs certificate),
+   PFS and rekey intervals, endpoint hardening (patches, MFA),
+   split-tunnel policy, and VPN risk.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (SIP identity/message, tag/reader/read,
+robot/command/link, subsystem/sensor/command, train/authority/
+interlocking, protocol/tunnel/endpoint)? (b) what validates it
+(message fields, auth challenges, distances, command authorization,
+authority bounds, key exchange)? (c) what are the risk factors?
+Encode the answer as an executable, tested model.
+
+**Rule:** Every security domain is an object model with validation
+rules. Model the objects and their validation, and the domain's
+integrity becomes auditable.
+
+**Correction (implementation detail):** When a risk function flags a
+state, name the factor for what the state *is*, not its opposite —
+e.g. a closed port is not "port-open", and a *closed* critical
+subsystem port is an availability issue, while an *open* critical
+subsystem port is the exposure to flag. Ambiguous factor names make
+tests assert the wrong thing and mislead readers.

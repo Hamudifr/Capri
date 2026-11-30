@@ -2515,3 +2515,154 @@ vector, surface, and mitigation.
 - Verified: 125 tests across the 6 S140–S145 suites pass
   (ransomware_security, sdn_security, message_queue_security,
   code_signing_security, maritime_security, side_channel_security).
+
+## S146 — VoIP / SIP Security (`capri_runtime/voip_security.py`)
+
+SIP signaling validation, registration and call checks, media posture,
+and VoIP risk scoring.
+
+- **Identity** — `SIPIdentity(sip_uri, domain, password_hash)` (URI
+  must start with `sip:`).
+- **Messages** — `SIPMessage(method=REGISTER/INVITE/BYE/ACK, call_id,
+  from_uri, to_uri, auth_present)`, `validate_sip_message` →
+  `MessageVerdict` (unknown-method, missing-call-id, missing-from/to).
+- **Registration** — `check_registration(identity, registered_by,
+  auth_required)` → `RegistrationVerdict` (no-registration-credentials,
+  registration-hijack).
+- **Calls** — `validate_call(invite, bye)` → `CallVerdict`
+  (call-id-mismatch).
+- **Media** — `check_media_posture(srtp_enabled, dtls_enabled)` →
+  `MediaVerdict` (media-not-encrypted, media-no-dtls).
+- **Risk** — `score_voip_risk(message, registration, call, media)` →
+  `VoIPRisk` (message 25, registration 30, hijack 30, call 20, media
+  20).
+- `VoIPSecurityError`.
+
+## S147 — RFID / NFC Contactless Security (`capri_runtime/contactless_security.py`)
+
+Tag and reader modeling, skimming and clone detection, authentication,
+and contactless risk scoring.
+
+- **Tags** — `Tag(tag_id, kind=passive/active/semi-passive,
+  security_level=none/basic/high, last_seen_reader)`.
+- **Readers** — `Reader(reader_id, requires_auth, range_cm,
+  registered)`.
+- **Reads** — `TagRead(tag_id, reader_id, distance_cm, nonce)`,
+  `validate_read` → `ReadVerdict`.
+- **Auth** — `check_tag_auth(tag, reader, challenge)` →
+  `AuthVerdict` (tag-no-security, challenge-response-verified,
+  missing-challenge).
+- **Skimming** — `detect_skimming(read, max_range_cm)` →
+  `SkimmingVerdict` (read-beyond-range).
+- **Clones** — `detect_clone_risk(tag, reads, max_readers)` →
+  `CloneVerdict` (unexpected-reader-seen, reader-fanout,
+  no-tag-security).
+- **Risk** — `score_contactless_risk(tag, reader, read, auth,
+  skimming, clone)` → `ContactlessRisk` (tag 25, reader 25, read 20,
+  auth 25, skimming 15, clone 15).
+- `ContactlessSecurityError`.
+
+## S148 — Robotics Security (`capri_runtime/robotics_security.py`)
+
+Robot fleet modeling, control links, command validation, safety and
+firmware posture, and robotics risk scoring.
+
+- **Robots** — `Robot(robot_id, kind=industrial/service/mobile/aerial,
+  firmware_version, authorized)`.
+- **Links** — `ControlLink(link_id, robot_id, encrypted,
+  authenticated, latency_ms)`, `check_control_link` → `LinkVerdict`
+  (link-not-encrypted, link-not-authenticated, link-high-latency).
+- **Commands** — `RobotCommand(command_id, robot_id, command=move/
+  calibrate/tool-action/stop, parameters)`, `validate_command` →
+  `CommandVerdict` (robot-mismatch, robot-unauthorized).
+- **Safety** — `SafetyPosture(interlocks_enabled, safe_stop_available,
+  estop_verified)`, `check_safety_posture` → `SafetyVerdict`.
+- **Firmware** — `check_firmware(robot, min_version)` →
+  `FirmwareVerdict` (firmware-outdated).
+- **Risk** — `score_robotics_risk(robot, command, link, safety,
+  firmware)` → `RoboticsRisk` (command 30, link 30, safety 25,
+  firmware 15).
+- `RoboticsSecurityError`.
+
+## S149 — Smart City Security (`capri_runtime/smart_city_security.py`)
+
+Municipal subsystems, sensor networks, command authorization, ops
+posture, and smart-city risk scoring.
+
+- **Subsystems** — `CitySubsystem(name, subsystem_type=traffic/
+  lighting/waste/parking/environmental, criticality,
+  command_port_open)`.
+- **Sensors** — `CitySensor(sensor_id, subsystem, trusted,
+  battery_pct)`.
+- **Networks** — `SensorNetwork(name, join_policy=open/approved/
+  certificate, encrypted, mesh_mode)`, `check_sensor_network` →
+  `NetworkVerdict` (open-join-policy, network-not-encrypted).
+- **Commands** — `SubsystemCommand(command_id, subsystem_name,
+  action=control/read/override, caller)`,
+  `validate_subsystem_command(cmd, subsystem, authorized_callers)` →
+  `CommandVerdict` (subsystem-mismatch, critical-override-blocked,
+  caller-not-authorized).
+- **Ops** — `OpsPosture(monitoring_active, failover_tested,
+  outpost_isolated)`, `check_ops_posture` → `OpsVerdict`.
+- **Risk** — `score_smart_city_risk(subsystem, network, command,
+  ops)` → `SmartCityRisk` (critical-subsystem-exposed 15, network 30,
+  command 30, ops 25).
+- `SmartCitySecurityError`.
+
+## S150 — Rail / Train-Control Security (`capri_runtime/rail_security.py`)
+
+Movement-authority integrity, interlocking checks, CBTC validation,
+and rail risk scoring.
+
+- **Lines** — `RailLine(line_id, signaling=fixed-block/moving-block,
+  speed_limit_kmh)`.
+- **Trains** — `RailTrain(train_id, line_id, position_km, speed_kmh,
+  authority_km)`.
+- **Authorities** — `MovementAuthority(train_id, start_km, end_km,
+  valid)`, `check_authority(train, authority)` → `AuthorityVerdict`
+  (train-mismatch, authority-invalid, authority-bounds-violation).
+- **Interlockings** — `Interlocking(name, routes_locked,
+  signal_states_consistent, fail_safe)`, `check_interlocking` →
+  `InterlockingVerdict`.
+- **CBTC** — `CBTCReport(train_id, reported_km, timestamp)`,
+  `validate_cbtc_report(report, train, max_jump_km)` → `CBTCVerdict`
+  (position-jump, missing-timestamp).
+- **Risk** — `score_rail_risk(train, line, authority, interlocking,
+  cbtc)` → `RailRisk` (authority 35, interlocking 30, cbtc 25,
+  speed 10).
+- `RailSecurityError`.
+
+## S151 — VPN / Tunnel-Protocol Security (`capri_runtime/vpn_security.py`)
+
+VPN-protocol posture, tunnel authentication, key exchange, endpoint
+hardening, split-tunnel policy, and VPN risk scoring.
+
+- **Protocols** — `VPNProtocol(protocol=wireguard/ipsec/pptp/l2tp,
+  min_cipher, supports_pfs, modern)` (pptp/l2tp auto-flagged legacy).
+- **Tunnels** — `VPNTunnel(tunnel_id, protocol, endpoint_a,
+  endpoint_b, auth_method=psk/certificate/eap, lifetime_hours)`.
+- **Auth** — `check_tunnel_auth(tunnel)` → `AuthVerdict`
+  (ipsec-psk-weak-auth, missing-endpoint).
+- **Keys** — `check_key_exchange(protocol, rekey_hours, pfs_enabled)`
+  → `KeyExchangeVerdict` (pfs-unsupported, pfs-disabled,
+  rekey-interval-too-long).
+- **Endpoints** — `EndpointPosture(client_patched, gateway_patched,
+  mfa_enforced)`, `check_endpoint` → `EndpointVerdict`.
+- **Split tunnel** — `check_split_tunnel(split_enabled,
+  sensitive_routes_remote)` → `SplitPolicyVerdict`
+  (sensitive-traffic-local).
+- **Risk** — `score_vpn_risk(tunnel, auth, key_exchange, endpoint,
+  split)` → `VPNRisk` (legacy 35, auth 25, keys 20, endpoint 15,
+  split 15).
+- `VPNSecurityError`.
+
+**Principles (LL-32):** VoIP/SIP security is signaling and
+registration integrity; contactless security is tag and reader trust;
+robotics security is command and safety-control integrity; smart-city
+security is subsystem and network governance; rail security is
+movement-authority integrity; VPN-protocol security is protocol and
+key-exchange posture.
+
+- Verified: 117 tests across the 6 S146–S151 suites pass
+  (voip_security, contactless_security, robotics_security,
+  smart_city_security, rail_security, vpn_security).
