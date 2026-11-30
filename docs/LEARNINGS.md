@@ -1535,3 +1535,61 @@ model's own construction is the first integrity boundary.
 **Rule:** A new domain module is only "new" if no existing module
 owns it — check the module inventory before writing, and restore any
 file the scan failed to flag as covered.
+
+## LL-37 — Emergency/PSAP, legal/e-discovery, genomic/bio-sequence, customs/border, weather/meteorological, and law-enforcement/judicial security
+
+Six more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules.
+
+1. **Emergency-services security is call and dispatch integrity** —
+   caller authentication, call recording, location verification,
+   automatic prioritization, dispatch linkage, responder
+   credentialing, audit, and acknowledgment, plus response tracking.
+2. **Legal and e-discovery security is confidentiality and custody** —
+   case-record encryption/privilege marking/access/audit, discovery
+   custodian/scope/privilege-screening/response completeness, chain of
+   custody, and client-communication confidentiality.
+3. **Genomic and bio-sequence security is identification and
+   provenance** — donor consent, de-identification, sample access and
+   chain of custody, instrument verification, sequence integrity and
+   access, usage-scope and retention compliance, and
+   re-identification posture.
+4. **Customs and border security is inspection and declaration
+   integrity** — cargo and traveler verification, inspection capacity,
+   scanner verification, declaration matching, risk screening, duties
+   assessment, and supply-chain documentation.
+5. **Weather and meteorological-data security is observation and
+   forecast integrity** — station verification, sensor calibration,
+   reading encryption/authentication, model/input verification,
+   forecast integrity, distribution authentication, and
+   time-synchronization.
+6. **Law-enforcement and judicial security is evidence and custody
+   integrity** — secure evidence collection/sealing/integrity/access,
+   detainee identification, transfer documentation, custody-location
+   verification, personnel credentialing, and court-record integrity.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (call/dispatch/operation, case/
+discovery/operation, sample/sequence/operation, crossing/
+declaration/operation, observation/forecast/operation,
+evidence/custody/operation)? (b) what validates it (caller
+authentication, privilege screening, donor consent, cargo verification,
+station verification, evidence sealing)? (c) what are the risk factors
+and domain-specific "event" flags (dispatch compromise, exfiltration,
+re-identification, border breach, tampering, integrity breach)?
+Encode the answer as an executable, tested model.
+
+**Rule:** Every domain has a "life-event" flag that captures the
+severest failure mode of the workflow — dispatch compromise, record
+exfiltration, genomic re-identification, border breach, data
+tampering, records-integrity breach. Surface it explicitly in the risk
+factors.
+
+**Implementation detail:** A workflow-level model (the "operation")
+ties the domain's two core objects together; its two boolean fields
+(tracking/scope, verification posture) add the operational-level risk
+that the individual object checks cannot see.
+
+**Rule:** A new domain module is only "new" if no existing module
+owns it — verify the module inventory before writing, and restore any
+file the scan failed to flag as covered.

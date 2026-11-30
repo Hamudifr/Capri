@@ -3165,3 +3165,117 @@ confidentiality and tabulation integrity.
 - Verified: 123 tests across the 6 S170–S175 suites pass
   (market_security, adtech_security, storage_security, mlops_security,
   bio_security, statistics_security).
+
+## S176–S181: Emergency/PSAP, legal/e-discovery, genomic/bio-sequence, customs/border, weather/meteorological, and law-enforcement/judicial security
+
+### S176 — Emergency services and PSAP security
+- **Calls** — `EmergencyCall(call_id, caller_authenticated,
+  call_recorded, location_verified, automatically_prioritized)`,
+  `check_call` → `CallVerdict` (caller-unauthenticated,
+  call-not-recorded, location-unverified, prioritization-manual).
+- **Dispatch** — `DispatchRecord(dispatch_id, call_linked,
+  responder_credentialed, audit_logged, acknowledged)`,
+  `check_dispatch` → `DispatchVerdict` (dispatch-unlinked-call,
+  responder-uncredentialed, dispatch-not-audited,
+  dispatch-unacknowledged).
+- **Risk** — `score_emergency_risk(operation, call_verdict,
+  dispatch_verdict, dispatch_compromised)` → `EmergencyRisk`
+  (compromised 30, call 20/reason, dispatch 20/reason,
+  response-untracked 15, responder-identity 10).
+- `EmergencyError`.
+
+### S177 — Legal and e-discovery security
+- **Cases** — `CaseRecord(case_id, encrypted_at_rest,
+  privilege_marked, access_restricted, audit_logged)`,
+  `check_case` → `CaseVerdict` (case-unencrypted,
+  case-privilege-unmarked, case-access-unrestricted, case-not-audited).
+- **Discovery** — `DiscoveryRequest(request_id, custodian_identified,
+  scope_defined, privilege_screened, response_complete)`,
+  `check_discovery` → `DiscoveryVerdict` (discovery-custodian-
+  unidentified, discovery-scope-undefined,
+  discovery-privilege-unscreened, discovery-response-incomplete).
+- **Risk** — `score_legal_risk(operation, case_verdict,
+  discovery_verdict, exfiltration)` → `LegalRisk` (exfil 30,
+  case/discovery 20/reason, custody 15, communications 10).
+- `LegalError`.
+
+### S178 — Genomic and bio-sequence security
+- **Samples** — `GenomeSample(sample_id, donor_consent_verified,
+  sample_access_controlled, de_identified,
+  chain_of_custody_verified)`, `check_sample` → `GenomicSampleVerdict`
+  (sample-consent-unverified, sample-access-uncontrolled,
+  sample-not-deidentified, sample-custody-unverified).
+- **Sequences** — `SequenceRecord(sequence_id, sample_linked,
+  sequenced_by_verified_instrument, integrity_checked,
+  access_controlled)`, `check_sequence` → `SequenceVerdict`
+  (sequence-unlinked-sample, sequence-instrument-unverified,
+  sequence-integrity-unchecked, sequence-access-uncontrolled).
+- **Risk** — `score_genomic_risk(operation, sample_verdict,
+  sequence_verdict, reidentification)` → `GenomicRisk` (reidentification
+  35, sample/sequence 20/reason, usage-scope 15, retention 10).
+- `GenomicError`.
+- **Collision note:** `SampleVerdict`/`check_sample` collide with the
+  S174 bio module and are aliased as `GenomicSampleVerdict` /
+  `check_genomic_sample`.
+
+### S179 — Customs and border security
+- **Crossings** — `BorderCrossing(crossing_id, declared_cargo_verified,
+  traveler_documents_verified, inspection_capacity_adequate,
+  scanner_equipment_verified)`, `check_crossing` → `CrossingVerdict`
+  (cargo-unverified, traveler-documents-unverified,
+  inspection-capacity-inadequate, scanner-equipment-unverified).
+- **Declarations** — `CargoDeclaration(declaration_id, contents_matched,
+  customs_officer_reviewed, risk_screened, duties_assessed)`,
+  `check_declaration` → `DeclarationVerdict`
+  (declaration-contents-mismatched, declaration-unreviewed,
+  declaration-not-risk-screened, declaration-duties-unassessed).
+- **Risk** — `score_customs_risk(operation, crossing_verdict,
+  declaration_verdict, breach)` → `CustomsRisk` (breach 30,
+  crossing/declaration 20/reason, supply-chain 15,
+  reconciliation 10).
+- `CustomsError`.
+
+### S180 — Weather and meteorological-data security
+- **Observations** — `WeatherObservation(observation_id,
+  station_identity_verified, sensor_calibrated, reading_encrypted,
+  reading_authenticated)`, `check_observation` → `ObservationVerdict`
+  (station-unverified, sensor-uncalibrated, reading-unencrypted,
+  reading-unauthenticated).
+- **Forecasts** — `ForecastRecord(forecast_id, model_source_verified,
+  data_input_verified, integrity_checked,
+  distribution_authenticated)`, `check_forecast` → `ForecastVerdict`
+  (forecast-model-unverified, forecast-inputs-unverified,
+  forecast-integrity-unchecked,
+  forecast-distribution-unauthenticated).
+- **Risk** — `score_weather_risk(operation, observation_verdict,
+  forecast_verdict, data_tampering)` → `WeatherRisk` (tampering 30,
+  observation/forecast 20/reason, time-sync 15, archive 10).
+- `WeatherError`.
+
+### S181 — Law-enforcement and judicial security
+- **Evidence** — `EvidenceRecord(evidence_id, collected_securely,
+  sealed_and_logged, integrity_verified, access_restricted)`,
+  `check_evidence` → `EvidenceVerdict` (evidence-collection-insecure,
+  evidence-not-sealed, evidence-integrity-unverified,
+  evidence-access-unrestricted).
+- **Custody** — `CustodyEvent(event_id, detainee_identified,
+  transfer_documented, custody_location_verified,
+  authorized_personnel_only)`, `check_custody` → `CustodyVerdict`
+  (detainee-unidentified, transfer-undocumented,
+  custody-location-unverified, nonauthorized-access).
+- **Risk** — `score_law_enforcement_risk(operation, evidence_verdict,
+  custody_verdict, integrity_breach)` → `LawEnforcementRisk`
+  (breach 30, evidence/custody 20/reason, court-records 15,
+  personnel-credentials 10).
+- `LawEnforcementError`.
+
+**Principles (LL-37):** Emergency security is call and dispatch
+integrity; legal security is confidentiality and custody; genomic
+security is identification and provenance; customs security is
+inspection and declaration integrity; weather security is observation
+and forecast integrity; law-enforcement security is evidence and
+custody integrity.
+
+- Verified: 108 tests across the 6 S176–S181 suites pass
+  (emergency_security, legal_security, genomic_security,
+  customs_security, weather_security, law_enforcement_security).

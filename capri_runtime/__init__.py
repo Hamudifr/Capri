@@ -2115,6 +2115,79 @@ from .statistics_security import (
     score_statistics_risk,
 )
 
+from .emergency_security import (
+    EmergencyCall,
+    DispatchRecord,
+    EmergencyOperation,
+    EmergencyError,
+    CallVerdict,
+    DispatchVerdict,
+    EmergencyRisk,
+    check_call,
+    check_dispatch,
+    score_emergency_risk,
+)
+from .legal_security import (
+    CaseRecord,
+    DiscoveryRequest,
+    LegalOperation,
+    LegalError,
+    CaseVerdict,
+    DiscoveryVerdict,
+    LegalRisk,
+    check_case,
+    check_discovery,
+    score_legal_risk,
+)
+from .genomic_security import (
+    GenomeSample,
+    SequenceRecord,
+    GenomicOperation,
+    GenomicError,
+    SampleVerdict as GenomicSampleVerdict,
+    SequenceVerdict,
+    GenomicRisk,
+    check_sample as check_genomic_sample,
+    check_sequence,
+    score_genomic_risk,
+)
+from .customs_security import (
+    BorderCrossing,
+    CargoDeclaration,
+    CustomsOperation,
+    CustomsError,
+    CrossingVerdict,
+    DeclarationVerdict,
+    CustomsRisk,
+    check_crossing,
+    check_declaration,
+    score_customs_risk,
+)
+from .weather_security import (
+    WeatherObservation,
+    ForecastRecord,
+    WeatherOperation,
+    WeatherError,
+    ObservationVerdict,
+    ForecastVerdict,
+    WeatherRisk,
+    check_observation,
+    check_forecast,
+    score_weather_risk,
+)
+from .law_enforcement_security import (
+    EvidenceRecord,
+    CustodyEvent,
+    LawEnforcementOperation,
+    LawEnforcementError,
+    EvidenceVerdict,
+    CustodyVerdict,
+    LawEnforcementRisk,
+    check_evidence,
+    check_custody,
+    score_law_enforcement_risk,
+)
+
 __all__ = [
     "BudgetError",
     "BudgetExceededError",
@@ -3865,6 +3938,30 @@ __all__ = [
     "StatisticsError", "CensusVerdict", "ControlVerdict",
     "TabulationVerdict", "StatisticsRisk", "check_census", "check_control",
     "check_tabulation", "score_statistics_risk",
+    # S176-S181: emergency/PSAP, legal/e-discovery, genomic/bio-sequence,
+    # customs/border, weather/meteorological, and
+    # law-enforcement/judicial security
+    "EmergencyCall", "DispatchRecord", "EmergencyOperation",
+    "EmergencyError", "CallVerdict", "DispatchVerdict", "EmergencyRisk",
+    "check_call", "check_dispatch", "score_emergency_risk",
+    "CaseRecord", "DiscoveryRequest", "LegalOperation", "LegalError",
+    "CaseVerdict", "DiscoveryVerdict", "LegalRisk", "check_case",
+    "check_discovery", "score_legal_risk",
+    "GenomeSample", "SequenceRecord", "GenomicOperation", "GenomicError",
+    "GenomicSampleVerdict", "SequenceVerdict", "GenomicRisk",
+    "check_genomic_sample", "check_sequence", "score_genomic_risk",
+    "BorderCrossing", "CargoDeclaration", "CustomsOperation",
+    "CustomsError", "CrossingVerdict", "DeclarationVerdict",
+    "CustomsRisk", "check_crossing", "check_declaration",
+    "score_customs_risk",
+    "WeatherObservation", "ForecastRecord", "WeatherOperation",
+    "WeatherError", "ObservationVerdict", "ForecastVerdict",
+    "WeatherRisk", "check_observation", "check_forecast",
+    "score_weather_risk",
+    "EvidenceRecord", "CustodyEvent", "LawEnforcementOperation",
+    "LawEnforcementError", "EvidenceVerdict", "CustodyVerdict",
+    "LawEnforcementRisk", "check_evidence", "check_custody",
+    "score_law_enforcement_risk",
 ]
 from .cryptanalysis import (
     ApproximationTable,
