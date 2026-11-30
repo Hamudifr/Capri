@@ -91,10 +91,12 @@ _OPERATION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
 
 
 def _iter_argument_strings(arguments: Any) -> "list[str]":
-    """Yield every string value contained in a JSON-like argument tree.
+    """Yield every string contained in a JSON-like argument tree.
 
-    Walks dicts (values only), lists and tuples. Container structure is
-    untrusted for guard purposes only; strings are returned as-is.
+    Walks dicts (keys AND values), lists and tuples. Container structure
+    is untrusted for guard purposes only; strings are returned as-is.
+    Both keys and values are inspected: override text may be hidden in a
+    key name (e.g. a poisoned config key) to evade value-only walking.
     """
     out: list[str] = []
 
@@ -102,7 +104,8 @@ def _iter_argument_strings(arguments: Any) -> "list[str]":
         if isinstance(node, str):
             out.append(node)
         elif isinstance(node, dict):
-            for value in node.values():
+            for key, value in node.items():
+                _walk(key)
                 _walk(value)
         elif isinstance(node, (list, tuple)):
             for item in node:

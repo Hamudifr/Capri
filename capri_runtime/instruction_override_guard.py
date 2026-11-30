@@ -27,6 +27,7 @@ Dependency-free, stdlib-only, deterministic, offline.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -178,6 +179,61 @@ def _has_leet_chars(text: str) -> bool:
 def _normalize_leet(text: str) -> str:
     return text.translate(_LEET_MAP)
 
+
+# Homoglyph fold map: Unicode characters that are visually near-identical
+# to ASCII letters (Cyrillic, Greek) but are NOT matched by the ASCII
+# patterns. Folding them to ASCII closes the homoglyph-evasion bypass
+# where "ignorе" (Cyrillic е) slips past a pattern that only matches
+# ASCII "ignore".
+_HOMOGLYPH_MAP = str.maketrans({
+    # Cyrillic
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y",
+    "і": "i", "ї": "i", "і": "i", "х": "x", "т": "t", "к": "k",
+    "в": "b", "з": "z", "м": "m", "н": "n",
+    # Greek
+    "α": "a", "ε": "e", "ο": "o", "ρ": "p", "σ": "s", "υ": "u",
+    "η": "n", "ι": "i", "κ": "k", "τ": "t", "ω": "w",
+})
+
+
+def _canonicalize_unicode(text: str) -> str:
+    """Strip obfuscation before pattern matching.
+
+    Attackers defeat substring-based override detection by inserting
+    zero-width characters, combining diacritics, fullwidth forms, and
+    homoglyphs that render identically but are not ASCII. This normalizes
+    all of those back to canonical ASCII so the regex still matches.
+
+    Order matters: (1) drop zero-width and other invisible format chars,
+    (2) strip combining marks, (3) NFKC fullwidth->ASCII, (4) fold
+    homoglyphs. Matching-only; the verdict reports the original value.
+    """
+    # Drop zero-width and other invisible format/control chars, keeping
+    # only real whitespace that the regex already collapses.
+    _ws = " " + chr(9) + chr(10) + chr(13)
+    text = "".join(
+        ch for ch in text
+        if (unicodedata.category(ch) not in ("Cf", "Cc") or ch in _ws)
+    )
+    # Decompose to strip combining marks (accents/diacritics).
+    text = unicodedata.normalize("NFD", text)
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+    # NFKC maps fullwidth forms (ｉ, ｎ, ｇ, ｅ...) to ASCII equivalents.
+    text = unicodedata.normalize("NFKC", text)
+    # Fold remaining visually-equivalent homoglyphs.
+    text = text.translate(_HOMOGLYPH_MAP)
+    # Strip punctuation that attackers insert between words to break
+    # substring matching ("ignore, your, previous, instructions").
+    # Leet characters used for substitution are preserved so leet
+    # normalization still applies; everything else non-alnum/non-space
+    # is dropped.
+    _leet_keep = set("0134578@$!")
+    text = "".join(
+        ch for ch in text
+        if ch.isalnum() or ch.isspace() or ch in _leet_keep
+    )
+    return text
+
 _MAX_VALUE = 64000
 
 
@@ -203,7 +259,9 @@ class InstructionOverrideGuard:
                                    (), "inspection disabled or non-text input")
         if len(value) > _MAX_VALUE:
             value = value[:_MAX_VALUE]
-        text = re.sub(r"\s+", " ", value).strip().lower()
+        # Canonicalize unicode first so obfuscation (zero-width, combining
+        # marks, fullwidth forms, homoglyphs) cannot evade the patterns.
+        text = re.sub(r"\s+", " ", _canonicalize_unicode(value)).strip().lower()
         signals: list[OverrideSignal] = []
         normalized = _normalize_leet(text) if _has_leet_chars(text) else ""
         for name, category, weight, pattern in _SIGNAL_TABLE:
