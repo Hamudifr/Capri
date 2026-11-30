@@ -4599,3 +4599,23 @@ run integrity.
 - `MetaLearningConfig` / `check_config` - verifies task distribution defined, inner and outer loops configured, adaptation strategy set.
 - `MetaLearningRun` / `check_run` - verifies adaptation, generalization, and transfer.
 - `MetaLearningOperation` / `score_meta_learning_risk` - weighted risk (adaptation-failure 30; meta-validation-unperformed 15; overfitting-unchecked 10).
+
+## S257 - World-Model Engineering (`capri_runtime/world_model_engineering.py`)
+- `WorldModelConfig` / `check_config` - verifies dynamics modeled, simulation configured, prediction horizon set, consistency verified.
+- `WorldModelRun` / `check_run` - verifies prediction, simulation execution, and consistency.
+- `WorldModelOperation` / `score_world_model_risk` - weighted risk (model-failure 30; fidelity-unevaluated 15; uncertainty-unevaluated 10).
+
+## S258 - Neural-Symbolic Engineering (`capri_runtime/neural_symbolic_engineering.py`)
+- `NeuralSymbolicConfig` / `check_config` - verifies symbol vocabulary defined, neural coupling configured, reasoning bridge configured, constraints configured.
+- `NeuralSymbolicRun` / `check_run` - verifies symbolic reasoning executed, neural output, and constraints.
+- `NeuralSymbolicOperation` / `score_neural_symbolic_risk` - weighted risk (symbol-mismatch 30; bridge-unverified 15; consistency-unchecked 10).
+
+## S259 - Planning Engineering (`capri_runtime/planning_engineering.py`)
+- `PlannerConfig` / `check_config` - verifies goal decomposed, action space defined, search strategy set, plan validation configured.
+- `PlannerRun` / `check_run` - verifies plan generation, validation, and replanning check.
+- `PlannerOperation` / `score_planning_risk` - weighted risk (plan-failure 30; goal-unverified 15; cost-unbounded 10).
+
+## S260 - Reward-Model Engineering (`capri_runtime/reward_model_engineering.py`)
+- `RewardModelConfig` / `check_config` - verifies preference data prepared, reward model trained, calibration configured, hacking defense configured.
+- `RewardModelRun` / `check_run` - verifies reward, hacking check, and calibration.
+- `RewardModelOperation` / `score_reward_model_risk` - weighted risk (reward-misspecification 30; generalization-unchecked 15; degeneracy-unchecked 10).
