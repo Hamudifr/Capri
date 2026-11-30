@@ -1779,3 +1779,64 @@ and add the alias to `__all__`.
 owns it — verify the module inventory (and run the filename-existence
 guard) before writing, and restore any file the scan failed to flag
 as covered.
+
+## LL-41 — Petroleum/refining, chemical/industrial-lab, natural-hazard/disaster, judicial/court, military/defense, and intelligence/espionage security
+
+Six more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules.
+
+1. **Petroleum, oil/gas, and refining security is operational and
+   process integrity** — extraction-facility access/safety/
+   environmental/systems posture, refinery process-control/safety-
+   interlock/product-integrity/audit, pipeline integrity, and compliance.
+2. **Chemical manufacturing and industrial-laboratory security is
+   process and material accountability** — production-facility access/
+   process-control/safety/environmental posture, hazardous-material
+   inventory/storage/handling/transfer, laboratory access, and compliance.
+3. **Natural-hazard and disaster-response security is alert and
+   response integrity** — hazard-alert detection/authentication/
+   distribution/public-communication, response-resource dispatch/
+   integrity/communications/redeployment, evacuation systems, and
+   situational awareness.
+4. **Judicial and court-system security is docket and hearing
+   integrity** — case-docket integrity/access/audit/confidentiality,
+   hearing proceeding-integrity/recording/participant-access/ruling,
+   officer credentials, and public-record integrity.
+5. **Military and defense-operations security is base and combat-system
+   integrity** — base perimeter/access/surveillance/systems, combat-
+   system command-authorization/secured/integrity/access, command-and-
+   control, and personnel credentials.
+6. **Intelligence and espionage security is classified-information and
+   agent integrity** — classified-document classification-enforcement/
+   clearance/access/handling-audit, agent identity-protection/
+   communications/record-access/handling, operation-plan security, and
+   counterintelligence.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (facility/refinery/operation,
+facility/material/operation, alert/resource/operation,
+docket/hearing/operation, base/system/operation, document/agent/
+operation)? (b) what validates it (facility access, material inventory,
+alert authentication, docket integrity, base perimeter, classification
+enforcement)? (c) what are the risk factors and domain "event" flags
+(operational incident, material diversion, alert spoofing, record
+tampering, system compromise, intelligence exposure)? Encode the answer
+as an executable, tested model.
+
+**Rule:** Domain "event" flags must remain specific to each domain's
+severest failure mode. Reusing a generic flag across unrelated domains
+defeats the domain modeling.
+
+**Implementation detail (RECURRING):** This wave produced the highest
+collision count yet (12) because the modules reuse common verdict and
+check names (`FacilityVerdict`, `check_facility`, `MaterialVerdict`,
+`AlertVerdict`, `SystemVerdict`, `AgentVerdict`, `DocumentVerdict`,
+`check_agent`, `check_document`). The AST collision scan runs before
+every wiring pass and surfaces these; alias every collision at import
+(e.g. `FacilityVerdict as PetroleumFacilityVerdict`) and add the alias
+to `__all__`. Only `judicial_security` had no collisions.
+
+**Rule:** A new domain module is only "new" if no existing module
+owns it — verify the module inventory (and run the filename-existence
+guard) before writing, and restore any file the scan failed to flag
+as covered.

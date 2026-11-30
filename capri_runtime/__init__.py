@@ -2419,6 +2419,79 @@ from .faith_security import (
     score_faith_risk,
 )
 
+from .petroleum_security import (
+    ExtractionFacility,
+    RefineryOperation,
+    PetroleumOperation,
+    PetroleumError,
+    FacilityVerdict as PetroleumFacilityVerdict,
+    RefineryVerdict,
+    PetroleumRisk,
+    check_facility as check_petroleum_facility,
+    check_refinery,
+    score_petroleum_risk,
+)
+from .chemical_security import (
+    ProductionFacility,
+    HazardousMaterial,
+    ChemicalOperation,
+    ChemicalError,
+    FacilityVerdict as ChemicalFacilityVerdict,
+    MaterialVerdict as ChemicalMaterialVerdict,
+    ChemicalRisk,
+    check_facility as check_chemical_facility,
+    check_material as check_chemical_material,
+    score_chemical_risk,
+)
+from .disaster_security import (
+    HazardAlert,
+    ResponseResource,
+    DisasterOperation,
+    DisasterError,
+    AlertVerdict as DisasterAlertVerdict,
+    ResourceVerdict,
+    DisasterRisk,
+    check_alert as check_disaster_alert,
+    check_resource,
+    score_disaster_risk,
+)
+from .judicial_security import (
+    CaseDocket,
+    HearingSession,
+    JudicialOperation,
+    JudicialError,
+    DocketVerdict,
+    HearingVerdict,
+    JudicialRisk,
+    check_docket,
+    check_hearing,
+    score_judicial_risk,
+)
+from .military_security import (
+    MilitaryBase,
+    CombatSystem,
+    MilitaryOperation,
+    MilitaryError,
+    BaseVerdict,
+    SystemVerdict as MilitarySystemVerdict,
+    MilitaryRisk,
+    check_base,
+    check_system as check_military_system,
+    score_military_risk,
+)
+from .intelligence_security import (
+    ClassifiedDocument,
+    AgentRecord,
+    IntelligenceOperation,
+    IntelligenceError,
+    DocumentVerdict as IntelligenceDocumentVerdict,
+    AgentVerdict as IntelligenceAgentVerdict,
+    IntelligenceRisk,
+    check_document as check_intelligence_document,
+    check_agent as check_intelligence_agent,
+    score_intelligence_risk,
+)
+
 __all__ = [
     "BudgetError",
     "BudgetExceededError",
@@ -4267,6 +4340,32 @@ __all__ = [
     "DonationRecord", "CommunityRecord", "FaithOperation",
     "FaithError", "DonationVerdict", "CommunityVerdict", "FaithRisk",
     "check_donation", "check_community", "score_faith_risk",
+    # S201-S206: petroleum/refining, chemical/industrial-lab,
+    # natural-hazard/disaster, judicial/court, military/defense, and
+    # intelligence/espionage security
+    "ExtractionFacility", "RefineryOperation", "PetroleumOperation",
+    "PetroleumError", "PetroleumFacilityVerdict", "RefineryVerdict",
+    "PetroleumRisk", "check_petroleum_facility", "check_refinery",
+    "score_petroleum_risk",
+    "ProductionFacility", "HazardousMaterial", "ChemicalOperation",
+    "ChemicalError", "ChemicalFacilityVerdict", "ChemicalMaterialVerdict",
+    "ChemicalRisk", "check_chemical_facility", "check_chemical_material",
+    "score_chemical_risk",
+    "HazardAlert", "ResponseResource", "DisasterOperation",
+    "DisasterError", "DisasterAlertVerdict", "ResourceVerdict",
+    "DisasterRisk", "check_disaster_alert", "check_resource",
+    "score_disaster_risk",
+    "CaseDocket", "HearingSession", "JudicialOperation", "JudicialError",
+    "DocketVerdict", "HearingVerdict", "JudicialRisk", "check_docket",
+    "check_hearing", "score_judicial_risk",
+    "MilitaryBase", "CombatSystem", "MilitaryOperation", "MilitaryError",
+    "BaseVerdict", "MilitarySystemVerdict", "MilitaryRisk", "check_base",
+    "check_military_system", "score_military_risk",
+    "ClassifiedDocument", "AgentRecord", "IntelligenceOperation",
+    "IntelligenceError", "IntelligenceDocumentVerdict",
+    "IntelligenceAgentVerdict", "IntelligenceRisk",
+    "check_intelligence_document", "check_intelligence_agent",
+    "score_intelligence_risk",
 ]
 from .cryptanalysis import (
     ApproximationTable,

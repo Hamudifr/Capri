@@ -3637,3 +3637,131 @@ security is donation and community integrity.
 - Verified: 108 tests across the 6 S195–S200 suites pass
   (banking_security, hospital_security, education_security,
   hospitality_security, labor_security, faith_security).
+
+## S201–S206: Petroleum/refining, chemical/industrial-lab, natural-hazard/disaster, judicial/court, military/defense, and intelligence/espionage security
+
+### S201 — Petroleum, oil/gas, and refining security
+- **Facilities** — `ExtractionFacility(facility_id, access_controlled,
+  safety_systems_verified, environmental_controls_verified,
+  systems_access_controlled)`, `check_facility` →
+  `PetroleumFacilityVerdict` (facility-access-uncontrolled,
+  safety-systems-unverified, environmental-controls-unverified,
+  systems-access-uncontrolled).
+- **Refineries** — `RefineryOperation(refinery_id, process_control_secured,
+  safety_interlocks_verified, product_integrity_checked, audit_logged)`,
+  `check_refinery` → `RefineryVerdict` (process-control-unsecured,
+  safety-interlocks-unverified, product-integrity-unchecked,
+  refinery-not-audited).
+- **Risk** — `score_petroleum_risk(operation, facility_verdict,
+  refinery_verdict, incident)` → `PetroleumRisk` (incident 30,
+  facility/refinery 20/reason, pipeline 15, compliance 10).
+- `PetroleumError`.
+- **Collision note:** `FacilityVerdict`, `check_facility` collide and
+  are aliased as `PetroleumFacilityVerdict`,
+  `check_petroleum_facility`.
+
+### S202 — Chemical manufacturing and industrial-laboratory security
+- **Facilities** — `ProductionFacility(facility_id, access_controlled,
+  process_control_secured, safety_systems_verified,
+  environmental_controls_verified)`, `check_facility` →
+  `ChemicalFacilityVerdict` (facility-access-uncontrolled,
+  process-control-unsecured, safety-systems-unverified,
+  environmental-controls-unverified).
+- **Materials** — `HazardousMaterial(material_id, inventory_accounted,
+  storage_secured, handling_procedures_verified, transfer_documented)`,
+  `check_material` → `ChemicalMaterialVerdict`
+  (material-inventory-unaccounted, material-storage-unsecured,
+  handling-procedures-unverified, material-transfer-undocumented).
+- **Risk** — `score_chemical_risk(operation, facility_verdict,
+  material_verdict, diversion)` → `ChemicalRisk` (diversion 30,
+  facility/material 20/reason, laboratory 15, compliance 10).
+- `ChemicalError`.
+- **Collision note:** `FacilityVerdict`, `MaterialVerdict`,
+  `check_facility`, `check_material` collide and are aliased as
+  `ChemicalFacilityVerdict`, `ChemicalMaterialVerdict`,
+  `check_chemical_facility`, `check_chemical_material`.
+
+### S203 — Natural-hazard and disaster-response security
+- **Alerts** — `HazardAlert(alert_id, detection_verified,
+  alert_authenticated, distribution_verified,
+  public_communication_secured)`, `check_alert` →
+  `DisasterAlertVerdict` (hazard-detection-unverified,
+  alert-unauthenticated, alert-distribution-unverified,
+  public-communication-unsecured).
+- **Resources** — `ResponseResource(resource_id, dispatch_verified,
+  resource_integrity_checked, communications_secured,
+  redeployment_audited)`, `check_resource` → `ResourceVerdict`
+  (resource-dispatch-unverified, resource-integrity-unchecked,
+  resource-communications-unsecured, resource-redeployment-unaudited).
+- **Risk** — `score_disaster_risk(operation, alert_verdict,
+  resource_verdict, spoofing)` → `DisasterRisk` (spoofing 30,
+  alert/resource 20/reason, evacuation 15, situational-awareness 10).
+- `DisasterError`.
+- **Collision note:** `AlertVerdict`, `check_alert` collide and are
+  aliased as `DisasterAlertVerdict`, `check_disaster_alert`.
+
+### S204 — Judicial and court-system security
+- **Dockets** — `CaseDocket(docket_id, record_integrity_verified,
+  access_restricted, audit_logged, confidentiality_protected)`,
+  `check_docket` → `DocketVerdict` (docket-integrity-unverified,
+  docket-access-unrestricted, docket-not-audited,
+  docket-confidentiality-unprotected).
+- **Hearings** — `HearingSession(hearing_id, proceeding_integrity_verified,
+  recording_secured, participant_access_controlled,
+  ruling_integrity_checked)`, `check_hearing` → `HearingVerdict`
+  (proceeding-integrity-unverified, hearing-recording-unsecured,
+  participant-access-uncontrolled, ruling-integrity-unchecked).
+- **Risk** — `score_judicial_risk(operation, docket_verdict,
+  hearing_verdict, tampering)` → `JudicialRisk` (tampering 30,
+  docket/hearing 20/reason, officer-credentials 15,
+  public-record-integrity 10).
+- `JudicialError`.
+
+### S205 — Military and defense-operations security
+- **Bases** — `MilitaryBase(base_id, perimeter_secured, access_controlled,
+  surveillance_active, systems_access_controlled)`, `check_base` →
+  `BaseVerdict` (base-perimeter-unsecured, base-access-uncontrolled,
+  base-surveillance-inactive, base-systems-uncontrolled).
+- **Systems** — `CombatSystem(system_id, command_authorization_verified,
+  systems_secured, integrity_checked, access_controlled)`,
+  `check_system` → `MilitarySystemVerdict` (system-command-unauthorized,
+  system-unsecured, system-integrity-unchecked,
+  system-access-uncontrolled).
+- **Risk** — `score_military_risk(operation, base_verdict,
+  system_verdict, compromise)` → `MilitaryRisk` (compromise 30,
+  base/system 20/reason, command-control 15, personnel-credentials 10).
+- `MilitaryError`.
+- **Collision note:** `SystemVerdict`, `check_system` collide and are
+  aliased as `MilitarySystemVerdict`, `check_military_system`.
+
+### S206 — Intelligence and espionage security
+- **Documents** — `ClassifiedDocument(document_id,
+  classification_enforced, clearance_verified, access_restricted,
+  handling_audited)`, `check_document` →
+  `IntelligenceDocumentVerdict` (classification-not-enforced,
+  clearance-unverified, document-access-unrestricted,
+  document-handling-unaudited).
+- **Agents** — `AgentRecord(agent_id, identity_protected,
+  communications_secured, access_restricted, handling_audited)`,
+  `check_agent` → `IntelligenceAgentVerdict` (agent-identity-unprotected,
+  agent-communications-unsecured, agent-record-access-unrestricted,
+  agent-handling-unaudited).
+- **Risk** — `score_intelligence_risk(operation, document_verdict,
+  agent_verdict, exposure)` → `IntelligenceRisk` (exposure 30,
+  document/agent 20/reason, operation-plan 15, counterintelligence 10).
+- `IntelligenceError`.
+- **Collision note:** `AgentVerdict`, `DocumentVerdict`, `check_agent`,
+  `check_document` collide and are aliased as
+  `IntelligenceAgentVerdict`, `IntelligenceDocumentVerdict`,
+  `check_intelligence_agent`, `check_intelligence_document`.
+
+**Principles (LL-41):** Petroleum security is operational and process
+integrity; chemical security is process and material accountability;
+disaster security is alert and response integrity; judicial security is
+docket and hearing integrity; military security is base and combat-
+system integrity; intelligence security is classified-information and
+agent integrity.
+
+- Verified: 108 tests across the 6 S201–S206 suites pass
+  (petroleum_security, chemical_security, disaster_security,
+  judicial_security, military_security, intelligence_security).
