@@ -1652,3 +1652,70 @@ import and add the alias to `__all__`.
 **Rule:** A new domain module is only "new" if no existing module
 owns it — verify the module inventory before writing, and restore any
 file the scan failed to flag as covered.
+
+## LL-39 — Aerospace/launch, mass-transit, environment/wildlife, immigration/identity-documents, tax/fiscal, corrections/detention, and commerce/marketplace security
+
+Seven more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules.
+
+1. **Aerospace and launch-operations security is command and link
+   integrity** — vehicle command authentication, flight-software/
+   payload/range-safety verification, space-link encryption/
+   authentication/ground-station/command-integrity, mission
+   authorization, and telemetry validation.
+2. **Mass-transit security is vehicle and facility integrity** —
+   transit-vehicle access/control-systems/passenger-monitoring/
+   maintenance, station access/surveillance/emergency/baggage-
+   screening, schedule integrity, and operator credentialing.
+3. **Environmental and wildlife-protection security is data and
+   boundary integrity** — monitoring-station data authentication/
+   encryption/tamper-detection/access, protection-zone boundary/access/
+   patrol/intrusion posture, compliance, and incident response.
+4. **Immigration and identity-document security is document and
+   adjudication integrity** — document authenticity/issuer/integrity/
+   access, adjudication applicant-identity/decision-integrity/audit/
+   access, registry integrity, and biometric verification.
+5. **Tax and fiscal-administration security is filing and revenue
+   integrity** — filing integrity/taxpayer-identity/encryption/access,
+   revenue amount/payment-authentication/reconciliation/audit,
+   reporting integrity, and system access.
+6. **Corrections and detention-facility security is facility and
+   custody integrity** — facility perimeter/access/surveillance/
+   systems, inmate identity/custody-class/movement/record-access,
+   staff credentialing, and release authorization.
+7. **Commerce and online-marketplace security is transaction and
+   seller integrity** — transaction payment-authentication/
+   integrity/dispute/encryption, seller identity/listings-authenticity/
+   access/reputation, fraud detection, and buyer protection.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (vehicle/link/operation,
+vehicle/station/operation, station/zone/operation,
+document/case/operation, filing/revenue/operation,
+facility/inmate/operation, transaction/seller/operation)? (b) what
+validates it (command authentication, station surveillance, sensor-data
+authentication, document authenticity, filing integrity, perimeter
+security, payment authentication)? (c) what are the risk factors and
+domain "event" flags (command injection, facility intrusion, wildlife
+poaching, document forgery, tax fraud, escape incident, marketplace
+fraud)? Encode the answer as an executable, tested model.
+
+**Rule:** Domain "event" flags must remain specific to each domain's
+severest failure mode. Reusing a generic flag across unrelated domains
+defeats the domain modeling.
+
+**Implementation detail (RECURRING, IMPORTANT):** Two modules in this
+wave were initially written over existing modules (`wireless_security`
+and `maritime_security` already existed and were wired into
+`__init__.py`). The coverage scan's substring matches
+(`wirelesssecurityerror`, `maritimerisk`) were missed as existing-module
+ownership. Both were restored via `git checkout HEAD -- <path>` and the
+domains were re-picked with **filename-existence guards**
+(`[ -f capri_runtime/<name>.py ] && ABORT || cat > ...`). **Lesson:
+always guard a new module write with an explicit filename-existence
+check, and treat any substring hit in the coverage scan as a possible
+existing module — verify before writing.**
+
+**Rule:** A new domain module is only "new" if no existing module
+owns it — verify the module inventory before writing, and restore any
+file the scan failed to flag as covered.

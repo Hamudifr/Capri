@@ -3392,3 +3392,131 @@ integrity; ICS security is controller and network integrity.
 - Verified: 108 tests across the 6 S182–S187 suites pass
   (retail_security, logistics_security, agriculture_security,
   mining_security, water_security, ics_security).
+
+## S188–S194: Aerospace/launch, mass-transit, environment/wildlife, immigration/identity-documents, tax/fiscal, corrections/detention, and commerce/marketplace security
+
+### S188 — Aerospace and launch-operations security
+- **Vehicles** — `LaunchVehicle(vehicle_id, command_authenticated,
+  flight_software_verified, payload_integrity_checked,
+  range_safety_verified)`, `check_vehicle` → `VehicleVerdict`
+  (vehicle-command-unauthenticated, flight-software-unverified,
+  payload-integrity-unchecked, range-safety-unverified).
+- **Links** — `SpaceLink(link_id, encryption_enabled,
+  authentication_enabled, ground_station_verified,
+  command_integrity_checked)`, `check_space_link` →
+  `AerospaceLinkVerdict` (space-link-unencrypted,
+  space-link-unauthenticated, ground-station-unverified,
+  command-integrity-unchecked).
+- **Risk** — `score_aerospace_risk(operation, vehicle_verdict,
+  link_verdict, command_injection)` → `AerospaceRisk` (injection 30,
+  vehicle/link 20/reason, authorization 15, telemetry 10).
+- `AerospaceError`.
+
+### S189 — Mass-transit security
+- **Vehicles** — `TransitVehicle(vehicle_id, access_controlled,
+  control_systems_secured, passenger_area_monitored,
+  maintenance_verified)`, `check_vehicle` → `TransitVehicleVerdict`
+  (vehicle-access-uncontrolled, vehicle-control-unsecured,
+  passenger-area-unmonitored, vehicle-maintenance-unverified).
+- **Stations** — `TransitStation(station_id, access_controlled,
+  surveillance_active, emergency_systems_verified,
+  baggage_screening_active)`, `check_station` → `StationVerdict`
+  (station-access-uncontrolled, station-surveillance-inactive,
+  emergency-systems-unverified, baggage-screening-inactive).
+- **Risk** — `score_transit_risk(operation, vehicle_verdict,
+  station_verdict, intrusion)` → `TransitRisk` (intrusion 30,
+  vehicle/station 20/reason, schedule 15, credentials 10).
+- `TransitError`.
+
+### S190 — Environmental and wildlife-protection security
+- **Stations** — `MonitoringStation(station_id, sensor_data_authenticated,
+  data_encrypted_in_transit, tamper_detected, station_access_controlled)`,
+  `check_station` → `EnvironmentStationVerdict` (sensor-data-
+  unauthenticated, data-unencrypted-in-transit, sensor-tamper-
+  undetected, station-access-uncontrolled).
+- **Zones** — `ProtectionZone(zone_id, boundary_monitored,
+  access_controlled, patrol_active, intrusion_detected)`,
+  `check_zone` → `ZoneVerdict` (boundary-unmonitored,
+  zone-access-uncontrolled, patrol-inactive, intrusion-undetected).
+- **Risk** — `score_environment_risk(operation, station_verdict,
+  zone_verdict, poaching)` → `EnvironmentRisk` (poaching 30,
+  station/zone 20/reason, compliance 15, incident-response 10).
+- `EnvironmentError`.
+
+### S191 — Immigration and identity-document security
+- **Documents** — `IdentityDocument(document_id, document_authentic,
+  issuer_verified, integrity_verified, access_restricted)`,
+  `check_document` → `DocumentVerdict` (document-not-authentic,
+  issuer-unverified, document-integrity-unverified,
+  document-access-unrestricted).
+- **Adjudication** — `AdjudicationRecord(case_id,
+  applicant_identity_verified, decision_integrity_checked,
+  audit_logged, access_controlled)`, `check_adjudication` →
+  `AdjudicationVerdict` (applicant-identity-unverified,
+  decision-integrity-unchecked, adjudication-not-audited,
+  adjudication-access-uncontrolled).
+- **Risk** — `score_immigration_risk(operation, document_verdict,
+  adjudication_verdict, forgery)` → `ImmigrationRisk` (forgery 30,
+  document/adjudication 20/reason, registry 15, biometric 10).
+- `ImmigrationError`.
+
+### S192 — Tax and fiscal-administration security
+- **Filings** — `TaxFiling(filing_id, filing_integrity_verified,
+  taxpayer_identity_verified, data_encrypted, access_restricted)`,
+  `check_filing` → `FilingVerdict` (filing-integrity-unverified,
+  taxpayer-identity-unverified, filing-data-unencrypted,
+  filing-access-unrestricted).
+- **Revenue** — `RevenueRecord(record_id, amount_verified,
+  payment_authenticated, reconciliation_performed, audit_logged)`,
+  `check_revenue` → `RevenueVerdict` (revenue-amount-unverified,
+  payment-unauthenticated, reconciliation-not-performed,
+  revenue-not-audited).
+- **Risk** — `score_tax_risk(operation, filing_verdict,
+  revenue_verdict, fraud)` → `TaxRisk` (fraud 30, filing/revenue
+  20/reason, reporting 15, system-access 10).
+- `TaxError`.
+
+### S193 — Corrections and detention-facility security
+- **Facilities** — `FacilityRecord(facility_id, perimeter_secured,
+  access_controlled, surveillance_active, systems_access_controlled)`,
+  `check_facility` → `CorrectionsFacilityVerdict` (perimeter-unsecured,
+  facility-access-uncontrolled, surveillance-inactive,
+  systems-access-uncontrolled).
+- **Inmates** — `InmateRecord(inmate_id, identity_verified,
+  custody_class_correct, movement_documented,
+  record_access_restricted)`, `check_inmate` → `InmateVerdict`
+  (inmate-identity-unverified, custody-class-incorrect,
+  movement-undocumented, record-access-unrestricted).
+- **Risk** — `score_corrections_risk(operation, facility_verdict,
+  inmate_verdict, escape)` → `CorrectionsRisk` (escape 30,
+  facility/inmate 20/reason, credentials 15, release-auth 10).
+- `CorrectionsError`.
+
+### S194 — Commerce and online-marketplace security
+- **Transactions** — `CommerceTransaction(transaction_id,
+  payment_authenticated, transaction_integrity_verified,
+  dispute_recorded, data_encrypted)`, `check_transaction` →
+  `CommerceTransactionVerdict` (payment-unauthenticated,
+  transaction-integrity-unverified, dispute-not-recorded,
+  transaction-data-unencrypted).
+- **Sellers** — `SellerRecord(seller_id, identity_verified,
+  listings_authenticity_checked, access_controlled,
+  reputation_audited)`, `check_seller` → `SellerVerdict`
+  (seller-identity-unverified, listings-authenticity-unchecked,
+  seller-access-uncontrolled, seller-reputation-unaudited).
+- **Risk** — `score_commerce_risk(operation, transaction_verdict,
+  seller_verdict, fraud)` → `CommerceRisk` (fraud 30,
+  transaction/seller 20/reason, fraud-detected 15, buyer-protection 10).
+- `CommerceError`.
+
+**Principles (LL-39):** Aerospace security is command and link
+integrity; mass-transit security is vehicle and facility integrity;
+environment security is data and boundary integrity; immigration
+security is document and adjudication integrity; tax security is filing
+and revenue integrity; corrections security is facility and custody
+integrity; commerce security is transaction and seller integrity.
+
+- Verified: 126 tests across the 7 S188–S194 suites pass
+  (aerospace_security, transit_security, environment_security,
+  immigration_security, tax_security, corrections_security,
+  commerce_security).
