@@ -2188,6 +2188,79 @@ from .law_enforcement_security import (
     score_law_enforcement_risk,
 )
 
+from .retail_security import (
+    POSTerminal,
+    CustomerRecord,
+    RetailOperation,
+    RetailError,
+    TerminalVerdict,
+    CustomerVerdict,
+    RetailRisk,
+    check_terminal,
+    check_customer,
+    score_retail_risk,
+)
+from .logistics_security import (
+    Warehouse,
+    FreightShipment,
+    LogisticsOperation,
+    LogisticsError,
+    WarehouseVerdict,
+    ShipmentVerdict,
+    LogisticsRisk,
+    check_warehouse,
+    check_shipment,
+    score_logistics_risk,
+)
+from .agriculture_security import (
+    CropOperation,
+    LivestockOperation,
+    AgriFoodOperation,
+    AgricultureError,
+    CropVerdict,
+    LivestockVerdict,
+    AgricultureRisk,
+    check_crop,
+    check_livestock,
+    score_agriculture_risk,
+)
+from .mining_security import (
+    ExtractionSite,
+    MaterialBatch,
+    MiningOperation,
+    MiningError,
+    SiteVerdict,
+    BatchVerdict,
+    MiningRisk,
+    check_site,
+    check_batch,
+    score_mining_risk,
+)
+from .water_security import (
+    TreatmentFacility,
+    WaterDistribution,
+    WaterOperation,
+    WaterError,
+    FacilityVerdict,
+    NetworkVerdict as WaterNetworkVerdict,
+    WaterRisk,
+    check_facility,
+    check_network as check_water_network,
+    score_water_risk,
+)
+from .ics_security import (
+    ICSController,
+    ICSNetwork,
+    ICSOperation,
+    ICSError,
+    ControllerVerdict as ICSControllerVerdict,
+    NetworkVerdict as ICSNetworkVerdict,
+    ICSSecurityRisk,
+    check_controller as check_ics_controller,
+    check_network as check_ics_network,
+    score_ics_risk,
+)
+
 __all__ = [
     "BudgetError",
     "BudgetExceededError",
@@ -3962,6 +4035,28 @@ __all__ = [
     "LawEnforcementError", "EvidenceVerdict", "CustodyVerdict",
     "LawEnforcementRisk", "check_evidence", "check_custody",
     "score_law_enforcement_risk",
+    # S182-S187: retail/POS, logistics/supply-chain, agriculture/agri-food,
+    # mining/extraction, water/wastewater, and industrial-control (ICS)
+    "POSTerminal", "CustomerRecord", "RetailOperation", "RetailError",
+    "TerminalVerdict", "CustomerVerdict", "RetailRisk",
+    "check_terminal", "check_customer", "score_retail_risk",
+    "Warehouse", "FreightShipment", "LogisticsOperation",
+    "LogisticsError", "WarehouseVerdict", "ShipmentVerdict",
+    "LogisticsRisk", "check_warehouse", "check_shipment",
+    "score_logistics_risk",
+    "CropOperation", "LivestockOperation", "AgriFoodOperation",
+    "AgricultureError", "CropVerdict", "LivestockVerdict",
+    "AgricultureRisk", "check_crop", "check_livestock",
+    "score_agriculture_risk",
+    "ExtractionSite", "MaterialBatch", "MiningOperation", "MiningError",
+    "SiteVerdict", "BatchVerdict", "MiningRisk", "check_site",
+    "check_batch", "score_mining_risk",
+    "TreatmentFacility", "WaterDistribution", "WaterOperation",
+    "WaterError", "FacilityVerdict", "WaterNetworkVerdict", "WaterRisk",
+    "check_facility", "check_water_network", "score_water_risk",
+    "ICSController", "ICSNetwork", "ICSOperation", "ICSError",
+    "ICSControllerVerdict", "ICSNetworkVerdict", "ICSSecurityRisk",
+    "check_ics_controller", "check_ics_network", "score_ics_risk",
 ]
 from .cryptanalysis import (
     ApproximationTable,

@@ -1593,3 +1593,62 @@ that the individual object checks cannot see.
 **Rule:** A new domain module is only "new" if no existing module
 owns it — verify the module inventory before writing, and restore any
 file the scan failed to flag as covered.
+
+## LL-38 — Retail/POS, logistics/supply-chain, agriculture/agri-food, mining/extraction, water/wastewater, and industrial-control (ICS) security
+
+Six more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules.
+
+1. **Retail and point-of-sale security is transaction and data
+   integrity** — POS-terminal encryption/payment-data handling/access/
+   patching, customer-data encryption/access/audit/PCI scope, stock
+   inventory verification, and refund control.
+2. **Logistics and supply-chain security is custody and traceability** —
+   warehouse access/inventory/segregation/audit, shipment
+   chain-of-custody/tamper-evidence/secure-transport/delivery
+   confirmation, supplier verification, and customs documentation.
+3. **Agriculture and agri-food security is provenance and
+   traceability** — seed provenance, pesticide recording, harvest
+   traceability, storage temperature, animal identification,
+   vaccination, movement, and feed provenance, plus food-safety
+   inspection and recall traceability.
+4. **Mining and extraction security is operational and material
+   integrity** — site access/permits/safety monitoring/environmental
+   controls, material-batch origin/quantity/composition/sealed
+   transport, worker training, and compliance auditing.
+5. **Water and wastewater security is treatment and distribution
+   integrity** — facility access/treatment/monitoring/chemical
+   inventory, network pressure/integrity/tamper-detection/sampling,
+   source protection, and contamination posture.
+6. **Industrial-control (ICS/SCADA/PLC) security is controller and
+   network integrity** — controller firmware/authentication/patching/
+   default-credential posture, network IT-segmentation/protocol
+   whitelisting/intrusion-detection/remote-access control, safety
+   interlocks, and change-management auditing.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (terminal/customer/operation,
+warehouse/shipment/operation, crop/livestock/operation,
+site/batch/operation, facility/network/operation,
+controller/network/operation)? (b) what validates it (POS encryption,
+shipment custody, seed provenance, site permits, treatment
+monitoring, controller firmware)? (c) what are the risk factors and
+domain "event" flags (card compromise, cargo theft, food contamination,
+material diversion, water contamination, controller compromise)?
+Encode the answer as an executable, tested model.
+
+**Rule:** Domain "event" flags must be specific to each domain's
+severest failure mode — card compromise, cargo theft, food
+contamination, material diversion, water contamination, controller
+compromise. Never reuse a generic flag across unrelated domains.
+
+**Implementation detail:** Two of these modules need aliased exports
+because their verdict names collide with existing modules
+(`NetworkVerdict` collides across water/ICS; `check_controller` /
+`ControllerVerdict` collide for ICS). The AST collision scan runs
+before every wiring pass and surfaces these; alias every collision at
+import and add the alias to `__all__`.
+
+**Rule:** A new domain module is only "new" if no existing module
+owns it — verify the module inventory before writing, and restore any
+file the scan failed to flag as covered.

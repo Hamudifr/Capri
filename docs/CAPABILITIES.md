@@ -3279,3 +3279,116 @@ custody integrity.
 - Verified: 108 tests across the 6 S176–S181 suites pass
   (emergency_security, legal_security, genomic_security,
   customs_security, weather_security, law_enforcement_security).
+
+## S182–S187: Retail/POS, logistics/supply-chain, agriculture/agri-food, mining/extraction, water/wastewater, and industrial-control (ICS) security
+
+### S182 — Retail and point-of-sale security
+- **Terminals** — `POSTerminal(terminal_id, encrypted,
+  payment_data_not_stored, access_controlled, patched)`,
+  `check_terminal` → `TerminalVerdict` (terminal-unencrypted,
+  payment-data-stored, terminal-access-uncontrolled,
+  terminal-unpatched).
+- **Customers** — `CustomerRecord(record_id, encryption_at_rest,
+  access_restricted, audit_logged, pci_scoped)`, `check_customer` →
+  `CustomerVerdict` (customer-data-unencrypted,
+  customer-access-unrestricted, customer-not-audited,
+  customer-out-of-pci-scope).
+- **Risk** — `score_retail_risk(operation, terminal_verdict,
+  customer_verdict, card_compromise)` → `RetailRisk` (card 30,
+  terminal/customer 20/reason, inventory 15, refund 10).
+- `RetailError`.
+
+### S183 — Logistics and supply-chain security
+- **Warehouses** — `Warehouse(warehouse_id, access_controlled,
+  inventory_system_verified, cargo_segregated, audit_logged)`,
+  `check_warehouse` → `WarehouseVerdict` (warehouse-access-uncontrolled,
+  inventory-unverified, cargo-unsegregated, warehouse-not-audited).
+- **Shipments** — `FreightShipment(shipment_id, chain_of_custody_verified,
+  tracking_tamper_evident, transport_secured, delivery_confirmed)`,
+  `check_shipment` → `ShipmentVerdict` (shipment-custody-unverified,
+  shipment-tracking-tamperable, transport-unsecured,
+  delivery-unconfirmed).
+- **Risk** — `score_logistics_risk(operation, warehouse_verdict,
+  shipment_verdict, cargo_theft)` → `LogisticsRisk` (theft 30,
+  warehouse/shipment 20/reason, supplier 15, customs-docs 10).
+- `LogisticsError`.
+
+### S184 — Agriculture and agri-food security
+- **Crops** — `CropOperation(operation_id, seed_provenance_verified,
+  pesticide_use_recorded, harvest_traceable,
+  storage_temperature_controlled)`, `check_crop` → `CropVerdict`
+  (seed-provenance-unverified, pesticide-use-unrecorded,
+  harvest-untraceable, storage-temperature-uncontrolled).
+- **Livestock** — `LivestockOperation(operation_id,
+  animal_identification_verified, vaccination_recorded,
+  movement_documented, feed_provenance_verified)`,
+  `check_livestock` → `LivestockVerdict` (animal-identification-
+  unverified, vaccination-unrecorded, animal-movement-undocumented,
+  feed-provenance-unverified).
+- **Risk** — `score_agriculture_risk(operation, crop_verdict,
+  livestock_verdict, contamination)` → `AgricultureRisk` (contamination
+  30, crop/livestock 20/reason, food-safety 15, recall 10).
+- `AgricultureError`.
+
+### S185 — Mining and extraction security
+- **Sites** — `ExtractionSite(site_id, access_controlled,
+  permit_verified, safety_monitoring_active,
+  environmental_controls_verified)`, `check_site` → `SiteVerdict`
+  (site-access-uncontrolled, site-permit-unverified,
+  safety-monitoring-inactive, environmental-controls-unverified).
+- **Batches** — `MaterialBatch(batch_id, origin_verified,
+  quantity_recorded, composition_verified, transport_sealed)`,
+  `check_batch` → `BatchVerdict` (batch-origin-unverified,
+  batch-quantity-unrecorded, batch-composition-unverified,
+  batch-transport-unsealed).
+- **Risk** — `score_mining_risk(operation, site_verdict,
+  batch_verdict, diversion)` → `MiningRisk` (diversion 30, site/batch
+  20/reason, training 15, compliance 10).
+- `MiningError`.
+
+### S186 — Water and wastewater security
+- **Facilities** — `TreatmentFacility(facility_id, access_controlled,
+  treatment_verified, monitoring_active,
+  chemical_inventory_controlled)`, `check_facility` → `FacilityVerdict`
+  (facility-access-uncontrolled, treatment-unverified,
+  monitoring-inactive, chemical-inventory-uncontrolled).
+- **Networks** — `WaterDistribution(network_id, pressure_monitored,
+  integrity_checked, tamper_detected, sampling_verified)`,
+  `check_network` → `WaterNetworkVerdict` (pressure-unmonitored,
+  integrity-unchecked, tamper-undetected, sampling-unverified).
+- **Risk** — `score_water_risk(operation, facility_verdict,
+  network_verdict, contamination)` → `WaterRisk` (contamination 35,
+  facility/network 20/reason, source 15, compliance 10).
+- `WaterError`.
+- **Collision note:** `NetworkVerdict` collides with the S187 ICS
+  module and is aliased as `WaterNetworkVerdict`.
+
+### S187 — Industrial-control (ICS/SCADA/PLC) security
+- **Controllers** — `ICSController(controller_id, firmware_verified,
+  authentication_enabled, patched, default_credentials_changed)`,
+  `check_controller` → `ICSControllerVerdict` (controller-firmware-
+  unverified, controller-authentication-disabled, controller-unpatched,
+  default-credentials-active).
+- **Networks** — `ICSNetwork(network_id, segmented_from_it,
+  protocol_whitelisted, intrusion_detected, remote_access_controlled)`,
+  `check_network` → `ICSNetworkVerdict` (ics-it-unsegmented,
+  protocol-unwhitelisted, intrusion-undetected,
+  remote-access-uncontrolled).
+- **Risk** — `score_ics_risk(operation, controller_verdict,
+  network_verdict, compromise)` → `ICSSecurityRisk` (compromise 30,
+  controller/network 20/reason, interlock 15, change-mgmt 10).
+- `ICSError`.
+- **Collision note:** `ControllerVerdict`, `NetworkVerdict`, and
+  `check_controller` collide with existing modules and are aliased as
+  `ICSControllerVerdict`, `ICSNetworkVerdict`, and
+  `check_ics_controller`.
+
+**Principles (LL-38):** Retail security is transaction and data
+integrity; logistics security is custody and traceability; agriculture
+security is provenance and traceability; mining security is operational
+and material integrity; water security is treatment and distribution
+integrity; ICS security is controller and network integrity.
+
+- Verified: 108 tests across the 6 S182–S187 suites pass
+  (retail_security, logistics_security, agriculture_security,
+  mining_security, water_security, ics_security).
