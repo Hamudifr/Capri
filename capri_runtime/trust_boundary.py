@@ -506,6 +506,10 @@ class ProvenanceVerifier:
         self._expected_issuer_id = expected_issuer_id
 
     @property
+    def expected_issuer_id(self) -> str | None:
+        return self._expected_issuer_id
+
+    @property
     def key_fingerprint(self) -> str:
         return hashlib.sha256(self._key).hexdigest()[:12]
 

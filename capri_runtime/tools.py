@@ -490,6 +490,43 @@ class HostAuthorityResolver:
         return self.for_operation(context, operation_id) if operation_id is not None else context
 
 
+def validate_provenance_configuration(
+    resolver: "HostAuthorityResolver", executor: "ToolExecutor"
+) -> None:
+    """Startup invariant: refuse an inconsistent provenance configuration.
+
+    The authority's issuer and the executor's verifier must form one
+    consistent trust root: both must be configured (no silent fallback to a
+    weaker, always-deny configuration that would make the runtime silently
+    unusable), they must share the same signing key, and the verifier's
+    expected issuer must match the issuer that mints seals. A mismatch means
+    seals could never verify in production, so startup is refused rather than
+    degrading silently.
+    """
+    from .trust_boundary import ProvenanceIssuer, ProvenanceVerifier
+
+    issuer = getattr(resolver, "_issuer", None)
+    verifier = getattr(executor, "provenance_verifier", None)
+    if not isinstance(issuer, ProvenanceIssuer):
+        raise HostAuthorityError(
+            "provenance configuration invalid: HostAuthorityResolver has no "
+            "ProvenanceIssuer; the runtime cannot establish trusted provenance")
+    if not isinstance(verifier, ProvenanceVerifier):
+        raise HostAuthorityError(
+            "provenance configuration invalid: ToolExecutor has no "
+            "ProvenanceVerifier; the runtime cannot verify provenance")
+    if issuer.key_fingerprint != verifier.key_fingerprint:
+        raise HostAuthorityError(
+            "provenance configuration invalid: issuer and verifier use "
+            "different signing keys (trust-root mismatch)")
+    expected_issuer = verifier.expected_issuer_id
+    if expected_issuer is not None and expected_issuer != issuer.issuer_id:
+        raise HostAuthorityError(
+            "provenance configuration invalid: verifier expects issuer "
+            f"'{expected_issuer}' but the configured issuer is "
+            f"'{issuer.issuer_id}'")
+
+
 @dataclass(frozen=True, slots=True)
 class AuditEvent:
     event_id: str

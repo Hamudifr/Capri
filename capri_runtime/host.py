@@ -9,7 +9,7 @@ import threading
 from typing import Any
 
 from .tool_bridge import ToolCallOutcome, ToolCallRequest, ToolDefinition, ToolExecutionBridge
-from .tools import HostAuthorityError, HostAuthorityResolver
+from .tools import HostAuthorityError, HostAuthorityResolver, validate_provenance_configuration
 
 
 class HostToolGateway:
@@ -28,6 +28,10 @@ class HostToolGateway:
             raise HostAuthorityError("a trusted HostAuthorityResolver is required")
         if not isinstance(bridge, ToolExecutionBridge):
             raise HostAuthorityError("a trusted ToolExecutionBridge is required")
+        # Startup invariant: the authority issuer and the executor verifier must
+        # form one consistent trust root. Refuse startup on an inconsistent
+        # configuration rather than silently falling back to always-deny.
+        validate_provenance_configuration(authority, bridge.executor)
         self._authority = authority
         self._bridge = bridge
 
