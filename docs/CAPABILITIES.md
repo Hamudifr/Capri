@@ -2369,3 +2369,149 @@ airspace, and separation.
 - Verified: 117 tests across the 6 S134–S139 suites pass
   (sase_security, deepfake_security, bot_defense, synthetic_data,
   confidential_computing, aviation_security).
+
+## S140 — Ransomware Defense (`capri_runtime/ransomware_security.py`)
+
+Incident modeling, encryption progression, exfiltration signals,
+recovery checks, and ransomware risk scoring.
+
+- **Incidents** — `RansomwareIncident(incident_id, attacker,
+  encryption_started, double_extortion, demanded_ransom)`.
+- **Encryption** — `EncryptionReport(files_total, files_encrypted)`
+  with `progress` (0–1).
+- **Recovery** — `RecoveryPosture(backups_available, backups_immutable,
+  last_restore_tested, rpo_hours, rto_hours)`,
+  `assess_recovery` → `RecoveryVerdict` (no-backups-available,
+  backups-not-immutable, restore-not-recently-tested,
+  widespread-encryption).
+- **Exfiltration** — `check_exfiltration(incident, stolen_gb)` →
+  `ExfiltrationVerdict` (data-stolen, double-extortion-demand).
+- **Risk** — `score_ransomware_risk(incident, report, exfiltration,
+  recovery)` → `RansomwareRisk` (encryption progress up to 35,
+  exfiltration 30, no recovery 35, slow recovery 15).
+- `RansomwareError`.
+
+## S141 — SDN Security (`capri_runtime/sdn_security.py`)
+
+Controller modeling, flow-rule validation, northbound/southbound
+checks, and SDN risk scoring.
+
+- **Controllers** — `SDNController(name, role=primary/secondary/standby,
+  version, auth_required, last_failover_seconds)`.
+- **Flows** — `FlowRule(rule_id, match_dst (ip_network-validated),
+  action=forward/drop/redirect, priority)`.
+- **Flow validation** — `validate_flow(rule, all_rules)` →
+  `FlowVerdict` (drop-rule-default-priority, invalid-priority,
+  duplicate-priority-match).
+- **Controller** — `check_controller` → `ControllerVerdict`
+  (no-controller-auth, stale-failover-state,
+  outdated-controller-version).
+- **Northbound** — `check_northbound(api_name, requires_mfa,
+  encryption)` → `NorthboundVerdict`.
+- **Channel** — `check_channel(encrypted, authenticated)` →
+  `ChannelVerdict`.
+- **Risk** — `score_sdn_risk` → `SDNRisk` (controller 30, flow 30,
+  northbound 20, channel 20).
+- `SDNSecurityError`.
+
+## S142 — Message Queue / Event-Stream Security (`capri_runtime/message_queue_security.py`)
+
+Broker posture, subscription access, poison messages, dead letters,
+and stream risk scoring.
+
+- **Broker** — `MessageBroker(name, encrypted_at_rest,
+  encrypted_in_transit, acl_enforced)`.
+- **Topics** — `StreamTopic(name, sensitivity=public/internal/
+  confidential, retention_hours)`.
+- **Subscriptions** — `Subscription(consumer_id, topic_name,
+  access_level=read/write/admin)`.
+- **Access** — `check_subscription_access(sub, topic)` →
+  `AccessVerdict` (topic-mismatch, access-below-requirement).
+- **Poison** — `PoisonMessage(message_id, topic_name, attempts,
+  max_attempts)`, `detect_poison_message` → `PoisonVerdict`.
+- **Dead letters** — `check_dead_letter(topic, dead_letter_size,
+  inspected)` → `DeadLetterVerdict`.
+- **Risk** — `score_stream_risk(broker, access, poison, dead_letter,
+  topic)` → `StreamRisk` (at-rest 25, in-transit 20, ACL 20,
+  access 20, poison 15, dead-letter 10, retention 10).
+- `StreamSecurityError`.
+
+## S143 — Code Signing & Artifact Verification (`capri_runtime/code_signing_security.py`)
+
+Signature and certificate-chain validation, timestamps, revocation,
+and artifact risk scoring.
+
+- **Artifacts** — `SignedArtifact(artifact_id, digest, signature,
+  signed_by)`.
+- **Signers** — `Signer(name, certificate_chain, valid_from,
+  valid_until)`.
+- **Signatures** — `verify_signature(artifact, signer)` →
+  `SignatureVerdict` (no-signature, signer-mismatch,
+  signature-invalid, signature-verified).
+- **Chains** — `CertificateNode(common_name, is_root, expired)`,
+  `CertificateChain(nodes, trusted_roots)`, `validate_chain` →
+  `ChainVerdict` (empty-chain, expired-certificate,
+  no-root-certificate, untrusted-root).
+- **Timestamps** — `TimestampRecord(artifact_id, signing_time,
+  issuer)`, `check_timestamp(record, trusted_issuers)` →
+  `TimestampVerdict`.
+- **Revocation** — `check_revocation(signer, revoked)` →
+  `RevocationVerdict`.
+- **Risk** — `score_artifact_risk(signature, chain, timestamp,
+  revocation)` → `ArtifactRisk` (signature 40, chain 30, timestamp 15,
+  revocation 15).
+- `CodeSigningError`.
+
+## S144 — Maritime / AIS Security (`capri_runtime/maritime_security.py`)
+
+Vessel and AIS message modeling, spoofing detection, route anomalies,
+and maritime risk scoring.
+
+- **Vessels** — `Vessel(vessel_id, mmsi, kind=cargo/tanker/
+  passenger/fishing, ais_enabled, position, course, speed)`.
+- **Messages** — `AISMessage(mmsi, lat, lon, course, speed)`,
+  `validate_ais_message` → `MessageVerdict` (invalid-mmsi,
+  invalid-latitude/longitude/course/speed).
+- **Spoofing** — `detect_spoofing(vessel, previous_position,
+  jump_nm=50)` → `SpoofingVerdict` (missing-mmsi, position-jump).
+- **Routes** — `detect_route_anomaly(vessel, planned_course,
+  max_deviation_deg, max_speed)` → `RouteVerdict` (course-deviation,
+  speed-anomaly).
+- **Risk** — `score_maritime_risk(vessel, message, spoofing, route)`
+  → `MaritimeRisk` (AIS-disabled 20, message 30, spoofing 35, route
+  25).
+- `MaritimeSecurityError`.
+
+## S145 — Microarchitectural Side-Channel Security (`capri_runtime/side_channel_security.py`)
+
+Side-channel vectors, attack surfaces, mitigations, detection, and
+side-channel risk scoring.
+
+- **Vectors** — `SideChannelVector(vector=cache-timing/speculative/
+  branch-predictor/power/em, severity 0–1)`.
+- **Surfaces** — `AttackSurface(shared_hardware, local_access,
+  hypervisor_access, remote_access)`.
+- **Mitigations** — `MitigationPosture(microcode_updated,
+  retpoline_enabled, cache_partitioned, constant_time_coding)`,
+  `evaluate_mitigations(vector, posture)` → `MitigationVerdict`.
+- **Detection** — `DetectionSignal(timing_variance_ms,
+  covert_channel_detected, flush_behavior_anomalous)`,
+  `detect_side_channel` → `DetectionVerdict`.
+- **Exposure** — `assess_exposure(vector, surface)` →
+  `ExposureVerdict` (surface-not-reachable, high-severity-vector).
+- **Risk** — `score_side_channel_risk(vector, surface, mitigation,
+  detection, exposure)` → `SideChannelRisk` (severity 30, shared
+  hardware 20, local/hypervisor 15, unmitigated 20, detected 15,
+  exploitable 10).
+- `SideChannelError`.
+
+**Principles (LL-31):** Ransomware defense is progression and
+recovery; SDN security is controller and flow-rule integrity;
+message-queue security is broker posture and message health;
+code-signing security is chain and timestamp trust; maritime/AIS
+security is identity and position integrity; side-channel security is
+vector, surface, and mitigation.
+
+- Verified: 125 tests across the 6 S140–S145 suites pass
+  (ransomware_security, sdn_security, message_queue_security,
+  code_signing_security, maritime_security, side_channel_security).

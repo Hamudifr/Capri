@@ -1193,3 +1193,55 @@ integrity becomes auditable.
 the Earth radius in the output unit (3440 NM) with `asin` in
 radians — a 60 NM/degree factor with a radian angle is off by
 π/180 and silently produces distances ~57× too small.
+
+## LL-31 — Ransomware, SDN, message-queue, code-signing, maritime/AIS, and microarchitectural side-channel security
+
+**The lesson:** Six more security domains, each encoded as a
+dependency-free stdlib-only capability module with tested primitives.
+The unifying pattern across this wave:
+
+1. **Ransomware defense is progression and recovery** — encryption
+   progress reporting, exfiltration signals (data stolen,
+   double-extortion), backup recovery posture (availability,
+   immutability, restore testing, RTO/RPO), and risk combining
+   encryption progress with recovery feasibility.
+2. **SDN security is controller and flow-rule integrity** —
+   controller posture (auth, failover state, version), flow-rule
+   validation (duplicate priority/match, drop-rule defaults),
+   northbound API and southbound channel checks, and SDN risk.
+3. **Message-queue security is broker posture and message health** —
+   broker encryption at rest/in transit, ACL enforcement,
+   subscription access checks, poison messages, dead-letter queues,
+   and stream risk.
+4. **Code-signing security is chain and timestamp trust** — artifact
+   signatures, certificate chain validation against trusted roots,
+   signing timestamps, revocation checks, and artifact risk.
+5. **Maritime/AIS security is identity and position integrity** —
+   vessel AIS modeling, message validation (MMSI, lat/lon,
+   course, speed), position-jump spoofing detection, route anomalies,
+   and maritime risk.
+6. **Side-channel security is vector, surface, and mitigation** —
+   microarchitectural vectors (cache timing, speculative execution,
+   branch predictor, power, EM), attack-surface reachability
+   (shared hardware, local/hypervisor access), mitigation posture
+   (microcode, retpoline, cache partitioning, constant-time), and
+   detection signals.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (incident, controller/flow, broker/topic,
+artifact/signer, vessel/AIS, vector/surface)? (b) what validates it
+(encryption progress + recovery, flow rules + channels, access
+checks + poison handling, signatures + chains, AIS message fields +
+position continuity, mitigation posture + exposure)? (c) what are the
+risk factors? Encode the answer as an executable, tested model.
+
+**Rule:** Every security domain is an object model with validation
+rules. Model the objects and their validation, and the domain's
+integrity becomes auditable.
+
+**Correction (implementation detail):** When wiring new modules into a
+package `__init__`, reused generic names (`AccessVerdict`,
+`FlowVerdict`, `DetectionVerdict`, `MessageVerdict`,
+`verify_signature`, …) are common across domains — alias them
+per-module at import time and register only the alias in `__all__`, or
+pyflakes flags redefinition.
