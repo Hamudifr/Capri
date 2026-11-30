@@ -702,3 +702,88 @@ structure does not: classified trust surfaces, additive posture
 signals, explicit allowlists, pattern-classified abuse, and measurable
 governance lifecycles.
 
+## LL-21 — Detection, privacy tech, blockchain, biometrics, QKD, vuln management: security is signal processing and risk quantification
+
+**What was learned (S80–S85):** Six more pillars completing the
+security engineering curriculum across detection, privacy,
+crypto-economic, biometric, quantum, and vulnerability layers:
+
+1. **Detection engineering is rule pipelines over normalized events.**
+   Log sources emit normalized events; detection rules are pattern
+   rules (regex on fields) and threshold rules (counts over windows);
+   correlation rules chain ordered event sequences within a time
+   window; alerts carry severity and a triage lifecycle (new →
+   triaged → true/false-positive → closed); false-positive rate and
+   rule-to-source coverage are the health metrics.
+2. **Privacy-enhancing technologies are budgeted noise and robust
+   statistics.** Differential privacy spends an epsilon budget with
+   Laplace noise scaled by sensitivity/epsilon and composes across
+   queries; federated aggregation uses trimmed means to exclude
+   poisoned clients; membership inference is detected by comparing a
+   sample's distance to the model vs the population mean; the
+   anonymization trade-off balances log(k) privacy gain against
+   utility loss.
+3. **Blockchain security is key, contract, and consensus control.**
+   Wallets derive deterministic addresses and sign payloads;
+   transactions are checked for nonce replay, bad signatures, and
+   fee floors; smart contracts are audited for reentrancy, integer
+   overflow, and missing access control; consensus attacks are
+   evaluated at 51% (longest-chain) and 33%+ (selfish mining)
+   thresholds; addresses are risk-scored by blacklist and cluster
+   size.
+4. **Biometric security is template protection and liveness.**
+   Templates are salted hashes with revocable re-issuance; matching
+   scores Hamming distance between probe and template digests;
+   presentation attacks are detected from liveness signal scores
+   (texture, motion, depth, challenge); MFA risk is scored from
+   channel trust (webauthn/app strong, sms/email weak) plus context
+   signals (new device, location, IP).
+5. **Quantum key distribution is statistical key agreement.** BB84
+   simulates basis/bit choices and sifting; an intercept-resend
+   eavesdropper raises the quantum bit error rate (QBER); QBER
+   thresholds separate secure (<0.11), warning (<0.20), and insecure
+   zones; key distillation applies error correction and privacy
+   amplification to shrink the sifted key to a secure length.
+6. **Vulnerability management is quantified lifecycle.** CVSS 3.1
+   vectors parse to the real base-score formula (ISS → impact ×
+   exploitability, scope-changed adjustment, spec Roundup);
+   vulnerabilities are registered with severity; exposure multiplies
+   CVSS by asset criticality and internet-facing reach; remediation
+   SLAs set per-severity target days with breach tracking and
+   resolution rates.
+
+**6 principles extracted:**
+1. **Detection is a pipeline of classified signals** — normalized
+   events feed pattern, threshold, and correlation rules; health is
+   measured by coverage and false-positive rate.
+2. **Privacy is a budgeted resource** — epsilon is spent and
+   composed; noise scales with sensitivity; robust statistics defend
+   against poisoned participants.
+3. **Crypto-economic trust is layered** — wallet keys, contract
+   patterns, and consensus thresholds are separate trust layers; each
+   has its own attack surface and detection rule.
+4. **Identity is template-bound and revocable** — biometric and MFA
+   trust depend on protected templates, liveness signals, and channel
+   strength; revocation re-issues fresh templates from the same
+   biometric.
+5. **Quantum security is measured by error statistics** — QBER is the
+   single decision variable; thresholds and distillation bounds turn
+   statistics into key-security verdicts.
+6. **Risk is quantified before it is managed** — CVSS scoring,
+   exposure multiplication, and SLA aging turn vulnerabilities into
+   prioritized, age-tracked, resolvable work items.
+
+**Correction / how to apply:** When extending security capabilities,
+ask: (a) what signals feed the pipeline, and how are rules evaluated?
+(b) what budget or statistic bounds the trust (epsilon, QBER,
+threshold)? (c) what are the layered trust surfaces and their
+detection rules? (d) what makes identity revocable and channel-
+bound? (e) how is risk scored and aged over time? Encode the answer
+as an executable, tested model.
+
+**Rule:** Security is signal processing and risk quantification. The
+domain changes (log events, epsilon budgets, consensus shares, liveness
+scores, QBER, CVSS vectors), the structure does not: classified
+signals, budgeted noise, layered trust, revocable identity, measured
+statistics, and aged risk.
+

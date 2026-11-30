@@ -1403,3 +1403,95 @@ pattern-classified; governance is measurable lifecycle.
 - Verified: 64 tests across the 5 S75–S79 suites pass
   (mobile_security, ot_security, ai_security, container_security,
   grc).
+
+## S80 — Detection Engineering / SIEM (`capri_runtime/detection_engineering.py`)
+
+Dependency-free detection-engineering toolkit:
+
+- **Log model** — `LogEvent`, `LogSource`, `extract_field` (dotted paths).
+- **Detection rules** — `DetectionRule` (pattern/threshold kinds),
+  `RuleVerdict`, `DetectionError`.
+- **Correlation** — `CorrelationRule` (ordered sequence within a
+  window), `CorrelationMatch`.
+- **Alerts** — `Alert`, `AlertTriage` (raise/triage, pending,
+  false-positive rate).
+- **Engine** — `DetectionEngine` (process, threshold_check,
+  correlation_check, coverage).
+
+## S81 — Privacy-Enhancing Technologies (`capri_runtime/pets.py`)
+
+Dependency-free PET toolkit:
+
+- **Differential privacy** — `PrivacyBudget` (spend/compose),
+  `LaplaceMechanism` (scaled noise), `DPQuery`/`DPResult`.
+- **Federated learning** — `FederatedClient`, `FederatedAggregator`
+  (trimmed-mean robust aggregation), `UpdateReport`.
+- **Membership inference** — `check_membership_inference` →
+  `MembershipVerdict`.
+- **Trade-off** — `anonymization_tradeoff` → `AnonymizationReport`
+  (privacy gain vs utility loss).
+- `PETError`, `stable_hash`.
+
+## S82 — Blockchain Security (`capri_runtime/blockchain_security.py`)
+
+Dependency-free blockchain-security toolkit:
+
+- **Wallets** — `Wallet` (deterministic address derivation, signing).
+- **Transactions** — `Transaction`, `check_transaction` →
+  `TransactionVerdict` (nonce replay, signature, fee).
+- **Smart contracts** — `SmartContract`, `audit_contract` →
+  `ContractVerdict` (reentrancy, overflow, access control).
+- **Consensus** — `ConsensusState`, `evaluate_consensus` →
+  `ConsensusVerdict` (51%, selfish mining).
+- **Address risk** — `AddressRiskModel`, `score_address` →
+  `AddressRisk`.
+- `BlockchainError`.
+
+## S83 — Biometric Security (`capri_runtime/biometric_security.py`)
+
+Dependency-free biometric-security toolkit:
+
+- **Templates** — `BiometricTemplate` (salted hash, revocable),
+  `match_biometric` → `MatchVerdict`.
+- **Systems** — `BiometricSystem` (enroll, authenticate, revoke).
+- **Presentation attacks** — `detect_presentation_attack` →
+  `PresentationAttackVerdict` (liveness signals).
+- **MFA risk** — `MFASignal`, `score_mfa_risk` → `MFARisk`
+  (channel trust + context signals).
+- `BiometricError`.
+
+## S84 — Quantum Key Distribution (`capri_runtime/qkd_security.py`)
+
+Dependency-free QKD toolkit:
+
+- **BB84** — `BB84Round`, `run_bb84` → `BB84Result` (sifting, key,
+  QBER).
+- **QBER** — `evaluate_qber` → `QBERReport` (secure/warning/insecure
+  thresholds).
+- **Eavesdropper** — `Eavesdropper` (intercept-resend model).
+- **Distillation** — `KeyDistillation`, `distill` → `DistilledKey`
+  (error correction + privacy amplification).
+- `QKDError`.
+
+## S85 — Vulnerability Management (`capri_runtime/vuln_management.py`)
+
+Dependency-free vulnerability-management toolkit:
+
+- **CVSS** — `CVSSVector`, `parse_cvss`, `cvss_score` (CVSS 3.1
+  base formula), `severity_for`, `Severity`.
+- **Vulnerabilities** — `Vulnerability` (score/severity properties).
+- **Exposure** — `Asset`, `Exposure` (risk score/level from CVSS ×
+  asset exposure).
+- **Remediation** — `RemediationSLA`, `RemediationVerdict`
+  (compliance, breach), `VulnManager` (register, assign, prioritize,
+  check_sla, resolve, breach_report, remediation_rate).
+- `VulnError`.
+
+**Principles (LL-21):** Detection is a pipeline of classified signals;
+privacy is a budgeted resource; crypto-economic trust is layered;
+identity is template-bound and revocable; quantum security is measured
+by error statistics; risk is quantified before it is managed.
+
+- Verified: 75 tests across the 6 S80–S85 suites pass
+  (detection_engineering, pets, blockchain_security,
+  biometric_security, qkd_security, vuln_management).
