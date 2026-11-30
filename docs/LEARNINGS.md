@@ -787,3 +787,53 @@ scores, QBER, CVSS vectors), the structure does not: classified
 signals, budgeted noise, layered trust, revocable identity, measured
 statistics, and aged risk.
 
+
+## LL-22 — DNS security, PKI, secure messaging, endpoint security, fuzzing, secrets management
+
+Six more security domains, all encoded as dependency-free stdlib-only
+tested capability modules (S86–S91). The recurring insight: **the
+perimeter is now layered trust, and every layer is a verifier**.
+
+1. **DNS is a trust chain, not a lookup** — DNSSEC validation is a
+   chain-of-signature walk (DNSKEY → RRSIG → trust anchor); traffic
+   anomalies (high-entropy subdomains, NXDOMAIN floods, weird query
+   types) are the observable side of the same trust problem, and
+   zone-transfer checks guard the one DNS operation that exports a
+   whole zone.
+2. **PKI is chain composition plus policy** — a certificate is only
+   as trustworthy as the chain that reaches a trusted anchor; validity
+   windows, revocation state, signature coverage, and pinning are all
+   independent checks that must all pass.
+3. **Secure messaging is key agreement plus ratcheting** — X3DH
+   establishes the initial secret, the double ratchet derives per-
+   message keys with rotation, sender keys scope group comms, and
+   message authentication (HMAC tags) plus counters make tampering
+   and replay detectable.
+4. **Endpoint security is behavior over state** — process trees,
+   persistence mechanisms, injection/hooking signals, and
+   credential-access events are aggregated into risk scores; static
+   properties (signed, integrity) matter less than what processes do.
+5. **Fuzzing is a coverage-guided search** — mutation operators
+   (bit/byte flips, inserts, deletes, boundary values) generate
+   inputs, coverage tracks interesting paths, and crash triage plus
+   corpus growth close the loop into a campaign report.
+6. **Secrets and privilege are time-boxed, auditable grants** —
+   vault encryption-at-rest plus rotation/revocation lifecycle,
+   just-in-time access with approval gates and expiry, and exposure
+   detection on text are the PAM surface; access logs make every use
+   auditable.
+
+**Correction / how to apply:** When extending security capabilities,
+ask: (a) which independent verifiers must all pass (chain, anchor,
+validity, revocation, pin)? (b) what derives the next key or trust
+state (ratchet, sender key, re-key generation)? (c) what aggregates
+behavior into a score (events, persistence, hooking)? (d) what
+mutation + coverage + triage loop searches the space (fuzzing)?
+(e) what is time-boxed and audited (secrets, JIT grants)? Encode the
+answer as an executable, tested model.
+
+**Rule:** Every security layer is a verifier of the layer below it:
+DNSSEC verifies DNS, the trust anchor verifies the chain, the ratchet
+verifies the keystream, behavior verifies the endpoint, coverage
+verifies the fuzz search, and the audit log verifies the secret.
+

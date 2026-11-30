@@ -1495,3 +1495,100 @@ by error statistics; risk is quantified before it is managed.
 - Verified: 75 tests across the 6 S80–S85 suites pass
   (detection_engineering, pets, blockchain_security,
   biometric_security, qkd_security, vuln_management).
+
+## S86 — DNS Security (`capri_runtime/dns_security.py`)
+
+Dependency-free DNS-security toolkit:
+
+- **Zone model** — `DNSRecord` (A/AAAA/CNAME/MX/TXT/NS/SOA/PTR/SRV/
+  DNSKEY/RRSIG/DS), `DNSZone` (by_type, find).
+- **DNSSEC** — `validate_dnssec` → `DNSSECVerdict`
+  (secure/insecure/bogus via DNSKEY + RRSIG chain and trust anchor).
+- **Traffic analysis** — `DNSQuery`, `QueryLog`,
+  `analyze_dns_traffic` → `DNSAnomalyReport` (high-entropy subdomain,
+  encoded subdomain, NXDOMAIN flood, suspicious query type).
+- **Zone transfer** — `check_zone_transfer` → `ZoneTransferVerdict`
+  (allowlist / wildcard / requester checks).
+- `DNSSecurityError`.
+
+## S87 — PKI & Certificate Management (`capri_runtime/pki_security.py`)
+
+Dependency-free PKI toolkit:
+
+- **Certificates** — `Certificate` (subject/issuer/validity/key usage/
+  signature, validity checks).
+- **Chains** — `build_chain` (leaf → anchor assembly),
+  `validate_chain` → `ChainVerdict` (anchor trust, signature
+  verification, validity, revocation).
+- **Trust** — `TrustAnchor`, `TrustStore`.
+- **Revocation** — `RevocationChecker` (CRL / OCSP-style),
+  `RevocationStatus`.
+- **Pinning** — `check_pinning` → `PinVerdict` (SPKI-style pins).
+- `PKIError`.
+
+## S88 — Secure Messaging (`capri_runtime/secure_messaging.py`)
+
+Dependency-free secure-messaging toolkit:
+
+- **Key agreement** — `IdentityKey`, `PreKey`, `X3DHAgreement` →
+  `DHResult` (signed/one-time prekey handling, signature checks).
+- **Ratchet** — `RatchetChain` (root → chain → message keys with
+  rotation), `MessageKey`.
+- **Messages** — `encrypt_message` / `decrypt_message` →
+  `EncryptedMessage`, `MessageVerdict` (HMAC tags, counter checks).
+- **Sender keys** — `SenderKeyState`, `SenderKeyDistribution`
+  (re-keying, group coverage).
+- `SecureMessagingError`.
+
+## S89 — Endpoint Security / EDR (`capri_runtime/endpoint_security.py`)
+
+Dependency-free endpoint-security toolkit:
+
+- **Process model** — `Process`, `ProcessTree` (path, children).
+- **Persistence** — `PersistenceItem`, `PersistenceMechanism`,
+  `PersistenceDetector` (registry/scheduled-task/service/startup/
+  cron).
+- **Behavior** — `BehaviorEvent`, `analyze_behavior` →
+  `BehaviorVerdict` (injection, credential access, suspicious
+  parents, defense evasion, lateral movement).
+- **Hooking** — `HookingSignal`, `detect_hooking` → `HookingVerdict`
+  (API-hook, DLL-injection, inline-patch detection).
+- **Assessment** — `EndpointAssessment`, `score_endpoint`.
+- `EndpointError`.
+
+## S90 — Fuzzing & Security Testing (`capri_runtime/fuzzing_security.py`)
+
+Dependency-free fuzzing toolkit:
+
+- **Mutation** — `mutate`, `MutationEngine` (bit/byte flips,
+  inserts, deletes, boundary values).
+- **Coverage** — `CoverageTracker` (hits, coverage ratio,
+  interesting locations).
+- **Campaign** — `FuzzingCampaign` (seeds, runs, crash detection,
+  corpus growth, `campaign_report`), `FuzzResult`.
+- **Triage** — `CrashVerdict` (reproducible, crash/hang/timeout).
+- `FuzzingError`.
+
+## S91 — Secrets Management & Privileged Access (`capri_runtime/secrets_management.py`)
+
+Dependency-free secrets/PAM toolkit:
+
+- **Vault** — `Vault` (encryption at rest, store/retrieve/rotate/
+  revoke/destroy, access logging, audit findings), `Secret`,
+  `SecretStatus`.
+- **JIT access** — `JITPolicy`, `JITGrant`, `AccessRequest`,
+  `evaluate_request` → `AccessRequestVerdict`,
+  `AccessRequestTracker` (request/approve/grant/expiry).
+- **Exposure** — `detect_exposed_secret` → `ExposureVerdict`
+  (AWS keys, API keys, GitHub tokens, passwords, private keys).
+- `SecretsError`, `AccessLogEntry`.
+
+**Principles (LL-22):** DNS is a trust chain, not a lookup; PKI is
+chain composition plus policy; secure messaging is key agreement plus
+ratcheting; endpoint security is behavior over state; fuzzing is a
+coverage-guided search; secrets and privilege are time-boxed,
+auditable grants.
+
+- Verified: 70 tests across the 6 S86–S91 suites pass
+  (dns_security, pki_security, secure_messaging, endpoint_security,
+  fuzzing_security, secrets_management).
