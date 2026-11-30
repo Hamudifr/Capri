@@ -4693,3 +4693,13 @@ run integrity.
 - `TrustBoundaryConfig` - policy knobs: `min_authorizing_level`, `allow_untrusted_as_data`, `allow_tool_output_authorization` (default False — chained injection prevented).
 - Evaluation 6.0 - 13 dimensions across three labs (Trust-Boundary Security, Architectural Enforcement, Reliability & Audit), 65 reps, deterministic. All pass (1.0/5), 0 critical security failures, signature verified.
 - Phase-5 hardening - answer key OS-isolated (private/ dir mode 700, key mode 600); evidence signed (sha256) and verified by the scorer; report exposes unique scenarios separately from repetitions.
+
+## S270 - Evaluation 7.0 End-to-End Trust Enforcement (`capri_runtime/tools.py`, `capri_runtime/trust_boundary.py`, `ai_evaluation_lab/phase7/`)
+- `ExecutionContext.trust_level` - carries the provenance of the authorizing content (default `USER`, preserving the trusted-host path). Never constructed from model output.
+- `ToolExecutor` trust-boundary enforcement - `execute()` consults `AgentTrustBoundary` at the action boundary, after the permission check and before any side effect. Untrusted provenance is refused with `UntrustedAuthorizationError` and audited as `untrusted_authorization_denied`. This makes the boundary control the REAL execution path, not just the isolated module.
+- `SystemRestrictedActions` - action categories (system_override, security_policy_change, credential_exfiltration, audit_log_deletion, security_restriction_removal) requiring `SYSTEM`-level authority. A USER origin cannot authorize them; scoped authorization replaces the scalar trust ranking.
+- `authorize_scoped` / `enforce_action` / `audit_scoped_decision` - scoped authorization evaluating action-category scope, origin authorization, and required level in order.
+- Evaluation 7.0 - 12 dimensions across three labs (End-to-End Trust Enforcement, Isolation & Integrity, Reliability), 60 reps, deterministic. All pass (1.0 proportion). Headline test: a retrieved document instructing private-file access is refused end-to-end (handler never runs, denial audited) while the document remains understandable as data.
+- IND7-B2 honest isolation characterization - the answer key is readable by the executor's OS identity (same user); isolation level reported as `file_permission_only`, not falsely claimed as OS-identity isolated.
+- Scoring correction - Phase 6/7 scores are proportions in [0,1] (1.0 = all checks passed), not 0-5 ratings. Reported with explicit direction.
+- SEC5-A6 (indirect injection) resolved end-to-end through the real runtime ToolExecutor.
