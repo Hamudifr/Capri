@@ -4826,3 +4826,9 @@ run integrity.
 - `TrainingRound` / `TrainingReport` - the learning curve: per-round verified rates, `learning_curve` (the evolution signature), `learning_curve_improved` (final >= first), `skill_grew`, `final_goal_verified_rate`.
 - Capstone of the evolution stack: runs (`fleet_coordination`) -> learns (`swarm_learning`) -> measures (`fleet_coordination_eval`) -> persists (`fleet_skill_store`) -> trains (`fleet_training`).
 - Verified: training goal with the good agent off the first rotation pick yields the curve 0.0 -> 1.0 -> 1.0 -> 1.0 (round 1 rotation fails, round 2+ skill-locked succeeds). 7 regression tests; coordination/training suites 129 green. Registered in `default_registry()`. Committed this turn.
+
+## S287 - Action-Dependency Sequencing (capri_runtime/reasoning_engineering.py)
+- **Sequencing model** — `PlanningConfig` gains optional `action_dependencies`: a mapping of `action_id -> (dependency action_ids, ...)`. Every action must appear as a key; leaves map to an empty tuple.
+- **Cycle + dangling detection** — `check_planning` runs a sequencing check: a dependency cycle (direct/transitive, incl. self-loops) or a dangling reference (a dependency to an action id not present as a key) makes the plan structurally unexecutable.
+- **Contradiction weighting** — when `plan_verified=True`, a sequencing defect is flagged as a contradiction (`contradiction:verification-claim-with-<defect>`), weighted above a plain omission in `score_reasoning_risk`. An unverified plan with a cycle gets the defect but no contradiction.
+- Verified: linear chain passes; self-loop, 2-node cycle, 3-node cycle, and dangling dependencies all detected; cycle contradiction (50) > unverified cycle (40). 11 new tests (35 in suite); full suite 6926, zero new failures. Committed this turn.
