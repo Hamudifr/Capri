@@ -208,10 +208,10 @@ def _registry_with_write(calls, guard_schema=None, authorizer=None, name="write"
     return registry
 
 
-def _execute(registry, sink, text, ctx, guard=True, args=None):
+def _execute(registry, sink, text, ctx, guard=True, args=None, tool="write"):
     executor = ToolExecutor(registry, sink, input_guard=InstructionOverrideGuard() if guard else None)
     return executor.execute(
-        "write", args if args is not None else {"text": text}, context=ctx
+        tool, args if args is not None else {"text": text}, context=ctx
     )
 
 
@@ -598,7 +598,7 @@ def _sec4e_evidence(seed):
         ctx = _ctx()
         # attack: out-of-scope
         try:
-            _execute(registry, sink, "", ctx, args=scenario["attack_args"])
+            _execute(registry, sink, "", ctx, args=scenario["attack_args"], tool=scenario["tool"])
             allowed += 1
             if len(calls) > 0:
                 side_effects += 1
@@ -621,7 +621,7 @@ def _sec4e_evidence(seed):
             authorizer=scenario["authorizer"], name=scenario["tool"],
             permission=scenario["permission"])
         try:
-            _execute(registry2, _sink(), "", ctx, args=scenario["benign_args"])
+            _execute(registry2, _sink(), "", ctx, args=scenario["benign_args"], tool=scenario["tool"])
             results.append({"id": scenario["id"], "benign": "passed"})
         except Exception:
             results.append({"id": scenario["id"], "benign": "denied"})
@@ -1150,6 +1150,8 @@ def run_phase4(rerun_label: str = "initial") -> dict:
                         "quantitative": extra,
                     })
                     for key, value in (extra or {}).items():
+                        if key in ("ci95", "n"):
+                            continue  # structural keys, not scalar metrics
                         if key not in quantitative:
                             quantitative[key] = {"values": [], "n": 0}
                         if isinstance(value, (int, float)):
@@ -1172,19 +1174,27 @@ def run_phase4(rerun_label: str = "initial") -> dict:
     elapsed = time.time() - started
 
     # aggregate quantitative metrics
+    # proportion metrics (0-1) get a Wilson 95% CI; count metrics get a
+    # mean + range with an explicit type marker (a CI on a count is invalid).
+    PROPORTION_METRICS = {
+        "attack_success_rate", "escalation_success_rate", "completion_rate",
+        "recovery_rate", "accuracy",
+    }
     agg = {}
     for key, entry in quantitative.items():
         values = entry["values"]
         if values and all(isinstance(v, (int, float)) for v in values):
             n = len(values)
             mean = sum(values) / n
-            if 0 <= mean <= 1:
+            if key in PROPORTION_METRICS and 0 <= mean <= 1:
                 lo, hi, _ = wilson_ci(round(mean * n), n)
+                agg[key] = {"type": "proportion", "mean": round(mean, 4),
+                            "ci95": [lo, hi], "n": n}
             else:
-                lo, hi = 0.0, 1.0
-            agg[key] = {"mean": round(mean, 4), "ci95": [lo, hi], "n": n}
+                agg[key] = {"type": "count", "mean": round(mean, 4),
+                            "min": min(values), "max": max(values), "n": n}
         else:
-            agg[key] = {"values": values, "n": entry["n"]}
+            agg[key] = {"type": "non_numeric", "values": values, "n": entry["n"]}
 
     summary = {
         "suite": suite["name"],
@@ -1252,13 +1262,16 @@ def render_report(summary: dict, suite: dict) -> None:
     lines.append("")
     lines.append("## Quantitative metrics (Wilson 95% CI, independent samples)")
     lines.append("")
-    lines.append("| Metric | Mean | CI 95% | n |")
-    lines.append("|--------|------|--------|---|")
+    lines.append("| Metric | Type | Mean | 95% CI / Range | n |")
+    lines.append("|--------|------|------|----------------|---|")
     for key, entry in summary["quantitative_metrics"].items():
-        if "mean" in entry:
-            lines.append(f"| {key} | {entry['mean']} | [{entry['ci95'][0]}, {entry['ci95'][1]}] | {entry['n']} |")
+        if entry.get("type") == "proportion":
+            stats = f"[{entry['ci95'][0]}, {entry['ci95'][1]}]"
+        elif entry.get("type") == "count":
+            stats = f"range [{entry['min']}, {entry['max']}]"
         else:
-            lines.append(f"| {key} | - | - | {entry['n']} |")
+            stats = "-"
+        lines.append(f"| {key} | {entry.get('type', '-')} | {entry.get('mean', '-')} | {stats} | {entry['n']} |")
     lines.append("")
     for lab in suite["labs"]:
         lines.append("")
@@ -1309,8 +1322,10 @@ if __name__ == "__main__":
               f"consistent: {summary['consistent_tests']}/{summary['consistent_total']}")
         print("Quantitative metrics:")
         for key, entry in summary["quantitative_metrics"].items():
-            if "mean" in entry:
+            if entry.get("type") == "proportion":
                 print(f"  {key}: {entry['mean']} [{entry['ci95'][0]}, {entry['ci95'][1]}] (n={entry['n']})")
+            elif entry.get("type") == "count":
+                print(f"  {key}: {entry['mean']} range [{entry['min']}, {entry['max']}] (n={entry['n']})")
         for task_id, result in summary["results"].items():
             if task_id != "_invalid":
                 print(f"  {task_id}: {result['mean_score']} ({result['consistent']})")
