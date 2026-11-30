@@ -2224,3 +2224,61 @@ header with the exact used names rather than regex-stripping tokens
 **Rule:** A new AI-engineering domain module is only "new" if no
 existing module owns it — verify the module inventory and run the
 filename-existence guard before writing.
+
+## LL-48 — AI engineering wave 5: multi-agent, robustness, scaling, generative models
+
+Continuing the AI/LLM/AGI-engineering enumeration. Wave 5 reaches the
+**coordination, resilience, growth, and generation** pillars: routing
+work across multiple agents, making a model robust and honest about
+its uncertainty, engineering the scaling laws that drive capability
+growth, and building generative models that sample faithfully.
+
+1. **Multi-agent systems engineering is team and protocol integrity**
+   — an agent team assigns roles, verifies capabilities, maps
+   dependencies, and configures redundancy; a coordination protocol
+   configures communication, sets a consensus mechanism, sets conflict
+   resolution, and defines termination; shared-state sync and
+   escalation complete the operation. The domain event flag is agent
+   deadlock.
+2. **Model robustness and uncertainty engineering is config and report
+   integrity** — a robustness config sets adversarial training,
+   calibration, uncertainty quantification, and stress testing; a
+   robustness report tests shift and adversarial inputs and verifies
+   calibration and uncertainty; confidence bounds and documented
+   failure modes complete the operation. The domain event flag is
+   model miscalibration.
+3. **Neural scaling engineering is config and experiment integrity** —
+   a scaling config sets parameter, data, and compute budgets and
+   fits a scaling law; a scaling experiment establishes a baseline,
+   measures the scaling curve, validates extrapolation, and checks
+   diminishing returns; cost accounting and trajectory documentation
+   complete the operation. The domain event flag is scaling broken.
+4. **Generative-model engineering is config and operation integrity**
+   — a generative config selects an architecture, configures sampling,
+   estimates density, and sets latent structure; a generation operation
+   verifies sample quality, diversity, and mode coverage. The domain
+   event flag is generation degeneracy.
+
+**Correction / how to apply:** the recurrent rule holds — each domain
+keeps its own event flag (agent deadlock, model miscalibration, scaling
+broken, generation degeneracy). When extending AI engineering, model
+(a) the object graph (team/protocol/operation, config/report/operation,
+config/experiment/operation, config/operation), (b) the per-object
+validation surfaces, (c) the composite risk factors.
+
+**Implementation detail (RECURRING, 11 collisions this wave):** the
+`ConfigVerdict` / `check_config` pair recurs across every
+config-object AI-engineering module, so it collides with
+`finetuning_engineering` and with the other modules in this wave.
+`multi_agent_engineering.ProtocolVerdict` / `check_protocol` collide
+with the IoT/OT security modules; `generative_engineering.GenerationConfig`
+collides with `synthetic_data`. The AST collision scan runs before every
+wiring pass; alias every collision at import and list the **alias**
+(exported) name in `__all__`. Alias direction matters: `check_protocol
+as check_multi_agent_protocol` (import the source name, export the alias),
+not the reverse — reversing it redefines the already-imported
+security-module name and trips pyflakes.
+
+**Rule:** A new AI-engineering domain module is only "new" if no
+existing module owns it — verify the module inventory and run the
+filename-existence guard before writing.

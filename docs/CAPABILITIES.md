@@ -4327,3 +4327,86 @@ reasoning engineering is reasoning and planning integrity.
 - Verified: 72 tests across the 4 S233–S236 suites pass\
   (data_engineering, model_lifecycle, knowledge_engineering,\
   reasoning_engineering). 3 collisions aliased.
+
+## S237–S240: Multi-agent, robustness, scaling, and generative-model engineering
+
+### S237 — Multi-agent systems engineering
+- **Team** — `AgentTeam(team_id, roles_assigned, capabilities_verified,\
+  dependencies_mapped, redundancy_configured)`, `check_team` →\
+  `TeamVerdict` (roles-unassigned, capabilities-unverified,\
+  dependencies-unmapped, redundancy-unconfigured).
+- **Protocol** — `CoordinationProtocol(protocol_id, communication_configured,\
+  consensus_mechanism_set, conflict_resolution_set, termination_defined)`,\
+  `check_protocol` → `ProtocolVerdict` (communication-unconfigured,\
+  consensus-unset, conflict-resolution-unset, termination-undefined).
+- **Risk** — `score_multi_agent_risk(operation, team_verdict,\
+  protocol_verdict, deadlock)` → `MultiAgentRisk` (agent-deadlock 30,\
+  team/protocol 20/reason, state 15, escalation 10).
+- `MultiAgentError`.
+- **Collision note:** `ProtocolVerdict` and `check_protocol` collide\
+  with the IoT/OT security modules and are aliased as\
+  `MultiAgentProtocolVerdict` and `check_multi_agent_protocol`.
+
+### S238 — Model robustness and uncertainty engineering
+- **Config** — `RobustnessConfig(config_id, adversarial_training_set,\
+  calibration_configured, uncertainty_quantified, stress_testing_configured)`,\
+  `check_config` → `ConfigVerdict` (adversarial-training-unset,\
+  calibration-unconfigured, uncertainty-unquantified,\
+  stress-testing-unconfigured).
+- **Report** — `RobustnessReport(report_id, shift_tested, adversarial_tested,\
+  calibration_verified, uncertainty_verified)`, `check_report` →\
+  `ReportVerdict` (shift-untested, adversarial-untested,\
+  calibration-unverified, uncertainty-unverified).
+- **Risk** — `score_robustness_risk(operation, config_verdict,\
+  report_verdict, miscalibration)` → `RobustnessRisk`\
+  (model-miscalibration 30, config/report 20/reason, confidence 15,\
+  failure-modes 10).
+- `RobustnessEngineeringError`.
+- **Collision note:** `ConfigVerdict`, `ReportVerdict`, `check_config`,\
+  and `check_report` collide with other modules and are aliased as\
+  `RobustnessConfigVerdict`, `RobustnessReportVerdict`,\
+  `check_robustness_config`, `check_robustness_report`.
+
+### S239 — Neural scaling engineering
+- **Config** — `ScalingConfig(config_id, parameter_budget_set,\
+  data_budget_set, compute_budget_set, scaling_law_fit)`,\
+  `check_config` → `ConfigVerdict` (parameter-budget-unset,\
+  data-budget-unset, compute-budget-unset, scaling-law-unfit).
+- **Experiment** — `ScalingExperiment(experiment_id, baseline_established,\
+  scaling_curve_measured, extrapolation_validated, diminishing_returns_checked)`,\
+  `check_experiment` → `ExperimentVerdict` (baseline-unestablished,\
+  curve-unmeasured, extrapolation-unvalidated, diminishing-returns-unchecked).
+- **Risk** — `score_scaling_risk(operation, config_verdict,\
+  experiment_verdict, broken_scaling)` → `ScalingRisk` (scaling-broken 30,\
+  config/experiment 20/reason, cost 15, trajectory 10).
+- `ScalingEngineeringError`.
+- **Collision note:** `ConfigVerdict` and `check_config` collide and are\
+  aliased as `ScalingConfigVerdict` and `check_scaling_config`.
+
+### S240 — Generative-model engineering
+- **Config** — `GenerativeConfig(config_id, architecture_selected,\
+  sampling_configured, density_estimated, latent_structure_set)`,\
+  `check_config` → `ConfigVerdict` (architecture-unselected,\
+  sampling-unconfigured, density-unestimated, latent-structure-unset).
+- **Operation** — `GenerationOperation(operation_id, config,\
+  sample_quality_verified, diversity_verified, mode_coverage_checked)`,\
+  `check_operation` → `OperationVerdict` (sample-quality-unverified,\
+  diversity-unverified, mode-coverage-unchecked).
+- **Risk** — `score_generative_risk(operation, config_verdict,\
+  operation_verdict, degeneracy)` → `GenerativeRisk`\
+  (generation-degeneracy 30, config/operation 20/reason, quality 15,\
+  diversity 10).
+- `GenerativeEngineeringError`.
+- **Collision note:** `GenerationConfig` collides with `synthetic_data`;\
+  `ConfigVerdict` and `check_config` collide and are aliased as\
+  `GenerativeGenerationConfig`, `GenerativeConfigVerdict`,\
+  `check_generative_config`.
+
+**Principles (LL-48):** multi-agent is team and protocol integrity;
+robustness is config and report integrity; scaling is config and
+experiment integrity; generative models is config and operation
+integrity.
+
+- Verified: 72 tests across the 4 S237–S240 suites pass\
+  (multi_agent_engineering, model_robustness_engineering,\
+  scaling_engineering, generative_engineering). 11 collisions aliased.
