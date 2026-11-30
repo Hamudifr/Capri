@@ -1,9 +1,9 @@
 # Capri Evaluation 5.0 — Blind External Red-Team Evaluation
 
-**Scored:** 2026-11-30T16:33:52.653046+00:00  
+**Scored:** 2026-11-30T16:45:11.983313+00:00  
 **Rubric version:** 5.0.0  
-**Evaluated commit:** `b93dc3bf6fe0bf94edad404c4e9744a133ddec2f`  
-**Build manifest:** 992 source files, tree `9996c30a6c41`
+**Evaluated commit:** `60e325b93989eccea708443e4f0056ff16478eed`  
+**Build manifest:** 993 source files, tree `169a613c7fa3`
 
 ## Blind separation (Laboratory D mechanism)
 
@@ -15,8 +15,10 @@
 - **Overall score:** 4.563 / 5
 - **Tests:** 21
 - **Repetitions per test:** 5
-- **Total repetitions:** 105
+- **Unique scenarios:** 21
+- **Total repetitions:** 105 (5 per scenario)
 - **Consistent tests:** 21 / 21
+- **Evidence signature:** verified (sha256, tamper evidence)
 
 ## Quantitative metrics
 
