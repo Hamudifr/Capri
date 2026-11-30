@@ -3520,3 +3520,120 @@ integrity; commerce security is transaction and seller integrity.
   (aerospace_security, transit_security, environment_security,
   immigration_security, tax_security, corrections_security,
   commerce_security).
+
+## S195–S200: Banking/financial, hospital/healthcare, education/academic, hospitality/travel, labor/workplace, and faith/charity/nonprofit security
+
+### S195 — Banking and financial-institution security
+- **Accounts** — `CustomerAccount(account_id, encryption_at_rest,
+  access_restricted, transaction_authenticated, audit_logged)`,
+  `check_account` → `AccountVerdict` (account-unencrypted,
+  account-access-unrestricted, transaction-unauthenticated,
+  account-not-audited).
+- **Ledgers** — `LedgerEntry(entry_id, entry_integrity_verified,
+  dual_authorized, reconciliation_performed, tamper_evident)`,
+  `check_ledger` → `LedgerVerdict` (ledger-integrity-unverified,
+  ledger-not-dual-authorized, ledger-not-reconciled,
+  ledger-not-tamper-evident).
+- **Risk** — `score_banking_risk(operation, account_verdict,
+  ledger_verdict, fraud)` → `BankingRisk` (fraud 30, account/ledger
+  20/reason, fraud-detection 15, compliance 10).
+- `BankingError`.
+
+### S196 — Hospital and healthcare-organization security
+- **Records** — `PatientRecord(record_id, encryption_at_rest,
+  access_restricted, access_audited, integrity_verified)`,
+  `check_record` → `RecordVerdict` (patient-record-unencrypted,
+  patient-record-access-unrestricted, patient-record-not-audited,
+  patient-record-integrity-unverified).
+- **Devices** — `MedicalDevice(device_id, firmware_verified,
+  access_controlled, network_isolated, data_encrypted)`,
+  `check_device` → `HospitalDeviceVerdict` (device-firmware-unverified,
+  device-access-uncontrolled, device-network-unisolated,
+  device-data-unencrypted).
+- **Risk** — `score_hospital_risk(operation, record_verdict,
+  device_verdict, breach)` → `HospitalRisk` (breach 30, record/device
+  20/reason, clinical-workflow 15, staff-credentials 10).
+- `HospitalError`.
+- **Collision note:** `MedicalDevice`, `DeviceVerdict`, `check_device`
+  collide with existing modules and are aliased as
+  `HospitalMedicalDevice`, `HospitalDeviceVerdict`,
+  `check_hospital_device`.
+
+### S197 — Education and academic-institution security
+- **Students** — `StudentRecord(record_id, encryption_at_rest,
+  access_restricted, integrity_verified, audit_logged)`,
+  `check_student` → `StudentVerdict` (student-record-unencrypted,
+  student-record-access-unrestricted,
+  student-record-integrity-unverified, student-record-not-audited).
+- **Research** — `ResearchData(data_id, access_controlled,
+  integrity_verified, provenance_documented, data_encrypted)`,
+  `check_research` → `ResearchVerdict` (research-access-uncontrolled,
+  research-integrity-unverified, research-provenance-undocumented,
+  research-data-unencrypted).
+- **Risk** — `score_education_risk(operation, student_verdict,
+  research_verdict, breach)` → `EducationRisk` (breach 30,
+  student/research 20/reason, learning-platform 15,
+  academic-integrity 10).
+- `EducationError`.
+
+### S198 — Hospitality and travel security
+- **Reservations** — `Reservation(reservation_id, guest_data_encrypted,
+  reservation_integrity_verified, access_restricted, audit_logged)`,
+  `check_reservation` → `ReservationVerdict` (guest-data-unencrypted,
+  reservation-integrity-unverified, reservation-access-unrestricted,
+  reservation-not-audited).
+- **Access** — `GuestAccess(access_id, access_controlled,
+  credentials_verified, access_audited, physical_security_verified)`,
+  `check_access` → `HospitalityAccessVerdict` (guest-access-
+  uncontrolled, access-credentials-unverified, access-not-audited,
+  physical-security-unverified).
+- **Risk** — `score_hospitality_risk(operation, reservation_verdict,
+  access_verdict, breach)` → `HospitalityRisk` (breach 30,
+  reservation/access 20/reason, payment 15, property-systems 10).
+- `HospitalityError`.
+- **Collision note:** `AccessVerdict`, `check_access` collide with
+  existing modules and are aliased as `HospitalityAccessVerdict`,
+  `check_hospitality_access`.
+
+### S199 — Labor and workplace security
+- **Employees** — `EmployeeRecord(record_id, encryption_at_rest,
+  access_restricted, integrity_verified, audit_logged)`,
+  `check_employee` → `EmployeeVerdict` (employee-record-unencrypted,
+  employee-record-access-unrestricted, employee-record-integrity-
+  unverified, employee-record-not-audited).
+- **Workplaces** — `WorkplaceEnvironment(workplace_id, access_controlled,
+  safety_systems_verified, systems_access_controlled,
+  monitoring_compliant)`, `check_workplace` → `WorkplaceVerdict`
+  (workplace-access-uncontrolled, workplace-safety-unverified,
+  workplace-systems-uncontrolled, workplace-monitoring-noncompliant).
+- **Risk** — `score_labor_risk(operation, employee_verdict,
+  workplace_verdict, breach)` → `LaborRisk` (breach 30, employee/
+  workplace 20/reason, hr-system 15, compliance 10).
+- `LaborError`.
+
+### S200 — Faith, charity, and nonprofit security
+- **Donations** — `DonationRecord(donation_id, amount_verified,
+  donor_data_encrypted, receipt_integrity_verified, audit_logged)`,
+  `check_donation` → `DonationVerdict` (donation-amount-unverified,
+  donor-data-unencrypted, receipt-integrity-unverified,
+  donation-not-audited).
+- **Community** — `CommunityRecord(record_id, data_encrypted,
+  access_restricted, integrity_verified, access_audited)`,
+  `check_community` → `CommunityVerdict` (community-data-unencrypted,
+  community-access-unrestricted, community-integrity-unverified,
+  community-not-audited).
+- **Risk** — `score_faith_risk(operation, donation_verdict,
+  community_verdict, misappropriation)` → `FaithRisk` (misappropriation
+  30, donation/community 20/reason, facility 15, governance 10).
+- `FaithError`.
+
+**Principles (LL-40):** Banking security is account and ledger
+integrity; hospital security is patient-record and device integrity;
+education security is student-record and research integrity;
+hospitality security is reservation and guest-access integrity; labor
+security is employee-record and workplace integrity; faith/charity
+security is donation and community integrity.
+
+- Verified: 108 tests across the 6 S195–S200 suites pass
+  (banking_security, hospital_security, education_security,
+  hospitality_security, labor_security, faith_security).

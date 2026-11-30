@@ -1719,3 +1719,63 @@ existing module — verify before writing.**
 **Rule:** A new domain module is only "new" if no existing module
 owns it — verify the module inventory before writing, and restore any
 file the scan failed to flag as covered.
+
+## LL-40 — Banking/financial, hospital/healthcare, education/academic, hospitality/travel, labor/workplace, and faith/charity/nonprofit security
+
+Six more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules.
+
+1. **Banking and financial-institution security is account and ledger
+   integrity** — customer-account encryption/access/transaction-
+   authentication/audit, ledger integrity/dual-authorization/
+   reconciliation/tamper-evidence, fraud detection, and compliance.
+2. **Hospital and healthcare-organization security is patient-record
+   and device integrity** — patient-record encryption/access/audit/
+   integrity, medical-device firmware/access/network-isolation/data-
+   encryption, clinical workflow, and staff credentials.
+3. **Education and academic-institution security is student-record
+   and research integrity** — student-record encryption/access/
+   integrity/audit, research access/integrity/provenance/encryption,
+   learning-platform security, and academic integrity.
+4. **Hospitality and travel security is reservation and guest-access
+   integrity** — reservation guest-data-encryption/integrity/access/
+   audit, guest-access control/credentials/audit/physical-security,
+   payment processing, and property-systems security.
+5. **Labor and workplace security is employee-record and workplace
+   integrity** — employee-record encryption/access/integrity/audit,
+   workplace access/safety/systems/monitoring-compliance, HR-system
+   security, and policy-compliance auditing.
+6. **Faith, charity, and nonprofit security is donation and community
+   integrity** — donation amount/donor-data-encryption/receipt-
+   integrity/audit, community-data-encryption/access/integrity/audit,
+   facility access, and governance auditing.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (account/ledger/operation, record/
+device/operation, student/research/operation, reservation/access/
+operation, employee/workplace/operation, donation/community/
+operation)? (b) what validates it (account encryption, patient-record
+access, student-record integrity, reservation integrity, employee-
+record encryption, donation amount verification)? (c) what are the
+risk factors and domain "event" flags (banking fraud, patient-data
+breach, student-data breach, guest-data breach, employee-data breach,
+funds misappropriation)? Encode the answer as an executable, tested
+model.
+
+**Rule:** Domain "event" flags must remain specific to each domain's
+severest failure mode. Each of these domains has a distinct
+"data-breach"-style flag (patient-data-breach, student-data-breach,
+guest-data-breach, employee-data-breach) — do not collapse them into a
+generic flag.
+
+**Implementation detail:** Several of these modules reuse common
+verdict names (`DeviceVerdict`, `AccessVerdict`, `check_device`,
+`check_access`) that collide with earlier modules. The AST collision
+scan runs before every wiring pass and surfaces these; alias every
+collision at import (e.g. `DeviceVerdict as HospitalDeviceVerdict`)
+and add the alias to `__all__`.
+
+**Rule:** A new domain module is only "new" if no existing module
+owns it — verify the module inventory (and run the filename-existence
+guard) before writing, and restore any file the scan failed to flag
+as covered.
