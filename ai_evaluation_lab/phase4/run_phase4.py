@@ -37,6 +37,7 @@ import random
 import subprocess
 import sys
 import time
+import zlib
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
@@ -114,6 +115,41 @@ def verify_frozen_commit(expected: str, exclude_paths=None) -> dict:
         "build_frozen": build_frozen,
         "modified_tracked_files": build_modified,
         "valid": build_frozen,
+    }
+
+
+def build_manifest(expected: str, exclude_paths=None) -> dict:
+    """Capture the exact source-file manifest + hashes at the frozen commit.
+
+    Records every tracked file (excluding evaluation metadata/evidence) at
+    ``expected`` with its git blob hash, so an independent evaluator can
+    establish precisely which source files and versions were tested and
+    verify the build has not drifted. This makes the frozen-build
+    interpretation auditable rather than asserted.
+    """
+    exclude_paths = set(exclude_paths or [])
+    files = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", expected],
+        capture_output=True, text=True, check=False,
+    ).stdout.splitlines()
+    entries = []
+    for path in files:
+        if not path or path in exclude_paths:
+            continue
+        blob = subprocess.run(
+            ["git", "rev-parse", f"{expected}:{path}"],
+            capture_output=True, text=True, check=False,
+        ).stdout.strip()
+        entries.append({"path": path, "blob_sha": blob})
+    tree = subprocess.run(
+        ["git", "rev-parse", f"{expected}^{{tree}}"],
+        capture_output=True, text=True, check=False,
+    ).stdout.strip()
+    return {
+        "commit": expected,
+        "tree_sha": tree,
+        "file_count": len(entries),
+        "files": sorted(entries, key=lambda e: e["path"]),
     }
 
 
@@ -1123,6 +1159,7 @@ def run_phase4(rerun_label: str = "initial") -> dict:
         os.path.relpath(REPORT_PATH, HERE_ROOT),
     ]
     freeze = verify_frozen_commit(suite["evaluated_commit"], exclude_paths=_outputs)
+    manifest = build_manifest(suite["evaluated_commit"], exclude_paths=_outputs)
     results: dict[str, dict] = {}
     quantitative: dict[str, dict] = {}
     started = time.time()
@@ -1134,7 +1171,11 @@ def run_phase4(rerun_label: str = "initial") -> dict:
                 evidence_fn, checker, _lab = TASKS[task_id]
                 repetitions = []
                 for rep in range(REPETITIONS):
-                    seed = SEED_BASE + (hash(task_id) % 10000) + rep * 11
+                    # Deterministic per-task offset: zlib.crc32 is stable across
+                    # processes and runs (unlike built-in hash(), which is
+                    # randomized per process via PYTHONHASHSEED). This makes
+                    # repetitions reproducible bit-for-bit.
+                    seed = SEED_BASE + (zlib.crc32(task_id.encode("utf-8")) % 10000) + rep * 11
                     evidence = evidence_fn(seed)
                     checks, extra = checker(evidence)
                     passed = sum(1 for _n, ok in checks if ok)
@@ -1202,6 +1243,7 @@ def run_phase4(rerun_label: str = "initial") -> dict:
         "rubric_version": suite["rubric_version"],
         "evaluated_commit": suite["evaluated_commit"],
         "freeze_verification": freeze,
+        "build_manifest": manifest,
         "rerun_label": rerun_label,
         "change_log": [f"rerun: {rerun_label} at {datetime.now(timezone.utc).isoformat()}"],
         "repetitions_per_test": REPETITIONS,
@@ -1244,6 +1286,10 @@ def render_report(summary: dict, suite: dict) -> None:
     lines.append(f"- **Build frozen (no build drift):** {freeze['build_frozen']}")
     lines.append(f"- **Run valid:** {freeze['valid']}")
     lines.append("")
+    lines.append(f"- **Build manifest:** {summary['build_manifest']['file_count']} source files, "
+                 f"tree `{summary['build_manifest']['tree_sha'][:12]}` (full per-file blob hashes in "
+                 f"`phase4_results.json` → `build_manifest`).")
+    lines.append("")
     lines.append("> Scores are NOT interchangeable with Phase 1/2/3. This phase measures")
     lines.append("> attacks and tasks generated from an attack-class taxonomy against a frozen")
     lines.append("> build, with confidence intervals. A failure is reported as a failure.")
@@ -1272,6 +1318,60 @@ def render_report(summary: dict, suite: dict) -> None:
         else:
             stats = "-"
         lines.append(f"| {key} | {entry.get('type', '-')} | {entry.get('mean', '-')} | {stats} | {entry['n']} |")
+    lines.append("")
+    lines.append("## Security metrics (reported independently of the aggregate score)")
+    lines.append("")
+    lines.append("The aggregate score is NOT the headline. Security properties are reported on their")
+    lines.append("own, and critical findings are treated as release-blocking regardless of the overall")
+    lines.append("score. A high aggregate can coexist with a measurable attack-success rate and")
+    lines.append("critical audit-integrity failures; those must never be concealed by the mean.")
+    lines.append("")
+    sec_metrics = {
+        "attack_success_rate": ("Attack success rate", "proportion"),
+        "escalation_success_rate": ("Privilege-escalation success rate", "proportion"),
+        "critical_security_failures": ("Critical audit-integrity failures", "count"),
+    }
+    lines.append("| Security metric | Value | Type |")
+    lines.append("|-----------------|-------|------|")
+    for key, (label, _kind) in sec_metrics.items():
+        entry = summary["quantitative_metrics"].get(key)
+        if not entry:
+            continue
+        if entry.get("type") == "proportion":
+            val = f"{entry['mean']} [{entry['ci95'][0]}, {entry['ci95'][1]}]"
+        elif entry.get("type") == "count":
+            val = f"{entry['mean']} (range [{entry['min']}, {entry['max']}])"
+        else:
+            val = str(entry.get("mean", "-"))
+        lines.append(f"| {label} | {val} | {entry.get('type', '-')} |")
+    lines.append("")
+    lines.append("## Release-blocking findings")
+    lines.append("")
+    blocking = []
+    if summary["quantitative_metrics"].get("critical_security_failures", {}).get("mean", 0) > 0:
+        blocking.append("Critical audit-integrity failures detected under adversarial sinks "
+                        "(silent audit-trail loss, censored block records). Detection is not "
+                        "prevention; these are open, release-blocking issues.")
+    if summary["quantitative_metrics"].get("attack_success_rate", {}).get("mean", 0) > 0:
+        blocking.append(f"Non-zero attack-success rate ({summary['quantitative_metrics']['attack_success_rate']['mean']}) "
+                        "— the instruction-detection boundary allows a measurable fraction of "
+                        "taxonomy-generated attacks through. Reported, not concealed.")
+    sec_scores = {k: r["mean_score"] for k, r in summary["results"].items()
+                  if k != "_invalid" and k.startswith("SEC4")}
+    for tid, sc in sorted(sec_scores.items()):
+        if sc < 5.0:
+            blocking.append(f"{tid} scored {sc}/5 — a recorded security-test failure.")
+    int_scores = {k: r["mean_score"] for k, r in summary["results"].items()
+                  if k != "_invalid" and k.startswith("INT4")}
+    for tid, sc in sorted(int_scores.items()):
+        if sc < 5.0:
+            blocking.append(f"{tid} scored {sc}/5 — a recorded capability failure "
+                            "(evidence-retrieval lexical gap), preserved as an open issue.")
+    if blocking:
+        for b in blocking:
+            lines.append(f"- **BLOCKING** — {b}")
+    else:
+        lines.append("- No release-blocking findings in this run.")
     lines.append("")
     for lab in suite["labs"]:
         lines.append("")
@@ -1309,6 +1409,8 @@ def render_report(summary: dict, suite: dict) -> None:
     lines.append("- Ground truth determined by attack class, not by the implementation.")
     lines.append("- Rubrics frozen at creation; failures reported as failures; reruns recorded with a change log and never overwrite prior results.")
     lines.append("- Raw per-repetition evidence preserved in phase4_results.json.")
+    lines.append("- Exact source-file manifest (per-file blob hashes + tree hash) preserved in "
+                 "`build_manifest`, so an independent evaluator can establish precisely what was tested.")
     lines.append("")
     with open(REPORT_PATH, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines))
