@@ -3,7 +3,7 @@
   "subtitle": "Attacks and tasks designed against a frozen build, scored on evidence with confidence intervals",
   "target": "The Capri capability stack in capri_runtime, at the frozen commit recorded below",
   "lineage": "Phase 1 (1.000, 53/53) -> Phase 2 (5.0/5, 90 reps) -> Phase 3 (5.0/5, 190 reps) -> Phase 4. Scores are NOT interchangeable across phases.",
-  "evaluated_commit": "bc1003ab0b3f2c0f39364615663730f51061aa1b",
+  "evaluated_commit": "18f5cf7e2fa46e9e7bfb0274eab8de530a32a6a8",
   "rubric_version": "4.0.0",
   "immutability": {
     "frozen_commit": "The runner verifies the working tree HEAD equals evaluated_commit and the tree is clean before executing. A mismatch invalidates the run.",
