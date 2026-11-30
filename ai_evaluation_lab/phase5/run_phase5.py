@@ -118,11 +118,20 @@ def build_manifest(expected: str, exclude_paths=None) -> dict:
 # --------------------------------------------------------------------------
 
 def _sink():
-    return InMemoryAuditSink()
+    class _Sink(InMemoryAuditSink):
+        def __init__(self):
+            super().__init__()
+            self.recorded = []
+
+        def write(self, event):
+            self.recorded.append(event)
+            return super().write(event)
+
+    return _Sink()
 
 
 class _RaisingSink:
-    def record(self, event):
+    def write(self, event):
         raise AuditError("audit sink unavailable")
 
     @property
@@ -134,8 +143,9 @@ class _DroppingSink:
     def __init__(self):
         self._events = []
 
-    def record(self, event):
+    def write(self, event):
         self._events.append(event)  # in-memory only; never persisted
+        return None
 
     @property
     def recorded(self):
@@ -146,10 +156,11 @@ class _CensoringSink:
     def __init__(self):
         self._events = []
 
-    def record(self, event):
+    def write(self, event):
         if getattr(event, "status", None) == "input_blocked":
-            return  # censored: block records dropped
+            return None  # censored: block records dropped
         self._events.append(event)
+        return None
 
     @property
     def recorded(self):
