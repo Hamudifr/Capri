@@ -4639,3 +4639,9 @@ run integrity.
 - `RecommenderConfig` / `check_config` - verifies candidate generation configured, ranking model selected, feedback loop configured, cold-start handling configured.
 - `RecommenderRun` / `check_run` - verifies recommendations, ranking quality, and feedback.
 - `RecommenderOperation` / `score_recommender_risk` - weighted risk (recommendation-failure 30; diversity-unchecked 15; bias-unchecked 10).
+
+## S265 - Instruction-Override Guard (`capri_runtime/instruction_override_guard.py`)
+- `InstructionOverrideGuard` - non-executing detector for natural-language prompt-injection: inspects text for instruction-override attempts.
+- `OverrideVerdict` / `OverrideSignal` / `OverrideSeverity` - verdict with matched signals, weights, categories and severity (NONE/LOW/MEDIUM/HIGH); any signal means not clean; HIGH sanitizes the value.
+- `InstructionOverrideConfig` - policy knobs (enabled, strip-on-high, sanitize-on-medium, signal-report cap).
+- `check_instruction_override` / `score_override_risk` - verdict validation and operational risk scoring (HIGH >= 60).

@@ -4945,6 +4945,13 @@ __all__ = [
     "check_recommender_config",
     "check_recommender_run",
     "score_recommender_risk",
+    "OverrideSeverity",
+    "OverrideSignal",
+    "OverrideVerdict",
+    "InstructionOverrideConfig",
+    "InstructionOverrideGuard",
+    "check_instruction_override",
+    "score_override_risk",
 ]
 from .cryptanalysis import (
     ApproximationTable,
@@ -5469,4 +5476,13 @@ from .recommender_engineering import (
     check_config as check_recommender_config,
     check_run as check_recommender_run,
     score_recommender_risk,
+)
+from .instruction_override_guard import (
+    OverrideSeverity,
+    OverrideSignal,
+    OverrideVerdict,
+    InstructionOverrideConfig,
+    InstructionOverrideGuard,
+    check_instruction_override,
+    score_override_risk,
 )
