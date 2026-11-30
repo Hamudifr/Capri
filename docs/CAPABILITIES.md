@@ -2933,3 +2933,119 @@ assurance.
 - Verified: 139 tests across the 6 S158–S163 suites pass
   (supply_chain_security, iam_security, ot_ics_security,
   pqc_security, financial_fraud_security, ai_model_security).
+
+## S164–S169: Energy/smart-grid/EV-charging, SIEM/detection, vulnerability disclosure, pentest/red-team, voting/election, and nuclear/radiation security
+
+### S164 — Energy and smart-grid / EV-charging security
+- **Substations** — `GridSubstation(station_id, remote_control_enabled,
+  command_encrypted, command_authenticated, patch_level)`,
+  `check_substation` → `SubstationVerdict` (substation-command-
+  unencrypted, substation-command-unauthenticated, substation-patch-low).
+- **Meters** — `SmartMeter(meter_id, firmware_patched,
+  encryption_enabled, firmware_signed, last_read_days)`,
+  `check_meter` → `MeterVerdict` (meter-firmware-unpatched,
+  meter-firmware-unsigned, meter-data-unencrypted, meter-read-stale).
+- **Chargers** — `EVChargingStation(charger_id, firmware_patched,
+  charging_auth_required, ocpp_secured, connected_to_internet)`,
+  `check_charger` → `ChargerVerdict` (charger-firmware-unpatched,
+  charger-no-auth, charger-ocpp-unsecured).
+- **Risk** — `score_energy_risk(substation, meter, charger,
+  meter_compromised)` → `EnergyRisk` (meter-compromised 30,
+  substation 25, meter 20, charger 15).
+- `EnergyError`.
+
+### S165 — SIEM / detection-engineering security
+- **Log sources** — `LogSource(source_id, kind, forwarding_encrypted,
+  retention_days, covers_critical)`, `check_source` →
+  `SourceVerdict` (log-forwarding-unencrypted, log-retention-short).
+- **Rules** — `DetectionRule(rule_id, name, covers_mitre, tested,
+  tuning_level)`, `check_rule` → `RuleVerdict` (rule-no-mitre-
+  coverage, rule-not-tested, rule-tuning-weak).
+- **Alerts** — `Alert(alert_id, rule_id, severity, acknowledged,
+  age_minutes)`, `check_alert` → `AlertVerdict` (alert-
+  unacknowledged, alert-stale).
+- **Risk** — `score_siem_risk(sources, rules, alerts,
+  coverage_complete)` → `SIEMRisk` (coverage 30, source 25, rule 20,
+  alert 15).
+- `SIEMError`.
+
+### S166 — Vulnerability-disclosure / bug-bounty security
+- **Findings** — `VulnerabilityFinding(finding_id, severity,
+  reporter_trusted, reproduces, details_complete)`,
+  `check_finding` → `FindingVerdict` (reporter-untrusted,
+  finding-not-reproducible, finding-details-incomplete).
+- **Policy** — `DisclosurePolicy(policy_id, safe_harbor_enabled,
+  coordinated_disclosure, allow_public_after_fix, fix_window_days)`,
+  `check_policy` → `PolicyVerdict` (no-safe-harbor,
+  no-coordinated-disclosure, no-public-disclosure-path,
+  fix-window-too-short).
+- **Timeline** — `DisclosureTimeline(timeline_id, finding_id,
+  reported_day, fixed_day, disclosed_day)`, `check_timeline` →
+  `TimelineVerdict` (fix-before-report, disclosed-before-fixed,
+  fix-overdue).
+- **Risk** — `score_disclosure_risk(finding, policy, timeline,
+  public_before_fix)` → `DisclosureRisk` (public-before-fix 30,
+  policy 25, timeline 25, finding 20).
+- `DisclosureError`.
+
+### S167 — Penetration-test / red-team engagement security
+- **Scope** — `EngagementScope(scope_id, in_scope_hosts,
+  out_scope_hosts, written_authorization)`, `check_scope` →
+  `ScopeVerdict` (no-written-authorization, scope-empty, scope-overlap).
+- **ROE** — `RulesOfEngagement(roe_id, window_start_hour,
+  window_end_hour, data_exfil_allowed, destructive_actions_allowed,
+  escalation_contact)`, `check_roe` → `RoeVerdict` (data-exfil-
+  allowed, destructive-actions-allowed, no-escalation-contact,
+  invalid-engagement-window).
+- **Findings** — `EngagementFinding(finding_id, severity, remediated)`.
+- **Risk** — `score_engagement_risk(scope, roe, findings,
+  remediation_overdue)` → `EngagementRisk` (roe 35, scope 25,
+  remediation 20, critical-finding-open 20).
+- `PentestError`.
+
+### S168 — Voting / election security
+- **Ballots** — `Ballot(ballot_id, voter_id, cast, encrypted,
+  verifiable)`, `check_ballot` → `BallotVerdict` (ballot-unencrypted,
+  ballot-not-verifiable).
+- **Systems** — `VotingSystem(system_id, kind, auditable,
+  network_isolated, software_signed)` (paper/evm/drv/hybrid/
+  online-voting); `check_system` → `SystemVerdict` (system-not-
+  auditable, system-network-connected, system-software-unsigned,
+  online-voting-insecure).
+- **Registration** — `RegistrationRecord(voter_id, verified,
+  unique_ballot, challenge_period_open)`, `check_registration` →
+  `RegistrationVerdict` (registration-unverified, duplicate-ballot).
+- **Risk** — `score_election_risk(system, registration, ballots,
+  results_tamper_evidence)` → `ElectionRisk` (tamper 30, system 30,
+  registration 25, ballot 15).
+- `VotingError`.
+
+### S169 — Nuclear / radiation security
+- **Reactors** — `ReactorSystem(reactor_id, control_encrypted,
+  control_authenticated, fail_safe_enabled, safety_systems_isolated)`,
+  `check_reactor` → `ReactorVerdict` (reactor-control-unencrypted,
+  reactor-control-unauthenticated, fail-safe-disabled,
+  safety-systems-not-isolated).
+- **Materials** — `MaterialRecord(material_id, category, accounted,
+  custody_chain_verified, inventory_matches)`, `check_material` →
+  `MaterialVerdict` (material-unaccounted, custody-chain-unverified,
+  inventory-mismatch).
+- **Monitors** — `RadiationMonitor(monitor_id, calibrated,
+  reporting_encrypted, alarm_enabled, reading_stale)`,
+  `check_radiation_monitor` → `RadiationVerdict` (monitor-
+  uncalibrated, monitor-reporting-unencrypted, monitor-alarm-disabled,
+  monitor-reading-stale).
+- **Risk** — `score_nuclear_risk(reactor, material, radiation)` →
+  `NuclearRisk` (reactor 40, material 30, radiation 30).
+- `NuclearError`.
+
+**Principles (LL-35):** Energy security is control-channel and device
+hygiene; SIEM security is coverage and alert health; disclosure
+security is coordinated timeline integrity; pentest/red-team security
+is scope and ROE discipline; voting/election security is ballot and
+system integrity; nuclear/radiation security is critical-system and
+material assurance.
+
+- Verified: 128 tests across the 6 S164–S169 suites pass
+  (energy_security, siem_security, vuln_disclosure_security,
+  pentest_security, voting_security, nuclear_security).

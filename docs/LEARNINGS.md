@@ -1423,3 +1423,61 @@ order, not as `(family, kind, name)`.
 
 **Rule:** A model check must be consistent with its own model fields —
 never emit a reason that the model's own state contradicts.
+
+## LL-35 — Energy/smart-grid/EV-charging, SIEM/detection engineering, vulnerability disclosure, pentest/red-team, voting/election, and nuclear/radiation security
+
+Six more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules.
+
+1. **Energy and smart-grid / EV-charging security is control-channel
+   and device hygiene** — grid substations (remote-control channel
+   encryption/authentication, patch level), smart meters (firmware
+   patch/signing, data encryption, read freshness), EV charging
+   stations (firmware, charging auth, OCPP security), and energy
+   risk.
+2. **SIEM / detection-engineering security is coverage and alert
+   health** — log sources (encrypted forwarding, retention),
+   detection rules (MITRE coverage, testing, tuning), alert handling
+   (acknowledgement, staleness), and SIEM risk.
+3. **Vulnerability-disclosure / bug-bounty security is coordinated
+   timeline integrity** — finding quality (reporter trust,
+   reproducibility, completeness), disclosure policy (safe harbor,
+   coordinated disclosure, fix window), disclosure timeline ordering,
+   and disclosure risk.
+4. **Penetration-test / red-team engagement security is scope and ROE
+   discipline** — engagement scope (written authorization, boundary
+   clarity), rules of engagement (exfiltration/destructive-action
+   limits, escalation contact, window validity), findings and
+   remediation, and engagement risk.
+5. **Voting / election security is ballot and system integrity** —
+   ballot posture (encryption, verifiability), voting-system posture
+   (auditability, network isolation, software signing), registration
+   integrity, result-tamper evidence, and election risk.
+6. **Nuclear / radiation security is critical-system and material
+   assurance** — reactor control-channel and safety-system posture,
+   nuclear-material accountancy and custody chain, radiation-monitor
+   calibration and alarming, and nuclear risk.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (substation/meter/charger,
+source/rule/alert, finding/policy/timeline, scope/roe/finding,
+ballot/system/registration, reactor/material/monitor)? (b) what
+validates it (channel encryption, rule tuning, timeline ordering, ROE
+limits, ballot verifiability, material accountancy)? (c) what are the
+risk factors? Encode the answer as an executable, tested model.
+
+**Rule:** Every security domain is an object model with validation
+rules. Model the objects and their validation, and the domain's
+integrity becomes auditable.
+
+**Implementation detail:** Coverage scans must match identifiers by
+substring, not exact equality — modules that import names with
+domain-qualified aliases (e.g. `dns_security_validate_dnssec`) hide
+their coverage from exact-match scans, and picking an "uncovered"
+domain that already ships under aliased names silently overwrites a
+shipped capability. Before writing a new module, check both the
+identifier scan *and* the existing module inventory.
+
+**Rule:** A domain is covered only if a module that owns it exists —
+verify module filenames, not just identifier strings, before starting
+a new wave.
