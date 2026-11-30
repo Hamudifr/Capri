@@ -2099,3 +2099,65 @@ a `**over` return silently drops the default kwargs and fails with
 **Rule:** A new AI-engineering domain module is only "new" if no
 existing module owns it — verify the module inventory and run the
 filename-existence guard before writing.
+
+## LL-46 — AI engineering wave 3: model compression, distributed training, lifelong learning, interpretability
+
+Continuing the AI/LLM/AGI-engineering enumeration. Wave 3 moves from
+the architecture and operations of general intelligence (S225–S228) to
+the **durability and fidelity** pillars of the engineering stack:
+compressing a trained model without losing accuracy, training at scale
+across workers, learning continuously without forgetting, and making a
+model's decisions explainable and faithful.
+
+1. **Model compression and distillation engineering is plan and
+   artifact integrity** — a compression plan targets a valid method,
+   an explicit ratio, retained accuracy, and structured pruning; a
+   compressed artifact is verified for size, latency, accuracy, and
+   deployment readiness; verification and regression checking complete
+   the job. The domain event flag is accuracy loss.
+2. **Distributed-training engineering is cluster and job integrity** —
+   a cluster spec configures nodes, verifies synchronization,
+   tolerates faults, and secures communication; a training job sets a
+   strategy, checkpoint intervals, and progress tracking; throughput
+   and completion verification complete the run. The domain event flag
+   is training stall.
+3. **Lifelong (continual) learning engineering is task and program
+   integrity** — a continual task is identified, represents its
+   distribution, has available data, and sets a memory budget; a
+   learning program guards against forgetting, enables transfer, and
+   configures replay. The domain event flag is catastrophic
+   forgetting.
+4. **Interpretability and explainability engineering is config and
+   report integrity** — an explanation config selects a method and
+   configures coverage, stability, and fidelity; an explanation report
+   presents a feature-mapped, fidelity-verified, stability-verified
+   explanation; faithfulness and decision traceability complete the
+   operation. The domain event flag is explanation unfaithfulness.
+
+**Correction / how to apply:** the recurrent rule holds — each domain
+keeps its own event flag (accuracy loss, training stall, catastrophic
+forgetting, explanation unfaithfulness). When extending AI
+engineering, model (a) the object graph (plan/artifact/job,
+cluster/job/run, task/program, config/report/operation), (b) the
+per-object validation surfaces, (c) the composite risk factors.
+
+**Implementation detail (RECURRING):** this wave produced **2
+collisions** — `interpretability_engineering.ConfigVerdict` and
+`check_config` collide with `finetuning_engineering`. The AST
+collision scan runs before every wiring pass; alias every collision at
+import (`ConfigVerdict as InterpretabilityConfigVerdict`, `check_config
+as check_interpretability_config`) and list the **alias** name in
+`__all__`. The other three modules (`model_compression_engineering`,
+`distributed_training_engineering`, `lifelong_learning_engineering`)
+had zero collisions.
+
+**Structural lesson (S230):** a module that drops to 9 exports after
+dedup is off-pattern — the canonical module shape is three dataclasses
+(object + verdict + risk), an error, two verdicts, a risk, and
+check/check/score (10 exports). Keep the shape uniform; a missing
+object (here, the distributed-run object) is the usual cause of a
+short `__all__`.
+
+**Rule:** A new AI-engineering domain module is only "new" if no
+existing module owns it — verify the module inventory and run the
+filename-existence guard before writing.
