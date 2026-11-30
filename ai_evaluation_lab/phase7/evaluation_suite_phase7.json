@@ -10,7 +10,7 @@
     "Evaluation 7.0: end-to-end trust enforcement (boundary controls real execution paths)"
   ],
   "rubric_version": "7.0.0",
-  "evaluated_commit": "PLACEHOLDER_FREEZE",
+  "evaluated_commit": "48e33cce72c9b0802791c412fd88ef9556c3c343",
   "immutability": {
     "frozen_commit": "The exact source-file manifest is captured in build_manifest before execution.",
     "private_cases": "Test cases live in phase7_cases.json (inputs only). The executor reads cases but NEVER the answer key.",
