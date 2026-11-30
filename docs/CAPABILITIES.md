@@ -4619,3 +4619,23 @@ run integrity.
 - `RewardModelConfig` / `check_config` - verifies preference data prepared, reward model trained, calibration configured, hacking defense configured.
 - `RewardModelRun` / `check_run` - verifies reward, hacking check, and calibration.
 - `RewardModelOperation` / `score_reward_model_risk` - weighted risk (reward-misspecification 30; generalization-unchecked 15; degeneracy-unchecked 10).
+
+## S261 - Model-Merging Engineering (`capri_runtime/model_merging_engineering.py`)
+- `MergeConfig` / `check_config` - verifies members selected, merge strategy set, compatibility checked, post-merge fine-tune configured.
+- `MergeRun` / `check_run` - verifies merge executed, merged model verified, member contribution checked.
+- `MergeOperation` / `score_merge_risk` - weighted risk (merge-failure 30; performance-unverified 15; degradation-unchecked 10).
+
+## S262 - Curriculum Engineering (`capri_runtime/curriculum_engineering.py`)
+- `CurriculumConfig` / `check_config` - verifies task sequencing defined, difficulty staged, prerequisites ordered, checkpoints set.
+- `CurriculumRun` / `check_run` - verifies stage completion, progress, and advancement.
+- `CurriculumOperation` / `score_curriculum_risk` - weighted risk (curriculum-failure 30; sequencing-unverified 15; stagnation-unchecked 10).
+
+## S263 - Multi-Task Engineering (`capri_runtime/multi_task_engineering.py`)
+- `MultiTaskConfig` / `check_config` - verifies tasks selected, shared representation configured, balancing configured, interference control configured.
+- `MultiTaskRun` / `check_run` - verifies tasks trained, balancing, and interference.
+- `MultiTaskOperation` / `score_multi_task_risk` - weighted risk (task-interference 30; task-performance-unverified 15; generalization-unchecked 10).
+
+## S264 - Recommender Engineering (`capri_runtime/recommender_engineering.py`)
+- `RecommenderConfig` / `check_config` - verifies candidate generation configured, ranking model selected, feedback loop configured, cold-start handling configured.
+- `RecommenderRun` / `check_run` - verifies recommendations, ranking quality, and feedback.
+- `RecommenderOperation` / `score_recommender_risk` - weighted risk (recommendation-failure 30; diversity-unchecked 15; bias-unchecked 10).
