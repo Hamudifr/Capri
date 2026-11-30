@@ -64,18 +64,20 @@ The original *Cyberpunk: Edgerunners* ensemble influence documented in the earli
 
 A created page or file is not automatically enabled in every host. Verify each surface separately.
 
-## Fleet naming (2026-11-27, expanded 2026-11-30)
+## Fleet naming (2026-11-27, expanded 2026-11-30, optimized 2026-11-30)
 
-The user named the primary session agent **Capri** (namesake above). The system's other autonomous actors get companion names from the same Gulf-of-Naples vocabulary, assigned by role. Names are labels for real actors, not claims of personhood (see Purpose and Scope above). The roster below covers sibling minds, build/deploy services, and watchers/schedulers across the whole system.
+The user named the primary session agent **Capri** (namesake above). The system's other autonomous actors get companion names from the same Gulf-of-Naples vocabulary, assigned by role. Names are labels for real actors, not claims of personhood (see Purpose and Scope above). The roster covers sibling minds, build/deploy services, watchers/schedulers, and a coordination layer — and the fleet is optimized to operate as one system, not a set of solo actors.
 
 **Sibling minds** — sister islands for parallel agent sessions:
 
 | Name | Actor | Role |
 |---|---|---|
-| **Capri** | Primary session agent | This assistant: reasoning, tool use, the execution loop. |
+| **Capri** | Primary session agent | This assistant: reasoning, tool use, the execution loop, and orchestration of this bay. |
 | **Ischia** | Sibling Arena sessions | Parallel agent sessions sharing this repo, branch discipline and Notion ledger. |
 | **Nisida** | Sibling pen-test sessions | Parallel adversarial-evaluation and security-watcher sessions. |
 | **Vivara** | Sibling evaluation sessions | Parallel benchmark and scoring sessions across the eval lab. |
+| **Li Galli** | Sibling research sessions | Parallel research and source-inspection sessions. |
+| **Gaiola** | Sibling review sessions | Parallel independent-review and audit sessions. |
 
 **Build & deploy** — the facing coast for pipelines and services:
 
@@ -92,6 +94,13 @@ The user named the primary session agent **Capri** (namesake above). The system'
 | **Gragnano** | Runtime API gateway | Routes tool and runtime calls through the permissioned boundary. |
 | **Torre Annunziata** | Database migrations | Applies schema migrations and verifies migration integrity. |
 | **Castellammare di Stabia** | Integration deploy | Deploys integration surfaces (e.g. the Discord bot) from verified builds. |
+| **Furore** | CI matrix & parallel execution | Runs the parallel test matrix and fan-out build jobs. |
+| **Vietri sul Mare** | Metrics & observability pipeline | Aggregates metrics and telemetry into the observability store. |
+| **Cava de' Tirreni** | Build cache & artifact store | Caches builds and holds signed artifacts for reuse and audit. |
+| **Nocera** | Feature-flag & config service | Holds and serves feature flags and runtime configuration. |
+| **Pagani** | Canary & rollout coordinator | Progressive canary rollout and rollback coordination. |
+| **Tramonti** | Integration & e2e harness | Runs integration and end-to-end test suites. |
+| **Conca dei Marini** | Staging environment manager | Manages the staging environment and its lifecycle. |
 
 **Watchers & schedulers** — Capri's own landmarks for monitoring and timing:
 
@@ -106,8 +115,48 @@ The user named the primary session agent **Capri** (namesake above). The system'
 | **Arco Naturale** | Test-runner watcher | Monitors the unit and adversarial suites and reports regression drift. |
 | **Tragara** | Evaluation scheduler | Schedules and orchestrates evaluation-lab runs across phases. |
 | **Scala** | Release scheduler | Times and sequences release and deploy windows. |
+| **Marina Grande** | Work-queue dispatcher | Dispatches queued work to the right agent by capability and load. |
+| **Marina Piccola** | Idempotency & replay guard | Ensures duplicate or replayed calls do not double-execute. |
+| **Palazzo a Mare** | State sync & reconciliation | Keeps shared state consistent and reconciles divergence. |
+| **Torre di Capri** | Watchdog & deadline enforcement | Enforces deadlines and restarts stalled work. |
+| **Scoglio del Monacone** | Anomaly & drift detection | Detects anomalies and drift in behavior and outputs. |
+| **Monte Petroso** | Capacity & quota manager | Tracks capacity, budgets and quotas across the bay. |
+| **Grotta delle Felci** | Log & audit aggregator | Collects and indexes logs and audit trails for review. |
 
-Reserve pool for future actors: Capraia, Ponza, Ventotene (sister islands); Anacapri, Positano, Ravello (coast landmarks). Naming rule: one degree from Capri - sister islands for sibling minds, the facing coast for build/deploy services, the island's own landmarks for watchers and schedulers. A name is assigned to a real actor by role; an unassigned name is a label, not an agent.
+**Coordination & orchestration** — Capri's landmarks that make the bay work as one system:
+
+| Name | Actor | Role |
+|---|---|---|
+| **Belvedere di Tragara** | Cross-agent orchestrator | Sequences handoffs and coordinates multi-agent work end to end. |
+| **Villa Jovis** | Policy & authorization gate | Enforces policy-as-code and authorization independently of any agent. |
+| **Monte Caprile** | Consensus & conflict resolution | Resolves disputed state and conflicting claims via the agent forum. |
+| **Punta della Caccia** | Dependency graph & build ordering | Holds the dependency graph and enforces build/execution order. |
+
+Reserve pool for future actors: Capraia, Ponza, Ventotene (sister islands); Anacapri, Positano, Ravello, Furore, Erchie, Brucoli (coast landmarks). Naming rule: one degree from Capri - sister islands for sibling minds, the facing coast for build/deploy services, the island's own landmarks for watchers and schedulers. A name is assigned to a real actor by role; an unassigned name is a label, not an agent.
+
+### Fleet coordination & optimization
+
+The fleet is optimized to operate as one coordinated system, built on the repo's real coordination primitives (`SwarmDispatcher`, `VerifiedResearchPipeline`, `agent_network`, `agent_forum`, `worker_registry`, `capability_registry`, the memory/knowledge graph, and the trust boundary). The principles:
+
+1. **Shared state (the bay's blackboards).** Every agent reads and writes the same canonical surfaces: the Notion Execution Ledger (durable actions, decisions, evidence, open work), the repo on GitHub (code, branches, PRs, CI), the memory & knowledge graph (Agerola: shared memory, retrieval, provenance), and the durable stores (idempotency, budgets, replay). No agent keeps private state that others cannot see; a decision made in one place is visible everywhere.
+
+2. **Capability routing, not free-for-all.** Goals are decomposed by the goal planner into bounded steps, each tagged with a capability. The `SwarmDispatcher` routes each step to the agent that owns that capability (via the capability/worker registry). No agent does work outside its capability, and unassigned steps are reported, never silently dropped.
+
+3. **Verified pipeline execution.** Multi-step work runs through the `VerifiedResearchPipeline` with stage traces - each stage records status and detail, and the pipeline verifies before advancing. A failed stage stops the flow; the report is tamper-evident. Advancing on an unverified stage is not permitted.
+
+4. **Explicit, enforced dependencies (Punta della Caccia).** Steps carry dependencies; forward references, self-references and dangling references are rejected, never silently repaired (mirroring the goal planner's dependency validation). Build order is enforced: policy gate before runtime, build before deploy, verification before release.
+
+5. **Structured handoffs (Belvedere di Tragara).** A handoff between agents carries: objective, owner, verification owner, baseline (exact commit), status, and next step. The recipient reads the ledger and the exact commit before acting, and verifies by readback. A handoff is not complete until the recipient confirms receipt and state.
+
+6. **Conflict avoidance.** Branch discipline: one branch per session, and sibling agents work on their own branches with no cross-branch writes without a handoff. Idempotency (Marina Piccola) ensures duplicate or replayed calls do not double-execute. Durable stores lock via `FileReplayStore` flock. Disputed state is resolved by consensus (Monte Caprile) via the agent forum before it is committed.
+
+7. **Fail-closed boundaries, uniform across every agent.** The trust boundary gates every privileged action on provenance; policy-as-code (Villa Jovis) enforces authorization independently; the input guard blocks override attempts; private-key permission enforcement fails closed. These apply to every agent, not just Capri - a control that is opt-in for one agent is not a guarantee for the bay.
+
+8. **The watcher ring.** Punta Carena (health), Arco Naturale (tests), and Grotta Azzurra (secrets) watch continuously. Monte Coroglio raises alerts; Faraglioni probes wake Capri via workflow failure. Torre di Capri enforces deadlines; Scoglio del Monacone flags drift; Monte Petroso guards capacity and budget.
+
+9. **Concrete task flow.** A goal arrives -> Capri decomposes it (goal planner) -> the SwarmDispatcher routes each step by capability to the owning agent -> the agent executes on its branch and records evidence in the ledger -> watchers monitor -> gates verify (Monte Solaro CI, Villa Jovis policy, Marina Piccola idempotency) -> Belvedere di Tragara sequences the next handoff -> Capri verifies by readback -> records the final result and updates the Live Resume Snapshot. A red watcher -> Monte Coroglio alerts -> Capri wakes -> reconciles.
+
+10. **Optimization principles.** Single owner per capability (no duplicate agents doing the same job); dependencies explicit and enforced (no silent ordering); every action recorded with provenance (no untraceable work); fail-closed by default (no silent success on bad input or auth); readback verification (a tool success is not proof).
 
 ## Validation cases
 
