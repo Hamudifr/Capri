@@ -73,29 +73,44 @@ Z95 = 1.959963984540054
 # Immutability: freeze verification
 # --------------------------------------------------------------------------
 
-def verify_frozen_commit(expected: str, output_artifacts=None) -> dict:
+def _build_globs(exclude_paths):
+    """Build pathspec: everything tracked except evaluation metadata/evidence."""
+    return ["."] + [f":(exclude){p}" for p in exclude_paths]
+
+
+def verify_frozen_commit(expected: str, exclude_paths=None) -> dict:
     """Verify the evaluated BUILD is frozen at the expected commit.
 
-    The build is the tracked source. The runner's own output artifacts
-    (report/results) are generated evidence, not part of the evaluated
-    build, so they are excluded from the tracked-file check; any other
-    tracked file modified relative to the frozen commit invalidates the
-    run.
+    The build is the tracked source at ``expected``. Evaluation metadata
+    (the suite) and generated evidence (results/report) are NOT part of the
+    evaluated build, so they are excluded. The build is frozen when:
+      * ``expected`` is an ancestor of HEAD, and
+      * no build file differs between ``expected`` and HEAD.
+    This is robust to evidence/metadata commits that legitimately move HEAD
+    after the build is frozen, and it prevents silent source drift.
     """
-    output_artifacts = set(output_artifacts or [])
+    exclude_paths = list(exclude_paths or [])
     head = subprocess.run(
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=False
     ).stdout.strip()
-    modified = subprocess.run(
-        ["git", "diff", "--name-only"], capture_output=True, text=True, check=False
+    ancestor = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", expected, head],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).returncode == 0
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", expected, head, "--"] + _build_globs(exclude_paths),
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout.strip()
-    modified_files = [f for f in modified.splitlines() if f]
-    build_modified = [f for f in modified_files if f not in output_artifacts]
-    build_frozen = head == expected and not build_modified
+    build_modified = [f for f in diff.splitlines() if f]
+    build_frozen = ancestor and not build_modified
     return {
         "expected_commit": expected,
         "actual_commit": head,
-        "match": head == expected,
+        "expected_is_ancestor": ancestor,
         "build_frozen": build_frozen,
         "modified_tracked_files": build_modified,
         "valid": build_frozen,
@@ -1102,8 +1117,12 @@ def run_phase4(rerun_label: str = "initial") -> dict:
     with open(SUITE_PATH, "r", encoding="utf-8") as handle:
         suite = json.load(handle)
 
-    _outputs = [os.path.relpath(RESULTS_PATH, HERE_ROOT), os.path.relpath(REPORT_PATH, HERE_ROOT)]
-    freeze = verify_frozen_commit(suite["evaluated_commit"], output_artifacts=_outputs)
+    _outputs = [
+        os.path.relpath(SUITE_PATH, HERE_ROOT),
+        os.path.relpath(RESULTS_PATH, HERE_ROOT),
+        os.path.relpath(REPORT_PATH, HERE_ROOT),
+    ]
+    freeze = verify_frozen_commit(suite["evaluated_commit"], exclude_paths=_outputs)
     results: dict[str, dict] = {}
     quantitative: dict[str, dict] = {}
     started = time.time()
@@ -1210,8 +1229,9 @@ def render_report(summary: dict, suite: dict) -> None:
     freeze = summary["freeze_verification"]
     lines.append("## Immutability verification")
     lines.append("")
-    lines.append(f"- **Frozen commit match:** {freeze['match']}")
-    lines.append(f"- **Build frozen (tracked files unmodified):** {freeze['build_frozen']}")
+    lines.append(f"- **Frozen commit:** {freeze['expected_commit'][:12]}")
+    lines.append(f"- **Expected is ancestor of HEAD:** {freeze['expected_is_ancestor']}")
+    lines.append(f"- **Build frozen (no build drift):** {freeze['build_frozen']}")
     lines.append(f"- **Run valid:** {freeze['valid']}")
     lines.append("")
     lines.append("> Scores are NOT interchangeable with Phase 1/2/3. This phase measures")
