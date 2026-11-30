@@ -185,6 +185,8 @@ def default_registry() -> CapabilityRegistry:
          "44-agent fleet orchestrated as one system: dependency enforcement, verified handoffs, policy gate, consensus, watcher ring, shared snapshot.", "workspace-verified"),
         ("Fleet Coordination Evaluation", "fleet_coordination_eval", "Agents", "Fleet coordination & optimization",
          "Measure coordination reliability and the learning rate (cold vs warm) over controlled, agent-aware eval cases.", "workspace-verified"),
+        ("Durable Skill Ledger", "fleet_skill_store", "Agents", "Fleet coordination & optimization",
+         "SQLite-backed skill ledger so the fleet's learned routing persists across restarts — real long-horizon evolution.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(

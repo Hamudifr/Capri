@@ -4811,3 +4811,11 @@ run integrity.
 - `route()` exploration rotation - when no skill is learned, cycles through all capable agents (including the primary owner) deterministically, breaking the bootstrapping deadlock where the primary owner is always chosen and no other agent ever accumulates evidence. Once skill > 0, routing locks onto the best (exploitation).
 - `run_goal()` correctness fix - a PARTIAL/unverifiable step now downgrades the goal to PARTIAL (was: left it GOAL_VERIFIED). Never mark a goal verified when any step did not verify.
 - Verified: 2-step build case with agent-aware verifier -> cold 0.0, warm 1.0, learning_rate 1.0. 8 eval tests; coordination suite 50 tests. Full suite 6902; 7-8F/113E are pre-existing SQLite 3.40.1 env issues, zero regressions. Committed this turn.
+
+## S285 - Durable Skill Ledger: Evolution That Survives a Restart (`capri_runtime/fleet_skill_store.py`)
+- `SQLiteSkillLedger` - a `SwarmSkillLedger` subclass that persists every skill update to a standalone SQLite store and reloads prior skills on construction. Inherits the EMA update rule, `ranked_agents` ordering, and never-inflate discipline; adds only persistence.
+- `record()` - delegates the EMA update to the parent, then upserts the resulting (agent, capability, ema, count) to SQLite. The in-memory EMA is the live source of truth; SQLite is the durable copy.
+- `_load()` - reconstructs the in-memory skill store from SQLite on construction, so learned routing survives a process restart.
+- `close()` / context manager - explicit connection lifecycle. Thread-safe via a per-instance lock (`check_same_thread=False`).
+- `FleetCoordinator` integration - drop-in: because `SQLiteSkillLedger` *is* a `SwarmSkillLedger`, the coordinator accepts it directly and `_record_learning` persists through the override. No coordinator change needed.
+- Verified: learn in session 1 -> close -> reopen session 2 -> skills reload identically and a new coordinator routes by reloaded evidence (not rotation). 6 regression tests; coordination/skill suites 83 green. Registered in `default_registry()`. Committed this turn.
