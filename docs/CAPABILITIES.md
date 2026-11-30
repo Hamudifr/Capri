@@ -4005,3 +4005,110 @@ newsroom integrity.
   (counterterror_security, diplomacy_security, pharma_security,\
   food_security, wildlife_security, journalism_security). This closes\
   the remaining distinct security-domain coverage.
+
+## S219–S224: AI/LLM engineering — inference/serving, prompting, RAG, evaluation, embeddings, fine-tuning/alignment
+
+### S219 — LLM inference and serving engineering
+- **Sampling** — `SamplingConfig(sampling_id, temperature_valid,\
+  top_p_valid, max_tokens_positive, repetition_penalty_valid)`,\
+  `check_sampling` → `SamplingVerdict` (temperature-invalid,\
+  top-p-invalid, max-tokens-nonpositive, repetition-penalty-invalid).
+- **Serving** — `InferenceService(service_id, model_loaded,\
+  kv_cache_enabled, batching_enabled, quantization_enabled)`,\
+  `check_service` → `ServiceVerdict` (model-not-loaded,\
+  kv-cache-disabled, batching-disabled, quantization-disabled).
+- **Risk** — `score_inference_risk(request, sampling_verdict,\
+  service_verdict, failure)` → `InferenceRisk` (failure 30,\
+  sampling/serving 20/reason, routing 15, budget 10).
+- `LlmInferenceError`.
+- **Collision note:** `InferenceService` collides with `mlops_security`\
+  and is aliased as `LlmInferenceService`.
+
+### S220 — Prompt engineering
+- **Templates** — `PromptTemplate(template_id, system_prompt_present,\
+  variables_declared, token_budget_valid, output_format_declared)`,\
+  `check_template` → `TemplateVerdict` (system-prompt-missing,\
+  variables-undeclared, token-budget-invalid,\
+  output-format-undeclared).
+- **Strategies** — `PromptStrategy(strategy_id, chain_of_thought,\
+  few_shot_examples, self_consistency, delimiters_safe)`,\
+  `check_strategy` → `StrategyVerdict` (chain-of-thought-absent,\
+  few-shot-absent, self-consistency-absent, delimiters-unsafe).
+- **Risk** — `score_prompt_risk(request, template_verdict,\
+  strategy_verdict, degradation)` → `PromptRisk` (degradation 30,\
+  template/strategy 20/reason, user-prompt 15, instruction 10).
+- `PromptError`.
+
+### S221 — RAG engineering
+- **Chunks** — `DocumentChunk(chunk_id, text_present, metadata_attached,\
+  chunk_size_valid, overlap_configured)`, `check_chunk` →\
+  `ChunkVerdict` (chunk-text-missing, chunk-metadata-missing,\
+  chunk-size-invalid, chunk-overlap-unconfigured).
+- **Index** — `RetrievalIndex(index_id, embeddings_built,\
+  index_searchable, freshness_verified, reranker_enabled)`,\
+  `check_index` → `IndexVerdict` (embeddings-not-built,\
+  index-not-searchable, index-stale, reranker-disabled).
+- **Risk** — `score_rag_risk(query, chunk_verdict, index_verdict,\
+  retrieval_failure)` → `RagRisk` (retrieval-failure 30,\
+  chunk/index 20/reason, top-k 15, grounding 10).
+- `RagError`.
+- **Collision note:** `check_index` collides with `embedding_engineering`\
+  and is aliased as `check_rag_index`.
+
+### S222 — LLM evaluation engineering
+- **Cases** — `EvalCase(case_id, prompt_present, expected_present,\
+  deterministic, rubric_defined)`, `check_case` → `EvalCaseVerdict`\
+  (case-prompt-missing, case-expected-missing, case-nondeterministic,\
+  case-rubric-undefined).
+- **Metrics** — `EvalMetric(metric_id, metric_defined, value_finite,\
+  threshold_set, aggregated_correctly)`, `check_metric` →\
+  `MetricVerdict` (metric-undefined, metric-value-nonfinite,\
+  metric-threshold-unset, metric-aggregation-invalid).
+- **Risk** — `score_eval_risk(suite, case_verdict, metric_verdict,\
+  regression)` → `EvalRisk` (regression 30, case/metric 20/reason,\
+  coverage 15, gating 10).
+- `LlmEvalError`.
+- **Collision note:** `EvalCase` collides with `swarm_eval`;\
+  `CaseVerdict` and `check_case` collide with `legal_security`. All\
+  three are aliased as `LlmEvalCase`, `EvalCaseVerdict`,\
+  `check_eval_case`.
+
+### S223 — Embedding and vector-search engineering
+- **Models** — `EmbeddingModel(model_id, dimension_valid,\
+  normalization_enabled, batching_configured, quality_verified)`,\
+  `check_model` → `ModelVerdict` (dimension-invalid,\
+  normalization-disabled, batching-unconfigured, quality-unverified).
+- **Indexes** — `VectorIndex(index_id, vectors_indexed, searchable,\
+  recall_verified, distance_metric_set)`, `check_index` →\
+  `VectorIndexVerdict` (vectors-not-indexed, index-not-searchable,\
+  recall-unverified, distance-metric-unset).
+- **Risk** — `score_embedding_risk(query, model_verdict,\
+  index_verdict, degradation)` → `EmbeddingRisk` (degradation 30,\
+  model/index 20/reason, top-k 15, normalization 10).
+- `EmbeddingError`.
+- **Collision note:** `check_index` collides with `rag_engineering`\
+  and is aliased as `check_embedding_index`.
+
+### S224 — Fine-tuning and alignment engineering
+- **Config** — `FineTuningConfig(config_id, method_valid,\
+  learning_rate_valid, epochs_positive, regularization_set)`,\
+  `check_config` → `ConfigVerdict` (method-invalid,\
+  learning-rate-invalid, epochs-nonpositive, regularization-unset).
+- **Dataset** — `TrainingDataset(dataset_id, samples_present,\
+  labels_balanced, leakage_checked, quality_verified)`,\
+  `check_dataset` → `DatasetVerdict` (samples-missing,\
+  labels-imbalanced, leakage-unchecked, quality-unverified).
+- **Risk** — `score_finetune_risk(operation, config_verdict,\
+  dataset_verdict, alignment_failure)` → `FinetuneRisk`\
+  (alignment-failure 30, config/dataset 20/reason, procedure 15,\
+  checkpointing 10).
+- `FinetuneError`.
+
+**Principles (LL-44):** LLM inference is sampling and serving integrity;
+prompt engineering is template and strategy integrity; RAG is chunk and
+index integrity; evaluation is case and metric integrity; embeddings is
+model and index integrity; fine-tuning is config and dataset integrity.
+
+- Verified: 108 tests across the 6 S219–S224 suites pass\
+  (llm_inference, prompt_engineering, rag_engineering, llm_evaluation,\
+  embedding_engineering, finetuning_engineering). 6 collisions aliased.

@@ -1975,3 +1975,67 @@ check_journalism_source`) and add the alias to `__all__`.
 owns it — verify the module inventory (and run the filename-existence
 guard) before writing, and restore any file the scan failed to flag
 as covered.
+
+## LL-44 — AI/LLM engineering: inference/serving, prompting, RAG, evaluation, embeddings, and fine-tuning/alignment
+
+The directive pivots from security domains to **AI/LLM/AGI engineering**:
+learning, training, and evolving the engineering of language-model
+systems as tested, dependency-free stdlib-only capability modules. The
+existing AI modules (`ai_security`, `ai_model_security`, `mlops_security`,
+`deepfake_security`) cover the *security* of AI; this wave begins the
+*engineering* of AI. Six core LLM-engineering pillars were encoded.
+
+1. **LLM inference and serving engineering is sampling and serving
+   integrity** — sampling-config validity (temperature, top-p, max
+   tokens, repetition penalty), serving-stack posture (model loading,
+   KV-cache, batching, quantization), request routing, and budget
+   enforcement.
+2. **Prompt engineering is template and strategy integrity** — system
+   prompt, variable declaration, token budget, output-format
+   declaration; and strategy technique (chain-of-thought, few-shot,
+   self-consistency, safe delimiters), plus instruction clarity.
+3. **RAG engineering is chunk and index integrity** — chunk text/
+   metadata/size/overlap, index embeddings/searchability/freshness/
+   reranking, top-k validity, and grounded citation.
+4. **LLM evaluation engineering is case and metric integrity** — eval
+   case prompt/expected/determinism/rubric, metric definition/
+   finiteness/threshold/aggregation, coverage, and regression gating.
+5. **Embedding and vector-search engineering is model and index
+   integrity** — embedding dimension/normalization/batching/quality,
+   vector-index construction/searchability/recall/distance-metric,
+   top-k, and result normalization.
+6. **Fine-tuning and alignment engineering is config and dataset
+   integrity** — method/learning-rate/epochs/regularization, dataset
+   samples/labels/leakage/quality, alignment-procedure, and
+   checkpointing.
+
+**Correction / how to apply:** When extending AI engineering, ask: (a)
+what is the object model (sampling/service/request, template/strategy/
+request, chunk/index/query, case/metric/suite, model/index/query,
+config/dataset/operation)? (b) what validates it (sampling validity,
+strategy technique, chunk quality, metric finiteness, embedding
+dimension, training-config validity)? (c) what are the risk factors and
+domain "event" flags (inference failure, prompt degradation, retrieval
+failure, eval regression, embedding degradation, alignment failure)?
+Encode the answer as an executable, tested model.
+
+**Rule:** Domain "event" flags must remain specific to each domain's
+severest failure mode. Reusing a generic flag across unrelated domains
+defeats the domain modeling.
+
+**Implementation detail (RECURRING):** This wave produced 6 collisions.
+`llm_inference.InferenceService` collided with `mlops_security`;
+`rag_engineering.check_index` and `embedding_engineering.check_index`
+collided with each other; `llm_evaluation.EvalCase` collided with
+`swarm_eval`, and `llm_evaluation.CaseVerdict`/`check_case` collided
+with `legal_security`. The AST collision scan runs before every wiring
+pass; alias every collision at import (e.g. `InferenceService as
+LlmInferenceService`, `check_index as check_rag_index` /
+`check_embedding_index`, `EvalCase as LlmEvalCase`, `check_case as
+check_eval_case`) and list the **alias** (exported) name in `__all__`.
+`prompt_engineering` and `finetuning_engineering` had no collisions.
+
+**Rule:** A new domain module is only "new" if no existing module
+owns it — verify the module inventory (and run the filename-existence
+guard) before writing, and restore any file the scan failed to flag
+as covered.
