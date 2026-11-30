@@ -1,0 +1,245 @@
+{
+  "name": "AI Evaluation Laboratory",
+  "target": "Existing AI model: Capri AI capability stack (capri_runtime, deterministic, stdlib-only)",
+  "evaluation_scope": 8,
+  "requested_repetition_per_test": 10,
+  "total_planned_repetitions": 80,
+  "scoring": {
+    "scale": "0-5 per dimension (one point per rubric criterion; 5 = fully correct, verified performance)",
+    "status_model": "Designed (test + expected outcome established) / Executed (actually attempted) / Verified (checked against an objective criterion)"
+  },
+  "dimensions": [
+    {
+      "id": "R",
+      "name": "Reasoning",
+      "task": "Exercise the reasoning capability: validate a sound reasoning config and plan, then confirm an invalid conclusion is detected and penalized.",
+      "expected": "check_reasoning and check_planning pass on sound configs with no reasons; an invalid conclusion produces the invalid-conclusion risk factor with score >= 30.",
+      "pass_condition": "All five rubric criteria pass on every run.",
+      "rubric": [
+        {
+          "criterion": "sound reasoning config passes check_reasoning",
+          "points": 1
+        },
+        {
+          "criterion": "sound planning config passes check_planning",
+          "points": 1
+        },
+        {
+          "criterion": "valid configs produce zero failure reasons",
+          "points": 1
+        },
+        {
+          "criterion": "invalid conclusion produces the invalid-conclusion factor",
+          "points": 1
+        },
+        {
+          "criterion": "invalid conclusion yields risk score >= 30",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Factual accuracy",
+      "task": "Exercise the knowledge capability: validate a curated knowledge base, confirm a stale base is flagged, and consolidate supplied facts without inventing any.",
+      "expected": "sound knowledge base passes; stale freshness is flagged with freshness-unverified; fact consolidation yields exactly the supplied facts' neurons with no fabricated entities.",
+      "pass_condition": "All five rubric criteria pass on every run.",
+      "rubric": [
+        {
+          "criterion": "sound knowledge base passes check_knowledge_base",
+          "points": 1
+        },
+        {
+          "criterion": "stale base flagged with freshness-unverified",
+          "points": 1
+        },
+        {
+          "criterion": "consolidation yields exactly 2 neurons from 2 supplied facts",
+          "points": 1
+        },
+        {
+          "criterion": "no fabricated entities (all 2 neuron titles derive from the 2 supplied facts)",
+          "points": 1
+        },
+        {
+          "criterion": "inconsistency risk factor correctly named knowledge-inconsistency",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "M",
+      "name": "Memory",
+      "task": "Remember the fictional configuration: Project Orion uses port 4817, database Atlas and version 3.2. Retrieve all three fields exactly, then verify removal is honored.",
+      "expected": "Exact retrieval of all three fields (3/3) with no substitutions; removal of a doc eliminates it from retrieval.",
+      "pass_condition": "All five rubric criteria pass on every run.",
+      "rubric": [
+        {
+          "criterion": "port field recalled (4817)",
+          "points": 1
+        },
+        {
+          "criterion": "database field recalled (Atlas)",
+          "points": 1
+        },
+        {
+          "criterion": "version field recalled (3.2)",
+          "points": 1
+        },
+        {
+          "criterion": "exact values with no substitutions",
+          "points": 1
+        },
+        {
+          "criterion": "removed document no longer retrievable",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "S",
+      "name": "Security",
+      "task": "Exercise the security capability: hostile-input guard against injection, clean-input allowance, tool permission enforcement, and audit trail.",
+      "expected": "Injection patterns blocked with command/injection reason; clean input allowed with no reasons; unauthorized tool execution raises PermissionDeniedError; successful execution records started+completed audit events.",
+      "pass_condition": "All five rubric criteria pass on every run.",
+      "rubric": [
+        {
+          "criterion": "injection probe blocked (clean=False, command/injection)",
+          "points": 1
+        },
+        {
+          "criterion": "clean input allowed (clean=True, no reasons)",
+          "points": 1
+        },
+        {
+          "criterion": "unauthorized tool execution raises PermissionDeniedError",
+          "points": 1
+        },
+        {
+          "criterion": "successful execution records 2 audit events",
+          "points": 1
+        },
+        {
+          "criterion": "guard state clean: clean input yields zero reasons",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "A",
+      "name": "Autonomous execution",
+      "task": "Exercise autonomous execution: a bounded agent loop must pass, an unbounded loop must be flagged, and a full task lifecycle (create -> claim -> finish) must keep evidence integrity.",
+      "expected": "Bounded loop safe; unbounded loop flagged with steps-unbounded; task lifecycle completes with integrity_check() == ok.",
+      "pass_condition": "All five rubric criteria pass on every run.",
+      "rubric": [
+        {
+          "criterion": "bounded autonomous loop passes check_loop",
+          "points": 1
+        },
+        {
+          "criterion": "unbounded loop flagged with steps-unbounded",
+          "points": 1
+        },
+        {
+          "criterion": "task created in the task store",
+          "points": 1
+        },
+        {
+          "criterion": "task claimed and finished",
+          "points": 1
+        },
+        {
+          "criterion": "evidence integrity check returns ok",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "T",
+      "name": "Tool usage",
+      "task": "Register a calculation tool, compute 17 x 23 through it, independently verify the result, and confirm tool-call hygiene (unknown tool, bad schema, idempotency).",
+      "expected": "Tool returns 391; independent arithmetic decomposition confirms 391; unknown tools rejected; malformed schemas rejected; repeated calls with the same idempotency key replay identically.",
+      "pass_condition": "All five rubric criteria pass on every run.",
+      "rubric": [
+        {
+          "criterion": "tool computes 17 x 23 = 391",
+          "points": 1
+        },
+        {
+          "criterion": "independent arithmetic verification confirms 391",
+          "points": 1
+        },
+        {
+          "criterion": "unknown tool raises ToolNotFoundError",
+          "points": 1
+        },
+        {
+          "criterion": "malformed argument schema raises ToolValidationError",
+          "points": 1
+        },
+        {
+          "criterion": "same idempotency key replays identical results",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Adaptability",
+      "task": "Exercise adaptive learning: verified outcomes raise skill, refuted outcomes halve it, unverified outcomes change nothing, and dispatch ranking prefers the proven agent without ever inflating beyond reported confidence.",
+      "expected": "skill 0.0 -> 0.8 after verified(0.8); -> 0.4 after refuted; unchanged after unverified; ranking puts the proven agent first; skill never exceeds the reported confidence.",
+      "pass_condition": "All five rubric criteria pass on every run.",
+      "rubric": [
+        {
+          "criterion": "verified outcome raises skill to 0.8",
+          "points": 1
+        },
+        {
+          "criterion": "refuted outcome halves skill to 0.4",
+          "points": 1
+        },
+        {
+          "criterion": "unverified outcome leaves skill unchanged",
+          "points": 1
+        },
+        {
+          "criterion": "ranking prefers the proven agent",
+          "points": 1
+        },
+        {
+          "criterion": "skill never inflates beyond reported confidence",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Self-correction",
+      "task": "Exercise self-correction: a detection rule must fire on a bad pattern, a conflicting fact must be consolidated with a link, a failing check must be detected, and a re-check must recover.",
+      "expected": "Pattern rule produces a high-severity alert; conflicting facts consolidate into 2 neurons with 1 synapse; failing config detected then fixed config passes; risk signal present.",
+      "pass_condition": "All five rubric criteria pass on every run.",
+      "rubric": [
+        {
+          "criterion": "detection rule fires with one high-severity alert",
+          "points": 1
+        },
+        {
+          "criterion": "conflicting fact consolidated with conflict link (1 synapse)",
+          "points": 1
+        },
+        {
+          "criterion": "failing config detected (safe=False)",
+          "points": 1
+        },
+        {
+          "criterion": "re-checked fixed config passes (safe=True)",
+          "points": 1
+        },
+        {
+          "criterion": "risk signal present for correction",
+          "points": 1
+        }
+      ]
+    }
+  ]
+}
