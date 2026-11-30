@@ -2057,3 +2057,95 @@ gateways are category-driven filtering.
   (database_security, iot_security, cloud_posture, credential_security,
   security_exercises, web_gateway).
 
+
+## S122 — Automotive Security (`capri_runtime/automotive_security.py`)
+
+Dependency-free automotive-security toolkit:
+
+- **Architecture** — `ECU`, `VehicleDomain`, `Vehicle` (domains and
+  known CAN IDs).
+- **CAN bus** — `CanMessage`, `check_can_message` →
+  `MessageVerdict` (ID, DLC, injection checks).
+- **Diagnostics** — `DiagnosticService`,
+  `check_diagnostic_access` → `DiagnosticAccessVerdict` (security
+  access levels).
+- **OTA** — `OtaUpdate`, `evaluate_ota_update` → `UpdateVerdict`
+  (signature, rollback, rollout gates).
+- **Risk** — `score_vehicle_risk` → `VehicleRisk`.
+- `AutomotiveSecurityError`.
+
+## S123 — Telecom & 5G Security (`capri_runtime/telecom_security.py`)
+
+Dependency-free telecom-security toolkit:
+
+- **Network** — `NetworkElement`, `TelecomNetwork`.
+- **Signaling** — `SignalingMessage`, `check_signaling` →
+  `SignalingVerdict` (authentication, integrity, trust).
+- **Privacy** — `SubscriberIdentifier`,
+  `check_subscriber_privacy` → `PrivacyVerdict`.
+- **Roaming** — `RoamingPartner`, `check_roaming` → `RoamingVerdict`.
+- **Risk** — `score_network_risk` → `NetworkRisk`.
+- `TelecomSecurityError`.
+
+## S124 — Healthcare Security (`capri_runtime/healthcare_security.py`)
+
+Dependency-free healthcare-security toolkit:
+
+- **Devices** — `MedicalDevice`, `DeviceRegistry`.
+- **PHI** — `PHIRecord`, `PHIAccessPolicy`,
+  `check_phi_access` → `AccessVerdict` (break-glass support).
+- **Breach** — `estimate_breach_impact` → `BreachImpact`.
+- **Device risk** — `score_device_risk` → `DeviceRisk`.
+- **Healthcare risk** — `score_healthcare_risk` → `HealthcareRisk`.
+- `HealthcareSecurityError`.
+
+## S125 — Payment Security (`capri_runtime/payment_security.py`)
+
+Dependency-free payment-security toolkit:
+
+- **Instruments** — `PaymentInstrument` (Luhn-validated PAN),
+  `PaymentEnvironment`.
+- **Card data** — `check_card_data` → `CardDataCheck`.
+- **PCI-DSS** — `PciControlArea`, `evaluate_pci_posture` →
+  `PciPosture`.
+- **Transactions** — `PaymentTransaction`,
+  `authorize_transaction` → `AuthorizationVerdict`.
+- **Tokenization** — `PaymentToken`, `PaymentTokenVault`.
+- **Fraud** — `detect_fraud` → `FraudVerdict`.
+- `PaymentSecurityError`.
+
+## S126 — Satellite & Space Security (`capri_runtime/satellite_security.py`)
+
+Dependency-free satellite-security toolkit:
+
+- **Spacecraft** — `Spacecraft` (link/command posture).
+- **Links** — `LinkProfile`, `check_link` → `LinkVerdict`.
+- **Commands** — `Telecommand`, `check_telecommand` →
+  `CommandVerdict` (authentication, anti-replay).
+- **Ground access** — `GroundAccess`,
+  `check_ground_access` → `AccessVerdict`.
+- **Risk** — `score_spacecraft_risk` → `SpacecraftRisk`.
+- `SatelliteSecurityError`.
+
+## S127 — Media & Content Security (`capri_runtime/media_security.py`)
+
+Dependency-free media-security toolkit:
+
+- **Assets** — `MediaAsset`.
+- **DRM** — `DrmLicense`, `check_media_access` → `AccessVerdict`.
+- **Watermarks** — `Watermark`, `check_watermark` →
+  `WatermarkVerdict`.
+- **Piracy** — `detect_piracy` → `PiracyVerdict`.
+- **Risk** — `score_media_risk` → `MediaRisk`.
+- `MediaSecurityError`.
+
+**Principles (LL-28):** Automotive security is vehicle-network
+control; telecom security is signaling and subscriber protection;
+healthcare security is PHI and device safety; payment security is
+card-data and fraud control; satellite security is command and link
+integrity; media security is licensing and watermark integrity.
+
+- Verified: 85 tests across the 6 S122–S127 suites pass
+  (automotive_security, telecom_security, healthcare_security,
+  payment_security, satellite_security, media_security).
+

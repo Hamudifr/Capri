@@ -1060,3 +1060,46 @@ Encode the answer as an executable, tested model.
 enforcement check. Model the boundary and its check, and the layer
 becomes auditable.
 
+
+## LL-28 — Automotive, telecom, healthcare, payment, satellite, and media security
+
+Six more sector-specific layers as dependency-free stdlib-only tested
+capability modules (S122–S127). The recurring insight: **every
+sector has its own assets, protocols, and safety constraints, but
+the same modeling pattern applies — define the asset, define its
+protection requirements, define the checks, and score the residual
+risk**.
+
+1. **Automotive security is vehicle-network control** — ECUs,
+   CAN-bus message checks, diagnostic access levels, signed OTA
+   updates, and vehicle-risk scoring.
+2. **Telecom security is signaling and subscriber protection** —
+   authenticated signaling, identifier-exposure checks, roaming-
+   partner trust, and network-risk scoring.
+3. **Healthcare security is PHI and device safety** — PHI access
+   policies with break-glass, breach-impact estimation, medical-
+   device risk, and healthcare-risk scoring.
+4. **Payment security is card-data and fraud control** — PAN
+   validation (Luhn), card-data storage checks, PCI-DSS posture,
+   authorization limits, tokenization, and fraud detection.
+5. **Satellite security is command and link integrity** — link
+   encryption/authentication, telecommand anti-replay, ground-
+   station access, and spacecraft-risk scoring.
+6. **Media security is licensing and watermark integrity** —
+   DRM license checks, watermark tamper detection, piracy detection,
+   and media-risk scoring.
+
+**Correction / how to apply:** When extending to a new sector, ask:
+(a) what is the sector's core asset (vehicle bus, signaling link,
+PHI record, PAN, telecommand, licensed content)? (b) what are its
+protection requirements (message auth, encryption, access policy,
+storage rules, signatures, DRM)? (c) what violations exist (spoofed
+messages, exposed identifiers, unauthorized access, plaintext
+storage, replayed commands, tampered watermarks)? (d) what is the
+output (risk score, verdict, posture)? Encode the answer as an
+executable, tested model.
+
+**Rule:** Every sector's security layer is its assets' protection
+requirements made executable. Model the asset, enforce the
+requirement, and the layer's residual risk becomes measurable.
+
