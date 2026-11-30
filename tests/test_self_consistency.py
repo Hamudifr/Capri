@@ -13,7 +13,9 @@ from capri_runtime.proof import (
     UNVERIFIABLE,
     VERIFIED,
     ProofClaim,
+    ProofError,
     ProofReport,
+    verify_claim,
     _report,
 )
 from capri_runtime.self_consistency import (
@@ -188,6 +190,41 @@ class SelfConsistencyValidationTests(unittest.TestCase):
         sc = SelfConsistencyVerifier(
             _ScriptedVerifier([_report_for(claim, VERIFIED)]), samples=1)
         self.assertEqual(sc.name, "self-consistency:scripted")
+
+
+class VerifyClaimConsensusTests(unittest.TestCase):
+    """Self-consistency wired into the end-to-end verify_claim flow."""
+
+    def test_verify_claim_single_pass_default(self):
+        claim = ProofClaim(statement="42", claim_type="numeric",
+                           confidence=0.9, subject="answer",
+                           predicate="=", value="42")
+        ctx = {"expected": 42.0, "independent": 42.0}
+        self.assertEqual(verify_claim(claim, ctx).status, VERIFIED)
+
+    def test_verify_claim_consensus_mode(self):
+        claim = ProofClaim(statement="42", claim_type="numeric",
+                           confidence=0.9, subject="answer",
+                           predicate="=", value="42")
+        ctx = {"expected": 42.0, "independent": 42.0}
+        report = verify_claim(claim, ctx, samples=3)
+        self.assertEqual(report.status, VERIFIED)
+
+    def test_verify_claim_consensus_refutes_mismatch(self):
+        claim = ProofClaim(statement="42", claim_type="numeric",
+                           confidence=0.9, subject="answer",
+                           predicate="=", value="42")
+        ctx = {"expected": 42.0, "independent": 99.0}
+        report = verify_claim(claim, ctx, samples=3)
+        self.assertEqual(report.status, REFUTED)
+
+    def test_verify_claim_invalid_samples_raises_proof_error(self):
+        claim = ProofClaim(statement="42", claim_type="numeric",
+                           confidence=0.9, subject="answer",
+                           predicate="=", value="42")
+        ctx = {"expected": 42.0, "independent": 42.0}
+        with self.assertRaises(ProofError):
+            verify_claim(claim, ctx, samples=0)
 
 
 if __name__ == "__main__":

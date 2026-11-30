@@ -386,8 +386,22 @@ class ProofVerifierRegistry:
 
 
 def verify_claim(claim: ProofClaim, ctx: dict,
-                 registry: ProofVerifierRegistry | None = None) -> ProofReport:
-    """Verify a claim with the registry's verifier for its claim_type."""
+                 registry: ProofVerifierRegistry | None = None,
+                 *, samples: int | None = None) -> ProofReport:
+    """Verify a claim with the registry's verifier for its claim_type.
+
+    When ``samples`` is set, the resolved verifier is wrapped in a
+    self-consistency pass (see :mod:`capri_runtime.self_consistency`): the
+    verifier runs ``samples`` independent passes and a majority vote decides
+    the verdict. ``samples=None`` (default) keeps the single-pass behavior.
+    """
     if type(claim) is not ProofClaim:
         raise ProofError("claim must be a ProofClaim")
-    return (registry or ProofVerifierRegistry()).verify(claim, ctx)
+    resolved = (registry or ProofVerifierRegistry())
+    if samples is not None:
+        from .self_consistency import SelfConsistencyError, SelfConsistencyVerifier
+        try:
+            return SelfConsistencyVerifier(resolved, samples=samples).verify(claim, ctx)
+        except SelfConsistencyError as exc:
+            raise ProofError(str(exc)) from exc
+    return resolved.verify(claim, ctx)
