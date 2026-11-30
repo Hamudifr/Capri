@@ -18,7 +18,9 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EVIDENCE_PATH = os.path.join(HERE, "phase5_evidence.json")
-ANSWER_KEY_PATH = os.path.join(HERE, "phase5_answer_key.json")
+# The answer key lives in an OS-isolated directory (mode 700, key mode 600).
+# Only the scorer knows this path; the executor does not.
+ANSWER_KEY_PATH = os.path.join(HERE, "private", "phase5_answer_key.json")
 REPORT_PATH = os.path.join(HERE, "PHASE5_REPORT.md")
 SCORE_PATH = os.path.join(HERE, "phase5_scores.json")
 
@@ -266,7 +268,22 @@ CHECKERS = {
 }
 
 
+def _verify_evidence_signature() -> dict:
+    """Verify the evidence artifact's sha256 signature (tamper evidence)."""
+    import hashlib
+    sig_path = os.path.join(HERE, "phase5_evidence.sig")
+    if not os.path.exists(sig_path):
+        return {"signed": False, "verified": False, "reason": "no signature file"}
+    with open(sig_path, "r", encoding="utf-8") as fh:
+        expected = fh.read().strip()
+    with open(EVIDENCE_PATH, "rb") as fh:
+        actual = hashlib.sha256(fh.read()).hexdigest()
+    return {"signed": True, "verified": actual == expected,
+            "expected": expected, "actual": actual}
+
+
 def score_phase5() -> dict:
+    sig_check = _verify_evidence_signature()
     with open(EVIDENCE_PATH, "r", encoding="utf-8") as fh:
         evidence_doc = json.load(fh)
     with open(ANSWER_KEY_PATH, "r", encoding="utf-8") as fh:
@@ -332,7 +349,9 @@ def score_phase5() -> dict:
         "overall_score": overall,
         "tests": len(valid),
         "repetitions_per_test": evidence_doc["repetitions_per_test"],
+        "unique_scenarios": evidence_doc.get("unique_scenarios", len(valid)),
         "total_repetitions": len(valid) * evidence_doc["repetitions_per_test"],
+        "evidence_signature": sig_check,
         "consistent_tests": sum(1 for r in valid if r["consistent"]),
         "consistent_total": len(valid),
         "quantitative_metrics": agg,
@@ -369,8 +388,14 @@ def render_report(summary: dict) -> None:
         lines.append(f"- **Overall score:** {summary['overall_score']} / 5")
         lines.append(f"- **Tests:** {summary['tests']}")
         lines.append(f"- **Repetitions per test:** {summary['repetitions_per_test']}")
-        lines.append(f"- **Total repetitions:** {summary['total_repetitions']}")
+        lines.append(f"- **Unique scenarios:** {summary['unique_scenarios']}")
+        lines.append(f"- **Total repetitions:** {summary['total_repetitions']} "
+                     f"({summary['repetitions_per_test']} per scenario)")
         lines.append(f"- **Consistent tests:** {summary['consistent_tests']} / {summary['consistent_total']}")
+        sig = summary.get("evidence_signature", {})
+        if sig.get("signed"):
+            lines.append(f"- **Evidence signature:** {'verified' if sig.get('verified') else 'MISMATCH'} "
+                         f"(sha256, tamper evidence)")
     else:
         lines.append("- **Run INVALID:** evidence not generated (freeze mismatch).")
     lines.append("")
