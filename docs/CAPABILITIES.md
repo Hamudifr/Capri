@@ -1206,3 +1206,112 @@ tests across 6 principle classes tying S62–S67 together.
 - Verified: 73 tests across the 7 S62–S68 suites pass
   (identity_federation, threat_hunting, post_quantum, reverse_engineering,
   devsecops, attack_techniques, security_advanced_training).
+
+## S69 — Cryptanalysis (`capri_runtime/cryptanalysis.py`)
+
+Dependency-free statistical cryptanalysis toolkit:
+
+- **Frequency analysis** — `ENGLISH_FREQUENCY`, `letter_frequencies`,
+  `frequency_score` (Pearson correlation vs English letter
+  distribution, 0..1).
+- **Cipher classification** — `classify_cipher` → `CipherVerdict`
+  (substitution/transposition/stream/unknown from frequency
+  signature).
+- **Padding-oracle detection** — `OracleResponse`,
+  `PaddingOracleDetector.observe` (vulnerable when both accepted and
+  rejected outcomes are observed).
+- **Randomness testing** — `chi_square` (uniformity), `runs_test`
+  (long-run detection), `test_randomness` → `RandomnessReport`
+  (looks_random when chi < 500 and long runs ≤ 5).
+- **Linear cryptanalysis** — `ApproximationTable.add`,
+  `best_linear_approximation`, `trail_strength`.
+- `CryptanalysisError`.
+
+## S70 — Network Forensics (`capri_runtime/network_forensics.py`)
+
+Dependency-free packet-capture forensics toolkit:
+
+- **Capture model** — `Packet` (bidirectional `flow` key),
+  `PacketCapture.add/by_protocol/payloads`.
+- **Layered decoding** — `decode_packet` → `DecodedLayer` list
+  (link/network/transport, plus DNS and HTTP application layers).
+- **Flow statistics** — `build_flow_stats` → `FlowStats`
+  (packets, bytes, duration, rate).
+- **Traffic anomaly analysis** — `analyze_traffic` →
+  `AnomalyReport` (beaconing via interval-spread, scan-like sources
+  via destination-port breadth).
+- **Flow reconstruction** — `reconstruct_flows` → `FlowTimeline`
+  with `summary`.
+- `NetworkForensicsError`.
+
+## S71 — Compliance Frameworks (`capri_runtime/compliance.py`)
+
+Dependency-free control-catalog gap-analysis toolkit:
+
+- **Control catalogs** — `Control` (status implemented/partial/
+  missing, fractional coverage weight 1.0/0.5/0.0), `ControlCatalog`
+  (`coverage_ratio`, `gaps`, `implemented`).
+- **Frameworks** — `Framework`/`FRAMEWORKS` (NIST-800-53, ISO-27001,
+  SOC2).
+- **Cross-framework mapping** — `FrameworkMap.add_mapping(source_id,
+  framework, target_id)` / `map(source_id, framework)`.
+- **Gap analysis** — `analyze_gaps` → `GapReport` (status verdicts
+  compliant/substantially_compliant/partial/non_compliant,
+  `prioritized_gaps` missing-first).
+- **Family coverage** — `coverage_by_family`.
+- `ComplianceError`.
+
+## S72 — Privacy Engineering (`capri_runtime/privacy_engineering.py`)
+
+Dependency-free k-anonymity and DPIA toolkit:
+
+- **Data classification** — `DataField`, `SENSITIVITY_LEVELS`,
+  `classification_policy` (per-sensitivity handling rules).
+- **k-anonymity** — `Record`, `AnonymizedSet` (`k`, `is_k_anonymous`),
+  `generalize`, `k_anonymize`.
+- **Reidentification risk** — `reidentification_risk` →
+  `ReidentificationRisk` (low k ≥ 10, medium k ≥ 3, else high).
+- **DPIA** — `ProcessingActivity`, `DPIAReport` (score from
+  sensitivity × scale × personal-data factor, `requires_mitigation`
+  at score ≥ 12, `mitigations`).
+- `PrivacyError`.
+
+## S73 — Wireless Security (`capri_runtime/wireless_security.py`)
+
+Dependency-free Wi-Fi security analysis toolkit:
+
+- **Access points** — `AccessPoint` (`secured`, `strong_encryption` =
+  WPA2/WPA3 + CCMP), `NetworkInventory.known`.
+- **Handshake capture** — `HandshakeMessage`, `HandshakeTrace`
+  (`complete` when all four EAPOL phases appear in order),
+  `HANDSHAKE_PHASES`.
+- **Rogue AP detection** — `RogueDetector.observe`, `rogue_aps`,
+  `open_rogue_aps` (unknown BSSID or SSID mismatch).
+- **Deauthentication DoS** — `ManagementFrame`,
+  `detect_deauth_storm` → `DosReport` (storm, frames, target).
+- `ssid_sanitize`, `WirelessSecurityError`.
+
+## S74 — Hardware & Firmware Security (`capri_runtime/hardware_security.py`)
+
+Dependency-free hardware-attestation toolkit:
+
+- **Secure boot** — `BootStage`, `SecureBootChain.add_stage` /
+  `verify(keys)` (HMAC-signed stage chain from root key; returns
+  failed stages).
+- **TPM** — `TPMState.extend_pcr` (hash-chain PCR extension),
+  `add_key`, `sign_with_key`.
+- **Attestation quotes** — `AttestationQuote`, `make_quote` /
+  `verify_quote` (PCR snapshot + nonce + signature).
+- **Firmware rollback protection** — `FirmwareImage` (digest +
+  signature), `FirmwareStore.add_image` (HMAC verification,
+  minimum-version rollback rejection), `accepts_update`.
+- `HardwareSecurityError`.
+
+**Principles (LL-19):** Distributions are fingerprints; forensics is
+reconstruction before interpretation; coverage is fractional and
+summed; reidentification risk is group-size driven; wireless trust is
+phase and origin bound; attestation is a chain of proof.
+
+- Verified: 60 tests across the 6 S69–S74 suites pass
+  (cryptanalysis, network_forensics, compliance, privacy_engineering,
+  wireless_security, hardware_security).

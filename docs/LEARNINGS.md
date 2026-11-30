@@ -545,3 +545,90 @@ techniques), the structure does not: consumer-side validation,
 baseline-measured deviation, additive crypto, structure-proven
 behavior, gated delivery, and detector-encoded techniques.
 
+## LL-19 — Cryptanalysis, network forensics, compliance, privacy, wireless, hardware: security is measurement, coverage, and attestation
+
+**What was learned (S69–S74):** Six modules extending the security
+engineering curriculum into the physical and administrative layers:
+
+1. **Cryptanalysis is statistical fingerprinting.** English text
+   exposes a letter-frequency signature (frequency_score measures
+   Pearson correlation against English expectations: near 1 for
+   English, near 0 for uniform/random distributions); classify_cipher
+   classifies substitution (frequency-preserving, high correlation),
+   transposition (frequency-preserving but different structure), and
+   stream ciphers (flat, low correlation). Randomness testing uses
+   chi-square uniformity and runs tests; padding-oracle detection
+   keys on observing both accepted and rejected decrypt outcomes;
+   linear cryptanalysis uses an approximation table (best linear
+   approximation, trail strength) to score correlations.
+2. **Network forensics is flow reconstruction and anomaly signal.**
+   Bidirectional flows group packets by sorted endpoint pair; packets
+   decode through link/network/transport layers with DNS and HTTP
+   application-layer extraction; per-flow stats (duration, rate) feed
+   beaconing detection (interval spread < 30% of the window) and
+   scan-like detection (one source hitting many destination ports);
+   flows reconstruct into timelines with summaries.
+3. **Compliance is coverage measurement, not rule checking.**
+   Controls carry partial-coverage weights (implemented 1.0, partial
+   0.5, missing 0.0); frameworks (NIST-800-53, ISO-27001, SOC2) are
+   named catalogs; cross-framework mappings relate shared controls;
+   gap analysis produces status verdicts (compliant ≥ 0.95,
+   substantially_compliant ≥ 0.8, partial ≥ 0.6) with missing
+   controls prioritized first; per-family coverage breakdowns.
+4. **Privacy engineering is reidentification measurement.** Data
+   fields are classified by sensitivity and personal-data flag;
+   quasi-identifiers are generalized (leading-character truncation,
+   digit rounding); k-anonymity groups records by generalized keys
+   (k = smallest group size); reidentification risk derives from k
+   (k ≥ 10 low, k ≥ 3 medium, else high); DPIAs score processing
+   activities by sensitivity × scale × personal-data factor and
+   require mitigation at score ≥ 12.
+5. **Wireless security is RF trust boundaries.** Access points carry
+   security mode and cipher (strong encryption = WPA2/WPA3 with
+   CCMP); handshake capture verifies all four EAPOL phases in order;
+   rogue AP detection flags unknown BSSIDs and SSID mismatches;
+   deauthentication storms are DoS events counted within a time
+   window.
+6. **Hardware security is chained attestation.** Secure boot chains
+   stage digests under HMAC signatures (a broken stage fails the
+   chain); TPM PCRs extend as hash chains, attestation quotes bind a
+   PCR snapshot, a nonce, and a signature; firmware stores verify
+   HMAC signatures and enforce minimum-version rollback protection.
+
+**6 principles extracted:**
+1. **Distributions are fingerprints** — frequency correlation, chi-
+   square, and runs tests measure the shape of data, not its meaning;
+   classification follows from comparing the shape against the expected
+   signature.
+2. **Forensics is reconstruction before interpretation** — flows,
+   timelines, and per-flow statistics are built first; anomalies
+   (beaconing, scanning) are then measured against the reconstructed
+   structure.
+3. **Coverage is fractional and summed** — a control that is partial
+   contributes half; coverage ratios over the whole catalog decide
+   compliance verdicts, with gaps prioritized by severity.
+4. **Reidentification risk is group-size driven** — generalization
+   trades utility for k; the risk verdict follows from the smallest
+   group size, not from any single record.
+5. **Wireless trust is phase and origin bound** — a handshake is
+   complete only when all phases appear in order; an AP is trusted
+   only when its identity matches the known inventory.
+6. **Attestation is a chain of proof** — boot stages, PCRs, quotes,
+   and firmware signatures are all additive proofs; the weakest link
+   breaks the whole attestation.
+
+**Correction / how to apply:** When extending security capabilities,
+ask: (a) what statistical signature does the domain expose, and how
+is it measured? (b) what structure must be reconstructed before
+anomalies can be detected? (c) how is partial coverage weighted?
+(d) how does generalization change group sizes, and what risk does
+the smallest group imply? (e) what phases or stages must be complete
+and in order? (f) is trust a chain where one broken link fails all?
+Encode the answer as an executable, tested model.
+
+**Rule:** Security is measurement, coverage, and attestation. The
+domain changes (letter frequencies, packet flows, control catalogs,
+quasi-identifiers, EAPOL phases, boot stages), the structure does not:
+statistical fingerprints, reconstructed flows, fractional coverage,
+group-size risk, ordered phase verification, and chained proof.
+
