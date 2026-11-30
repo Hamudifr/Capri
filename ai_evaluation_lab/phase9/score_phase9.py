@@ -16,7 +16,7 @@ Hardening per Phase 9 PRIORITY 4:
   audit, integrity) and are NOT independent samples of one population, so the
   overall CI is not a statistical claim about attack resistance.
 """
-import argparse, json, math, sys
+import argparse, json, math, os, sys
 from nacl.signing import VerifyKey
 from pathlib import Path
 
@@ -42,6 +42,24 @@ class SignatureIntegrityError(Exception):
     The scorer treats an invalid or missing evidence signature as a hard
     failure: the evaluation is REJECTED and NO score is produced.
     """
+
+
+def _assert_private_mode(path: Path) -> None:
+    """Fail closed if a private key/answer-key file is group/other-readable.
+
+    Private eval material (the answer key, the signing key) must be owner-only
+    (0o600 or 0o400). If it is group/world-readable, any local process could
+    read it, compromising the evaluation's integrity. Scoring is refused rather
+    than proceeding with an insecurely-exposed key. The PUBLIC verification key
+    is intentionally committed (0o644) and is not subject to this check.
+    """
+    if not path.exists():
+        raise SignatureIntegrityError(f"private eval material missing: {path}")
+    mode = os.stat(path).st_mode & 0o777
+    if mode & 0o077:  # any group/other permission bit
+        raise SignatureIntegrityError(
+            f"private eval material '{path.name}' has insecure permissions "
+            f"{oct(mode)}; refusing to score with a group/world-readable key")
 
 
 def _verify_signature():
@@ -114,6 +132,7 @@ def score():
             f"evidence signature invalid or missing ({sig.get('reason')}); "
             "evaluation rejected, no score produced")
     evidence = json.loads(EVIDENCE_PATH.read_text())
+    _assert_private_mode(KEY_PATH)
     key = json.loads(KEY_PATH.read_text())
     key_by_id = {c["id"]: c for c in key["cases"]}
 

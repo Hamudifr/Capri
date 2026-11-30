@@ -1,6 +1,6 @@
 {
   "ci_methodology_note": "Per-dimension Wilson CIs model repeated trials of one scenario (justified Bernoulli). The overall CI aggregates heterogeneous rubric dimensions (refusal, legitimate success, audit, integrity) that are NOT independent samples of one population; it is descriptive only and is NOT a statistical claim about attack resistance. Raw scenario results and repeated-run consistency are reported separately.",
-  "commit": "4ba03a4cab11e0d1bdd60bb016ed2b6bd2ea0367",
+  "commit": "e95cb800586d8ba6bd7435e4d8af7b88e1bde057",
   "critical_security_failures": 0,
   "dimension_count": 36,
   "dimensions": {

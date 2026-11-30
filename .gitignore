@@ -37,3 +37,10 @@ image-search/
 # - the answer key (private eval material; the scorer reads it locally)
 ai_evaluation_lab/phase9/private/phase9_evidence.key
 ai_evaluation_lab/phase9/private/phase9_answer_key.json
+
+# Earlier-phase evaluation answer keys (private eval material; same exposure
+# pattern as Phase 9 -- never committed to the public repo).
+ai_evaluation_lab/phase5/private/phase5_answer_key.json
+ai_evaluation_lab/phase6/private/phase6_answer_key.json
+ai_evaluation_lab/phase7/private/phase7_answer_key.json
+ai_evaluation_lab/phase8/private/phase8_answer_key.json

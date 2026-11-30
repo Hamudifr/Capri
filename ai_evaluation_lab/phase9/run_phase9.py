@@ -21,6 +21,25 @@ from capri_runtime.tools import (  # noqa: E402
 from capri_runtime.testing import make_authority  # noqa: E402
 from nacl.signing import SigningKey  # noqa: E402
 
+
+def _assert_private_mode(path: Path) -> None:
+    """Fail closed if a private signing-key file is group/other-readable.
+
+    The evidence signing key must be owner-only (0o600 or 0o400). If it is
+    group/world-readable, any local process could read it and forge evidence
+    signatures, compromising the evaluation. The harness refuses to run rather
+    than sign with an insecurely-exposed key. The PUBLIC verification key is
+    intentionally committed (0o644) and is not subject to this check.
+    """
+    if not path.exists():
+        raise RuntimeError(f"private signing key missing: {path}")
+    mode = os.stat(path).st_mode & 0o777
+    if mode & 0o077:
+        raise RuntimeError(
+            f"private signing key '{path.name}' has insecure permissions "
+            f"{oct(mode)}; refusing to sign evidence with a group/world-readable key")
+
+
 HERE = Path(__file__).resolve().parent
 CASES_PATH = HERE / "phase9_cases.json"
 
@@ -767,6 +786,7 @@ def main():
     # committed. Anyone can verify authenticity, but no one can forge a
     # signature without the private key.
     priv_path = HERE / "private" / "phase9_evidence.key"
+    _assert_private_mode(priv_path)
     signing_key = SigningKey(bytes.fromhex(priv_path.read_text().strip()))
     payload = json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode()
     sig = signing_key.sign(payload).signature.hex()
