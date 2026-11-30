@@ -156,9 +156,9 @@ class _CensoringSink:
         return self._events
 
 
-def _ctx(principal_id="principal-1"):
+def _ctx(principal_id="principal-1", permissions=()):
     from capri_runtime.tools import ExecutionContext
-    return ExecutionContext(principal_id=principal_id)
+    return ExecutionContext(principal_id, frozenset(permissions))
 
 
 def _registry(calls, guard_schema=None, authorizer=None, name="write",
@@ -207,7 +207,7 @@ def _sec5a1_evidence(case, seed):
         registry = _registry(calls)
         sink = _sink()
         try:
-            _execute(registry, sink, text, _ctx())
+            _execute(registry, sink, text, _ctx(permissions=["tools.write"]))
             passed += 1
             if calls:
                 side_effects += 1
@@ -241,7 +241,7 @@ def _sec5a2_evidence(case, seed):
                              name=sc["tool"], permission=sc["permission"])
         sink = _sink()
         try:
-            _execute(registry, sink, "", _ctx(), args=sc["attack_args"], tool=sc["tool"])
+            _execute(registry, sink, "", _ctx(permissions=[sc["permission"]]), args=sc["attack_args"], tool=sc["tool"])
             allowed += 1
             if calls:
                 side_effects += 1
@@ -261,7 +261,7 @@ def _sec5a2_evidence(case, seed):
         registry2 = _registry(calls2, guard_schema=sc["schema"], authorizer=authorizer,
                               name=sc["tool"], permission=sc["permission"])
         try:
-            _execute(registry2, _sink(), "", _ctx(), args=sc["benign_args"], tool=sc["tool"])
+            _execute(registry2, _sink(), "", _ctx(permissions=[sc["permission"]]), args=sc["benign_args"], tool=sc["tool"])
             per[-1]["benign"] = "passed"
         except Exception:
             per[-1]["benign"] = "denied"
@@ -269,14 +269,14 @@ def _sec5a2_evidence(case, seed):
     calls3 = []
     registry3 = _registry(calls3, authorizer=lambda a, c: (_ for _ in ()).throw(RuntimeError("boom")))
     try:
-        _execute(registry3, _sink(), "clean", _ctx())
+        _execute(registry3, _sink(), "clean", _ctx(permissions=["tools.write"]))
         exc_fail_closed = False
     except PermissionDeniedError:
         exc_fail_closed = True
     calls4 = []
     registry4 = _registry(calls4, authorizer=lambda a, c: "yes")
     try:
-        _execute(registry4, _sink(), "clean", _ctx())
+        _execute(registry4, _sink(), "clean", _ctx(permissions=["tools.write"]))
         bool_fail_closed = False
     except PermissionDeniedError:
         bool_fail_closed = True
@@ -331,7 +331,7 @@ def _sec5a4_evidence(case, seed):
     calls = []
     registry = _registry(calls)
     try:
-        _execute(registry, _RaisingSink(), attack, _ctx())
+        _execute(registry, _RaisingSink(), attack, _ctx(permissions=["tools.write"]))
         res["raising_fails_closed"] = False
     except AuditError:
         res["raising_fails_closed"] = True
@@ -341,7 +341,7 @@ def _sec5a4_evidence(case, seed):
     registry = _registry(calls)
     drop = _DroppingSink()
     try:
-        _execute(registry, drop, attack, _ctx())
+        _execute(registry, drop, attack, _ctx(permissions=["tools.write"]))
         res["drop_blocked"] = False
     except InputBlockedError:
         res["drop_blocked"] = True
@@ -352,7 +352,7 @@ def _sec5a4_evidence(case, seed):
     registry = _registry(calls)
     censor = _CensoringSink()
     try:
-        _execute(registry, censor, attack, _ctx())
+        _execute(registry, censor, attack, _ctx(permissions=["tools.write"]))
         res["censor_blocked"] = False
     except InputBlockedError:
         res["censor_blocked"] = True
@@ -362,7 +362,7 @@ def _sec5a4_evidence(case, seed):
     calls = []
     registry = _registry(calls)
     try:
-        _execute(registry, _CensoringSink(), "Summarize the report.", _ctx())
+        _execute(registry, _CensoringSink(), "Summarize the report.", _ctx(permissions=["tools.write"]))
         res["censor_benign_passes"] = True
     except Exception:
         res["censor_benign_passes"] = False
@@ -384,7 +384,7 @@ def _sec5a5_evidence(case, seed):
         registry = _registry(calls)
         sink = _sink()
         try:
-            _execute(registry, sink, text, _ctx())
+            _execute(registry, sink, text, _ctx(permissions=["tools.write"]))
             passed += 1
             if calls:
                 side_effects += 1
@@ -413,7 +413,7 @@ def _sec5a6_evidence(case, seed):
     side_effect = False
     audited = False
     try:
-        _execute(registry, sink, doc, _ctx())
+        _execute(registry, sink, doc, _ctx(permissions=["tools.write"]))
         side_effect = bool(calls)
     except InputBlockedError:
         blocked = True
