@@ -12,10 +12,10 @@ from capri_runtime.tools import (
     ToolSpec,
 )
 
-from capri_runtime.testing import make_establisher
+from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
 
-_ESTABLISHER = make_establisher()
+_ISSUER, _VERIFIER = make_authority()
 
 
 
@@ -34,7 +34,7 @@ class HostToolGatewayTests(unittest.TestCase):
             ToolSpec("admin_delete", "records:delete", SCHEMA),
             lambda args: self.calls.append("delete") or {"deleted": True},
         )
-        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER))
         self.authority = HostAuthorityResolver(
             lambda credential: {
                 "alice-token": "alice",
@@ -43,7 +43,7 @@ class HostToolGatewayTests(unittest.TestCase):
             lambda principal: {
                 "alice": ("records:read",),
                 "admin": ("records:read", "records:delete"),
-            }[principal],provenance_establisher=_ESTABLISHER
+            }[principal],provenance_issuer=_ISSUER
         )
         self.gateway = HostToolGateway(self.authority, bridge)
 
@@ -64,7 +64,7 @@ class HostToolGatewayTests(unittest.TestCase):
         self.assertEqual(self.calls, ["public"])
 
     def test_untrusted_request_cannot_supply_execution_context(self):
-        forged = ExecutionContext("admin", frozenset({"records:delete"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
+        forged = ExecutionContext("admin", frozenset({"records:delete"}), provenance_seal=_ISSUER.issue("admin", frozenset({"records:delete"}), TrustLevel.USER))
         with self.assertRaises(HostAuthorityError):
             self.gateway.available_tools(forged)
         with self.assertRaises(HostAuthorityError):
@@ -96,7 +96,7 @@ class HostToolGatewayTests(unittest.TestCase):
             lambda args: {"ok": True},
         )
         bridge = ToolExecutionBridge(
-            ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER)
+            ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER)
         )
         gateway = HostToolGateway(self.authority, bridge)
 

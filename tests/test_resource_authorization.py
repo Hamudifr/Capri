@@ -13,10 +13,10 @@ from capri_runtime.tools import (
     ToolValidationError,
 )
 
-from capri_runtime.testing import make_establisher
+from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
 
-_ESTABLISHER = make_establisher()
+_ISSUER, _VERIFIER = make_authority()
 
 
 
@@ -49,9 +49,9 @@ class ResourceAuthorizationTests(unittest.TestCase):
         )
         registry.register(spec, lambda arguments: calls.append(arguments) or {"updated": True})
         audit = InMemoryAuditSink()
-        executor = ToolExecutor(registry, audit, clock=lambda: now, provenance_establisher=_ESTABLISHER)
+        executor = ToolExecutor(registry, audit, clock=lambda: now, provenance_verifier=_VERIFIER)
         authorized_arguments = {"resource_id": "resource-1"}
-        context = ExecutionContext("user-1", frozenset({"resources:update"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
+        context = ExecutionContext("user-1", frozenset({"resources:update"}), provenance_seal=_ISSUER.issue("user-1", frozenset({"resources:update"}), TrustLevel.USER))
 
         with self.assertRaises(PermissionDeniedError):
             executor.execute("update_resource", {"resource_id": "resource-2"}, context)
@@ -79,12 +79,12 @@ class ResourceAuthorizationTests(unittest.TestCase):
                     lambda arguments: calls.append(arguments),
                 )
                 audit = InMemoryAuditSink()
-                executor = ToolExecutor(registry, audit, provenance_establisher=_ESTABLISHER)
+                executor = ToolExecutor(registry, audit, provenance_verifier=_VERIFIER)
                 with self.assertRaises(PermissionDeniedError) as raised:
                     executor.execute(
                         "read_resource",
                         {"resource_id": "resource-1"},
-                        ExecutionContext("user-1", frozenset({"resources:read"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
+                        ExecutionContext("user-1", frozenset({"resources:read"}), provenance_seal=_ISSUER.issue("user-1", frozenset({"resources:read"}), TrustLevel.USER)),
                     )
                 self.assertNotIn("private lookup detail", str(raised.exception))
                 self.assertEqual(calls, [])

@@ -9,10 +9,10 @@ from capri_runtime import (
 from capri_runtime.host_runtime import CapriHostRuntime, HostRuntimeError
 from capri_runtime.strategy_store import SQLiteStrategyStore, StrategyActivationRequest, StrategyAuthorizationError
 
-from capri_runtime.testing import make_establisher
+from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
 
-_ESTABLISHER = make_establisher()
+_ISSUER, _VERIFIER = make_authority()
 
 
 
@@ -28,11 +28,11 @@ class StrategyHostTests(unittest.TestCase):
             os.chmod(self.temp.name, 0o700)
         self.sessions = SQLiteSessionStore(os.path.join(self.temp.name, "sessions.sqlite3"), max_output_chars=131072)
         self.tasks = SQLiteTaskStore(os.path.join(self.temp.name, "tasks.sqlite3"))
-        bridge = ToolExecutionBridge(ToolExecutor(ToolRegistry(), InMemoryAuditSink(), provenance_establisher=_ESTABLISHER))
+        bridge = ToolExecutionBridge(ToolExecutor(ToolRegistry(), InMemoryAuditSink(), provenance_verifier=_VERIFIER))
         self.orchestrator = ToolOrchestrator(Adapter(), bridge)
         self.authority = HostAuthorityResolver(
             authenticate=lambda token: {"alice-token": "alice", "bob-token": "bob"}.get(token),
-            permissions_for=lambda principal: (),provenance_establisher=_ESTABLISHER
+            permissions_for=lambda principal: (),provenance_issuer=_ISSUER
         )
 
     def tearDown(self):

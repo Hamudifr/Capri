@@ -2,9 +2,9 @@
 
 All provider responses are fixtures. No network request or paid API call is made.
 """
-from capri_runtime.testing import make_establisher
+from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
-_ESTABLISHER = make_establisher()
+_ISSUER, _VERIFIER = make_authority()
 
 
 import io
@@ -164,7 +164,7 @@ class OpenAIResponsesAdapterTests(unittest.TestCase):
             ),
             lambda arguments: {"matched": arguments["query"]},
         )
-        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER))
         provider_output = (
             {
                 "type": "reasoning",
@@ -201,7 +201,7 @@ class OpenAIResponsesAdapterTests(unittest.TestCase):
             "session-provider-state",
             "Search the project.",
             (),
-            ExecutionContext("trusted-principal", frozenset({"tools:search"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
+            ExecutionContext("trusted-principal", frozenset({"tools:search"}), provenance_seal=_ISSUER.issue("trusted-principal", frozenset({"tools:search"}), TrustLevel.USER)),
         )
         self.assertEqual(result.final_text, "Search complete.")
         saved_envelope = json.loads(result.messages[1].content)
@@ -452,7 +452,7 @@ class OpenAIResponsesAdapterTests(unittest.TestCase):
         opener = FakeOpener(json.dumps(payload).encode("utf-8"))
         adapter = self.make_adapter(opener)
         registry = ToolRegistry()
-        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER))
         observed = []
         orchestrator = ToolOrchestrator(
             adapter,
@@ -465,7 +465,7 @@ class OpenAIResponsesAdapterTests(unittest.TestCase):
             "usage-session",
             "Record provider usage.",
             (),
-            ExecutionContext("trusted-principal", frozenset(), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
+            ExecutionContext("trusted-principal", frozenset(), provenance_seal=_ISSUER.issue("trusted-principal", frozenset(), TrustLevel.USER)),
         )
         self.assertEqual(result.final_text, "Usage recorded.")
         self.assertEqual(len(result.provider_usage), 1)
@@ -512,7 +512,7 @@ class OpenAIResponsesAdapterTests(unittest.TestCase):
             },
         }
         adapter = self.make_adapter(FakeOpener(json.dumps(payload).encode("utf-8")))
-        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER))
         orchestrator = ToolOrchestrator(
             adapter,
             bridge,
@@ -523,7 +523,7 @@ class OpenAIResponsesAdapterTests(unittest.TestCase):
                 "usage-failure-session",
                 "Call the tool.",
                 (),
-                ExecutionContext("trusted-principal", frozenset({"tools:safe"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER)),
+                ExecutionContext("trusted-principal", frozenset({"tools:safe"}), provenance_seal=_ISSUER.issue("trusted-principal", frozenset({"tools:safe"}), TrustLevel.USER)),
             )
         self.assertEqual(len(raised.exception.provider_usage), 1)
         self.assertEqual(raised.exception.provider_usage[0].response_id, "resp_usage_tool")

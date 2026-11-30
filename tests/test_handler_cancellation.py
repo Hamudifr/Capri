@@ -12,10 +12,10 @@ from capri_runtime.tools import (
     ToolValidationError,
 )
 
-from capri_runtime.testing import make_establisher
+from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
 
-_ESTABLISHER = make_establisher()
+_ISSUER, _VERIFIER = make_authority()
 
 
 
@@ -24,7 +24,7 @@ SCHEMA = {"type": "object", "properties": {}, "required": [], "additionalPropert
 
 class HandlerCancellationTests(unittest.TestCase):
     def setUp(self):
-        self.context = ExecutionContext("host-user", frozenset({"tools:run"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
+        self.context = ExecutionContext("host-user", frozenset({"tools:run"}), provenance_seal=_ISSUER.issue("host-user", frozenset({"tools:run"}), TrustLevel.USER))
 
     def test_opted_in_handler_receives_event_and_uncertain_stop_is_not_reported_as_success(self):
         event = threading.Event()
@@ -41,7 +41,7 @@ class HandlerCancellationTests(unittest.TestCase):
             ToolSpec("long_task", "tools:run", SCHEMA, cooperative_cancellation=True),
             handler,
         )
-        bridge = ToolExecutionBridge(ToolExecutor(registry, audit, provenance_establisher=_ESTABLISHER))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, audit, provenance_verifier=_VERIFIER))
         outcomes = bridge.execute_batch(
             [ToolCallRequest("call-1", "long_task", {})],
             self.context,
@@ -62,7 +62,7 @@ class HandlerCancellationTests(unittest.TestCase):
             lambda arguments, event: calls.append(arguments),
         )
         audit = InMemoryAuditSink()
-        executor = ToolExecutor(registry, audit, provenance_establisher=_ESTABLISHER)
+        executor = ToolExecutor(registry, audit, provenance_verifier=_VERIFIER)
         event = threading.Event()
         event.set()
 
@@ -75,7 +75,7 @@ class HandlerCancellationTests(unittest.TestCase):
     def test_opt_in_is_required_and_legacy_handler_signature_is_preserved(self):
         registry = ToolRegistry()
         registry.register(ToolSpec("legacy", "tools:run", SCHEMA), lambda arguments: {"ok": True})
-        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER))
         outcomes = bridge.execute_batch(
             [ToolCallRequest("call-1", "legacy", {})],
             self.context,

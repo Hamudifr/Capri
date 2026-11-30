@@ -30,8 +30,9 @@ from .idempotency import (
 from .trust_boundary import (
     AgentTrustBoundary,
     ProvenanceSeal,
+    ProvenanceIssuer,
+    ProvenanceVerifier,
     TrustLevel,
-    TrustProvenanceEstablisher,
     UntrustedAuthorizationError,
 )
 
@@ -362,11 +363,12 @@ class ExecutionContext:
     permissions: frozenset[str]
     operation_id: str | None = None
     trust_level: TrustLevel = TrustLevel.USER
-    #: A ProvenanceSeal proving trust_level was established by a trusted
-    #: TrustProvenanceEstablisher. The executor honors trust_level ONLY when a
-    #: valid, matching seal is present; otherwise it fails closed to DATA. An
-    #: untrusted caller that constructs a context directly (no seal, or a
-    #: forged seal) cannot produce a valid seal without the establisher key.
+    #: A ProvenanceSeal proving the complete authorization context (principal,
+    #: permissions, trust_level, operation) was established by a trusted
+    #: ProvenanceIssuer. The executor honors trust_level ONLY when a valid seal
+    #: is present AND its claims match this context exactly; otherwise it fails
+    #: closed to DATA. A seal cannot be transplanted to a different principal,
+    #: permission set, or operation.
     provenance_seal: ProvenanceSeal | None = None
 
 
@@ -378,25 +380,30 @@ class HostAuthorityResolver:
     """Build authority from trusted authentication and policy callbacks.
 
     The trusted runtime entry point for establishing host-authorized execution
-    contexts. When a :class:`TrustProvenanceEstablisher` is configured, every
-    resolved context is sealed as ``USER`` provenance — the trusted host
-    establishes the provenance, not the caller. The executor verifies the seal
-    and fails closed on contexts that lack a valid seal.
+    contexts. When a :class:`ProvenanceIssuer` is configured, every resolved
+    context is sealed with a ProvenanceSeal bound to the complete authorization
+    claims (principal, permissions, trust level, operation) — the trusted host
+    establishes the provenance, not the caller. The executor's
+    :class:`ProvenanceVerifier` checks the seal against the actual context and
+    fails closed on contexts that lack a valid, matching seal.
+
+    The issuer is host-only: it mints seals but is never passed to untrusted
+    code. The executor receives a separate verifier.
     """
 
     def __init__(
         self,
         authenticate: Callable[[Any], str | None],
         permissions_for: Callable[[str], Any],
-        provenance_establisher: "TrustProvenanceEstablisher | None" = None,
+        provenance_issuer: "ProvenanceIssuer | None" = None,
     ) -> None:
         if not callable(authenticate) or not callable(permissions_for):
             raise HostAuthorityError("trusted authentication and permission callbacks are required")
-        if provenance_establisher is not None and not isinstance(provenance_establisher, TrustProvenanceEstablisher):
-            raise HostAuthorityError("provenance_establisher must be a TrustProvenanceEstablisher")
+        if provenance_issuer is not None and not isinstance(provenance_issuer, ProvenanceIssuer):
+            raise HostAuthorityError("provenance_issuer must be a ProvenanceIssuer")
         self._authenticate = authenticate
         self._permissions_for = permissions_for
-        self._establisher = provenance_establisher
+        self._issuer = provenance_issuer
 
     def for_operation(
         self, context: ExecutionContext, operation_id: str
@@ -416,9 +423,21 @@ class HostAuthorityResolver:
         if context.operation_id is not None and context.operation_id != operation_id:
             raise HostAuthorityError("execution context belongs to a different operation")
 
+        # Re-issue the seal for the new operation_id. The seal is bound to the
+        # operation identity, so it cannot be reused across operations. If no
+        # issuer is configured, the seal is preserved (which means it remains
+        # bound to the original operation and will fail verification if the
+        # operation_id differs — fail-closed).
+        if self._issuer is not None and context.provenance_seal is not None:
+            new_seal = self._issuer.issue(
+                context.principal_id, context.permissions,
+                context.trust_level, operation_id=operation_id,
+            )
+        else:
+            new_seal = context.provenance_seal
         return ExecutionContext(
             context.principal_id, context.permissions, operation_id,
-            context.trust_level, context.provenance_seal,
+            context.trust_level, new_seal,
         )
 
     def resolve(
@@ -458,10 +477,15 @@ class HostAuthorityResolver:
                 or len(set(permissions)) != len(permissions)):
             raise HostAuthorityError("host permission resolution returned an invalid grant set")
 
-        seal = self._establisher.establish(TrustLevel.USER) if self._establisher is not None else None
+        seal = None
+        if self._issuer is not None:
+            seal = self._issuer.issue(
+                principal_id, frozenset(permissions),
+                TrustLevel.USER, operation_id=operation_id,
+            )
         context = ExecutionContext(
-            principal_id, frozenset(permissions), trust_level=TrustLevel.USER,
-            provenance_seal=seal,
+            principal_id, frozenset(permissions), operation_id,
+            TrustLevel.USER, seal,
         )
         return self.for_operation(context, operation_id) if operation_id is not None else context
 
@@ -675,7 +699,7 @@ class ToolExecutor:
         idempotency_ttl_seconds: int = 86_400,
         input_guard: Any | None = None,
         trust_boundary: AgentTrustBoundary | None = None,
-        provenance_establisher: TrustProvenanceEstablisher | None = None,
+        provenance_verifier: ProvenanceVerifier | None = None,
     ) -> None:
         if not isinstance(registry, ToolRegistry) or not callable(getattr(audit_sink, "write", None)):
             raise ToolValidationError("registry and audit sink are required")
@@ -689,8 +713,8 @@ class ToolExecutor:
             raise ToolValidationError("input_guard must expose inspect()")
         if trust_boundary is not None and not isinstance(trust_boundary, AgentTrustBoundary):
             raise ToolValidationError("trust_boundary must be an AgentTrustBoundary")
-        if provenance_establisher is not None and not isinstance(provenance_establisher, TrustProvenanceEstablisher):
-            raise ToolValidationError("provenance_establisher must be a TrustProvenanceEstablisher")
+        if provenance_verifier is not None and not isinstance(provenance_verifier, ProvenanceVerifier):
+            raise ToolValidationError("provenance_verifier must be a ProvenanceVerifier")
         for name, value in (("max_argument_bytes", max_argument_bytes), ("max_result_bytes", max_result_bytes)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ToolValidationError(f"{name} must be a positive integer")
@@ -708,11 +732,13 @@ class ToolExecutor:
         # executor uses a fresh boundary; an ExecutionContext's trust_level
         # (default USER) is what it consults at the action boundary.
         self.trust_boundary = trust_boundary or AgentTrustBoundary()
-        # The provenance establisher verifies trust-level seals. When not
-        # configured, the executor cannot verify any seal and fails closed:
-        # every context is treated as DATA (non-authorizing). Production must
-        # configure a host-supplied establisher.
-        self.provenance_establisher = provenance_establisher
+        # The provenance verifier checks seals against the actual context. It
+        # can verify but NEVER mint seals — signing authority is held only by
+        # the host-side ProvenanceIssuer. When not configured, the executor
+        # cannot verify any seal and fails closed: every context is treated as
+        # DATA (non-authorizing). Production must configure a verifier with a
+        # key compatible with the host issuer.
+        self.provenance_verifier = provenance_verifier
 
     def set_budget_store(self, budget_store: SQLiteBudgetStore) -> None:
         if not isinstance(budget_store, SQLiteBudgetStore):
@@ -746,20 +772,19 @@ class ToolExecutor:
         """The trust level the executor actually honors for ``context``.
 
         The context's ``trust_level`` is a *claim*. It is honored ONLY when a
-        valid, matching :class:`ProvenanceSeal` is present — i.e. when the
-        trust provenance was established by a trusted
-        :class:`TrustProvenanceEstablisher`. Otherwise the executor fails
+        valid :class:`ProvenanceSeal` is present AND the seal's claims match
+        the context exactly — principal, permissions, trust level, and
+        operation. The verifier checks both the HMAC token (integrity) and the
+        claim match (transplantation defense). Otherwise the executor fails
         closed to ``DATA`` (non-authorizing): an untrusted caller that
-        constructs a context directly, or forges a seal without the key, cannot
-        produce a trusted context. This is the provenance-integrity gate.
+        constructs a context directly, forges a seal, or transplants a valid
+        seal to a different context cannot produce a trusted context. This is
+        the provenance-integrity gate.
         """
         seal = getattr(context, "provenance_seal", None)
-        if self.provenance_establisher is not None and self.provenance_establisher.verify(seal):
-            if seal.trust_level == context.trust_level:
-                return context.trust_level
-            # Valid seal but the claimed trust_level was tampered with: fail closed.
-            return TrustLevel.DATA
-        # No establisher configured, or seal missing/invalid: cannot trust.
+        if self.provenance_verifier is not None and self.provenance_verifier.verify(seal, context):
+            return context.trust_level
+        # No verifier configured, or seal missing/invalid/mismatched: cannot trust.
         return TrustLevel.DATA
 
     def _inspect_arguments(self, arguments: Any, context: ExecutionContext,

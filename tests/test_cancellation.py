@@ -5,10 +5,10 @@ from capri_runtime.orchestration import AssistantTurn, ToolOrchestrationError, T
 from capri_runtime.tool_bridge import ToolCallRequest, ToolExecutionBridge
 from capri_runtime.tools import ExecutionContext, InMemoryAuditSink, ToolExecutor, ToolRegistry, ToolSpec
 
-from capri_runtime.testing import make_establisher
+from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
 
-_ESTABLISHER = make_establisher()
+_ISSUER, _VERIFIER = make_authority()
 
 
 
@@ -27,12 +27,12 @@ class Adapter:
 
 class CooperativeCancellationTests(unittest.TestCase):
     def setUp(self):
-        self.context = ExecutionContext("host-user", frozenset({"tools:run"}), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
+        self.context = ExecutionContext("host-user", frozenset({"tools:run"}), provenance_seal=_ISSUER.issue("host-user", frozenset({"tools:run"}), TrustLevel.USER))
 
     def test_pre_cancelled_orchestration_does_not_invoke_model(self):
         adapter = Adapter()
         registry = ToolRegistry()
-        executor = ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER)
+        executor = ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER)
         orchestrator = ToolOrchestrator(adapter, ToolExecutionBridge(executor))
         cancelled = threading.Event()
         cancelled.set()
@@ -56,7 +56,7 @@ class CooperativeCancellationTests(unittest.TestCase):
 
         registry.register(ToolSpec("first", "tools:run", SCHEMA), first)
         registry.register(ToolSpec("second", "tools:run", SCHEMA), second)
-        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER))
         outcomes = bridge.execute_batch(
             [
                 ToolCallRequest("call-1", "first", {}),
@@ -71,7 +71,7 @@ class CooperativeCancellationTests(unittest.TestCase):
 
     def test_cancellation_event_contract_is_validated(self):
         registry = ToolRegistry()
-        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_establisher=_ESTABLISHER))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER))
         with self.assertRaisesRegex(Exception, "cancellation_event"):
             bridge.execute_batch(
                 [ToolCallRequest("call-1", "missing", {})], self.context,

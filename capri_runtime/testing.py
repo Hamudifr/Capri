@@ -1,50 +1,66 @@
 """Test/development helpers for trust-provenance-sealed execution contexts.
 
-After the provenance-integrity hardening, the ``ToolExecutor`` honors an
-``ExecutionContext``'s ``trust_level`` ONLY when it is backed by a valid
-``ProvenanceSeal`` produced by a trusted ``TrustProvenanceEstablisher``. An
-untrusted caller that constructs a context directly (no seal) is failed closed
-to ``DATA``.
+After the provenance-integrity hardening (Phase 9), trust provenance is bound
+to the complete authorization context (principal, permissions, trust level,
+operation) by a host-only :class:`ProvenanceIssuer`, and verified at execution
+time by a separate :class:`ProvenanceVerifier`. The executor honors a context's
+``trust_level`` ONLY when a valid seal is present AND its claims match the
+context exactly — a seal cannot be transplanted to a different principal,
+permission set, or operation.
 
-These helpers let trusted test fixtures produce properly sealed contexts and
-executors, mirroring how the real host runtime configures the establisher.
-They are a development convenience, not a production trust root.
+These helpers let trusted test fixtures produce properly sealed contexts (via
+the issuer) and executors configured with the verifier, mirroring how the real
+host runtime configures the two components. They are a development convenience,
+NOT a production trust root — the issuer must never be passed to untrusted
+code.
 """
 from __future__ import annotations
 
 import os
 
 from .tools import ExecutionContext, ToolExecutor
-from .trust_boundary import TrustLevel, TrustProvenanceEstablisher
+from .trust_boundary import ProvenanceIssuer, ProvenanceVerifier, TrustLevel
 
-__all__ = ["make_establisher", "trusted_context", "trusted_executor"]
+__all__ = ["make_authority", "trusted_context", "trusted_executor"]
 
 
-def make_establisher() -> TrustProvenanceEstablisher:
-    """Create a process-local establisher with a random key (test convenience)."""
-    return TrustProvenanceEstablisher(os.urandom(32))
+def make_authority(*, issuer_id: str = "test-authority") -> tuple[ProvenanceIssuer, ProvenanceVerifier]:
+    """Create a matched issuer + verifier pair with a process-local key.
+
+    The issuer mints seals; the verifier checks them. Both share the same key
+    (as the real host would). The issuer is host-only — never pass it to
+    untrusted code or model-facing adapters.
+    """
+    key = os.urandom(32)
+    issuer = ProvenanceIssuer(key, issuer_id=issuer_id)
+    verifier = ProvenanceVerifier(key, expected_issuer_id=issuer_id)
+    return issuer, verifier
 
 
 def trusted_context(
     principal_id: str,
     permissions,
     *,
-    establisher: TrustProvenanceEstablisher,
+    issuer: ProvenanceIssuer,
     trust_level: TrustLevel = TrustLevel.USER,
     operation_id: str | None = None,
 ) -> ExecutionContext:
     """Build a properly sealed (trusted) execution context.
 
-    The trust provenance is established by the trusted ``establisher``, not by
-    the caller. This is the only way to produce a context the executor will
-    treat as authorizing.
+    The trust provenance is established by the trusted ``issuer``, bound to the
+    complete authorization claims. This is the only way to produce a context
+    the executor will treat as authorizing.
     """
-    seal = establisher.establish(trust_level)
+    seal = issuer.issue(principal_id, permissions, trust_level, operation_id=operation_id)
     return ExecutionContext(
         principal_id, frozenset(permissions), operation_id, trust_level, seal
     )
 
 
-def trusted_executor(registry, audit_sink, *, establisher: TrustProvenanceEstablisher, **kwargs):
-    """Build a ToolExecutor configured with the provenance establisher."""
-    return ToolExecutor(registry, audit_sink, provenance_establisher=establisher, **kwargs)
+def trusted_executor(registry, audit_sink, *, verifier: ProvenanceVerifier, **kwargs):
+    """Build a ToolExecutor configured with the provenance verifier.
+
+    The executor receives the verifier (which can check but not mint seals),
+    matching the production separation of issuance and verification.
+    """
+    return ToolExecutor(registry, audit_sink, provenance_verifier=verifier, **kwargs)

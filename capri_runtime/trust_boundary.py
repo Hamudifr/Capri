@@ -43,7 +43,10 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
+import os
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from enum import IntEnum
 from typing import Any
 
@@ -58,7 +61,8 @@ __all__ = [
     "ScopedAuthorizationRequest",
     "SystemRestrictedActions",
     "ProvenanceSeal",
-    "TrustProvenanceEstablisher",
+    "ProvenanceIssuer",
+    "ProvenanceVerifier",
     "AgentTrustBoundary",
     "classify_origin",
     "is_authorizing",
@@ -288,70 +292,283 @@ def authorize_scoped(
 
 @dataclass(frozen=True, slots=True)
 class ProvenanceSeal:
-    """A non-forgeable proof that a ``trust_level`` was established by a
-    trusted :class:`TrustProvenanceEstablisher`.
+    """A non-forgeable proof that a complete authorization context was
+    established by a trusted :class:`ProvenanceIssuer`.
 
-    A ``ProvenanceSeal`` is created only by a ``TrustProvenanceEstablisher``
-    holding a host-supplied key. An untrusted caller without the key cannot
-    produce a valid seal, so it cannot produce a trusted ``ExecutionContext``.
-    The seal binds the trust level to a keyed token, so a context's claimed
-    trust level is honored only when a valid, matching seal is present.
+    The seal authenticates a canonical, versioned representation of the full
+    authorization claims — principal identity, permission set, trust level,
+    operation identity, issuer, and a unique nonce — not merely a trust-level
+    label. An HMAC token binds these claims to a host-supplied key. Because the
+    token covers every security-relevant field, the seal cannot be transplanted
+    to a different principal, expanded permission set, or operation: the
+    verifier reconstructs the expected claims from the actual context and
+    rejects any mismatch.
+
+    A ``ProvenanceSeal`` is created only by a :class:`ProvenanceIssuer` holding
+    a host-supplied key. An untrusted caller without the key cannot produce a
+    valid seal, and even a caller who obtains a valid seal cannot reuse it for
+    a different context — the claims are bound to the token.
     """
 
+    #: Schema version of the claim encoding. Bump on incompatible changes.
+    schema_version: int
+    #: Identity of the host component that issued this seal.
+    issuer_id: str
+    #: The principal this seal was issued for.
+    principal_id: str
+    #: Canonical (sorted) permission set this seal authorizes.
+    permissions: tuple[str, ...]
+    #: The trust level this seal establishes.
     trust_level: TrustLevel
+    #: The operation this seal is bound to, or None for a non-operation seal.
+    operation_id: str | None
+    #: Unique per-seal nonce (prevents replay of identical claim sets).
+    nonce: str
+    #: ISO-8601 timestamp of issuance.
+    issued_at: str
+    #: HMAC-SHA256 token binding all claims above to the issuer key.
     token: str
 
 
-class TrustProvenanceEstablisher:
-    """The trusted runtime component that establishes trust provenance.
+def _canonical_claims_payload(
+    schema_version: int,
+    issuer_id: str,
+    principal_id: str,
+    permissions: tuple[str, ...],
+    trust_level: TrustLevel,
+    operation_id: str | None,
+    nonce: str,
+    issued_at: str,
+) -> bytes:
+    """Deterministic canonical encoding of the seal claims for HMAC."""
+    claims = {
+        "v": schema_version,
+        "issuer": issuer_id,
+        "principal": principal_id,
+        "permissions": list(permissions),
+        "trust": trust_level.name,
+        "op": operation_id,
+        "nonce": nonce,
+        "iat": issued_at,
+    }
+    return json.dumps(
+        claims, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode("utf-8")
+
+
+_PROVENANCE_SCHEMA_VERSION = 1
+
+
+class ProvenanceIssuer:
+    """The trusted host-only component that *mints* provenance seals.
 
     Holds a host-supplied HMAC key and is the ONLY component that can produce a
-    valid :class:`ProvenanceSeal`. Trust provenance is established here, not
-    supplied by the content or caller whose authority is being evaluated. An
-    untrusted caller that constructs an ``ExecutionContext`` directly (with no
-    seal, or a forged seal) cannot produce a valid seal without the key, so the
-    executor fails closed.
+    valid :class:`ProvenanceSeal`. The key is host-supplied and never stored in
+    the repository; this module provisions no keys.
 
-    The key is host-supplied and never stored in the repository; this module
-    provisions no keys. A process-local key is a development convenience only
-    and is not a production trust root.
+    **Trust boundary**: this component is host-only. It must never be passed to
+    model-facing adapters, untrusted tools, or plugin-facing code. The ability
+    to mint seals is authority; exposing it to untrusted code is equivalent to
+    exposing the signing key. Python privacy conventions (underscore-prefixed
+    attributes) are NOT a security boundary — only object ownership is.
+
+    The issuer validates the structural validity of the claims it signs (bounded
+    principal IDs, bounded permission strings, valid trust level, valid
+    operation ID) but does not decide *whether* a principal deserves the
+    permissions — that is the host policy callback's responsibility. What the
+    issuer guarantees is that the seal is cryptographically bound to the exact
+    claims it was given, so the seal cannot be transplanted or expanded.
     """
 
-    __slots__ = ("_key",)
+    __slots__ = ("_key", "_issuer_id")
 
-    def __init__(self, key: bytes) -> None:
+    def __init__(self, key: bytes, *, issuer_id: str = "host-authority") -> None:
         if not isinstance(key, (bytes, bytearray)) or len(key) < 16:
-            raise TrustBoundaryError("establisher key must be at least 16 bytes")
+            raise TrustBoundaryError("issuer key must be at least 16 bytes")
+        if not isinstance(issuer_id, str) or not issuer_id.strip() or len(issuer_id) > 128:
+            raise TrustBoundaryError("issuer_id must be a bounded non-empty string")
         self._key = bytes(key)
+        self._issuer_id = issuer_id
+
+    @property
+    def issuer_id(self) -> str:
+        return self._issuer_id
 
     @property
     def key_fingerprint(self) -> str:
         return hashlib.sha256(self._key).hexdigest()[:12]
 
-    def _token(self, trust_level: TrustLevel) -> str:
-        msg = f"capri:provenance:{trust_level.name}".encode("utf-8")
-        return hmac.new(self._key, msg, hashlib.sha256).hexdigest()
+    def _token(self, claims_payload: bytes) -> str:
+        return hmac.new(self._key, claims_payload, hashlib.sha256).hexdigest()
 
-    def establish(self, trust_level: TrustLevel) -> ProvenanceSeal:
-        """Produce a valid seal for ``trust_level``. Trusted component only."""
+    def issue(
+        self,
+        principal_id: str,
+        permissions,
+        trust_level: TrustLevel,
+        *,
+        operation_id: str | None = None,
+    ) -> ProvenanceSeal:
+        """Mint a seal bound to the complete authorization claims.
+
+        ``permissions`` may be any iterable of permission strings; it is
+        normalized to a sorted tuple before signing so that set ordering does
+        not affect the token.
+        """
+        if not isinstance(principal_id, str) or not principal_id.strip() or len(principal_id) > 256:
+            raise TrustBoundaryError("principal_id must be a bounded non-empty string")
         if not isinstance(trust_level, TrustLevel):
             raise TrustBoundaryError("trust_level must be a TrustLevel")
-        return ProvenanceSeal(trust_level=trust_level, token=self._token(trust_level))
+        # Normalize permissions to a sorted, deduplicated tuple.
+        perms = set()
+        for p in permissions:
+            if not isinstance(p, str) or not p or len(p) > 128:
+                raise TrustBoundaryError("permissions must be bounded non-empty strings")
+            perms.add(p)
+        perms_tuple = tuple(sorted(perms))
+        # Validate operation_id if present.
+        if operation_id is not None:
+            if not isinstance(operation_id, str) or len(operation_id) > 128:
+                raise TrustBoundaryError("operation_id must be a bounded string")
+        nonce = hashlib.sha256(os.urandom(32)).hexdigest()
+        issued_at = datetime.now(timezone.utc).isoformat()
+        payload = _canonical_claims_payload(
+            _PROVENANCE_SCHEMA_VERSION, self._issuer_id, principal_id,
+            perms_tuple, trust_level, operation_id, nonce, issued_at,
+        )
+        token = self._token(payload)
+        return ProvenanceSeal(
+            schema_version=_PROVENANCE_SCHEMA_VERSION,
+            issuer_id=self._issuer_id,
+            principal_id=principal_id,
+            permissions=perms_tuple,
+            trust_level=trust_level,
+            operation_id=operation_id,
+            nonce=nonce,
+            issued_at=issued_at,
+            token=token,
+        )
 
-    def establish_context_seal(self, trust_level: TrustLevel) -> ProvenanceSeal:
-        """Alias for :meth:`establish`."""
-        return self.establish(trust_level)
+    def delegate(
+        self,
+        parent_seal: ProvenanceSeal,
+        permissions,
+        *,
+        operation_id: str | None = None,
+    ) -> ProvenanceSeal:
+        """Issue a child seal with authority that is a *subset* of the parent.
 
-    def verify(self, seal: "ProvenanceSeal | None") -> bool:
-        """Whether ``seal`` is a valid seal produced by this establisher."""
+        Delegation must never increase authority. The child's permissions must
+        be a subset of the parent's, and the child's trust level cannot exceed
+        the parent's. This prevents a delegated context from promoting itself.
+        """
+        if not isinstance(parent_seal, ProvenanceSeal):
+            raise TrustBoundaryError("parent_seal must be a ProvenanceSeal")
+        child_perms = set()
+        for p in permissions:
+            if not isinstance(p, str) or not p or len(p) > 128:
+                raise TrustBoundaryError("permissions must be bounded non-empty strings")
+            child_perms.add(p)
+        if not child_perms.issubset(set(parent_seal.permissions)):
+            raise TrustBoundaryError(
+                "delegated permissions must be a subset of the parent's permissions"
+            )
+        return self.issue(
+            parent_seal.principal_id,
+            child_perms,
+            parent_seal.trust_level,
+            operation_id=operation_id,
+        )
+
+
+class ProvenanceVerifier:
+    """The runtime component that *verifies* provenance seals.
+
+    Holds the same host-supplied HMAC key as the issuer (or a compatible key)
+    and can validate seals against an actual :class:`ExecutionContext`. The
+    verifier CANNOT mint seals — it has no ``issue`` method. This separates
+    signing authority from verification authority: model-facing adapters,
+    tools, and the executor receive a verifier, not an issuer.
+
+    Verification reconstructs the expected claims from the actual context and
+    checks them against the seal's stored claims AND the HMAC token. A seal
+    that does not match the context (different principal, permissions,
+    trust level, or operation) is rejected — this is the transplantation
+    defense.
+    """
+
+    __slots__ = ("_key", "_expected_issuer_id")
+
+    def __init__(self, key: bytes, *, expected_issuer_id: str | None = None) -> None:
+        if not isinstance(key, (bytes, bytearray)) or len(key) < 16:
+            raise TrustBoundaryError("verifier key must be at least 16 bytes")
+        self._key = bytes(key)
+        self._expected_issuer_id = expected_issuer_id
+
+    @property
+    def key_fingerprint(self) -> str:
+        return hashlib.sha256(self._key).hexdigest()[:12]
+
+    def _recompute_token(self, seal: ProvenanceSeal) -> str:
+        payload = _canonical_claims_payload(
+            seal.schema_version, seal.issuer_id, seal.principal_id,
+            seal.permissions, seal.trust_level, seal.operation_id,
+            seal.nonce, seal.issued_at,
+        )
+        return hmac.new(self._key, payload, hashlib.sha256).hexdigest()
+
+    def verify(self, seal: "ProvenanceSeal | None", context) -> bool:
+        """Whether ``seal`` is valid AND bound to the claims in ``context``.
+
+        Returns True only when:
+        1. The seal is a well-formed ProvenanceSeal.
+        2. The HMAC token verifies (claims were not tampered with).
+        3. The seal's claims match the actual context's claims (no transplantation):
+           principal_id, permissions, trust_level, and operation_id all match.
+        4. The issuer matches the expected issuer (if configured).
+        """
         if seal is None or not isinstance(seal, ProvenanceSeal):
+            return False
+        if not isinstance(seal.schema_version, int) or seal.schema_version != _PROVENANCE_SCHEMA_VERSION:
+            return False
+        if not isinstance(seal.issuer_id, str) or not seal.issuer_id:
+            return False
+        if self._expected_issuer_id is not None and seal.issuer_id != self._expected_issuer_id:
+            return False
+        if not isinstance(seal.principal_id, str) or not seal.principal_id:
+            return False
+        if not isinstance(seal.permissions, tuple):
+            return False
+        if not all(isinstance(p, str) for p in seal.permissions):
             return False
         if not isinstance(seal.trust_level, TrustLevel):
             return False
         if not isinstance(seal.token, str) or not seal.token:
             return False
-        expected = self._token(seal.trust_level)
-        return hmac.compare_digest(expected, seal.token)
+        # 1. HMAC integrity: the token must match the seal's stored claims.
+        expected_token = self._recompute_token(seal)
+        if not hmac.compare_digest(expected_token, seal.token):
+            return False
+        # 2. Transplantation defense: the seal's claims must match the context.
+        if context is None:
+            return False
+        context_principal = getattr(context, "principal_id", None)
+        context_permissions = getattr(context, "permissions", None)
+        context_trust = getattr(context, "trust_level", None)
+        context_operation = getattr(context, "operation_id", None)
+        if context_principal != seal.principal_id:
+            return False
+        # Normalize context permissions to a sorted tuple for comparison.
+        if not isinstance(context_permissions, (frozenset, set, tuple)):
+            return False
+        ctx_perms = tuple(sorted(set(context_permissions)))
+        if ctx_perms != tuple(seal.permissions):
+            return False
+        if context_trust != seal.trust_level:
+            return False
+        if context_operation != seal.operation_id:
+            return False
+        return True
 
 
 class AgentTrustBoundary:

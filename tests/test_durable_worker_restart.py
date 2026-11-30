@@ -1,7 +1,7 @@
 """Durable worker-registry restart and lifecycle-audit integration tests."""
-from capri_runtime.testing import make_establisher
+from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
-_ESTABLISHER = make_establisher()
+_ISSUER, _VERIFIER = make_authority()
 
 
 
@@ -50,7 +50,7 @@ class DurableWorkerRestartTests(unittest.TestCase):
             authenticate=lambda credential: (
                 {"alice-token": "alice"}.get(credential)
             ),
-            permissions_for=lambda principal_id: (),provenance_establisher=_ESTABLISHER
+            permissions_for=lambda principal_id: (),provenance_issuer=_ISSUER
         )
 
     @staticmethod
@@ -62,7 +62,7 @@ class DurableWorkerRestartTests(unittest.TestCase):
             max_output_chars=131_072,
         )
         bridge = ToolExecutionBridge(
-            ToolExecutor(ToolRegistry(), InMemoryAuditSink(), provenance_establisher=_ESTABLISHER)
+            ToolExecutor(ToolRegistry(), InMemoryAuditSink(), provenance_verifier=_VERIFIER)
         )
         orchestrator = ToolOrchestrator(_Adapter(), bridge)
         return CapriHostRuntime(

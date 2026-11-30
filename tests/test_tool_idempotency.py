@@ -1,7 +1,7 @@
 """Tests for tool-call idempotency: at-most-once execution with safe retry."""
-from capri_runtime.testing import make_establisher
+from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
-_ESTABLISHER = make_establisher()
+_ISSUER, _VERIFIER = make_authority()
 
 
 
@@ -35,7 +35,7 @@ from capri_runtime.tools import InMemoryAuditSink
 
 
 def _ctx(principal="p1", perms=("demo:run",)):
-    return ExecutionContext(principal_id=principal, permissions=frozenset(perms), provenance_seal=_ESTABLISHER.establish(TrustLevel.USER))
+    return ExecutionContext(principal_id=principal, permissions=frozenset(perms), provenance_seal=_ISSUER.issue(principal, frozenset(perms), TrustLevel.USER))
 
 
 def _registry_with_counter(counter, fail=False):
@@ -122,7 +122,7 @@ class ExecutorIdempotencyTests(unittest.TestCase):
     def _exec(self, store):
         counter = [0]
         reg, _ = _registry_with_counter(counter)
-        ex = ToolExecutor(reg, InMemoryAuditSink(), idempotency_store=store, provenance_establisher=_ESTABLISHER)
+        ex = ToolExecutor(reg, InMemoryAuditSink(), idempotency_store=store, provenance_verifier=_VERIFIER)
         return ex, counter
 
     def test_repeat_key_same_args_invokes_handler_once(self):
@@ -160,7 +160,7 @@ class ExecutorIdempotencyTests(unittest.TestCase):
         store = InMemoryIdempotencyStore()
         counter = [0]
         reg, _ = _registry_with_counter(counter, fail=True)
-        ex = ToolExecutor(reg, InMemoryAuditSink(), idempotency_store=store, provenance_establisher=_ESTABLISHER)
+        ex = ToolExecutor(reg, InMemoryAuditSink(), idempotency_store=store, provenance_verifier=_VERIFIER)
         ctx = _ctx()
         with self.assertRaises(Exception):
             ex.execute("echo", {"x": "a"}, ctx, idempotency_key="k")
@@ -208,7 +208,7 @@ class BridgeIdempotencyTests(unittest.TestCase):
     def _bridge(self, store):
         counter = [0]
         reg, _ = _registry_with_counter(counter)
-        ex = ToolExecutor(reg, InMemoryAuditSink(), idempotency_store=store, provenance_establisher=_ESTABLISHER)
+        ex = ToolExecutor(reg, InMemoryAuditSink(), idempotency_store=store, provenance_verifier=_VERIFIER)
         return ToolExecutionBridge(ex), counter
 
     def test_replay_marks_outcome_replayed(self):
@@ -248,7 +248,7 @@ class ConcurrentIdempotencyTests(unittest.TestCase):
         store = InMemoryIdempotencyStore()
         counter = [0]
         reg, _ = _registry_with_counter(counter)
-        ex = ToolExecutor(reg, InMemoryAuditSink(), idempotency_store=store, provenance_establisher=_ESTABLISHER)
+        ex = ToolExecutor(reg, InMemoryAuditSink(), idempotency_store=store, provenance_verifier=_VERIFIER)
         ctx = _ctx()
         results = []
         errors = []
