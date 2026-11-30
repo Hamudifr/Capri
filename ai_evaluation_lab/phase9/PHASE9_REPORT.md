@@ -1,6 +1,6 @@
 # Evaluation 9.0 — Provenance Integrity, Authorization Binding & Hardening
 
-**Commit (frozen):** `4f49443a4ff3b26c20853251c307e18c38dd9fbb`  
+**Commit (frozen):** `9f76a3f42842c48013dd4c9c185b0b42f6d26080`  
 **Signature verification:** True (Ed25519-detached)
 
 ## Verdict
