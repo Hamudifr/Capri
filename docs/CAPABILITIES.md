@@ -4579,3 +4579,23 @@ run integrity.
 - `GraphNeuralConfig` / `check_config` - verifies message passing configured, aggregation set, pooling configured, graph structure handled.
 - `GraphNeuralRun` / `check_run` - verifies task, message passing, and over-smoothing check.
 - `GraphNeuralOperation` / `score_graph_neural_risk` - weighted risk (graph-failure 30; node-task-unverified 15; edge-task-unverified 10).
+
+## S253 - Diffusion Engineering (`capri_runtime/diffusion_engineering.py`)
+- `DiffusionConfig` / `check_config` - verifies noise schedule set, denoising steps configured, sampling strategy set, guidance configured.
+- `DiffusionRun` / `check_run` - verifies denoising executed, sampling verified, generation checked.
+- `DiffusionOperation` / `score_diffusion_risk` - weighted risk (generation-failure 30; guidance-unverified 15; quality-unevaluated 10).
+
+## S254 - Quantization Engineering (`capri_runtime/quantization_engineering.py`)
+- `QuantizationConfig` / `check_config` - verifies precision selected, calibration configured, activation quantization set, accuracy target set.
+- `QuantizationRun` / `check_run` - verifies quantization applied, accuracy verified, latency verified.
+- `QuantizationOperation` / `score_quantization_risk` - weighted risk (accuracy-failure 30; fallback-unchecked 15; degradation-unchecked 10).
+
+## S255 - Time-Series Engineering (`capri_runtime/time_series_engineering.py`)
+- `TimeSeriesConfig` / `check_config` - verifies seasonality detected, feature engineering configured, model selected, validation configured.
+- `TimeSeriesRun` / `check_run` - verifies forecast, backtest, and drift check.
+- `TimeSeriesOperation` / `score_time_series_risk` - weighted risk (forecast-failure 30; horizon-unvalidated 15; uncertainty-unevaluated 10).
+
+## S256 - Meta-Learning Engineering (`capri_runtime/meta_learning_engineering.py`)
+- `MetaLearningConfig` / `check_config` - verifies task distribution defined, inner and outer loops configured, adaptation strategy set.
+- `MetaLearningRun` / `check_run` - verifies adaptation, generalization, and transfer.
+- `MetaLearningOperation` / `score_meta_learning_risk` - weighted risk (adaptation-failure 30; meta-validation-unperformed 15; overfitting-unchecked 10).
