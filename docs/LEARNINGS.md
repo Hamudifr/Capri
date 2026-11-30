@@ -1904,3 +1904,74 @@ humanitarian) had no collisions.
 owns it — verify the module inventory (and run the filename-existence\
 guard) before writing, and restore any file the scan failed to flag\
 as covered.
+
+## LL-43 — Counterterrorism/extremism, diplomacy/diplomatic-missions, pharmaceutical/drug-supply, food-defense, wildlife/natural-resource-crime, and journalism/press-freedom security
+
+Six more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules. This wave closes out the remaining
+genuinely-distinct, unowned security domains: every other candidate
+topic from the coverage scan (subway/metro/ferry, space/orbit, DNS,
+wireless protocols, ICS/OT, agriculture, genomic/DNA, immigration,
+customs, AML/sanctions, law enforcement, media/DRM, disinformation,
+mass transit, aerospace/satellite) is already owned by one of the
+existing 103 security modules, so the six below are the complete
+remaining set.
+
+1. **Counterterrorism and violent-extremism security is threat-lifecycle
+   integrity** — radicalization assessment, threat monitoring, plot
+   interdiction, evidence preservation, target hardening, and
+   intelligence fusion.
+2. **Diplomacy and diplomatic-mission security is facility and
+   communication integrity** — embassy/consulate compound security,
+   access control, panic-alert readiness, diplomatic-communication
+   encryption/integrity/audit, personnel protection, and immunity.
+3. **Pharmaceutical and drug-supply security is manufacturing and
+   cold-chain integrity** — site access/batch-integrity/quality-systems/
+   audit, cold-chain temperature/integrity/tamper-evidence/custody,
+   distribution security, and provenance tracking.
+4. **Food-defense and food-safety security is production and storage
+   integrity** — production access/contamination-prevention/sanitation/
+   audit, storage access/temperature/integrity/tamper-evidence,
+   distribution security, and provenance tracking.
+5. **Wildlife and natural-resource crime security is patrol and
+   inventory integrity** — protection-area patrol coverage/detection/
+   reporting, protected-resource stock/harvest/trade-transit
+   accounting, enforcement, and community engagement.
+6. **Journalism and press-freedom security is source-protection and
+   newsroom integrity** — source identity/communications/access/audit,
+   editorial integrity, reporting verification, surveillance detection,
+   reporter safety, and legal-defense readiness.
+
+**Correction / how to apply:** When extending these domains, ask: (a)
+what is the object model (threat/interdiction/operation,
+facility/communication/operation, site/shipment/operation,
+production/storage/operation, patrol/inventory/operation,
+source/newsroom/operation)? (b) what validates it (threat monitoring,
+compound security, cold-chain temperature, contamination prevention,
+patrol coverage, source identity protection)? (c) what are the risk
+factors and domain "event" flags (attack, diplomatic breach, drug
+diversion, food adulteration, illegal trafficking, press attack)?
+Encode the answer as an executable, tested model.
+
+**Rule:** Domain "event" flags must remain specific to each domain's
+severest failure mode. Reusing a generic flag across unrelated domains
+defeats the domain modeling.
+
+**Implementation detail (RECURRING):** This wave produced 9 collisions,
+concentrated in the four modules that reuse common verdict/check names:
+`diplomacy_security` reused `FacilityVerdict`/`check_facility` (owned
+by `chemical_security` and `corrections_security`); `pharma_security`
+reused `SiteVerdict`/`check_site` (`mining_security`) and
+`ShipmentVerdict`/`check_shipment` (`logistics_security`);
+`food_security` reused `StorageVerdict` (`client_side_security`);
+`journalism_security` reused `SourceVerdict`/`check_source`
+(`siem_security`). The AST collision scan runs before every wiring pass
+and surfaces these; alias every collision at import (e.g.
+`check_facility as check_diplomacy_facility`, `check_source as
+check_journalism_source`) and add the alias to `__all__`.
+`counterterror_security` and `wildlife_security` had no collisions.
+
+**Rule:** A new domain module is only "new" if no existing module
+owns it — verify the module inventory (and run the filename-existence
+guard) before writing, and restore any file the scan failed to flag
+as covered.

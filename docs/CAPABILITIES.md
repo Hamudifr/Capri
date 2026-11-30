@@ -3883,3 +3883,125 @@ integrity.
 - Verified: 108 tests across the 6 S207–S212 suites pass\
   (airline_security, carrier_security, gdpr_security, auction_security,\
   marine_security, humanitarian_security).
+
+## S213–S218: Counterterrorism/extremism, diplomacy/missions, pharmaceutical/drug-supply, food-defense, wildlife/natural-resource-crime, and journalism/press-freedom security
+
+### S213 — Counterterrorism and violent-extremism security
+- **Threats** — `ThreatProfile(profile_id, monitoring_active,\
+  radicalization_assessed, threat_identified, reporting_channels_secured)`,\
+  `check_threat` → `ThreatVerdict` (threat-monitoring-inactive,\
+  radicalization-unassessed, threat-unidentified,\
+  reporting-channels-unsecured).
+- **Interdictions** — `PlotInterdiction(action_id, plot_detected,\
+  interdiction_authorized, operational_integrity_verified,\
+  evidence_preserved)`, `check_interdiction` → `InterdictionVerdict`\
+  (plot-undetected, interdiction-unauthorized,\
+  operational-integrity-unverified, evidence-not-preserved).
+- **Risk** — `score_counterterror_risk(operation, threat_verdict,\
+  interdiction_verdict, attack)` → `CounterterrorRisk` (attack 30,\
+  threat/interdiction 20/reason, target-hardening 15,\
+  intelligence-fusion 10).
+- `CounterterrorError`.
+
+### S214 — Diplomacy and diplomatic-mission security
+- **Facilities** — `MissionFacility(facility_id, compound_secured,\
+  access_controlled, surveillance_active, panic_alert_ready)`,\
+  `check_facility` → `DiplomacyFacilityVerdict` (compound-unsecured,\
+  mission-access-uncontrolled, surveillance-inactive,\
+  panic-alert-unready).
+- **Communications** — `DiplomaticCommunication(channel_id,\
+  encryption_enabled, channel_integrity_verified, access_restricted,\
+  audit_logged)`, `check_communication` → `CommunicationVerdict`\
+  (communication-unencrypted, communication-integrity-unverified,\
+  communication-access-unrestricted, communication-not-audited).
+- **Risk** — `score_diplomacy_risk(operation, facility_verdict,\
+  communication_verdict, breach)` → `DiplomacyRisk` (breach 30,\
+  facility/communication 20/reason, personnel 15, immunity 10).
+- `DiplomacyError`.
+- **Collision note:** `FacilityVerdict`, `check_facility` collide with\
+  `chemical_security` and `corrections_security` and are aliased as\
+  `DiplomacyFacilityVerdict`, `check_diplomacy_facility`.
+
+### S215 — Pharmaceutical and drug-supply security
+- **Sites** — `ManufacturingSite(site_id, access_controlled,\
+  batch_integrity_verified, quality_systems_active, audit_logged)`,\
+  `check_site` → `PharmaSiteVerdict` (site-access-uncontrolled,\
+  batch-integrity-unverified, quality-systems-inactive,\
+  site-not-audited).
+- **Shipments** — `ColdChainShipment(shipment_id, temperature_maintained,\
+  integrity_verified, tamper_evident, custody_audited)`,\
+  `check_shipment` → `PharmaShipmentVerdict` (cold-chain-temperature-\
+  breach, shipment-integrity-unverified, shipment-tamper-not-evident,\
+  shipment-custody-unaudited).
+- **Risk** — `score_pharma_risk(operation, site_verdict,\
+  shipment_verdict, diversion)` → `PharmaRisk` (diversion 30,\
+  site/shipment 20/reason, distribution 15, provenance 10).
+- `PharmaError`.
+- **Collision note:** `SiteVerdict`, `check_site` collide with\
+  `mining_security`; `ShipmentVerdict`, `check_shipment` collide with\
+  `logistics_security`. All four are aliased as `PharmaSiteVerdict`,\
+  `check_pharma_site`, `PharmaShipmentVerdict`, `check_pharma_shipment`.
+
+### S216 — Food-defense and food-safety security
+- **Production** — `ProductionLine(line_id, access_controlled,\
+  contamination_prevented, sanitation_verified, audit_logged)`,\
+  `check_production` → `ProductionVerdict` (production-access-\
+  uncontrolled, contamination-possible, sanitation-unverified,\
+  production-not-audited).
+- **Storage** — `StorageFacility(facility_id, access_controlled,\
+  temperature_controlled, integrity_verified, tamper_evident)`,\
+  `check_storage` → `FoodStorageVerdict` (storage-access-uncontrolled,\
+  temperature-uncontrolled, storage-integrity-unverified,\
+  storage-tamper-not-evident).
+- **Risk** — `score_food_risk(operation, production_verdict,\
+  storage_verdict, adulteration)` → `FoodRisk` (adulteration 30,\
+  production/storage 20/reason, distribution 15, provenance 10).
+- `FoodError`.
+- **Collision note:** `StorageVerdict` collides with\
+  `client_side_security` and is aliased as `FoodStorageVerdict`.
+
+### S217 — Wildlife and natural-resource crime security
+- **Patrols** — `PatrolAssignment(assignment_id, patrol_active,\
+  area_coverage_verified, detection_active, reporting_secured)`,\
+  `check_patrol` → `PatrolVerdict` (patrol-inactive,\
+  area-coverage-unverified, detection-inactive, reporting-unsecured).
+- **Inventories** — `ResourceInventory(inventory_id, stock_accounted,\
+  harvest_reported, trade_transit_controlled, audit_logged)`,\
+  `check_inventory` → `InventoryVerdict` (stock-unaccounted,\
+  harvest-unreported, trade-transit-uncontrolled,\
+  inventory-not-audited).
+- **Risk** — `score_wildlife_risk(operation, patrol_verdict,\
+  inventory_verdict, trafficking)` → `WildlifeRisk` (trafficking 30,\
+  patrol/inventory 20/reason, enforcement 15, community-engagement 10).
+- `WildlifeError`.
+
+### S218 — Journalism and press-freedom security
+- **Sources** — `SourceProtection(protection_id, source_identity_protected,\
+  communications_secured, access_restricted, audit_logged)`,\
+  `check_source` → `JournalismSourceVerdict` (source-identity-\
+  unprotected, source-communications-unsecured,\
+  source-access-unrestricted, source-not-audited).
+- **Newsrooms** — `NewsroomIntegrity(newsroom_id,\
+  editorial_integrity_verified, access_controlled, reporting_verified,\
+  surveillance_detected)`, `check_newsroom` → `NewsroomVerdict`\
+  (editorial-integrity-unverified, newsroom-access-uncontrolled,\
+  reporting-unverified, surveillance-undetected).
+- **Risk** — `score_journalism_risk(operation, source_verdict,\
+  newsroom_verdict, attack)` → `JournalismRisk` (attack 30,\
+  source/newsroom 20/reason, reporter-safety 15, legal-defense 10).
+- `JournalismError`.
+- **Collision note:** `SourceVerdict`, `check_source` collide with\
+  `siem_security` and are aliased as `JournalismSourceVerdict`,\
+  `check_journalism_source`.
+
+**Principles (LL-43):** Counterterror security is threat-lifecycle
+integrity; diplomacy security is facility and communication integrity;
+pharma security is manufacturing and cold-chain integrity; food security
+is production and storage integrity; wildlife security is patrol and
+inventory integrity; journalism security is source-protection and
+newsroom integrity.
+
+- Verified: 108 tests across the 6 S213–S218 suites pass\
+  (counterterror_security, diplomacy_security, pharma_security,\
+  food_security, wildlife_security, journalism_security). This closes\
+  the remaining distinct security-domain coverage.
