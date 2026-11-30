@@ -2039,3 +2039,63 @@ check_eval_case`) and list the **alias** (exported) name in `__all__`.
 owns it — verify the module inventory (and run the filename-existence
 guard) before writing, and restore any file the scan failed to flag
 as covered.
+
+## LL-45 — AI engineering wave 2: AGI, AI skills, agentic systems, neural architecture
+
+Continuing the AI/LLM/AGI-engineering enumeration beyond the S219–S224
+LLM-systems pillars (inference/serving, prompting, RAG, evaluation,
+embeddings, fine-tuning/alignment). The next four pillars model the
+**architecture and operations** of general intelligence: the trajectory
+toward AGI, the formation of reusable capabilities as skills, the
+multi-step operation of autonomous agents, and the structural design of
+the underlying neural architecture.
+
+1. **AGI engineering is cycle and oversight integrity** — a
+   recursive self-improvement cycle is safe only when each improvement
+   is verified, capability growth is bounded, evaluation stays active,
+   and rollback is ready; a scalable oversight arrangement must scale,
+   verify alignment, guard against deception, and log audits; and
+   compute governance plus secure coordination complete the posture.
+2. **AI skills engineering is skill and library integrity** — a skill
+   is safe when its capability is specified, inputs/outputs are
+   documented, and safety is assessed; a library is safe when skills
+   are catalogued, composition is supported, retrieval is verified, and
+   versions are controlled; practice and composition testing round out
+   the acquisition posture.
+3. **Agentic-systems engineering is tool and loop integrity** — a
+   tool schema declares parameters/returns, scopes permissions, and
+   handles failure; an agent loop plans, calls tools, reflects, and
+   bounds its steps; a stated goal and logged trajectory complete the
+   operation. The domain event flag is agent runaway.
+4. **Neural-architecture engineering is layer and attention
+   integrity** — a layer config needs valid dimensions, a set
+   activation, verified initialization, and set regularization; an
+   attention config needs valid heads/head-dim, configured masking,
+   and set dropout; depth and parameter budgets complete the spec.
+   The domain event flag is training instability.
+
+**Correction / how to apply:** the recurrent rule holds — domain "event"
+flags must stay specific to the domain's own failure mode (misalignment
+for AGI, skill degradation for skills, agent runaway for agentic
+systems, training instability for architecture), never a generic
+reused flag. When extending AI engineering, model (a) the object graph
+(cycle/oversight/operation, skill/library/acquisition, tool/loop/
+operation, layer/attention/spec), (b) the per-object validation
+surfaces, (c) the composite risk factors.
+
+**Implementation detail:** this wave produced **zero collisions** —
+`agi_engineering`, `ai_skills`, `agentic_engineering`, and
+`neural_architecture` introduce names (`SelfImprovementCycle`,
+`OversightArrangement`, `SkillDefinition`, `SkillLibrary`, `ToolSchema`,
+`AgentLoop`, `LayerConfig`, `AttentionConfig`, `check_*`, `score_*`)
+that no existing module owns. The AST collision scan still runs before
+wiring every wave; absence of collisions does not skip it.
+
+**Recurring test-suite note:** multi-object suites need each helper to
+return `**base` (the merged dict), never `**over` (the override dict) —
+a `**over` return silently drops the default kwargs and fails with
+`missing required positional arguments`.
+
+**Rule:** A new AI-engineering domain module is only "new" if no
+existing module owns it — verify the module inventory and run the
+filename-existence guard before writing.

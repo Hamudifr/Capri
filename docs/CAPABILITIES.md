@@ -4112,3 +4112,70 @@ model and index integrity; fine-tuning is config and dataset integrity.
 - Verified: 108 tests across the 6 S219–S224 suites pass\
   (llm_inference, prompt_engineering, rag_engineering, llm_evaluation,\
   embedding_engineering, finetuning_engineering). 6 collisions aliased.
+
+## S225–S228: AGI, AI skills, agentic systems, and neural-architecture engineering
+
+### S225 — AGI engineering
+- **Cycle** — `SelfImprovementCycle(cycle_id, improvement_verified,\
+  capability_bounded, evaluation_active, rollback_ready)`,\
+  `check_cycle` → `CycleVerdict` (improvement-unverified,\
+  capability-unbounded, evaluation-inactive, rollback-unready).
+- **Oversight** — `OversightArrangement(arrangement_id, oversight_scaled,\
+  alignment_verified, deception_guarded, audit_logged)`,\
+  `check_oversight` → `OversightVerdict` (oversight-unscaled,\
+  alignment-unverified, deception-unguarded, oversight-not-audited).
+- **Risk** — `score_agi_risk(operation, cycle_verdict, oversight_verdict,\
+  misalignment)` → `AgiRisk` (misalignment 30, cycle/oversight 20/reason,\
+  compute 15, coordination 10).
+- `AgiError`.
+
+### S226 — AI skills engineering
+- **Skill** — `SkillDefinition(skill_id, capability_specified,\
+  inputs_documented, outputs_documented, safety_assessed)`,\
+  `check_skill` → `SkillVerdict` (capability-unspecified,\
+  inputs-undocumented, outputs-undocumented, safety-unassessed).
+- **Library** — `SkillLibrary(library_id, skills_catalogued,\
+  composition_supported, retrieval_verified, version_controlled)`,\
+  `check_library` → `LibraryVerdict` (skills-uncatalogued,\
+  composition-unsupported, retrieval-unverified, version-uncontrolled).
+- **Risk** — `score_skills_risk(acquisition, skill_verdict,\
+  library_verdict, degradation)` → `SkillsRisk` (skill-degradation 30,\
+  skill/library 20/reason, practice 15, composition 10).
+- `AiSkillsError`.
+
+### S227 — Agentic-systems engineering
+- **Tool** — `ToolSchema(schema_id, parameters_declared, returns_documented,\
+  permissions_scoped, failure_handled)`, `check_tool` → `ToolVerdict`\
+  (parameters-undeclared, returns-undocumented, permissions-unscoped,\
+  failure-unhandled).
+- **Loop** — `AgentLoop(loop_id, planning_active, tool_calling_enabled,\
+  reflection_active, max_steps_bounded)`, `check_loop` → `LoopVerdict`\
+  (planning-inactive, tool-calling-disabled, reflection-inactive,\
+  steps-unbounded).
+- **Risk** — `score_agentic_risk(operation, tool_verdict, loop_verdict,\
+  runaway)` → `AgenticRisk` (agent-runaway 30, tool/loop 20/reason,\
+  goal 15, trajectory 10).
+- `AgenticError`.
+
+### S228 — Neural-architecture engineering
+- **Layer** — `LayerConfig(layer_id, dimensions_valid, activation_set,\
+  initialization_verified, regularization_set)`, `check_layer` →\
+  `LayerVerdict` (dimensions-invalid, activation-unset,\
+  initialization-unverified, regularization-unset).
+- **Attention** — `AttentionConfig(config_id, heads_valid, head_dim_valid,\
+  masking_configured, dropout_set)`, `check_attention` →\
+  `AttentionVerdict` (heads-invalid, head-dim-invalid,\
+  masking-unconfigured, dropout-unset).
+- **Risk** — `score_architecture_risk(spec, layer_verdict,\
+  attention_verdict, instability)` → `ArchitectureRisk`\
+  (training-instability 30, layer/attention 20/reason, depth 15,\
+  params 10).
+- `NeuralArchitectureError`.
+
+**Principles (LL-45):** AGI is cycle and oversight integrity; AI skills
+is skill and library integrity; agentic systems is tool and loop
+integrity; neural architecture is layer and attention integrity.
+
+- Verified: 72 tests across the 4 S225–S228 suites pass\
+  (agi_engineering, ai_skills, agentic_engineering, neural_architecture).\
+  Zero collisions; no aliases needed.
