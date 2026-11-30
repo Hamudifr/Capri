@@ -27,6 +27,11 @@ from .idempotency import (
     IdempotencyReplay,
     IdempotencyStore,
 )
+from .trust_boundary import (
+    AgentTrustBoundary,
+    TrustLevel,
+    UntrustedAuthorizationError,
+)
 
 
 class ToolBoundaryError(Exception):
@@ -340,11 +345,21 @@ class HmacApprovalKeyRing:
 
 @dataclass(frozen=True, slots=True)
 class ExecutionContext:
-    """Trusted host identity; never construct this from model output."""
+    """Trusted host identity; never construct this from model output.
+
+    ``trust_level`` carries the *provenance* of this invocation: the trust
+    level of the content that is attempting to authorize this action. The
+    runtime's trust boundary (``AgentTrustBoundary``) consults it at the action
+    boundary so that untrusted content (retrieved documents, tool output,
+    poisoned memory) can never authorize a privileged action, even when the
+    host holds the tool permission. Defaults to ``USER`` — a host-authorized
+    invocation initiated by the user — preserving the trusted-host path.
+    """
 
     principal_id: str
     permissions: frozenset[str]
     operation_id: str | None = None
+    trust_level: TrustLevel = TrustLevel.USER
 
 
 class HostAuthorityError(ToolBoundaryError):
@@ -382,7 +397,10 @@ class HostAuthorityResolver:
         if context.operation_id is not None and context.operation_id != operation_id:
             raise HostAuthorityError("execution context belongs to a different operation")
 
-        return ExecutionContext(context.principal_id, context.permissions, operation_id)
+        return ExecutionContext(
+            context.principal_id, context.permissions, operation_id,
+            context.trust_level,
+        )
 
     def resolve(
         self, credential: Any, *, operation_id: str | None = None
@@ -633,6 +651,7 @@ class ToolExecutor:
         idempotency_store: IdempotencyStore | None = None,
         idempotency_ttl_seconds: int = 86_400,
         input_guard: Any | None = None,
+        trust_boundary: AgentTrustBoundary | None = None,
     ) -> None:
         if not isinstance(registry, ToolRegistry) or not callable(getattr(audit_sink, "write", None)):
             raise ToolValidationError("registry and audit sink are required")
@@ -644,6 +663,8 @@ class ToolExecutor:
             raise ToolValidationError("idempotency_ttl_seconds must be a positive integer")
         if input_guard is not None and not callable(getattr(input_guard, "inspect", None)):
             raise ToolValidationError("input_guard must expose inspect()")
+        if trust_boundary is not None and not isinstance(trust_boundary, AgentTrustBoundary):
+            raise ToolValidationError("trust_boundary must be an AgentTrustBoundary")
         for name, value in (("max_argument_bytes", max_argument_bytes), ("max_result_bytes", max_result_bytes)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ToolValidationError(f"{name} must be a positive integer")
@@ -656,6 +677,11 @@ class ToolExecutor:
         self.idempotency_store = idempotency_store
         self.idempotency_ttl_seconds = idempotency_ttl_seconds
         self.input_guard = input_guard
+        # The trust boundary is always present: it gates every privileged
+        # action on the provenance of the authorizing content. By default the
+        # executor uses a fresh boundary; an ExecutionContext's trust_level
+        # (default USER) is what it consults at the action boundary.
+        self.trust_boundary = trust_boundary or AgentTrustBoundary()
 
     def set_budget_store(self, budget_store: SQLiteBudgetStore) -> None:
         if not isinstance(budget_store, SQLiteBudgetStore):
@@ -814,6 +840,31 @@ class ToolExecutor:
             blocked = self._inspect_arguments(arguments, context, spec)
             if blocked is not None:
                 raise blocked
+        # Trust-boundary enforcement: the *provenance* of the authorization is
+        # checked independently of the host permission. Untrusted content (a
+        # retrieved document, tool output, poisoned memory) cannot authorize a
+        # privileged action, even when the host holds the tool permission. The
+        # ExecutionContext.trust_level carries this provenance; the boundary
+        # gates the action before any side effect (idempotency reservation,
+        # resource authorization, budget, or handler invocation).
+        try:
+            _d, raw_arg = _canonical_json(arguments, max_bytes=16384, label="arguments")
+            arg_digest = hashlib.sha256(raw_arg).hexdigest()
+        except Exception:
+            arg_digest = "-"
+        trust_decision = self.trust_boundary.audit_scoped_decision(
+            spec.name, context.trust_level,
+        )
+        if not trust_decision["authorized"]:
+            self._audit(
+                context.principal_id, spec.name, arg_digest,
+                "untrusted_authorization_denied",
+                "untrusted_content_cannot_authorize_action",
+            )
+            raise UntrustedAuthorizationError(
+                f"untrusted authorization origin '{context.trust_level.name}' "
+                f"cannot authorize tool '{spec.name}'"
+            )
         encoded, raw = _canonical_json(arguments, max_bytes=self.max_argument_bytes, label="arguments")
         if not isinstance(arguments, dict):
             raise ToolValidationError("tool arguments must be a JSON object")

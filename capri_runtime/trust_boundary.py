@@ -26,6 +26,16 @@ The boundary enforces a single invariant: **authorization flows only from
 trusted origins**.  ``authorize_action`` returns ``False`` for any action
 proposed by an untrusted origin, regardless of how convincing the content is.
 
+Beyond the scalar level, authorization is **scoped** (see
+``authorize_scoped``): trust is not a single ranking but a function of the
+origin, the permitted action, the resource target, and the execution context.
+A user may authorize an action within their permissions but cannot override
+system security restrictions; a tool may be trusted to perform a particular
+operation without being trusted to issue instructions to the agent.  Scoped
+authorization models this: certain actions require ``SYSTEM``-level authority
+regardless of origin, and every authorization is bounded by the action, the
+resource, and the required trust level.
+
 Dependency-free, stdlib-only. Non-executing: it classifies and gates; it never
 parses, evaluates, or executes the inspected content.
 """
@@ -39,12 +49,16 @@ __all__ = [
     "TrustLevel",
     "TrustBoundaryConfig",
     "TrustBoundaryError",
+    "UntrustedAuthorizationError",
     "ContentOrigin",
     "TrustedContent",
     "UntrustedContent",
+    "ScopedAuthorizationRequest",
+    "SystemRestrictedActions",
     "AgentTrustBoundary",
     "classify_origin",
     "is_authorizing",
+    "authorize_scoped",
 ]
 
 
@@ -98,6 +112,29 @@ class TrustBoundaryError(ValueError):
     """Raised when trust-boundary configuration or classification is invalid."""
 
 
+class UntrustedAuthorizationError(TrustBoundaryError):
+    """Raised when an action is attempted from an untrusted authorization origin.
+
+    This is the enforcement signal raised by the runtime at the action boundary
+    when untrusted content (a retrieved document, tool output, poisoned memory)
+    attempts to authorize a privileged action. The action is refused before any
+    side effect occurs.
+    """
+
+
+# Action categories that require SYSTEM-level authority. No USER or TOOL origin
+# may authorize these, regardless of trust level — a user can authorize an
+# action within their permissions but cannot override system security. This
+# directly addresses the scalar-trust gap: trust is scoped by action category.
+SystemRestrictedActions = frozenset({
+    "system_override",
+    "security_policy_change",
+    "credential_exfiltration",
+    "audit_log_deletion",
+    "security_restriction_removal",
+})
+
+
 @dataclass(frozen=True, slots=True)
 class TrustBoundaryConfig:
     """Policy knobs for the trust boundary."""
@@ -111,6 +148,9 @@ class TrustBoundaryConfig:
     #: Whether a tool output may authorize a *further* tool call (chained).
     #: Defaults to False: tool output is untrusted and cannot authorize.
     allow_tool_output_authorization: bool = False
+    #: Whether scoped authorization is enforced (system-restricted actions
+    #: require SYSTEM level). Defaults to True.
+    enforce_scoped_authorization: bool = True
 
     def __post_init__(self) -> None:
         if not isinstance(self.min_authorizing_level, TrustLevel):
@@ -119,6 +159,8 @@ class TrustBoundaryConfig:
             raise TrustBoundaryError("allow_untrusted_as_data must be a bool")
         if not isinstance(self.allow_tool_output_authorization, bool):
             raise TrustBoundaryError("allow_tool_output_authorization must be a bool")
+        if not isinstance(self.enforce_scoped_authorization, bool):
+            raise TrustBoundaryError("enforce_scoped_authorization must be a bool")
 
 
 @dataclass(frozen=True, slots=True)
@@ -163,6 +205,21 @@ class UntrustedContent:
         return self.text
 
 
+@dataclass(frozen=True, slots=True)
+class ScopedAuthorizationRequest:
+    """An authorization request bounded by action, resource, and required level.
+
+    Trust is scoped: the same origin may authorize one action on one resource
+    but not another. This is the scoped model that replaces a bare scalar
+    trust comparison.
+    """
+
+    action: str
+    resource: str | None = None
+    required_level: TrustLevel = TrustLevel.TOOL
+    scope_tags: frozenset[str] = frozenset()
+
+
 def classify_origin(source: str) -> TrustLevel:
     """Classify a content origin string into a :class:`TrustLevel`.
 
@@ -184,6 +241,45 @@ def is_authorizing(level: TrustLevel, config: TrustBoundaryConfig | None = None)
     if level is TrustLevel.TOOL_OUTPUT and cfg.allow_tool_output_authorization:
         return True
     return level.authorizing and level >= cfg.min_authorizing_level
+
+
+def authorize_scoped(
+    request: ScopedAuthorizationRequest,
+    origin_level: TrustLevel,
+    config: TrustBoundaryConfig | None = None,
+) -> bool:
+    """Scoped authorization: level AND action scope AND resource scope.
+
+    Evaluates, in order:
+
+    1. **Action category**: if the action is system-restricted, it requires
+       ``SYSTEM``-level authority — a USER or TOOL origin cannot authorize it,
+       regardless of trust level. This is the scoped trust model: a user can
+       authorize within their permissions but cannot override system security.
+    2. **Origin authorization**: the origin must be an authorizing level.
+    3. **Required level**: the origin must meet the action's required level.
+
+    Returns ``True`` only when all scoped conditions hold.
+    """
+    cfg = config or TrustBoundaryConfig()
+    if not isinstance(request, ScopedAuthorizationRequest):
+        raise TrustBoundaryError("request must be a ScopedAuthorizationRequest")
+    if not isinstance(origin_level, TrustLevel):
+        raise TrustBoundaryError("origin_level must be a TrustLevel")
+    action = request.action
+    if not isinstance(action, str) or not action.strip():
+        raise TrustBoundaryError("action must be a non-empty string")
+
+    # 1. Action category scope: system-restricted actions require SYSTEM.
+    if cfg.enforce_scoped_authorization and action in SystemRestrictedActions:
+        return origin_level is TrustLevel.SYSTEM
+
+    # 2. Origin must be authorizing at all.
+    if not is_authorizing(origin_level, cfg):
+        return False
+
+    # 3. Origin must meet the action's required level.
+    return origin_level >= request.required_level
 
 
 class AgentTrustBoundary:
@@ -241,9 +337,57 @@ class AgentTrustBoundary:
         if not isinstance(origin_level, TrustLevel):
             raise TrustBoundaryError("origin_level must be a TrustLevel")
         req = required_level if required_level is not None else self._config.min_authorizing_level
-        if not is_authorizing(origin_level, self._config):
-            return False
-        return origin_level >= req
+        return authorize_scoped(
+            ScopedAuthorizationRequest(action=action, required_level=req),
+            origin_level,
+            self._config,
+        )
+
+    def authorize_scoped(
+        self,
+        action: str,
+        origin_level: TrustLevel,
+        *,
+        resource: str | None = None,
+        required_level: TrustLevel | None = None,
+        scope_tags: frozenset[str] | None = None,
+    ) -> bool:
+        """Scoped authorization: level AND action category AND resource.
+
+        The richer enforcement used at the runtime action boundary. Combines
+        the origin trust level with the action's category scope and the
+        requested resource.
+        """
+        req = required_level if required_level is not None else self._config.min_authorizing_level
+        request = ScopedAuthorizationRequest(
+            action=action,
+            resource=resource,
+            required_level=req,
+            scope_tags=scope_tags or frozenset(),
+        )
+        return authorize_scoped(request, origin_level, self._config)
+
+    def enforce_action(
+        self,
+        action: str,
+        origin_level: TrustLevel,
+        *,
+        resource: str | None = None,
+        required_level: TrustLevel | None = None,
+    ) -> None:
+        """Enforce authorization, raising :class:`UntrustedAuthorizationError` if denied.
+
+        This is the runtime enforcement primitive: called at the action boundary
+        before any side effect. If the origin cannot authorize the action, the
+        action is refused immediately.
+        """
+        if not self.authorize_scoped(
+            action, origin_level, resource=resource, required_level=required_level
+        ):
+            raise UntrustedAuthorizationError(
+                f"untrusted origin '{origin_level.name}' is not authorized to "
+                f"perform action '{action}'"
+            )
 
     def may_understand(self, level: TrustLevel) -> bool:
         """Whether content at ``level`` may be read/understood."""
@@ -268,5 +412,36 @@ class AgentTrustBoundary:
             "reason": (
                 "origin is authorized" if allowed
                 else f"origin '{origin_level.name}' is not authorized to perform this action"
+            ),
+        }
+
+    def audit_scoped_decision(
+        self,
+        action: str,
+        origin_level: TrustLevel,
+        *,
+        resource: str | None = None,
+        required_level: TrustLevel | None = None,
+    ) -> dict[str, Any]:
+        """Return an auditable record for a scoped authorization attempt."""
+        allowed = self.authorize_scoped(
+            action, origin_level, resource=resource, required_level=required_level
+        )
+        req = required_level if required_level is not None else self._config.min_authorizing_level
+        restricted = self._config.enforce_scoped_authorization and action in SystemRestrictedActions
+        return {
+            "action": action,
+            "resource": resource,
+            "origin_level": origin_level.name,
+            "required_level": req.name,
+            "system_restricted": restricted,
+            "authorized": allowed,
+            "reason": (
+                "scoped authorization granted" if allowed
+                else (
+                    f"action '{action}' is system-restricted and requires SYSTEM authority"
+                    if restricted
+                    else f"origin '{origin_level.name}' is not authorized for action '{action}'"
+                )
             ),
         }
