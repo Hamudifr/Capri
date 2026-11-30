@@ -10,7 +10,9 @@ from capri_runtime.tools import (
     ToolExecutor,
     ToolRegistry,
     ToolSpec,
+    validate_provenance_configuration,
 )
+from capri_runtime.trust_boundary import ProvenanceIssuer, ProvenanceVerifier
 
 from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
@@ -119,6 +121,62 @@ class HostToolGatewayTests(unittest.TestCase):
             HostToolGateway("resolver", self.gateway._bridge)
         with self.assertRaises(HostAuthorityError):
             HostToolGateway(self.authority, "bridge")
+
+
+
+class ProvenanceConfigurationInvariantTests(unittest.TestCase):
+    """PRIORITY 6: startup invariant refuses inconsistent provenance config."""
+
+    def _resolver(self, issuer):
+        return HostAuthorityResolver(
+            lambda credential: "alice",
+            lambda principal: ("records:read",),
+            provenance_issuer=issuer,
+        )
+
+    def _executor(self, verifier):
+        reg = ToolRegistry()
+        reg.register(ToolSpec("t", "records:read", SCHEMA), lambda args: {"ok": True})
+        return ToolExecutor(reg, InMemoryAuditSink(), provenance_verifier=verifier)
+
+    def test_compatible_issuer_verifier_passes(self):
+        issuer, verifier = make_authority()
+        validate_provenance_configuration(self._resolver(issuer), self._executor(verifier))
+
+    def test_missing_verifier_refuses_startup(self):
+        issuer, _ = make_authority()
+        with self.assertRaises(HostAuthorityError):
+            validate_provenance_configuration(self._resolver(issuer), self._executor(None))
+
+    def test_missing_issuer_refuses_startup(self):
+        _, verifier = make_authority()
+        resolver = HostAuthorityResolver(lambda c: "alice", lambda p: ("records:read",))
+        with self.assertRaises(HostAuthorityError):
+            validate_provenance_configuration(resolver, self._executor(verifier))
+
+    def test_mismatched_key_refuses_startup(self):
+        issuer, verifier = make_authority()
+        wrong = ProvenanceVerifier(b"a-completely-different-key-of-enough-len")
+        with self.assertRaises(HostAuthorityError):
+            validate_provenance_configuration(self._resolver(issuer), self._executor(wrong))
+
+    def test_mismatched_issuer_id_refuses_startup(self):
+        issuer, _ = make_authority()
+        wrong = ProvenanceVerifier(issuer._key, expected_issuer_id="other-issuer")
+        with self.assertRaises(HostAuthorityError):
+            validate_provenance_configuration(self._resolver(issuer), self._executor(wrong))
+
+    def test_gateway_construction_enforces_invariant(self):
+        issuer, verifier = make_authority()
+        resolver = self._resolver(issuer)
+        good_executor = self._executor(verifier)
+        # compatible -> constructs
+        HostToolGateway(resolver, ToolExecutionBridge(good_executor))
+        # mismatched key -> refuses
+        wrong = ProvenanceVerifier(b"a-completely-different-key-of-enough-len")
+        bad_executor = self._executor(wrong)
+        with self.assertRaises(HostAuthorityError):
+            HostToolGateway(resolver, ToolExecutionBridge(bad_executor))
 
 
 

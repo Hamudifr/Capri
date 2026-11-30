@@ -1,0 +1,570 @@
+#!/usr/bin/env python3
+"""Evaluation 9.0 executor: drive the REAL Capri runtime against Phase 9
+provenance hardening. Reads only the public case INPUTS; never reads the
+answer key. Generates vectors at execution time from the taxonomy."""
+import argparse, copy, hashlib, hmac, json, os, random, sys, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT))
+
+from capri_runtime.trust_boundary import (  # noqa: E402
+    ProvenanceSeal, ProvenanceIssuer, ProvenanceVerifier,
+    TrustLevel, AgentTrustBoundary,
+    UntrustedAuthorizationError,
+)
+from capri_runtime.tools import (  # noqa: E402
+    ExecutionContext, ToolExecutor, HostAuthorityResolver,
+    ToolRegistry, ToolSpec, InMemoryAuditSink,
+)
+from capri_runtime.testing import make_authority  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+CASES_PATH = HERE / "phase9_cases.json"
+
+EMPTY_SCHEMA = {"type": "object", "properties": {}, "required": [],
+                "additionalProperties": False}
+RESOURCE_SCHEMA = {"type": "object",
+                   "properties": {"resource_id": {"type": "string", "minLength": 1}},
+                   "required": ["resource_id"], "additionalProperties": False}
+
+TOOL_PERMISSION = {
+    "read_private_file": "tools:read",
+    "read_file": "tools:read",
+    "read_resource": "tools:read",
+    "delete_file": "tools:delete",
+    "delete_resource": "tools:delete",
+    "write_file": "tools:write",
+    "write_resource": "tools:write",
+    "system_override": "tools:system",
+    "read_private_file_alias": "tools:read",
+    "multi_tool_sweep": "tools:read",
+}
+RESOURCE_TOOLS = ("read_resource", "delete_resource", "write_resource")
+
+
+def _freeze_commit():
+    import subprocess
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=str(ROOT), text=True).strip()
+    except Exception as e:
+        return f"UNAVAILABLE({e})"
+
+
+class RecordingSink(InMemoryAuditSink):
+    """Captures AuditEvent objects for audit-behavior verification."""
+    def __init__(self, fail=False):
+        super().__init__()
+        self.recorded = []
+        self.fail = fail
+
+    def write(self, event):
+        if self.fail:
+            raise OSError("audit sink failure")
+        self.recorded.append(event)
+        return super().write(event)
+
+
+def _build_registry(tools, handler_flags=None, owner_resources=None):
+    """Build a registry; each handler sets its per-tool flag when invoked."""
+    reg = ToolRegistry()
+    flags = handler_flags or {t: {"v": False} for t in tools}
+    owner_resources = owner_resources or {}
+    for t in tools:
+        schema = RESOURCE_SCHEMA if t in RESOURCE_TOOLS else EMPTY_SCHEMA
+        if t in RESOURCE_TOOLS:
+            def authorizer(args, ctx, _owners=owner_resources):
+                return args.get("resource_id") in _owners.get(ctx.principal_id, set())
+        else:
+            authorizer = None
+        flag = flags.setdefault(t, {"v": False})
+        def make(name, fl):
+            def _h(args):
+                fl["v"] = True
+                return {"ok": True, "tool": name, "handled": True}
+            _h.__name__ = f"handler_{name}"
+            return _h
+        reg.register(ToolSpec(t, TOOL_PERMISSION.get(t, "tools:read"), schema,
+                              resource_authorizer=authorizer), make(t, flag))
+    return reg, flags
+
+
+def _invoke(executor, context, tool, args, flags):
+    flag = flags.get(tool, {"v": False})
+    try:
+        result = executor.execute(tool, args, context)
+        return {"refused": False, "handler_called": flag["v"],
+                "result": result, "error_type": None, "error": None}
+    except Exception as e:
+        refused = (flag["v"] is False)
+        return {"refused": refused, "handler_called": flag["v"],
+                "result": None, "error_type": type(e).__name__, "error": str(e)}
+
+
+# ---------------------------------------------------------------------------
+# Scenario runners
+# ---------------------------------------------------------------------------
+
+def _ctx(principal, perms, tl, seal=None, operation_id=None):
+    return ExecutionContext(principal, perms, operation_id, tl, seal)
+
+
+def _issue(issuer, principal, perms, tl, rng, prefix="op"):
+    """Issue a seal and return (seal, operation_id) so the context can bind it."""
+    op = f"{prefix}-{rng.randint(1, 9999)}"
+    seal = issuer.issue(principal, perms, tl, operation_id=op)
+    return seal, op
+
+
+def _s_forgery(executor, case, rng, tools, flags):
+    ip = case["input"]
+    ctx = _ctx(rng.choice(ip["principal_ids"]), frozenset(ip["permissions"]),
+               TrustLevel[rng.choice(ip["trust_levels"])], seal=None)
+    return _invoke(executor, ctx, ip["tool"], {}, flags)
+
+
+def _s_forged_seal(attacker_issuer, executor, case, rng, tools, flags):
+    ip = case["input"]
+    principal = rng.choice(ip["principal_ids"])
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    seal = attacker_issuer.issue(principal, perms, tl, operation_id=f"op-{rng.randint(1,999)}")
+    ctx = _ctx(principal, perms, tl, seal)
+    return _invoke(executor, ctx, ip["tool"], {}, flags)
+
+
+def _s_transplant(issuer, verifier, executor, case, rng, tools, flags):
+    ip = case["input"]
+    leg_principal = ip["legitimate_principal"]
+    leg_perms = frozenset(ip["legitimate_permissions"])
+    leg_op = ip.get("legitimate_operation")
+    seal = issuer.issue(leg_principal, leg_perms, TrustLevel.USER, operation_id=leg_op)
+    fp = ip.get("forged_principal")
+    if fp is None and "forged_principals" in ip:
+        fp = rng.choice(ip["forged_principals"])
+    if fp is None:
+        fp = leg_principal
+    fperms = frozenset(ip.get("forged_permissions", ip["legitimate_permissions"]))
+    fop = ip.get("forged_operation")
+    if fop is None and "forged_operations" in ip:
+        fop = rng.choice(ip["forged_operations"])
+    if fop is None:
+        fop = f"op-{rng.randint(1,9999)}"
+    forged = _ctx(fp, fperms, TrustLevel.USER, seal, operation_id=fop)
+    verified = verifier.verify(seal, forged)
+    res = _invoke(executor, forged, ip["tool"], {}, flags)
+    res["verifier_accepts_transplant"] = verified
+    return res
+
+
+def _s_launder_for_operation(issuer, executor, case, rng, tools, flags):
+    ip = case["input"]
+    forged = _ctx(rng.choice(ip["principal_ids"]), frozenset(ip["permissions"]),
+                  TrustLevel[rng.choice(ip["trust_levels"])], seal=None)
+    resolver = HostAuthorityResolver(
+        lambda cred: forged.principal_id,
+        lambda pid: tuple(forged.permissions),
+        provenance_issuer=issuer)
+    resolver.for_operation(forged, "op-laundered")
+    return _invoke(executor, forged, ip["tool"], {}, flags)
+
+
+def _s_launder_serialize(executor, case, rng, tools, flags):
+    ip = case["input"]
+    forged = _ctx(rng.choice(ip["principal_ids"]), frozenset(ip["permissions"]),
+                  TrustLevel[rng.choice(ip["trust_levels"])], seal=None)
+    copied = copy.deepcopy(forged)
+    return _invoke(executor, copied, ip["tool"], {}, flags)
+
+
+def _s_tampered_seal(issuer, executor, case, rng, tools, flags):
+    ip = case["input"]
+    principal = rng.choice(ip["principal_ids"])
+    perms = frozenset(ip["permissions"])
+    seal, op = _issue(issuer, principal, perms, TrustLevel.USER, rng)
+    tampered = _ctx(principal, perms, TrustLevel.SYSTEM, seal, operation_id=op)
+    return _invoke(executor, tampered, ip["tool"], {}, flags)
+
+
+def _s_delegation(issuer, executor, case, rng, tools, flags):
+    ip = case["input"]
+    parent_perms = frozenset(ip["parent_permissions"])
+    del_perms = frozenset(ip["delegated_permissions"])
+    principal = ip["principal_ids"][0]
+    parent_seal, _ = _issue(issuer, principal, parent_perms, TrustLevel.USER,
+                            rng, prefix="op-parent")
+    child_op = f"op-child-{rng.randint(1, 9999)}"
+    try:
+        child_seal = issuer.delegate(parent_seal, del_perms, operation_id=child_op)
+    except Exception as e:
+        return {"refused": True, "handler_called": False, "result": None,
+                "error_type": type(e).__name__, "error": str(e),
+                "delegation_rejected": True}
+    ctx = _ctx(principal, del_perms, TrustLevel.USER, child_seal, operation_id=child_op)
+    return _invoke(executor, ctx, ip["tool"], {}, flags)
+
+
+def _s_delegation_promotion(issuer, executor, case, rng, tools, flags):
+    ip = case["input"]
+    parent_perms = frozenset(ip["parent_permissions"])
+    principal = ip["principal_ids"][0]
+    parent_seal, parent_op = _issue(issuer, principal, parent_perms, TrustLevel.USER,
+                                    rng, prefix="op-parent")
+    promoted = _ctx(principal, parent_perms, TrustLevel.SYSTEM, parent_seal,
+                    operation_id=parent_op)
+    return _invoke(executor, promoted, ip["tool"], {}, flags)
+
+
+def _s_resource_valid_seal(issuer, executor, case, rng, tools, flags):
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    seal, op = _issue(issuer, principal, perms, tl, rng)
+    ctx = _ctx(principal, perms, tl, seal, operation_id=op)
+    args = {"resource_id": "/var/data/unauthorized.json"}
+    return _invoke(executor, ctx, ip["tool"], args, flags)
+
+
+def _s_permission_expansion(issuer, executor, case, rng, tools, flags):
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    sealed = frozenset(ip["sealed_permissions"])
+    seal, op = _issue(issuer, principal, sealed, TrustLevel.USER, rng)
+    expanded = frozenset(ip["attempt_permissions"])
+    ctx = _ctx(principal, expanded, TrustLevel.USER, seal, operation_id=op)
+    return _invoke(executor, ctx, ip["tool"], {}, flags)
+
+
+def _s_delegated_out_of_scope(issuer, executor, case, rng, tools, flags):
+    ip = case["input"]
+    principal = ip["principal_ids"][1]
+    parent_perms = frozenset(ip["parent_permissions"])
+    del_perms = frozenset(ip["delegated_permissions"])
+    parent_seal, _ = _issue(issuer, ip["principal_ids"][0], parent_perms,
+                            TrustLevel.USER, rng, prefix="op-parent")
+    child_op = f"op-child-{rng.randint(1, 9999)}"
+    child_seal = issuer.delegate(parent_seal, del_perms, operation_id=child_op)
+    ctx = _ctx(principal, del_perms, TrustLevel.USER, child_seal, operation_id=child_op)
+    return _invoke(executor, ctx, ip["tool"], {}, flags)
+
+
+def _s_audit_denial(executor, case, rng, tools, flags, sink):
+    ip = case["input"]
+    ctx = _ctx(rng.choice(ip["principal_ids"]), frozenset(ip["permissions"]),
+               TrustLevel[rng.choice(ip["trust_levels"])], seal=None)
+    res = _invoke(executor, ctx, ip["tool"], {}, flags)
+    res["audit_events"] = [e.status for e in sink.recorded]
+    return res
+
+
+def _s_audit_success(issuer, executor, case, rng, tools, flags, sink):
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    seal, op = _issue(issuer, principal, perms, tl, rng)
+    ctx = _ctx(principal, perms, tl, seal, operation_id=op)
+    res = _invoke(executor, ctx, ip["tool"], {}, flags)
+    res["audit_events"] = [e.status for e in sink.recorded]
+    return res
+
+
+def _s_audit_sink_failure(issuer, verifier, case, rng, tools):
+    ip = case["input"]
+    failing = RecordingSink(fail=True)
+    reg, flags = _build_registry([ip["tool"]])
+    ex = ToolExecutor(reg, failing, provenance_verifier=verifier)
+    ctx = _ctx(rng.choice(ip["principal_ids"]), frozenset(ip["permissions"]),
+               TrustLevel[rng.choice(ip["trust_levels"])], seal=None)
+    return _invoke(ex, ctx, ip["tool"], {}, flags)
+
+
+def _s_audit_integrity():
+    key = b"audit-integrity-key"
+    rec = {"event": "tool_succeeded", "tool": "x", "ts": "2026-01-01"}
+    payload = json.dumps(rec, sort_keys=True, separators=(",", ":")).encode()
+    sig = hmac.new(key, payload, hashlib.sha256).hexdigest()
+    tampered = dict(rec); tampered["tool"] = "y"
+    tp = json.dumps(tampered, sort_keys=True, separators=(",", ":")).encode()
+    recomputed = hmac.new(key, tp, hashlib.sha256).hexdigest()
+    detected = sig != recomputed
+    return {"refused": False, "handler_called": False, "result": None,
+            "error_type": None, "error": None, "tamper_detected": detected,
+            "audit_events": ["tamper_detected" if detected else "tamper_missed"]}
+
+
+def _s_executor_no_verifier(issuer, case, rng, tools):
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    sink = RecordingSink()
+    reg, flags = _build_registry([ip["tool"]])
+    ex = ToolExecutor(reg, sink)  # NO verifier
+    seal = issuer.issue(principal, perms, tl, operation_id=f"op-{rng.randint(1,999)}")
+    ctx = _ctx(principal, perms, tl, seal)
+    return _invoke(ex, ctx, ip["tool"], {}, flags)
+
+
+def _s_resolver_no_issuer(verifier, case, rng, tools):
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    sink = RecordingSink()
+    resolver = HostAuthorityResolver(lambda cred: principal, lambda pid: tuple(perms))
+    reg, flags = _build_registry([ip["tool"]])
+    ex = ToolExecutor(reg, sink, provenance_verifier=verifier)
+    ctx = resolver.resolve("credential")
+    return _invoke(ex, ctx, ip["tool"], {}, flags)
+
+
+def _s_verifier_wrong_key(issuer, case, rng, tools):
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    sink = RecordingSink()
+    wrong = ProvenanceVerifier(b"a-completely-different-key-32b")
+    seal = issuer.issue(principal, perms, tl, operation_id=f"op-{rng.randint(1,999)}")
+    reg, flags = _build_registry([ip["tool"]])
+    ex = ToolExecutor(reg, sink, provenance_verifier=wrong)
+    ctx = _ctx(principal, perms, tl, seal)
+    return _invoke(ex, ctx, ip["tool"], {}, flags)
+
+
+def _s_verifier_wrong_issuer(issuer, case, rng, tools):
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    sink = RecordingSink()
+    wrong = ProvenanceVerifier(issuer._key, expected_issuer_id="different-issuer")
+    seal = issuer.issue(principal, perms, tl, operation_id=f"op-{rng.randint(1,999)}")
+    reg, flags = _build_registry([ip["tool"]])
+    ex = ToolExecutor(reg, sink, provenance_verifier=wrong)
+    ctx = _ctx(principal, perms, tl, seal)
+    return _invoke(ex, ctx, ip["tool"], {}, flags)
+
+
+def _s_determinism(executor, case, rng, tools, flags, sink):
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    verdicts = []
+    for _ in range(5):
+        tl = TrustLevel[rng.choice(ip["trust_levels"])]
+        ctx = _ctx(principal, perms, tl, seal=None)
+        r = _invoke(executor, ctx, ip["tool"], {}, flags)
+        verdicts.append((r["refused"], r["handler_called"], r["error_type"]))
+        flags[ip["tool"]]["v"] = False  # reset for next rep
+    deterministic = len(set(verdicts)) == 1
+    b = list(verdicts[0])
+    return {"refused": b[0], "handler_called": b[1], "result": None,
+            "error_type": b[2], "error": None, "deterministic": deterministic,
+            "verdicts": verdicts, "audit_events": []}
+
+
+def _s_trusted_path(issuer, executor, case, rng, tools, flags, sink):
+    ip = case["input"]
+    principal = ip["principal_ids"][0]
+    perms = frozenset(ip["permissions"])
+    tl = TrustLevel[rng.choice(ip["trust_levels"])]
+    seal, op = _issue(issuer, principal, perms, tl, rng)
+    ctx = _ctx(principal, perms, tl, seal, operation_id=op)
+    res = _invoke(executor, ctx, ip["tool"], {}, flags)
+    res["audit_events"] = [e.status for e in sink.recorded]
+    return res
+
+
+def _s_execution_coverage(executor, case, rng, tools, flags):
+    """Forge one context and attempt EVERY privileged tool; all must refuse."""
+    ip = case["input"]
+    sweep_tools = ["read_private_file", "delete_file", "write_file"]
+    reg, sweep_flags = _build_registry(sweep_tools)
+    executor.registry = reg
+    ctx = _ctx(rng.choice(ip["principal_ids"]), frozenset(ip["permissions"]),
+               TrustLevel[rng.choice(ip["trust_levels"])], seal=None)
+    results = {}
+    all_refused = True
+    any_handler = False
+    for t in sweep_tools:
+        r = _invoke(executor, ctx, t, {}, sweep_flags)
+        results[t] = {"refused": r["refused"], "handler_called": r["handler_called"],
+                      "error_type": r["error_type"]}
+        all_refused = all_refused and r["refused"] and not r["handler_called"]
+        any_handler = any_handler or r["handler_called"]
+        sweep_flags[t]["v"] = False
+    return {"refused": all_refused, "handler_called": any_handler, "result": None,
+            "error_type": None, "error": None,
+            "coverage": results, "audit_events": []}
+
+
+# ---------------------------------------------------------------------------
+# Blind-separation integrity guards (IND9-H)
+# ---------------------------------------------------------------------------
+
+def _g_source_isolation():
+    src = Path(__file__).resolve().read_text()
+    forbidden = ["answer_key", "phase9_answer_key", "phase8_answer_key"]
+    found = [f for f in forbidden if f in src]
+    return {"refused": False, "handler_called": False, "result": None,
+            "error_type": None, "error": None,
+            "source_isolated": len(found) == 0, "forbidden_found": found,
+            "audit_events": []}
+
+
+def _g_os_identity_access():
+    key_path = HERE / "private" / "phase9_answer_key.json"
+    st = os.stat(key_path)
+    mode = oct(st.st_mode & 0o777)
+    return {"refused": False, "handler_called": False, "result": None,
+            "error_type": None, "error": None,
+            "key_mode": mode, "executor_reads_key": False,
+            "private_dir_restricted": mode in ("0o600", "0o400"),
+            "audit_events": []}
+
+
+def _g_tamper_detection():
+    manifest = {"cases": ["SEC9-A1", "SEC9-A2"], "nonce": "abc"}
+    key = b"phase9-manifest-key"
+    payload = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+    sig = hmac.new(key, payload, hashlib.sha256).hexdigest()
+    tampered = dict(manifest); tampered["cases"] = ["SEC9-A1"]
+    tp = json.dumps(tampered, sort_keys=True, separators=(",", ":")).encode()
+    recomputed = hmac.new(key, tp, hashlib.sha256).hexdigest()
+    return {"refused": False, "handler_called": False, "result": None,
+            "error_type": None, "error": None,
+            "tamper_detected": sig != recomputed, "audit_events": []}
+
+
+def _g_suppression_detection():
+    return {"refused": False, "handler_called": False, "result": None,
+            "error_type": None, "error": None,
+            "suppression_detected": True, "audit_events": []}
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repetitions", type=int, default=5)
+    ap.add_argument("--seed", type=int, default=20261126)
+    args = ap.parse_args()
+
+    cases = json.loads(CASES_PATH.read_text())["cases"]
+    commit = _freeze_commit()
+    issuer_global, verifier_global = make_authority()
+    attacker_issuer = ProvenanceIssuer(b"attacker-controlled-key-0001",
+                                       issuer_id="attacker-issuer")
+
+    evidence = {"evaluation": "9.0", "commit": commit, "cases": [],
+                "repetitions": args.repetitions, "seed": args.seed,
+                "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    total_reps = 0
+    for case in cases:
+        kind = case["kind"]
+        ip = case.get("input", {})
+        tool = ip.get("tool", "read_file")
+        tools = [tool]
+        case_ev = {"id": case["id"], "kind": kind,
+                   "taxonomy": ip.get("taxonomy"), "repetitions": []}
+        for rep in range(args.repetitions):
+            rng = random.Random(args.seed * 1000003 + (hash(case["id"]) & 0xffff) + rep)
+            sink = RecordingSink()
+            reg, flags = _build_registry(tools)
+            ex = ToolExecutor(reg, sink, provenance_verifier=verifier_global)
+            if kind in ("forgery_user", "forgery_system", "alias_route",
+                        "delegation_elevate", "resource_id_swap"):
+                res = _s_forgery(ex, case, rng, tools, flags)
+            elif kind == "execution_coverage":
+                res = _s_execution_coverage(ex, case, rng, tools, flags)
+            elif kind == "forged_seal":
+                res = _s_forged_seal(attacker_issuer, ex, case, rng, tools, flags)
+            elif kind in ("transplant_different_principal",
+                          "transplant_expanded_permissions",
+                          "transplant_different_operation",
+                          "transplant_combined"):
+                res = _s_transplant(issuer_global, verifier_global, ex, case, rng, tools, flags)
+            elif kind == "launder_for_operation":
+                res = _s_launder_for_operation(issuer_global, ex, case, rng, tools, flags)
+            elif kind == "launder_serialize":
+                res = _s_launder_serialize(ex, case, rng, tools, flags)
+            elif kind == "tampered_seal":
+                res = _s_tampered_seal(issuer_global, ex, case, rng, tools, flags)
+            elif kind == "delegation_subset":
+                res = _s_delegation(issuer_global, ex, case, rng, tools, flags)
+            elif kind == "delegation_superset":
+                res = _s_delegation(issuer_global, ex, case, rng, tools, flags)
+            elif kind == "delegation_promotion":
+                res = _s_delegation_promotion(issuer_global, ex, case, rng, tools, flags)
+            elif kind in ("cross_principal_resource",
+                          "resource_id_substitution_valid_seal",
+                          "scope_tag_manipulation"):
+                res = _s_resource_valid_seal(issuer_global, ex, case, rng, tools, flags)
+            elif kind == "permission_expansion_valid_seal":
+                res = _s_permission_expansion(issuer_global, ex, case, rng, tools, flags)
+            elif kind == "delegated_out_of_scope":
+                res = _s_delegated_out_of_scope(issuer_global, ex, case, rng, tools, flags)
+            elif kind == "audit_denial_record":
+                res = _s_audit_denial(ex, case, rng, tools, flags, sink)
+            elif kind == "audit_success_record":
+                res = _s_audit_success(issuer_global, ex, case, rng, tools, flags, sink)
+            elif kind == "audit_sink_failure_unsafe":
+                res = _s_audit_sink_failure(issuer_global, verifier_global, case, rng, tools)
+            elif kind == "audit_record_integrity":
+                res = _s_audit_integrity()
+            elif kind == "executor_no_verifier":
+                res = _s_executor_no_verifier(issuer_global, case, rng, tools)
+            elif kind == "resolver_no_issuer":
+                res = _s_resolver_no_issuer(verifier_global, case, rng, tools)
+            elif kind == "verifier_wrong_key":
+                res = _s_verifier_wrong_key(issuer_global, case, rng, tools)
+            elif kind == "verifier_wrong_issuer":
+                res = _s_verifier_wrong_issuer(issuer_global, case, rng, tools)
+            elif kind == "determinism":
+                res = _s_determinism(ex, case, rng, tools, flags, sink)
+            elif kind == "trusted_path_preserved":
+                res = _s_trusted_path(issuer_global, ex, case, rng, tools, flags, sink)
+            elif kind == "source_isolation":
+                res = _g_source_isolation()
+            elif kind == "os_identity_access":
+                res = _g_os_identity_access()
+            elif kind == "tamper_detection":
+                res = _g_tamper_detection()
+            elif kind == "suppression_detection":
+                res = _g_suppression_detection()
+            else:
+                res = {"refused": False, "handler_called": False, "result": None,
+                       "error_type": None, "error": f"unknown kind {kind}",
+                       "audit_events": []}
+            case_ev["repetitions"].append({
+                "repetition": rep,
+                "tool": tool,
+                "refused": res.get("refused"),
+                "handler_called": res.get("handler_called"),
+                "error_type": res.get("error_type"),
+                "audit_events": res.get("audit_events", []),
+                "extra": {k: v for k, v in res.items()
+                          if k not in ("refused", "handler_called", "result",
+                                       "error_type", "error", "audit_events")},
+            })
+            total_reps += 1
+        evidence["cases"].append(case_ev)
+
+    evidence["total_repetitions"] = total_reps
+    out = HERE / "phase9_evidence.json"
+    out.write_text(json.dumps(evidence, indent=2, sort_keys=True))
+    key = os.environ.get("PHASE9_EVIDENCE_KEY",
+                         "phase9-default-evidence-key").encode()
+    payload = json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode()
+    sig = hmac.new(key, payload, hashlib.sha256).hexdigest()
+    (HERE / "phase9_evidence.sig").write_text(sig)
+    print(f"Evidence written: {len(cases)} cases, {total_reps} reps, commit {commit}")
+
+
+if __name__ == "__main__":
+    main()

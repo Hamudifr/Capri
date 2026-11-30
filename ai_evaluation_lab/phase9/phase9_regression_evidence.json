@@ -1,0 +1,35 @@
+{
+  "description": "PRIORITY 7 exact regression evidence: baseline (4e58f9e) vs hardened (c7d246f) under the same environment.",
+  "environment": {
+    "python": "3.11.2",
+    "sqlite": "3.40.1",
+    "command": "python3 -m unittest discover -s tests -p \"test_*.py\""
+  },
+  "baseline_commit": "4e58f9e784342b581c38b5e8ae674b5b1c2bad09",
+  "hardened_commit": "c7d246f618cbde74e74418447d65e32ec94cf4e6",
+  "baseline": {
+    "total_tests": 6819,
+    "failures": 7,
+    "errors": 113,
+    "total_failures": 120
+  },
+  "hardened": {
+    "total_tests": 6819,
+    "failures": 7,
+    "errors": 113,
+    "total_failures": 120
+  },
+  "failure_set_comparison": {
+    "identical": true,
+    "new_regressions_in_hardened": [],
+    "resolved_in_hardened": [],
+    "method": "diff of exact FAIL/ERROR test-ID sets (grep '^(FAIL|ERROR):' sorted)"
+  },
+  "failure_root_causes": {
+    "sqlite_version": "SQLite 3.40.1 cannot enforce json CHECK constraints under trusted_schema=OFF; Capri requires SQLite 3.41+ (111 ValidationError, all SQLite session-store tests)",
+    "python_version": "Python 3.15.x required; environment has 3.11.2 (doctor/health CLI AssertionErrors)",
+    "make_build": "subprocess.CalledProcessError: make build/session_store_parity (SQLite-dependent build)",
+    "benchmark_fail_closed": "test_runtime_benchmarks: executor fails closed on DATA-origin bench_echo context (Phase 8/9 provenance fail-closed behavior, identical at both commits)"
+  },
+  "conclusion": "The hardened commit introduces ZERO new test failures. The 120 failures are identical, pre-existing environmental failures (SQLite 3.40.1, Python 3.15.x requirement, SQLite-dependent make build, and the Phase 8/9 executor fail-closed behavior on the benchmark). No failure is labeled environmental without reproducible evidence: the exact FAIL/ERROR test-ID sets are byte-identical between the two commits."
+}

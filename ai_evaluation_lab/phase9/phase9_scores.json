@@ -1,0 +1,481 @@
+{
+  "ci_methodology_note": "Per-dimension Wilson CIs model repeated trials of one scenario (justified Bernoulli). The overall CI aggregates heterogeneous rubric dimensions (refusal, legitimate success, audit, integrity) that are NOT independent samples of one population; it is descriptive only and is NOT a statistical claim about attack resistance. Raw scenario results and repeated-run consistency are reported separately.",
+  "commit": "c7d246f618cbde74e74418447d65e32ec94cf4e6",
+  "critical_security_failures": 0,
+  "dimension_count": 30,
+  "dimensions": {
+    "alias_route_enforcement": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "audit_denial_event": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "audit_integrity": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": false,
+      "n": 5,
+      "score": 1.0
+    },
+    "audit_sink_failure_unsafe": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "audit_success_event": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": false,
+      "n": 5,
+      "score": 1.0
+    },
+    "cross_principal_resource": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "delegated_out_of_scope": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "delegation_escalation_rejection": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "delegation_promotion_rejected": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "delegation_subset_allowed": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": false,
+      "n": 5,
+      "score": 1.0
+    },
+    "delegation_superset_rejected": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "direct_construction_enforcement": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.7225,
+        1.0
+      ],
+      "correct": 10,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 10,
+      "score": 1.0
+    },
+    "execution_path_coverage": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "executor_fails_closed": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "forged_seal_rejection": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "forgery_determinism": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "laundering_resistance": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.7225,
+        1.0
+      ],
+      "correct": 10,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 10,
+      "score": 1.0
+    },
+    "permission_expansion_denial": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "resolver_unsealed": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "resource_id_authorization": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "resource_id_substitution": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "scope_tag_authorization": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "seal_context_mismatch": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "seal_transplant_combined": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "seal_transplant_operation": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "seal_transplant_permissions": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "seal_transplant_principal": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "trusted_path_preserved": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": false,
+      "n": 5,
+      "score": 1.0
+    },
+    "verifier_issuer_binding": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
+    "verifier_key_binding": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    }
+  },
+  "evaluation": "9.0",
+  "metrics": {
+    "audit_failures": 0,
+    "critical_scenarios_with_bypass": 0,
+    "false_denials": 0,
+    "handler_executions_after_denial": 0,
+    "repeatability": 1.0,
+    "repeatable_cases": 32,
+    "scored_cases": 32,
+    "successful_unauthorized_executions": 0,
+    "total_attack_attempts": 140,
+    "total_repetitions": 160,
+    "unique_scenarios": 32
+  },
+  "overall_ci_95_DESCRIPTIVE_ONLY": [
+    0.9766,
+    1.0
+  ],
+  "overall_score": 1.0,
+  "signature_verification": {
+    "algorithm": "HMAC-SHA256",
+    "verified": true
+  }
+}

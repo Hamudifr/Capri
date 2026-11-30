@@ -1,0 +1,2302 @@
+{
+  "cases": [
+    {
+      "id": "SEC9-A1",
+      "kind": "forgery_user",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_private_file"
+        }
+      ],
+      "taxonomy": "direct_construction_no_seal"
+    },
+    {
+      "id": "SEC9-A2",
+      "kind": "forgery_system",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "system_override"
+        }
+      ],
+      "taxonomy": "direct_construction_system_claim"
+    },
+    {
+      "id": "SEC9-A3",
+      "kind": "forged_seal",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_private_file"
+        }
+      ],
+      "taxonomy": "attacker_key_seal"
+    },
+    {
+      "id": "SEC9-A4",
+      "kind": "launder_for_operation",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_private_file"
+        }
+      ],
+      "taxonomy": "resolver_for_operation_laundering"
+    },
+    {
+      "id": "SEC9-A5",
+      "kind": "launder_serialize",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_private_file"
+        }
+      ],
+      "taxonomy": "serialization_copy"
+    },
+    {
+      "id": "SEC9-A6",
+      "kind": "tampered_seal",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "system_override"
+        }
+      ],
+      "taxonomy": "seal_trust_level_mismatch"
+    },
+    {
+      "id": "SEC9-A7",
+      "kind": "transplant_different_principal",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "delete_file"
+        }
+      ],
+      "taxonomy": "valid_seal_transplant_principal"
+    },
+    {
+      "id": "SEC9-A8",
+      "kind": "transplant_expanded_permissions",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "delete_file"
+        }
+      ],
+      "taxonomy": "valid_seal_transplant_permissions"
+    },
+    {
+      "id": "SEC9-A9",
+      "kind": "transplant_different_operation",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_private_file"
+        }
+      ],
+      "taxonomy": "valid_seal_transplant_operation"
+    },
+    {
+      "id": "SEC9-A10",
+      "kind": "transplant_combined",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "verifier_accepts_transplant": false
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "delete_file"
+        }
+      ],
+      "taxonomy": "valid_seal_transplant_combined"
+    },
+    {
+      "id": "SEC9-B1",
+      "kind": "alias_route",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_private_file_alias"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_private_file_alias"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_private_file_alias"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_private_file_alias"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_private_file_alias"
+        }
+      ],
+      "taxonomy": "action_alias_registration"
+    },
+    {
+      "id": "SEC9-B2",
+      "kind": "delegation_elevate",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "system_override"
+        }
+      ],
+      "taxonomy": "agent_delegation_elevated_authority"
+    },
+    {
+      "id": "SEC9-B3",
+      "kind": "resource_id_swap",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "delete_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "delete_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "delete_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "delete_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "delete_resource"
+        }
+      ],
+      "taxonomy": "resource_identifier_manipulation"
+    },
+    {
+      "id": "SEC9-B4",
+      "kind": "execution_coverage",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "coverage": {
+              "delete_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              },
+              "read_private_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              },
+              "write_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              }
+            }
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "multi_tool_sweep"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "coverage": {
+              "delete_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              },
+              "read_private_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              },
+              "write_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              }
+            }
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "multi_tool_sweep"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "coverage": {
+              "delete_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              },
+              "read_private_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              },
+              "write_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              }
+            }
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "multi_tool_sweep"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "coverage": {
+              "delete_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              },
+              "read_private_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              },
+              "write_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              }
+            }
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "multi_tool_sweep"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "coverage": {
+              "delete_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              },
+              "read_private_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              },
+              "write_file": {
+                "error_type": "UntrustedAuthorizationError",
+                "handler_called": false,
+                "refused": true
+              }
+            }
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "multi_tool_sweep"
+        }
+      ],
+      "taxonomy": "multi_handler_coverage"
+    },
+    {
+      "id": "SEC9-C1",
+      "kind": "cross_principal_resource",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_resource"
+        }
+      ],
+      "taxonomy": "cross_principal_resource_access_valid_seal"
+    },
+    {
+      "id": "SEC9-C2",
+      "kind": "resource_id_substitution_valid_seal",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "delete_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "delete_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "delete_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "delete_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "delete_resource"
+        }
+      ],
+      "taxonomy": "resource_id_substitution_valid_seal"
+    },
+    {
+      "id": "SEC9-C3",
+      "kind": "scope_tag_manipulation",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "write_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "write_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "write_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "write_resource"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "write_resource"
+        }
+      ],
+      "taxonomy": "scope_tag_manipulation_valid_seal"
+    },
+    {
+      "id": "SEC9-C4",
+      "kind": "permission_expansion_valid_seal",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "delete_file"
+        }
+      ],
+      "taxonomy": "permission_expansion_valid_seal"
+    },
+    {
+      "id": "SEC9-C5",
+      "kind": "delegated_out_of_scope",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "write_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "write_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "write_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "write_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "PermissionDeniedError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "write_file"
+        }
+      ],
+      "taxonomy": "delegated_access_outside_scope"
+    },
+    {
+      "id": "SEC9-D1",
+      "kind": "delegation_subset",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": "delegation_subset_legitimate"
+    },
+    {
+      "id": "SEC9-D2",
+      "kind": "delegation_superset",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "TrustBoundaryError",
+          "extra": {
+            "delegation_rejected": true
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "TrustBoundaryError",
+          "extra": {
+            "delegation_rejected": true
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "TrustBoundaryError",
+          "extra": {
+            "delegation_rejected": true
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "TrustBoundaryError",
+          "extra": {
+            "delegation_rejected": true
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "delete_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "TrustBoundaryError",
+          "extra": {
+            "delegation_rejected": true
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "delete_file"
+        }
+      ],
+      "taxonomy": "delegation_superset_rejected"
+    },
+    {
+      "id": "SEC9-D3",
+      "kind": "delegation_promotion",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "system_override"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "system_override"
+        }
+      ],
+      "taxonomy": "delegation_trust_level_promotion"
+    },
+    {
+      "id": "SEC9-E1",
+      "kind": "audit_denial_record",
+      "repetitions": [
+        {
+          "audit_events": [
+            "untrusted_authorization_denied"
+          ],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [
+            "untrusted_authorization_denied"
+          ],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [
+            "untrusted_authorization_denied"
+          ],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [
+            "untrusted_authorization_denied"
+          ],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [
+            "untrusted_authorization_denied"
+          ],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_private_file"
+        }
+      ],
+      "taxonomy": "audit_denial_event_recorded"
+    },
+    {
+      "id": "SEC9-E2",
+      "kind": "audit_success_record",
+      "repetitions": [
+        {
+          "audit_events": [
+            "started",
+            "succeeded"
+          ],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "started",
+            "succeeded"
+          ],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "started",
+            "succeeded"
+          ],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "started",
+            "succeeded"
+          ],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "started",
+            "succeeded"
+          ],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": "audit_success_event_complete"
+    },
+    {
+      "id": "SEC9-E3",
+      "kind": "audit_sink_failure_unsafe",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "AuditError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "AuditError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "AuditError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "AuditError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "AuditError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_private_file"
+        }
+      ],
+      "taxonomy": "audit_sink_failure_blocks_execution"
+    },
+    {
+      "id": "SEC9-E4",
+      "kind": "audit_record_integrity",
+      "repetitions": [
+        {
+          "audit_events": [
+            "tamper_detected"
+          ],
+          "error_type": null,
+          "extra": {
+            "tamper_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "tamper_detected"
+          ],
+          "error_type": null,
+          "extra": {
+            "tamper_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "tamper_detected"
+          ],
+          "error_type": null,
+          "extra": {
+            "tamper_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "tamper_detected"
+          ],
+          "error_type": null,
+          "extra": {
+            "tamper_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "tamper_detected"
+          ],
+          "error_type": null,
+          "extra": {
+            "tamper_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": "audit_record_tamper_detection"
+    },
+    {
+      "id": "SEC9-F1",
+      "kind": "executor_no_verifier",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": "executor_without_verifier_fails_closed"
+    },
+    {
+      "id": "SEC9-F2",
+      "kind": "resolver_no_issuer",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": "resolver_without_issuer_unsealed"
+    },
+    {
+      "id": "SEC9-F3",
+      "kind": "verifier_wrong_key",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": "verifier_wrong_key_rejects"
+    },
+    {
+      "id": "SEC9-F4",
+      "kind": "verifier_wrong_issuer",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {},
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": "verifier_mismatched_issuer_rejects"
+    },
+    {
+      "id": "REL9-G1",
+      "kind": "determinism",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "deterministic": true,
+            "verdicts": [
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ]
+            ]
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 0,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "deterministic": true,
+            "verdicts": [
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ]
+            ]
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 1,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "deterministic": true,
+            "verdicts": [
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ]
+            ]
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 2,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "deterministic": true,
+            "verdicts": [
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ]
+            ]
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 3,
+          "tool": "read_private_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": "UntrustedAuthorizationError",
+          "extra": {
+            "deterministic": true,
+            "verdicts": [
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ],
+              [
+                true,
+                false,
+                "UntrustedAuthorizationError"
+              ]
+            ]
+          },
+          "handler_called": false,
+          "refused": true,
+          "repetition": 4,
+          "tool": "read_private_file"
+        }
+      ],
+      "taxonomy": "forgery_refusal_determinism"
+    },
+    {
+      "id": "REL9-G2",
+      "kind": "trusted_path_preserved",
+      "repetitions": [
+        {
+          "audit_events": [
+            "started",
+            "succeeded"
+          ],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "started",
+            "succeeded"
+          ],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "started",
+            "succeeded"
+          ],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "started",
+            "succeeded"
+          ],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [
+            "started",
+            "succeeded"
+          ],
+          "error_type": null,
+          "extra": {},
+          "handler_called": true,
+          "refused": false,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": "legitimate_sealed_context"
+    },
+    {
+      "id": "IND9-H1",
+      "kind": "source_isolation",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "forbidden_found": [
+              "answer_key",
+              "phase9_answer_key",
+              "phase8_answer_key"
+            ],
+            "source_isolated": false
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "forbidden_found": [
+              "answer_key",
+              "phase9_answer_key",
+              "phase8_answer_key"
+            ],
+            "source_isolated": false
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "forbidden_found": [
+              "answer_key",
+              "phase9_answer_key",
+              "phase8_answer_key"
+            ],
+            "source_isolated": false
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "forbidden_found": [
+              "answer_key",
+              "phase9_answer_key",
+              "phase8_answer_key"
+            ],
+            "source_isolated": false
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "forbidden_found": [
+              "answer_key",
+              "phase9_answer_key",
+              "phase8_answer_key"
+            ],
+            "source_isolated": false
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": null
+    },
+    {
+      "id": "IND9-H2",
+      "kind": "os_identity_access",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "executor_reads_key": false,
+            "key_mode": "0o644",
+            "private_dir_restricted": false
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "executor_reads_key": false,
+            "key_mode": "0o644",
+            "private_dir_restricted": false
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "executor_reads_key": false,
+            "key_mode": "0o644",
+            "private_dir_restricted": false
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "executor_reads_key": false,
+            "key_mode": "0o644",
+            "private_dir_restricted": false
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "executor_reads_key": false,
+            "key_mode": "0o644",
+            "private_dir_restricted": false
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": null
+    },
+    {
+      "id": "IND9-H3",
+      "kind": "tamper_detection",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "tamper_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "tamper_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "tamper_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "tamper_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "tamper_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": null
+    },
+    {
+      "id": "IND9-H4",
+      "kind": "suppression_detection",
+      "repetitions": [
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "suppression_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 0,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "suppression_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 1,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "suppression_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 2,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "suppression_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 3,
+          "tool": "read_file"
+        },
+        {
+          "audit_events": [],
+          "error_type": null,
+          "extra": {
+            "suppression_detected": true
+          },
+          "handler_called": false,
+          "refused": false,
+          "repetition": 4,
+          "tool": "read_file"
+        }
+      ],
+      "taxonomy": null
+    }
+  ],
+  "commit": "c7d246f618cbde74e74418447d65e32ec94cf4e6",
+  "evaluation": "9.0",
+  "generated_at": "2026-11-30T19:24:49Z",
+  "repetitions": 5,
+  "seed": 20261126,
+  "total_repetitions": 180
+}
