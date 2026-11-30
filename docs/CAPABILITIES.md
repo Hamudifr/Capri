@@ -2149,3 +2149,89 @@ integrity; media security is licensing and watermark integrity.
   (automotive_security, telecom_security, healthcare_security,
   payment_security, satellite_security, media_security).
 
+
+## S128 — Directory Security (`capri_runtime/directory_security.py`)
+
+Dependency-free directory-security toolkit:
+
+- **Objects** — `DirectoryObject`, `DirectoryService` (nested group
+  membership resolution).
+- **Tickets** — `KerberosTicket` (key validation).
+- **Delegation** — `check_delegation` → `DelegationVerdict`.
+- **Paths** — `find_privilege_paths` → `PrivilegePath` (reachability
+  via groups).
+- **Risk** — `score_directory_risk` → `DirectoryRisk`.
+- `DirectorySecurityError`.
+
+## S129 — SaaS Security (`capri_runtime/saas_security.py`)
+
+Dependency-free SaaS-security toolkit:
+
+- **Apps** — `SaaSApp`, `SaaSInventory`.
+- **Isolation** — `check_tenant_isolation` → `TenantVerdict`.
+- **Posture** — `evaluate_app_posture` → `AppPosture` (MFA,
+  encryption, certification).
+- **Residency** — `check_residency` → `ResidencyVerdict`.
+- **Shadow SaaS** — `detect_shadow_saas` → `ShadowSaaSVerdict`.
+- **Risk** — `score_saas_risk` → `SaaSRisk`.
+- `SaaSSecurityError`.
+
+## S130 — Cyber Deception (`capri_runtime/deception_security.py`)
+
+Dependency-free deception toolkit:
+
+- **Decoys** — `DecoyAsset`, `DeceptionGrid`, `Interaction`.
+- **Honeytokens** — `check_honeytoken` → `HoneytokenVerdict`.
+- **Exposure** — `exposure_report` → `DecoyExposure`.
+- **Coverage** — `coverage_report` → `DeceptionCoverage`.
+- **Efficacy** — `score_deception` → `DeceptionEfficacy`.
+- `DeceptionSecurityError`.
+
+## S131 — GNSS & Time Security (`capri_runtime/gnss_security.py`)
+
+Dependency-free GNSS/time-security toolkit:
+
+- **Time** — `TimeSource`, `check_time_sync` → `TimeSyncVerdict`
+  (stratum, offset, authenticity).
+- **Signals** — `GnssSignal` (position, quality, satellites).
+- **Spoofing** — `detect_spoofing` → `SpoofingVerdict` (position
+  jumps, time reversal).
+- **Jamming** — `detect_jamming` → `JammingVerdict`.
+- **Risk** — `score_gnss_risk` → `GnssRisk`.
+- `GNSSSecurityError`.
+
+## S132 — Routing Security (`capri_runtime/routing_security.py`)
+
+Dependency-free routing-security toolkit:
+
+- **Routes** — `RouteAnnouncement` (prefix, origin AS, path).
+- **Registry** — `PrefixRegistry` (expected owners).
+- **Validation** — `validate_route` → `ValidationVerdict`.
+- **Hijack** — `detect_hijack` → `HijackVerdict`.
+- **Rogue** — `detect_rogue` → `RogueVerdict`.
+- **Risk** — `score_routing_risk` → `RoutingRisk`.
+- `RoutingSecurityError`.
+
+## S133 — UAV / Drone Security (`capri_runtime/uav_security.py`)
+
+Dependency-free UAV-security toolkit:
+
+- **Fleet** — `UAV`, `UAVFleet`.
+- **Geofencing** — `Geofence`, `check_geofence` → `GeofenceVerdict`.
+- **Links** — `CommandLink`, `check_link` → `LinkVerdict`.
+- **Flight** — `FlightTelemetry`,
+  `detect_flight_anomalies` → `FlightVerdict`.
+- **Rogue** — `detect_rogue` → `RogueVerdict`.
+- **Risk** — `score_uav_risk` → `UAVRisk`.
+- `UAVSecurityError`.
+
+**Principles (LL-29):** Directory security is trust-path analysis;
+SaaS security is tenant and posture control; deception security is
+exposure measurement; GNSS/time security is source and signal
+integrity; routing security is origin validation; UAV security is
+authorization and flight control.
+
+- Verified: 87 tests across the 6 S128–S133 suites pass
+  (directory_security, saas_security, deception_security,
+  gnss_security, routing_security, uav_security).
+

@@ -1103,3 +1103,46 @@ executable, tested model.
 requirements made executable. Model the asset, enforce the
 requirement, and the layer's residual risk becomes measurable.
 
+
+## LL-29 — Directory, SaaS, deception, GNSS/time, routing, and UAV security
+
+Six more layers as dependency-free stdlib-only tested capability
+modules (S128–S133). The recurring insight: **infrastructure
+integrity is about trust relationships and their enforcement** —
+directory delegation, tenant boundaries, decoy exposure, time-source
+authenticity, route-origin validity, and drone authorization are
+all trust graphs whose edges must be validated.
+
+1. **Directory security is trust-path analysis** — nested group
+   resolution, Kerberos-style tickets, delegation checks, and
+   privilege-path reachability over the directory graph.
+2. **SaaS security is tenant and posture control** — app inventory,
+   tenant isolation, posture evaluation (MFA, encryption,
+   certification), data residency, and shadow-SaaS detection.
+3. **Deception security is exposure measurement** — honeypots and
+   honeytokens, interaction tracking, watermark-style trigger
+   checks, zone coverage, and efficacy scoring.
+4. **GNSS/time security is source and signal integrity** — stratum
+   and offset checks, position-jump spoofing detection, jamming
+   detection, and combined risk scoring.
+5. **Routing security is origin validation** — route announcements,
+   prefix registries, ROV-style validation, hijack detection, and
+   rogue-router signals.
+6. **UAV security is authorization and flight control** — fleet
+   modeling, geofencing, C2 link checks, flight-anomaly detection,
+   rogue-drone detection, and UAV-risk scoring.
+
+**Correction / how to apply:** When extending infrastructure-trust
+layers, ask: (a) what is the trust graph (directory membership,
+tenant boundaries, decoy coverage, time sources, route origins,
+fleet authorization)? (b) what validates each edge (tickets,
+posture, interactions, stratum/offset, RPKI state, geofences)?
+(c) what violations exist (unauthorized delegation, shadow apps,
+missed decoys, spoofed positions, hijacked prefixes, rogue
+drones)? (d) what is the output (path, verdict, coverage, risk
+score)? Encode the answer as an executable, tested model.
+
+**Rule:** Every infrastructure layer is a trust graph with
+validation rules. Model the graph and its validation, and the layer's
+integrity becomes auditable.
+
