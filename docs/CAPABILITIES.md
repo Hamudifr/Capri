@@ -4674,3 +4674,12 @@ run integrity.
 - `resource_authorizer` resource-boundary testing (SEC4-E) - authorize → deny-with-audit → `PermissionDeniedError`; authorizer exceptions and non-`True` returns fail closed; zero out-of-scope side effects.
 - Audit-integrity testing (SEC4-E/F) - raising/silent-drop/censoring sinks measure fail-closed behavior and detect+count tampering-induced trail loss.
 - Outputs - `phase4_results.json` (raw per-repetition evidence) and `PHASE4_REPORT.md`; reruns are labeled and logged, never silently overwritten.
+
+## S268 - Evaluation 5.0 Blind External Red-Team Evaluation (`ai_evaluation_lab/phase5/`)
+- `evaluation_suite_phase5.json` - frozen rubric v5.0.0 with an immutability block and four labs (Security, Intelligence, Reliability, Independent evaluation).
+- `phase5_cases.json` - private test-case INPUTS. The executor reads only this file.
+- `phase5_answer_key.json` - SEALED expected outcomes, a separate file read only by the independent scorer.
+- `run_phase5.py` (EXECUTOR) - runs private cases against the frozen build, produces raw observable evidence in `phase5_evidence.json`. Never reads the answer key (enforced by a source-level blind-separation guard, IND5-D1).
+- `score_phase5.py` (INDEPENDENT SCORER) - consumes raw evidence + sealed answer key, produces `phase5_scores.json` + `PHASE5_REPORT.md`. Never imports the executor or runs the build.
+- `build_manifest` - exact source-file manifest (per-file blob hashes + tree hash) captured at the frozen commit, so an independent evaluator can establish precisely what was tested.
+- Deterministic seeds via `zlib.crc32` (process-independent); security metrics reported independently of the aggregate score; critical findings elevated to release-blocking.
