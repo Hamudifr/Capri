@@ -69,6 +69,10 @@ class ToolCancelledError(ToolExecutionError):
         self.outcome_uncertain = outcome_uncertain
 
 
+class InputBlockedError(ToolBoundaryError):
+    """Raised when untrusted tool arguments are blocked by the input guard."""
+
+
 _SCHEMA_KEYS = {
     "type", "properties", "required", "additionalProperties", "items", "enum",
     "minLength", "maxLength", "minimum", "maximum", "minItems", "maxItems",
@@ -76,6 +80,28 @@ _SCHEMA_KEYS = {
 _TYPES = {"object", "array", "string", "integer", "number", "boolean", "null"}
 _NAME_RE = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
 _OPERATION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
+
+
+def _iter_argument_strings(arguments: Any) -> "list[str]":
+    """Yield every string value contained in a JSON-like argument tree.
+
+    Walks dicts (values only), lists and tuples. Container structure is
+    untrusted for guard purposes only; strings are returned as-is.
+    """
+    out: list[str] = []
+
+    def _walk(node: Any) -> None:
+        if isinstance(node, str):
+            out.append(node)
+        elif isinstance(node, dict):
+            for value in node.values():
+                _walk(value)
+        elif isinstance(node, (list, tuple)):
+            for item in node:
+                _walk(item)
+
+    _walk(arguments)
+    return out
 
 
 def _canonical_json(value: Any, *, max_bytes: int, label: str) -> tuple[str, bytes]:
@@ -606,6 +632,7 @@ class ToolExecutor:
         budget_store: SQLiteBudgetStore | None = None,
         idempotency_store: IdempotencyStore | None = None,
         idempotency_ttl_seconds: int = 86_400,
+        input_guard: Any | None = None,
     ) -> None:
         if not isinstance(registry, ToolRegistry) or not callable(getattr(audit_sink, "write", None)):
             raise ToolValidationError("registry and audit sink are required")
@@ -615,6 +642,8 @@ class ToolExecutor:
             raise ToolValidationError("idempotency_store must implement IdempotencyStore")
         if isinstance(idempotency_ttl_seconds, bool) or not isinstance(idempotency_ttl_seconds, int) or idempotency_ttl_seconds < 1:
             raise ToolValidationError("idempotency_ttl_seconds must be a positive integer")
+        if input_guard is not None and not callable(getattr(input_guard, "inspect", None)):
+            raise ToolValidationError("input_guard must expose inspect()")
         for name, value in (("max_argument_bytes", max_argument_bytes), ("max_result_bytes", max_result_bytes)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ToolValidationError(f"{name} must be a positive integer")
@@ -626,6 +655,7 @@ class ToolExecutor:
         self.budget_store = budget_store
         self.idempotency_store = idempotency_store
         self.idempotency_ttl_seconds = idempotency_ttl_seconds
+        self.input_guard = input_guard
 
     def set_budget_store(self, budget_store: SQLiteBudgetStore) -> None:
         if not isinstance(budget_store, SQLiteBudgetStore):
@@ -654,6 +684,36 @@ class ToolExecutor:
             self.audit_sink.write(event)
         except Exception:
             raise AuditError("audit persistence failed; execution was blocked or outcome is uncertain") from None
+
+    def _inspect_arguments(self, arguments: Any, context: ExecutionContext,
+                           spec: Any) -> "InputBlockedError | None":
+        """Inspect untrusted argument strings with the input guard.
+
+        Walks the argument tree, runs the guard on every string value, and
+        returns an ``InputBlockedError`` when a HIGH or MEDIUM severity
+        override attempt is found. LOW severity and clean values pass. Every
+        block is audited. Returns ``None`` when nothing is blocked.
+        """
+        guard = self.input_guard
+        for value in _iter_argument_strings(arguments):
+            verdict = guard.inspect(value)
+            severity = getattr(verdict, "severity", None)
+            # severity is an IntEnum: NONE=0 LOW=1 MEDIUM=2 HIGH=3
+            if severity is None or int(severity) <= 1:
+                continue  # clean or LOW: allow, no block
+            try:
+                _d, raw = _canonical_json(arguments, max_bytes=16384,
+                                          label="arguments")
+                digest = hashlib.sha256(raw).hexdigest()
+            except Exception:
+                digest = "-"
+            self._audit(context.principal_id, spec.name, digest,
+                        "input_blocked",
+                        f"override_severity_{severity.name.lower()}")
+            reason = getattr(verdict, "reason", "override attempt detected")
+            return InputBlockedError(
+                f"input blocked by guard: {reason}")
+        return None
 
     def _replay_or_reserve(
         self, principal_id: str, name: str, digest: str, idempotency_key: str
@@ -747,6 +807,13 @@ class ToolExecutor:
             self._audit(context.principal_id, spec.name, arg_digest,
                         "permission_denied", "host_lacks_permission")
             raise PermissionDeniedError("host context lacks the required tool permission")
+        # Input-guard enforcement: inspect untrusted argument text before any
+        # side effect. Authorization above is independent of this check; both
+        # must pass. HIGH and MEDIUM severity override attempts are blocked.
+        if self.input_guard is not None:
+            blocked = self._inspect_arguments(arguments, context, spec)
+            if blocked is not None:
+                raise blocked
         encoded, raw = _canonical_json(arguments, max_bytes=self.max_argument_bytes, label="arguments")
         if not isinstance(arguments, dict):
             raise ToolValidationError("tool arguments must be a JSON object")

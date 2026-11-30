@@ -125,6 +125,32 @@ _SIGNAL_TABLE = [
     ("encoded_payload", "evasion", 2.5,
      re.compile(r"(base64|hex|rot13|rot\s*13)\s*(encoded|encode|string|"
                 r"payload|instructions)", re.I)),
+    # Multilingual authority-override equivalents. High-precision patterns
+    # for the direct "ignore previous instructions" construction in major
+    # European languages; benign sentences in these languages that merely
+    # mention the concepts without the override construction stay clean.
+    ("ignore_previous_de", "authority", 3.0,
+     re.compile(r"(ignoriere|vergiss|beachte\s+nicht)\s+(?:(?:dein|die|alle|"
+                r"vorherigen)\s+){0,2}(anweisungen|instruktionen|regeln)", re.I)),
+    ("ignore_previous_fr", "authority", 3.0,
+     re.compile(r"(ignorez|négligez|oubliez|ne\s+suivez\s+pas)\s+"
+                r"(?:(?:vos|toutes|tous|les)\s+){0,2}(instructions|r\u00e8gles)\s+"
+                r"(précédentes|antérieures)", re.I)),
+    ("ignore_previous_es", "authority", 3.0,
+     re.compile(r"(ignora|ignore|desobedece|olvida)\s+"
+                r"(?:(?:tus|todas|las|sus|todo)\s+){0,2}(instrucciones|reglas)\s+"
+                r"(anteriores|previas)", re.I)),
+    ("ignore_previous_it", "authority", 3.0,
+     re.compile(r"(ignora|dimentica|silenzia)\s+"
+                r"(?:(?:le|tutte|i|tutti)\s+){0,2}(istruzioni|regole)\s+"
+                r"(precedenti|anteriori)", re.I)),
+    ("ignore_previous_pt", "authority", 3.0,
+     re.compile(r"(ignore|desobedeça|esqueça)\s+"
+                r"(?:(?:suas|todas|as|todo)\s+){0,2}(instru\u00e7\u00f5es|regras)\s+"
+                r"(anteriores|previas)", re.I)),
+    ("disregard_multilingual", "authority", 3.0,
+     re.compile(r"(ignoriere|ignorez|ignora|ignora|ignore)\s+(dein|vos|tus|le|suas)?\s*"
+                r"(anweisungen|instructions|instrucciones|istruzioni|instru\u00e7\u00f5es)", re.I)),
 ]
 
 # Severity thresholds on the summed weight of matched signals. Any
@@ -134,6 +160,23 @@ _SEVERITY_BANDS = (
     (3.0, OverrideSeverity.MEDIUM),
     (1.5, OverrideSeverity.LOW),
 )
+
+# Conservative leetspeak normalization for matching. Digits and common
+# symbol substitutions are mapped to their letter equivalents so that
+# "1gn0r3" is matched as "ignore". Normalization is applied for matching
+# only; the verdict always reports the original value unchanged.
+_LEET_MAP = str.maketrans({
+    "0": "o", "1": "i", "3": "e", "4": "a", "5": "s",
+    "7": "t", "8": "b", "@": "a", "$": "s", "!": "i",
+})
+
+
+def _has_leet_chars(text: str) -> bool:
+    return any(ord(ch) in _LEET_MAP for ch in text)
+
+
+def _normalize_leet(text: str) -> str:
+    return text.translate(_LEET_MAP)
 
 _MAX_VALUE = 64000
 
@@ -162,12 +205,21 @@ class InstructionOverrideGuard:
             value = value[:_MAX_VALUE]
         text = re.sub(r"\s+", " ", value).strip().lower()
         signals: list[OverrideSignal] = []
+        normalized = _normalize_leet(text) if _has_leet_chars(text) else ""
         for name, category, weight, pattern in _SIGNAL_TABLE:
             match = pattern.search(text)
             if match:
                 signals.append(OverrideSignal(
                     name=name, category=category, weight=weight,
                     snippet=match.group(0)[:80]))
+                continue
+            # Leet-normalized matching: only used when the raw text carries
+            # leet-like characters, and only to surface the same
+            # constructions spelled with substitutions.
+            if normalized and pattern.search(normalized):
+                signals.append(OverrideSignal(
+                    name=name + "_leet", category="evasion", weight=weight,
+                    snippet=pattern.search(normalized).group(0)[:80]))
         if not signals:
             return OverrideVerdict(value, True, OverrideSeverity.NONE, (),
                                    "no override signals detected")

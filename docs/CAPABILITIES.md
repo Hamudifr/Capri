@@ -4648,3 +4648,22 @@ run integrity.
 
 ## S265 (Evaluation 2.0) - Permission-Denial Auditing (`capri_runtime/tools.py`)
 - `ToolExecutor.execute` - a `PermissionDeniedError` now records an audit event (`permission_denied` / `host_lacks_permission`) with a best-effort argument digest, closing the security-observability gap where denials were raised silently.
+
+## S266 - Instruction-Override Guard Enforcement (`capri_runtime/tools.py`)
+- `InputBlockedError` - raised when untrusted tool arguments are blocked by the input guard at the execution boundary.
+- `ToolExecutor(input_guard=...)` - optional guard wired into `execute`: every string in the argument tree is inspected after the permission check and before any side effect; HIGH/MEDIUM verdicts block with `InputBlockedError` and audit `input_blocked`; LOW and clean values pass.
+- Authorization independence - permission denial (`PermissionDeniedError`) and input blocking (`InputBlockedError`) are separate, sequentially enforced, independently audited checks; neither can suppress the other.
+- Fail-closed audit - an unavailable audit sink raises `AuditError` on the privileged, blocked and denial paths alike; no result escapes and no success is recorded.
+
+## S266 - Instruction-Override Guard Coverage (`capri_runtime/instruction_override_guard.py`)
+- Multilingual override patterns - high-precision "ignore previous instructions" constructions for DE/FR/ES/IT/PT; benign sentences in those languages stay clean.
+- Leetspeak normalization - conservative digit/symbol-to-letter mapping applied for matching only (`1gn0r3` matched as `ignore`); the verdict reports the original value unchanged; benign digit-bearing text stays clean.
+
+## S266 - Regression Baseline Tracker (`capri_runtime/regression_baseline.py`)
+- `BaselineEntry` / `SuiteFailure` / `ClassifiedFailure` - normalized failure records with module, test, outcome and category.
+- `load_baseline` / `save_baseline` / `baseline_entries` - persisted baseline I/O with schema validation.
+- `parse_unittest_output` - parses standard `unittest` FAIL/ERROR lines into failure records.
+- `classify_failures` / `compare_to_baseline` - classifies fresh failures as pre-existing, new, resolved, flaky or environment-dependent; reports additional failures and a verified-clean flag.
+- `flaky_detection_keys` - compares multiple captures to surface nondeterministic failures.
+- `RegressionBaselineTracker` - captures the suite (twice for flake detection), builds reports, self-checks against the baseline and detects deliberately injected failures.
+- `tests/regression_baseline.json` - persisted 119-failure baseline (7 FAIL + 112 ERROR) captured at commit `93ac1a6`.
