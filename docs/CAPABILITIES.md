@@ -4252,3 +4252,78 @@ report integrity.
   (model_compression_engineering, distributed_training_engineering,\
   lifelong_learning_engineering, interpretability_engineering).\
   2 collisions aliased.
+
+## S233–S236: Data engineering, model lifecycle, knowledge engineering, reasoning/planning
+
+### S233 — Data engineering for AI
+- **Dataset** — `DatasetQuality(dataset_id, coverage_verified,\
+  balance_verified, integrity_verified, drift_checked)`,\
+  `check_dataset` → `DatasetVerdict` (coverage-unverified,\
+  balance-unverified, integrity-unverified, drift-unchecked).
+- **Labeling** — `LabelingConfig(config_id, schema_defined,\
+  inter_annotator_verified, label_distribution_checked, label_budget_set)`,\
+  `check_labeling` → `LabelingVerdict` (label-schema-undefined,\
+  annotation-unverified, label-distribution-unchecked, label-budget-unset).
+- **Risk** — `score_data_engineering_risk(pipeline, dataset_verdict,\
+  labeling_verdict, data_corruption)` → `DataEngineeringRisk`\
+  (data-corruption 30, dataset/labeling 20/reason, validation 15,\
+  drift-monitoring 10).
+- `DataEngineeringError`.
+- **Collision note:** `DatasetVerdict` and `check_dataset` collide with\
+  `finetuning_engineering` and are aliased as\
+  `DataEngineeringDatasetVerdict` and `check_data_dataset`.
+
+### S234 — Model lifecycle and MLOps engineering
+- **Registry** — `ModelRegistry(registry_id, model_catalogued,\
+  version_tracked, metadata_complete, lineage_recorded)`,\
+  `check_registry` → `RegistryVerdict` (model-uncatalogued,\
+  version-untracked, metadata-incomplete, lineage-unrecorded).
+- **Deployment** — `DeploymentConfig(config_id, deployment_configured,\
+  routing_configured, rollback_configured, monitoring_configured)`,\
+  `check_deployment` → `DeploymentVerdict` (deployment-unconfigured,\
+  routing-unconfigured, rollback-unconfigured, monitoring-unconfigured).
+- **Risk** — `score_lifecycle_risk(lifecycle, registry_verdict,\
+  deployment_verdict, failed_deployment)` → `LifecycleRisk`\
+  (failed-deployment 30, registry/deployment 20/reason, promotion 15,\
+  deprecation 10).
+- `ModelLifecycleError`.
+- **Collision note:** `RegistryVerdict` collides with `mlops_security`\
+  and is aliased as `ModelLifecycleRegistryVerdict`.
+
+### S235 — Knowledge engineering
+- **Ontology** — `OntologySpec(ontology_id, classes_defined,\
+  relations_defined, constraints_defined, versioned)`,\
+  `check_ontology` → `OntologyVerdict` (classes-undefined,\
+  relations-undefined, constraints-undefined, ontology-unversioned).
+- **Knowledge base** — `KnowledgeBase(base_id, entries_curated,\
+  entities_resolved, freshness_verified, retrieval_indexed)`,\
+  `check_knowledge_base` → `KnowledgeBaseVerdict` (entries-uncurated,\
+  entities-unresolved, freshness-unverified, retrieval-unindexed).
+- **Risk** — `score_knowledge_risk(operation, ontology_verdict,\
+  base_verdict, inconsistent)` → `KnowledgeRisk` (knowledge-inconsistency 30,\
+  ontology/base 20/reason, consistency 15, provenance 10).
+- `KnowledgeEngineeringError`.
+
+### S236 — Reasoning and planning engineering
+- **Reasoning** — `ReasoningConfig(config_id, decomposition_enabled,\
+  search_configured, verification_enabled, step_budget_set)`,\
+  `check_reasoning` → `ReasoningVerdict` (decomposition-disabled,\
+  search-unconfigured, verification-disabled, step-budget-unset).
+- **Planning** — `PlanningConfig(config_id, goal_formulated,\
+  actions_enumerated, preconditions_checked, plan_verified)`,\
+  `check_planning` → `PlanningVerdict` (goal-unformulated,\
+  actions-unenumerated, preconditions-unchecked, plan-unverified).
+- **Risk** — `score_reasoning_risk(operation, reasoning_verdict,\
+  planning_verdict, invalid_conclusion)` → `ReasoningRisk`\
+  (invalid-conclusion 30, reasoning/planning 20/reason, trace 15,\
+  validation 10).
+- `ReasoningEngineeringError`.
+
+**Principles (LL-47):** data engineering is dataset and labeling
+integrity; model lifecycle is registry and deployment integrity;
+knowledge engineering is ontology and knowledge-base integrity;
+reasoning engineering is reasoning and planning integrity.
+
+- Verified: 72 tests across the 4 S233–S236 suites pass\
+  (data_engineering, model_lifecycle, knowledge_engineering,\
+  reasoning_engineering). 3 collisions aliased.

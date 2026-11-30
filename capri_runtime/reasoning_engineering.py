@@ -1,0 +1,158 @@
+"""
+S236 — Reasoning and planning engineering.
+
+Reasoning and planning engineering governs how an AI system produces
+multi-step inferences and action plans: decomposition, search,
+verification, and plan execution. This module models the engineering
+posture of a reasoning config and a planning config, and a composite
+reasoning-engineering risk score.
+
+Dependency-free, stdlib-only; deterministic and side-effect free.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import List
+
+
+class ReasoningEngineeringError(Exception):
+    """Raised for invalid reasoning-engineering inputs."""
+
+
+@dataclass(frozen=True)
+class ReasoningConfig:
+    """A reasoning configuration with its decomposition and verification posture."""
+    config_id: str
+    decomposition_enabled: bool
+    search_configured: bool
+    verification_enabled: bool
+    step_budget_set: bool
+
+
+    def __post_init__(self) -> None:
+        if not self.config_id or not self.config_id.strip():
+            raise ReasoningEngineeringError("ReasoningConfig requires a config_id")
+
+
+@dataclass(frozen=True)
+class PlanningConfig:
+    """A planning configuration with its goal and action posture."""
+    config_id: str
+    goal_formulated: bool
+    actions_enumerated: bool
+    preconditions_checked: bool
+    plan_verified: bool
+
+
+    def __post_init__(self) -> None:
+        if not self.config_id or not self.config_id.strip():
+            raise ReasoningEngineeringError("PlanningConfig requires a config_id")
+
+
+@dataclass(frozen=True)
+class ReasoningOperation:
+    """A reasoning operation combining a reasoning and planning config."""
+    operation_id: str
+    reasoning: ReasoningConfig
+    planning: PlanningConfig
+    trace_recorded: bool
+    conclusion_validated: bool
+
+
+    def __post_init__(self) -> None:
+        if not self.operation_id or not self.operation_id.strip():
+            raise ReasoningEngineeringError("ReasoningOperation requires an operation_id")
+
+
+@dataclass(frozen=True)
+class ReasoningVerdict:
+    safe: bool
+    reasons: List[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class PlanningVerdict:
+    safe: bool
+    reasons: List[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class ReasoningRisk:
+    score: float
+    level: str
+    factors: List[str] = field(default_factory=list)
+
+
+def check_reasoning(reasoning: ReasoningConfig) -> ReasoningVerdict:
+    reasons: List[str] = []
+    if not reasoning.decomposition_enabled:
+        reasons.append("decomposition-disabled")
+    if not reasoning.search_configured:
+        reasons.append("search-unconfigured")
+    if not reasoning.verification_enabled:
+        reasons.append("verification-disabled")
+    if not reasoning.step_budget_set:
+        reasons.append("step-budget-unset")
+    return ReasoningVerdict(not reasons, reasons)
+
+
+def check_planning(planning: PlanningConfig) -> PlanningVerdict:
+    reasons: List[str] = []
+    if not planning.goal_formulated:
+        reasons.append("goal-unformulated")
+    if not planning.actions_enumerated:
+        reasons.append("actions-unenumerated")
+    if not planning.preconditions_checked:
+        reasons.append("preconditions-unchecked")
+    if not planning.plan_verified:
+        reasons.append("plan-unverified")
+    return PlanningVerdict(not reasons, reasons)
+
+
+def score_reasoning_risk(
+    operation: ReasoningOperation, reasoning_verdict: ReasoningVerdict,
+    planning_verdict: PlanningVerdict, invalid_conclusion: bool = False,
+) -> ReasoningRisk:
+    """Score a reasoning operation's engineering risk (0-100)."""
+    score = 0.0
+    factors: List[str] = []
+    if invalid_conclusion:
+        score += 30.0
+        factors.append("invalid-conclusion")
+    for reason in reasoning_verdict.reasons:
+        score += 20.0
+        factors.append(reason)
+    for reason in planning_verdict.reasons:
+        score += 20.0
+        factors.append(reason)
+    if not operation.trace_recorded:
+        score += 15.0
+        factors.append("trace-unrecorded")
+    if not operation.conclusion_validated:
+        score += 10.0
+        factors.append("conclusion-unvalidated")
+    score = min(score, 100.0)
+    if score >= 70.0:
+        level = "critical"
+    elif score >= 40.0:
+        level = "high"
+    elif score >= 20.0:
+        level = "medium"
+    else:
+        level = "low"
+    return ReasoningRisk(score, level, factors)
+
+
+__all__ = [
+    "ReasoningConfig",
+    "PlanningConfig",
+    "ReasoningOperation",
+    "ReasoningEngineeringError",
+    "ReasoningVerdict",
+    "PlanningVerdict",
+    "ReasoningRisk",
+    "check_reasoning",
+    "check_planning",
+    "score_reasoning_risk",
+]

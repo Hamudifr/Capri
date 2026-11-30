@@ -2161,3 +2161,66 @@ short `__all__`.
 **Rule:** A new AI-engineering domain module is only "new" if no
 existing module owns it — verify the module inventory and run the
 filename-existence guard before writing.
+
+## LL-47 — AI engineering wave 4: data engineering, model lifecycle, knowledge engineering, reasoning/planning
+
+Continuing the AI/LLM/AGI-engineering enumeration. Wave 4 covers the
+**data-to-decision pipeline**: producing the data that trains and
+evaluates models, running a model's full MLOps lifecycle, building the
+structured knowledge AI reasons over, and engineering the reasoning
+and planning that produce multi-step inferences and action plans.
+
+1. **Data engineering for AI is dataset and labeling integrity** — a
+   dataset verifies coverage, balance, integrity, and drift; a
+   labeling config defines a schema, verifies inter-annotator
+   agreement, checks label distribution, and sets a label budget;
+   validation and drift monitoring complete the pipeline. The domain
+   event flag is data corruption.
+2. **Model lifecycle (MLOps) engineering is registry and deployment
+   integrity** — a registry catalogues models, tracks versions,
+   completes metadata, and records lineage; a deployment config sets
+   deployment, routing, rollback, and monitoring; promotion gating and
+   deprecation planning complete the lifecycle. The domain event flag
+   is failed deployment.
+3. **Knowledge engineering is ontology and knowledge-base integrity**
+   — an ontology spec defines classes, relations, constraints, and is
+   versioned; a knowledge base curates entries, resolves entities,
+   verifies freshness, and indexes retrieval; consistency checking and
+   provenance tracking complete the operation. The domain event flag
+   is knowledge inconsistency.
+4. **Reasoning and planning engineering is reasoning and planning
+   config integrity** — a reasoning config enables decomposition,
+   configures search, enables verification, and sets a step budget; a
+   planning config formulates a goal, enumerates actions, checks
+   preconditions, and verifies the plan; trace recording and conclusion
+   validation complete the operation. The domain event flag is
+   invalid conclusion.
+
+**Correction / how to apply:** the recurrent rule holds — each domain
+keeps its own event flag (data corruption, failed deployment,
+knowledge inconsistency, invalid conclusion). When extending AI
+engineering, model (a) the object graph (dataset/labeling/pipeline,
+registry/deployment/lifecycle, ontology/base/operation,
+reasoning/planning/operation), (b) the per-object validation surfaces,
+(c) the composite risk factors.
+
+**Implementation detail (RECURRING):** this wave produced **3
+collisions** — `data_engineering.DatasetVerdict` and `check_dataset`
+collide with `finetuning_engineering`; `model_lifecycle.RegistryVerdict`
+collides with `mlops_security`. The AST collision scan runs before
+every wiring pass; alias every collision at import
+(`DatasetVerdict as DataEngineeringDatasetVerdict`, `check_dataset as
+check_data_dataset`, `RegistryVerdict as ModelLifecycleRegistryVerdict`)
+and list the **alias** name in `__all__`. `knowledge_engineering` and
+`reasoning_engineering` had zero collisions.
+
+**Test-suite lesson (RECURRING):** import only the names a suite
+actually references. Verdict/risk dataclasses imported for
+"completeness" trip pyflakes "imported but unused" — strip them from the
+import block. The safe rewrite replaces the whole multi-line import
+header with the exact used names rather than regex-stripping tokens
+(regex strips leave stray double commas and invalid syntax).
+
+**Rule:** A new AI-engineering domain module is only "new" if no
+existing module owns it — verify the module inventory and run the
+filename-existence guard before writing.
