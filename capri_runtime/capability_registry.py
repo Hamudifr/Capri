@@ -149,6 +149,8 @@ def default_registry() -> CapabilityRegistry:
          "Consolidate facts into a knowledge graph of neurons and synapses.", "workspace-verified"),
         ("Proof Verification", "proof", "Knowledge", "—",
          "Verify claims against the fact foundation with evidence-backed verdicts.", "workspace-verified"),
+        ("Self-Consistency Verification", "self_consistency", "Knowledge", "—",
+         "Run multiple independent verification passes and take a majority vote, so one unlucky path cannot let an unsound claim through.", "workspace-verified"),
         ("Source Adapters", "source_adapters", "Data", "Roadmap: source adapters",
          "Eight source adapters (EDGAR/FRED/BLS/BEA/CFTC/FINRA/CME/ECB) turning payloads into facts.", "workspace-verified"),
         ("Swarm Dispatch", "swarm", "Agents", "Vision §6 fleet",
