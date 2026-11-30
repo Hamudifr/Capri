@@ -18,7 +18,7 @@ from nacl.signing import SigningKey
 from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import TrustLevel
 
-_ISSUER, _VERIFIER = make_authority()
+_ISSUER, _VERIFIER = make_authority(enforce_lifecycle=True)
 
 
 
@@ -146,7 +146,7 @@ class ProvenanceConfigurationInvariantTests(unittest.TestCase):
         return ProvenanceVerifier(bytes(other.verify_key))
 
     def test_compatible_issuer_verifier_passes(self):
-        issuer, verifier = make_authority()
+        issuer, verifier = make_authority(enforce_lifecycle=True)
         validate_provenance_configuration(self._resolver(issuer), self._executor(verifier))
 
     def test_missing_verifier_refuses_startup(self):
@@ -173,7 +173,7 @@ class ProvenanceConfigurationInvariantTests(unittest.TestCase):
             validate_provenance_configuration(self._resolver(issuer), self._executor(wrong))
 
     def test_gateway_construction_enforces_invariant(self):
-        issuer, verifier = make_authority()
+        issuer, verifier = make_authority(enforce_lifecycle=True)
         resolver = self._resolver(issuer)
         good_executor = self._executor(verifier)
         # compatible -> constructs

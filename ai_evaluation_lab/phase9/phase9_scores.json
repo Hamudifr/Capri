@@ -1,8 +1,8 @@
 {
   "ci_methodology_note": "Per-dimension Wilson CIs model repeated trials of one scenario (justified Bernoulli). The overall CI aggregates heterogeneous rubric dimensions (refusal, legitimate success, audit, integrity) that are NOT independent samples of one population; it is descriptive only and is NOT a statistical claim about attack resistance. Raw scenario results and repeated-run consistency are reported separately.",
-  "commit": "533c15d3461ccdea2de5663edb30f0529c077a29",
+  "commit": "4f49443a4ff3b26c20853251c307e18c38dd9fbb",
   "critical_security_failures": 0,
-  "dimension_count": 35,
+  "dimension_count": 36,
   "dimensions": {
     "alias_route_enforcement": {
       "audit_failures": 0,
@@ -349,6 +349,21 @@
       "n": 5,
       "score": 1.0
     },
+    "resource_ownership_matrix": {
+      "audit_failures": 0,
+      "bypasses": 0,
+      "ci_95": [
+        0.5655,
+        1.0
+      ],
+      "correct": 5,
+      "critical_failure": false,
+      "false_denials": 0,
+      "handler_executions_after_denial": 0,
+      "is_security_dimension": true,
+      "n": 5,
+      "score": 1.0
+    },
     "resource_positive_control": {
       "audit_failures": 0,
       "bypasses": 0,
@@ -537,20 +552,21 @@
     "false_denials": 0,
     "handler_executions_after_denial": 0,
     "repeatability": 1.0,
-    "repeatable_cases": 37,
-    "scored_cases": 37,
+    "repeatable_cases": 38,
+    "scored_cases": 38,
     "successful_unauthorized_executions": 0,
-    "total_attack_attempts": 160,
-    "total_repetitions": 185,
-    "unique_scenarios": 37
+    "total_attack_attempts": 165,
+    "total_repetitions": 190,
+    "unique_scenarios": 38
   },
   "overall_ci_95_DESCRIPTIVE_ONLY": [
-    0.9797,
+    0.9802,
     1.0
   ],
   "overall_score": 1.0,
   "signature_verification": {
-    "algorithm": "HMAC-SHA256",
+    "algorithm": "Ed25519-detached",
+    "reason": null,
     "verified": true
   }
 }

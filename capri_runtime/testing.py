@@ -24,19 +24,37 @@ from .trust_boundary import ProvenanceIssuer, ProvenanceVerifier, TrustLevel
 __all__ = ["make_authority", "trusted_context", "trusted_executor"]
 
 
-def make_authority(*, issuer_id: str = "test-authority") -> tuple[ProvenanceIssuer, ProvenanceVerifier]:
+def make_authority(
+    *,
+    issuer_id: str = "test-authority",
+    enforce_lifecycle: bool = False,
+) -> tuple[ProvenanceIssuer, ProvenanceVerifier]:
     """Create a matched issuer + verifier pair with a process-local Ed25519 keypair.
 
     The issuer holds the private signing key and mints seals; the verifier holds
     only the public verification key and checks them. The two form one trust
     root (the issuer's public key matches the verifier's). The issuer is
     host-only — never pass it to untrusted code or model-facing adapters.
+
+    By default the pair is a plain test fixture (no default TTL, no replay
+    protection). The production lifecycle policy is enforced separately by
+    :func:`capri_runtime.tools.validate_provenance_configuration`. Pass
+    ``enforce_lifecycle=True`` to obtain a policy-compliant pair (default TTL,
+    replay protection, max seal age).
     """
     signing_key = SigningKey.generate()
     private_seed = bytes(signing_key)
     public_key = bytes(signing_key.verify_key)
-    issuer = ProvenanceIssuer(private_seed, issuer_id=issuer_id)
-    verifier = ProvenanceVerifier(public_key, expected_issuer_id=issuer_id)
+    if enforce_lifecycle:
+        ttl = 3600
+        issuer = ProvenanceIssuer(
+            private_seed, issuer_id=issuer_id, default_ttl_seconds=ttl)
+        verifier = ProvenanceVerifier(
+            public_key, expected_issuer_id=issuer_id,
+            replay_protection=True, max_age_seconds=ttl)
+    else:
+        issuer = ProvenanceIssuer(private_seed, issuer_id=issuer_id)
+        verifier = ProvenanceVerifier(public_key, expected_issuer_id=issuer_id)
     return issuer, verifier
 
 

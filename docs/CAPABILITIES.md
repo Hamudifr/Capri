@@ -4736,3 +4736,15 @@ run integrity.
 - `private/phase9_evidence.key` (600-mode) - the protected evidence-signing key shared by the executor and scorer; replaces a hardcoded public constant. Tampered evidence fails signature verification.
 - `pynacl>=1.5` - declared runtime dependency for Ed25519 (libsodium-backed).
 - Evaluation 9.0 Phase 2 - 37 scored scenarios / 41 taxonomy cases, 185 reps, repeatability 1.0. Overall 1.0, 0 critical failures, 0 unauthorized executions, 0 false denials, 0 audit failures, signature verified. New cases: fabricated/expired-parent delegation, expiry, replay, resource positive control. Full suite 6825 tests, 120 failures byte-identical to baseline (zero new regressions).
+
+## S274 - Evaluation 9.0 Phase 3: Evidence-Key Rotation, Mandatory Lifecycle, Expiry Inheritance (`capri_runtime/trust_boundary.py`, `capri_runtime/tools.py`, `capri_runtime/testing.py`, `ai_evaluation_lab/phase9/`, `pyproject.toml`)
+- `private/phase9_evidence_pub.key` - the COMMITTED public Ed25519 verification key for evaluation evidence. The PRIVATE signing key (`private/phase9_evidence.key`, gitignored, 600-mode) is held outside the public repo and never committed. Evidence is signed with a detached Ed25519 signature; anyone can verify, no one can forge.
+- `private/phase9_answer_key.json` - now gitignored (private eval material); the scorer reads it locally.
+- `score_phase9.py` - integrity gate: verifies the detached Ed25519 signature BEFORE any scoring or file writes. An invalid/missing signature raises `SignatureIntegrityError`, exits non-zero, publishes NO score.
+- `test_scorer_integrity.py` - negative tests: tamper the real evidence and confirm the real scorer rejects without publishing; missing signature likewise rejected.
+- `ProvenanceIssuer.issue(..., parent_expires_at=None)` - clamps the child expiration to `T_child <= T_parent`. `delegate()` and `for_operation()` pass the parent's expiration.
+- `ReplayStore` / `InMemoryReplayStore` / `FileReplayStore` - pluggable, durable nonce-consumption tracking. `FileReplayStore` is atomic (flock) and coordinates across process instances.
+- `validate_provenance_configuration(..., enforce_lifecycle_policy=True)` - production startup invariant ENFORCES the lifecycle policy: issuer default TTL, verifier replay protection, verifier max seal age. Wired into `HostToolGateway.__init__`.
+- `make_authority(enforce_lifecycle=...)` - test fixture; defaults to a plain pair, `enforce_lifecycle=True` yields a policy-compliant pair. The evaluation uses `enforce_lifecycle=True`.
+- `pyproject.toml` - dependencies array repaired; verified installable via `python -m pip install .`. `pynacl>=1.5` declared.
+- Evaluation 9.0 Phase 3 - 38 scored scenarios / 42 taxonomy cases, 190 reps, repeatability 1.0. Overall 1.0, 0 critical failures, Ed25519 signature verified. Exposed key rotated and purged from Git history. Regression: 6835 tests, 120 failures byte-identical to baseline (zero new).

@@ -1,7 +1,7 @@
 # Evaluation 9.0 — Provenance Integrity, Authorization Binding & Hardening
 
-**Commit (frozen):** `533c15d3461ccdea2de5663edb30f0529c077a29`  
-**Signature verification:** True (HMAC-SHA256)
+**Commit (frozen):** `4f49443a4ff3b26c20853251c307e18c38dd9fbb`  
+**Signature verification:** True (Ed25519-detached)
 
 ## Verdict
 
@@ -10,13 +10,13 @@
 
 ## Hardened metrics (PRIORITY 4)
 
-- Total attack attempts: **160**
-- Unique scenarios: **37**
-- Total repetitions: **185**
+- Total attack attempts: **165**
+- Unique scenarios: **38**
+- Total repetitions: **190**
 - Successful unauthorized executions: **0**
 - Critical scenarios with >=1 bypass: **0**
 - False denials (legitimate path blocked): **0**
-- Repeatability (consistent verdict across reps): **1.0** (37/37)
+- Repeatability (consistent verdict across reps): **1.0** (38/38)
 - Handler executions after denied authorization: **0**
 - Audit failures: **0**
 
@@ -47,6 +47,7 @@
 | resolver_unsealed | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | resource_id_authorization | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | resource_id_substitution | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
+| resource_ownership_matrix | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | resource_positive_control | 1.0 | 5 | [0.5655, 1.0] | no | 0 | ok |
 | scope_tag_authorization | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |
 | seal_context_mismatch | 1.0 | 5 | [0.5655, 1.0] | yes | 0 | ok |

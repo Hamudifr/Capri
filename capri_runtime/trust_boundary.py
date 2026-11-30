@@ -49,6 +49,11 @@ import hmac
 import json
 import os
 import threading
+
+try:
+    import fcntl  # POSIX file locking for the durable replay store
+except ImportError:  # pragma: no cover - non-POSIX fallback
+    fcntl = None
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import IntEnum
@@ -295,6 +300,63 @@ def authorize_scoped(
     return origin_level >= request.required_level
 
 
+class ReplayStore:
+    """Protocol for durable, atomic nonce-consumption tracking."""
+
+    def consume(self, issuer_id: str, nonce: str) -> bool:
+        raise NotImplementedError
+
+
+class InMemoryReplayStore(ReplayStore):
+    """Process-local replay store. Single-process only; not durable."""
+
+    __slots__ = ("_consumed", "_lock")
+
+    def __init__(self) -> None:
+        self._consumed: set[tuple[str, str]] = set()
+        self._lock = threading.Lock()
+
+    def consume(self, issuer_id: str, nonce: str) -> bool:
+        key = (issuer_id, nonce)
+        with self._lock:
+            if key in self._consumed:
+                return False
+            self._consumed.add(key)
+            return True
+
+
+class FileReplayStore(ReplayStore):
+    """Durable, atomic, process-coordinating replay store backed by a file."""
+
+    __slots__ = ("_path", "_lock_path")
+
+    def __init__(self, path) -> None:
+        os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
+        self._path = str(path)
+        self._lock_path = self._path + ".lock"
+        if fcntl is None:  # pragma: no cover - non-POSIX
+            raise TrustBoundaryError(
+                "FileReplayStore requires fcntl (POSIX); use a shared "
+                "database-backed ReplayStore on non-POSIX systems")
+
+    def consume(self, issuer_id: str, nonce: str) -> bool:
+        key = issuer_id + "\x00" + nonce
+        with open(self._lock_path, "a+b") as lockf:
+            fcntl.flock(lockf, fcntl.LOCK_EX)
+            try:
+                with open(self._path, "a+b") as store:
+                    store.seek(0)
+                    existing = store.read()
+                    if key.encode() + b"\n" in existing:
+                        return False
+                    store.write(key.encode() + b"\n")
+                    store.flush()
+                    os.fsync(store.fileno())
+                    return True
+            finally:
+                fcntl.flock(lockf, fcntl.LOCK_UN)
+
+
 @dataclass(frozen=True, slots=True)
 class ProvenanceSeal:
     """A cryptographically bound provenance token for one authorization context.
@@ -449,6 +511,10 @@ class ProvenanceIssuer:
     def key_fingerprint(self) -> str:
         return hashlib.sha256(self._vk_bytes).hexdigest()[:12]
 
+    @property
+    def default_ttl_seconds(self) -> int | None:
+        return self._default_ttl
+
     def _sign(self, payload: bytes) -> str:
         return self._signing_key.sign(payload).signature.hex()
 
@@ -465,6 +531,7 @@ class ProvenanceIssuer:
         operation_id: str | None = None,
         expires_at: str | None = None,
         ttl_seconds: int | None = None,
+        parent_expires_at: str | None = None,
     ) -> ProvenanceSeal:
         """Mint a seal bound to the complete authorization claims.
 
@@ -474,6 +541,11 @@ class ProvenanceIssuer:
         ISO-8601 timestamp) or ``ttl_seconds`` (a lifetime from now); if
         neither is given the issuer's ``default_ttl_seconds`` is used, and if
         that is also None the seal does not expire.
+
+        ``parent_expires_at`` caps the resulting expiration: a child seal must
+        never outlive its parent. If the computed expiration is later than
+        ``parent_expires_at``, the child is clamped to the parent's expiration
+        (``T_child <= T_parent``).
         """
         if not isinstance(principal_id, str) or not principal_id.strip() or len(principal_id) > 256:
             raise TrustBoundaryError("principal_id must be a bounded non-empty string")
@@ -496,6 +568,19 @@ class ProvenanceIssuer:
                 expires_at = (
                     datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)
                 ).isoformat()
+        # Authority-lifetime cap: a child must never outlive its parent.
+        if parent_expires_at is not None:
+            parent_exp = _parse_iso(parent_expires_at)
+            if parent_exp is None:
+                raise TrustBoundaryError("parent_expires_at must be a valid ISO-8601 timestamp")
+            if expires_at is None:
+                expires_at = parent_expires_at
+            else:
+                child_exp = _parse_iso(expires_at)
+                if child_exp is None:
+                    raise TrustBoundaryError("expires_at must be a valid ISO-8601 timestamp")
+                if parent_exp < child_exp:
+                    expires_at = parent_expires_at
         nonce = hashlib.sha256(os.urandom(32)).hexdigest()
         issued_at = datetime.now(timezone.utc).isoformat()
         payload = _canonical_claims_payload(
@@ -551,6 +636,8 @@ class ProvenanceIssuer:
             child_perms,
             parent_seal.trust_level,
             operation_id=operation_id,
+            # The child must not outlive the parent.
+            parent_expires_at=parent_seal.expires_at,
         )
 
 
@@ -571,7 +658,7 @@ class ProvenanceVerifier:
 
     __slots__ = (
         "_verify_key", "_vk_bytes", "_expected_issuer_id",
-        "_replay", "_consumed", "_lock", "_max_age_seconds",
+        "_replay", "_replay_store", "_max_age_seconds",
     )
 
     def __init__(
@@ -581,6 +668,7 @@ class ProvenanceVerifier:
         expected_issuer_id: str | None = None,
         replay_protection: bool = False,
         max_age_seconds: int | None = None,
+        replay_store: ReplayStore | None = None,
     ) -> None:
         if not isinstance(public_key, (bytes, bytearray)) or len(public_key) != 32:
             raise TrustBoundaryError(
@@ -594,8 +682,8 @@ class ProvenanceVerifier:
         self._vk_bytes = bytes(public_key)
         self._expected_issuer_id = expected_issuer_id
         self._replay = replay_protection
-        self._consumed: set[tuple[str, str]] = set()
-        self._lock = threading.Lock()
+        self._replay_store = (replay_store if replay_store is not None
+                              else InMemoryReplayStore())
         self._max_age_seconds = max_age_seconds
 
     @property
@@ -613,6 +701,10 @@ class ProvenanceVerifier:
     @property
     def replay_protection_enabled(self) -> bool:
         return self._replay
+
+    @property
+    def replay_store(self) -> ReplayStore:
+        return self._replay_store
 
     def _check_structural(self, seal: ProvenanceSeal) -> bool:
         if not isinstance(seal.schema_version, int) or seal.schema_version != _PROVENANCE_SCHEMA_VERSION:
@@ -670,12 +762,7 @@ class ProvenanceVerifier:
     def _check_replay(self, seal: ProvenanceSeal) -> bool:
         if not self._replay:
             return True
-        key = (seal.issuer_id, seal.nonce)
-        with self._lock:
-            if key in self._consumed:
-                return False
-            self._consumed.add(key)
-            return True
+        return self._replay_store.consume(seal.issuer_id, seal.nonce)
 
     def verify_seal_authentic(self, seal) -> bool:
         """Whether ``seal`` is a well-formed, correctly signed, unexpired seal.

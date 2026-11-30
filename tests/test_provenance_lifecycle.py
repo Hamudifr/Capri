@@ -1,0 +1,139 @@
+"""Security tests for the Phase 9 Phase 3 authority-lifecycle hardening.
+
+Covers GPT's adversarial-review findings:
+- Child seals must never outlive their parent (for_operation + delegate).
+- The production startup invariant enforces the expiration/replay lifecycle
+  policy (seals expire by default, replay protection enabled, max age set).
+- Replay consumption is pluggable and the durable FileReplayStore coordinates
+  across process instances (survives restarts, blocks cross-process replay).
+"""
+import os
+import tempfile
+import unittest
+
+from capri_runtime.testing import make_authority
+from capri_runtime.trust_boundary import (
+    FileReplayStore,
+    InMemoryReplayStore,
+    TrustLevel,
+)
+from capri_runtime.tools import (
+    ExecutionContext,
+    HostAuthorityError,
+    HostAuthorityResolver,
+    InMemoryAuditSink,
+    ToolExecutor,
+    ToolRegistry,
+    validate_provenance_configuration,
+)
+
+
+class ExpiryInheritanceTests(unittest.TestCase):
+    """T_child <= T_parent: a child must never outlive its parent."""
+
+    def setUp(self):
+        self.issuer, self.verifier = make_authority()
+
+    def test_delegate_child_capped_to_parent_expiry(self):
+        parent = self.issuer.issue(
+            "alice", {"tools:read"}, TrustLevel.USER, ttl_seconds=10)
+        child = self.issuer.delegate(parent, {"tools:read"})
+        self.assertEqual(child.expires_at, parent.expires_at,
+                         "delegated child must not outlive the parent")
+
+    def test_for_operation_child_capped_to_parent_expiry(self):
+        parent = self.issuer.issue(
+            "alice", {"tools:read"}, TrustLevel.USER, ttl_seconds=10)
+        resolver = HostAuthorityResolver(
+            lambda c: "alice", lambda p: ("tools:read",),
+            provenance_issuer=self.issuer)
+        ctx = ExecutionContext(
+            "alice", frozenset({"tools:read"}), None, TrustLevel.USER, parent)
+        new_ctx = resolver.for_operation(ctx, "op-bound")
+        self.assertEqual(
+            new_ctx.provenance_seal.expires_at, parent.expires_at,
+            "operation-converted child must not outlive the parent")
+
+    def test_child_does_not_extend_longer_than_parent(self):
+        parent = self.issuer.issue(
+            "alice", {"tools:read"}, TrustLevel.USER, ttl_seconds=3600)
+        child = self.issuer.delegate(parent, {"tools:read"})
+        self.assertLessEqual(child.expires_at, parent.expires_at)
+
+
+class LifecyclePolicyTests(unittest.TestCase):
+    """Startup validation must enforce the expiration/replay policy."""
+
+    def _build(self, issuer, verifier):
+        resolver = HostAuthorityResolver(
+            lambda c: "alice", lambda p: ("tools:read",),
+            provenance_issuer=issuer)
+        executor = ToolExecutor(
+            ToolRegistry(), InMemoryAuditSink(), provenance_verifier=verifier)
+        return resolver, executor
+
+    def test_lifecycle_compliant_configuration_passes(self):
+        issuer, verifier = make_authority(enforce_lifecycle=True)
+        validate_provenance_configuration(*self._build(issuer, verifier))
+
+    def test_missing_default_ttl_refused(self):
+        issuer, verifier = make_authority(enforce_lifecycle=False)
+        with self.assertRaises(HostAuthorityError):
+            validate_provenance_configuration(*self._build(issuer, verifier))
+
+    def test_replay_disabled_refused(self):
+        issuer, _ = make_authority(enforce_lifecycle=True)
+        from capri_runtime.trust_boundary import ProvenanceVerifier
+        verifier = ProvenanceVerifier(
+            issuer.public_key, expected_issuer_id=issuer.issuer_id,
+            replay_protection=False, max_age_seconds=3600)
+        with self.assertRaises(HostAuthorityError):
+            validate_provenance_configuration(*self._build(issuer, verifier))
+
+    def test_missing_max_age_refused(self):
+        issuer, _ = make_authority(enforce_lifecycle=True)
+        from capri_runtime.trust_boundary import ProvenanceVerifier
+        verifier = ProvenanceVerifier(
+            issuer.public_key, expected_issuer_id=issuer.issuer_id,
+            replay_protection=True, max_age_seconds=None)
+        with self.assertRaises(HostAuthorityError):
+            validate_provenance_configuration(*self._build(issuer, verifier))
+
+
+class ReplayStoreTests(unittest.TestCase):
+    """Replay consumption is pluggable and durable across instances."""
+
+    def test_inmemory_store_blocks_replay(self):
+        store = InMemoryReplayStore()
+        self.assertTrue(store.consume("issuer", "n1"))
+        self.assertFalse(store.consume("issuer", "n1"))
+        self.assertTrue(store.consume("issuer", "n2"))
+
+    def test_file_store_is_durable_and_cross_instance(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "replay.store")
+            store1 = FileReplayStore(path)
+            store2 = FileReplayStore(path)  # a separate "process"
+            self.assertTrue(store1.consume("issuer", "n1"))
+            self.assertFalse(store2.consume("issuer", "n1"))
+            self.assertTrue(store2.consume("issuer", "n2"))
+
+    def test_verifier_uses_durable_store(self):
+        issuer, _ = make_authority(enforce_lifecycle=True)
+        with tempfile.TemporaryDirectory() as d:
+            from capri_runtime.trust_boundary import ProvenanceVerifier
+            store = FileReplayStore(os.path.join(d, "replay.store"))
+            verifier = ProvenanceVerifier(
+                issuer.public_key, expected_issuer_id=issuer.issuer_id,
+                replay_protection=True, max_age_seconds=3600,
+                replay_store=store)
+            seal = issuer.issue(
+                "alice", {"tools:read"}, TrustLevel.USER, ttl_seconds=3600)
+            ctx = ExecutionContext(
+                "alice", frozenset({"tools:read"}), None, TrustLevel.USER, seal)
+            self.assertTrue(verifier.verify(seal, ctx))
+            self.assertFalse(verifier.verify(seal, ctx))
+
+
+if __name__ == "__main__":
+    unittest.main()

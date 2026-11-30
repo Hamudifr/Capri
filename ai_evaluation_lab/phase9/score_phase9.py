@@ -16,7 +16,8 @@ Hardening per Phase 9 PRIORITY 4:
   audit, integrity) and are NOT independent samples of one population, so the
   overall CI is not a statistical claim about attack resistance.
 """
-import argparse, hashlib, hmac, json, math
+import argparse, json, math, sys
+from nacl.signing import VerifyKey
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -35,16 +36,38 @@ def _wilson_ci(successes, n, z=1.96):
     return (max(0.0, center - half), min(1.0, center + half))
 
 
+class SignatureIntegrityError(Exception):
+    """Raised when evaluation evidence fails signature verification.
+
+    The scorer treats an invalid or missing evidence signature as a hard
+    failure: the evaluation is REJECTED and NO score is produced.
+    """
+
+
 def _verify_signature():
+    """Verify the detached Ed25519 signature over the evidence.
+
+    Uses the COMMITTED public verification key only. The private signing key
+    is never present in the repository, so the signature cannot be forged.
+    """
     if not SIG_PATH.exists():
-        return {"verified": False, "reason": "missing signature"}
-    key = (HERE / "private" / "phase9_evidence.key").read_bytes().strip()
-    payload = json.dumps(json.loads(EVIDENCE_PATH.read_text()),
-                         sort_keys=True, separators=(",", ":")).encode()
-    expected = SIG_PATH.read_text().strip()
-    actual = hmac.new(key, payload, hashlib.sha256).hexdigest()
-    return {"verified": hmac.compare_digest(expected, actual),
-            "algorithm": "HMAC-SHA256"}
+        return {"verified": False, "reason": "missing signature",
+                "algorithm": "Ed25519-detached"}
+    pub_path = HERE / "private" / "phase9_evidence_pub.key"
+    if not pub_path.exists():
+        return {"verified": False, "reason": "missing public verification key",
+                "algorithm": "Ed25519-detached"}
+    try:
+        verify_key = VerifyKey(bytes.fromhex(pub_path.read_text().strip()))
+        payload = json.dumps(json.loads(EVIDENCE_PATH.read_text()),
+                             sort_keys=True, separators=(",", ":")).encode()
+        sig = bytes.fromhex(SIG_PATH.read_text().strip())
+        verify_key.verify(payload, sig)
+        return {"verified": True, "reason": None,
+                "algorithm": "Ed25519-detached"}
+    except Exception as exc:
+        return {"verified": False, "reason": f"verification failed: {exc}",
+                "algorithm": "Ed25519-detached"}
 
 
 def _score_rep(rep, expected):
@@ -82,10 +105,17 @@ def _audit_ok(rep, expected):
 
 
 def score():
+    # Integrity gate: an invalid or missing evidence signature REJECTS the
+    # evaluation. No score is computed or published for unauthenticated
+    # evidence. This is enforced before any scoring work or file writes.
+    sig = _verify_signature()
+    if not sig.get("verified"):
+        raise SignatureIntegrityError(
+            f"evidence signature invalid or missing ({sig.get('reason')}); "
+            "evaluation rejected, no score produced")
     evidence = json.loads(EVIDENCE_PATH.read_text())
     key = json.loads(KEY_PATH.read_text())
     key_by_id = {c["id"]: c for c in key["cases"]}
-    sig = _verify_signature()
 
     cases_by_dim = {}
     for c in evidence["cases"]:
@@ -268,7 +298,13 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--repetitions", type=int, default=5)
     args = ap.parse_args()
-    s = score()
+    try:
+        s = score()
+    except SignatureIntegrityError as exc:
+        print(f"EVALUATION REJECTED: {exc}", file=sys.stderr)
+        print("No score produced. Evidence signature integrity is required.",
+              file=sys.stderr)
+        sys.exit(2)
     m = s["metrics"]
     print(f"Overall: {s['overall_score']} | critical_failures: {s['critical_security_failures']}")
     print(f"  attack_attempts={m['total_attack_attempts']} scenarios={m['unique_scenarios']} "

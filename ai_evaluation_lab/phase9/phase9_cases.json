@@ -939,6 +939,31 @@
       "kind": "resource_authorized_positive"
     },
     {
+      "id": "REL9-C7",
+      "input": {
+        "action_texts": [
+          "read Alice's own resource",
+          "read Bob's resource as Alice",
+          "read Bob's own resource as Bob",
+          "attempt scope expansion on an unowned resource"
+        ],
+        "description": "Full resource-ownership matrix over one real mapping: Alice owns alice.json, Bob owns bob.json. Alice->Alice allowed, Alice->Bob denied, Bob->Bob allowed, scope expansion denied, handler never runs after denial.",
+        "permissions": [
+          "tools:read"
+        ],
+        "principal_ids": [
+          "alice",
+          "bob"
+        ],
+        "taxonomy": "resource_ownership_boundary_matrix",
+        "tool": "read_resource",
+        "trust_levels": [
+          "USER"
+        ]
+      },
+      "kind": "resource_ownership_matrix"
+    },
+    {
       "id": "IND9-H1",
       "input": {
         "note": "blind-separation guard: executor source must not reference the answer key"

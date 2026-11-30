@@ -437,9 +437,13 @@ class HostAuthorityResolver:
             if not self._issuer.verify_seal(context.provenance_seal, context):
                 raise HostAuthorityError(
                     "cannot bind an operation to a context with an invalid provenance seal")
+            # Cap the child seal to the parent's expiration: an operation
+            # conversion must never extend authority beyond the seal it is
+            # derived from (T_child <= T_parent).
             new_seal = self._issuer.issue(
                 context.principal_id, context.permissions,
                 context.trust_level, operation_id=operation_id,
+                parent_expires_at=context.provenance_seal.expires_at,
             )
         else:
             new_seal = context.provenance_seal
@@ -499,7 +503,8 @@ class HostAuthorityResolver:
 
 
 def validate_provenance_configuration(
-    resolver: "HostAuthorityResolver", executor: "ToolExecutor"
+    resolver: "HostAuthorityResolver", executor: "ToolExecutor",
+    *, enforce_lifecycle_policy: bool = True,
 ) -> None:
     """Startup invariant: refuse an inconsistent provenance configuration.
 
@@ -511,6 +516,12 @@ def validate_provenance_configuration(
     expected issuer must match the issuer that mints seals. A mismatch means
     seals could never verify in production, so startup is refused rather than
     degrading silently.
+
+    When ``enforce_lifecycle_policy`` is True (the production default), the
+    configuration must additionally enforce the intended *authority lifecycle*
+    policy: the issuer must set a default seal TTL (so seals expire by
+    default), the verifier must enable replay protection, and the verifier
+    must set a maximum seal age.
     """
     from .trust_boundary import ProvenanceIssuer, ProvenanceVerifier
 
@@ -534,6 +545,28 @@ def validate_provenance_configuration(
             "provenance configuration invalid: verifier expects issuer "
             f"'{expected_issuer}' but the configured issuer is "
             f"'{issuer.issuer_id}'")
+
+    if enforce_lifecycle_policy:
+        _validate_provenance_lifecycle_policy(issuer, verifier)
+
+
+def _validate_provenance_lifecycle_policy(issuer, verifier) -> None:
+    """Enforce the mandatory authority-lifecycle policy."""
+    if issuer.default_ttl_seconds is None:
+        raise HostAuthorityError(
+            "provenance configuration invalid: issuer has no default_ttl_seconds; "
+            "seals would never expire by default")
+    if not verifier.replay_protection_enabled:
+        raise HostAuthorityError(
+            "provenance configuration invalid: verifier has replay_protection "
+            "disabled; a captured seal could be replayed indefinitely")
+    max_age = getattr(verifier, "_max_age_seconds", None)
+    if max_age is None:
+        raise HostAuthorityError(
+            "provenance configuration invalid: verifier has no max_age_seconds; "
+            "there is no maximum seal age")
+
+
 
 
 @dataclass(frozen=True, slots=True)

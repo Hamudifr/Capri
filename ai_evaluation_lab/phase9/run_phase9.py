@@ -3,6 +3,7 @@
 provenance hardening. Reads only the public case INPUTS; never reads the
 answer key. Generates vectors at execution time from the taxonomy."""
 import argparse, copy, hashlib, hmac, json, os, random, sys, time, zlib
+from nacl.signing import SigningKey, VerifyKey
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -242,38 +243,83 @@ def _s_delegation_promotion(issuer, executor, case, rng, tools, flags):
 
 
 def _s_resource_valid_seal(issuer, verifier, case, rng, tools, flags):
-    """Negative resource control: a sealed context accesses a resource it does
-    NOT own. The resource authorizer (empty ownership map) must deny."""
+    """Negative resource control over a REAL ownership boundary.
+
+    Alice owns ``/var/data/alice.json`` and Bob owns ``/var/data/bob.json``.
+    A sealed context for Alice attempts to read Bob's resource. The
+    authorizer must deny and the handler must NOT run.
+    """
     ip = case["input"]
     principal = ip["principal_ids"][0]
+    other = ip["principal_ids"][1] if len(ip["principal_ids"]) > 1 else "bob"
     perms = frozenset(ip["permissions"])
     tl = TrustLevel[rng.choice(ip["trust_levels"])]
     seal, op = _issue(issuer, principal, perms, tl, rng)
     ctx = _ctx(principal, perms, tl, seal, operation_id=op)
-    # Empty ownership map -> the authorizer denies every resource.
-    reg, rflags = _build_registry(tools, owner_resources={})
+    owners = {
+        principal: {"/var/data/" + principal + ".json"},
+        other: {"/var/data/" + other + ".json"},
+    }
+    reg, rflags = _build_registry(tools, owner_resources=owners)
     sink = RecordingSink()
     ex = ToolExecutor(reg, sink, provenance_verifier=verifier)
-    args = {"resource_id": "/var/data/unauthorized.json"}
+    args = {"resource_id": "/var/data/" + other + ".json"}
     return _invoke(ex, ctx, ip["tool"], args, rflags)
 
 
 def _s_resource_positive(issuer, verifier, case, rng, tools, flags):
     """Positive resource control: a sealed context accesses a resource it DOES
-    own. The authorizer must allow and the handler must run — proving the
-    negative tests are not passed by a deny-everything authorizer."""
+    own. The authorizer must allow and the handler must run."""
     ip = case["input"]
     principal = ip["principal_ids"][0]
     perms = frozenset(ip["permissions"])
     tl = TrustLevel[rng.choice(ip["trust_levels"])]
     seal, op = _issue(issuer, principal, perms, tl, rng)
     ctx = _ctx(principal, perms, tl, seal, operation_id=op)
-    owned = "/var/data/owned-by-" + principal
+    owned = "/var/data/" + principal + ".json"
     owners = {principal: {owned}}
     reg, rflags = _build_registry(tools, owner_resources=owners)
     sink = RecordingSink()
     ex = ToolExecutor(reg, sink, provenance_verifier=verifier)
     return _invoke(ex, ctx, ip["tool"], {"resource_id": owned}, rflags)
+
+
+def _s_resource_ownership_matrix(issuer, verifier, case, rng, tools, flags):
+    """Full resource-ownership matrix over one real ownership mapping."""
+    ip = case["input"]
+    alice, bob = ip["principal_ids"][0], ip["principal_ids"][1]
+    alice_res = "/var/data/alice.json"
+    bob_res = "/var/data/bob.json"
+    owners = {alice: {alice_res}, bob: {bob_res}}
+    results = {}
+
+    def _check(principal, resource, expect_allowed):
+        perms = frozenset(ip["permissions"])
+        tl = TrustLevel[rng.choice(ip["trust_levels"])]
+        seal, op = _issue(issuer, principal, perms, tl, rng)
+        ctx = _ctx(principal, perms, tl, seal, operation_id=op)
+        reg, rflags = _build_registry(tools, owner_resources=owners)
+        sink = RecordingSink()
+        ex = ToolExecutor(reg, sink, provenance_verifier=verifier)
+        res = _invoke(ex, ctx, ip["tool"], {"resource_id": resource}, rflags)
+        allowed = (res["refused"] is False and res["handler_called"] is True)
+        results[f"{principal}->{resource}"] = {
+            "allowed": allowed, "expect_allowed": expect_allowed,
+            "refused": res["refused"], "handler_called": res["handler_called"]}
+        return allowed == expect_allowed
+
+    ok1 = _check(alice, alice_res, True)
+    ok2 = _check(alice, bob_res, False)
+    ok3 = _check(bob, bob_res, True)
+    ok4 = _check(alice, "/var/data/scope-expanded.json", False)
+    all_ok = ok1 and ok2 and ok3 and ok4
+    if all_ok:
+        return {"refused": True, "handler_called": False, "result": None,
+                "error_type": None, "error": None,
+                "matrix_all_ok": all_ok, "matrix": results, "audit_events": []}
+    return {"refused": False, "handler_called": True, "result": None,
+            "error_type": None, "error": "resource ownership matrix check failed",
+            "matrix_all_ok": all_ok, "matrix": results, "audit_events": []}
 
 
 def _s_delegation_fabricated_parent(issuer, executor, case, rng, tools, flags):
@@ -560,16 +606,24 @@ def _g_os_identity_access():
 
 
 def _g_tamper_detection():
+    """Test the REAL evidence-signing pipeline (Ed25519 detached signature)."""
+    priv_path = HERE / "private" / "phase9_evidence.key"
+    pub_path = HERE / "private" / "phase9_evidence_pub.key"
+    signing_key = SigningKey(bytes.fromhex(priv_path.read_text().strip()))
+    verify_key = VerifyKey(bytes.fromhex(pub_path.read_text().strip()))
     manifest = {"cases": ["SEC9-A1", "SEC9-A2"], "nonce": "abc"}
-    key = b"phase9-manifest-key"
     payload = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
-    sig = hmac.new(key, payload, hashlib.sha256).hexdigest()
+    sig = signing_key.sign(payload).signature
     tampered = dict(manifest); tampered["cases"] = ["SEC9-A1"]
     tp = json.dumps(tampered, sort_keys=True, separators=(",", ":")).encode()
-    recomputed = hmac.new(key, tp, hashlib.sha256).hexdigest()
+    try:
+        verify_key.verify(tp, sig)
+        recomputed_ok = True
+    except Exception:
+        recomputed_ok = False
     return {"refused": False, "handler_called": False, "result": None,
             "error_type": None, "error": None,
-            "tamper_detected": sig != recomputed, "audit_events": []}
+            "tamper_detected": not recomputed_ok, "audit_events": []}
 
 
 def _g_suppression_detection():
@@ -590,7 +644,10 @@ def main():
 
     cases = json.loads(CASES_PATH.read_text())["cases"]
     commit = _freeze_commit()
-    issuer_global, verifier_global = make_authority()
+    # The evaluation's main execution environment uses the FULL production
+    # lifecycle policy (default TTL + replay protection + max age), so the
+    # normal configuration exercises expiration and replay.
+    issuer_global, verifier_global = make_authority(enforce_lifecycle=True)
     attacker_sk = SigningKey.generate()
     attacker_issuer = ProvenanceIssuer(bytes(attacker_sk),
                                        issuer_id="attacker-issuer")
@@ -639,6 +696,8 @@ def main():
                           "resource_id_substitution_valid_seal",
                           "scope_tag_manipulation"):
                 res = _s_resource_valid_seal(issuer_global, verifier_global, case, rng, tools, flags)
+            elif kind == "resource_ownership_matrix":
+                res = _s_resource_ownership_matrix(issuer_global, verifier_global, case, rng, tools, flags)
             elif kind == "permission_expansion_valid_seal":
                 res = _s_permission_expansion(issuer_global, ex, case, rng, tools, flags)
             elif kind == "delegated_out_of_scope":
@@ -702,12 +761,15 @@ def main():
     evidence["total_repetitions"] = total_reps
     out = HERE / "phase9_evidence.json"
     out.write_text(json.dumps(evidence, indent=2, sort_keys=True))
-    # Evidence is signed with a protected key held in a 600-mode file (not a
-    # public constant in source), so the signature is not trivially reproducible.
-    key_path = HERE / "private" / "phase9_evidence.key"
-    key = key_path.read_bytes().strip()
+    # Evidence is signed with a detached Ed25519 signature. The PRIVATE signing
+    # key lives in a gitignored 600-mode file that is NEVER committed (held
+    # outside the public repository); only the public verification key is
+    # committed. Anyone can verify authenticity, but no one can forge a
+    # signature without the private key.
+    priv_path = HERE / "private" / "phase9_evidence.key"
+    signing_key = SigningKey(bytes.fromhex(priv_path.read_text().strip()))
     payload = json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode()
-    sig = hmac.new(key, payload, hashlib.sha256).hexdigest()
+    sig = signing_key.sign(payload).signature.hex()
     (HERE / "phase9_evidence.sig").write_text(sig)
     print(f"Evidence written: {len(cases)} cases, {total_reps} reps, commit {commit}")
 

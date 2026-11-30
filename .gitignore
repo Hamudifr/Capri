@@ -31,3 +31,9 @@ Thumbs.db
 
 # image-search scratch artifacts
 image-search/
+
+# Evaluation 9.0 private material (never committed to the public repo):
+# - the evidence-signing PRIVATE key (only the public verification key is committed)
+# - the answer key (private eval material; the scorer reads it locally)
+ai_evaluation_lab/phase9/private/phase9_evidence.key
+ai_evaluation_lab/phase9/private/phase9_answer_key.json
