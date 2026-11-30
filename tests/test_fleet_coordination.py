@@ -44,6 +44,7 @@ from capri_runtime.proof import (
     ProofReport,
     proof_id_for,
 )
+from capri_runtime.swarm_learning import SwarmSkillLedger
 from capri_runtime.trust_boundary import TrustLevel
 
 
@@ -426,6 +427,70 @@ class FleetCoordinatorTests(unittest.TestCase):
             handler=_handler, verifier=varying_verifier,
         )
         self.assertAlmostEqual(report.snapshot.aggregate_confidence, 0.4, places=3)
+
+
+# ---------------------------------------------------------------------------
+# Skill learning & evolution (the fleet routes by evidence, not just ownership)
+# ---------------------------------------------------------------------------
+
+class SkillLearningTests(unittest.TestCase):
+    def test_route_prefers_primary_owner_without_skill(self) -> None:
+        # No skill ledger / no learned skill -> the accountable primary owner.
+        coord = FleetCoordinator(default_fleet())
+        agent = coord.route(StepSpec("s", "build it", "build"))
+        self.assertEqual(agent.agent_id, "procida")
+
+    def test_route_prefers_proven_agent_with_skill(self) -> None:
+        # Once a non-primary agent has proven skill at a capability, routing
+        # evolves to prefer it over the static primary owner.
+        ledger = SwarmSkillLedger()
+        coord = FleetCoordinator(default_fleet(), skill_ledger=ledger)
+        # Amalfi also holds 'build' but is not its primary owner.
+        ledger.record("amalfi", "build", verified=True, confidence=0.95)
+        agent = coord.route(StepSpec("s", "build it", "build"))
+        self.assertEqual(agent.agent_id, "amalfi")
+
+    def test_run_goal_records_skills_into_ledger(self) -> None:
+        ledger = SwarmSkillLedger()
+        coord = FleetCoordinator(default_fleet(), skill_ledger=ledger)
+        steps = [
+            StepSpec("build", "build it", "build"),
+            StepSpec("test", "test it", "testing", depends_on=("build",)),
+        ]
+        report = coord.run_goal(
+            "g1", steps, actor_id="capri",
+            handler=_handler, verifier=_verifier(VERIFIED, 0.8),
+        )
+        self.assertEqual(report.status, GOAL_VERIFIED)
+        snap = ledger.snapshot()
+        # Each step's routed agent earned a skill at its capability.
+        self.assertIn("build", snap.get("procida", {}))
+        self.assertIn("testing", snap.get("cetara", {}))
+
+    def test_refuted_outcome_halves_skill(self) -> None:
+        ledger = SwarmSkillLedger()
+        ledger.record("amalfi", "build", verified=True, confidence=0.95)
+        before = ledger.skill("amalfi", "build")
+        ledger.record("amalfi", "build", refuted=True)
+        self.assertAlmostEqual(ledger.skill("amalfi", "build"), before * 0.5, places=3)
+
+    def test_learning_is_best_effort_and_never_breaks_run(self) -> None:
+        # A ledger that raises on record must not break the coordination run.
+        class BrokenLedger:
+            def ranked_agents(self, task, agents):
+                return list(agents)
+            def skill(self, agent_id, capability):
+                return 0.0
+            def record_result(self, agent_id, task, report):
+                raise RuntimeError("ledger exploded")
+
+        coord = FleetCoordinator(default_fleet(), skill_ledger=BrokenLedger())
+        report = coord.run_goal(
+            "g1", [StepSpec("build", "build", "build")],
+            actor_id="capri", handler=_handler, verifier=_verifier(VERIFIED),
+        )
+        # The run still completes and verifies despite the broken ledger.
+        self.assertEqual(report.status, GOAL_VERIFIED)
 
 
 if __name__ == "__main__":

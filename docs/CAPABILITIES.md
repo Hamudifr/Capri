@@ -4795,3 +4795,11 @@ run integrity.
 - `run_goal()` - the concrete task flow: authorize → dependency order → route (primary owner first) → idempotency-check → execute → verify → handoff → watcher ring → readback-verify → consensus → snapshot. Aggregate confidence is the weakest verified evidence, never inflated.
 - `tests/test_fleet_coordination.py` - 37 regression tests across roster, dependencies, handoffs, policy gate, consensus, watcher ring, and the end-to-end flow. Composed-primitive suites 121 green.
 - Verified: `Fleet Coordination` registered in `capability_registry.default_registry()`. Committed this turn.
+
+## S283 - Fleet Coordination Skill Learning & Evolution (`capri_runtime/fleet_coordination.py`)
+- `FleetCoordinator(skill_ledger=...)` - attaches a `SwarmSkillLedger`; the fleet now evolves its routing from outcomes.
+- `route()` - prefers the agent with the highest *proven* skill (skill > 0) for the capability; falls back to the accountable primary owner when no skill is learned yet; then to the dispatcher's best-agent search. Routing by evidence, not just static ownership.
+- `_record_learning(step, agent, report)` - folds each step's proof into the ledger after execution: verified outcomes raise skill (EMA-bounded), refuted outcomes halve it. Best-effort; a broken ledger never breaks the run.
+- Evolution verified: route → primary owner before learning, → proven agent after; refuted halves skill (0.95 → 0.475); `run_goal` populates the ledger end-to-end (build→procida, testing→cetara with skills recorded).
+- `tests/test_fleet_coordination.py` - 5 new tests (skill-preferred routing, primary-owner default, run_goal records skills, refuted halves skill, broken ledger is best-effort). 42 tests total.
+- Verified: composed-primitive suites 170 green, zero regressions. Committed this turn.

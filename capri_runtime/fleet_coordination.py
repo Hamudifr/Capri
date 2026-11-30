@@ -764,6 +764,15 @@ class FleetCoordinator:
         # Durable replay store (cross-worker nonce uniqueness) if provided.
         self._replay_store = replay_store
         self._idempotency: set[str] = set()
+        # Skill ledger: the fleet's long-horizon memory. When attached, routing
+        # prefers the agent with the highest *proven* skill for a capability,
+        # so the fleet evolves its routing the more it runs.
+        self._skill_ledger = skill_ledger
+
+    @property
+    def skill_ledger(self):
+        """The attached skill ledger (or None)."""
+        return self._skill_ledger
 
     @property
     def fleet(self) -> tuple[FleetAgent, ...]:
@@ -787,19 +796,53 @@ class FleetCoordinator:
         return self._fleet.get(owner_id) if owner_id else None
 
     def route(self, step: StepSpec) -> FleetAgent | None:
-        """Route a step to its agent: primary owner first, then the dispatcher.
+        """Route a step to its agent: learned skill first, then primary owner.
 
-        A primary owner (if designated) is preferred — one owner per
-        capability, so routing is unambiguous and accountable. Otherwise the
-        swarm dispatcher picks the best capable agent.
+        Evolution: when a skill ledger is attached and at least one capable
+        agent has *proven* skill (skill > 0) for the capability, the
+        highest-skilled agent is preferred — the fleet routes by evidence, not
+        merely by static ownership. When no skill has been learned yet (all
+        zero), the accountable primary owner is the default, so routing stays
+        unambiguous until evidence exists. Falls back to the dispatcher's
+        best-agent search when neither a primary owner nor a skill applies.
         """
+        task = SwarmTask(step.description, step.required_capability)
+        if self._skill_ledger is not None:
+            ranked = self._skill_ledger.ranked_agents(
+                task, tuple(self._dispatcher.agents()))
+            if ranked:
+                best = ranked[0]
+                best_skill = self._skill_ledger.skill(
+                    best.agent_id, step.required_capability)
+                if best_skill > 0.0:
+                    return self._fleet.get(best.agent_id)
+        # No proven skill yet: prefer the accountable primary owner.
         owner = self.primary_owner(step.required_capability)
         if owner is not None:
             return owner
         # Fall back to the dispatcher's best-agent search.
-        task = SwarmTask(step.description, step.required_capability)
         best = self._dispatcher._best_agent(task)
         return self._fleet.get(best.agent_id) if best else None
+
+    def _record_learning(self, step: StepSpec, agent: FleetAgent,
+                         report: ProofReport) -> None:
+        """Fold one step's outcome into the skill ledger (the evolve step).
+
+        Called after a step's proof is produced. Verified outcomes raise the
+        agent's skill at the capability (EMA-bounded); refuted outcomes halve
+        it. This is what lets the fleet learn from every run: the next routing
+        of the same capability prefers the agent the evidence favours.
+        Best-effort: learning never breaks the run.
+        """
+        if self._skill_ledger is None or report is None:
+            return
+        try:
+            from .swarm_learning import SwarmSkillLedger
+            if isinstance(self._skill_ledger, SwarmSkillLedger):
+                task = SwarmTask(step.description, step.required_capability)
+                self._skill_ledger.record_result(agent.agent_id, task, report)
+        except Exception:  # noqa: BLE001 - learning is best-effort, never fatal
+            pass
 
     def _idempotency_key(self, goal_id: str, step_id: str) -> str:
         blob = f"{goal_id}|{step_id}".encode("utf-8")
@@ -928,6 +971,10 @@ class FleetCoordinator:
                 handoff_id=handoff_id_for(goal_id, step.step_id),
                 idempotency_key=key,
             ))
+
+            # Evolve: fold this step's outcome into the skill ledger so the
+            # fleet routes by evidence on the next run.
+            self._record_learning(step, agent, report)
 
             # Verified pipeline execution: a refuted result fails the goal.
             if report.status == REFUTED:
