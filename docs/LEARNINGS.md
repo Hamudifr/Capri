@@ -928,3 +928,47 @@ campaigns)? Encode the answer as an executable, tested model.
 decision, exercise it against the model, and measure the outcome —
 that is what turns a configuration into a verified control.
 
+
+## LL-25 — Awareness, crypto agility, SOAR, vendor risk, cyber insurance, serverless security
+
+Six more domains, all encoded as dependency-free stdlib-only tested
+capability modules (S104–S109). The recurring insight: **security is
+a system of measured behaviors and transferable obligations** —
+humans, algorithms, automation, vendors, insurers, and functions are
+all modeled the same way: state, scoring, and enforceable policy.
+
+1. **Human risk is measurable behavior, not opinion** — susceptibility
+   scores from click/report rates plus training state and recency
+   decay produce per-user risk levels; cohorts aggregate to
+   organizational awareness metrics.
+2. **Crypto agility is lifecycle management** — an algorithm registry
+   with lifecycle statuses (approved/transitional/deprecated/
+   forbidden) drives usage scanning, migration scoring, and policy
+   evaluation; hybrid modes model transitional composites.
+3. **SOAR playbooks are dependency-ordered task graphs** — playbooks
+   execute in dependency order with state tracking; a run's value is
+   the control efficacy it measures, not just the tasks it performs.
+4. **Vendor risk is composite scoring** — assessments, questionnaire
+   completion, contract clause presence, and criticality combine into
+   a vendor risk score with explicit factors.
+5. **Cyber insurance is coverage arithmetic** — limits, sublimits,
+   deductibles, aggregate erosion, and claim-type mapping determine
+   payouts; gap analysis quantifies uninsured exposure.
+6. **Serverless risk is configuration surface** — public exposure,
+   permission scope, trigger trust, payload validation, image size,
+   and secret handling combine into function risk with hardening
+   plans derived from the factors.
+
+**Correction / how to apply:** When extending security capabilities,
+ask: (a) what is the state being measured (susceptibility, algorithm
+status, task state, vendor factors, coverage, config)? (b) what are
+the scoring weights and thresholds? (c) what enforces the policy
+(lifecycle status, dependency order, clause requirements, limits)?
+(d) what is the output (risk level, efficacy, payout, hardening
+plan)? Encode the answer as an executable, tested model.
+
+**Rule:** Every security obligation — human, algorithmic, automated,
+contractual, or insured — is a state with a score. Model the state,
+weight the score, enforce the policy, and the obligation becomes
+auditable.
+

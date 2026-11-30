@@ -1786,3 +1786,94 @@ attack paths are reachability plus value.
   (network_access_control, web_application_firewall,
   attack_simulation, identity_governance, threat_surface,
   attack_path).
+
+## S104 — Security Awareness & Human Factors (`capri_runtime/security_awareness.py`)
+
+Dependency-free awareness toolkit:
+
+- **Susceptibility** — `UserSusceptibility` (click/report rates,
+  training state).
+- **Training** — `TrainingModule`, `TrainingAssignment`,
+  `TrainingCampaign` (completion, overdue tracking).
+- **Reinforcement** — `ReinforcementSchedule` (spaced reinforcement).
+- **Human risk** — `HumanRiskScorer` → `HumanRiskAssessment`
+  (click/report/training/recency scoring, levels).
+- **Cohorts** — `CohortMetrics`, `cohort_metrics`.
+- `AwarenessError`.
+
+## S105 — Crypto Agility & Algorithm Lifecycle (`capri_runtime/crypto_agility.py`)
+
+Dependency-free crypto-agility toolkit:
+
+- **Registry** — `Algorithm`, `AlgorithmStatus`, `AlgorithmRegistry`,
+  `default_registry` (approved/transitional/deprecated/forbidden).
+- **Usage** — `AlgorithmUsage`, `UsageScan` (forbidden/deprecated/
+  unknown classification).
+- **Migration** — `MigrationAssessor` → `MigrationScore` (penalty
+  scoring, levels).
+- **Policy** — `evaluate_policy` → `PolicyVerdict`, `HybridMode`.
+- `CryptoAgilityError`.
+
+## S106 — SOAR / Security Orchestration (`capri_runtime/soar_playbooks.py`)
+
+Dependency-free SOAR toolkit:
+
+- **Playbooks** — `Task` (action, dependencies), `Playbook`
+  (versioned, dependency-ordered task graphs).
+- **Triggers** — `PlaybookTrigger` (event/schedule).
+- **Execution** — `PlaybookExecutor` → `PlaybookRun` (ordered
+  execution, state tracking, failure handling), `TaskState`.
+- **Summaries** — `RunResult`, `summarize_run`.
+- `SOARError`.
+
+## S107 — Third-Party / Vendor Risk (`capri_runtime/vendor_risk.py`)
+
+Dependency-free vendor-risk toolkit:
+
+- **Vendors** — `Vendor` (criticality, data access).
+- **Assessments** — `AssessmentQuestion`, `VendorAssessment`,
+  `score_assessment` → `AssessmentVerdict` (weighted scoring,
+  missing-required penalty).
+- **Questionnaires** — `QuestionnaireTemplate`,
+  `QuestionnaireResponse` (completion).
+- **Contracts** — `ContractClause`, `ContractCheck`.
+- **Composite** — `VendorRiskManager` → `VendorRiskScore` (assessment
+  + criticality + contract clauses).
+- `VendorRiskError`.
+
+## S108 — Cyber Insurance & Risk Transfer (`capri_runtime/cyber_insurance.py`)
+
+Dependency-free cyber-insurance toolkit:
+
+- **Policies** — `CoveragePart` (limit, sublimit), `CyberPolicy`
+  (aggregate limit, deductible, retention, parts, erosion).
+- **Claims** — `ClaimType`, `ClaimScenario`, `PolicyEvaluator` →
+  `ClaimPayout` (sublimit caps, deductible, aggregate bounds).
+- **Aggregation** — `AggregateLimit` (erosion tracking).
+- **Gaps** — `GapAnalysis`, `analyze_gaps` (exposure vs coverage).
+- `InsuranceError`.
+
+## S109 — Serverless / Cloud-Function Security (`capri_runtime/serverless_security.py`)
+
+Dependency-free serverless-security toolkit:
+
+- **Functions** — `ServerlessFunction` (runtime, timeout, exposure
+  flags, permissions, triggers, image size).
+- **Permissions** — `FunctionPermission` (read/write actions).
+- **Triggers** — `EventTrigger`, `evaluate_trigger` →
+  `TriggerVerdict` (source trust, payload validation).
+- **Risk** — `score_function` → `FunctionRisk` (config-factor
+  scoring, levels).
+- **Hardening** — `HardeningAction`, `HardeningPlan`
+  (factor-derived recommendations).
+- `ServerlessError`.
+
+**Principles (LL-25):** Human risk is measurable behavior; crypto
+agility is lifecycle management; SOAR playbooks are dependency-
+ordered task graphs; vendor risk is composite scoring; cyber
+insurance is coverage arithmetic; serverless risk is configuration
+surface.
+
+- Verified: 58 tests across the 6 S104–S109 suites pass
+  (security_awareness, crypto_agility, soar_playbooks, vendor_risk,
+  cyber_insurance, serverless_security).
