@@ -4832,3 +4832,9 @@ run integrity.
 - **Cycle + dangling detection** — `check_planning` runs a sequencing check: a dependency cycle (direct/transitive, incl. self-loops) or a dangling reference (a dependency to an action id not present as a key) makes the plan structurally unexecutable.
 - **Contradiction weighting** — when `plan_verified=True`, a sequencing defect is flagged as a contradiction (`contradiction:verification-claim-with-<defect>`), weighted above a plain omission in `score_reasoning_risk`. An unverified plan with a cycle gets the defect but no contradiction.
 - Verified: linear chain passes; self-loop, 2-node cycle, 3-node cycle, and dangling dependencies all detected; cycle contradiction (50) > unverified cycle (40). 11 new tests (35 in suite); full suite 6926, zero new failures. Committed this turn.
+
+## S288 - Self-Consistency Verification (capri_runtime/self_consistency.py)
+- **SelfConsistencyVerifier** - wraps any `ProofVerifier` (or callable) and runs `samples` independent verification passes, deriving a consensus from the majority. Drop-in for the `ProofVerifier` protocol (`name` + `verify(claim, ctx) -> ProofReport`).
+- **Soundness** - majority decides (VERIFIED only on strict majority); ties and minority-verified outcomes downgrade to PARTIAL; consensus confidence is the mean of the verified sample scores, capped at the claim's own confidence (never-inflate).
+- **SelfConsistencyDetail** - per-sample breakdown: status counts, verified share, verified scores, consensus confidence.
+- Found via internet search (Wang et al. 2022, self-consistency decoding). 15 tests; proof+self-consistency suites 41 green. Registered in `default_registry()`. Committed this turn.
