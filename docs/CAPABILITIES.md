@@ -1693,3 +1693,96 @@ client-side security is content policy plus trust boundaries.
 - Verified: 71 tests across the 6 S92–S97 suites pass
   (risk_quantification, data_loss_prevention, policy_as_code,
   insider_threat, business_continuity, client_side_security).
+
+## S98 — Network Access Control (`capri_runtime/network_access_control.py`)
+
+Dependency-free NAC toolkit:
+
+- **Posture** — `PostureSignal`, `DevicePosture` (weighted posture
+  score, failed signals).
+- **Decisions** — `NACEngine` → `NACDecision` (allow/deny/quarantine
+  from posture vs segment policy).
+- **Segments** — `Segment`, `SegmentPolicy` (min posture, allowed
+  device types).
+- **Sessions** — `AccessSession`, `NACSessionManager` (admit,
+  revoke, revoke-device).
+- `NACError`.
+
+## S99 — Web Application Firewall (`capri_runtime/web_application_firewall.py`)
+
+Dependency-free WAF toolkit:
+
+- **Requests** — `HTTPRequest` (method/path/query/headers/body,
+  concatenated for matching).
+- **Rules** — `WAFRule` (signature + action), `WAFRuleSet`,
+  `default_rule_set` (SQLi, XSS, traversal, injection, scanners).
+- **Evaluation** — `WAFEngine` → `WAFVerdict` (block/log/allow,
+  matched rules, attack classes).
+- **Bypass** — `detect_bypass` → `BypassVerdict` (double-encoding,
+  case-variation, encoding-variant signals).
+- `WAFError`.
+
+## S100 — Breach & Attack Simulation (`capri_runtime/attack_simulation.py`)
+
+Dependency-free BAS toolkit:
+
+- **Models** — `AttackTechnique` (prerequisites, impact),
+  `AttackStep`, `Control` (detects/prevents technique classes).
+- **Simulation** — `AttackSimulation` (step execution, detection/
+  prevention attribution, success, detection coverage).
+- **Campaigns** — `Campaign`, `SimulationReport` (control efficacy,
+  validated controls, summary).
+- `AttackSimulationError`, `StepResult`.
+
+## S101 — Identity Governance (`capri_runtime/identity_governance.py`)
+
+Dependency-free IGA toolkit:
+
+- **Entitlements** — `Entitlement`, `Role`, `RoleMiner` (shared
+  pattern mining, candidate roles).
+- **Certifications** — `AccessCertification`, `CertificationItem`,
+  `CertificationCampaign` (approve/revoke items, verdicts).
+- **SoD** — `SodRule`, `SodChecker` → `SodViolation` (conflicting
+  permission pairs).
+- **Analysis** — `OrphanAccount`, `IGAAnalyzer` → `IGAFinding`
+  (orphan/excessive-access detection, findings).
+- `IGAError`.
+
+## S102 — Threat Surface Management (`capri_runtime/threat_surface.py`)
+
+Dependency-free TSM toolkit:
+
+- **Inventory** — `Asset`, `AssetInventory` (dedup, merge, by-kind).
+- **Exposure** — `ExposureFactor`, `ExposureAssessor` →
+  `AssetExposure` (weighted factor scoring, levels).
+- **Reduction** — `RemediationAction`, `SurfaceReduction` (before/
+  after measurement, percent).
+- **Management** — `ThreatSurfaceManager` (discover, total exposure,
+  top exposed, apply_remediation, surface_delta).
+- `TSMError`.
+
+## S103 — Attack Path Analysis (`capri_runtime/attack_path.py`)
+
+Dependency-free attack-path toolkit:
+
+- **Graphs** — `AttackNode` (value, compromise cost), `AttackGraph`
+  (nodes + edges).
+- **Reachability** — `is_reachable`, `all_paths` (BFS reachability,
+  simple-path enumeration), `PathVerdict`.
+- **Blast radius** — `blast_radius` → `BlastRadius` (downstream
+  affected set, total value).
+- **Critical paths** — `AttackPath` (risk = value weight / cost),
+  `CriticalPathFinder` (shortest cost-weighted paths, ranked
+  critical paths).
+- `AttackPathError`.
+
+**Principles (LL-24):** NAC is posture plus policy; a WAF is a
+signature engine plus a bypass detector; attack simulation validates
+controls, not just configs; identity governance is entitlements plus
+review; threat surface is inventory plus exposure plus reduction;
+attack paths are reachability plus value.
+
+- Verified: 60 tests across the 6 S98–S103 suites pass
+  (network_access_control, web_application_firewall,
+  attack_simulation, identity_governance, threat_surface,
+  attack_path).

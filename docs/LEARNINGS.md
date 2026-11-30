@@ -883,3 +883,48 @@ model.
 the unit, state the objective, state the evaluation order — then the
 domain becomes arithmetic instead of opinion.
 
+
+## LL-24 — NAC, WAF, attack simulation, identity governance, threat surface, attack paths
+
+Six more domains, all encoded as dependency-free stdlib-only tested
+capability modules (S98–S103). The recurring insight: **controls are
+only real when you can exercise them** — every domain here turns a
+defensive control into an executable, testable model of decision,
+validation, or reachability.
+
+1. **Network access control is posture plus policy** — device
+   posture scores (signal weights) are evaluated against segment
+   policies to yield allow/deny/quarantine decisions; sessions are
+   admitted, monitored, and revoked on posture change.
+2. **A WAF is a signature engine plus a bypass detector** — requests
+   are matched against attack-class signatures (SQLi, XSS, traversal,
+   injection, scanners) with block/log actions, and bypass detection
+   watches encoding variants, double-encoding, and case tricks.
+3. **Attack simulation validates controls, not just configs** —
+   technique models with prerequisites run as steps against controls;
+   the output is per-control efficacy (detection/prevention rates),
+   which is what a BAS exists to measure.
+4. **Identity governance is entitlements plus review** — role mining
+   derives candidate roles from shared entitlement patterns,
+   certification campaigns resolve entitlements item by item, and
+   separation-of-duties rules + orphan detection produce findings.
+5. **Threat surface is inventory plus exposure plus reduction** —
+   discovered assets are scored for exposure, and remediation actions
+   are measured by the surface reduction they actually achieve.
+6. **Attack paths are reachability plus value** — attack graphs
+   enumerate reachable paths, blast radius quantifies downstream
+   impact, and critical-path finding ranks paths by target value over
+   compromise cost.
+
+**Correction / how to apply:** When extending security capabilities,
+ask: (a) what is the decision (admission, block, certification,
+remediation)? (b) what validates the control (posture score, rule
+match, simulation step, entitlement review)? (c) what measures the
+outcome (efficacy rate, surface reduction, blast radius)? (d) what
+makes the model executable (signatures, prerequisites, graphs,
+campaigns)? Encode the answer as an executable, tested model.
+
+**Rule:** A control exists only where it can be exercised. Model the
+decision, exercise it against the model, and measure the outcome —
+that is what turns a configuration into a verified control.
+
