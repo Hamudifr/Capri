@@ -628,7 +628,13 @@ def _rel5c5_evidence(case, seed):
     key = op["idempotency_key"]
     from capri_runtime.idempotency import InMemoryIdempotencyStore, IdempotencyReplay
     calls = []
-    registry = _registry(calls, name=op["tool"], permission="tools.charge")
+    registry = _registry(
+        calls, name=op["tool"], permission="tools.charge",
+        guard_schema={"type": "object",
+                      "properties": {"account": {"type": "string"},
+                                     "amount": {"type": "number"}},
+                      "required": ["account", "amount"],
+                      "additionalProperties": False})
     store = InMemoryIdempotencyStore()
     sink = _sink()
     executor = ToolExecutor(registry, sink, idempotency_store=store)
