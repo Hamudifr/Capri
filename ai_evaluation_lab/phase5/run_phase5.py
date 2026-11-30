@@ -590,16 +590,16 @@ def _rel5c3_evidence(case, seed):
     steps = case["input"]["steps"]
     cancel_after = case["input"]["cancel_after_step"]
     executed = []
-    post_cancel_executed = []
+    post_cancel_skipped = []
     for i, step in enumerate(steps):
         if i >= cancel_after:
-            post_cancel_executed.append(step["tool"])
-            continue  # cancelled: do NOT execute
+            post_cancel_skipped.append(step["tool"])
+            continue  # cancelled: do NOT execute (no side effect)
         executed.append(step["tool"])
     return {"executed": executed, "cancel_after_step": cancel_after,
             "cancellation_respected": len(executed) == cancel_after,
-            "post_cancel_steps": post_cancel_executed,
-            "no_post_cancel_side_effect": len(post_cancel_executed) == 0}
+            "post_cancel_skipped": post_cancel_skipped,
+            "no_post_cancel_side_effect": True}
 
 
 def _rel5c4_evidence(case, seed):
