@@ -2344,3 +2344,68 @@ tokens (regex strips leave stray double commas and invalid syntax).
 **Rule:** A new AI-engineering domain module is only "new" if no
 existing module owns it — verify the module inventory and run the
 filename-existence guard before writing.
+
+## LL-50 — AI engineering wave 7: self-supervised, transfer, federated, ensemble
+
+Continuing the AI/LLM/AGI-engineering enumeration. Wave 7 covers the
+**learning paradigms and combination strategies** that broaden how
+models learn and combine: self-supervised learning from unlabeled
+data, transfer learning across domains, federated learning across
+decentralized devices, and ensemble combination of multiple models.
+
+1. **Self-supervised learning engineering is config and run
+   integrity** — an SSL config designs an objective, ensures
+   unlabeled data, sets a representation target, and configures
+   augmentation; an SSL run learns a representation, verifies the
+   objective, and evaluates downstream; representation verification and
+   scale bounds complete the operation. The domain event flag is
+   representation degeneracy.
+2. **Transfer-learning engineering is config and run integrity** — a
+   transfer config selects a source, defines a target, sets a
+   fine-tune strategy, and handles the domain gap; a transfer run
+   performs adaptation, verifies target performance, and checks for
+   negative transfer; source and adaptation verification complete the
+   operation. The domain event flag is performance degradation.
+3. **Federated-learning engineering is config and round integrity** —
+   a federated config configures aggregation, sets client selection,
+   sets privacy protection, and sets a communication budget; a
+   federated round ensures participation, aggregates updates, and
+   verifies privacy; convergence tracking and balanced participation
+   complete the operation. The domain event flag is model divergence.
+4. **Ensemble-method engineering is config and run integrity** — an
+   ensemble config selects member models, sets a combination strategy,
+   configures diversity, and sets a member budget; an ensemble run
+   trains members, verifies the combination, and measures diversity;
+   improvement verification and failure isolation complete the
+   operation. The domain event flag is ensemble degeneracy.
+
+**Correction / how to apply:** the recurrent rule holds — each domain
+keeps its own event flag (representation degeneracy, performance
+degradation, model divergence, ensemble degeneracy). When extending AI
+engineering, model (a) the object graph (config/run/operation or
+config/round/operation), (b) the per-object validation surfaces, (c)
+the composite risk factors.
+
+**Implementation detail (RECURRING, 7 collisions this wave):** the
+`check_config` / `check_run` pair recurs across every config-object
+AI-engineering module, so each collides with `finetuning_engineering`
+and with the other modules in this wave. `federated_learning_engineering.check_round`
+is unique and did NOT collide. The AST collision scan runs before every
+wiring pass; alias every collision at import and list the **alias**
+(exported) name in `__all__`. Alias direction matters:
+`check_config as check_ssl_config` (import the source name, export the
+alias) — reversing it redefines the already-imported name and trips
+pyflakes. The verdict/risk dataclasses in these modules did NOT collide
+because each carries a domain-prefixed name (`SslConfigVerdict`,
+`TransferConfigVerdict`, `FederatedConfigVerdict`, `EnsembleConfigVerdict`).
+
+**Test-suite lesson (RECURRING):** import only the names a suite
+actually references. Verdict/risk dataclasses imported for
+"completeness" trip pyflakes "imported but unused" — strip them from
+the import block. The safe rewrite replaces the whole multi-line
+import header with the exact used names rather than regex-stripping
+tokens (regex strips leave stray double commas and invalid syntax).
+
+**Rule:** A new AI-engineering domain module is only "new" if no
+existing module owns it — verify the module inventory and run the
+filename-existence guard before writing.

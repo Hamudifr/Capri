@@ -4484,3 +4484,78 @@ integrity.
 - Verified: 72 tests across the 4 S241–S244 suites pass\
   (reinforcement_learning_engineering, preference_alignment_engineering,\
   context_engineering, mixture_of_experts_engineering). 7 collisions aliased.
+
+## S245–S248: Self-supervised, transfer, federated, and ensemble engineering
+
+### S245 — Self-supervised learning engineering
+- **Config** — `SslConfig(config_id, objective_designed, unlabeled_data_available,\
+  representation_target_set, augmentation_configured)`,\
+  `check_config` → `SslConfigVerdict` (objective-undesigned, data-unavailable,\
+  target-unset, augmentation-unconfigured).
+- **Run** — `SslRun(run_id, config, representation_learned, objective_verified,\
+  downstream_evaluated)`, `check_run` → `SslRunVerdict`\
+  (representation-unlearned, objective-unverified, downstream-unevaluated).
+- **Risk** — `score_self_supervised_risk(operation, config_verdict,\
+  run_verdict, degenerate)` → `SelfSupervisedRisk` (representation-degeneracy 30,\
+  config/run 20/reason, representation 15, scale 10).
+- `SelfSupervisedEngineeringError`.
+- **Collision note:** `check_config` and `check_run` collide and are\
+  aliased as `check_ssl_config` and `check_ssl_run`.
+
+### S246 — Transfer-learning engineering
+- **Config** — `TransferConfig(config_id, source_selected, target_defined,\
+  finetune_strategy_set, domain_gap_handled)`, `check_config` →\
+  `TransferConfigVerdict` (source-unselected, target-undefined,\
+  strategy-unset, domain-gap-unhandled).
+- **Run** — `TransferRun(run_id, config, adaptation_performed,\
+  target_performance_verified, negative_transfer_checked)`,\
+  `check_run` → `TransferRunVerdict` (adaptation-unperformed,\
+  performance-unverified, negative-transfer-unchecked).
+- **Risk** — `score_transfer_risk(operation, config_verdict, run_verdict,\
+  degradation)` → `TransferRisk` (performance-degradation 30,\
+  config/run 20/reason, source 15, adaptation 10).
+- `TransferLearningEngineeringError`.
+- **Collision note:** `check_config` and `check_run` collide and are\
+  aliased as `check_transfer_config` and `check_transfer_run`.
+
+### S247 — Federated-learning engineering
+- **Config** — `FederatedConfig(config_id, aggregation_configured,\
+  client_selection_set, privacy_protection_set, communication_budget_set)`,\
+  `check_config` → `FederatedConfigVerdict` (aggregation-unconfigured,\
+  client-selection-unset, privacy-protection-unset,\
+  communication-budget-unset).
+- **Round** — `FederatedRound(round_id, config, clients_participated,\
+  updates_aggregated, privacy_verified)`, `check_round` →\
+  `FederatedRoundVerdict` (participation-absent, updates-unaggregated,\
+  privacy-unverified).
+- **Risk** — `score_federated_risk(operation, config_verdict,\
+  round_verdict, divergence)` → `FederatedRisk` (model-divergence 30,\
+  config/round 20/reason, convergence 15, participation 10).
+- `FederatedLearningEngineeringError`.
+- **Collision note:** `check_config` collides and is aliased as\
+  `check_federated_config`. `check_round` is unique (no alias).
+
+### S248 — Ensemble-method engineering
+- **Config** — `EnsembleConfig(config_id, member_models_selected,\
+  combination_strategy_set, diversity_configured, member_budget_set)`,\
+  `check_config` → `EnsembleConfigVerdict` (members-unselected,\
+  combination-unset, diversity-unconfigured, member-budget-unset).
+- **Run** — `EnsembleRun(run_id, config, members_trained,\
+  combination_verified, diversity_measured)`, `check_run` →\
+  `EnsembleRunVerdict` (members-untrained, combination-unverified,\
+  diversity-unmeasured).
+- **Risk** — `score_ensemble_risk(operation, config_verdict, run_verdict,\
+  degeneracy)` → `EnsembleRisk` (ensemble-degeneracy 30, config/run 20/reason,\
+  improvement 15, failure 10).
+- `EnsembleEngineeringError`.
+- **Collision note:** `check_config` and `check_run` collide and are\
+  aliased as `check_ensemble_config` and `check_ensemble_run`.
+
+**Principles (LL-50):** self-supervised learning is config and run
+integrity; transfer learning is config and run integrity; federated
+learning is config and round integrity; ensemble methods is config and
+run integrity.
+
+- Verified: 72 tests across the 4 S245–S248 suites pass\
+  (self_supervised_engineering, transfer_learning_engineering,\
+  federated_learning_engineering, ensemble_engineering). 7 collisions aliased.
