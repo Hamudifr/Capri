@@ -4645,3 +4645,6 @@ run integrity.
 - `OverrideVerdict` / `OverrideSignal` / `OverrideSeverity` - verdict with matched signals, weights, categories and severity (NONE/LOW/MEDIUM/HIGH); any signal means not clean; HIGH sanitizes the value.
 - `InstructionOverrideConfig` - policy knobs (enabled, strip-on-high, sanitize-on-medium, signal-report cap).
 - `check_instruction_override` / `score_override_risk` - verdict validation and operational risk scoring (HIGH >= 60).
+
+## S265 (Evaluation 2.0) - Permission-Denial Auditing (`capri_runtime/tools.py`)
+- `ToolExecutor.execute` - a `PermissionDeniedError` now records an audit event (`permission_denied` / `host_lacks_permission`) with a best-effort argument digest, closing the security-observability gap where denials were raised silently.
