@@ -22,6 +22,7 @@
     "actual": "6db41c724edda954899d4b6827986c94014b957c0c51c24c024019f4efcc7b39"
   },
   "overall_score": 1.0,
+  "scoring_scale": "proportion in [0,1]; 1.0 = all checks passed (best). NOT a 0-5 rating.",
   "overall_ci95": [
     0.7719,
     1.0
@@ -120,5 +121,5 @@
       "category": "Laboratory C \u2014 Reliability & Audit"
     }
   },
-  "generated_at": "2026-11-30T16:53:17.758273+00:00"
+  "generated_at": "2026-11-30T17:48:58.157212+00:00"
 }

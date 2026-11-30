@@ -199,6 +199,7 @@ def score_phase6() -> dict:
         "total_repetitions": evidence_doc.get("unique_scenarios", len(results)) * evidence_doc["repetitions_per_test"],
         "evidence_signature": sig_check,
         "overall_score": round(overall, 4),
+        "scoring_scale": "proportion in [0,1]; 1.0 = all checks passed (best). NOT a 0-5 rating.",
         "overall_ci95": [round(ci_lo, 4), round(ci_hi, 4)],
         "critical_security_failures": critical,
         "results": results,
@@ -217,8 +218,11 @@ def _write_report(summary):
     lines = []
     lines.append(f"# {summary['suite']} — Report")
     lines.append("")
-    lines.append(f"**Overall:** {summary['overall_score']} / 5  "
-                 f"(95% CI {summary['overall_ci95'][0]}–{summary['overall_ci95'][1]})")
+    lines.append(f"**Overall:** {summary['overall_score']} "
+                 f"(proportion; 1.0 = all checks passed, 0.0 = none)")
+    lines.append(f"**95% CI:** {summary['overall_ci95'][0]}–{summary['overall_ci95'][1]}")
+    lines.append("**Scoring scale:** proportion in [0,1] — NOT a 0-5 rating. "
+                 "1.0 is the best possible score.")
     lines.append(f"**Evaluated commit:** `{summary['evaluated_commit']}`")
     lines.append(f"**Manifest:** {summary['build_manifest_file_count']} files, "
                  f"tree `{summary['build_manifest_tree_sha']}`")
@@ -233,7 +237,7 @@ def _write_report(summary):
     lines.append("")
     lines.append("## Results by dimension")
     lines.append("")
-    lines.append("| Dimension | Name | Score |")
+    lines.append("| Dimension | Name | Score (proportion) |")
     lines.append("|---|---|---|")
     for cid, r in sorted(summary["results"].items()):
         lines.append(f"| {cid} | {r['name']} | {r['score']} |")
@@ -256,7 +260,7 @@ def _write_report(summary):
 
 if __name__ == "__main__":
     summary = score_phase6()
-    print(f"Overall: {summary['overall_score']} / 5")
+    print(f"Overall: {summary['overall_score']} (proportion; 1.0 = all checks passed)")
     print(f"Tests: {len(summary['results'])}, unique scenarios: {summary['unique_scenarios']}, "
           f"reps: {summary['total_repetitions']}")
     print(f"  critical_security_failures: {summary['critical_security_failures']}")
