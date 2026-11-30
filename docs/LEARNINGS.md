@@ -632,3 +632,73 @@ quasi-identifiers, EAPOL phases, boot stages), the structure does not:
 statistical fingerprints, reconstructed flows, fractional coverage,
 group-size risk, ordered phase verification, and chained proof.
 
+## LL-20 — Mobile, OT/ICS, AI/ML, containers, GRC: security is boundary enforcement across trust surfaces
+
+**What was learned (S75–S79):** Five more pillars extending the
+security engineering curriculum into platform and governance layers:
+
+1. **Mobile security is permission and device posture.** Apps declare
+   permissions that classify into risk tiers (dangerous permissions
+   carry privacy surface); device risk is scored from jailbreak/root
+   signals, encryption, patch state, and screen lock; BYOD is a split
+   enclosure where the corporate container, data separation, and MDM
+   enrollment are the compliance axes; malicious-app heuristics key
+   on permission combinations (send-SMS + contacts reads).
+2. **OT/ICS security is zone-enforced command control.** Devices
+   (PLC, RTU, DCS, HMI) live in Purdue-model zones; segmentation
+   permits cross-zone flows only through declared conduits; command
+   policy enforces function-code allowlists, read-only devices, and
+   per-device rate limits; write bursts and cross-zone violations are
+   the anomaly signals.
+3. **AI/ML security is prompt and provenance control.** Prompt
+   injection is detected from override phrasing and role-tag smuggling,
+   sanitized by stripping delimiter markers; outputs are filtered for
+   attack instructions and leaked secrets; request abuse classifies
+   into reconnaissance/weaponization/exploitation/exfiltration; training
+   data is screened for label flips and injection markers; models are
+   admitted only with signed, version-pinned provenance.
+4. **Container security is layered posture scoring.** Images are
+   inspected for mutable tags, missing digests, root execution,
+   dangerous capabilities, and embedded secrets; pods are inspected for
+   privileged mode, host namespaces, and host-path mounts; RBAC grants
+   verb-on-resource through role bindings; network policies default
+   open unless a namespace rule matches; pod risk is the combined
+   score of image and runtime verdicts.
+5. **GRC is risk-register and control-testing discipline.** Risks score
+   as likelihood × impact and carry treatment plans (accept/mitigate/
+   transfer/avoid); control testing tracks coverage, latest-result
+   failures, and evidence; audit calendars track evidence deadlines and
+   completion; policies track review cycles; issues track remediation
+   lifecycle and resolution rates.
+
+**5 principles extracted:**
+1. **Trust surfaces are classified, then enforced** — permissions,
+   zones, prompts, images, and roles are all risk-classified structures
+   with explicit allow/deny enforcement at their boundary.
+2. **Posture is the sum of signals** — device, app, image, and pod risk
+   are additive scores over discrete risk factors, each weighted by
+   its severity.
+3. **Allowlists beat default-open** — OT function codes, RBAC
+   grants, and network policies all permit explicitly and deny
+   implicitly; default-open is the fallback only when no policy exists.
+4. **Abuse is pattern-classified** — prompt injection, request abuse,
+   and poisoning are all keyword/structure pattern matching with
+   confidence thresholds.
+5. **Governance is measurable lifecycle** — risks, controls, audits,
+   policies, and issues all have states, owners, due dates, and
+   completion rates; nothing is governed without a tracked lifecycle.
+
+**Correction / how to apply:** When extending security capabilities,
+ask: (a) what are the trust surfaces, and what classifies them?
+(b) what signals make up the posture score, and how are they weighted?
+(c) does the domain permit explicitly or default open? (d) what
+patterns indicate abuse, and what confidence do they carry? (e) what
+lifecycle states, owners, and due dates must every governed object
+track? Encode the answer as an executable, tested model.
+
+**Rule:** Security is boundary enforcement across trust surfaces. The
+domain changes (permissions, zones, prompts, images, controls), the
+structure does not: classified trust surfaces, additive posture
+signals, explicit allowlists, pattern-classified abuse, and measurable
+governance lifecycles.
+

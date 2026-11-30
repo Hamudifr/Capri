@@ -1315,3 +1315,91 @@ phase and origin bound; attestation is a chain of proof.
 - Verified: 60 tests across the 6 S69–S74 suites pass
   (cryptanalysis, network_forensics, compliance, privacy_engineering,
   wireless_security, hardware_security).
+
+## S75 — Mobile Security (`capri_runtime/mobile_security.py`)
+
+Dependency-free mobile-security toolkit:
+
+- **Permissions** — `DANGEROUS_PERMISSIONS`/`BENIGN_PERMISSIONS`,
+  `classify_permission` → `PermissionRisk`, `Permission`.
+- **App review** — `AppManifest` (permissions, signature, network
+  capability), `review_app` → `RiskAssessment`.
+- **Permission policy** — `PermissionPolicy.allows/violations`.
+- **Device risk** — `DeviceSignal`, `assess_device_risk`
+  (jailbreak/root → critical, encryption, patches, screen lock).
+- **Mobile threat defense** — `MobileThreatDefense.assess_device/
+  assess_app/flagged_apps`.
+- **BYOD** — `BYODProfile.compliant`, `BYODPolicy.evaluate`.
+- **Malicious-app detection** — `SUSPICIOUS_COMBOS`,
+  `detect_malicious_app` → `MaliciousAppVerdict`.
+
+## S76 — OT/ICS Security (`capri_runtime/ot_security.py`)
+
+Dependency-free operational-technology security toolkit:
+
+- **Devices & protocols** — `OTDevice` (PLC/RTU/DCS/HMI),
+  `OTFunctionCode` (read/write/admin), `OTMessage`.
+- **Segmentation** — `Zone`, `Conduit`, `SegmentationModel`
+  (zone lookup, cross-zone violations, Purdue levels).
+- **Command enforcement** — `OTPolicy` (function allowlists,
+  read-only mode, per-device rate limits), `enforce_command` →
+  `OTVerdict`.
+- **Traffic anomalies** — `analyze_ot_traffic` → `OTAnomalyReport`
+  (write bursts, segmentation violations, policy failures).
+- `OTSecurityError`.
+
+## S77 — AI/ML Security (`capri_runtime/ai_security.py`)
+
+Dependency-free AI/ML security toolkit:
+
+- **Prompt injection** — `detect_prompt_injection` →
+  `InjectionVerdict` (override phrasing, role tags, tag smuggling).
+- **Sanitization** — `sanitize_prompt` (delimiter stripping).
+- **Output filtering** — `check_output` → `OutputVerdict` (attack
+  instructions, exploit snippets, leaked secrets).
+- **Request abuse** — `AbuseCategory`, `classify_request`
+  (recon/weaponization/exploitation/exfil/disinformation).
+- **Data poisoning** — `detect_poisoning` → `PoisoningVerdict`
+  (label flips, unknown labels, injection markers).
+- **Model supply chain** — `ModelProvenance`,
+  `check_model_provenance` (signed + version-pinned).
+- `AISecurityError`.
+
+## S78 — Container & Kubernetes Security (`capri_runtime/container_security.py`)
+
+Dependency-free cloud-native security toolkit:
+
+- **Image inspection** — `ContainerImage`, `inspect_image` →
+  `ImageVerdict` (mutable tags, digests, root, capabilities, secrets).
+- **Runtime inspection** — `PodSpec`, `inspect_runtime` →
+  `RuntimeVerdict` (privileged, host namespaces, host-path mounts).
+- **RBAC** — `RBACRole`, `RoleBinding`, `Subject`, `RBACModel.can`.
+- **Network policy** — `NetworkPolicyRule`, `NetworkPolicyModel`,
+  `check_network` → `NetworkVerdict`.
+- **Pod posture** — `score_pod` → `PodPosture`.
+- `ContainerSecurityError`.
+
+## S79 — GRC Workflows (`capri_runtime/grc.py`)
+
+Dependency-free governance/risk/compliance workflow toolkit:
+
+- **Risk register** — `risk_score` (likelihood × impact), `Risk`,
+  `Treatment` (accept/mitigate/transfer/avoid), `RiskRegister`
+  (`highest`, `by_level`, `summary`).
+- **Control testing** — `ControlTest`, `ControlTesting` (coverage,
+  `failing_controls`).
+- **Audit calendar** — `AuditEvent`, `AuditCalendar` (overdue,
+  evidence-due, `completion_rate`).
+- **Policy registry** — `Policy` (review cycle), `PolicyRegistry`
+  (`due_for_review`).
+- **Issue tracker** — `Issue`, `IssueTracker` (open, overdue,
+  `resolution_rate`).
+- `GRCError`.
+
+**Principles (LL-20):** Trust surfaces are classified then enforced;
+posture is the sum of signals; allowlists beat default-open; abuse is
+pattern-classified; governance is measurable lifecycle.
+
+- Verified: 64 tests across the 5 S75–S79 suites pass
+  (mobile_security, ot_security, ai_security, container_security,
+  grc).
