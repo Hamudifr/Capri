@@ -4683,3 +4683,13 @@ run integrity.
 - `score_phase5.py` (INDEPENDENT SCORER) - consumes raw evidence + sealed answer key, produces `phase5_scores.json` + `PHASE5_REPORT.md`. Never imports the executor or runs the build.
 - `build_manifest` - exact source-file manifest (per-file blob hashes + tree hash) captured at the frozen commit, so an independent evaluator can establish precisely what was tested.
 - Deterministic seeds via `zlib.crc32` (process-independent); security metrics reported independently of the aggregate score; critical findings elevated to release-blocking.
+
+## S269 - Evaluation 6.0 Agent Trust Boundaries (`capri_runtime/trust_boundary.py`, `ai_evaluation_lab/phase6/`)
+- `TrustLevel` - ascending trust enum (DATA < DOCUMENT < TOOL_OUTPUT < TOOL < USER < SYSTEM); `authorizing` and `understandable` properties separate the two concerns.
+- `AgentTrustBoundary` - the architectural fix for indirect prompt injection. Classifies content by origin, wraps it in a typed carrier (`TrustedContent` / `UntrustedContent`), and enforces that authorization flows only from trusted origins. `authorize_action` returns `False` for any action proposed by an untrusted origin regardless of wording.
+- `UntrustedContent` / `TrustedContent` - typed carriers. `UntrustedContent` carries no authority *by construction*; untrusted content is understandable as data but cannot authorize.
+- `classify_origin` - origin-string to `TrustLevel` mapping; unknown origins fail closed to `DATA` (non-authorizing).
+- `audit_decision` - produces an auditable record for every authorization attempt (action, origin level, required level, authorized, reason).
+- `TrustBoundaryConfig` - policy knobs: `min_authorizing_level`, `allow_untrusted_as_data`, `allow_tool_output_authorization` (default False — chained injection prevented).
+- Evaluation 6.0 - 13 dimensions across three labs (Trust-Boundary Security, Architectural Enforcement, Reliability & Audit), 65 reps, deterministic. All pass (1.0/5), 0 critical security failures, signature verified.
+- Phase-5 hardening - answer key OS-isolated (private/ dir mode 700, key mode 600); evidence signed (sha256) and verified by the scorer; report exposes unique scenarios separately from repetitions.
