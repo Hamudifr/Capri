@@ -1481,3 +1481,57 @@ identifier scan *and* the existing module inventory.
 **Rule:** A domain is covered only if a module that owns it exists —
 verify module filenames, not just identifier strings, before starting
 a new wave.
+
+## LL-36 — Market/trading, recommendation/ad-tech, storage/data-at-rest, MLOps/AI-ops, chemical/biological/clinical, and statistical/census security
+
+Six more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules.
+
+1. **Market and trading-system security is order and market-data
+   integrity** — order-entry signature/authentication, market-data
+   feed sequence and transport posture, settlement match/confirm/
+   reconcile, and market risk.
+2. **Recommendation and ad-tech security is delivery integrity and
+   manipulation resistance** — ad impressions (HTTPS, click validity,
+   viewability), ad bids (signature, auction verification),
+   recommendation profiles (consent, manipulation, explainability,
+   filter bubbles), bot-traffic posture, and ad-tech risk.
+3. **Storage and data-at-rest security is encryption and exposure
+   hygiene** — volumes (encryption, key wrapping, access, snapshots),
+   object buckets (public read/write, versioning, encryption),
+   snapshot consistency and restore testing, and storage risk.
+4. **MLOps and AI-operations security is pipeline and registry
+   governance** — training-pipeline signing/data-provenance/
+   reproducibility, model-registry signing and approval, inference-
+   service access/validation/logging, and MLOps risk.
+5. **Chemical, biological, and clinical-trial security is agent
+   accountability and data integrity** — hazardous-agent
+   accountability/access/inventory, bio-sample chain of custody and
+   transport, clinical-trial data integrity and consent, and bio
+   risk.
+6. **Statistical and census-data security is confidentiality and
+   tabulation integrity** — census-operation collection security and
+   confidentiality, statistical-disclosure controls, tabulation
+   verification, re-identification posture, and statistics risk.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (order/feed/settlement,
+impression/bid/profile, volume/bucket/snapshot,
+pipeline/registry-entry/service, agent/sample/trial,
+census/control/tabulation)? (b) what validates it (order signing,
+bid verification, volume encryption, pipeline signing, agent
+accountancy, disclosure controls)? (c) what are the risk factors?
+Encode the answer as an executable, tested model.
+
+**Rule:** Every security domain is an object model with validation
+rules. Model the objects and their validation, and the domain's
+integrity becomes auditable.
+
+**Implementation detail:** Model classes that carry an identity
+field need a `__post_init__` guard (empty-id rejection) even when the
+validation logic lives entirely in the `check_*` functions — the
+model's own construction is the first integrity boundary.
+
+**Rule:** A new domain module is only "new" if no existing module
+owns it — check the module inventory before writing, and restore any
+file the scan failed to flag as covered.

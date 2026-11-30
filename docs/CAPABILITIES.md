@@ -3049,3 +3049,119 @@ material assurance.
 - Verified: 128 tests across the 6 S164–S169 suites pass
   (energy_security, siem_security, vuln_disclosure_security,
   pentest_security, voting_security, nuclear_security).
+
+## S170–S175: Market/trading, recommendation/ad-tech, storage/data-at-rest, MLOps/AI-ops, chemical/biological/clinical, and statistical/census security
+
+### S170 — Market and trading-system security
+- **Orders** — `TradingOrder(order_id, symbol, quantity, price,
+  signed, authenticated)`, `check_order` → `OrderVerdict`
+  (order-unsigned, order-unauthenticated).
+- **Feeds** — `MarketDataFeed(feed_id, sequence_gap_free, encrypted,
+  authenticated, last_sequence)`, `check_feed` → `FeedVerdict`
+  (feed-sequence-gap, feed-unencrypted, feed-unauthenticated).
+- **Settlement** — `SettlementRecord(settlement_id, matched,
+  confirmed, reconciled)`, `check_settlement` → `SettlementVerdict`
+  (settlement-unmatched, settlement-unconfirmed,
+  settlement-unreconciled).
+- **Risk** — `score_market_risk(order, feed, settlement,
+  order_rejected)` → `MarketRisk` (rejected 30, order 30, feed 25,
+  settlement 20).
+- `MarketError`.
+
+### S171 — Recommendation and ad-tech security
+- **Impressions** — `AdImpression(impression_id, ad_id,
+  served_via_https, click_valid, viewability_verified)`,
+  `check_impression` → `ImpressionVerdict` (impression-not-https,
+  click-invalid, viewability-unverified).
+- **Bids** — `AdBid(bid_id, bidder_id, bid_amount, signed,
+  auction_verified)`, `check_bid` → `BidVerdict` (bid-unsigned,
+  auction-not-verified).
+- **Profiles** — `RecommendationProfile(profile_id, consent_obtained,
+  manipulated, explainable, diversity_preserved)`, `check_profile` →
+  `ProfileVerdict` (consent-missing, recommendation-manipulated,
+  recommendation-not-explainable, filter-bubble).
+- **Risk** — `score_adtech_risk(impression, bid, profile,
+  bot_traffic)` → `AdtechRisk` (bot 30, profile 25, impression 25,
+  bid 20).
+- `AdtechError`.
+
+### S172 — Storage and data-at-rest encryption security
+- **Volumes** — `StorageVolume(volume_id, encrypted, key_wrapped,
+  access_restricted, snapshot_enabled)`, `check_volume` →
+  `VolumeVerdict` (volume-unencrypted, key-not-wrapped,
+  volume-access-unrestricted, snapshot-disabled).
+- **Buckets** — `ObjectBucket(bucket_id, public_read, public_write,
+  versioned, encryption_enabled)`, `check_bucket` → `BucketVerdict`
+  (bucket-public-read, bucket-public-write, bucket-not-versioned,
+  bucket-unencrypted).
+- **Snapshots** — `SnapshotRecord(snapshot_id, volume_id, consistent,
+  encrypted, restore_tested)`, `check_snapshot` → `SnapshotVerdict`
+  (snapshot-inconsistent, snapshot-unencrypted, restore-not-tested).
+- **Risk** — `score_storage_risk(volume, bucket, snapshot,
+  data_exfiltration)` → `StorageRisk` (exfil 30, bucket 30, volume 25,
+  snapshot 15).
+- `StorageError`.
+
+### S173 — MLOps and AI-operations security
+- **Pipelines** — `TrainingPipeline(pipeline_id, signed,
+  data_provenance_verified, reproducible)`, `check_pipeline` →
+  `PipelineVerdict` (pipeline-unsigned, pipeline-data-unverified,
+  pipeline-not-reproducible).
+- **Registry** — `ModelRegistryEntry(model_id, version, signed,
+  approval_required, approved)`, `check_registry_entry` →
+  `RegistryVerdict` (model-unsigned, model-unapproved).
+- **Serving** — `InferenceService(service_id, model_version,
+  access_controlled, input_validated, logging_enabled)`,
+  `check_serving` → `ServingVerdict` (serving-access-uncontrolled,
+  serving-input-unvalidated, serving-logging-disabled).
+- **Risk** — `score_mlops_risk(pipeline, registry, serving,
+  registry_compromised)` → `MLOpsRisk` (registry-compromised 30,
+  registry 30, pipeline 25, serving 15).
+- `MLOpsError`.
+
+### S174 — Chemical, biological, and clinical-trial security
+- **Agents** — `HazardousAgent(agent_id, category, accounted,
+  access_controlled, inventory_matches)` (chemical/biological/toxin/
+  radiological-nonnuclear); `check_agent` → `AgentVerdict`
+  (agent-unaccounted, agent-access-uncontrolled,
+  agent-inventory-mismatch).
+- **Samples** — `BioSample(sample_id, chain_of_custody_verified,
+  transport_sealed, storage_temperature_ok)`, `check_sample` →
+  `SampleVerdict` (custody-unverified, transport-unsealed,
+  storage-temperature-failure).
+- **Trials** — `ClinicalTrial(trial_id, data_integrity_checked,
+  participant_consent_verified, results_locked)`, `check_trial` →
+  `TrialVerdict` (trial-data-integrity-unchecked,
+  trial-consent-unverified, trial-results-unlocked).
+- **Risk** — `score_bio_risk(agent, sample, trial, agent_diversion)` →
+  `BioRisk` (diversion 35, agent 30, sample 20, trial 15).
+- `BioError`.
+
+### S175 — Statistical and census-data security
+- **Census** — `CensusOperation(operation_id, collected_securely,
+  respondent_confidentiality_protected, audited)`, `check_census` →
+  `CensusVerdict` (census-collection-insecure,
+  confidentiality-unprotected, census-not-audited).
+- **Controls** — `DisclosureControl(control_id, method,
+  threshold_enforced, review_approved)` (top-coding/suppression/
+  rounding/noise-addition/k-anonymity), `check_control` →
+  `ControlVerdict` (control-threshold-not-enforced, control-not-reviewed).
+- **Tabulation** — `TabulationRecord(record_id, source_verified,
+  aggregate_checked, published)`, `check_tabulation` →
+  `TabulationVerdict` (tabulation-source-unverified,
+  tabulation-aggregate-unchecked, tabulation-published-unverified).
+- **Risk** — `score_statistics_risk(census, control, tabulation,
+  reidentification)` → `StatisticsRisk` (reidentification 35, census
+  30, control 20, tabulation 15).
+- `StatisticsError`.
+
+**Principles (LL-36):** Market security is order and market-data
+integrity; ad-tech security is delivery integrity and manipulation
+resistance; storage security is encryption and exposure hygiene;
+MLOps security is pipeline and registry governance; bio security is
+agent accountability and data integrity; statistics security is
+confidentiality and tabulation integrity.
+
+- Verified: 123 tests across the 6 S170–S175 suites pass
+  (market_security, adtech_security, storage_security, mlops_security,
+  bio_security, statistics_security).
