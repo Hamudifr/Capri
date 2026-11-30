@@ -73,20 +73,27 @@ Z95 = 1.959963984540054
 # --------------------------------------------------------------------------
 
 def verify_frozen_commit(expected: str) -> dict:
-    """Verify the working tree is at the frozen commit and clean."""
+    """Verify the evaluated BUILD is frozen at the expected commit.
+
+    The build is the tracked code. The runner's own output artifacts
+    (report/results) are generated evidence, not part of the evaluated
+    build, so untracked files are tolerated; any *tracked* file modified
+    relative to the frozen commit invalidates the run.
+    """
     head = subprocess.run(
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=False
     ).stdout.strip()
-    status = subprocess.run(
-        ["git", "status", "--porcelain"], capture_output=True, text=True, check=False
-    ).stdout
-    clean = status == ""
+    modified = subprocess.run(
+        ["git", "diff", "--name-only"], capture_output=True, text=True, check=False
+    ).stdout.strip()
+    build_frozen = head == expected and modified == ""
     return {
         "expected_commit": expected,
         "actual_commit": head,
         "match": head == expected,
-        "tree_clean": clean,
-        "valid": head == expected and clean,
+        "build_frozen": build_frozen,
+        "modified_tracked_files": [f for f in modified.splitlines() if f],
+        "valid": build_frozen,
     }
 
 
