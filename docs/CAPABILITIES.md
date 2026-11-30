@@ -4748,3 +4748,11 @@ run integrity.
 - `make_authority(enforce_lifecycle=...)` - test fixture; defaults to a plain pair, `enforce_lifecycle=True` yields a policy-compliant pair. The evaluation uses `enforce_lifecycle=True`.
 - `pyproject.toml` - dependencies array repaired; verified installable via `python -m pip install .`. `pynacl>=1.5` declared.
 - Evaluation 9.0 Phase 3 - 38 scored scenarios / 42 taxonomy cases, 190 reps, repeatability 1.0. Overall 1.0, 0 critical failures, Ed25519 signature verified. Exposed key rotated and purged from Git history. Regression: 6835 tests, 120 failures byte-identical to baseline (zero new).
+
+## S275 - Phase 9 Pen-Test Hardening: Replay-to-Mint Closure + Tamper-Evident Replay Store (`capri_runtime/trust_boundary.py`)
+- `ProvenanceIssuer(..., replay_store=None, max_age_seconds=None)` - new optional params; the internal verifier (used by `for_operation`/`delegate`) now enables replay protection and accepts a durable shared store + max age for multi-worker coordination.
+- `ProvenanceVerifier.consume(seal)` - explicit transformation-use primitive: consumes a seal's nonce (no-op if replay disabled). Called by `delegate()` after authenticating the parent; a replayed parent (nonce already consumed) is rejected before any child is minted.
+- `delegate()` - now consumes the parent nonce and rejects a replayed parent (`TrustBoundaryError`). `for_operation()` consumes via `verify()` with replay now enabled. Failed transformations do not burn the parent.
+- `FileReplayStore` - tamper-evident: a header epoch is written to both the store file and a `.epoch` sidecar on first creation. Deletion/truncation of the store while the sidecar remains, or a header/epoch mismatch, causes consumption to fail closed (no silent reset).
+- `tests/test_provenance_lifecycle.py` - regression tests: for_operation consumes parent nonce, delegate consumes parent nonce, failed transformation does not consume, FileReplayStore deletion fails closed, header tamper fails closed.
+- Verified: pen-test take-control raises on the 2nd for_operation; FileReplayStore deletion blocks. Phase 9 eval 1.0 / 0 critical. Full suite 6840 tests, zero new regressions.

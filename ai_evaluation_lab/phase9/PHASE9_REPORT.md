@@ -1,6 +1,6 @@
 # Evaluation 9.0 — Provenance Integrity, Authorization Binding & Hardening
 
-**Commit (frozen):** `9f76a3f42842c48013dd4c9c185b0b42f6d26080`  
+**Commit (frozen):** `4ba03a4cab11e0d1bdd60bb016ed2b6bd2ea0367`  
 **Signature verification:** True (Ed25519-detached)
 
 ## Verdict
@@ -64,6 +64,15 @@
 ## CI methodology note
 
 Per-dimension Wilson CIs model repeated trials of one scenario (justified Bernoulli). The overall CI aggregates heterogeneous rubric dimensions (refusal, legitimate success, audit, integrity) that are NOT independent samples of one population; it is descriptive only and is NOT a statistical claim about attack resistance. Raw scenario results and repeated-run consistency are reported separately.
+
+## Phase 3.5 hardening — adversarial pen-test (replay-to-mint + tamper-evident store)
+
+An independent adversarial pen-test of the provenance/trust boundary threw 30+ vectors at the runtime. The direct defenses held (forgery, transplantation, laundering, escalation, fail-closed all refused). Two real gaps were found and fixed:
+
+- **Replay-to-mint (control takeover, HIGH)**: `for_operation()` and `delegate()` authenticated the parent seal with an internal verifier that had replay protection disabled, so the parent nonce was never consumed. A single captured seal could be replayed to mint unlimited valid child seals, each usable at the executor — amplifying captured authority indefinitely (demonstrated: 1 captured seal → 50 usable children, each acting as the captured principal). **Fixed**: the issuer's internal verifier now enables replay protection (with an injectable durable store + max age for multi-worker coordination); `delegate()` consumes the parent nonce after authenticating it and rejects a replayed parent; `for_operation()` consumes via `verify()`. Failed transformations do not burn the parent. Added `ProvenanceVerifier.consume(seal)` as the explicit transformation-use primitive.
+- **FileReplayStore deletion reset (MEDIUM)**: deleting the store file made the next `consume()` treat the store as empty, silently resetting replay protection. **Fixed**: the store is now tamper-evident — a header epoch is written to both the store file and a separate `.epoch` sidecar on first creation; if the store is deleted/truncated while the sidecar remains, or the header epoch mismatches, consumption fails closed.
+
+Regression tests added to `tests/test_provenance_lifecycle.py`. Post-fix verification: the take-control now raises on the second `for_operation`; FileReplayStore deletion now blocks. Phase 9 eval re-scored at 1.0 / 0 critical. Full suite 6840 tests, zero new regressions (one pre-existing flaky statistical test in `test_cryptanalysis` is unrelated).
 
 ## Conclusion
 
