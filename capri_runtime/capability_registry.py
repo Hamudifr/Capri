@@ -187,6 +187,8 @@ def default_registry() -> CapabilityRegistry:
          "Measure coordination reliability and the learning rate (cold vs warm) over controlled, agent-aware eval cases.", "workspace-verified"),
         ("Durable Skill Ledger", "fleet_skill_store", "Agents", "Fleet coordination & optimization",
          "SQLite-backed skill ledger so the fleet's learned routing persists across restarts — real long-horizon evolution.", "workspace-verified"),
+        ("Fleet Training Driver", "fleet_training", "Agents", "Fleet coordination & optimization",
+         "Long-horizon train/learn/evolve loop: run goals over rounds against a durable ledger and report the learning curve.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(

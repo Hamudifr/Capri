@@ -1,0 +1,185 @@
+"""Fleet training driver — the long-horizon train/learn/evolve loop, made observable.
+
+The coordination stack now runs (``fleet_coordination``), learns
+(``swarm_learning``), measures (``fleet_coordination_eval``), and persists
+(``fleet_skill_store``). This module is the **capstone**: a :class:`FleetTrainer`
+that runs the whole loop repeatedly against a durable skill ledger and reports
+the **learning curve** — how the fleet's verified rate and accumulated skill
+change round over round.
+
+This is the "train, learn, evolve, retrain, over and over" loop turned into a
+single, count-backed, persistent process:
+
+* each **round** runs every training goal through a :class:`FleetCoordinator`
+  sharing one durable ledger, so skill accumulates across rounds (and, because
+  the ledger is durable, across restarts);
+* the trainer records per-round goal-verified rate, step-verified rate, and
+  total accumulated skill;
+* the resulting :class:`TrainingReport` carries the learning curve and a
+  boolean signal for whether the curve improved (final round >= first round)
+  and whether skill grew — never a single opaque score.
+
+The verifier is host-supplied (the same trust model as the rest of the
+coordination stack); the trainer owns only the loop, the measurement, and the
+durable accumulation. Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from capri_core.validation import contains_surrogate
+from .fleet_coordination import (
+    FleetAgent,
+    FleetCoordinator,
+)
+from .fleet_coordination_eval import CoordinationEvalCase
+from .proof import ProofClaim, ProofReport, VERIFIED
+
+
+class FleetTrainingError(ValueError):
+    """Fleet training input violates the bounded contract."""
+
+
+def _text(value: object, field_name: str, maximum: int, *, empty: bool = False) -> str:
+    if type(value) is not str or len(value) > maximum or (
+        not empty and not value.strip()
+    ):
+        raise FleetTrainingError(f"{field_name} is invalid")
+    if contains_surrogate(value):
+        raise FleetTrainingError(f"{field_name} contains invalid Unicode")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class TrainingRound:
+    """One training round's measured outcome."""
+
+    round: int
+    goal_verified_rate: float
+    step_verified_rate: float
+    total_skill: float
+
+    def __post_init__(self) -> None:
+        if isinstance(self.round, bool) or not isinstance(self.round, int) or self.round < 1:
+            raise FleetTrainingError("round must be a positive integer")
+        for name in ("goal_verified_rate", "step_verified_rate"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0.0 <= float(value) <= 1.0:
+                raise FleetTrainingError(f"{name} must be between zero and one")
+        if isinstance(self.total_skill, bool) or not isinstance(self.total_skill, (int, float)) or self.total_skill < 0:
+            raise FleetTrainingError("total_skill must be a non-negative number")
+
+
+@dataclass(frozen=True, slots=True)
+class TrainingReport:
+    """The full learning curve from a training run."""
+
+    rounds: tuple[TrainingRound, ...]
+    final_goal_verified_rate: float
+    learning_curve_improved: bool
+    skill_grew: bool
+
+    def __post_init__(self) -> None:
+        if type(self.rounds) is not tuple or not self.rounds:
+            raise FleetTrainingError("rounds must be a non-empty tuple")
+        if any(type(r) is not TrainingRound for r in self.rounds):
+            raise FleetTrainingError("rounds must be TrainingRound")
+        if isinstance(self.final_goal_verified_rate, bool) or not isinstance(self.final_goal_verified_rate, (int, float)) or not 0.0 <= float(self.final_goal_verified_rate) <= 1.0:
+            raise FleetTrainingError("final_goal_verified_rate must be between zero and one")
+        if not isinstance(self.learning_curve_improved, bool) or not isinstance(self.skill_grew, bool):
+            raise FleetTrainingError("learning_curve_improved and skill_grew must be booleans")
+
+    @property
+    def first_goal_verified_rate(self) -> float:
+        return self.rounds[0].goal_verified_rate
+
+    @property
+    def learning_curve(self) -> tuple[float, ...]:
+        """The per-round goal-verified rates (the evolution signature)."""
+        return tuple(r.goal_verified_rate for r in self.rounds)
+
+
+class FleetTrainer:
+    """Run the long-horizon train/learn/evolve loop and report the curve.
+
+    The trainer shares one durable skill ledger across all rounds, so skill
+    accumulates round over round (and, because the ledger is durable, across
+    restarts). Each round runs every training goal through a
+    :class:`FleetCoordinator` bound to that ledger, and the round's verified
+    rates and accumulated skill are recorded. The report's learning curve shows
+    whether the fleet measurably improved by learning from its own outcomes.
+    """
+
+    def __init__(self, fleet, *, ledger, rounds: int = 3) -> None:
+        fleet = tuple(fleet)
+        if not fleet or any(type(a) is not FleetAgent for a in fleet):
+            raise FleetTrainingError("fleet must be a non-empty tuple of FleetAgent")
+        if isinstance(rounds, bool) or not isinstance(rounds, int) or not 1 <= rounds <= 64:
+            raise FleetTrainingError("rounds must be an integer from 1 through 64")
+        self._fleet = fleet
+        self._ledger = ledger
+        self._rounds = rounds
+
+    @staticmethod
+    def _total_skill(ledger) -> float:
+        try:
+            return sum(
+                skill for skills in ledger.snapshot().values()
+                for skill in skills.values()
+            )
+        except Exception:  # noqa: BLE001 - skill sum is a metric, best-effort
+            return 0.0
+
+    def train(self, goals, *, verifier) -> TrainingReport:
+        """Run ``rounds`` rounds over ``goals`` and return the learning curve.
+
+        ``goals`` is an iterable of :class:`CoordinationEvalCase`; ``verifier``
+        is the host-supplied (agent-aware) verifier. Each round constructs a
+        fresh :class:`FleetCoordinator` bound to the shared durable ledger, so
+        routing evolves as skill accumulates.
+        """
+        goals = tuple(goals)
+        if not goals or any(type(g) is not CoordinationEvalCase for g in goals):
+            raise FleetTrainingError("goals must be a non-empty tuple of CoordinationEvalCase")
+        if not callable(verifier):
+            raise FleetTrainingError("verifier must be callable")
+
+        rounds: list[TrainingRound] = []
+        for round_no in range(1, self._rounds + 1):
+            coord = FleetCoordinator(self._fleet, skill_ledger=self._ledger)
+            goal_verified = 0
+            total_steps = 0
+            step_verified = 0
+            for case in goals:
+                report = coord.run_goal(
+                    case.case_id, case.steps, actor_id=case.actor_id,
+                    handler=_handler, verifier=verifier,
+                )
+                if report.status == "verified":
+                    goal_verified += 1
+                total_steps += len(case.steps)
+                step_verified += sum(
+                    1 for rec in report.records
+                    if rec.proof is not None and rec.proof.status == VERIFIED
+                )
+            goal_rate = goal_verified / len(goals)
+            step_rate = (step_verified / total_steps) if total_steps else 0.0
+            rounds.append(TrainingRound(
+                round=round_no,
+                goal_verified_rate=round(goal_rate, 4),
+                step_verified_rate=round(step_rate, 4),
+                total_skill=round(self._total_skill(self._ledger), 4),
+            ))
+
+        first = rounds[0]
+        last = rounds[-1]
+        return TrainingReport(
+            rounds=tuple(rounds),
+            final_goal_verified_rate=last.goal_verified_rate,
+            learning_curve_improved=last.goal_verified_rate >= first.goal_verified_rate,
+            skill_grew=last.total_skill >= first.total_skill,
+        )
+
+
+def _handler(task, agent) -> str:
+    return f"{agent.agent_id}:{task.required_capability}"

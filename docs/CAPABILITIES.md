@@ -4819,3 +4819,10 @@ run integrity.
 - `close()` / context manager - explicit connection lifecycle. Thread-safe via a per-instance lock (`check_same_thread=False`).
 - `FleetCoordinator` integration - drop-in: because `SQLiteSkillLedger` *is* a `SwarmSkillLedger`, the coordinator accepts it directly and `_record_learning` persists through the override. No coordinator change needed.
 - Verified: learn in session 1 -> close -> reopen session 2 -> skills reload identically and a new coordinator routes by reloaded evidence (not rotation). 6 regression tests; coordination/skill suites 83 green. Registered in `default_registry()`. Committed this turn.
+
+## S286 - Fleet Training Driver: the Long-Horizon Loop (`capri_runtime/fleet_training.py`)
+- `FleetTrainer` - runs the train/learn/evolve loop over multiple rounds. Each round constructs a fresh `FleetCoordinator` bound to one shared durable ledger, so skill accumulates round over round (and across restarts).
+- `train(goals, *, verifier)` - runs every round over every training goal, recording per-round goal-verified rate, step-verified rate, and total accumulated skill.
+- `TrainingRound` / `TrainingReport` - the learning curve: per-round verified rates, `learning_curve` (the evolution signature), `learning_curve_improved` (final >= first), `skill_grew`, `final_goal_verified_rate`.
+- Capstone of the evolution stack: runs (`fleet_coordination`) -> learns (`swarm_learning`) -> measures (`fleet_coordination_eval`) -> persists (`fleet_skill_store`) -> trains (`fleet_training`).
+- Verified: training goal with the good agent off the first rotation pick yields the curve 0.0 -> 1.0 -> 1.0 -> 1.0 (round 1 rotation fails, round 2+ skill-locked succeeds). 7 regression tests; coordination/training suites 129 green. Registered in `default_registry()`. Committed this turn.

@@ -1,0 +1,121 @@
+"""Tests for the fleet training driver (capri_runtime/fleet_training.py).
+
+Covers the long-horizon train/learn/evolve loop: per-round measurement, the
+learning curve, skill accumulation across rounds, and report validation.
+"""
+from __future__ import annotations
+
+import os
+import tempfile
+import unittest
+
+from capri_runtime.fleet_coordination import default_fleet, StepSpec
+from capri_runtime.fleet_coordination_eval import CoordinationEvalCase
+from capri_runtime.fleet_skill_store import SQLiteSkillLedger
+from capri_runtime.fleet_training import (
+    FleetTrainer,
+    FleetTrainingError,
+    TrainingReport,
+    TrainingRound,
+)
+from capri_runtime.proof import ProofReport, ProofClaim, VERIFIED, REFUTED
+
+
+def _verifier(behaviour):
+    def verify(claim: ProofClaim, ctx: dict) -> ProofReport:
+        status = behaviour.get(claim.source) or behaviour.get(claim.subject, VERIFIED)
+        conf = 0.9 if status == VERIFIED else 0.0
+        return ProofReport(
+            claim_id=claim.claim_id, statement=claim.statement, status=status,
+            score=conf, suggested_confidence=conf, verifier_name="train",
+            problems=(),
+        )
+    return verify
+
+
+def _build_goal(good_agent: str) -> CoordinationEvalCase:
+    """Two build steps; `good_agent` verifies, every other build agent refutes.
+
+    The good agent is placed so it is NOT the first rotation pick, so the
+    fleet only discovers it across rounds (round 1 fails, round 2+ succeeds).
+    """
+    return CoordinationEvalCase(
+        case_id="train-build",
+        steps=(StepSpec("b1", "build one", "build"),
+               StepSpec("b2", "build two", "build")),
+        verifier_behaviour={"build": REFUTED, good_agent: VERIFIED},
+    )
+
+
+class FleetTrainerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._dir = tempfile.mkdtemp()
+        self._path = os.path.join(self._dir, "train.db")
+
+    def test_learning_curve_improves_over_rounds(self) -> None:
+        # furore is the 2nd rotation pick for 'build', so round 1 (rotation)
+        # fails on step 1; after furore learns, round 2+ locks onto it.
+        goal = _build_goal("furore")
+        ledger = SQLiteSkillLedger(self._path)
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=4)
+        report = trainer.train([goal], verifier=_verifier(goal.verifier_behaviour))
+        self.assertEqual(report.learning_curve, (0.0, 1.0, 1.0, 1.0))
+        self.assertTrue(report.learning_curve_improved)
+        self.assertTrue(report.skill_grew)
+        ledger.close()
+
+    def test_report_carries_per_round_measures(self) -> None:
+        goal = _build_goal("furore")
+        ledger = SQLiteSkillLedger(self._path)
+        report = FleetTrainer(
+            default_fleet(), ledger=ledger, rounds=2
+        ).train([goal], verifier=_verifier(goal.verifier_behaviour))
+        self.assertEqual(len(report.rounds), 2)
+        self.assertEqual(report.rounds[0].round, 1)
+        self.assertEqual(report.rounds[1].round, 2)
+        self.assertEqual(report.final_goal_verified_rate, 1.0)
+        self.assertEqual(report.first_goal_verified_rate, 0.0)
+        ledger.close()
+
+    def test_skill_accumulates_across_rounds(self) -> None:
+        # After training, the durable ledger holds the learned skill.
+        goal = _build_goal("furore")
+        ledger = SQLiteSkillLedger(self._path)
+        FleetTrainer(
+            default_fleet(), ledger=ledger, rounds=2
+        ).train([goal], verifier=_verifier(goal.verifier_behaviour))
+        self.assertGreater(ledger.skill("furore", "build"), 0.0)
+        ledger.close()
+
+    def test_single_round_is_valid(self) -> None:
+        goal = _build_goal("furore")
+        ledger = SQLiteSkillLedger(self._path)
+        report = FleetTrainer(
+            default_fleet(), ledger=ledger, rounds=1
+        ).train([goal], verifier=_verifier(goal.verifier_behaviour))
+        self.assertEqual(len(report.rounds), 1)
+        ledger.close()
+
+    def test_invalid_rounds_rejected(self) -> None:
+        with self.assertRaises(FleetTrainingError):
+            FleetTrainer(default_fleet(), ledger=SQLiteSkillLedger(self._path), rounds=0)
+
+    def test_invalid_goals_rejected(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=2)
+        with self.assertRaises(FleetTrainingError):
+            trainer.train((), verifier=lambda c, ctx: None)
+        ledger.close()
+
+    def test_report_validation_rejects_bad_round(self) -> None:
+        with self.assertRaises(FleetTrainingError):
+            TrainingReport(
+                rounds=(TrainingRound(0, 0.5, 0.5, 0.0),),
+                final_goal_verified_rate=0.5,
+                learning_curve_improved=True,
+                skill_grew=True,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
