@@ -326,33 +326,82 @@ class InMemoryReplayStore(ReplayStore):
 
 
 class FileReplayStore(ReplayStore):
-    """Durable, atomic, process-coordinating replay store backed by a file."""
+    """Durable, atomic, tamper-evident, process-coordinating replay store.
 
-    __slots__ = ("_path", "_lock_path")
+    Backed by a file guarded by ``flock``. A header epoch is written both to
+    the store file and to a separate ``.epoch`` sidecar on first creation. If
+    the store file is deleted or truncated while the sidecar remains, or the
+    header epoch does not match the sidecar, consumption **fails closed**
+    rather than treating the store as empty — so deleting the file cannot
+    silently reset replay protection. An attacker would need to delete both
+    the store file and the sidecar (and forge a matching header) to reset it.
+    """
+
+    __slots__ = ("_path", "_lock_path", "_epoch_path")
+    _HEADER = "#CAPRI-REPLAY-STORE"
 
     def __init__(self, path) -> None:
         os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
         self._path = str(path)
         self._lock_path = self._path + ".lock"
+        self._epoch_path = self._path + ".epoch"
         if fcntl is None:  # pragma: no cover - non-POSIX
             raise TrustBoundaryError(
                 "FileReplayStore requires fcntl (POSIX); use a shared "
                 "database-backed ReplayStore on non-POSIX systems")
+
+    def _read_epoch(self) -> str | None:
+        try:
+            with open(self._epoch_path, "rb") as f:
+                return f.read().decode("utf-8", "replace").strip()
+        except FileNotFoundError:
+            return None
+        except OSError:
+            return None
+
+    def _write_epoch(self, epoch: str) -> None:
+        tmp = self._epoch_path + ".tmp"
+        with open(tmp, "w") as f:
+            f.write(epoch + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, self._epoch_path)
 
     def consume(self, issuer_id: str, nonce: str) -> bool:
         key = issuer_id + "\x00" + nonce
         with open(self._lock_path, "a+b") as lockf:
             fcntl.flock(lockf, fcntl.LOCK_EX)
             try:
+                epoch = self._read_epoch()
+                store_exists = os.path.exists(self._path)
+                if not store_exists:
+                    if epoch is not None:
+                        # Store file deleted but sidecar remains -> tampered.
+                        return False
+                    # Fresh start: create sidecar + store with a new epoch.
+                    epoch = hashlib.sha256(os.urandom(32)).hexdigest()
+                    self._write_epoch(epoch)
+                    with open(self._path, "a+b") as store:
+                        store.write((self._HEADER + " " + epoch + "\n").encode())
+                        store.flush()
+                        os.fsync(store.fileno())
+                # Verify the store header matches the sidecar epoch.
                 with open(self._path, "a+b") as store:
                     store.seek(0)
-                    existing = store.read()
-                    if key.encode() + b"\n" in existing:
-                        return False
+                    raw = store.read()
+                first_line = raw.split(b"\n", 1)[0].decode("utf-8", "replace")
+                if not first_line.startswith(self._HEADER + " "):
+                    return False  # missing/corrupt header -> tampered
+                file_epoch = first_line.split(" ", 1)[1] if " " in first_line else ""
+                if epoch is None or file_epoch != epoch:
+                    return False  # epoch mismatch -> tampered/reset
+                if key.encode() + b"\n" in raw:
+                    return False
+                with open(self._path, "a+b") as store:
                     store.write(key.encode() + b"\n")
                     store.flush()
                     os.fsync(store.fileno())
-                    return True
+                return True
             finally:
                 fcntl.flock(lockf, fcntl.LOCK_UN)
 
@@ -477,6 +526,8 @@ class ProvenanceIssuer:
         *,
         issuer_id: str = "host-authority",
         default_ttl_seconds: int | None = None,
+        replay_store: ReplayStore | None = None,
+        max_age_seconds: int | None = None,
     ) -> None:
         if not isinstance(private_key, (bytes, bytearray)) or len(private_key) != 32:
             raise TrustBoundaryError(
@@ -495,8 +546,15 @@ class ProvenanceIssuer:
         self._default_ttl = default_ttl_seconds
         # Internal verifier (public key only) used to authenticate parent seals
         # in delegate() and incoming seals in for_operation(). It cannot sign.
+        # Replay protection is ENABLED: a transformation that derives a child
+        # from a parent must consume the parent's nonce, so a captured parent
+        # cannot be replayed to mint unlimited valid children (the
+        # replay-to-mint gap). The host may inject a durable shared store for
+        # multi-worker coordination; otherwise a process-local store is used.
         self._verifier = ProvenanceVerifier(
-            self._vk_bytes, expected_issuer_id=issuer_id)
+            self._vk_bytes, expected_issuer_id=issuer_id,
+            replay_protection=True, max_age_seconds=max_age_seconds,
+            replay_store=replay_store)
 
     @property
     def issuer_id(self) -> str:
@@ -623,6 +681,14 @@ class ProvenanceIssuer:
         if not self._verifier.verify_seal_authentic(parent_seal):
             raise TrustBoundaryError(
                 "parent seal is not authentic (signature, issuer, or expiry failed)")
+        # Consume the parent nonce: a delegation is a USE of the parent seal.
+        # Without this, a captured parent could be replayed to mint unlimited
+        # valid child seals. The internal verifier has replay protection
+        # enabled, so this burns the parent nonce exactly once; a replayed
+        # parent (nonce already consumed) is rejected before any child is made.
+        if not self._verifier.consume(parent_seal):
+            raise TrustBoundaryError(
+                "parent seal nonce already consumed (parent was replayed)")
         child_perms = set()
         for p in permissions:
             if not isinstance(p, str) or not p or len(p) > 128:
@@ -760,6 +826,21 @@ class ProvenanceVerifier:
         return True
 
     def _check_replay(self, seal: ProvenanceSeal) -> bool:
+        if not self._replay:
+            return True
+        return self._replay_store.consume(seal.issuer_id, seal.nonce)
+
+    def consume(self, seal: ProvenanceSeal) -> bool:
+        """Consume a seal's nonce for replay protection.
+
+        Called by transformation paths (for_operation, delegate) after a
+        parent seal has been authenticated, so that deriving a child from a
+        parent counts as a USE of the parent. This closes the replay-to-mint
+        gap: a captured parent cannot be replayed to mint unlimited children,
+        because each successful transformation burns the parent nonce. Only
+        meaningful when replay protection is enabled; otherwise returns True
+        (no-op).
+        """
         if not self._replay:
             return True
         return self._replay_store.consume(seal.issuer_id, seal.nonce)

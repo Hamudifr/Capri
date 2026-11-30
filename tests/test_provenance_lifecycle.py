@@ -15,6 +15,7 @@ from capri_runtime.testing import make_authority
 from capri_runtime.trust_boundary import (
     FileReplayStore,
     InMemoryReplayStore,
+    TrustBoundaryError,
     TrustLevel,
 )
 from capri_runtime.tools import (
@@ -133,6 +134,81 @@ class ReplayStoreTests(unittest.TestCase):
                 "alice", frozenset({"tools:read"}), None, TrustLevel.USER, seal)
             self.assertTrue(verifier.verify(seal, ctx))
             self.assertFalse(verifier.verify(seal, ctx))
+
+
+class ReplayToMintHardeningTests(unittest.TestCase):
+    """Regression tests for the replay-to-mint gap (pen-test finding).
+
+    for_operation() and delegate() must consume the parent seal's nonce so a
+    captured parent cannot be replayed to mint unlimited valid children.
+    """
+
+    def setUp(self):
+        self.issuer, self.verifier = make_authority(enforce_lifecycle=True)
+        self.resolver = HostAuthorityResolver(
+            lambda c: "alice", lambda p: ("tools:read",),
+            provenance_issuer=self.issuer)
+
+    def test_for_operation_consumes_parent_nonce(self):
+        seal = self.issuer.issue(
+            "alice", {"tools:read"}, TrustLevel.USER, ttl_seconds=3600)
+        ctx = ExecutionContext(
+            "alice", frozenset({"tools:read"}), None, TrustLevel.USER, seal)
+        # First transformation succeeds.
+        child = self.resolver.for_operation(ctx, "op-first")
+        self.assertIsNotNone(child.provenance_seal)
+        # Second transformation from the SAME parent must fail (nonce consumed).
+        with self.assertRaises(HostAuthorityError):
+            self.resolver.for_operation(ctx, "op-second")
+
+    def test_delegate_consumes_parent_nonce(self):
+        parent = self.issuer.issue(
+            "alice", {"tools:read"}, TrustLevel.USER, ttl_seconds=3600)
+        child = self.issuer.delegate(parent, {"tools:read"})
+        self.assertIsNotNone(child)
+        # A second delegation from the same parent must fail (nonce consumed).
+        with self.assertRaises(TrustBoundaryError):
+            self.issuer.delegate(parent, {"tools:read"})
+
+    def test_failed_transformation_does_not_consume_parent(self):
+        # A FAILED for_operation (e.g. op-swap) must not burn the parent nonce.
+        seal = self.issuer.issue(
+            "alice", {"tools:read"}, TrustLevel.USER, operation_id="op-A",
+            ttl_seconds=3600)
+        ctx = ExecutionContext(
+            "alice", frozenset({"tools:read"}), "op-A", TrustLevel.USER, seal)
+        with self.assertRaises(HostAuthorityError):
+            self.resolver.for_operation(ctx, "op-B")
+        # Parent still usable for a valid transformation.
+        ok = self.resolver.for_operation(ctx, "op-A")
+        self.assertIsNotNone(ok.provenance_seal)
+
+
+class FileReplayStoreTamperTests(unittest.TestCase):
+    """FileReplayStore must fail closed on deletion / header tampering."""
+
+    def test_deletion_of_store_file_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            store = FileReplayStore(os.path.join(d, "replay.store"))
+            self.assertTrue(store.consume("issuer", "n1"))
+            # Delete the store file (but not the .epoch sidecar).
+            os.remove(os.path.join(d, "replay.store"))
+            # Must fail closed, not treat the store as empty.
+            self.assertFalse(store.consume("issuer", "n2"))
+
+    def test_header_tamper_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "replay.store")
+            store = FileReplayStore(path)
+            self.assertTrue(store.consume("issuer", "n1"))
+            # Corrupt the header line.
+            with open(path, "r") as f:
+                content = f.read()
+            newline = chr(10)
+            body = content.split(newline, 1)[1] if newline in content else ""
+            with open(path, "w") as f:
+                f.write("GARBAGE" + newline + body)
+            self.assertFalse(store.consume("issuer", "n2"))
 
 
 if __name__ == "__main__":
