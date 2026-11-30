@@ -2282,3 +2282,65 @@ security-module name and trips pyflakes.
 **Rule:** A new AI-engineering domain module is only "new" if no
 existing module owns it — verify the module inventory and run the
 filename-existence guard before writing.
+
+## LL-49 — AI engineering wave 6: reinforcement learning, preference alignment, context, mixture-of-experts
+
+Continuing the AI/LLM/AGI-engineering enumeration. Wave 6 covers the
+**training signals and model mechanics** that sit below the surface:
+training agents by reward, aligning models to human/AI preference,
+engineering the context window, and building sparse mixture-of-experts
+models.
+
+1. **Reinforcement-learning engineering is config and run integrity** —
+   an RL config designs reward, models the environment, configures
+   exploration, and optimizes a policy; an RL run verifies reward,
+   stability, and convergence; sparse-reward guarding and replay
+   complete the operation. The domain event flag is reward hacking.
+2. **Preference-alignment engineering is config and run integrity** —
+   an alignment config sources feedback, verifies preference data, sets
+   an alignment algorithm, and sets safety guardrails; an alignment
+   run verifies the reward model, checks preference consistency, and
+   keeps oversight active; distribution coverage and regression checks
+   complete the operation. The domain event flag is alignment
+   misalignment.
+3. **Context engineering is config and assembly integrity** — a
+   context config sets a window budget, configures compression,
+   augments retrieval, and sets an eviction policy; a context assembly
+   ranks relevance, prioritizes instruction, verifies truncation, and
+   applies recency; relevance verification and budget respect complete
+   the operation. The domain event flag is context loss.
+4. **Mixture-of-experts engineering is config and run integrity** — an
+   MoE config sets the expert count, designs routing, sets expert
+   capacity, and configures load balancing; an MoE run verifies routing,
+   measures balance, and verifies capacity; utilization checks and
+   collapse guarding complete the operation. The domain event flag is
+   expert imbalance.
+
+**Correction / how to apply:** the recurrent rule holds — each domain
+keeps its own event flag (reward hacking, alignment misalignment,
+context loss, expert imbalance). When extending AI engineering, model
+(a) the object graph (config/run/operation), (b) the per-object
+validation surfaces, (c) the composite risk factors.
+
+**Implementation detail (RECURRING, 7 collisions this wave):** the
+`check_config` / `check_run` pair recurs across every config-object
+AI-engineering module, so each collides with `finetuning_engineering`
+and with the other modules in this wave. The AST collision scan runs
+before every wiring pass; alias every collision at import and list the
+**alias** (exported) name in `__all__`. Alias direction matters:
+`check_config as check_rl_config` (import the source name, export the
+alias) — reversing it redefines the already-imported name and trips
+pyflakes. The verdict/risk dataclasses in these modules did NOT collide
+because each carries a domain-prefixed name (`RlConfigVerdict`,
+`AlignmentConfigVerdict`, `ContextConfigVerdict`, `MoeConfigVerdict`).
+
+**Test-suite lesson (RECURRING):** import only the names a suite
+actually references. Verdict/risk dataclasses imported for
+"completeness" trip pyflakes "imported but unused" — strip them from
+the import block. The safe rewrite replaces the whole multi-line
+import header with the exact used names rather than regex-stripping
+tokens (regex strips leave stray double commas and invalid syntax).
+
+**Rule:** A new AI-engineering domain module is only "new" if no
+existing module owns it — verify the module inventory and run the
+filename-existence guard before writing.

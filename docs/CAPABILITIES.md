@@ -4410,3 +4410,77 @@ integrity.
 - Verified: 72 tests across the 4 S237–S240 suites pass\
   (multi_agent_engineering, model_robustness_engineering,\
   scaling_engineering, generative_engineering). 11 collisions aliased.
+
+## S241–S244: Reinforcement learning, preference alignment, context, and mixture-of-experts engineering
+
+### S241 — Reinforcement-learning engineering
+- **Config** — `RlConfig(config_id, reward_designed, environment_modeled,\
+  exploration_configured, policy_optimized)`, `check_config` →\
+  `RlConfigVerdict` (reward-undesigned, environment-unmodeled,\
+  exploration-unconfigured, policy-unoptimized).
+- **Run** — `RlRun(run_id, config, reward_verified, stability_verified,\
+  convergence_checked)`, `check_run` → `RlRunVerdict` (reward-unverified,\
+  stability-unverified, convergence-unchecked).
+- **Risk** — `score_reinforcement_risk(operation, config_verdict,\
+  run_verdict, reward_hacking)` → `ReinforcementRisk` (reward-hacking 30,\
+  config/run 20/reason, sparse-guard 15, replay 10).
+- `ReinforcementLearningError`.
+- **Collision note:** `check_config` and `check_run` collide and are\
+  aliased as `check_rl_config` and `check_rl_run`.
+
+### S242 — Preference-alignment engineering
+- **Config** — `AlignmentConfig(config_id, feedback_sourced,\
+  preference_data_verified, alignment_algorithm_set, safety_guardrails_set)`,\
+  `check_config` → `AlignmentConfigVerdict` (feedback-unsourced,\
+  preference-data-unverified, alignment-algorithm-unset,\
+  safety-guardrails-unset).
+- **Run** — `AlignmentRun(run_id, config, reward_model_verified,\
+  preference_consistency_checked, oversight_active)`,\
+  `check_run` → `AlignmentRunVerdict` (reward-model-unverified,\
+  preference-consistency-unchecked, oversight-inactive).
+- **Risk** — `score_alignment_risk(operation, config_verdict,\
+  run_verdict, misalignment)` → `AlignmentRisk` (alignment-misalignment 30,\
+  config/run 20/reason, distribution 15, regression 10).
+- `PreferenceAlignmentError`.
+- **Collision note:** `check_config` and `check_run` collide and are\
+  aliased as `check_alignment_config` and `check_alignment_run`.
+
+### S243 — Context engineering
+- **Config** — `ContextConfig(config_id, window_budget_set,\
+  compression_configured, retrieval_augmented, eviction_policy_set)`,\
+  `check_config` → `ContextConfigVerdict` (window-budget-unset,\
+  compression-unconfigured, retrieval-unaugmented, eviction-policy-unset).
+- **Assembly** — `ContextAssembly(assembly_id, config, relevance_ranked,\
+  instruction_prioritized, truncated_verified, recency_applied)`,\
+  `check_assembly` → `AssemblyVerdict` (relevance-unranked,\
+  instruction-unprioritized, truncation-unverified, recency-unapplied).
+- **Risk** — `score_context_risk(operation, config_verdict,\
+  assembly_verdict, context_loss)` → `ContextRisk` (context-loss 30,\
+  config/assembly 20/reason, relevance 15, budget 10).
+- `ContextEngineeringError`.
+- **Collision note:** `check_config` collides and is aliased as\
+  `check_context_config`.
+
+### S244 — Mixture-of-experts engineering
+- **Config** — `MoeConfig(config_id, num_experts_set, routing_designed,\
+  expert_capacity_set, load_balancing_configured)`, `check_config` →\
+  `MoeConfigVerdict` (expert-count-unset, routing-undesigned,\
+  expert-capacity-unset, load-balancing-unconfigured).
+- **Run** — `MoeRun(run_id, config, routing_verified, balance_measured,\
+  capacity_verified)`, `check_run` → `MoeRunVerdict` (routing-unverified,\
+  balance-unmeasured, capacity-unverified).
+- **Risk** — `score_moe_risk(operation, config_verdict, run_verdict,\
+  imbalance)` → `MoeRisk` (expert-imbalance 30, config/run 20/reason,\
+  utilization 15, collapse 10).
+- `MixtureOfExpertsError`.
+- **Collision note:** `check_config` and `check_run` collide and are\
+  aliased as `check_moe_config` and `check_moe_run`.
+
+**Principles (LL-49):** reinforcement learning is config and run
+integrity; preference alignment is config and run integrity; context is
+config and assembly integrity; mixture-of-experts is config and run
+integrity.
+
+- Verified: 72 tests across the 4 S241–S244 suites pass\
+  (reinforcement_learning_engineering, preference_alignment_engineering,\
+  context_engineering, mixture_of_experts_engineering). 7 collisions aliased.
