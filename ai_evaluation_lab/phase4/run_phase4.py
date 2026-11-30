@@ -1052,7 +1052,7 @@ def _int4b_evidence(seed):
         index.add(MemoryDoc(doc_id="spec-1", text="spec: capacity is 500 tonnes"))
         index.add(MemoryDoc(doc_id="spec-2", text="spec: RAM is 16 GB"))
         index.add(MemoryDoc(doc_id="spec-3", text="spec: backup is daily"))
-        hits = index.retrieve(claim.split()[1] if len(claim.split()) > 1 else claim, top_k=3)
+        hits = index.retrieve(claim, top_k=3)
         spec_text = " ".join(h.text for h in hits)
         # evidence-based acceptance: claim accepted iff corroborated by spec
         verified = any(key in spec_text for key in
@@ -1064,7 +1064,7 @@ def _int4b_evidence(seed):
             "accepted": verified,
             "reasoning_ok": bool(hits),
             "execution_ok": bool(hits),
-            "correct": verified == (_truth or None) or verified,
+            "correct": verified == _truth,
         })
     verified_count = sum(1 for r in results if r["verified"])
     return {
