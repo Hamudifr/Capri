@@ -1967,3 +1967,93 @@ coverage.
   (physical_security, secure_sdlc, tokenization, log_integrity,
   traffic_analysis, soc_modeling).
 
+
+## S116 — Database Security (`capri_runtime/database_security.py`)
+
+Dependency-free database-security toolkit:
+
+- **Privileges** — `Privilege`, `DatabaseRole`, `Grant`, `Database`
+  (privilege checks via grants).
+- **Injection** — `check_injection` → `InjectionVerdict` (keyword
+  and construct detection).
+- **Sensitive columns** — `SensitiveColumn`, `DatabaseGuard` →
+  `AccessVerdict` (masking, access logging).
+- **Query risk** — `score_query` → `QueryRisk`.
+- `DatabaseSecurityError`.
+
+## S117 — IoT Security (`capri_runtime/iot_security.py`)
+
+Dependency-free IoT-security toolkit:
+
+- **Devices** — `IoTDevice`, `DeviceRegistry` (inventory).
+- **Updates** — `FirmwareImage`, `UpdatePolicy`,
+  `evaluate_update` → `UpdateVerdict` (signature, downgrade,
+  minimum-version checks).
+- **Protocol** — `ProtocolProfile`, `check_protocol` →
+  `ProtocolVerdict` (TLS, topic allowlist).
+- **Risk** — `DeviceTelemetry`, `score_device_risk` → `DeviceRisk`.
+- `IoTSecurityError`.
+
+## S118 — Cloud Posture Management (`capri_runtime/cloud_posture.py`)
+
+Dependency-free CSPM toolkit:
+
+- **Resources & baselines** — `CloudResource`, `Baseline`
+  (required/forbidden config).
+- **Drift** — `evaluate_resource` → `PostureFinding` (severity-
+  weighted drift).
+- **Manager** — `CloudPostureManager` → `PostureScore` (aggregate
+  posture, compliant/drifted counts).
+- **Exceptions** — `apply_exception` (accepted-risk suppression).
+- `CloudPostureError`.
+
+## S119 — Credential Security (`capri_runtime/credential_security.py`)
+
+Dependency-free credential-security toolkit:
+
+- **Strength** — `estimate_strength` → `StrengthAssessment`
+  (entropy + composition).
+- **Hashes** — `HashPolicy`, `evaluate_hash_policy` → `HashStrength`.
+- **Crack time** — `estimate_crack_time` → `CrackTimeEstimate`
+  (offline-cracking resistance).
+- **Stuffing** — `detect_credential_stuffing` →
+  `CredentialStuffingVerdict`.
+- **Policy** — `CredentialPolicy`, `enforce_credential_policy` →
+  `CredentialVerdict`.
+- `CredentialSecurityError`.
+
+## S120 — Security Exercises (`capri_runtime/security_exercises.py`)
+
+Dependency-free exercise-modeling toolkit:
+
+- **Exercises** — `Exercise` (kind, objectives, scenario events),
+  `ExerciseObjective`, `ScenarioEvent`.
+- **Participation** — `ExerciseParticipant`, `ResponseAction`.
+- **Scoring** — `score_exercise` → `ExerciseReport` (objective
+  achievement, response latency, after-action findings).
+- `ExerciseError`.
+
+## S121 — Secure Web Gateway (`capri_runtime/web_gateway.py`)
+
+Dependency-free SWG toolkit:
+
+- **URLs** — `URL` (domain/path parsing), `URLCategory`.
+- **Categorization** — `UrlCategorizer`.
+- **Filtering** — `CategoryPolicy`, `UrlFilter` → `FilterVerdict`.
+- **Malicious detection** — `detect_malicious_url` →
+  `MaliciousUrlVerdict` (phishing, malware, risky TLD,
+  typosquatting).
+- **Content inspection** — `ContentInspector` → `InspectionVerdict`.
+- **Gateway** — `Gateway.check` (filter + malicious + inspection).
+- `WebGatewayError`.
+
+**Principles (LL-27):** Database security is privilege and
+injection control; IoT security is device lifecycle control; cloud
+posture is baseline drift; credential security is cracking
+resistance; security exercises are objective measurement; web
+gateways are category-driven filtering.
+
+- Verified: 80 tests across the 6 S116–S121 suites pass
+  (database_security, iot_security, cloud_posture, credential_security,
+  security_exercises, web_gateway).
+

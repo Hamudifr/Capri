@@ -1017,3 +1017,46 @@ substitutional, historical, network, operational — is a guard with a
 verification procedure. Model the guard and its verification, and the
 boundary becomes auditable.
 
+
+## LL-27 — Database, IoT, cloud posture, credential, exercise, and web-gateway security
+
+Six more layers as dependency-free stdlib-only tested capability
+modules (S116–S121). The recurring insight: **each layer is a policy
+boundary enforced by a check** — a database privilege, an IoT
+update signature, a cloud baseline, a hash policy, an exercise
+objective, and a URL category are all guards whose enforcement is
+what makes the layer real.
+
+1. **Database security is privilege and injection control** —
+   role/grant privilege checks, SQL-injection pattern detection,
+   sensitive-column masking, and query-risk scoring.
+2. **IoT security is device lifecycle control** — device
+   registration, signed firmware updates with rollback protection,
+   protocol/TLS posture, and device-risk scoring from telemetry.
+3. **Cloud posture is baseline drift** — expected-secure baselines
+   vs live configuration, drift findings with severity, aggregate
+   posture scoring, and exception management.
+4. **Credential security is cracking resistance** — entropy-based
+   strength estimation, hash-policy evaluation, offline-crack-time
+   estimation, credential-stuffing detection, and policy
+   enforcement.
+5. **Security exercises are objective measurement** — exercise
+   scoring from objective achievement and response latency produces
+   after-action findings.
+6. **Web gateways are category-driven filtering** — URL
+   categorization, category policies, malicious-pattern detection,
+   and content inspection combine into gateway verdicts.
+
+**Correction / how to apply:** When extending these layers, ask:
+(a) what is the boundary (privilege, signature, baseline, hash,
+objective, category)? (b) what enforces it (grant, signature check,
+drift comparison, iteration count, latency target, policy)?
+(c) what violations exist (injection, downgrade, drift, weak hash,
+late response, malicious URL)? (d) what is the output (risk score,
+verdict, posture score, crack-time, report, gateway verdict)?
+Encode the answer as an executable, tested model.
+
+**Rule:** Every security layer is a policy boundary with an
+enforcement check. Model the boundary and its check, and the layer
+becomes auditable.
+
