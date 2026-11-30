@@ -3765,3 +3765,121 @@ agent integrity.
 - Verified: 108 tests across the 6 S201–S206 suites pass
   (petroleum_security, chemical_security, disaster_security,
   judicial_security, military_security, intelligence_security).
+
+## S207–S212: Airline/airport, telecom-carrier/fiber/undersea, GDPR/privacy-compliance, auction/exchange, marine/ocean, and humanitarian/peacekeeping/relief security
+
+### S207 — Airline and airport-operations security
+- **Reservations** — `FlightReservation(reservation_id,\
+  passenger_data_encrypted, reservation_integrity_verified,\
+  access_restricted, audit_logged)`, `check_reservation` →\
+  `AirlineReservationVerdict` (passenger-data-unencrypted,\
+  reservation-integrity-unverified, reservation-access-unrestricted,\
+  reservation-not-audited).
+- **Airports** — `AirportOperation(operation_id, access_controlled,\
+  screening_active, baggage_screened, surveillance_active)`,\
+  `check_airport` → `AirportVerdict` (airport-access-uncontrolled,\
+  screening-inactive, baggage-unscreened, surveillance-inactive).
+- **Risk** — `score_airline_risk(operation, reservation_verdict,\
+  airport_verdict, breach)` → `AirlineRisk` (breach 30,\
+  reservation/airport 20/reason, crew-credentials 15, cargo-manifest 10).
+- `AirlineError`.
+- **Collision note:** `ReservationVerdict`, `check_reservation` collide\
+  with `hospitality_security` and are aliased as\
+  `AirlineReservationVerdict`, `check_airline_reservation`.
+
+### S208 — Telecom-carrier, fiber, and undersea-cable security
+- **Backbones** — `FiberBackbone(backbone_id, integrity_checked,\
+  access_controlled, tap_detected, encryption_enabled)`,\
+  `check_backbone` → `BackboneVerdict` (backbone-integrity-unchecked,\
+  backbone-access-uncontrolled, backbone-tap-undetected,\
+  backbone-unencrypted).
+- **Cables** — `UnderseaCable(cable_id, landfall_access_controlled,\
+  cable_integrity_checked, landing_station_secured, monitoring_active)`,\
+  `check_cable` → `CableVerdict` (landfall-access-uncontrolled,\
+  cable-integrity-unchecked, landing-station-unsecured,\
+  cable-monitoring-inactive).
+- **Risk** — `score_carrier_risk(operation, backbone_verdict,\
+  cable_verdict, interception)` → `CarrierRisk` (interception 30,\
+  backbone/cable 20/reason, network-operations 15, compliance 10).
+- `CarrierError`.
+
+### S209 — GDPR and data-protection-compliance security
+- **Processing** — `DataProcessing(processing_id,\
+  lawful_basis_documented, consent_captured, data_minimized,\
+  retention_policy_enforced)`, `check_processing` →\
+  `ProcessingVerdict` (lawful-basis-undocumented, consent-not-captured,\
+  data-not-minimized, retention-policy-unenforced).
+- **Rights** — `SubjectRights(rights_case_id, access_requests_fulfilled,\
+  erasure_requests_fulfilled, portability_requests_fulfilled,\
+  response_time_compliant)`, `check_rights` → `RightsVerdict`\
+  (access-requests-unfulfilled, erasure-requests-unfulfilled,\
+  portability-requests-unfulfilled, response-time-noncompliant).
+- **Risk** — `score_gdpr_risk(operation, processing_verdict,\
+  rights_verdict, data_breach)` → `GdprRisk` (data-breach 30,\
+  processing/rights 20/reason, transfer-mechanism 15,\
+  breach-notification 10).
+- `GdprError`.
+
+### S210 — Auction and trading-exchange security
+- **Bids** — `BidRecord(bid_id, bidder_identity_verified,\
+  bid_integrity_verified, anti_spoofing_enabled, audit_logged)`,\
+  `check_bid` → `AuctionBidVerdict` (bidder-identity-unverified,\
+  bid-integrity-unverified, bid-spoofing-possible, bid-not-audited).
+- **Settlements** — `Settlement(settlement_id, settlement_verified,\
+  transfer_authenticated, escrow_secured, reconciliation_complete)`,\
+  `check_settlement` → `AuctionSettlementVerdict`\
+  (settlement-unverified, transfer-unauthenticated, escrow-unsecured,\
+  reconciliation-incomplete).
+- **Risk** — `score_auction_risk(operation, bid_verdict,\
+  settlement_verdict, fraud)` → `AuctionRisk` (fraud 30,\
+  bid/settlement 20/reason, market-monitoring 15,\
+  manipulation-detection 10).
+- `AuctionError`.
+- **Collision note:** `BidVerdict`, `check_bid` collide with\
+  `adtech_security`; `SettlementVerdict`, `check_settlement` collide\
+  with `market_security`. All four are aliased as `AuctionBidVerdict`,\
+  `check_auction_bid`, `AuctionSettlementVerdict`,\
+  `check_auction_settlement`.
+
+### S211 — Marine and ocean-ecosystem security
+- **Catch** — `CatchRecord(record_id, catch_accounted, quota_compliant,\
+  reporting_verified, audit_logged)`, `check_catch` → `CatchVerdict`\
+  (catch-unaccounted, quota-noncompliant, reporting-unverified,\
+  catch-not-audited).
+- **Vessels** — `MarineVessel(vessel_id, tracking_active,\
+  identification_verified, activity_monitored,\
+  area_restrictions_respected)`, `check_vessel` → `VesselVerdict`\
+  (vessel-tracking-inactive, vessel-identification-unverified,\
+  vessel-activity-unmonitored, area-restrictions-violated).
+- **Risk** — `score_marine_risk(operation, catch_verdict,\
+  vessel_verdict, poaching)` → `MarineRisk` (poaching 30,\
+  catch/vessel 20/reason, protected-area 15, pollution-controls 10).
+- `MarineError`.
+
+### S212 — Humanitarian, peacekeeping, and relief-operation security
+- **Convoys** — `ConvoyMission(mission_id, route_security_verified,\
+  convoy_escort_provided, cargo_integrity_verified,\
+  communication_secured)`, `check_convoy` → `ConvoyVerdict`\
+  (route-security-unverified, convoy-escort-absent,\
+  cargo-integrity-unverified, communication-unsecured).
+- **Distribution** — `AidDistribution(distribution_id, access_controlled,\
+  beneficiary_identity_verified, diversion_prevented,\
+  distribution_audited)`, `check_distribution` → `DistributionVerdict`\
+  (distribution-access-uncontrolled, beneficiary-identity-unverified,\
+  aid-diversion-possible, distribution-not-audited).
+- **Risk** — `score_humanitarian_risk(operation, convoy_verdict,\
+  distribution_verdict, attack)` → `HumanitarianRisk` (attack 30,\
+  convoy/distribution 20/reason, personnel-protection 15,\
+  neutrality 10).
+- `HumanitarianError`.
+
+**Principles (LL-42):** Airline security is reservation and screening\
+integrity; carrier security is backbone and cable integrity; GDPR\
+security is lawful-processing and subject-rights integrity; auction\
+security is bid and settlement integrity; marine security is catch and\
+vessel integrity; humanitarian security is convoy and aid-distribution\
+integrity.
+
+- Verified: 108 tests across the 6 S207–S212 suites pass\
+  (airline_security, carrier_security, gdpr_security, auction_security,\
+  marine_security, humanitarian_security).

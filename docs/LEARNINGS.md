@@ -1840,3 +1840,67 @@ to `__all__`. Only `judicial_security` had no collisions.
 owns it — verify the module inventory (and run the filename-existence
 guard) before writing, and restore any file the scan failed to flag
 as covered.
+
+## LL-42 — Airline/airport, telecom-carrier/fiber/undersea, GDPR/privacy-compliance, auction/exchange, marine/ocean, and humanitarian/peacekeeping/relief security
+
+Six more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules.
+
+1. **Airline and airport-operations security is reservation and\
+   screening integrity** — flight-reservation data-encryption/\
+   integrity/access/audit, airport access-control/screening/baggage/\
+   surveillance, crew credentials, and cargo manifest.
+2. **Telecom-carrier, fiber, and undersea-cable security is backbone\
+   and cable integrity** — fiber-backbone integrity/access/tap-\
+   detection/encryption, undersea-cable landfall-access/cable-\
+   integrity/landing-station/monitoring, network-operations security,\
+   and compliance.
+3. **GDPR and data-protection-compliance security is lawful-processing\
+   and subject-rights integrity** — processing lawful-basis/consent/\
+   data-minimization/retention, subject access/erasure/portability/\
+   response-time, transfer mechanism, and breach notification.
+4. **Auction and trading-exchange security is bid and settlement\
+   integrity** — bid identity/integrity/anti-spoofing/audit, settlement\
+   verification/transfer-authentication/escrow/reconciliation, market\
+   monitoring, and manipulation detection.
+5. **Marine and ocean-ecosystem security is catch and vessel integrity**\
+   — catch accounting/quota/reporting/audit, vessel tracking/\
+   identification/activity-monitoring/area-restrictions, protected-area\
+   security, and pollution controls.
+6. **Humanitarian, peacekeeping, and relief-operation security is\
+   convoy and aid-distribution integrity** — convoy route-security/\
+   escort/cargo-integrity/communication, aid-distribution access/\
+   beneficiary-identity/diversion-prevention/audit, personnel\
+   protection, and neutrality.
+
+**Correction / how to apply:** When extending these domains, ask:\
+(a) what is the object model (reservation/airport/operation,\
+backbone/cable/operation, processing/rights/operation, bid/\
+settlement/operation, catch/vessel/operation, convoy/distribution/\
+operation)? (b) what validates it (reservation encryption, backbone\
+tap-detection, consent capture, bid anti-spoofing, catch accounting,\
+convoy escort)? (c) what are the risk factors and domain "event"\
+flags (passenger-data breach, traffic interception, data breach,\
+auction fraud, illegal poaching, operation attack)? Encode the answer\
+as an executable, tested model.
+
+**Rule:** Domain "event" flags must remain specific to each domain's\
+severest failure mode. Reusing a generic flag across unrelated domains\
+defeats the domain modeling.
+
+**Implementation detail (RECURRING):** This wave produced 6 collisions,\
+concentrated in two modules. `airline_security` reused\
+`ReservationVerdict` and `check_reservation` (both owned by\
+`hospitality_security`), and `auction_security` reused `BidVerdict` and\
+`check_bid` (owned by `adtech_security`) plus `SettlementVerdict` and\
+`check_settlement` (owned by `market_security`). The AST collision scan\
+runs before every wiring pass and surfaces these; alias every collision\
+at import (e.g. `check_reservation as check_airline_reservation`,\
+`check_settlement as check_auction_settlement`) and add the alias to\
+`__all__`. The other four modules (carrier, gdpr, marine,\
+humanitarian) had no collisions.
+
+**Rule:** A new domain module is only "new" if no existing module\
+owns it — verify the module inventory (and run the filename-existence\
+guard) before writing, and restore any file the scan failed to flag\
+as covered.
