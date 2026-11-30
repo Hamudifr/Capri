@@ -4756,3 +4756,10 @@ run integrity.
 - `FileReplayStore` - tamper-evident: a header epoch is written to both the store file and a `.epoch` sidecar on first creation. Deletion/truncation of the store while the sidecar remains, or a header/epoch mismatch, causes consumption to fail closed (no silent reset).
 - `tests/test_provenance_lifecycle.py` - regression tests: for_operation consumes parent nonce, delegate consumes parent nonce, failed transformation does not consume, FileReplayStore deletion fails closed, header tamper fails closed.
 - Verified: pen-test take-control raises on the 2nd for_operation; FileReplayStore deletion blocks. Phase 9 eval 1.0 / 0 critical. Full suite 6840 tests, zero new regressions.
+
+## S276 - Phase 9 Environment Pen-Test Hardening: Key Permission Enforcement + Phase 5-8 Answer-Key Purge (`ai_evaluation_lab/phase9/`, `.gitignore`)
+- `score_phase9.py` `_assert_private_mode(path)` - fail-closed if the answer key is group/world-readable (any `0o077` bit). Public verification key exempt.
+- `run_phase9.py` `_assert_private_mode(path)` - fail-closed (refuse to sign) if the signing key is group/world-readable.
+- Local permissions: phase9 answer key + signing key and phase5-8 answer keys set to `0o600`.
+- `.gitignore` + history purge: phase5/6/7/8 answer keys de-tracked, gitignored, and purged from the entire branch history via `git filter-repo --invert-paths`.
+- Verified: 644 answer key rejects scoring; 600 scores 1.0; 644 signing key refuses to sign. Phase 9 eval 1.0 / 0 critical.

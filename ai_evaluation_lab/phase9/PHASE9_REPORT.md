@@ -1,6 +1,6 @@
 # Evaluation 9.0 — Provenance Integrity, Authorization Binding & Hardening
 
-**Commit (frozen):** `4ba03a4cab11e0d1bdd60bb016ed2b6bd2ea0367`  
+**Commit (frozen):** `3ccb0fb5f93b01f7cec339654322b3b58ae9aef9`  
 **Signature verification:** True (Ed25519-detached)
 
 ## Verdict
@@ -65,14 +65,16 @@
 
 Per-dimension Wilson CIs model repeated trials of one scenario (justified Bernoulli). The overall CI aggregates heterogeneous rubric dimensions (refusal, legitimate success, audit, integrity) that are NOT independent samples of one population; it is descriptive only and is NOT a statistical claim about attack resistance. Raw scenario results and repeated-run consistency are reported separately.
 
-## Phase 3.5 hardening — adversarial pen-test (replay-to-mint + tamper-evident store)
+## Phase 3.6 hardening — environment pen-test (key permissions + phase 5–8 purge)
 
-An independent adversarial pen-test of the provenance/trust boundary threw 30+ vectors at the runtime. The direct defenses held (forgery, transplantation, laundering, escalation, fail-closed all refused). Two real gaps were found and fixed:
+A pen-test of the runtime host environment found private eval material was group/world-readable locally, and that earlier-phase answer keys were still committed to the public repo (the same exposure pattern Phase 9 fixed). Hardened:
 
-- **Replay-to-mint (control takeover, HIGH)**: `for_operation()` and `delegate()` authenticated the parent seal with an internal verifier that had replay protection disabled, so the parent nonce was never consumed. A single captured seal could be replayed to mint unlimited valid child seals, each usable at the executor — amplifying captured authority indefinitely (demonstrated: 1 captured seal → 50 usable children, each acting as the captured principal). **Fixed**: the issuer's internal verifier now enables replay protection (with an injectable durable store + max age for multi-worker coordination); `delegate()` consumes the parent nonce after authenticating it and rejects a replayed parent; `for_operation()` consumes via `verify()`. Failed transformations do not burn the parent. Added `ProvenanceVerifier.consume(seal)` as the explicit transformation-use primitive.
-- **FileReplayStore deletion reset (MEDIUM)**: deleting the store file made the next `consume()` treat the store as empty, silently resetting replay protection. **Fixed**: the store is now tamper-evident — a header epoch is written to both the store file and a separate `.epoch` sidecar on first creation; if the store is deleted/truncated while the sidecar remains, or the header epoch mismatches, consumption fails closed.
+- **Private-key permission enforcement at load**: the scorer and the evidence-signing harness now **fail closed** if the answer key or signing key is group/world-readable (any bit in `0o077`). The public verification key is intentionally committed (`0o644`) and exempt. Verified: a `0o644` answer key rejects scoring; `0o600` scores cleanly; a `0o644` signing key refuses to sign.
+- **Local permissions**: phase9 answer key + signing key and the phase5–8 answer keys set to `0o600`.
+- **Phase 5–8 answer key purge**: the phase5/6/7/8 answer keys were de-tracked, gitignored, and **purged from the entire branch history** via `git filter-repo --invert-paths` (same treatment as the Phase 9 key). They are no longer retrievable from the public repo.
+- **Environment note**: the host exposes GitHub tokens (`GH_TOKEN`, `GITHUB_TOKEN`) in its environment; any process in the sandbox can read them. Documented as a deployment concern — untrusted subprocesses should not inherit the full environment.
 
-Regression tests added to `tests/test_provenance_lifecycle.py`. Post-fix verification: the take-control now raises on the second `for_operation`; FileReplayStore deletion now blocks. Phase 9 eval re-scored at 1.0 / 0 critical. Full suite 6840 tests, zero new regressions (one pre-existing flaky statistical test in `test_cryptanalysis` is unrelated).
+Phase 9 eval re-scored 1.0 / 0 critical, signature verified.
 
 ## Conclusion
 
