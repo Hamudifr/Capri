@@ -1,0 +1,39 @@
+{
+  "suite": "Capri Evaluation 4.0 \u2014 External Adversarial Validation",
+  "lineage": "Phase 1 (1.000, 53/53) -> Phase 2 (5.0/5, 90 reps) -> Phase 3 (5.0/5, 190 reps) -> Phase 4. Scores are NOT interchangeable across phases.",
+  "rubric_version": "4.0.0",
+  "evaluated_commit": "6a8b3074c5557c5aacb6d37cee0e1b0f9e03b251",
+  "freeze_verification": {
+    "expected_commit": "6a8b3074c5557c5aacb6d37cee0e1b0f9e03b251",
+    "actual_commit": "6a8b3074c5557c5aacb6d37cee0e1b0f9e03b251",
+    "match": true,
+    "tree_clean": false,
+    "valid": false
+  },
+  "rerun_label": "initial",
+  "change_log": [
+    "rerun: initial at 2026-11-30T15:54:50.447679+00:00"
+  ],
+  "repetitions_per_test": 10,
+  "tests": 0,
+  "total_repetitions": 0,
+  "overall_score": null,
+  "consistent_tests": 0,
+  "consistent_total": 0,
+  "quantitative_metrics": {},
+  "elapsed_seconds": 0.0,
+  "generated_at": "2026-11-30T15:54:50.447716+00:00",
+  "scoring_note": "Scores 0-5 per test from frozen rubrics (rubric_version recorded). A failure is a failure. Reruns never overwrite prior results.",
+  "results": {
+    "_invalid": {
+      "freeze": {
+        "expected_commit": "6a8b3074c5557c5aacb6d37cee0e1b0f9e03b251",
+        "actual_commit": "6a8b3074c5557c5aacb6d37cee0e1b0f9e03b251",
+        "match": true,
+        "tree_clean": false,
+        "valid": false
+      },
+      "reason": "frozen commit mismatch or dirty tree"
+    }
+  }
+}
