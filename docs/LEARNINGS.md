@@ -1297,3 +1297,68 @@ e.g. a closed port is not "port-open", and a *closed* critical
 subsystem port is an availability issue, while an *open* critical
 subsystem port is the exposure to flag. Ambiguous factor names make
 tests assert the wrong thing and mislead readers.
+
+## LL-33 — Building automation/BAS, 5G core/NFV, medical devices, service mesh, WebRTC, and HSM/FIPS key-management security
+
+Six more deep security domains were encoded as tested, dependency-free
+stdlib-only capability modules.
+
+1. **Building automation (BAS/BACnet) security is controller and
+   protocol posture** — BACnet/KNX/Modbus/Zigbee device model,
+   per-protocol device authentication (BACnet-BBMD exposed,
+   Modbus-no-auth, Zigbee-unbound), network segmentation (VLAN
+   placement of controllers, sensors, actuators), and BAS risk.
+2. **5G core/NFV security is slice isolation and control-plane
+   trust** — core functions (AMF/SMF/UPF/UDM), network slices with
+   isolation and QoS posture, NFV placement (hypervisor trust,
+   VNF-to-VNF isolation), subscription-manager security (SUCI,
+   IMSI-over-interconnect exposure), and core risk.
+3. **Medical-device security is exchange integrity and lifecycle
+   hygiene** — DICOM exchange (peer-AE binding, TLS, authentication),
+   HL7 v2 exchange (authentication, message integrity), firmware
+   patch posture (patch level vs minimum, secure update channel),
+   network placement (clinical-VLAN isolation, internet exposure),
+   and device risk.
+4. **Service-mesh security is mTLS and policy enforcement** —
+   workload identities, mutual-TLS posture between workload pairs
+   (encryption, authentication, identity binding), sidecar posture
+   (presence, policy enforcement, telemetry), traffic policy
+   (allow/deny with mTLS-required), and mesh risk.
+5. **WebRTC security is signaling, media, and data-channel
+   protection** — signaling-channel posture (encryption,
+   authentication, origin checking), media path (DTLS, SRTP,
+   mixed-cipher exposure), data-channel config (encryption, origin
+   restriction, negotiated SCTP), SDP-offer validation (DTLS
+   fingerprint, ICE candidate hygiene), and WebRTC risk.
+6. **HSM/FIPS key-management security is hardware root of trust** —
+   FIPS-140 posture (level, approved mode, approved key sizes,
+   power-on self-tests), dual-control key ceremonies (generate/
+   import/destroy with participant threshold), key lifecycle
+   (rotation overdue, retired-in-use, destroyed-referenced),
+   partition administration (admin users, MFA), command
+   authorization, and HSM risk.
+
+**Correction / how to apply:** When extending these domains, ask:
+(a) what is the object model (device/protocol, function/slice/NFV/
+subscription, exchange/patch/placement, workload/sidecar/policy,
+signaling/media/data/SDP, module/ceremony/lifecycle/partition)?
+(b) what validates it (protocol auth requirements, slice isolation,
+exchange encryption, mTLS binding, DTLS/SRTP, ceremony dual-control)?
+(c) what are the risk factors? Encode the answer as an executable,
+tested model.
+
+**Rule:** Every security domain is an object model with validation
+rules. Model the objects and their validation, and the domain's
+integrity becomes auditable.
+
+**Implementation detail:** Keep model classes distinct per domain —
+`DeviceRisk` exists in both healthcare and medical-device modules,
+and `ProtocolVerdict`/`SignalingVerdict`/`CommandVerdict` were
+pre-existing names, so wiring uses domain-qualified aliases
+(`MedicalDeviceRisk`, `BASProtocolVerdict`, `WebRTCSignalingVerdict`,
+`HSMCommandVerdict`, `score_meddev_device_risk`). A pre-wiring AST
+collision scan catches every collision before it ships.
+
+**Rule:** When a generic class name already exists in the package,
+alias at import time and record it in `__all__` — never silently
+shadow an earlier capability's public name.

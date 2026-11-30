@@ -2666,3 +2666,129 @@ key-exchange posture.
 - Verified: 117 tests across the 6 S146–S151 suites pass
   (voip_security, contactless_security, robotics_security,
   smart_city_security, rail_security, vpn_security).
+
+## S152–S157: Building automation/BAS, 5G core/NFV, medical devices, service mesh, WebRTC, and HSM/FIPS key-management security
+
+### S152 — Building automation / BAS security
+- **Devices** — `BuildingDevice(device_id, kind=controller/sensor/
+  actuator, protocol=bacnet/knx/modbus/zigbee)`.
+- **Protocol posture** — `check_protocol_posture(device)` →
+  `ProtocolVerdict` (bacnet-bbmd-exposed, modbus-no-auth,
+  zigbee-unbound, knx-default-credentials).
+- **Auth** — `check_device_auth(device, authenticated)` →
+  `DeviceAuthVerdict` (device-not-authenticated, unauthenticated-
+  controller).
+- **Segmentation** — `check_segmentation(vlans)` →
+  `SegmentationVerdict` (single-vlan-no-segmentation, mixed-device-
+  vlan, controller-on-sensor-vlan).
+- **Controllers** — `BASController(controller_id, device, mfa_enabled)`.
+- **Risk** — `score_bas_risk(controller, protocol, auth, segmentation)`
+  → `BASRisk` (high-criticality 30, auth 20, firmware 15,
+  segmentation 20, protocol 15).
+- `BASSecurityError`.
+
+### S153 — Telecom core / 5G core / NFV security
+- **Core functions** — `CoreFunction(name, exposed, mgmt_secure)`
+  (AMF/SMF/UPF/UDM/AUS/UDM).
+- **Slices** — `NetworkSlice(slice_id, isolation, qos_enforced)`,
+  `check_slice(slice)` → `SliceVerdict` (slice-not-isolated,
+  qos-not-enforced).
+- **NFV** — `NFVPlacement(hypervisor_trusted, vnf_isolation)`,
+  `check_nfv(placement)` → `NFVVerdict` (hypervisor-untrusted,
+  vnf-isolation-missing).
+- **Subscription** — `SubscriptionManager(subscriber_count, suci_enabled,
+  imsi_over_interconnect)`, `check_subscription(mgr)` →
+  `SubscriptionVerdict` (suci-disabled, imsi-over-interconnect).
+- **Interfaces** — `check_interface(func)` → `InterfaceVerdict`
+  (control-interface-exposed, mgmt-unencrypted).
+- **Risk** — `score_core_risk(func, slice, nfv, subscription)` →
+  `CoreRisk` (function 25, slice 25, nfv 20, subscription 20,
+  interface 15).
+- `CoreSecurityError`.
+
+### S154 — Medical-device security
+- **Devices** — `MedicalDevice(device_id, device_class, criticality)`.
+- **DICOM** — `DICOMExchange(peer_ae, encrypted, authenticated)`,
+  `check_dicom_exchange` → `DicomVerdict` (missing-peer-ae,
+  dicom-not-encrypted, dicom-not-authenticated).
+- **HL7** — `HL7Exchange(authenticated, integrity_checked)`,
+  `check_hl7_exchange` → `HL7Verdict` (hl7-not-authenticated,
+  hl7-integrity-not-checked).
+- **Patches** — `PatchPosture(patch_level, min_patch_level,
+  update_channel_secure)`, `check_patch_posture` → `PatchVerdict`
+  (patch-below-minimum, update-channel-insecure).
+- **Placement** — `NetworkPlacement(vlan_id, isolated, internet_exposed)`,
+  `check_placement` → `PlacementVerdict` (device-internet-exposed,
+  device-outside-clinical-vlan).
+- **Risk** — `score_device_risk(device, dicom, hl7, patch, placement)` →
+  `DeviceRisk` (dicom 25, hl7 20, patch 25, placement 20,
+  criticality 10).
+- `MedicalDeviceError`.
+
+### S155 — Service-mesh security
+- **Workloads** — `MeshWorkload(workload_id, service, mtls_enabled,
+  identity)`.
+- **mTLS** — `check_mtls(a, b)` → `MTLSVerdict` (mtls-not-enabled,
+  workload-identity-missing).
+- **Sidecar** — `SidecarPosture(present, policy_enforced,
+  telemetry_enabled)`, `check_sidecar` → `SidecarVerdict`
+  (sidecar-absent, policy-not-enforced).
+- **Traffic** — `TrafficPolicy(source, target, allowed)`,
+  `check_traffic_policy(policy, mtls)` → `TrafficVerdict`
+  (policy-denied, mtls-required).
+- **Control plane** — `ControlPlane(name, api_encrypted, rbac_enabled)`.
+- **Risk** — `score_mesh_risk(cp, mtls, sidecar, traffic)` →
+  `MeshRisk` (control-plane 25+15, mtls 25, sidecar 20, traffic 15).
+- `MeshSecurityError`.
+
+### S156 — WebRTC / real-time media security
+- **Peer connections** — `PeerConnection(connection_id, role, state)`.
+- **Signaling** — `SignalingChannel(encrypted, authenticated,
+  origin_checked)`, `check_signaling` → `SignalingVerdict`
+  (signaling-not-encrypted, signaling-origin-unchecked).
+- **Media** — `MediaConfig(dtls_enabled, srtcp_enabled, mixed_ciphers)`,
+  `check_media` → `MediaVerdict` (dtls-not-enabled, srtcp-not-enabled,
+  mixed-cipher-suites).
+- **Data channels** — `DataChannelConfig(encrypted, origin_restricted,
+  negotiated)`, `check_data_channel` → `DataChannelVerdict`
+  (data-channel-not-encrypted, data-channel-not-negotiated).
+- **SDP** — `SDPOffer(dtls_fingerprint, ice_candidates)`,
+  `validate_sdp_offer` → `OfferVerdict` (missing-dtls-fingerprint,
+  offer-invalid).
+- **Risk** — `score_webrtc_risk(pc, signaling, media, data, offer)` →
+  `WebRTCRisk` (signaling 30, media 30, data 20, offer 20).
+- `WebRTCSecurityError`.
+
+### S157 — HSM / FIPS key-management security
+- **Modules** — `HSMModule(module_id, fips_level, self_test_passed)`.
+- **FIPS** — `FIPSPosture(module, approved_mode, approved_key_sizes)`,
+  `check_fips_posture` → `FIPSVerdict` (fips-level-below-2,
+  self-test-failed, non-approved-mode, non-approved-key-sizes).
+- **Ceremonies** — `KeyCeremony(ceremony_id, key_id, kind, participants,
+  dual_control)`, `run_ceremony` → `CeremonyVerdict` (no-dual-control,
+  insufficient-participants, ceremony-completed).
+- **Lifecycle** — `KeyRecord(key_id, state, age_days)`,
+  `check_key_lifecycle` → `KeyLifecycleVerdict` (key-rotation-overdue,
+  key-retired-in-use, destroyed-key-referenced).
+- **Partitions** — `HSMPartition(partition_id, admin_users,
+  require_mfa)`, `check_partition` → `PartitionVerdict` (no-admin-
+  users, mfa-not-required, admin-not-authorized).
+- **Commands** — `HSMCommand(command_id, partition_id, caller)`,
+  `authorize_command(cmd, partition)` → `CommandVerdict`
+  (partition-mismatch, caller-not-authorized).
+- **Risk** — `score_hsm_risk(module, ceremony, lifecycle, fips,
+  partition)` → `HSMRisk` (fips-level 25, ceremony 25, lifecycle 20,
+  fips 20, partition 15).
+- `HSMSecurityError`.
+
+**Principles (LL-33):** BAS security is controller and protocol
+posture; 5G core/NFV security is slice isolation and control-plane
+trust; medical-device security is exchange integrity and lifecycle
+hygiene; service-mesh security is mTLS and policy enforcement;
+WebRTC security is signaling, media, and data-channel protection;
+HSM/FIPS security is the hardware root of trust for key management.
+
+- Verified: 119 tests across the 6 S152–S157 suites pass
+  (building_automation_security, telecom_core_security,
+  medical_device_security, service_mesh_security, webrtc_security,
+  hsm_security).
