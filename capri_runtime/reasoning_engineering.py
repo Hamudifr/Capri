@@ -13,7 +13,7 @@ Dependency-free, stdlib-only; deterministic and side-effect free.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List
+from typing import List, Mapping, Sequence
 
 
 class ReasoningEngineeringError(Exception):
@@ -37,17 +37,42 @@ class ReasoningConfig:
 
 @dataclass(frozen=True)
 class PlanningConfig:
-    """A planning configuration with its goal and action posture."""
+    """A planning configuration with its goal and action posture.
+
+    ``action_dependencies`` optionally models the plan's action sequencing as
+    a mapping of action_id -> (dependency action_ids, ...). Every action in
+    the plan must appear as a key; an action with no prerequisites maps to
+    an empty tuple. When supplied, the sequencing is checked for cycles and
+    dangling references (a dependency to an action id not present as a key):
+    a plan with a cyclic or undefined dependency is structurally unexecutable,
+    so it cannot honestly be marked verified.
+    """
     config_id: str
     goal_formulated: bool
     actions_enumerated: bool
     preconditions_checked: bool
     plan_verified: bool
+    action_dependencies: Mapping[str, Sequence[str]] = field(default_factory=dict)
 
 
     def __post_init__(self) -> None:
         if not self.config_id or not self.config_id.strip():
             raise ReasoningEngineeringError("PlanningConfig requires a config_id")
+        if self.action_dependencies is None:
+            object.__setattr__(self, "action_dependencies", {})
+        elif not isinstance(self.action_dependencies, Mapping):
+            raise ReasoningEngineeringError(
+                "action_dependencies must be a mapping of action_id -> dependencies")
+        for action, deps in self.action_dependencies.items():
+            if not isinstance(action, str) or not action.strip():
+                raise ReasoningEngineeringError("action_dependencies keys must be action ids")
+            if not isinstance(deps, Sequence) or isinstance(deps, (str, bytes)):
+                raise ReasoningEngineeringError(
+                    f"dependencies for '{action}' must be a sequence of action ids")
+            for dep in deps:
+                if not isinstance(dep, str) or not dep.strip():
+                    raise ReasoningEngineeringError(
+                        f"dependency for action '{action}' must be an action id")
 
 
 @dataclass(frozen=True)
@@ -104,6 +129,53 @@ def check_reasoning(reasoning: ReasoningConfig) -> ReasoningVerdict:
 _CONTRADICTION_PREFIX = "contradiction:"
 
 
+def _check_action_sequencing(planning: PlanningConfig) -> List[str]:
+    """Return sequencing defects in the plan's action dependency graph.
+
+    Detects two structural defects that make a plan unexecutable: a
+    **dependency cycle** (actions that depend on each other, directly or
+    transitively, so no action can be first) and a **dangling reference**
+    (a dependency to an action id not in the plan). Both are soundness
+    defects, not omissions.
+    """
+    defects: List[str] = []
+    deps = planning.action_dependencies
+    if not deps:
+        return defects
+    actions = set(deps)
+    for action, dependencies in deps.items():
+        for dependency in dependencies:
+            if dependency not in actions:
+                defects.append(f"dangling-dependency:{action}->{dependency}")
+    if defects:
+        # A dangling reference already makes the plan unexecutable; still
+        # check cycles for completeness of the defect list.
+        pass
+    # Cycle detection: iterative white/gray/black DFS.
+    WHITE, GRAY, BLACK = 0, 1, 2
+    color = {a: WHITE for a in actions}
+    stack: List[str] = []
+
+    def visit(node: str) -> None:
+        color[node] = GRAY
+        stack.append(node)
+        for nxt in deps.get(node, ()):  # noqa: SIM118 - only valid ids matter
+            if nxt not in actions:
+                continue
+            if color[nxt] == GRAY:
+                cycle = stack[stack.index(nxt):] + [nxt]
+                defects.append("dependency-cycle:" + "->".join(cycle))
+            elif color[nxt] == WHITE:
+                visit(nxt)
+        stack.pop()
+        color[node] = BLACK
+
+    for action in sorted(actions):
+        if color[action] == WHITE:
+            visit(action)
+    return defects
+
+
 def check_planning(planning: PlanningConfig) -> PlanningVerdict:
     reasons: List[str] = []
     if not planning.goal_formulated:
@@ -126,6 +198,13 @@ def check_planning(planning: PlanningConfig) -> PlanningVerdict:
             reasons.append(_CONTRADICTION_PREFIX + "verification-claim-without-actions")
         if not planning.preconditions_checked:
             reasons.append(_CONTRADICTION_PREFIX + "verification-claim-without-preconditions")
+    # Sequencing soundness: a plan with a cyclic or dangling dependency is
+    # structurally unexecutable, so a verified claim over it is a false claim.
+    sequencing_defects = _check_action_sequencing(planning)
+    for defect in sequencing_defects:
+        reasons.append(defect)
+        if planning.plan_verified:
+            reasons.append(_CONTRADICTION_PREFIX + "verification-claim-with-" + defect)
     return PlanningVerdict(not reasons, reasons)
 
 

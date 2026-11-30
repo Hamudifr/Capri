@@ -198,5 +198,82 @@ class TestS236ReasoningEngineering(unittest.TestCase):
             risk.factors)
 
 
+class TestS236ActionSequencing(unittest.TestCase):
+    """Action-dependency sequencing: cycles and dangling references."""
+
+    def test_no_dependencies_passes(self):
+        self.assertTrue(check_planning(_planning()).safe)
+
+    def test_linear_chain_passes(self):
+        # Every action is a key; leaves map to an empty tuple.
+        plan = _planning(action_dependencies={
+            "a": (), "b": ("a",), "c": ("b",)})
+        v = check_planning(plan)
+        self.assertTrue(v.safe, v.reasons)
+
+    def test_self_loop_is_cycle(self):
+        plan = _planning(action_dependencies={"a": ("a",)})
+        v = check_planning(plan)
+        self.assertFalse(v.safe)
+        self.assertTrue(any("dependency-cycle" in r for r in v.reasons))
+        self.assertTrue(any(r.startswith("contradiction:") for r in v.reasons))
+
+    def test_two_node_cycle_is_detected(self):
+        plan = _planning(action_dependencies={"a": ("b",), "b": ("a",)})
+        v = check_planning(plan)
+        self.assertFalse(v.safe)
+        self.assertIn("dependency-cycle:a->b->a", v.reasons)
+
+    def test_longer_cycle_is_detected(self):
+        plan = _planning(action_dependencies={
+            "a": ("b",), "b": ("c",), "c": ("a",)})
+        v = check_planning(plan)
+        self.assertFalse(v.safe)
+        self.assertTrue(any("dependency-cycle" in r for r in v.reasons))
+
+    def test_dangling_dependency_is_detected(self):
+        plan = _planning(action_dependencies={"a": ("zz",)})
+        v = check_planning(plan)
+        self.assertFalse(v.safe)
+        self.assertIn("dangling-dependency:a->zz", v.reasons)
+
+    def test_cycle_without_verification_claim_has_no_contradiction(self):
+        # Unverified plan: the cycle is a defect, but there is no false
+        # verification claim, so no contradiction reason.
+        plan = _planning(action_dependencies={"a": ("b",), "b": ("a",)},
+                         plan_verified=False)
+        v = check_planning(plan)
+        self.assertFalse(v.safe)
+        self.assertIn("dependency-cycle:a->b->a", v.reasons)
+        self.assertFalse(any(r.startswith("contradiction:") for r in v.reasons))
+
+    def test_cycle_contradiction_weighs_more_than_plain_cycle(self):
+        # The same cycle scored as verified (contradiction, weighted) vs
+        # unverified (plain defect) must score higher when verified.
+        cyc = {"a": ("b",), "b": ("a",)}
+        verified = _planning(action_dependencies=cyc)
+        unverified = _planning(action_dependencies=cyc, plan_verified=False)
+        risk_v = score_reasoning_risk(
+            _op(_reasoning(), verified),
+            check_reasoning(_reasoning()), check_planning(verified))
+        risk_u = score_reasoning_risk(
+            _op(_reasoning(), unverified),
+            check_reasoning(_reasoning()), check_planning(unverified))
+        self.assertGreater(risk_v.score, risk_u.score)
+        self.assertTrue(any(r.startswith("contradiction:") for r in risk_v.factors))
+
+    def test_invalid_dependencies_rejected(self):
+        with self.assertRaises(ReasoningEngineeringError):
+            _planning(action_dependencies="not-a-mapping")
+
+    def test_invalid_dependency_value_rejected(self):
+        with self.assertRaises(ReasoningEngineeringError):
+            _planning(action_dependencies={"a": "b"})
+
+    def test_invalid_action_key_rejected(self):
+        with self.assertRaises(ReasoningEngineeringError):
+            _planning(action_dependencies={"": ("b",)})
+
+
 if __name__ == "__main__":
     unittest.main()
