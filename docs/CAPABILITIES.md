@@ -1874,6 +1874,96 @@ ordered task graphs; vendor risk is composite scoring; cyber
 insurance is coverage arithmetic; serverless risk is configuration
 surface.
 
-- Verified: 58 tests across the 6 S104–S109 suites pass
+- Verified: 54 tests across the 6 S104–S109 suites pass
   (security_awareness, crypto_agility, soar_playbooks, vendor_risk,
   cyber_insurance, serverless_security).
+
+## S110 — Physical Security (`capri_runtime/physical_security.py`)
+
+Dependency-free physical-security toolkit:
+
+- **Zones & badges** — `AccessZone`, `Badge` (permissions, expiry),
+  `ZoneGuard` → `AccessDecision`.
+- **Events** — `AccessEvent` (door events).
+- **Tailgating** — `detect_tailgating` → `TailgatingVerdict`.
+- **Environment** — `EnvironmentalSensor`,
+  `EnvironmentalMonitor` (threshold alerts).
+- **Risk** — `score_physical_risk` → `PhysicalRiskAssessment`.
+- `PhysicalSecurityError`.
+
+## S111 — Secure SDLC (`capri_runtime/secure_sdlc.py`)
+
+Dependency-free secure-SDLC toolkit:
+
+- **Phases & gates** — `SDLCPhase`, `SecurityCheck`, `PhaseGate`
+  (required-check gating).
+- **Projects** — `SDLCProject` (gates, reviews, vulns, completed
+  checks).
+- **Reviews** — `SecurityReview`, `ReviewFinding` (open findings).
+- **Vulnerabilities** — `VulnerabilityRecord` (resolve states).
+- **Release** — `evaluate_release` → `ReleaseReadiness` (gates,
+  critical findings, open vulns).
+- `SDLCError`.
+
+## S112 — Data Tokenization (`capri_runtime/tokenization.py`)
+
+Dependency-free tokenization toolkit:
+
+- **Vault** — `TokenVault` (master-keyed token↔hash mappings,
+  revoke, rotate).
+- **Engine** — `TokenizationEngine` (tokenize/detokenize), `Token`.
+- **Format-preserving** — `FormatSpec`,
+  `format_preserving_token` (length/pattern-preserving tokens).
+- **Masking** — `MaskPolicy`, `mask_value`.
+- **Re-identification** — `evaluate_reidentification` →
+  `ReidentificationRisk`.
+- `TokenizationError`.
+
+## S113 — Log Integrity & Tamper-Evident Audit (`capri_runtime/log_integrity.py`)
+
+Dependency-free log-integrity toolkit:
+
+- **Chains** — `LogEntry`, `HashChainLog`, `verify_chain` →
+  `ChainVerdict` (tamper/insert detection).
+- **Merkle** — `MerkleTree`, `verify_merkle` → `MerkleVerdict`.
+- **Retention** — `RetentionPolicy`, `LogStore` (pruning).
+- **Replay** — `detect_replay` → `ReplayVerdict`.
+- `LogIntegrityError`.
+
+## S114 — Network Traffic Analysis (`capri_runtime/traffic_analysis.py`)
+
+Dependency-free NTA toolkit:
+
+- **Flows** — `Flow`, `FlowLog` (bidirectional flow records).
+- **Beaconing** — `detect_beaconing` → `BeaconingVerdict`
+  (regular-interval C2 signaling).
+- **Volume** — `detect_volume_anomalies` → `VolumeAnomaly`.
+- **Protocol** — `detect_protocol_anomalies` → `ProtocolAnomaly`.
+- **Risk** — `score_flow_risk` → `FlowRiskAssessment`.
+- `TrafficAnalysisError`.
+
+## S115 — SOC Modeling & Escalation (`capri_runtime/soc_modeling.py`)
+
+Dependency-free SOC-operations toolkit:
+
+- **Schedules** — `Analyst`, `Shift`, `SOCSchedule` (coverage
+  windows).
+- **Coverage** — `analyze_coverage` → `CoverageGap`.
+- **Escalation** — `Alert`, `EscalationTier`, `EscalationPolicy`
+  (tiered severity handling).
+- **Routing** — `route_alert` → `RoutingVerdict` (skill + tier
+  matching).
+- **Metrics** — `compute_metrics` → `SOCMetrics` (coverage,
+  escalations, load).
+- `SOCModelingError`.
+
+**Principles (LL-26):** Physical security is access control at the
+door; secure SDLC is phase-gated risk; tokenization is substitution
+with control; log integrity is verifiable history; traffic analysis
+is behavioral pattern-matching; SOC modeling is resource-constrained
+coverage.
+
+- Verified: 75 tests across the 6 S110–S115 suites pass
+  (physical_security, secure_sdlc, tokenization, log_integrity,
+  traffic_analysis, soc_modeling).
+

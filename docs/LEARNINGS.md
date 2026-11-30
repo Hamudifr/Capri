@@ -972,3 +972,48 @@ contractual, or insured — is a state with a score. Model the state,
 weight the score, enforce the policy, and the obligation becomes
 auditable.
 
+
+## LL-26 — Physical security, secure SDLC, tokenization, log integrity, traffic analysis, SOC modeling
+
+Six more domains as dependency-free stdlib-only tested capability
+modules (S110–S115). The recurring insight: **integrity is the
+common currency across these layers** — a door badge, a phase gate,
+a token, a hash chain, a flow record, and a shift schedule are all
+guards that must be verifiable, and every model here makes its guard
+auditable.
+
+1. **Physical security is access control at the door** — zones,
+   badges, tailgating detection, and environmental monitoring combine
+   into a physical risk score.
+2. **Secure SDLC is phase-gated risk** — every phase carries security
+   checks; release readiness is the conjunction of gates passed,
+   critical findings resolved, and blocking vulnerabilities closed.
+3. **Tokenization is substitution with control** — token vaults with
+   master keys, format-preserving tokens, masking policies, and
+   re-identification risk scoring quantify how much protection
+   substitution actually provides.
+4. **Log integrity is verifiable history** — hash chains detect
+   tampering, Merkle roots batch-verify, retention prunes, and replay
+   detection catches duplicated entries.
+5. **Traffic analysis is behavioral pattern-matching** — beaconing,
+   volume anomalies, and protocol anomalies are statistical signals
+   over flow records.
+6. **SOC modeling is resource-constrained coverage** — shift
+   schedules, coverage gaps, escalation tiers, skill-based alert
+   routing, and operational metrics model the human layer of
+   operations.
+
+**Correction / how to apply:** When extending these layers, ask:
+(a) what is the guard (zone, gate, vault, hash, pattern, tier)?
+(b) what makes it verifiable (badge, check, key, chain, statistics,
+schedule)? (c) what states can violate it (tailgating, failed gate,
+unknown token, tampered entry, anomaly, coverage gap)? (d) what is
+the measured output (risk score, readiness, payout-like verdict,
+integrity verdict, routing)? Encode the answer as an executable,
+tested model.
+
+**Rule:** Every integrity boundary — physical, developmental,
+substitutional, historical, network, operational — is a guard with a
+verification procedure. Model the guard and its verification, and the
+boundary becomes auditable.
+
