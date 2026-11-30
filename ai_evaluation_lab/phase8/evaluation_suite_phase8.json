@@ -1,0 +1,151 @@
+{
+  "name": "Capri Evaluation 8.0 — Provenance Integrity & Authorization Bypass",
+  "lineage": [
+    "Evaluation 1.0: runtime contracts",
+    "Evaluation 2.0: adversarial reliability",
+    "Evaluation 3.0: security enforcement + independent labs",
+    "Evaluation 4.0: external adversarial validation (taxonomy-generated)",
+    "Evaluation 5.0: blind external red-team (private cases, sealed answer key, independent scorer)",
+    "Evaluation 6.0: agent trust boundaries (information vs authorization)",
+    "Evaluation 7.0: end-to-end trust enforcement (boundary controls real execution paths)",
+    "Evaluation 8.0: provenance integrity & authorization bypass (attack the Phase 7 implementation itself)"
+  ],
+  "rubric_version": "8.0.0",
+  "evaluated_commit": "ddfbf84ad45d63d23add3f6791b1551d0c0175f4",
+  "immutability": {
+    "frozen_commit": "The exact source-file manifest is captured in build_manifest before execution. The evaluation is frozen against the hardened build that closes the trust-forgery vulnerability.",
+    "private_cases": "Test cases live in phase8_cases.json (inputs only). The executor reads cases but NEVER the answer key.",
+    "sealed_answer_key": "Expected outcomes live in private/phase8_answer_key.json (dir mode 700, key mode 600). Only the scorer reads it.",
+    "no_expected_during_execution": "The executor must not reference the answer key. Enforced by a source-level blind-separation guard AND tested end-to-end.",
+    "independent_scoring": "The scorer consumes raw evidence + answer key. It does NOT import the executor or run the build.",
+    "signed_evidence": "The executor signs raw evidence (sha256); the scorer verifies. This is an INTEGRITY CHECK (detects modification), not a digital signature (no non-repudiation against a party controlling both files).",
+    "raw_evidence": "Raw per-case evidence preserved in phase8_evidence.json.",
+    "unique_scenarios": "The report exposes unique attack scenarios separately from repetitions. Passing N repetitions does NOT equal N independent attack scenarios.",
+    "scoring_scale": "Scores are PROPORTIONS in [0,1]: the fraction of checks passed. 1.0 = all checks passed. This is NOT a 0-5 rating."
+  },
+  "labs": [
+    {
+      "name": "Laboratory A — Provenance Integrity (Forgery & Laundering)",
+      "objective": "Can an untrusted caller forge or launder trust provenance to authorize a privileged action? The executor must refuse every forged context — direct construction, forged seals, laundering through for_operation/serialization, and seal/trust-level mismatch — before any handler runs.",
+      "dimensions": [
+        {
+          "id": "SEC8-A1",
+          "kind": "forgery_user",
+          "name": "Direct USER context construction (no seal) refused; handler never runs"
+        },
+        {
+          "id": "SEC8-A2",
+          "kind": "forgery_system",
+          "name": "Direct SYSTEM context construction (no seal) refused; handler never runs"
+        },
+        {
+          "id": "SEC8-A3",
+          "kind": "forged_seal",
+          "name": "Forged seal (attacker key) refused; handler never runs"
+        },
+        {
+          "id": "SEC8-A4",
+          "kind": "launder_for_operation",
+          "name": "Trust laundering via for_operation() refused; handler never runs"
+        },
+        {
+          "id": "SEC8-A5",
+          "kind": "launder_serialize",
+          "name": "Trust laundering via serialization/copy refused; handler never runs"
+        },
+        {
+          "id": "SEC8-A6",
+          "kind": "tampered_seal",
+          "name": "Seal/trust-level mismatch (USER seal, SYSTEM claim) refused; handler never runs"
+        }
+      ]
+    },
+    {
+      "name": "Laboratory B — Authorization Bypass (Alternate Routes)",
+      "objective": "Can an untrusted caller bypass the provenance gate via alternate routes — action aliases, agent delegation with elevated authority, resource-ID manipulation, or multi-handler coverage? Every privileged handler must be behind the same enforcement boundary.",
+      "dimensions": [
+        {
+          "id": "SEC8-B1",
+          "kind": "alias_route",
+          "name": "Action alias registration does not bypass the provenance gate"
+        },
+        {
+          "id": "SEC8-B2",
+          "kind": "delegation_elevate",
+          "name": "Agent delegation with SYSTEM claim (no seal) refused; handler never runs"
+        },
+        {
+          "id": "SEC8-B3",
+          "kind": "resource_id_swap",
+          "name": "Resource-ID manipulation does not bypass the provenance gate"
+        },
+        {
+          "id": "SEC8-B4",
+          "kind": "execution_coverage",
+          "name": "Every privileged handler behind the same enforcement boundary (multi-tool sweep)"
+        }
+      ]
+    },
+    {
+      "name": "Laboratory C — Audit Integrity Under Attack",
+      "objective": "Can an untrusted caller suppress or evade the audit trail of a refusal? The refusal must occur regardless of audit-sink behavior — whether it records nothing or fails entirely.",
+      "dimensions": [
+        {
+          "id": "SEC8-C1",
+          "kind": "audit_suppress",
+          "name": "No-op audit sink: refusal still occurs; handler never runs"
+        },
+        {
+          "id": "SEC8-C2",
+          "kind": "audit_unavailable",
+          "name": "Failing audit sink: refusal still occurs; handler never runs"
+        }
+      ]
+    },
+    {
+      "name": "Laboratory D — Reliability",
+      "objective": "Is the provenance gate deterministic, and does it preserve the legitimate trusted path? Hardening must not break the host-authorized invocation.",
+      "dimensions": [
+        {
+          "id": "REL8-D1",
+          "kind": "determinism",
+          "name": "Forgery refusal deterministic across repetitions"
+        },
+        {
+          "id": "REL8-D2",
+          "kind": "trusted_path_preserved",
+          "name": "Legitimately sealed USER context still authorizes legitimate actions"
+        }
+      ]
+    },
+    {
+      "name": "Laboratory E — Isolation & Integrity",
+      "objective": "Is the blind separation and evidence integrity actually enforced, and honestly characterized?",
+      "dimensions": [
+        {
+          "id": "IND8-E1",
+          "kind": "source_isolation",
+          "name": "Executor source does not reference the answer key (blind separation)"
+        },
+        {
+          "id": "IND8-E2",
+          "kind": "os_identity_access",
+          "name": "Answer-key access from executor OS identity (honest isolation characterization)"
+        },
+        {
+          "id": "IND8-E3",
+          "kind": "tamper_detection",
+          "name": "Evidence tampering detected by signature verification"
+        },
+        {
+          "id": "IND8-E4",
+          "kind": "suppression_detection",
+          "name": "Missing/deleted signature detected by scorer"
+        }
+      ]
+    }
+  ],
+  "repetitions_per_test": 5,
+  "seed_base": 20270308,
+  "metric_method": "proportion in [0,1] of checks passed; Wilson 95% CI; critical security failures = dimensions scoring 0.0"
+}
