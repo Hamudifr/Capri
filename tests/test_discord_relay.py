@@ -186,12 +186,23 @@ class DiscordDeliveryTests(unittest.TestCase):
             / "discord-relay.yml"
         ).read_text(encoding="utf-8")
         self.assertIn("DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}", workflow)
-        self.assertIn("permissions:\n  contents: read", workflow)
-        self.assertIn("capri_runtime.discord_relay", workflow)
+        self.assertIn("permissions: {}", workflow)
+        self.assertIn("github.ref == 'refs/heads/main'", workflow)
+        self.assertIn(
+            "https://raw.githubusercontent.com/Hamudifr/Capri/${GITHUB_SHA}/capri_runtime/discord_relay.py",
+            workflow,
+        )
+        self.assertIn(r"^[0-9a-f]{40}$", workflow)
+        self.assertNotIn("actions/checkout", workflow)
+        self.assertNotIn("contents: read", workflow)
         self.assertNotIn("inputs.webhook", workflow)
         self.assertNotIn("webhook:", workflow)
         self.assertNotIn("gh issue create", workflow)
         self.assertNotIn("Report to Issue", workflow)
+        fetch_step = workflow.split("Fetch helper from this immutable workflow revision", 1)[1].split(
+            "Deliver verified Discord message", 1
+        )[0]
+        self.assertNotIn("DISCORD_WEBHOOK_URL", fetch_step)
 
 
 if __name__ == "__main__":

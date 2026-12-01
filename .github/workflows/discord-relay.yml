@@ -1,7 +1,7 @@
 name: Discord relay
 
-# A repository Actions secret keeps the webhook token out of dispatch inputs.
-# The helper validates the exact Discord endpoint and confirms persisted delivery.
+# The webhook token is supplied only through a repository Actions secret.
+# The relay job has no GitHub token permissions and runs only from main.
 
 on:
   workflow_dispatch:
@@ -15,22 +15,34 @@ on:
         required: false
         type: string
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   relay:
+    if: github.repository == 'Hamudifr/Capri' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 1
+    timeout-minutes: 2
     steps:
-      - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - name: Fetch helper from this immutable workflow revision
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          if [[ ! "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid workflow revision."
+            exit 1
+          fi
+          status="$(curl --silent --noproxy '*' \
+            --connect-timeout 5 --max-time 20 --max-filesize 65536 \
+            --output "$RUNNER_TEMP/discord_relay.py" --write-out '%{http_code}' \
+            "https://raw.githubusercontent.com/Hamudifr/Capri/${GITHUB_SHA}/capri_runtime/discord_relay.py")"
+          if [[ "$status" != "200" ]] || [[ ! -s "$RUNNER_TEMP/discord_relay.py" ]]; then
+            echo "::error::Unable to load the pinned relay helper."
+            exit 1
+          fi
 
       - name: Deliver verified Discord message
         env:
           CONTENT: ${{ inputs.content }}
           USERNAME: ${{ inputs.username }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: python3 -m capri_runtime.discord_relay
+        run: python3 "$RUNNER_TEMP/discord_relay.py"
