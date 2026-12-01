@@ -309,6 +309,8 @@ def default_registry() -> CapabilityRegistry:
          "MCP config review core: static classification of package/image selectors (SAFE/HIGH/MEDIUM/REVIEW) and package extraction from runner commands, without executing servers.", "workspace-verified"),
         ("Network Config Validation", "network_config_validation", "Infrastructure", "Infrastructure & operations",
          "Network-config pre-flight core: dangerous-command detection, duplicate-IP and subnet-overlap checks, VTY management-plane checks, security hygiene, and stale ACL/route-map/prefix-list references.", "workspace-verified"),
+        ("Open-Source Pipeline", "opensource_pipeline", "Security", "Security & release",
+         "Open-release sanitization core: secret/PII/internal-reference scans, dangerous-file detection, config-completeness warnings, and a PASS/FAIL release verdict over an in-memory file map.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
