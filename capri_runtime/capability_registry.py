@@ -265,6 +265,8 @@ def default_registry() -> CapabilityRegistry:
          "Golden-snapshot regression checker for AI output: required-field checks, snapshot comparison with numeric tolerance, and sandbox/production shape parity, catching drift the writer's own review misses.", "workspace-verified"),
         ("GateGuard", "gateguard", "Agents", "Decisions & self-improvement",
          "Fact-forcing PreToolUse gate: deny the first Edit/Write/Bash touch to a target, demand concrete facts, and allow retry once the target is cleared.", "workspace-verified"),
+        ("Typed Error Handling", "error_handling", "Agents", "Decisions & self-improvement",
+         "Typed error hierarchy plus router: typed application errors carry a code, status, and developer detail, and an ErrorRouter maps them to responses keeping user messages separate from developer detail.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
