@@ -293,6 +293,8 @@ def default_registry() -> CapabilityRegistry:
          "Council four-voice decision: Architect/Skeptic/Pragmatist/Critic positions synthesized into a majority recommendation, the strongest dissent, and a skeptic premise check.", "workspace-verified"),
         ("Dual-Review Verdict Gate", "santa_method", "Agents", "Decisions & self-improvement",
          "Santa-method dual-review gate: two independent reviews ship only when both pass, otherwise merged issues drive a fix-and-re-review loop that escalates after a cap.", "workspace-verified"),
+        ("Locale Key Sync Diff", "i18n_sync", "Agents", "Decisions & self-improvement",
+         "i18n locale drift detection: diffs a reference locale against targets into missing, extra (orphan), and stale keys, with an overall in-sync report.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
