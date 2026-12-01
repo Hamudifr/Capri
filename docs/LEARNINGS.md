@@ -4056,3 +4056,48 @@ none-fit, tie-break stability, invalid-input rejection). Probe confirmed the
 routing matrix, the immutability, the retry rules, and the greedy selection.
 Full suite 7539 passed; 119F/9E all pre-existing env (SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S329.
+
+## LL-123 - Weighted Scorecard: the rubric-scored, bias-controlled benchmark
+
+**What:** ECC's ``benchmark-methodology`` skill turns a scoped competitor set
+into comparable, defensible scores: each competitor is assessed on the same
+dimensions with explicit 1-5 rubrics, captured in a uniform profile card, with
+bias controls (no single composite score, asserted vs proven, calibration).
+Its buildable core is that **weighted scorecard**: a set of dimensions with
+weights summing to 100%, each scored 1-5 against a rubric, a bias control that
+downgrades scores resting on asserted (unproven) claims, and **tension poles
+scored separately and never averaged** into the composite. Adopted as
+``capri_runtime/weighted_scorecard.py``. `Dimension` carries a name and a
+weight; `Scorecard` validates that the weights sum to 100%. `DimensionScore`
+records a 1-5 value with a justification, source, and a ``proven`` flag - when
+``proven`` is False the score is **capped at 3** (the "competent / table-stakes"
+level). `TensionScore` scores one tension pole separately. `evaluate` returns a
+`ScorecardReport` with the per-dimension scores, the bias-adjusted weighted
+total (on the 1-5 scale), and the tension poles reported separately.
+
+**Why:** The skill's principle is that scores are only useful if **the same
+evidence would earn the same number for any competitor** - consistency and
+defensibility, not gut-feel ranking. Turning the scorecard into code means
+"how does this competitor score, defensibly?" becomes a computed,
+evidence-anchored scorecard. The **bias control** is the load-bearing part: an
+unproven (asserted) claim is capped at the competent level, because a
+self-reported claim with no corroboration should not earn a 4 or 5 - matching
+the skill's rule to downgrade credibility/evidence scores for asserted claims.
+The **tension-pole separation** matters too: the two poles of the client's
+strategic tension are scored and reported separately and never folded into the
+composite, because the strategic question is precisely whether a rival achieves
+both simultaneously - a weighted average would hide the asymmetry that matters.
+The **weight-sum validation** enforces that the dimensions form a complete,
+calibrated weighting. This complements the recursive-decision ledger (S320) and
+the ADR store (S324): those track decisions and their lifecycle, this one
+scores a set of entities against a calibrated rubric.
+
+**Verification:** 19 `WeightedScorecard` tests (weight total, weights-sum
+validation, duplicate names, empty/bad dimensions, uniform-score total, varied
+weighted total, asserted-score cap, proven-not-capped, asserted-low-unchanged,
+tension reported separately and not folded in, empty tension, dimension-scores
+access, unknown dimension, bad score value, bad tension value, empty scores,
+bad scorecard type). Probe confirmed the weighted total, the bias cap, and the
+separate tension reporting. Full suite 7558 passed; 119F/9E all pre-existing
+env (SQLite session/strategy-host parity, cryptanalysis), zero regressions
+from S330.

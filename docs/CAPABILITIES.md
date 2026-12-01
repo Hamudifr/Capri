@@ -5107,3 +5107,10 @@ run integrity.
 - **`is_retryable(error_kind)` / `retry_decision(error_kind, attempt, max_retries)`** - retry only transient errors, up to max_retries; auth/validation/permanent fail fast.
 - **`plan_pipeline(steps, budget)`** -> `PipelinePlan(included, skipped, total_cost)` - greedy priority-ordered selection that fits the budget.
 - "Which model, does this fit the budget, and should I retry?" become computed answers. 19 tests; full suite 7539, 119F/9E, zero regressions. Committed this turn.
+
+## S330 - Weighted Scorecard (capri_runtime/weighted_scorecard.py)
+- **`Dimension(name, weight)`** / **`Scorecard(dimensions)`** - weighted dimensions; weights must sum to 100%.
+- **`DimensionScore(dimension, value, justification, source, proven)`** - a 1-5 rubric score; an unproven (asserted) score is capped at 3.
+- **`TensionScore(pole, value)`** - a tension pole scored separately, never averaged into the composite.
+- **`evaluate(scorecard, scores, tension=())`** -> `ScorecardReport(scores, weighted_total, tension)` - per-dimension scores, the bias-adjusted weighted total, and tension poles reported separately.
+- "How does this competitor score, defensibly?" becomes a computed, evidence-anchored scorecard. 19 tests; full suite 7558, 119F/9E, zero regressions. Committed this turn.
