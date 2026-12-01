@@ -3926,3 +3926,44 @@ missing/duplicate snapshot, bad tolerance, bad required, bad parity, bad
 suite, bad name). Probe confirmed the snapshot matrix, the tolerance band, and
 the parity check. Full suite 7485 passed; 119F/9E all pre-existing env (SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S326.
+
+## LL-120 - GateGuard: the fact-forcing PreToolUse gate
+
+**What:** ECC's ``gateguard`` skill is a PreToolUse hook that forces
+investigation before editing: instead of self-evaluation ("are you sure?"), it
+demands concrete facts, because the act of investigation creates awareness that
+self-evaluation never did. Its core is a **three-stage gate** - DENY the first
+Edit/Write/Bash attempt to a target, FORCE the required facts, ALLOW on retry
+once the facts are presented. Its buildable core is that **gate**: a
+`GateGuard` tracks which targets have been cleared (facts presented), and
+`evaluate` decides a tool call's verdict - ALLOW if the tool is not gated, the
+target is already cleared, or the caller presents the facts (which clears the
+target); otherwise DENY with the required questions. The required questions
+depend on the target's class (instruction, test, data, or code), which
+`classify_target` determines from the path. Adopted as
+``capri_runtime/gateguard.py``.
+
+**Why:** The skill's principle is that **LLM self-evaluation does not work** -
+ask "did you violate any policies?" and the answer is always "no" - but asking
+"list every file that imports this module" forces the investigation that
+changes the output. Turning the gate into code means "may this tool call
+proceed?" becomes a computed demand for evidence rather than a trust in
+self-reported confidence. The **three-stage structure** is the load-bearing
+part: the first touch is *denied* (not merely warned), the gate *forces* the
+specific facts, and the retry is *allowed* only once the target is cleared -
+so a guess cannot slip through as a confident "looks fine". The **classification**
+matters too: the code-oriented questions (importers, public API) carry no
+signal for a SKILL.md, a README, a test, or a YAML file, so the gate classifies
+the target first and asks questions that fit - matching the skill's rule that
+questions must fit the change. This complements the delivery gate (S325): that
+one gates session *hygiene* at the end, this one gates *first-touch* action at
+the start with a fact demand.
+
+**Verification:** 18 `GateGuard` tests (first-edit deny with the four code
+questions, facts-presented allow and clear, second-edit allow, non-gated tool
+allow, Write/Bash gated, clear-then-evaluate, classification for
+instruction/test/data/code/other, required questions by class, cleared
+bounding, verdict `allowed`, invalid-input rejection). Probe confirmed the
+three-stage flow, the classification matrix, and the bounding. Full suite 7503
+passed; 119F/9E all pre-existing env (SQLite session/strategy-host parity,
+cryptanalysis), zero regressions from S327.

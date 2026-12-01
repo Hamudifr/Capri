@@ -5089,3 +5089,9 @@ run integrity.
 - **`check_parity(output_a, output_b)`** -> tuple of fields present in exactly one output (sandbox/production shape drift).
 - **`RegressionSuite(max_snapshots=64)`** - `record(name, baseline)` golden snapshots; `check(name, output, numeric_tolerance=0.0)` -> `SnapshotReport(name, matched, drift)` with `Drift(field, kind, expected, actual)` for missing/value/extra.
 - "Did this AI change regress the output?" becomes a computed comparison against a recorded baseline. 20 tests; full suite 7485, 119F/9E, zero regressions. Committed this turn.
+
+## S327 - GateGuard (capri_runtime/gateguard.py)
+- **`classify_target(path)`** -> `instruction` / `test` / `data` / `code` / `other` (first-match path classification).
+- **`GateGuard(max_cleared=256)`** - `clear(target)` marks a target investigated; `evaluate(tool, target, facts_presented=False)` -> `GateVerdict(action, target, reason, questions)`.
+- **Three-stage gate** - DENY the first gated Edit/Write/Bash touch (with the class-appropriate fact questions), FORCE the facts, ALLOW on retry once the target is cleared; non-gated tools always allowed.
+- "May this tool call proceed?" becomes a computed demand for evidence rather than self-reported confidence. 18 tests; full suite 7503, 119F/9E, zero regressions. Committed this turn.
