@@ -5236,3 +5236,9 @@ run integrity.
 - **`check_vty_blocks(config)`** -> VTY management-plane issues; **`check_security`** / **`check_missing_hygiene`** -> security and best-practice gaps.
 - **`find_stale_references(config)`** -> ACLs/route-maps/prefix-lists applied but never defined.
 - "Is this router/switch config safe to apply?" becomes a layered computed check. 23 tests; full suite 8017, 119F/9E, zero regressions. Committed this turn.
+
+## S350 - Open-Source Pipeline (capri_runtime/opensource_pipeline.py)
+- **`scan_secrets` / `scan_pii` / `scan_internal_refs`** -> credential, personal-data, and internal-reference matches (CRITICAL).
+- **`check_dangerous_files(paths)`** -> files that must never be published (`.env` not `.env.example`, keys, credentials); **`check_config`** -> completeness warnings.
+- **`sanitize_scan(files)` / `sanitize_verdict(findings)`** -> findings and a PASS / PASS WITH WARNINGS / FAIL release verdict; **`redact_secret`** -> parameterize a secret.
+- "Is this private project safe to release?" becomes a computed fail-closed verdict. 19 tests; full suite 8036, 119F/9E, zero regressions. Committed this turn.

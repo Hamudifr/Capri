@@ -5013,3 +5013,50 @@ iter_blocks, and the validate_config summary shape). Probe confirmed the full
 layered summary across a representative config. Full suite 8017 passed; 119F/9E
 all pre-existing env (host-runtime, durable-worker, coordinator, SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S349.
+
+## LL-143 - Open-Source Pipeline: sanitization scanner and verdict
+
+**What:** ECC's ``opensource-pipeline`` skill safely opens-sources a private
+project through a three-agent pipeline (forker, sanitizer, packager). Its
+buildable core is the **sanitizer scanner** - the safety gate - in
+``capri_runtime/opensource_pipeline.py``. **scan_secrets** scans text against
+eight credential patterns (AWS access key ``AKIA...``, GitHub ``gh[pousr]_``
+token, Slack ``xox``, Google API key, a private-key block, a JWT, a
+``scheme://user:pass@host`` connection string, and an inline
+``key = value`` assignment); **scan_pii** catches emails, phone numbers, and
+SSNs; **scan_internal_refs** catches local home/user paths and internal
+domains. **check_dangerous_files** flags files that must never be published
+(``.env``, ``*.pem``/``*.key``/``*.p12``/``*.pfx``/``*.kdbx``/``*.jks``,
+``id_rsa``/``id_dsa``/``id_ecdsa``/``id_ed25519``, ``credentials.json`` /
+``secrets.json`` / ``.htpasswd``) - while **allowing** ``.env.example``, the
+parameterized template meant to be public. **check_config** warns when a
+``.env.example`` is absent so secrets can be parameterized rather than deleted.
+**sanitize_scan** combines all categories into ``Finding`` objects
+(``category``, ``severity`` CRITICAL/WARNING, ``file``, ``line``, ``detail``);
+**sanitize_verdict** maps them to **FAIL** (any CRITICAL), **PASS WITH
+WARNINGS** (warnings only), or **PASS**. **redact_secret** parameterizes a
+matched secret to a placeholder.
+
+**Why:** The skill's principle is that the sanitizer is the **safety gate** and
+the pipeline **fails closed**: a FAIL (or an unconfirmed unreadable-file count)
+must never reach publication, and final release still needs a human review -
+the scanner is layered evidence, not a guarantee. Turning it into code means
+"is this project safe to release?" becomes a computed verdict over an
+in-memory ``{path: content}`` map rather than a manual skim, and the verdict
+**loses no safety to the ambiguity**: any critical secret, PII, internal
+reference, or dangerous file flips the whole thing to FAIL. The
+**``.env.example`` allowance** is the load-bearing nuance the skill calls out
+explicitly - the template is the parameterization target and must ship, while a
+real ``.env`` must not, so the dangerous-file check excludes ``.env.example``
+rather than treating every ``.env``-prefixed name as poison. This complements
+the security-hardening audit (S338) and network-config validation (S349) by
+bringing the same fail-closed scanning discipline to the release boundary.
+
+**Verification:** 19 tests (secret patterns incl. inline assignment and private
+key, PII, internal refs, dangerous-file detection incl. the ``.env.example``
+allowance and nested ``credentials.json``, config completeness, the clean-PASS
+/ critical-FAIL / warning-only-PASS-WITH-WARNINGS verdicts, finding field shape,
+line-number recording, and redaction). Probe confirmed the full scanner and all
+three verdicts across representative file maps. Full suite 8036 passed; 119F/9E
+all pre-existing env (host-runtime, durable-worker, coordinator, SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S350.
