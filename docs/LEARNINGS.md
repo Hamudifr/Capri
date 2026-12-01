@@ -3336,3 +3336,39 @@ rejection, service-layer miss-then-hit and bypass, frozen-entry validation).
 Probe confirmed the rename/change semantics, the counters, the service layer
 computing once, and corruption handling. Full suite 7370 tests, 7F/113E, zero
 regressions.
+
+## LL-106 - Config Health Rule Staleness: the guard staleness check
+
+**What:** ECC's ``config-health`` skill is a runtime configuration-integrity
+monitor. One of its three checks is **guard staleness**: rules whose fire
+counter has been zero across the last five sessions recorded in
+``rule-health.jsonl``. The verdict needs at least five records in total - the
+last five records are considered, then filtered to the rules complex enough to
+judge. Its buildable core is that **staleness analysis**: read per-rule
+fire-count records, keep the most recent window, and flag rules whose counter
+is zero across it, so a rule that never fires is surfaced as stale rather than
+silently accumulating. Adopted as ``capri_runtime/config_health.py``.
+`RuleRecord` captures one health-log record (a rule name and its fire count).
+`RuleHealthLog` reads a bounded FIFO of the most recent records from a JSONL
+source (skipping malformed lines). `analyze` computes, over the configured
+window, the per-rule fire totals, the rules flagged stale (zero fires), the
+active rules, and whether a verdict is possible (enough records in the window).
+
+**Why:** The skill's principle is that accumulated rules can become **stale**
+- a guard that never fires is dead weight, and reviewing them manually is
+exactly what a monitor should avoid. Turning the check into a deterministic
+analyzer means "which rules are stale?" is a computed, checkable answer: a rule
+with a zero fire total across the recent window is flagged, a rule that fires
+is active, and the verdict is **gated** on having enough records so a verdict
+isn't drawn from too little data. The FIFO window is the load-bearing part -
+only the recent records count, so a rule that fired long ago but not recently
+is correctly stale. This complements the runtime's monitoring: the fleet can
+record rule fire counts and periodically ask which guards have gone stale,
+surfacing dead rules instead of letting them accumulate unnoticed.
+
+**Verification:** 13 `ConfigHealth` tests (record validation, stale-rule
+flagging, active-rule classification, verdict gating on enough records, FIFO
+window counting only recent records, empty log, JSONL parsing that skips
+malformed and non-object lines, invalid-input rejection). Probe confirmed the
+stale/active split, the verdict gate, FIFO windowing, and JSONL parsing. Full
+suite 7383 tests, 7F/113E, zero regressions.

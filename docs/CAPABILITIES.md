@@ -5009,3 +5009,9 @@ run integrity.
 - **`ContentHashCache(cache_dir=None)`** - in-memory or file-backed (`{hash}.json`); `get`/`put`/`put_value`/`clear`; counts `hits`/`misses`; corruption degrades to a miss.
 - **`extract_with_cache(compute_fn, source_path, file_hash, cache=, cache_enabled=)`** - service layer (cache check -> compute -> store) wrapping a pure compute function.
 - Cache key is content identity (rename = hit, change = miss). 21 tests; full suite 7370, 7F/113E, zero regressions. Committed this turn.
+
+## S313 - Config Health Rule Staleness (capri_runtime/config_health.py)
+- **`RuleRecord(rule, fires)`** - one rule-health record.
+- **`RuleHealthLog(window=5)`** - bounded FIFO of recent records; `add`/`add_many`; `RuleHealthLog.from_jsonl(text, window=)` skips malformed lines.
+- **`analyze()`** -> `StalenessReport(window, total_records, verdict_possible, fire_totals, stale_rules, active_rules)` - flags stale rules (zero fires across the window) and active rules; verdict gated on enough records.
+- "Which guards are stale?" becomes a checkable, deterministic answer. 13 tests; full suite 7383, 7F/113E, zero regressions. Committed this turn.
