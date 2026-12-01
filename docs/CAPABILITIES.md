@@ -5188,3 +5188,9 @@ run integrity.
 - **`sync_locales(reference, target, locale)`** -> `LocaleDiff(locale, missing, extra, stale, unchanged_count)` - reference keys absent from the target, target-only orphans, and shared keys with changed values.
 - **`sync_report(reference, targets)`** -> `SyncReport(diffs, in_sync)` - per-locale drift with an overall in-sync flag (all locales clean across missing/extra/stale).
 - "Which translations are missing, orphaned, or stale?" becomes a computed drift report. 17 tests; full suite 7797, 119F/9E, zero regressions. Committed this turn.
+
+## S343 - Hookify Rule Engine (capri_runtime/hookify_rules.py)
+- **`parse_rule(name, enabled, event, action, message, pattern, conditions)`** -> `HookRule` - validates and builds a rule from a pattern or a list of conditions.
+- **`evaluate_rule(rule, context)`** -> `TriggerResult(triggered, action, message)` - matches a pattern against the event's primary field, or requires all conditions to hold.
+- **`parse_markdown_rule(text)`** -> `HookRule` - parses the markdown-with-frontmatter rule file.
+- "Does this hookify rule match this bash command, file write, or prompt?" becomes a deterministic evaluation. 37 tests; full suite 7834, 119F/9E, zero regressions. Committed this turn.

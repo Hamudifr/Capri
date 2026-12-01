@@ -4657,3 +4657,49 @@ report all-drifted, report empty-targets, report bad targets, report bad locale
 name, report bad reference). Probe confirmed the three-way drift and the
 in-sync report. Full suite 7797 passed; 119F/9E all pre-existing env (SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S342.
+
+## LL-136 - Hookify Rule Engine: pattern and condition matching
+
+**What:** ECC's ``hookify-rules`` skill writes markdown files with YAML
+frontmatter that match bash, file, prompt, or stop events by regex pattern or by
+a set of conditions, and show warn/block messages to the agent. Its buildable
+core is the **rule engine**: parse a rule and evaluate it against an event
+context, deciding whether it triggers and with what action. Adopted as
+``capri_runtime/hookify_rules.py``. A rule has a name, an ``enabled`` flag, an
+``event`` (bash/file/stop/prompt/all), an ``action`` (warn, the default, or
+block), a ``message``, and either a single ``pattern`` (matched against the
+event's primary payload field - ``command`` for bash, ``new_text`` for file,
+``user_prompt`` for prompt, the empty string for stop, or the concatenation of
+the context for ``all``) or a list of ``conditions`` (each a field, an operator,
+and a pattern, where **all** conditions must match). The six operators are
+``regex_match``, ``contains``, ``equals``, ``not_contains``, ``starts_with``,
+``ends_with``. A disabled rule never triggers, and a missing field value never
+matches a condition (so a rule requiring a field it does not have is not
+triggered). Patterns are validated against the common catastrophic-backtracking
+shapes (nested quantifiers like ``(a+)+``) before they are accepted.
+
+**Why:** The skill's principle is that a guardrail is a **declared rule**
+evaluated against the event payload - not ad-hoc checks scattered through the
+harness. Turning the rule engine into code means "does this hookify rule match
+this bash command / file write / prompt?" becomes a deterministic, testable
+evaluation rather than a hand-rolled scan. The **pattern vs. condition** split
+is the load-bearing part: a simple pattern matches the event's primary field,
+while the conditions list lets a rule combine several fields (e.g. a file
+whose path matches ``\\.env$`` *and* whose new text contains ``API_KEY``) -
+and requiring **all** conditions to hold is what makes a compound rule precise
+rather than loose. The **catastrophic-backtracking guard** matters because the
+hook path evaluates rules synchronously: a nested-quantifier pattern could hang
+the runtime, so the common shapes are rejected at parse time rather than
+discovered at runtime. This complements the delivery gate (S325) and the
+locale sync diff (S342): the gate governs a release, the diff governs drift, and
+here the concern is guarding event payloads.
+
+**Verification:** 37 tests (primary fields, catastrophic shapes, pattern match +
+no-match, warn default action, disabled no-trigger, file/prompt/stop/all events,
+bad name/event/action/message, needs-pattern-or-conditions, all-must-match
+conditions, all six operators, missing-field no-match, markdown parsing of
+conditions and scalar patterns, defaults, and five malformed-markdown rejects).
+Probe confirmed pattern and condition matching, all operators, the backtracking
+guard, and the markdown parser. Full suite 7834 passed; 119F/9E all
+pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
+regressions from S343.
