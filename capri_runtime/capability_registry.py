@@ -263,6 +263,8 @@ def default_registry() -> CapabilityRegistry:
          "Mechanical quality gate: evaluate disk space, learning-library freshness, and rationalization signals against thresholds, returning a PASS/WARN/BLOCK verdict over machine-verifiable facts.", "workspace-verified"),
         ("AI Regression Testing", "ai_regression_testing", "Agents", "Decisions & self-improvement",
          "Golden-snapshot regression checker for AI output: required-field checks, snapshot comparison with numeric tolerance, and sandbox/production shape parity, catching drift the writer's own review misses.", "workspace-verified"),
+        ("GateGuard", "gateguard", "Agents", "Decisions & self-improvement",
+         "Fact-forcing PreToolUse gate: deny the first Edit/Write/Bash touch to a target, demand concrete facts, and allow retry once the target is cleared.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
