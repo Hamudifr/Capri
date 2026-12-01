@@ -55,6 +55,7 @@ from capri_core.validation import contains_surrogate
 from .proof import VERIFIED, REFUTED, ProofClaim, ProofReport
 from .plan_acceptance import AcceptanceReport
 from .swarm import SwarmAgent, SwarmDispatcher, SwarmTask, SwarmOutcome
+from .swarm_learning import SwarmSkillLedger
 from .trust_boundary import (
     AgentTrustBoundary,
     FileReplayStore,
@@ -912,7 +913,6 @@ class FleetCoordinator:
         if self._skill_ledger is None or report is None:
             return
         try:
-            from .swarm_learning import SwarmSkillLedger
             if isinstance(self._skill_ledger, SwarmSkillLedger):
                 task = SwarmTask(step.description, step.required_capability)
                 self._skill_ledger.record_result(agent.agent_id, task, report)
