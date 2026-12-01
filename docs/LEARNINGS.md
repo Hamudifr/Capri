@@ -2742,3 +2742,40 @@ filename-existence guard before writing.
 - **The gate is host-supplied, the loop is the trainer's**: the plan_gate is a callable the host builds (decompose the goal, check acceptance); the trainer owns only the loop - call the gate, act on accepted/rejected, count the outcome, reflect. This keeps the trust model consistent: planning logic stays with the host, the trainer owns measurement and accumulation.
 - **Accepted plans and the no-gate path are byte-for-byte unchanged**: when the plan is accepted (or no gate is supplied), the goal proceeds through normal step dispatch and verification exactly as before. The gate only constrains - it never changes behavior for plans that pass, which is why the 14 existing training tests pass unchanged.
 - **Result**: 4 plan-gate wiring tests (18 in the training suite). Full suite 7092, zero new failures (7F/113E pre-existing SQLite env). Committed this turn.
+
+## LL-89 — Reflection Retrieval Index (S296)
+
+**Learning:** Voyager's skill library is indexed by the embedding of each skill's
+description, and a new task retrieves the nearest skills by semantic similarity
+(96.5% top-5 retrieval accuracy). The principle that made Voyager beat catastrophic
+forgetting is not that skills are stored — it is that they are *retrieved by
+relevance*, so a new task reuses prior solutions instead of restarting. The same
+principle applies to failure lessons: the reflection store (S290/S291) keeps scoped
+critiques, but scoped retrieval only answers "show me lessons for this agent/
+capability" — not "which past lessons are most relevant to this new task?".
+
+**Change:** Added `capri_runtime/reflection_index.py` — a `ReflectionIndex` that
+wraps a `ReflectionStore` read-only and ranks its reflections by a deterministic
+relevance score: capability match (+0.5), agent match (+0.25), and Jaccard text
+similarity between the query and the reflection's subject+critique (up to +0.25),
+with ties broken by recency (newer lessons first). Retrieval recomputes from the
+store's current bounded contents each call, so the index never goes stale. Wired
+into `FleetTrainer` via a new optional `reflection_index` parameter: when a plan is
+rejected (S295) or a step fails, the trainer retrieves the top-3 relevant prior
+lessons and folds them into the reflection's `problems`, so the generated critique
+is *conditioned on prior lessons* rather than starting cold. The index must wrap the
+supplied `reflection_store` (validated), keeping the two views of the same store
+consistent.
+
+**Why:** Relevance-ranked retrieval turns the reflection store from a passive log
+into a Voyager-style lesson library — the fleet retrieves applicable prior failures
+for each new task, so learning compounds instead of each reflection starting from a
+blank slate. This is the S296 step of the self-improvement loop: prior lessons are
+indexed for retrieval, retrieved at failure time, and folded into new critiques.
+
+**Verification:** 19 `ReflectionIndex` tests (capability/agent/text scoring, combined
+scoring, recency tiebreak, limit, validation, empty store) + 5 `ReflectionIndexWiringTests`
+(prior lesson folded into plan-rejection reflection, no-index path folds nothing,
+invalid index type rejected, index must wrap the supplied store, index-without-store
+accepted). Probe confirmed a seeded "prior build lesson" is folded into the
+rejection reflection's problems. Full suite 7116 tests, 7F/113E, zero regressions.
