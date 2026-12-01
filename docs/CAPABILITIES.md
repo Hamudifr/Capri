@@ -5194,3 +5194,11 @@ run integrity.
 - **`evaluate_rule(rule, context)`** -> `TriggerResult(triggered, action, message)` - matches a pattern against the event's primary field, or requires all conditions to hold.
 - **`parse_markdown_rule(text)`** -> `HookRule` - parses the markdown-with-frontmatter rule file.
 - "Does this hookify rule match this bash command, file write, or prompt?" becomes a deterministic evaluation. 37 tests; full suite 7834, 119F/9E, zero regressions. Committed this turn.
+
+## S344 - Inventory Demand Planning (capri_runtime/inventory_demand_planning.py)
+- **`classify_segments(skus)`** -> id -> segment (e.g. "AX") - ABC by value contribution + XYZ by demand predictability (CV).
+- **`safety_stock(...)` / `safety_stock_variability(...)`** -> safety stock from demand and lead-time variability.
+- **`reorder_point(...)` / `eoq(...)` / `inventory_position(...)` / `replenish_decision(...)`** -> reorder sizing and the order/hold decision.
+- **`promo_lift(...)` / `post_promo_dip(...)`** -> promotional lift layer and the concentrated post-promo dip.
+- **`forecast_accuracy(...)` / `forecast_status(...)`** -> MAPE, WMAPE, bias, MAD, tracking signal, and readiness flags.
+- "Which segment is this SKU, how much safety stock, when to reorder, and how accurate is the forecast?" become deterministic calculations. 55 tests; full suite 7888, 120F/9E, zero regressions. Committed this turn.

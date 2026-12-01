@@ -4703,3 +4703,55 @@ Probe confirmed pattern and condition matching, all operators, the backtracking
 guard, and the markdown parser. Full suite 7834 passed; 119F/9E all
 pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
 regressions from S343.
+
+## LL-137 - Inventory Demand Planning: classification, safety stock, and accuracy
+
+**What:** ECC's ``inventory-demand-planning`` skill codifies demand-planning
+expertise for multi-location retailers: demand-forecasting method selection,
+ABC/XYZ segmentation, safety-stock and reorder-point optimization, promotional
+lift and post-promo dip estimation, and seasonal/markdown timing. Its buildable
+core is the **arithmetic**: classify SKUs, size inventory, estimate promo effects,
+and score forecast accuracy. Adopted as ``capri_runtime/inventory_demand_planning.py``.
+**ABC** sorts SKUs by value contribution and splits by count (A = top 20%, B =
+next 30%, C = bottom 50%); **XYZ** classifies by the coefficient of variation of
+the demand series (X < 0.5, Y 0.5-1.0, Z > 1.0), with a zero mean and non-zero
+spread treated as erratic. **Safety stock** is ``SS = Z * sigma_d * sqrt(LT + RP)``
+for stationary demand, and ``SS = Z * sqrt(LT_avg * sigma_d^2 + d_avg^2 *
+sigma_LT^2)`` when lead times vary; z-scores are looked up from the service-level
+table (90% -> 1.28, 95% -> 1.65, 99% -> 2.33, ...). **Reorder point** is average
+demand during lead time plus safety stock; **EOQ** is ``sqrt(2DS/H)``, optionally
+rounded up to a case pack; **inventory position** is on-hand + on-order -
+backorders - committed. **Promotional lift** is the depth-driven base plus
+additive lift for a display and a circular feature; the **post-promo dip** is
+40% of the incremental lift spread 60/30/10 across the first three weeks.
+**Forecast accuracy** is computed with MAPE, WMAPE, bias, MAD, and the tracking
+signal, with status flags against the skill's thresholds (WMAPE < 25%, bias within
++/-10%, tracking signal within +/-4).
+
+**Why:** The skill's principle is that demand planning is **quantitative
+decision-making under uncertainty**, and the numbers must be computed
+consistently rather than eyeballed. Turning it into code means "which segment is
+this SKU, how much safety stock does it need, when do I reorder, and how accurate
+is my forecast?" become deterministic, testable calculations. The **classification
+is the load-bearing spine**: ABC and XYZ combine into a policy matrix (AX =
+automated tight replenishment, AZ = human review, CZ = discontinuation candidate),
+so a single segment string drives the replenishment policy. The **two safety-stock
+formulas** matter because the simple one assumes stationary demand while the
+variability one adds lead-time risk - using the wrong one under- or over-stocks.
+The **accuracy metrics** each answer a different question (MAPE/WMAPE for size,
+bias for direction, tracking signal for drift), and the status flags turn those
+raw numbers into escalation decisions. This complements the delivery gate
+(S325) and the locale sync diff (S342): those govern release and drift, and here
+the concern is sizing and scoring inventory decisions.
+
+**Verification:** 55 tests (z-scores, CV and zero-mean edge cases, XYZ classes,
+ABC count split and order-independence, segments, policy matrix, stationary and
+variability safety stock, reorder point, EOQ and case-pack rounding, inventory
+position, replenish decision, promo lift with/without features, cannibalization,
+post-promo dip concentration and extra weeks, MAPE/WMAPE/bias/MAD/tracking signal,
+zero-actual guards, length mismatch, forecast accuracy and status flags). Probe
+confirmed the classification, the safety-stock and EOQ arithmetic, the promo
+dip, and the accuracy metrics. Full suite 7888 passed; 120F/9E all pre-existing
+env (host-runtime, durable-worker, coordinator, SQLite session/strategy-host
+parity, cryptanalysis - the documented 119-120 fluctuation), zero regressions
+from S344.
