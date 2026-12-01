@@ -305,6 +305,8 @@ def default_registry() -> CapabilityRegistry:
          "Latency core: percentile latency (p50/p95/p99), freshness-age staleness, queue backpressure status, SLO budget checks, and a combined health report.", "workspace-verified"),
         ("Logistics Exception Management", "logistics_exception_management", "Agents", "Decisions & self-improvement",
          "Freight-exception core: three-axis severity classification, eat-the-cost vs fight-the-claim thresholds, escalation triggers, and priority sequencing.", "workspace-verified"),
+        ("MCP Dependency Review", "mcp_dependency_review", "Agents", "Decisions & self-improvement",
+         "MCP config review core: static classification of package/image selectors (SAFE/HIGH/MEDIUM/REVIEW) and package extraction from runner commands, without executing servers.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
