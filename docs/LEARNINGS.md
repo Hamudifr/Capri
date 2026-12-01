@@ -3531,3 +3531,43 @@ pass, empty campaign, invalid-input rejection). Probe confirmed the case-
 insensitive ban matching, the claim-count rule, the bait detection, and the
 campaign duplicate detection. Full suite 7440 tests, 7F/113E, zero
 regressions.
+
+## LL-111 - Change Impact Blast-Radius: the dependency-graph analyzer
+
+**What:** ECC's ``change-impact`` skill performs evidence-backed impact
+analysis before changing code, data, interfaces, or governance documents. Its
+buildable core is the **blast-radius computation**: given a dependency graph
+and the set of nodes being changed, prove the impact surface - the set of
+downstream consumers transitively affected by the change - from real
+dependencies, and mark unknowns explicitly. A change to a node affects every
+node that (transitively) depends on it; the affected set is the reverse-
+reachable closure from the changed nodes. Adopted as
+``capri_runtime/change_impact.py``. `DependencyGraph` holds nodes and their
+forward dependencies. `blast_radius` computes, for a set of changed nodes, the
+**directly affected** immediate dependents and the full **affected** set via
+reverse traversal, detecting **cycles** in the dependency graph (a cycle means
+the affected set cannot be fully resolved, so the affected nodes in the cycle
+are marked unverified).
+
+**Why:** The skill's principle is that impact must be **proven from real
+dependencies**, not guessed from directory names or intuition. Turning the
+blast-radius into code means "what does this change break?" becomes a computed
+answer: the affected set is the reverse-reachable closure from the changed
+nodes over the dependency graph, the direct dependents are the immediate
+consumers, and cycles are detected and flagged because a dependency cycle means
+the affected set cannot be fully resolved (the cycle nodes are marked
+`unverified`, matching the skill's "mark unknowns explicitly" rule). The
+reverse-reachability is the load-bearing part - a change to a leaf dependency
+propagates up to all its transitive dependents, while a change to a top-level
+node that nothing depends on has an empty blast radius. This is a general
+graph-analysis primitive the fleet can reuse for any "what breaks if this
+changes?" problem, and it complements the runtime's other audits by adding a
+pre-change safety check.
+
+**Verification:** 13 `ChangeImpact` tests (graph construction and reverse
+edges, full reverse reachability for a chain, leaf-change and top-node-change
+blast radius, multiple-changed-node union, independent graphs, cycle detection
+with unverified marking, self-loop handling, invalid-input rejection). Probe
+confirmed the reverse traversal, the direct-vs-full affected distinction, the
+cycle detection, and the self-loop edge case. Full suite 7453 tests, 7F/113E,
+zero regressions.

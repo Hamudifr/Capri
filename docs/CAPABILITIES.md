@@ -5038,3 +5038,8 @@ run integrity.
 - **`check_draft(draft)`** -> `GateReport(platform, passed, claim_count, banned_phrases, findings)` — flags banned phrases (case-insensitive), enforces one-claim-per-post, detects trailing engagement bait.
 - **`check_campaign(drafts)`** -> `CampaignReport(drafts_checked, draft_reports, duplicates, passed)` — flags copy duplicated across platforms.
 - "Is this content ready to publish?" becomes a computed, checkable answer. 16 tests; full suite 7440, 7F/113E, zero regressions. Committed this turn.
+
+## S318 - Change Impact Blast-Radius (capri_runtime/change_impact.py)
+- **`DependencyGraph`** - `add_node`, `add_dependency(node, depends_on)`, `add_dependencies(node, tuple)`; `nodes`, `dependencies_of(node)`, `dependents_of(node)` (reverse edges).
+- **`blast_radius(graph, changed)`** -> `ImpactReport(changed, directly_affected, affected, unverified, cycles)` with `blast_radius` (count) - computes the impact surface via reverse reachability; detects dependency cycles and marks cycle nodes `unverified`.
+- "What does this change break?" becomes a computed, checkable answer against the real dependency graph. 13 tests; full suite 7453, 7F/113E, zero regressions. Committed this turn.
