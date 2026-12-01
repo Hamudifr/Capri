@@ -4889,3 +4889,9 @@ run integrity.
 - **PlanRequirements** - what the goal demands (required resources, predicates, capabilities, time budget). **PlanProfile** - what the plan declares (resources, predicates, capabilities, estimated time). Both validated, bounded.
 - **Auditable certificate** - the checks fold into a provenance chain; `AcceptanceReport.certified` re-verifies it, so acceptance is tamper-evident. Acceptance is never based on similarity - that is for ranking/pruning only.
 - Found via internet search (SQ-BCP verification-gated acceptance, arXiv 2601.20014). 24 tests. Registered in `default_registry()`. Committed this turn.
+
+## S295 - Plan-Gated Fleet Training (capri_runtime/fleet_training.py)
+- **FleetTrainer(..., plan_gate=)** - optional callable `(case, context) -> AcceptanceReport`. When supplied, each goal is admitted only when its plan passes the deterministic hard-constraint acceptance checks (S294).
+- **Rejected plan = goal failure** - its steps are not dispatched, it does not count toward the goal-verified rate, and it generates a reflection (keyed by the goal, source_status REFUTED, problems = failed constraints) via the existing reflect_on_failure contract, so later rounds learn from the rejection.
+- **Accepted plan / no gate = unchanged** - normal step dispatch and verification; the gate only constrains, never inflates.
+- Closes the gap between S294 (plan acceptance) and the learning loop (S286/S290): plan rejections now drive reflection and routing, not just sit unused. 4 wiring tests; training suite 18 green. Committed this turn.
