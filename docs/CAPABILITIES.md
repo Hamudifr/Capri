@@ -4950,3 +4950,10 @@ run integrity.
 - **`AxisScore(axis, score, evidence)`** - one axis's score (1-5) with its evidence. Enforces the evidence rule: any score below 5 must cite concrete evidence; a 5 may carry empty evidence.
 - **`SelfEvaluation(task, summary, axis_scores, improvements, self_check)`** - a complete scorecard. Requires all five axes exactly once. `overall` is the simple average rounded to 1 decimal (computed, never self-contradictory). `score_for(axis)`; `weak_axes()` returns axes scored <= 3.
 - Reflection made self-critical: a validated, evidence-backed rating that catches omissions and overconfidence before the user has to. 12 tests; full suite 7214, 7F/113E, zero regressions. Committed this turn.
+
+## S304 - Agent Comparison Harness (capri_runtime/agent_comparison.py)
+- **`AgentRun(agent, task, passed, cost, time_seconds, run_index)`** - one agent's single run of one task. Cost and time accept int or float.
+- **`AgentTaskScore(agent, task, runs, passed_runs, pass_rate, avg_cost, avg_time)`** - aggregated runs for one (agent, task) pair.
+- **`AgentSummary(agent, tasks, total_runs, pass_rate, consistency, avg_cost, avg_time)`** - per-agent roll-up. `consistency` = fraction of tasks passed every run.
+- **`score_task(runs)`**, **`summarize(task_scores)`**, **`compare(runs)`** - compare ranks agents by pass rate, then consistency, then cost.
+- Head-to-head agent selection made measurable: "which agent is best?" becomes a data-backed decision. 14 tests; full suite 7228, 7F/113E, zero regressions. Committed this turn.

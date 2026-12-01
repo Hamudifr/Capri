@@ -3024,3 +3024,33 @@ rounding, all-five-axes and duplicate-axis enforcement, `score_for` /
 `weak_axes`, invalid-input rejection). Probe confirmed a 4.6 good evaluation
 and a 2.8 weak evaluation surfacing its four weak axes. Full suite 7214 tests,
 7F/113E, zero regressions.
+
+## LL-97 - Agent Comparison Harness: head-to-head selection, made measurable
+
+**What:** ECC's ``agent-eval`` skill compares coding agents head-to-head on
+reproducible tasks, collecting **pass rate, cost, time, and consistency** rather
+than relying on impressions. Adopted as ``capri_runtime/agent_comparison.py``.
+An `AgentRun` is one agent's single run of one task (pass/fail, cost, wall-clock
+time, run index). `score_task` aggregates the runs for one (agent, task) pair
+into a pass rate and average cost/time. `summarize` rolls those up per agent
+across tasks; **consistency** is the fraction of tasks an agent passed *every*
+run on — the "3/3 = 100%" reliability signal that distinguishes a reliably
+correct agent from one that merely passes sometimes. `compare` ranks agents by
+pass rate, then consistency, then cost. Cost and time accept int or float (wall
+-clock seconds are naturally integers).
+
+**Why:** "Which agent is best?" is otherwise answered on vibes. The harness turns
+it into a data-backed decision: the same evaluation discipline (reproducible
+tasks, multiple trials, deterministic judges) that S292/S293 established for
+*claims* is now applied to *agents*. Consistency matters because a high pass
+rate built on variance is fragile — an agent that passes 3/3 on every task is
+more trustworthy than one that passes 5/6 overall. This extends the
+measurement layer of the self-improvement stack: after the fleet trains and
+self-rates (S303), it can be compared head-to-head so selection is evidence,
+not impression.
+
+**Verification:** 14 `AgentComparison` tests (run validation including int
+cost/time, task scoring, consistency, mixed-agent rejection, ranking by pass
+rate, cost tie-break, empty/invalid inputs). Probe confirmed a 2-agent
+comparison ranking the consistently-correct agent first and a cost tie-break.
+Full suite 7228 tests, 7F/113E, zero regressions.
