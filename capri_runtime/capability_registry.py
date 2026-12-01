@@ -261,6 +261,8 @@ def default_registry() -> CapabilityRegistry:
          "ADR lifecycle ledger: add numbered decisions, accept/deprecate them, supersede an old ADR by a new one, and query the accepted decisions currently in effect.", "workspace-verified"),
         ("Delivery Gate", "delivery_gate", "Agents", "Decisions & self-improvement",
          "Mechanical quality gate: evaluate disk space, learning-library freshness, and rationalization signals against thresholds, returning a PASS/WARN/BLOCK verdict over machine-verifiable facts.", "workspace-verified"),
+        ("AI Regression Testing", "ai_regression_testing", "Agents", "Decisions & self-improvement",
+         "Golden-snapshot regression checker for AI output: required-field checks, snapshot comparison with numeric tolerance, and sandbox/production shape parity, catching drift the writer's own review misses.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
