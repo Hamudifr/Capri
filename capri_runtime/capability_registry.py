@@ -249,6 +249,8 @@ def default_registry() -> CapabilityRegistry:
          "SQLite-backed skill ledger so the fleet's learned routing persists across restarts — real long-horizon evolution.", "workspace-verified"),
         ("Fleet Training Driver", "fleet_training", "Agents", "Fleet coordination & optimization",
          "Long-horizon train/learn/evolve loop: run goals over rounds against a durable ledger and report the learning curve; an optional plan-acceptance gate admits a goal only when its plan passes deterministic hard-constraint checks, so rejected plans drive reflection.", "workspace-verified"),
+        ("Recursive Decision Ledger", "recursive_decision_ledger", "Agents", "Decisions & self-improvement",
+         "Marked rollout ledger: each rollout records candidates with metric scores, a coherence mark against the prior winner, and a promotion gate that promotes only when the top candidate beats the prior winner, coherence holds, and the live action was explicitly approved.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
