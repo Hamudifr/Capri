@@ -33,7 +33,8 @@ from .fleet_coordination import (
     FleetCoordinator,
 )
 from .fleet_coordination_eval import CoordinationEvalCase
-from .proof import ProofClaim, ProofReport, VERIFIED
+from .plan_acceptance import AcceptanceReport
+from .proof import ProofClaim, ProofReport, REFUTED, VERIFIED
 from .reflection_memory import ReflectionStore
 
 
@@ -112,7 +113,8 @@ class FleetTrainer:
     """
 
     def __init__(self, fleet, *, ledger, rounds: int = 3,
-                 reflection_store: ReflectionStore | None = None) -> None:
+                 reflection_store: ReflectionStore | None = None,
+                 plan_gate=None) -> None:
         fleet = tuple(fleet)
         if not fleet or any(type(a) is not FleetAgent for a in fleet):
             raise FleetTrainingError("fleet must be a non-empty tuple of FleetAgent")
@@ -120,10 +122,13 @@ class FleetTrainer:
             raise FleetTrainingError("rounds must be an integer from 1 through 64")
         if reflection_store is not None and type(reflection_store) is not ReflectionStore:
             raise FleetTrainingError("reflection_store must be a ReflectionStore or None")
+        if plan_gate is not None and not callable(plan_gate):
+            raise FleetTrainingError("plan_gate must be callable or None")
         self._fleet = fleet
         self._ledger = ledger
         self._rounds = rounds
         self._reflections = reflection_store
+        self._plan_gate = plan_gate
 
     @staticmethod
     def _total_skill(ledger) -> float:
@@ -163,6 +168,39 @@ class FleetTrainer:
                 reflect=reflect,
             )
 
+    def _reflect_on_plan_rejection(self, case, acc_report, *, reflect) -> None:
+        """Generate a reflection for a plan rejected at the acceptance gate.
+
+        A plan rejection is a failure lesson: build a REFUTED ProofReport
+        representing the rejection (its failed constraints are the problems)
+        and store a verbal critique via the host-supplied ``reflect``
+        callable, so later rounds learn why the plan was not acceptable.
+        """
+        if self._reflections is None or not callable(reflect):
+            return
+        if not isinstance(acc_report, AcceptanceReport):
+            raise FleetTrainingError("plan_gate must return an AcceptanceReport")
+        claim = ProofClaim(
+            statement=case.case_id, claim_type="logical",
+            confidence=0.5, claim_id=case.case_id,
+        )
+        report = ProofReport(
+            claim_id=case.case_id,
+            statement=case.case_id,
+            status=REFUTED,
+            score=0.0,
+            suggested_confidence=0.0,
+            verifier_name="plan-acceptance",
+            problems=tuple(acc_report.failed_constraints),
+        )
+        capability = case.steps[0].required_capability if case.steps else ""
+        self._reflections.reflect_on_failure(
+            claim, report,
+            agent=case.actor_id or "",
+            capability=capability,
+            reflect=reflect,
+        )
+
     def train(self, goals, *, verifier, reflect=None) -> TrainingReport:
         """Run ``rounds`` rounds over ``goals`` and return the learning curve.
 
@@ -176,6 +214,15 @@ class FleetTrainer:
         is given, every failed step of every goal generates a verbal critique
         stored in the shared reflection memory, so later rounds learn *why* a
         step failed, not just that it did.
+
+        When a ``plan_gate`` (a callable ``(case, context) -> AcceptanceReport``)
+        was supplied to the constructor, each goal is admitted only when its
+        plan passes the deterministic hard-constraint acceptance checks
+        (:mod:`.plan_acceptance`). A rejected plan is a goal failure: its steps
+        are not dispatched, it does not count toward the goal-verified rate,
+        and it generates a reflection (keyed by the goal) so later rounds learn
+        from the rejection. This makes plan acceptance a real gate in the
+        learning loop, not an orphaned check.
         """
         goals = tuple(goals)
         if not goals or any(type(g) is not CoordinationEvalCase for g in goals):
@@ -195,6 +242,16 @@ class FleetTrainer:
             total_steps = 0
             step_verified = 0
             for case in goals:
+                # Plan-acceptance gate (S294): when a plan gate is supplied,
+                # the goal is admitted only when its plan passes deterministic
+                # hard-constraint checks. A rejected plan is a goal failure
+                # that generates a reflection and whose steps are not dispatched.
+                if self._plan_gate is not None:
+                    acc = self._plan_gate(case, {})
+                    if not acc.accepted:
+                        self._reflect_on_plan_rejection(case, acc, reflect=reflect)
+                        total_steps += len(case.steps)
+                        continue
                 report = coord.run_goal(
                     case.case_id, case.steps, actor_id=case.actor_id,
                     handler=_handler, verifier=verifier,

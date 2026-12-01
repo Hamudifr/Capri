@@ -108,6 +108,100 @@ class FleetTrainerTests(unittest.TestCase):
             trainer.train((), verifier=lambda c, ctx: None)
         ledger.close()
 
+
+class PlanGateTrainingTests(unittest.TestCase):
+    """Plan-acceptance gate wired into the training loop (S295)."""
+
+    def setUp(self) -> None:
+        self._dir = tempfile.mkdtemp()
+        self._path = os.path.join(self._dir, "train.db")
+
+    def _goal(self) -> CoordinationEvalCase:
+        return CoordinationEvalCase(
+            case_id="train-build",
+            steps=(StepSpec("b1", "build one", "build"),
+                   StepSpec("b2", "build two", "build")),
+            verifier_behaviour={"build": VERIFIED},
+        )
+
+    def _verifier(self, claim, ctx):
+        return ProofReport(
+            claim_id=claim.claim_id, statement=claim.statement,
+            status=VERIFIED, score=0.9, suggested_confidence=0.9,
+            verifier_name="train", problems=(),
+        )
+
+    def _reflect(self, claim, report, agent, capability):
+        return f"plan rejected: {list(report.problems)}"
+
+    def _plan_gate(self, accept):
+        from capri_runtime.goal_planner import GoalDecomposer
+        from capri_runtime.plan_acceptance import (
+            PlanProfile, PlanRequirements, verify_plan_acceptance,
+        )
+
+        def gate(case, context):
+            plan = GoalDecomposer(lambda gid, ctx: [
+                {"description": st.description,
+                 "capability": st.required_capability}
+                for st in case.steps
+            ]).plan(case.case_id)
+            reqs = PlanRequirements(
+                goal_id=case.case_id,
+                required_capabilities={st.required_capability for st in case.steps},
+                time_budget=10.0,
+            )
+            profile = PlanProfile(
+                capabilities={st.required_capability for st in case.steps},
+                estimated_time=5.0 if accept else 50.0,
+            )
+            return verify_plan_acceptance(plan, profile, reqs)
+        return gate
+
+    def test_accepted_plan_counts_as_verified(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        reflections = ReflectionStore()
+        trainer = FleetTrainer(
+            default_fleet(), ledger=ledger, rounds=2,
+            reflection_store=reflections,
+            plan_gate=self._plan_gate(accept=True),
+        )
+        report = trainer.train([self._goal()], verifier=self._verifier,
+                               reflect=self._reflect)
+        self.assertEqual(report.final_goal_verified_rate, 1.0)
+        self.assertEqual(len(reflections.all()), 0)
+        ledger.close()
+
+    def test_rejected_plan_fails_goal_and_reflects(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        reflections = ReflectionStore()
+        trainer = FleetTrainer(
+            default_fleet(), ledger=ledger, rounds=2,
+            reflection_store=reflections,
+            plan_gate=self._plan_gate(accept=False),
+        )
+        report = trainer.train([self._goal()], verifier=self._verifier,
+                               reflect=self._reflect)
+        self.assertEqual(report.final_goal_verified_rate, 0.0)
+        # One reflection per round (the plan rejection lesson).
+        self.assertEqual(len(reflections.all()), 2)
+        self.assertEqual(reflections.all()[0].source_status, REFUTED)
+        ledger.close()
+
+    def test_no_plan_gate_unchanged(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=2)
+        report = trainer.train([self._goal()], verifier=self._verifier)
+        self.assertEqual(report.final_goal_verified_rate, 1.0)
+        ledger.close()
+
+    def test_invalid_plan_gate_rejected(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        with self.assertRaises(FleetTrainingError):
+            FleetTrainer(default_fleet(), ledger=ledger, rounds=2,
+                         plan_gate="not-callable")
+        ledger.close()
+
     def test_report_validation_rejects_bad_round(self) -> None:
         with self.assertRaises(FleetTrainingError):
             TrainingReport(
