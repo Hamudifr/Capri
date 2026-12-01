@@ -311,6 +311,8 @@ def default_registry() -> CapabilityRegistry:
          "Network-config pre-flight core: dangerous-command detection, duplicate-IP and subnet-overlap checks, VTY management-plane checks, security hygiene, and stale ACL/route-map/prefix-list references.", "workspace-verified"),
         ("Open-Source Pipeline", "opensource_pipeline", "Security", "Security & release",
          "Open-release sanitization core: secret/PII/internal-reference scans, dangerous-file detection, config-completeness warnings, and a PASS/FAIL release verdict over an in-memory file map.", "workspace-verified"),
+        ("Parallel Execution Optimizer", "parallel_execution_optimizer", "Agents", "Decisions & self-improvement",
+         "Parallel-lane scheduling core: lane dependency graph, write-surface collision rules, round placement, critical path, lane matrix, and bounded-homogeneous carry-forward planner state.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
