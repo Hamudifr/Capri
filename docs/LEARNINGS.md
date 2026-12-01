@@ -2810,3 +2810,38 @@ accepted plan executes and verifies, no-gate path unchanged, bad gate return rai
 invalid plan_gate rejected). Probe confirmed a temporal-rejected plan returns
 BLOCKED with 0 records while an accepted plan executes all steps. Full suite 7121
 tests, 7F/113E, zero regressions.
+
+## LL-91 — Reflection Retrieval Optimization + Hot-Path Fixes (S298)
+
+**Learning:** An optimization is only an optimization if it preserves behavior.
+Optimizing `ReflectionIndex.retrieve` (S296) for its hot path in the training loop
+introduced a recency-tiebreak regression: the sort key was changed from
+`(score, -recency)` to `(score, recency)` while recency was redefined, which
+inverted the tiebreak so the *oldest* lesson ranked first on equal scores. The
+probe caught it, and a dedicated regression test now locks it in. The lesson: when
+you refactor a tiebreak/sort, re-derive the key semantics from the original, not
+just the variable name — and keep a test that would fail on the inversion.
+
+**Change:** Two optimizations, both behavior-preserving:
+1. **Reflection index (S298):** `retrieve` now tokenizes each reflection's
+   subject+critique text **once** and caches it by `reflection_id` (reflections
+   are immutable frozen dataclasses, so the cache is safe), eliminating
+   re-tokenization on every retrieval. Recency is derived from the iteration index
+   in the same single pass, replacing the O(n²) `reflections.index()` call inside
+   the sort key with a direct O(n log n) sort. Fixed the inverted recency tiebreak
+   so the newest lesson ranks first on equal scores.
+2. **Coordination hot path (S298b):** `_record_learning` runs on every executed
+   step and re-executed a local `from .swarm_learning import SwarmSkillLedger`
+   each call. `swarm_learning` does not import `fleet_coordination`, so there is
+   no circular-import reason to keep it local — hoisted to module level,
+   eliminating the per-step import from the routing hot path.
+
+**Why:** The reflection index is called on every failed step and plan rejection in
+the training loop, and `_record_learning` on every step — both are hot paths.
+Caching token sets and removing the per-step import cut per-call work without
+changing any result, so the loop runs faster while staying correct.
+
+**Verification:** 3 new index optimization tests (repeated-retrieval stability,
+token-cache no-collision, recency-tiebreak-newest-first regression guard). Probe
+confirmed correct scoring, correct newest-first recency, and measured retrieval
+over 256 reflections. Full suite 7124 tests, 7F/113E, zero regressions.

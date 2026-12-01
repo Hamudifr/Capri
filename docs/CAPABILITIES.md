@@ -4907,3 +4907,9 @@ run integrity.
 - **Rejected plan = fail-closed dispatch** - the goal returns `GOAL_BLOCKED` with no records and no step dispatched, so an unacceptable plan never executes at runtime. The gate runs after the dependency graph is built, before any step dispatch.
 - **Accepted plan / no gate = unchanged** - normal step dispatch and verification; the gate only constrains, never inflates.
 - Closes the gap left by S295 (plan gate wired into training only): plan acceptance now guards actual goal execution in the coordinator, not just the training loop. 5 gate tests; coordination suite 53 green. Committed this turn.
+
+## S298 - Reflection Retrieval Optimization + Hot-Path Fixes (capri_runtime/reflection_index.py, fleet_coordination.py)
+- **Token cache** - `ReflectionIndex.retrieve` tokenizes each reflection's subject+critique text once and caches it by `reflection_id` (reflections are immutable frozen dataclasses), so repeated retrievals no longer re-tokenize every reflection.
+- **O(n log n) recency** - recency is derived from the iteration index in the single scoring pass, replacing the O(n²) `reflections.index()` call inside the sort key. Fixed an inverted recency tiebreak so the newest lesson ranks first on equal scores (regression caught by probe, locked by a new test).
+- **Hot-path import hoist** - `_record_learning` (runs every step) re-executed a local `from .swarm_learning import SwarmSkillLedger`; no circular-import reason, so hoisted to module level, removing the per-step import from the routing hot path.
+- Both optimizations are behavior-preserving. 3 new index tests; full suite 7124, 7F/113E, zero regressions. Committed this turn.
