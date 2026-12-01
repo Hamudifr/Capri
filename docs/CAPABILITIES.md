@@ -4936,3 +4936,11 @@ run integrity.
 - **`ToolDecisionLedger(max_size=)`** - bounded FIFO history. `record(need, candidates)` evaluates + records; `for_need(need)`; `all()`; `count()`.
 - **`Decision`** - enum: ADOPT / EXTEND / COMPOSE / BUILD.
 - Turns the search-first workflow from agent guidance into an inspectable, testable process: build-time tool choices become auditable. 19 tests; full suite 7187, 7F/113E, zero regressions. Committed this turn.
+
+## S302 - Investigation Ledger (capri_runtime/investigation_ledger.py)
+- **`EvidenceStatus`** - enum: unprocessed / processed / blocked / irrelevant.
+- **`HypothesisStatus`** - enum: open / leading / contradicted / verified.
+- **`Evidence(evidence_id, source, date, note, status)`** - a primary-evidence item (an original, not a hypothesis).
+- **`Hypothesis(hypothesis_id, claim, status, confidence, support, contrad, falsifier)`** - a claim with the evidence supporting/contradicting it, a falsifier, and a status.
+- **`InvestigationCase(case_id, question, *, max_evidence=32, max_hypotheses=32)`** - bounded two-record system. `add_evidence`, `add_hypothesis`, `add_support(evidence_id, hypothesis_id)`, `add_contradiction(...)`, `verify`/`falsify`/`set_hypothesis_status`, `evidence`/`hypothesis`/`evidence_all`/`hypotheses`/`verdicts`. Bounded FIFO; evicting evidence drops it from hypotheses' support.
+- Structural honesty under sparse input: a blocked original is not a disproved hypothesis; support tracked separately from contradiction; every claim carries its falsifier. 15 tests; full suite 7202, 7F/113E, zero regressions. Committed this turn.

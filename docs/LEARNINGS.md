@@ -2955,3 +2955,39 @@ decision outcomes, best-candidate selection, ledger FIFO bounds, invalid-input
 rejection). Probe confirmed ADOPT for an exact well-maintained licensed match,
 EXTEND for a partial match, COMPOSE for two middling candidates, and BUILD for
 empty/unlicensed/weak cases. Full suite 7187 tests, 7F/113E, zero regressions.
+
+## LL-95 - Investigation Ledger: the OSINT two-record working system
+
+**What:** ECC's ``osint-investigation`` skill keeps two compact working records
+while investigating from sparse clues: a **Primary-Evidence Queue** (the
+originals) and a **Hypothesis Ledger** (the claims), and insists on separating
+originals from hypotheses, recording what could overturn a claim, and reporting
+uncertainty where verification ends. Adopted as
+``capri_runtime/investigation_ledger.py``. `Evidence` records an original with a
+status — `unprocessed / processed / blocked / irrelevant`; `Hypothesis` records
+a claim with its `support` and `contrad` evidence ids, a `falsifier` (the
+fastest observation that would reject it), `confidence`, and a status —
+`open / leading / contradicted / verified`. An `InvestigationCase` links
+evidence to hypotheses via `add_support` / `add_contradiction`, applies status
+transitions (`verify` / `falsify` / `set_hypothesis_status`), and keeps both
+records bounded FIFO; evicting an evidence item drops it from any hypothesis's
+support so the ledger never references missing originals. `verdicts()` returns
+hypotheses that reached a terminal status.
+
+**Why:** The skill's value is *structural honesty* under sparse, uncertain
+input: a blocked original is not a disproved hypothesis (statuses are
+independent), support is tracked separately from contradiction, and every claim
+carries the observation that would reject it. Making this a bounded ledger turns
+investigation discipline from prose guidance into an inspectable, testable
+process — the same move as S301 (search-first) and S300 (iterative retrieval).
+This completes the knowledge layer's investigation half: the fleet can now
+track, across evidence and hypotheses, what is known, what is supported, what
+is contradicted, and where verification ends.
+
+**Verification:** 15 `InvestigationLedger` tests (evidence/hypothesis
+validation, add/duplicate rejection, support/contradiction linkage, status
+transitions + verdicts, blocked-evidence independence, bounded FIFO eviction,
+evicted-evidence-dropped-from-support, missing-id and bounds rejection).
+Probe confirmed support/contradiction linkage, terminal verdicts, and that a
+blocked evidence item leaves a hypothesis open. Full suite 7202 tests, 7F/113E,
+zero regressions.
