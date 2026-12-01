@@ -3195,3 +3195,34 @@ mapping with normalization and fallback, ledger FIFO bounds, invalid-input
 rejection). Probe confirmed a full pass, that any checkpoint or blocker
 blocks it, and that the decision table directs each failure to its next check.
 Full suite 7294 tests, 7F/113E, zero regressions.
+
+## LL-102 - Accessibility Audit Report: the WCAG 2.2 check contract
+
+**What:** ECC's ``accessibility`` skill ensures digital interfaces are
+Perceivable, Operable, Understandable, and Robust (POUR) per WCAG 2.2 Level AA,
+with measurable success criteria — text contrast (4.5:1 normal, 3:1 large/UI),
+minimum target size (24x24 CSS pixels), visible focus, and more. Its buildable
+core is the **audit checklist** turned into measurable checks. Adopted as
+``capri_runtime/accessibility_audit.py``. `AccessibilityCheck` captures one WCAG
+success criterion with its required threshold, the measured value, the unit, and
+a comparison (`at_least` for contrast/target size, `at_most` for counts), and
+computes pass/fail. `AccessibilityAudit` aggregates checks into a compliance
+report: a computed **compliance rate**, the list of **failing checks**, and an
+overall **pass** (all checks pass). `AccessibilityLedger` keeps a bounded FIFO
+history.
+
+**Why:** The skill's principle is that accessibility is a set of *measurable*
+success criteria, not a vague "it looks fine." Turning the checklist into
+computed checks means "this UI is accessible" becomes a checkable claim against
+explicit WCAG thresholds — a 3.8:1 contrast ratio fails the 4.5:1 requirement
+and shows up as a named failing check, not a impression. This extends the
+audit layer of the self-improvement stack: alongside the architecture audit
+(S306) and the smoke-test report (S308), the fleet can now record a bounded,
+measurable accessibility audit whose pass/fail and compliance rate are
+computed, not asserted.
+
+**Verification:** 14 `AccessibilityAudit` tests (at_least/at_most pass and
+fail, boundary equality, partial compliance rate, empty audit, ledger FIFO
+bounds, invalid-input rejection). Probe confirmed a full-pass audit, a
+one-third-compliance audit with two named failing checks, and the at_most
+comparison. Full suite 7308 tests, 7F/113E, zero regressions.

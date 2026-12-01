@@ -4986,3 +4986,9 @@ run integrity.
 - **`failure_next_check(observation)`** - maps a failure observation to its next check per the decision table (web page loads/API fails, gateway probe error/404, auth-no-log, task stuck, wrong answer).
 - **`SmokeTestLedger(max_size=)`** - bounded FIFO history: `record`, `reports`, `count`.
 - A structured, checkable end-to-end gateway pass/fail; a failure becomes a directed next action. 13 tests; full suite 7294, 7F/113E, zero regressions. Committed this turn.
+
+## S309 - Accessibility Audit Report (capri_runtime/accessibility_audit.py)
+- **`AccessibilityCheck(criterion, description, required, measured, unit, comparison="at_least")`** - one WCAG success criterion with its threshold and measured value; `passed` computes from the comparison (at_least: measured >= required; at_most: measured <= required).
+- **`AccessibilityAudit(target, checks)`** - `passed_checks`, `failing_checks`, `compliance_rate` (fraction passing), `passed` (all checks pass).
+- **`build_audit(target, checks)`**, **`AccessibilityLedger(max_size=)`** (bounded FIFO: `record`, `all`, `count`).
+- "This UI is accessible" becomes a measurable claim against explicit WCAG 2.2 thresholds. 14 tests; full suite 7308, 7F/113E, zero regressions. Committed this turn.
