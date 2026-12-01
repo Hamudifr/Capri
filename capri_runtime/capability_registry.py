@@ -277,6 +277,8 @@ def default_registry() -> CapabilityRegistry:
          "Agent harness contract: every tool response carries status/summary/next_actions/artifacts, an error-recovery contract with cause hint + safe retry + stop condition, and risk-based tool-granularity selection.", "workspace-verified"),
         ("Evidence-Backed Component Classification", "agent_sort", "Agents", "Decisions & self-improvement",
          "Evidence-backed DAILY/LIBRARY classification: components carry repo evidence and a matched flag, and a deterministic classifier splits a bundle into always-loaded vs searchable buckets with a verifiable plan.", "workspace-verified"),
+        ("x402 Payment Spending Gate", "payment_spending_gate", "Agents", "Decisions & self-improvement",
+         "Policy-gated x402 payment authorization: per-task/per-session budgets, allowlisted recipients, and per-minute/per-hour rate limits, enforced by an immutable payment gate.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
