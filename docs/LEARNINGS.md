@@ -2779,3 +2779,34 @@ scoring, recency tiebreak, limit, validation, empty store) + 5 `ReflectionIndexW
 invalid index type rejected, index must wrap the supplied store, index-without-store
 accepted). Probe confirmed a seeded "prior build lesson" is folded into the
 rejection reflection's problems. Full suite 7116 tests, 7F/113E, zero regressions.
+
+## LL-90 — Runtime Plan-Acceptance Gate (S297)
+
+**Learning:** A deterministic verification gate that nothing reads at runtime is a
+check that does not affect behavior. S294 made plan acceptance a hard-constraint
+verification gate and S295 wired it into the training loop (a rejected plan is a
+learned failure), but the coordinator's actual goal-execution path
+(`FleetCoordinator.run_goal`) still dispatched steps with no plan guard — a plan that
+should never have been admitted could still execute for real. The gate was a
+training-time lesson, not a runtime constraint.
+
+**Change:** Wired the plan-acceptance gate into `FleetCoordinator` as a runtime
+dispatch guard. `FleetCoordinator` gains an optional `plan_gate` callable
+`(goal_id, steps, context) -> AcceptanceReport`. In `run_goal`, after the
+dependency graph is built and before any step is dispatched, the gate runs: a goal
+is admitted only when its plan passes the deterministic hard-constraint checks.
+A rejected plan is **fail-closed** — the goal returns `GOAL_BLOCKED` with no
+records and no step dispatched, so an unacceptable plan never executes. Accepted
+plans and the no-gate path execute byte-for-byte unchanged.
+
+**Why:** This closes the gap between plan acceptance (S294) and execution: the same
+deterministic gate that gates training also gates the live dispatch path, so the
+trust boundary is consistent — a plan that fails acceptance is blocked everywhere,
+not just penalized in the training loop. It is the S297 step of the self-improvement
+loop: the verification gate is now a real runtime constraint, not a dangling check.
+
+**Verification:** 5 `PlanAcceptanceGateTests` (rejected plan blocks with no dispatch,
+accepted plan executes and verifies, no-gate path unchanged, bad gate return raises,
+invalid plan_gate rejected). Probe confirmed a temporal-rejected plan returns
+BLOCKED with 0 records while an accepted plan executes all steps. Full suite 7121
+tests, 7F/113E, zero regressions.
