@@ -4427,3 +4427,49 @@ bad score element, slop detected, slop clean, slop order, all detected, slop bad
 input, ten dimensions). Probe confirmed the totals, verdict thresholds, and
 slop detection. Full suite 7707 passed; 119F/9E all pre-existing env (SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S337.
+
+## LL-131 - Security Hardening Audit: control checklist + score
+
+**What:** ECC's ``django-security`` skill covers Django security best practices:
+production settings, authentication, authorization, CSRF, SQL-injection and XSS
+prevention, and secure deployment. Its buildable core is the **hardening
+checklist**: a set of security controls (DEBUG off, SSL redirect, secure
+cookies, HSTS, X-Frame-Options, password validators, ...) each with a severity
+and a required/optional flag, evaluated against a settings mapping to produce a
+hardening score and verdict. Adopted as
+``capri_runtime/security_hardening_audit.py``. `Control` captures one security
+control: a canonical name, a severity (critical / high / medium / low), a
+description, and whether it is required. `ControlStatus` captures one control's
+evaluated state: the control, a status ("pass" / "fail" / "warn"), and a detail
+string. `evaluate_control` decides a control's status from whether it is
+configured: "pass" when configured, "fail" when a required control is not
+configured, "warn" when an optional control is not configured.
+`hardening_audit` takes a collection of `Control`s and a settings mapping
+(control name -> configured bool) and returns a `SecurityReport` with the
+per-control statuses, the pass count, the total, the **hardening score**
+(percentage of controls passing), and a **verdict**: "secure" when every
+control passes, "hardening-needed" when any required control fails, otherwise
+"partial".
+
+**Why:** The skill's principle is that security is not a one-line setting but a
+**checklist of controls** that must each be verified, with the critical ones
+required. Turning the checklist into code means "is this app security-hardened?"
+becomes a computed, checklist-backed score rather than a manual review. The
+**required/optional distinction** is the load-bearing part: a missing required
+control is a "fail" that forces a "hardening-needed" verdict, while a missing
+optional control is only a "warn" - so the verdict distinguishes "this app is
+missing a must-have control" from "everything required is set, some nice-to-have
+is absent." The **score** (percentage passing) quantifies the overall hardening
+state, and the **failed/warned** properties let a report show exactly which
+controls need attention. This complements the security-hardening skill work
+(S307) and the typed error handling (S328): those harden and classify; here the
+hardening state is scored against a control checklist deterministically.
+
+**Verification:** 21 tests (control fields, empty name, bad severity, bad
+required, bad description, evaluate pass/required-fail/optional-warn, evaluate
+bad control, evaluate bad configured, secure/hardening-needed/partial audits,
+missing-setting-unconfigured, score percentage, empty controls, duplicate
+control, bad controls type, bad settings type, bad setting value, bad control
+element). Probe confirmed the three verdicts, the score, and the failed/warned
+split. Full suite 7728 passed; 119F/9E all pre-existing env (SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S338.

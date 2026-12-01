@@ -5160,3 +5160,9 @@ run integrity.
 - **`audit_ui(scores)`** -> `AuditReport(scores, total, average, verdict)` - total (0-100), average (0-10), and a strong/adequate/needs-work verdict.
 - **`SLOP_PATTERNS`** and **`check_slop(observed)`** -> `SlopReport(detected)` - which canonical AI-slop patterns were observed, in canonical order.
 - "How consistent is this UI, and does it show AI-slop?" becomes a computed, scored audit. 21 tests; full suite 7707, 119F/9E, zero regressions. Committed this turn.
+
+## S338 - Security Hardening Audit (capri_runtime/security_hardening_audit.py)
+- **`Control(name, severity, description, required)`** - one security control with a severity and a required flag.
+- **`evaluate_control(control, configured)`** -> `ControlStatus(control, status, detail)` - pass / fail (required unconfigured) / warn (optional unconfigured).
+- **`hardening_audit(controls, settings)`** -> `SecurityReport(statuses, pass_count, total, score, verdict)` - hardening score (% passing) and a secure / partial / hardening-needed verdict.
+- "Is this app security-hardened?" becomes a computed, checklist-backed score. 21 tests; full suite 7728, 119F/9E, zero regressions. Committed this turn.
