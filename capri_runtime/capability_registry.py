@@ -283,6 +283,8 @@ def default_registry() -> CapabilityRegistry:
          "Deep-research synthesis: sources carry a credibility kind and recency-adjusted score, claims are verified only when cross-referenced across two sources, and an overall confidence level is computed.", "workspace-verified"),
         ("Deployment Strategy Selector", "deployment_strategy", "Agents", "Decisions & self-improvement",
          "Deployment-strategy selection: chooses rolling, blue-green, or canary from service criticality, change risk, and traffic-splitting availability, with the matching rollback mode.", "workspace-verified"),
+        ("UI Visual Audit Scoring", "design_system_audit", "Agents", "Decisions & self-improvement",
+         "Design-system visual audit: 10-dimension 0-10 scoring with total/average/verdict, plus AI-slop pattern detection against a canonical pattern set.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
