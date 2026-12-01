@@ -3571,3 +3571,44 @@ with unverified marking, self-loop handling, invalid-input rejection). Probe
 confirmed the reverse traversal, the direct-vs-full affected distinction, the
 cycle detection, and the self-loop edge case. Full suite 7453 tests, 7F/113E,
 zero regressions.
+
+## LL-112 - Module Regression Ledger: the propagation + exit-code gate
+
+**What:** ECC's ``module-regression`` skill governs cross-module regression
+with a regression ledger (``REGRESSION.md``). Each module records its
+**downstream consumers**, a **regression acceptance command**, and a
+**propagation rule**. After a change, the changed module and every affected
+downstream consumer are run, and the verdict is gated on the **exit codes** -
+delivery requires every command to pass, and an affected ``unverified`` edge
+blocks an all-green verdict. Its buildable core is that **audit**: resolve
+which modules must rerun from the changed set via the recorded downstream
+edges, then gate the verdict on the observed exit codes. Adopted as
+``capri_runtime/module_regression.py``. `ModuleEntry` captures one module's
+downstream consumers, acceptance command, and propagation rule.
+`RegressionLedger` accumulates entries and `required_for` resolves the
+**propagation** - the changed modules plus every transitively affected
+downstream consumer. `run_audit` takes the resolved required modules and a map
+of observed exit codes, returning an `AuditReport` whose `passed` is true only
+when every required command is green and no affected edge is unverified.
+
+**Why:** The skill's principle is that regression must be **proven by
+executable exit codes**, not a single-module check or a model's review: a
+change to A can silently break B, and the defect surfaces days later. Turning
+the audit into code means "did this change break a downstream module?" becomes
+a computed verdict from recorded propagation and observed exit codes. The two
+gates are load-bearing: **propagation** ensures the changed module and every
+transitive downstream consumer are included (a missing command counts as a
+failure, since "no command ran" is not "it passed"), and the **unverified-
+edge gate** blocks an all-green verdict when a dependency could not be
+established mechanically - matching the skill's rule that an affected
+unverified edge blocks delivery until confirmed. This complements change-impact
+(S318): change-impact computes the blast radius *before* the change, this
+ledger gates the regression *after* the change using observed exit codes.
+
+**Verification:** 18 `ModuleRegression` tests (entry validation, full
+transitive propagation, mid-module and leaf propagation, multiple-changed
+union, all-green pass, downstream-red failure attribution, missing-command
+failure, unverified-edge blocking with the unrelated-edge negative case,
+invalid-input rejection, bounded eviction). Probe confirmed the propagation
+resolution, the exit-code gate, the missing-command rule, and the unverified-
+edge gate. Full suite 7471 tests, 7F/113E, zero regressions.

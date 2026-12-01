@@ -5043,3 +5043,9 @@ run integrity.
 - **`DependencyGraph`** - `add_node`, `add_dependency(node, depends_on)`, `add_dependencies(node, tuple)`; `nodes`, `dependencies_of(node)`, `dependents_of(node)` (reverse edges).
 - **`blast_radius(graph, changed)`** -> `ImpactReport(changed, directly_affected, affected, unverified, cycles)` with `blast_radius` (count) - computes the impact surface via reverse reachability; detects dependency cycles and marks cycle nodes `unverified`.
 - "What does this change break?" becomes a computed, checkable answer against the real dependency graph. 13 tests; full suite 7453, 7F/113E, zero regressions. Committed this turn.
+
+## S319 - Module Regression Ledger (capri_runtime/module_regression.py)
+- **`ModuleEntry(name, downstream, command, rule)`** - one module's regression record.
+- **`RegressionLedger(max_modules=128)`** - `add`, `get`, `modules`, `count`, `required_for(changed)` -> the modules to rerun (changed + transitive downstream).
+- **`run_audit(ledger, changed, exit_codes, unverified_edges=())`** -> `AuditReport(changed, required, run, failures, unverified, passed)` - gates the verdict on exit codes; a missing command is a failure; an affected unverified edge blocks all-green.
+- "Did this change break a downstream module?" becomes a computed verdict. 18 tests; full suite 7471, 7F/113E, zero regressions. Committed this turn.
