@@ -37,6 +37,7 @@ from .plan_acceptance import AcceptanceReport
 from .proof import ProofClaim, ProofReport, REFUTED, VERIFIED
 from .reflection_memory import ReflectionStore
 from .reflection_index import ReflectionIndex
+from .instinct_memory import InstinctStore, InstinctMemoryError
 
 
 class FleetTrainingError(ValueError):
@@ -116,7 +117,8 @@ class FleetTrainer:
     def __init__(self, fleet, *, ledger, rounds: int = 3,
                  reflection_store: ReflectionStore | None = None,
                  plan_gate=None,
-                 reflection_index: ReflectionIndex | None = None) -> None:
+                 reflection_index: ReflectionIndex | None = None,
+                 instinct_store: InstinctStore | None = None) -> None:
         fleet = tuple(fleet)
         if not fleet or any(type(a) is not FleetAgent for a in fleet):
             raise FleetTrainingError("fleet must be a non-empty tuple of FleetAgent")
@@ -131,12 +133,15 @@ class FleetTrainer:
         if reflection_index is not None and reflection_store is not None \
                 and reflection_index.store is not reflection_store:
             raise FleetTrainingError("reflection_index must wrap the supplied reflection_store")
+        if instinct_store is not None and type(instinct_store) is not InstinctStore:
+            raise FleetTrainingError("instinct_store must be an InstinctStore or None")
         self._fleet = fleet
         self._ledger = ledger
         self._rounds = rounds
         self._reflections = reflection_store
         self._plan_gate = plan_gate
         self._reflection_index = reflection_index
+        self._instincts = instinct_store
 
     @staticmethod
     def _total_skill(ledger) -> float:
@@ -170,6 +175,55 @@ class FleetTrainer:
                 lessons.append(critique)
         return tuple(lessons)
 
+    def _distill_instinct(self, capability, action, agent) -> None:
+        """Distill a failure lesson into an atomic instinct (S299).
+
+        Turns a verbal critique into a small learned behavior: trigger is
+        the capability, action is the critique (what to do differently),
+        confidence starts tentative (0.5), and the source is recorded so
+        the instinct is traceable. Best-effort: never breaks the run.
+        """
+        if self._instincts is None or not capability or not action:
+            return
+        try:
+            self._instincts.create(
+                trigger=f"when {capability} fails",
+                action=action,
+                domain=capability,
+                confidence=0.5,
+                source_agent=agent or "",
+                source_capability=capability,
+                evidence=(f"distilled from failure: {capability}",),
+            )
+        except InstinctMemoryError:
+            pass
+
+    def _reinforce_for_goal(self, case, report) -> None:
+        """Reinforce instincts by each step's outcome (S299).
+
+        For every executed step, reinforce the instincts sourced from that
+        step's capability: a verified step raises their confidence, a
+        refuted step lowers it. This makes instincts a living part of the
+        learning loop - they evolve with the fleet's actual outcomes.
+        Best-effort: never breaks the run.
+        """
+        if self._instincts is None:
+            return
+        cap_by_step = {s.step_id: s.required_capability for s in case.steps}
+        for rec in report.records:
+            if rec.proof is None:
+                continue
+            cap = cap_by_step.get(rec.step_id, "")
+            success = rec.proof.status == VERIFIED
+            for instinct in self._instincts.for_capability(cap):
+                try:
+                    self._instincts.reinforce(
+                        instinct.instinct_id, success=success,
+                        note=f"{rec.step_id}: {rec.proof.status}",
+                    )
+                except InstinctMemoryError:
+                    pass
+
     def _reflect_on_goal(self, case, report, *, reflect) -> None:
         """Generate reflections for every failed step of a goal run.
 
@@ -197,12 +251,14 @@ class FleetTrainer:
                 agent=rec.agent_id or "",
             )
             step_report = _with_problems(rec.proof, lessons) if lessons else rec.proof
-            self._reflections.reflect_on_failure(
+            reflection = self._reflections.reflect_on_failure(
                 claim, step_report,
                 agent=rec.agent_id or "",
                 capability=cap,
                 reflect=reflect,
             )
+            if reflection is not None:
+                self._distill_instinct(cap, reflection.critique, rec.agent_id or "")
 
     def _reflect_on_plan_rejection(self, case, acc_report, *, reflect) -> None:
         """Generate a reflection for a plan rejected at the acceptance gate.
@@ -236,12 +292,14 @@ class FleetTrainer:
         )
         if lessons:
             report = _with_problems(report, lessons)
-        self._reflections.reflect_on_failure(
+        reflection = self._reflections.reflect_on_failure(
             claim, report,
             agent=case.actor_id or "",
             capability=capability,
             reflect=reflect,
         )
+        if reflection is not None:
+            self._distill_instinct(capability, reflection.critique, case.actor_id or "")
 
     def train(self, goals, *, verifier, reflect=None) -> TrainingReport:
         """Run ``rounds`` rounds over ``goals`` and return the learning curve.
@@ -299,6 +357,7 @@ class FleetTrainer:
                     handler=_handler, verifier=verifier,
                 )
                 self._reflect_on_goal(case, report, reflect=reflect)
+                self._reinforce_for_goal(case, report)
                 if report.status == "verified":
                     goal_verified += 1
                 total_steps += len(case.steps)

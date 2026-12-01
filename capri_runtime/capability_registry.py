@@ -167,6 +167,8 @@ def default_registry() -> CapabilityRegistry:
          "Relevance-ranked retrieval over failure lessons (Voyager-style skill-library indexing): rank the reflection store by capability, agent, and text similarity so a new task retrieves the most applicable prior lessons instead of starting cold.", "workspace-verified"),
         ("Runtime Plan Acceptance Gate", "fleet_coordination", "Agents", "—",
          "Plan acceptance as a runtime dispatch guard: when a plan_gate is supplied, FleetCoordinator admits a goal only when its plan passes deterministic hard-constraint checks; a rejected plan is fail-closed (BLOCKED, no step dispatched), so an unacceptable plan never executes at runtime.", "workspace-verified"),
+        ("Instinct Memory", "instinct_memory", "Knowledge", "—",
+         "Atomic learned behaviors with confidence scoring (ECC-style instincts): distill failure lessons into trigger/action rules with confidence in [0.3, 0.9], reinforce them by step outcome, retrieve by relevance, and evolve (cluster by domain, promote well-supported instincts) - unifying reflection, confidence, and retrieval into actionable rules.", "workspace-verified"),
         ("Source Adapters", "source_adapters", "Data", "Roadmap: source adapters",
          "Eight source adapters (EDGAR/FRED/BLS/BEA/CFTC/FINRA/CME/ECB) turning payloads into facts.", "workspace-verified"),
         ("Swarm Dispatch", "swarm", "Agents", "Vision §6 fleet",

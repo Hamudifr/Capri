@@ -21,6 +21,7 @@ from capri_runtime.fleet_training import (
 from capri_runtime.proof import ProofReport, ProofClaim, VERIFIED, REFUTED
 from capri_runtime.reflection_memory import ReflectionStore
 from capri_runtime.reflection_index import ReflectionIndex
+from capri_runtime.instinct_memory import InstinctStore
 
 
 def _verifier(behaviour):
@@ -475,6 +476,117 @@ class ReflectionIndexWiringTests(unittest.TestCase):
         report = trainer.train([self._goal()],
                                verifier=_verifier(self._goal().verifier_behaviour))
         self.assertIsInstance(report, TrainingReport)
+        ledger.close()
+
+
+class InstinctWiringTests(unittest.TestCase):
+    """Instinct store wired into the training loop (S299).
+
+    Failures distill into atomic instincts (ECC-style learned behaviors with
+    confidence), and each step's outcome reinforces the instincts for that
+    capability: success raises confidence, failure lowers it.
+    """
+
+    def setUp(self) -> None:
+        self._dir = tempfile.mkdtemp()
+        self._path = os.path.join(self._dir, "train.db")
+
+    def _reject_gate(self, case, context):
+        from capri_runtime.goal_planner import GoalDecomposer
+        from capri_runtime.plan_acceptance import (
+            PlanProfile, PlanRequirements, verify_plan_acceptance,
+        )
+        plan = GoalDecomposer(lambda gid, ctx: [
+            {"description": st.description, "capability": st.required_capability}
+            for st in case.steps
+        ]).plan(case.case_id)
+        reqs = PlanRequirements(
+            goal_id=case.case_id,
+            required_capabilities={st.required_capability for st in case.steps},
+            time_budget=10.0,
+        )
+        profile = PlanProfile(
+            capabilities={st.required_capability for st in case.steps},
+            estimated_time=50.0,
+        )
+        return verify_plan_acceptance(plan, profile, reqs)
+
+    def _goal(self, cap="build"):
+        return CoordinationEvalCase(
+            case_id="train-build",
+            steps=(StepSpec("b1", "build one", cap),),
+            verifier_behaviour={cap: REFUTED},
+        )
+
+    def test_rejected_plan_distills_instinct(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore()
+        instincts = InstinctStore()
+        trainer = FleetTrainer(
+            default_fleet(), ledger=ledger, rounds=1,
+            reflection_store=store, plan_gate=self._reject_gate,
+            instinct_store=instincts,
+        )
+        trainer.train([self._goal()], verifier=_verifier(self._goal().verifier_behaviour),
+                      reflect=lambda claim, report, agent, capability: "build timed out")
+        self.assertEqual(len(instincts), 1)
+        instinct = instincts.all()[0]
+        self.assertEqual(instinct.source_capability, "build")
+        self.assertEqual(instinct.domain, "build")
+        self.assertEqual(instinct.confidence, 0.5)
+        ledger.close()
+
+    def test_successful_step_reinforces_instinct(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore()
+        instincts = InstinctStore()
+        instincts.create("when build fails", "reroute", domain="build",
+                         confidence=0.5, source_capability="build")
+        # A goal whose build step verifies.
+        goal = CoordinationEvalCase(
+            case_id="train-build",
+            steps=(StepSpec("b1", "build one", "build"),),
+            verifier_behaviour={"build": VERIFIED},
+        )
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=1,
+                               reflection_store=store, instinct_store=instincts)
+        trainer.train([goal], verifier=_verifier(goal.verifier_behaviour),
+                      reflect=lambda claim, report, agent, capability: "x")
+        build_ins = list(instincts.for_capability("build"))
+        self.assertEqual(len(build_ins), 1)
+        self.assertGreater(build_ins[0].confidence, 0.5)
+        ledger.close()
+
+    def test_failed_step_lowers_instinct(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore()
+        instincts = InstinctStore()
+        original = instincts.create("when build fails", "reroute", domain="build",
+                                    confidence=0.7, source_capability="build")
+        goal = self._goal()  # build step refuted
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=1,
+                               reflection_store=store, instinct_store=instincts)
+        trainer.train([goal], verifier=_verifier(goal.verifier_behaviour),
+                      reflect=lambda claim, report, agent, capability: "build failed")
+        # The failed step both reinforces the existing instinct (lowering it)
+        # and distills a new one from the failure lesson.
+        reinforced = next(i for i in instincts.for_capability("build")
+                          if i.instinct_id == original.instinct_id)
+        self.assertLess(reinforced.confidence, 0.7)
+        ledger.close()
+
+    def test_no_instinct_store_unchanged(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=1)
+        report = trainer.train([self._goal()], verifier=_verifier(self._goal().verifier_behaviour))
+        self.assertIsInstance(report, TrainingReport)
+        ledger.close()
+
+    def test_invalid_instinct_store_rejected(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        with self.assertRaises(FleetTrainingError):
+            FleetTrainer(default_fleet(), ledger=ledger, rounds=1,
+                         instinct_store="not-a-store")
         ledger.close()
 
 
