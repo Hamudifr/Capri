@@ -5141,3 +5141,11 @@ run integrity.
 - **`PaymentGate(policy, spent_task, spent_session, payments)`** - an immutable gate holding spend and the payment ledger.
 - **`authorize(gate, attempt)`** -> `PaymentOutcome(decision, gate)` - checks allowlist, per-task/per-session budgets, and per-minute/per-hour rate limits; returns a new gate when allowed, unchanged when denied.
 - "Is this payment permitted under the spending policy?" becomes a computed, policy-enforced decision. 21 tests; full suite 7643, 119F/9E, zero regressions. Committed this turn.
+
+## S335 - Source-Credibility Research Synthesis (capri_runtime/deep_research_synthesis.py)
+- **`Source(id, title, url, kind, months_old)`** - a source with a credibility kind (academic/official/news/blog/forum) and recency-adjusted effective credibility.
+- **`Claim(statement, source_ids, inference)`** - one synthesized finding backed by source ids.
+- **`claim_state(claim, sources)`** -> `verified` / `unverified` - verified only when cross-referenced across two or more distinct known sources.
+- **`claim_credibility(claim, sources)`** - the weakest supporting source's effective credibility.
+- **`synthesize(topic, claims, sources)`** -> `ResearchReport` - per-claim state + credibility and an overall High/Medium/Low confidence.
+- "Is this research finding trustworthy?" becomes a computed, citation-backed confidence level. 26 tests; full suite 7669, 119F/9E, zero regressions. Committed this turn.

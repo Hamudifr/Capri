@@ -4287,3 +4287,52 @@ authorize-bad-attempt). Probe confirmed the allowlist/budget/rate-limit checks,
 the immutability, and the minute-reset. Full suite 7643 passed; 119F/9E all
 pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
 regressions from S334.
+
+## LL-128 - Source-Credibility Research Synthesis: corroboration + confidence
+
+**What:** ECC's ``deep-research`` skill produces cited research reports from
+multiple web sources, then synthesizes findings with **inline citations and
+confidence levels**. Its buildable core is the **quality rules turned into
+computation**: every claim needs a source, a claim supported by only one source
+is flagged unverified (cross-reference), recency matters, and fact is separated
+from inference - all folded into a credibility-weighted confidence level.
+Adopted as ``capri_runtime/deep_research_synthesis.py``. `Source` captures one
+source: an id, title, url, a credibility kind (academic / official / news /
+blog / forum), and its age in months. Each kind carries a base credibility
+score, and a source's **effective credibility** is reduced for staleness beyond
+the 12-month recency window. `Claim` captures one synthesized finding: a
+statement, the source ids backing it, and whether it is inference.
+`claim_state` decides whether a claim is **verified** (backed by two or more
+distinct known sources, i.e. cross-referenced) or **unverified** (a single
+source, or none, or unknown ids). `claim_credibility` returns the weakest
+supporting source's effective credibility (a claim is only as strong as its
+least-credible source). `synthesize` assembles a `ResearchReport` with each
+claim's state and credibility and an **overall confidence level** (High /
+Medium / Low): High when every claim is verified with high credibility, Low when
+any claim is unverified or low-credibility, otherwise Medium.
+
+**Why:** The skill's principle is that a confident claim on a page is still one
+source's assertion - **attribute, then assess, and corroborate before a claim
+reaches the key takeaways**. Turning the quality rules into code means "is this
+research finding trustworthy?" becomes a computed, citation-backed confidence
+level rather than a gut-feel assessment. The **corroboration rule** is the
+load-bearing part: a claim backed by two or more distinct known sources is
+verified, while a single-source claim (or one referencing unknown ids) is
+unverified - exactly the skill's "if only one source says it, flag it as
+unverified." The **weakest-link credibility** matters too: a claim is only as
+strong as its least-credible supporting source, so an academic claim dragged
+down by a forum source is capped at the forum's credibility. The **recency
+adjustment** ensures stale sources lose credibility beyond the 12-month window.
+This complements the weighted scorecard (S330), which scores entities against a
+rubric; here the focus is on the credibility and corroboration of research
+claims specifically.
+
+**Verification:** 26 tests (kind credibility, staleness reduction, fresh-source
+base, empty id, bad kind, bad months, claim fields, empty statement, bad source
+ids, bad inference, single-source unverified, two-source verified, unknown-id
+unverified, no-sources unverified, duplicate-source-counts-once, weakest-link,
+no-support-zero, claim-state-bad-claim, high/medium/low confidence, empty-claims
+low, report counts, bad-claims, bad-sources, empty-topic). Probe confirmed the
+credibility math, corroboration, weakest-link, and the three confidence levels.
+Full suite 7669 passed; 119F/9E all pre-existing env (SQLite session/strategy-host
+parity, cryptanalysis), zero regressions from S335.
