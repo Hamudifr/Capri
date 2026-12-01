@@ -4850,3 +4850,60 @@ confirmed the percentile arithmetic, the stats, the freshness/queue/SLO checks,
 and the combined health logic. Full suite 7938 passed; 119F/9E all pre-existing
 env (host-runtime, durable-worker, coordinator, SQLite session/strategy-host
 parity, cryptanalysis), zero regressions from S346.
+
+## LL-140 - Logistics Exception Management: severity, eat-vs-fight, escalation
+
+**What:** ECC's ``logistics-exception-management`` skill codifies freight-exception
+handling for shipment delays, damages, losses, shortages, and carrier disputes,
+with escalation protocols and an eat-the-cost vs fight-the-claim framework. Its
+buildable core is the **decision machinery**, not the role-play:
+``capri_runtime/logistics_exception_management.py``. ``ExceptionRecord`` models an
+exception (type, value, customer tier, time sensitivity, hours elapsed, and
+flags) with validation against the exception taxonomy. **Severity
+classification** (``classify_severity``) assesses each exception on three axes
+and takes the highest: financial impact (``financial_level``, five tiers from
+``< $1,000`` to ``> $100,000``), customer impact (``customer_elevation``:
+standard 0, key +1, enterprise +2, production/launch auto Level 4+), and time
+sensitivity (``time_elevation``: standard 0, 48h +1, same/next-day critical auto
+Level 4+). **Eat-the-cost vs fight-the-claim** (``eat_or_fight``) picks an action
+from the value band - ``absorb`` (< $500 with a strong relationship),
+``file_claim`` ($500-$2,500, accept settlements at 70%+), ``full_claim``
+($2,500-$10,000, escalate at 30 days, reject below 80%), ``vp_level`` (> $10,000,
+reject below 90%, legal review) - and flags ``carrier_performance`` when the
+carrier has 3+ exceptions in 30 days regardless of amount; each claim band
+carries a settlement floor. **Escalation triggers** (``escalation_triggers``)
+evaluate the exception against the automatic-escalation table (value > $25,000,
+enterprise customer, carrier non-response after 4 hours, repeated carrier,
+temperature excursion, high-value no-scan after 24 hours, denied claim >
+$10,000). **Priority sequencing** (``prioritize``) orders active exceptions by
+safety/regulatory first, then production shutdown, then perishable under 48
+hours, then financial impact and age.
+
+**Why:** The skill's principle is that exception handling is **structured
+judgment under financial and time pressure** - the same exception can warrant
+absorbing the cost or a full claims fight depending on amount, relationship, and
+pattern. Turning it into code means "how severe is this, should we fight or eat
+it, and does it need escalation?" become deterministic, testable decisions
+rather than ad-hoc calls. The **three-axis severity with max** is the
+load-bearing spine: a low-value exception affecting a production line or with a
+same-day deadline is high severity, so no single axis can be read alone - taking
+the max captures that. The **eat-vs-fight thresholds with settlement floors**
+encode the ROI logic (claims admin costs make small claims negative-ROI) and the
+settlement floor turns "accept a settlement" into a computed minimum rather than
+a negotiation guess; the **repeat-pattern override** ensures a bad carrier is
+treated as a systemic issue even when each individual claim is small. This
+complements the inventory planning (S344) and latency core (S346): the planning
+sizes inventory and the latency core verifies behavior, and here the concern is
+resolving the exceptions that break the plan.
+
+**Verification:** 27 tests (record construction and taxonomy/tier/sensitivity/
+value validation, all five financial bands with boundary values, customer and
+time elevation, severity as the max of three axes including the automatic
+Level 4+ cases, eat-vs-fight for every band with the strong-relationship
+condition, settlement floors, the repeat-pattern override, negative-value
+reject, each escalation trigger and the empty case, priority ranks, and
+prioritize ordering by rank and by value-then-age). Probe confirmed the
+severity math, the eat-vs-fight bands and floors, the escalation table, and the
+sequencing. Full suite 7965 passed; 119F/9E all pre-existing env (host-runtime,
+durable-worker, coordinator, SQLite session/strategy-host parity, cryptanalysis),
+zero regressions from S347.

@@ -5216,3 +5216,10 @@ run integrity.
 - **`queue_status(depth, high_watermark)`** -> `QueueStatus` with ok/warning/critical backpressure.
 - **`slo_check(p95, budget)`** -> `SLOResult(met, margin)`; **`latency_report(...)`** -> a combined health view.
 - "Is this latency-sensitive path healthy?" becomes a computed report. 27 tests; full suite 7938, 119F/9E, zero regressions. Committed this turn.
+
+## S347 - Logistics Exception Management (capri_runtime/logistics_exception_management.py)
+- **`classify_severity(value, customer_tier, time_sensitivity)`** -> severity level 1-5, the max of the financial, customer, and time axes.
+- **`eat_or_fight(value, relationship_strong, repeat_count_30d)`** -> `Decision(action, settlement_floor)` - absorb / file_claim / full_claim / vp_level, or carrier_performance on repeats.
+- **`escalation_triggers(record)`** -> the automatic-escalation actions that fire.
+- **`prioritize(records)`** -> active exceptions ordered by safety/regulatory, production, perishable, then financial impact and age.
+- "How severe is this, should we fight or eat it, and does it need escalation?" become deterministic decisions. 27 tests; full suite 7965, 119F/9E, zero regressions. Committed this turn.
