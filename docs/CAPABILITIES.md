@@ -4838,3 +4838,11 @@ run integrity.
 - **Soundness** - majority decides (VERIFIED only on strict majority); ties and minority-verified outcomes downgrade to PARTIAL; consensus confidence is the mean of the verified sample scores, capped at the claim's own confidence (never-inflate).
 - **SelfConsistencyDetail** - per-sample breakdown: status counts, verified share, verified scores, consensus confidence.
 - Found via internet search (Wang et al. 2022, self-consistency decoding). 15 tests; proof+self-consistency suites 41 green. Registered in `default_registry()`. Committed this turn.
+
+## S289 - Diversity-of-Thought Consensus (capri_runtime/diversity_consensus.py)
+- **DiversityConsensusVerifier** - takes a tuple of distinct verifiers, runs each once, and aggregates with a diversity-aware confidence. Drop-in for the `ProofVerifier` protocol.
+- **Majority decides status** - VERIFIED only on a strict majority of distinct verifiers; ties and minority-verified outcomes downgrade to PARTIAL.
+- **Diversity-aware confidence** - a claim verified by a single verifier (narrow support) is capped at 0.5; a claim verified by two or more distinct verifiers (broad support) can reach the claim's full confidence. Breadth of independent agreement is a measurable robustness signal.
+- **Never inflate** - confidence always capped at the claim's own confidence.
+- **Composes with self-consistency** - each ensemble verifier may itself be a `SelfConsistencyVerifier`.
+- Found via internet search (multi-agent debate / diversity of thought). 17 tests; proof+self-consistency+diversity suites 60 green. Registered in `default_registry()`. Committed this turn.
