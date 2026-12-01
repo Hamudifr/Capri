@@ -4853,3 +4853,9 @@ run integrity.
 - **ReflectionStore** - bounded episodic memory (FIFO eviction at max_size, default 16) with scoped retrieval: by subject, by agent, by capability, and a recent() sliding-window view. Deterministic, oldest-first.
 - **reflect_on_failure** - the learn-from-failure gate: produces and stores a reflection from a non-verified report via a host-supplied reflect() callable. Returns None for a VERIFIED report (no fabrication from a non-failure).
 - Found via internet search (Reflexion, Shinn et al. 2023). Complements the skill ledger: the ledger answers "is this agent good at this" (a scalar); the reflection store answers "what went wrong and what to try" (a reason). 16 tests; reflection+verification suites 80 green. Registered in `default_registry()`. Committed this turn.
+
+## S291 - Durable Reflection Store (capri_runtime/durable_reflection_store.py)
+- **SQLiteReflectionStore** - subclasses `ReflectionStore`, inheriting the exact bounded FIFO window, scoped retrieval, and learn-from-failure contract; adds durable persistence: every `add()` is written to SQLite and reflections reload on construction.
+- **FIFO eviction on both sides** - when the in-memory window evicts the oldest reflection to stay within `max_size`, it is also deleted from SQLite, so the durable copy holds exactly the same bounded window.
+- **Thread-safe** via a per-instance lock; standalone SQLite file; context manager + `close()`.
+- Closes the asymmetry with the durable skill ledger (S285): scores and lessons both persist across restarts. 10 tests; reflection store suites 26 green. Registered in `default_registry()`. Committed this turn.
