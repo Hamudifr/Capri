@@ -3967,3 +3967,46 @@ bounding, verdict `allowed`, invalid-input rejection). Probe confirmed the
 three-stage flow, the classification matrix, and the bounding. Full suite 7503
 passed; 119F/9E all pre-existing env (SQLite session/strategy-host parity,
 cryptanalysis), zero regressions from S327.
+
+## LL-121 - Typed Error Handling: the error hierarchy + router
+
+**What:** ECC's ``error-handling`` skill prescribes consistent, robust error
+handling: typed errors over string messages, errors as first-class values with
+a code and status, user-facing messages kept distinct from developer messages,
+and errors treated as part of the API contract. Its buildable core is that
+**typed error model plus a router**: a hierarchy of typed application errors
+(each carrying a code and an HTTP status), and an `ErrorRouter` that maps an
+error - by its code - to a response spec (status code and a user-facing
+message), keeping the developer-facing detail for logs rather than the client.
+Adopted as ``capri_runtime/error_handling.py``. `AppError` is the base typed
+error (message, code, status_code, details, and an optional friendly
+`user_message`); `NotFoundError`, `ValidationError`, `UnauthorizedError`,
+`RateLimitError`, and `ConflictError` are the common domain errors.
+`ErrorRouter.register` overrides a code's response spec, and `route` produces
+an `ErrorResponse` with the status, the safe user message, and the developer
+detail - falling back to the error's own status with a generic message for
+errors that carry no user message, so internal detail never leaks to the client.
+
+**Why:** The skill's principle is that errors are **first-class values with a
+contract**, not ad-hoc string messages: a cast or a raw exception string can
+hide the real failure, and a client should never see server-side detail.
+Turning the model into code means "how does this error become a response?"
+becomes a computed routing over typed errors rather than string matching. The
+**user/developer separation** is the load-bearing part: the router returns a
+`user_message` safe to show the client and keeps the `developer_message` (and
+`details`) for logs, matching the skill's rule that user messages and developer
+messages are different things. The **typed hierarchy** matters too: each error
+carries its own code and status, so the router can default to the error's own
+fields and only needs an explicit override when the contract normalizes a
+message - and an error with no user message falls back to a generic one rather
+than leaking the raw detail. This complements contract-first (S323): that one
+validates a request payload against a schema, this one turns a typed failure
+into a contract-shaped response.
+
+**Verification:** 17 `ErrorHandling` tests (each typed error's code/status/
+user-message, safe_user_message fallback, routing for each built-in error,
+unknown-code generic fallback that keeps the developer detail, register
+override, details preserved, invalid-input rejection). Probe confirmed the
+full routing matrix, the override, and the no-leak fallback. Full suite 7520
+passed; 119F/9E all pre-existing env (SQLite session/strategy-host parity,
+cryptanalysis), zero regressions from S328.

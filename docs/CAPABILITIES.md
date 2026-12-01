@@ -5095,3 +5095,8 @@ run integrity.
 - **`GateGuard(max_cleared=256)`** - `clear(target)` marks a target investigated; `evaluate(tool, target, facts_presented=False)` -> `GateVerdict(action, target, reason, questions)`.
 - **Three-stage gate** - DENY the first gated Edit/Write/Bash touch (with the class-appropriate fact questions), FORCE the facts, ALLOW on retry once the target is cleared; non-gated tools always allowed.
 - "May this tool call proceed?" becomes a computed demand for evidence rather than self-reported confidence. 18 tests; full suite 7503, 119F/9E, zero regressions. Committed this turn.
+
+## S328 - Typed Error Handling (capri_runtime/error_handling.py)
+- **`AppError(message, code, status_code, details, user_message)`** - base typed error; subclasses `NotFoundError`, `ValidationError`, `UnauthorizedError`, `RateLimitError`, `ConflictError` each carry a code, status, and safe user message.
+- **`ErrorRouter`** - `register(code, status_code, user_message)` overrides a code's response spec; `route(error)` -> `ErrorResponse(status_code, code, user_message, developer_message, details)`, defaulting to the error's own fields and a generic message (no detail leak) for errors without a user message.
+- "How does this error become a response?" becomes a computed routing over typed errors, keeping user messages separate from developer detail. 17 tests; full suite 7520, 119F/9E, zero regressions. Committed this turn.
