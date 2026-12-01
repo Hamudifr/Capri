@@ -253,6 +253,8 @@ def default_registry() -> CapabilityRegistry:
          "Marked rollout ledger: each rollout records candidates with metric scores, a coherence mark against the prior winner, and a promotion gate that promotes only when the top candidate beats the prior winner, coherence holds, and the live action was explicitly approved.", "workspace-verified"),
         ("Canary Watch", "canary_watch", "Agents", "Decisions & self-improvement",
          "Post-deploy threshold watchdog: evaluate HTTP status, console errors, LCP/CLS, API latency, static assets, and SSE heartbeat against critical/warning rules, computing deltas and rolling checks up into a HEALTHY/WARNING/CRITICAL verdict.", "workspace-verified"),
+        ("Click-Path Audit", "click_path_audit", "Agents", "Decisions & self-improvement",
+         "Sequential state-change tracer: model each action's sets and side-effect resets, simulate a handler's final state, and flag Sequential Undo conflicts where a later call resets a field an earlier call set.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
