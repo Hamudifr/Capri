@@ -5114,3 +5114,51 @@ conflict, and conditional-write gating). Probe confirmed the full scheduler,
 critical path, and planner state. Full suite 8061 passed; 119F/9E all
 pre-existing env (host-runtime, durable-worker, coordinator, SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S351.
+
+## LL-145 - Prediction Market Risk Review: a review-gate checklist engine
+
+**What:** ECC's ``prediction-market-risk-review`` skill is a review gate run
+before a prediction-market workflow touches user financial context, venue
+authentication, portfolio data, automation, or execution-capable tools. Its
+buildable core is the **review-gate checklist engine**, not the review itself:
+``capri_runtime/prediction_market_risk_review.py``.
+``review_workflow(profile)`` checks a workflow ``profile`` (a plain dict of
+boolean flags, documented in ``PROFILE_FIELDS``) across the five dimensions the
+skill defines and emits ``ReviewFinding`` objects with a ``pass`` / ``warn`` /
+``fail`` status: the **advice boundary** (no buy/sell/hold/size recommendations,
+explicit user decision points), the **venue & regulatory boundary** (no venue
+restriction/rate-limit bypass; regulatory ambiguity needs legal review),
+**data quality** (public/private sources labeled; fresh prices and timestamps),
+**security** (no private keys/seed phrases, API keys out of logs, read-only by
+default, and - for an execution-capable workflow - circuit breakers, spend
+limits, dry runs, and human approval), and **privacy** (portfolio data
+minimized, private sources redacted, only necessary fields preserved). It then
+derives the skill's **output contract**: ``blocked_actions`` (execution,
+venue-bypass, trade-recommendation when the relevant check fails),
+``mitigations`` (one line per warn/fail), a ``safe_next_step``, and the overall
+``verdict`` - **FAIL** if any check fails, **WARN** if any warns, else **PASS**
+(``verdict_of``).
+
+**Why:** The skill's principle is to **fail closed before execution**: a
+workflow touching credentials, venue auth, portfolio data, or trade execution
+must clear every gate, and any execution-capable step needs a separate plan and
+explicit approval. Turning it into code means "is this workflow safe to run?"
+becomes a computed verdict over a declared profile rather than a manual read,
+and the **verdict ordering (FAIL > WARN > PASS)** is the load-bearing property:
+a single critical failure blocks the whole workflow even if everything else
+passes. The **blocked-actions derivation** is what makes the verdict actionable
+- it names the specific capability that is off-limits (execution, venue bypass,
+trade recommendations) rather than leaving the reviewer to infer it. This
+complements the open-source pipeline sanitization gate (S350) and network-config
+validation (S349) by bringing the same fail-closed gating to the
+financial/regulatory boundary, and the parallel-execution planner (S351) by
+giving its execution lanes a deterministic pre-flight check.
+
+**Verification:** 22 tests (clean-PASS and the output-contract shape, each
+advice/venue/data-quality/security/privacy check in its pass, warn, and fail
+states, the execution-protection requirement both with and without the full
+protection set, api-keys-logged, fail-wins-over-warn, and the safe-next-step for
+each verdict). Probe confirmed the clean/fail/warn paths and the full output
+contract. Full suite 8083 passed; 119F/9E all pre-existing env (host-runtime,
+durable-worker, coordinator, SQLite session/strategy-host parity,
+cryptanalysis), zero regressions from S352.

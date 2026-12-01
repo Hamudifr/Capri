@@ -5249,3 +5249,9 @@ run integrity.
 - **`lane_matrix` / `verification_table` / `schedule_summary`** -> the plan and its verification table.
 - **`planner_state` / `apply_outcome` / `reconcile` / `version_conflict` / `conditional_write_allowed`** -> carry-forward verified/remaining state with fail-closed writes.
 - "What can run in parallel, and what has actually been verified?" become computed decisions. 25 tests; full suite 8061, 119F/9E, zero regressions. Committed this turn.
+
+## S352 - Prediction Market Risk Review (capri_runtime/prediction_market_risk_review.py)
+- **`review_workflow(profile)`** -> pass/warn/fail findings across advice, venue/regulatory, data-quality, security, and privacy dimensions.
+- **`blocked_actions` / `mitigations` / `safe_next_step` / `verdict`** -> the skill's output contract; **`verdict_of`** -> FAIL > WARN > PASS.
+- **`ReviewFinding`** / **`PROFILE_FIELDS`** -> the finding model and documented workflow-profile flags.
+- "Is this prediction-market workflow safe to run?" becomes a computed fail-closed verdict. 22 tests; full suite 8083, 119F/9E, zero regressions. Committed this turn.
