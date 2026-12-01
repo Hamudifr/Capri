@@ -303,6 +303,8 @@ def default_registry() -> CapabilityRegistry:
          "Jira core: a workflow status state machine for transitions, structured ticket analysis, an untrusted-content injection guard, and workflow comment generation.", "workspace-verified"),
         ("Latency Critical Systems", "latency_critical_systems", "Agents", "Decisions & self-improvement",
          "Latency core: percentile latency (p50/p95/p99), freshness-age staleness, queue backpressure status, SLO budget checks, and a combined health report.", "workspace-verified"),
+        ("Logistics Exception Management", "logistics_exception_management", "Agents", "Decisions & self-improvement",
+         "Freight-exception core: three-axis severity classification, eat-the-cost vs fight-the-claim thresholds, escalation triggers, and priority sequencing.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
