@@ -34,6 +34,7 @@ from .fleet_coordination import (
 )
 from .fleet_coordination_eval import CoordinationEvalCase
 from .proof import ProofClaim, ProofReport, VERIFIED
+from .reflection_memory import ReflectionStore
 
 
 class FleetTrainingError(ValueError):
@@ -110,15 +111,19 @@ class FleetTrainer:
     whether the fleet measurably improved by learning from its own outcomes.
     """
 
-    def __init__(self, fleet, *, ledger, rounds: int = 3) -> None:
+    def __init__(self, fleet, *, ledger, rounds: int = 3,
+                 reflection_store: ReflectionStore | None = None) -> None:
         fleet = tuple(fleet)
         if not fleet or any(type(a) is not FleetAgent for a in fleet):
             raise FleetTrainingError("fleet must be a non-empty tuple of FleetAgent")
         if isinstance(rounds, bool) or not isinstance(rounds, int) or not 1 <= rounds <= 64:
             raise FleetTrainingError("rounds must be an integer from 1 through 64")
+        if reflection_store is not None and type(reflection_store) is not ReflectionStore:
+            raise FleetTrainingError("reflection_store must be a ReflectionStore or None")
         self._fleet = fleet
         self._ledger = ledger
         self._rounds = rounds
+        self._reflections = reflection_store
 
     @staticmethod
     def _total_skill(ledger) -> float:
@@ -130,19 +135,55 @@ class FleetTrainer:
         except Exception:  # noqa: BLE001 - skill sum is a metric, best-effort
             return 0.0
 
-    def train(self, goals, *, verifier) -> TrainingReport:
+    def _reflect_on_goal(self, case, report, *, reflect) -> None:
+        """Generate reflections for every failed step of a goal run.
+
+        For each step whose proof did not verify, build a minimal claim keyed
+        by the step_id and store a verbal critique via the host-supplied
+        ``reflect`` callable. Verified steps are skipped (no fabrication),
+        matching the reflection store's learn-from-failure contract.
+        """
+        if self._reflections is None or not callable(reflect):
+            return
+        capability_by_step = {s.step_id: s.required_capability for s in case.steps}
+        for rec in report.records:
+            if rec.verified or rec.proof is None:
+                # A missing proof is not a verifiable failure to reflect on;
+                # only a non-verified proof with a verdict carries a lesson.
+                if rec.proof is None:
+                    continue
+            claim = ProofClaim(
+                statement=rec.step_id, claim_type="logical",
+                confidence=0.5, claim_id=rec.step_id,
+            )
+            self._reflections.reflect_on_failure(
+                claim, rec.proof,
+                agent=rec.agent_id or "",
+                capability=capability_by_step.get(rec.step_id, ""),
+                reflect=reflect,
+            )
+
+    def train(self, goals, *, verifier, reflect=None) -> TrainingReport:
         """Run ``rounds`` rounds over ``goals`` and return the learning curve.
 
         ``goals`` is an iterable of :class:`CoordinationEvalCase`; ``verifier``
         is the host-supplied (agent-aware) verifier. Each round constructs a
         fresh :class:`FleetCoordinator` bound to the shared durable ledger, so
         routing evolves as skill accumulates.
+
+        When a ``reflection_store`` was supplied to the constructor and
+        ``reflect`` (a callable ``(claim, report, agent, capability) -> str``)
+        is given, every failed step of every goal generates a verbal critique
+        stored in the shared reflection memory, so later rounds learn *why* a
+        step failed, not just that it did.
         """
         goals = tuple(goals)
         if not goals or any(type(g) is not CoordinationEvalCase for g in goals):
             raise FleetTrainingError("goals must be a non-empty tuple of CoordinationEvalCase")
         if not callable(verifier):
             raise FleetTrainingError("verifier must be callable")
+        if reflect is not None and not callable(reflect):
+            raise FleetTrainingError("reflect must be callable")
 
         rounds: list[TrainingRound] = []
         for round_no in range(1, self._rounds + 1):
@@ -155,6 +196,7 @@ class FleetTrainer:
                     case.case_id, case.steps, actor_id=case.actor_id,
                     handler=_handler, verifier=verifier,
                 )
+                self._reflect_on_goal(case, report, reflect=reflect)
                 if report.status == "verified":
                     goal_verified += 1
                 total_steps += len(case.steps)

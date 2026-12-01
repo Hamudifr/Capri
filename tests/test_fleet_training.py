@@ -19,6 +19,7 @@ from capri_runtime.fleet_training import (
     TrainingRound,
 )
 from capri_runtime.proof import ProofReport, ProofClaim, VERIFIED, REFUTED
+from capri_runtime.reflection_memory import ReflectionStore
 
 
 def _verifier(behaviour):
@@ -115,6 +116,104 @@ class FleetTrainerTests(unittest.TestCase):
                 learning_curve_improved=True,
                 skill_grew=True,
             )
+
+
+class FleetTrainerReflectionTests(unittest.TestCase):
+    """Reflection memory wired into the training loop (learn from failure)."""
+
+    def setUp(self) -> None:
+        self._dir = tempfile.mkdtemp()
+        self._path = os.path.join(self._dir, "train.db")
+
+    def _goal(self):
+        # furore is the 2nd rotation pick for 'build', so round 1 fails on
+        # the step routed to a refuting agent; furore learns and round 2+
+        # locks onto it.
+        return CoordinationEvalCase(
+            case_id="train-build",
+            steps=(StepSpec("b1", "build one", "build"),
+                   StepSpec("b2", "build two", "build")),
+            verifier_behaviour={"build": REFUTED, "furore": VERIFIED},
+        )
+
+    def _reflect(self, claim, report, agent, capability):
+        return f"{agent} failed {claim.claim_id} ({report.status}) on {capability}"
+
+    def test_failed_step_generates_reflection(self) -> None:
+        goal = self._goal()
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore(max_size=16)
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=3,
+                               reflection_store=store)
+        trainer.train([goal], verifier=_verifier(goal.verifier_behaviour),
+                      reflect=self._reflect)
+        # Round 1 fails on b1 (routed to a refuting agent) -> one reflection.
+        self.assertEqual(len(store), 1)
+        self.assertEqual(store.recent()[0].subject, "b1")
+        ledger.close()
+
+    def test_verified_steps_do_not_fabricate_reflections(self) -> None:
+        # With furore as the first rotation pick, the goal verifies on round 1
+        # and no reflection should be fabricated.
+        goal = CoordinationEvalCase(
+            case_id="train-build",
+            steps=(StepSpec("b1", "build one", "build"),),
+            verifier_behaviour={"build": REFUTED, "amalfi": VERIFIED},
+        )
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore(max_size=16)
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=2,
+                               reflection_store=store)
+        report = trainer.train([goal], verifier=_verifier(goal.verifier_behaviour),
+                               reflect=self._reflect)
+        self.assertEqual(report.learning_curve, (1.0, 1.0))
+        self.assertEqual(len(store), 0)  # no failure, no fabrication
+        ledger.close()
+
+    def test_reflections_accumulate_across_rounds(self) -> None:
+        # A goal that always fails generates a reflection every round.
+        goal = CoordinationEvalCase(
+            case_id="train-build",
+            steps=(StepSpec("b1", "build one", "build"),),
+            verifier_behaviour={"build": REFUTED},
+        )
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore(max_size=16)
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=3,
+                               reflection_store=store)
+        trainer.train([goal], verifier=_verifier(goal.verifier_behaviour),
+                      reflect=self._reflect)
+        self.assertEqual(len(store), 3)  # one per failed round
+        ledger.close()
+
+    def test_reflection_store_bounded(self) -> None:
+        goal = CoordinationEvalCase(
+            case_id="train-build",
+            steps=(StepSpec("b1", "build one", "build"),),
+            verifier_behaviour={"build": REFUTED},
+        )
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore(max_size=2)
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=5,
+                               reflection_store=store)
+        trainer.train([goal], verifier=_verifier(goal.verifier_behaviour),
+                      reflect=self._reflect)
+        self.assertEqual(len(store), 2)  # bounded, oldest evicted
+        ledger.close()
+
+    def test_invalid_reflection_store_rejected(self) -> None:
+        with self.assertRaises(FleetTrainingError):
+            FleetTrainer(default_fleet(), ledger=SQLiteSkillLedger(self._path),
+                         rounds=2, reflection_store="not-a-store")
+
+    def test_reflect_must_be_callable(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=2,
+                               reflection_store=ReflectionStore(max_size=4))
+        with self.assertRaises(FleetTrainingError):
+            trainer.train([self._goal()], verifier=lambda c, ctx: None,
+                          reflect="not-callable")
+        ledger.close()
 
 
 if __name__ == "__main__":
