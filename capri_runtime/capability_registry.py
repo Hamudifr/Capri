@@ -279,6 +279,8 @@ def default_registry() -> CapabilityRegistry:
          "Evidence-backed DAILY/LIBRARY classification: components carry repo evidence and a matched flag, and a deterministic classifier splits a bundle into always-loaded vs searchable buckets with a verifiable plan.", "workspace-verified"),
         ("x402 Payment Spending Gate", "payment_spending_gate", "Agents", "Decisions & self-improvement",
          "Policy-gated x402 payment authorization: per-task/per-session budgets, allowlisted recipients, and per-minute/per-hour rate limits, enforced by an immutable payment gate.", "workspace-verified"),
+        ("Source-Credibility Research Synthesis", "deep_research_synthesis", "Agents", "Decisions & self-improvement",
+         "Deep-research synthesis: sources carry a credibility kind and recency-adjusted score, claims are verified only when cross-referenced across two sources, and an overall confidence level is computed.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
