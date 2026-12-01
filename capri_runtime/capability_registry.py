@@ -259,6 +259,8 @@ def default_registry() -> CapabilityRegistry:
          "Machine-checkable contract validator: declare each field's type, required/nullable, enum, and numeric bounds, and validate payloads against the contract, reporting missing/type/null/enum/minimum/maximum violations.", "workspace-verified"),
         ("Architecture Decision Records", "architecture_decision_records", "Agents", "Decisions & self-improvement",
          "ADR lifecycle ledger: add numbered decisions, accept/deprecate them, supersede an old ADR by a new one, and query the accepted decisions currently in effect.", "workspace-verified"),
+        ("Delivery Gate", "delivery_gate", "Agents", "Decisions & self-improvement",
+         "Mechanical quality gate: evaluate disk space, learning-library freshness, and rationalization signals against thresholds, returning a PASS/WARN/BLOCK verdict over machine-verifiable facts.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
