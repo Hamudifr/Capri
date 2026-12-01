@@ -5078,3 +5078,8 @@ run integrity.
 - **`ADR(number, title, status, superseded_by, date)`** - one decision record (statuses: proposed/accepted/deprecated/superseded).
 - **`ADRStore(max_adrs=128)`** - `add`, `get`, `adrs`, `count`, `accept`, `deprecate`, `supersede(old, new)` (marks old superseded by new, both must exist), `current` (accepted, non-superseded, non-deprecated), `current_decision` (latest current).
 - "What is the decision in effect now?" becomes a computed query over the lifecycle ledger. 16 tests; full suite 7447, 119F/9E, zero regressions. Committed this turn.
+
+## S325 - Delivery Gate (capri_runtime/delivery_gate.py)
+- **`evaluate_delivery_gate(edit_count, disk_free_gb, libs_updated, growth_log_updated, memory_dir_exists, rationalization_hits, stop_hook_active, ...)`** -> `GateDecision(status, blocking, warnings, reminders)`.
+- **Status `PASS` / `WARN` / `BLOCK`** - blocks on disk critical, or (complex task) `>=3` stale learning libs or a stale growth-log; warns on the disk warning band, simple-task staleness, rationalization, or a missing memory dir; `stop_hook_active` short-circuits to PASS.
+- "May this session finish?" becomes a computed gate over machine-verifiable facts. 18 tests; full suite 7465, 119F/9E, zero regressions. Committed this turn.

@@ -3838,3 +3838,47 @@ accept-non-proposed, supersede requires existing / self / repeat, invalid ADR
 and store rejection). Probe confirmed the supersede flow and the lifecycle
 guards. Full suite 7447 passed; 119F/9E all pre-existing env (SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S324.
+
+## LL-118 - Delivery Gate: the mechanical quality gate
+
+**What:** ECC's ``delivery-gate`` skill is a Stop hook that blocks finishing a
+session until machine-verifiable quality checks pass, using only deterministic
+checks - learning-library freshness (file mtimes), disk usage, and regex
+patterns on the transcript (rationalization) - with no AI inference. Its
+buildable core is that **gate**: given the session's facts (edit/write count,
+free disk, which learning libraries were updated today, rationalization hits),
+evaluate them against the skill's thresholds and return a verdict. Adopted as
+``capri_runtime/delivery_gate.py``. `evaluate_delivery_gate` returns a
+`GateDecision` with a `status` (``PASS`` / ``WARN`` / ``BLOCK``), a
+`blocking` flag, and the warnings and reminders that fired. Blocking
+conditions are disk below the critical threshold, or - on a complex task
+(``edit_count >= complex_threshold``) - ``>= 3`` learning libraries stale or
+the growth-log stale. Warnings cover the warning-level disk band, some stale
+libraries on a simple task, any rationalization hits, and a missing memory
+directory. A ``stop_hook_active`` flag short-circuits the gate to PASS.
+
+**Why:** The skill's principle is that code-quality checks (build/type/lint/
+test) do not cover a different failure mode: the agent ships working code while
+**session hygiene is neglected** - learning not captured, shortcuts rationalized,
+disk running out silently. Turning the gate into code means "may this session
+finish?" becomes a computed verdict over machine-verifiable facts rather than
+trusting self-reported status - the same pattern as CI pipeline gates. The
+**blocking rules** are the load-bearing part: only hard, mechanical conditions
+block (disk critical; a complex task with too many stale libraries or a stale
+growth-log), while softer signals (rationalization patterns, a warning-level
+disk level, stale libraries on a simple task) only warn, because regex
+heuristics can false-positive and must not trap the session. The
+**stop_hook_active short-circuit** matters too: an unfixable condition (such
+as low disk) cannot loop the session forever, matching the skill's rule that
+the hook blocks a given Stop at most once. This complements the canary watch
+(S321): that one monitors a *deployed system's* metrics after release, this
+one gates a *session's* completion against hygiene facts before it ends.
+
+**Verification:** 18 `DeliveryGate` tests (simple pass, complex+learning pass,
+complex no-learning block, low-disk block, disk warning band, disk reminder
+band, rationalization warn-only, stop_hook_active short-circuit, no-memory-dir
+warn-not-block, growth-log-stale block below three, simple-task stale warn,
+complex-threshold boundary, invalid-input rejection). Probe confirmed the full
+block/warn/remind matrix and the short-circuit. Full suite 7465 passed; 119F/9E
+all pre-existing env (SQLite session/strategy-host parity, cryptanalysis),
+zero regressions from S325.
