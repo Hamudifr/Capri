@@ -3612,3 +3612,48 @@ failure, unverified-edge blocking with the unrelated-edge negative case,
 invalid-input rejection, bounded eviction). Probe confirmed the propagation
 resolution, the exit-code gate, the missing-command rule, and the unverified-
 edge gate. Full suite 7471 tests, 7F/113E, zero regressions.
+
+## LL-113 - Recursive Decision Ledger: marks + coherence + the promotion gate
+
+**What:** ECC's ``recursive-decision-ledger`` skill runs repeated rollouts
+("Prime Gauss" style recursive prompting) while keeping an append-only
+decision ledger of trials, marks, coherence checks, and promotion gates. It
+preserves the useful part (repeated trials, prior memory, fresh information,
+explicit marks) and removes the unsafe part (pretending the loop proves
+certainty): **recursive confidence never auto-approves a live trading, deploy,
+or destructive action**. Its buildable core is the **ledger**: each rollout
+records candidates with metric scores, a **coherence mark** against the prior
+accepted winner, and a **promotion gate**. Adopted as
+``capri_runtime/recursive_decision_ledger.py``. `Candidate` holds an id and
+metric score. `Rollout` captures the rollout's candidates, the prior winner's
+score, the three coherence booleans (ensemble / recursive / latest match), and
+whether the live action was **explicitly approved**; its `promoted` property is
+true only when the top candidate beats the prior winner, all coherence marks
+hold, and live approval is present. `DecisionLedger` records rollouts in a
+bounded FIFO, tracks the **accepted winner**, and applies the gate so the
+winner only advances on a valid promotion - otherwise the reason is reported.
+
+**Why:** The skill's principle is that repeated rollouts build confidence, but
+that confidence is **evidence for a decision, not a decision itself**: the
+gains from recursion can be an illusion of depth. Turning the ledger into code
+means "should this candidate be promoted?" becomes a computed gate against
+explicit marks and scores rather than a feeling of recursive certainty. The
+**live-approval term** is the load-bearing safety rule: a rollout that beats
+its prior winner and is fully coherent still does **not** promote a live
+action unless the user explicitly approved the live step - matching the
+skill's default of paper/dry-run/staged mode and its rule that recursive
+confidence is not approval. The **winner-advancement rule** matters too: the
+accepted winner only moves on a valid promotion, so a later rollout that
+fails the gate cannot silently overwrite it. This is the decision-side
+counterpart to the module-regression ledger (S319): that one gates *execution*
+against observed exit codes, this one gates *promotion* against marks and
+approval.
+
+**Verification:** 19 `RecursiveDecisionLedger` tests (promotion when all gates
+pass, live-approval blocking, coherence-failure blocking, no-beat blocking,
+winner-advancement and the no-beat no-advance case, top-candidate and id
+tie-break, `beats_prior`/`coherence_holds` properties, FIFO eviction,
+immutable rollout view, no-winner fallback, decision-mark constants,
+invalid-input rejection). Probe confirmed the three gate branches and the
+bounded FIFO. Full suite 7371 passed; 119F/9E all pre-existing env (SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S320.

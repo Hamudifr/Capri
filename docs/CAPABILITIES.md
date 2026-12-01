@@ -5049,3 +5049,9 @@ run integrity.
 - **`RegressionLedger(max_modules=128)`** - `add`, `get`, `modules`, `count`, `required_for(changed)` -> the modules to rerun (changed + transitive downstream).
 - **`run_audit(ledger, changed, exit_codes, unverified_edges=())`** -> `AuditReport(changed, required, run, failures, unverified, passed)` - gates the verdict on exit codes; a missing command is a failure; an affected unverified edge blocks all-green.
 - "Did this change break a downstream module?" becomes a computed verdict. 18 tests; full suite 7471, 7F/113E, zero regressions. Committed this turn.
+
+## S320 - Recursive Decision Ledger (capri_runtime/recursive_decision_ledger.py)
+- **`Candidate(id, score)`** - one candidate with its metric score.
+- **`Rollout(rollout_id, candidates, prior_winner_score, ensemble_match, recursive_match, latest_match, live_approved)`** - one rollout; `top_candidate`/`top_score`, `beats_prior`, `coherence_holds`, and `promoted` (true only when it beats the prior winner, all coherence marks hold, and the live action was explicitly approved).
+- **`DecisionLedger(max_rollouts=32)`** - `record` a rollout and apply the promotion gate; the **accepted winner** advances only on a valid promotion, and the gate reports its reason otherwise.
+- "Should this candidate be promoted?" becomes a computed gate - and recursive confidence never auto-approves a live action. 19 tests; full suite 7371, 119F/9E, zero regressions. Committed this turn.
