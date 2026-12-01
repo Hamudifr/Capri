@@ -3054,3 +3054,36 @@ cost/time, task scoring, consistency, mixed-agent rejection, ranking by pass
 rate, cost tie-break, empty/invalid inputs). Probe confirmed a 2-agent
 comparison ranking the consistently-correct agent first and a cost tie-break.
 Full suite 7228 tests, 7F/113E, zero regressions.
+
+## LL-98 - Introspection Debug Report: the four-phase self-debug loop
+
+**What:** ECC's ``agent-introspection-debugging`` skill teaches an agent to
+debug itself systematically before escalating: **capture** the failure,
+**diagnose** the root cause by matching it to a known pattern, apply
+**contained recovery** with the smallest action that changes the diagnosis
+surface, and end with an **introspection report**. Adopted as
+``capri_runtime/introspection_debug.py``. `classify_failure` maps captured
+signals (repeated tool-call count, context pressure, connection error, quota
+exhaustion, stale state, tests-failing-after-fix) to a `FailurePattern` —
+loop / context overflow / connection refused / quota exhaustion / stale file /
+wrong hypothesis / unknown — using the skill's diagnosis table in priority order
+(a runaway loop is caught first). `DebugReport` captures the failure,
+root-cause hypothesis, recovery action, result (success/partial/blocked),
+evidence, and follow-up. `DebugSession` keeps a bounded FIFO history.
+
+**Why:** The failure mode the skill targets is the expensive one: an agent
+retrying the same action with slightly different wording, burning tokens without
+progress. The four-phase loop breaks that by forcing a structured diagnosis
+*before* recovery and requiring evidence that the situation is now better (or
+still blocked). Making it a bounded record means self-debugging is reproducible
+and legible to the next agent or human — never a bare "I fixed it". This
+completes the operational layer of the self-improvement stack: the fleet can
+now capture, diagnose, recover from, and report its own failures, feeding the
+pattern worth keeping back into instincts (S299) and the verification loop
+(S293).
+
+**Verification:** 16 `IntrospectionDebug` tests (pattern classification for all
+six patterns plus unknown, priority ordering, report validation, session
+recording, bounded FIFO, invalid-input rejection). Probe confirmed each pattern
+classifies correctly, loop takes priority, and reports record with their
+result. Full suite 7244 tests, 7F/113E, zero regressions.

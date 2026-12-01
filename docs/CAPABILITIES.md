@@ -4957,3 +4957,11 @@ run integrity.
 - **`AgentSummary(agent, tasks, total_runs, pass_rate, consistency, avg_cost, avg_time)`** - per-agent roll-up. `consistency` = fraction of tasks passed every run.
 - **`score_task(runs)`**, **`summarize(task_scores)`**, **`compare(runs)`** - compare ranks agents by pass rate, then consistency, then cost.
 - Head-to-head agent selection made measurable: "which agent is best?" becomes a data-backed decision. 14 tests; full suite 7228, 7F/113E, zero regressions. Committed this turn.
+
+## S305 - Introspection Debug Report (capri_runtime/introspection_debug.py)
+- **`FailurePattern`** - enum: loop / context_overflow / connection_refused / quota_exhaustion / stale_file / wrong_hypothesis / unknown.
+- **`DebugResult`** - enum: success / partial / blocked.
+- **`classify_failure(*, error, repeated_tool_calls, context_pressure, connection_error, quota_exhausted, stale_state, tests_failing_after_fix)`** - maps captured signals to a FailurePattern using the skill's diagnosis table, in priority order (loop first).
+- **`DebugReport(session, goal, error, pattern, root_cause, recovery_action, result, evidence, follow_up)`** - a structured four-phase self-debug report.
+- **`DebugSession(session, max_size=)`** - bounded FIFO history of reports. `report(...)`, `reports()`, `count()`.
+- Reproducible self-debugging instead of blind retry: every report names the pattern, cause, recovery, and proof. 16 tests; full suite 7244, 7F/113E, zero regressions. Committed this turn.
