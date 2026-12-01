@@ -297,6 +297,8 @@ def default_registry() -> CapabilityRegistry:
          "i18n locale drift detection: diffs a reference locale against targets into missing, extra (orphan), and stale keys, with an overall in-sync report.", "workspace-verified"),
         ("Hookify Rule Engine", "hookify_rules", "Agents", "Decisions & self-improvement",
          "Hookify rule engine: parses markdown-frontmatter rules and matches bash/file/prompt/stop events by regex or conditions, returning warn/block triggers.", "workspace-verified"),
+        ("Inventory Demand Planning", "inventory_demand_planning", "Agents", "Decisions & self-improvement",
+         "Demand-planning core: ABC/XYZ classification, safety stock and reorder points, EOQ, promotional lift with post-promo dip, and MAPE/WMAPE/bias/tracking-signal metrics.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
