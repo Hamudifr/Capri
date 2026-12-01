@@ -255,6 +255,8 @@ def default_registry() -> CapabilityRegistry:
          "Post-deploy threshold watchdog: evaluate HTTP status, console errors, LCP/CLS, API latency, static assets, and SSE heartbeat against critical/warning rules, computing deltas and rolling checks up into a HEALTHY/WARNING/CRITICAL verdict.", "workspace-verified"),
         ("Click-Path Audit", "click_path_audit", "Agents", "Decisions & self-improvement",
          "Sequential state-change tracer: model each action's sets and side-effect resets, simulate a handler's final state, and flag Sequential Undo conflicts where a later call resets a field an earlier call set.", "workspace-verified"),
+        ("Contract-First Validator", "contract_first", "Agents", "Decisions & self-improvement",
+         "Machine-checkable contract validator: declare each field's type, required/nullable, enum, and numeric bounds, and validate payloads against the contract, reporting missing/type/null/enum/minimum/maximum violations.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
