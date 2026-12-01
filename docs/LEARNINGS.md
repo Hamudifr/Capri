@@ -4101,3 +4101,51 @@ bad scorecard type). Probe confirmed the weighted total, the bias cap, and the
 separate tension reporting. Full suite 7558 passed; 119F/9E all pre-existing
 env (SQLite session/strategy-host parity, cryptanalysis), zero regressions
 from S330.
+
+## LL-124 - Intent-Driven Acceptance Spec: observable criteria + a verifier
+
+**What:** ECC's ``intent-driven-development`` skill turns ambiguous or high-impact
+changes into scoped, **verifiable acceptance criteria** before implementation:
+each criterion describes a starting condition, trigger, expected outcome,
+prohibited side effect, verification method, and priority, with no vague words
+like "correctly" or "securely" standing in for evidence. Its buildable core is
+that **spec + verifier**: an `IntentSpec` holding a goal, scope boundaries,
+assumptions, and a set of observable `AcceptanceCriterion`s, and a
+`verify_spec` that checks a change's results against the criteria and returns a
+verdict (PASS / FAIL / PARTIAL). Adopted as
+``capri_runtime/intent_driven_development.py``. `AcceptanceCriterion` captures
+one observable criterion (id `AC-NNN`, scenario, action, expected, must-not,
+verification, priority); the **expected outcome and verification method are
+screened for vague words** - "correctly", "securely", "properly", and their
+peers are rejected, so a criterion must be testable against observable
+evidence. `IntentSpec` holds the goal, in-scope, out-of-scope, assumptions, and
+the criteria (ids unique and well-formed). `verify_spec` takes a mapping of
+criterion id to a result (True / False / "pending") and returns a `SpecReport`
+with the passed, failed, and pending criteria and a verdict: FAIL if any
+**required** criterion failed, PASS if every required criterion passed and
+nothing is pending, else PARTIAL.
+
+**Why:** The skill's principle is that acceptance criteria are only useful if
+each is **observable** - a criterion that says the system "works correctly" is
+not testable, because "correctly" carries no evidence. Turning the spec and
+verifier into code means "does this change satisfy the intent?" becomes a
+computed verification against observable criteria rather than a vague
+self-check. The **vague-word guard** is the load-bearing part: it forces each
+criterion to state an expected outcome and verification method that can be
+checked, which is exactly what makes the criteria verifiable rather than
+aspirational. The **priority distinction** (required vs optional) matters too:
+a failure of an optional criterion yields PARTIAL, not FAIL, because the
+required acceptance conditions have still held - so the verdict distinguishes
+"the intent is unmet" from "everything necessary is met but something extra is
+missing." This complements the weighted scorecard (S330), which scores entities
+against a calibrated rubric; here the spec captures the acceptance contract for a
+change and the verifier checks the results against it.
+
+**Verification:** 18 tests (goal/boundary capture, id format, duplicate ids,
+empty criteria, empty goal, vague-expected rejection, vague-verification
+rejection, non-vague word not flagged, bad priority, bad scope, all-pass,
+required-fail, pending, optional-fail, missing-result, bad-result-value,
+bad-results-type, bad-spec-type). Probe confirmed the PASS/FAIL/PARTIAL
+verdicts and the vague-word guard. Full suite 7575 passed; 120F/9E all
+pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
+regressions from S331.

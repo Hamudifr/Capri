@@ -5114,3 +5114,9 @@ run integrity.
 - **`TensionScore(pole, value)`** - a tension pole scored separately, never averaged into the composite.
 - **`evaluate(scorecard, scores, tension=())`** -> `ScorecardReport(scores, weighted_total, tension)` - per-dimension scores, the bias-adjusted weighted total, and tension poles reported separately.
 - "How does this competitor score, defensibly?" becomes a computed, evidence-anchored scorecard. 19 tests; full suite 7558, 119F/9E, zero regressions. Committed this turn.
+
+## S331 - Intent-Driven Acceptance Spec (capri_runtime/intent_driven_development.py)
+- **`AcceptanceCriterion(id, scenario, action, expected, must_not, verification, priority)`** - one observable criterion; the expected outcome and verification method reject vague words.
+- **`IntentSpec(goal, criteria, in_scope, out_of_scope, assumptions)`** - a scoped intent; criteria ids unique and `AC-NNN`.
+- **`verify_spec(spec, results)`** -> `SpecReport(passed, failed, pending, verdict)` - results map criterion id to True/False/"pending"; verdict is FAIL on a required failure, PASS when required criteria pass with nothing pending, else PARTIAL.
+- "Does this change satisfy the intent?" becomes a computed verification against observable criteria. 18 tests; full suite 7575, 120F/9E, zero regressions. Committed this turn.
