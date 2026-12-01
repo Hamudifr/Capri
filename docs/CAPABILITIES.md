@@ -5223,3 +5223,9 @@ run integrity.
 - **`escalation_triggers(record)`** -> the automatic-escalation actions that fire.
 - **`prioritize(records)`** -> active exceptions ordered by safety/regulatory, production, perishable, then financial impact and age.
 - "How severe is this, should we fight or eat it, and does it need escalation?" become deterministic decisions. 27 tests; full suite 7965, 119F/9E, zero regressions. Committed this turn.
+
+## S348 - MCP Dependency Review (capri_runtime/mcp_dependency_review.py)
+- **`classify_selector(selector)`** -> SAFE / HIGH / MEDIUM / REVIEW for a package or image reference.
+- **`extract_package(command)`** -> the package selector or image from a runner command (npx, npm exec, bunx, pnpm/yarn dlx, uvx, pipx run, docker run), without executing it.
+- **`review_command(...)` / `review_servers(...)`** -> `ReviewFinding` per configured server.
+- "Is this package reference pinned, mutable, or ambiguous?" becomes a computed classification. 29 tests; full suite 7994, 119F/9E, zero regressions. Committed this turn.

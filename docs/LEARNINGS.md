@@ -4907,3 +4907,60 @@ severity math, the eat-vs-fight bands and floors, the escalation table, and the
 sequencing. Full suite 7965 passed; 119F/9E all pre-existing env (host-runtime,
 durable-worker, coordinator, SQLite session/strategy-host parity, cryptanalysis),
 zero regressions from S347.
+
+## LL-141 - MCP Dependency Review: static selector classification
+
+**What:** ECC's ``mcp-dependency-review`` skill statically reviews MCP
+configuration for package references that can resolve to different code after the
+configuration was approved, without executing any discovered server. Its
+buildable core is the **classification and extraction logic**, not the review
+workflow: ``capri_runtime/mcp_dependency_review.py``. ``classify_selector``
+classifies a package or image selector as **SAFE** (an exact version pin such as
+``package@1.2.3`` or ``package==1.2.3``, or a Docker image pinned by a full
+``@sha256:`` digest), **HIGH** (a mutable bare name, scoped name ``@scope/pkg``,
+a distribution tag like ``latest``/``beta``/``next``, or a Docker image with a
+tag or no tag), **MEDIUM** (a version range or wildcard - ``^1.2.0``, ``~1.2.0``,
+``>=1.2,<2``, ``~=1.2``, ``==1.*``, ``1.x``, ``*``), or **REVIEW** (a local
+path, URL, VCS, editable, or otherwise ambiguous reference). A Python range
+operator always yields MEDIUM even when the stripped version looks exact
+(``~=1.2``). ``extract_package`` isolates the selector from a runner command
+(``npx``, ``npm exec``, ``bunx``, ``bun x``, ``pnpm dlx``, ``yarn dlx``,
+``uvx``/``uv tool run``, ``pipx run``, ``docker run``) by tokenizing with
+``shlex`` and honoring package-valued flags (``--package``/``-p``/``--from``/
+``--spec``, including ``--flag=value`` forms) - never executing the command.
+``review_command`` and ``review_servers`` turn configured servers into findings.
+
+**Why:** The skill's principle is that a **mutable reference is a silent
+reproducibility risk** - a config approved against one version can resolve to
+different code later - and the review must be **static** (read as text, never
+executed) because the config content is untrusted. Turning it into code means
+"is this package reference pinned, mutable, or ambiguous?" becomes a computed,
+testable classification rather than a manual read. The **four-way
+classification** is the load-bearing spine: SAFE means the direct selector is
+exact (though it still does not prove the full transitive tree is reproducible),
+HIGH means it can silently move, MEDIUM means it permits a range, and REVIEW
+means the rules cannot establish the behavior - and returning REVIEW rather than
+guessing on ambiguity is the safety valve the skill emphasizes. The
+**extraction** matters because the same classification is only useful if the
+right token is isolated: a ``--package`` value or a ``--from`` spec is the
+package, while a Docker image is the first non-flag token after ``docker run``,
+and mis-extracting would classify the wrong string. This complements the hookify
+rule engine (S343) and the Jira injection guard (S345): those guard event payloads
+and ticket text, and here the concern is guarding configuration references
+before they are approved.
+
+**Verification:** 29 tests (npm exact/bare/scoped/dist-tags/ranges, Docker
+digest/tag/no-tag, Python exact/bare/ranges including ``~=1.2`` and ``==1.*``,
+REVIEW paths/URLs/empty, non-string reject, extraction from every runner and the
+``--package``/``--from``/``--spec`` flag forms including ``=value``, Docker image
+and value-flag handling, non-runner/empty, and review_command/review_servers
+findings). Probe confirmed the full classification table, the extraction across
+runners and flags, and the findings. Full suite 7994 passed; 119F/9E all
+pre-existing env (host-runtime, durable-worker, coordinator, SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S348.
+
+**Note:** an earlier attempt to adopt ``module-regression`` as S348 was a
+duplicate - that skill was already adopted as S319 (commit ``4c859b6``) - so the
+three files it touched were reverted to HEAD and ``mcp-dependency-review`` was
+adopted instead. Always check the capability registry for an existing entry
+before adopting a skill.
