@@ -5255,3 +5255,10 @@ run integrity.
 - **`blocked_actions` / `mitigations` / `safe_next_step` / `verdict`** -> the skill's output contract; **`verdict_of`** -> FAIL > WARN > PASS.
 - **`ReviewFinding`** / **`PROFILE_FIELDS`** -> the finding model and documented workflow-profile flags.
 - "Is this prediction-market workflow safe to run?" becomes a computed fail-closed verdict. 22 tests; full suite 8083, 119F/9E, zero regressions. Committed this turn.
+
+## S353 - Quality Non-Conformance (capri_runtime/quality_nonconformance.py)
+- **`western_electric_signals(points, center, sigma)`** -> the four SPC control-chart signals (Rules 1-4).
+- **`capability(...)`** -> Cp/Cpk/Pp/Ppk indices and verdict; **`classify_severity`** -> critical/major/minor.
+- **`disposition(option, ...)`** -> MRB disposition constraints; **`fault_tree_eval(node)`** -> AND/OR evaluation.
+- **`capa_can_close(...)`** -> CAPA closure criteria; **`sampling_plan` / `inspection_switch` / `classify_lot`** -> AQL sampling and switching.
+- "Is this process in control, and is this NCR dispositionable?" become computed rule-based decisions. 33 tests; full suite 8116, 119F/9E, zero regressions. Committed this turn.

@@ -5162,3 +5162,61 @@ each verdict). Probe confirmed the clean/fail/warn paths and the full output
 contract. Full suite 8083 passed; 119F/9E all pre-existing env (host-runtime,
 durable-worker, coordinator, SQLite session/strategy-host parity,
 cryptanalysis), zero regressions from S352.
+
+## LL-146 - Quality Non-Conformance: SPC, capability, and the quality rule set
+
+**What:** ECC's ``quality-nonconformance`` skill manages the full
+non-conformance lifecycle for regulated manufacturing (FDA 21 CFR 820,
+IATF 16949, AS9100). Its buildable core is the **quantitative and rule-based
+machinery**, not the engineering judgment:
+``capri_runtime/quality_nonconformance.py``. **western_electric_signals**
+detects the four Western Electric control-chart signals over a point series -
+Rule 1 (one point beyond 3σ), Rule 2 (nine consecutive on one side of the
+center line), Rule 3 (six steadily increasing or decreasing), and Rule 4
+(fourteen alternating) - each returned as ``{rule, index, detail}``.
+**capability** computes the Cp/Cpk (within-subgroup) and Pp/Ppk (overall)
+indices from the mean, within/overall sigma, and the spec limits, and grades
+the verdict (excellent ≥1.67, capable ≥1.33, marginal ≥1.0, else incapable),
+flagging an off-center process where Cp > Cpk. **classify_severity** grades an
+NCR critical (safety or regulatory impact), major (functional impact), or
+minor. **disposition** applies the MRB constraints: use-as-is needs engineering
+justification (plus customer approval when safety-critical), rework needs an
+approved procedure, repair needs engineering disposition, return-to-vendor needs
+a SCAR, scrap needs authorized approval. **fault_tree_eval** evaluates a
+fault tree of AND/OR gates over event leaves. **capa_can_close** checks the
+CAPA closure criteria (implemented, effective, minimum monitoring days and
+lots). **sampling_plan** maps a lot size to a Z1.4 Level II code letter and
+sample size; **inspection_switch** returns tightened (2 of last 5 rejected),
+reduced (10 consecutive accepted), or normal; **classify_lot** accepts/rejects
+against an AQL (critical defects require zero).
+
+**Why:** The skill's principle is that **SPC separates signal from noise** and
+that "in spec" is not the same as "in control" - reacting to common-cause
+variation (tampering) increases variation, so only the confirmed Western
+Electric signals trigger action. Turning it into code makes the four signal
+rules, the capability arithmetic, and the disposition/AQL logic computed and
+testable rather than a manual read. The **Western Electric rules are the
+load-bearing spine**: they are the deterministic boundary between a stable
+process and an assignable-cause signal, and conflating them with specification
+limits is exactly the error the skill warns against - which is why
+``western_electric_signals`` is driven by the center line and sigma, not the
+spec limits. The **capability verdict ordering and the Cp-vs-Cpk off-center
+flag** capture the skill's key insight that a capable-but-off-center process
+needs its mean fixed, not its variation. The **disposition constraints** and
+**CAPA closure criteria** encode the regulatory backbone (fail closed until the
+action is implemented, effective, and monitored), and the **AQL switching
+rules** encode the producer/consumer risk balance. This complements the
+latency/SLO gates (S346) and the delivery gates by bringing the same
+rule-driven, fail-closed discipline to quality management.
+
+**Verification:** 33 tests (all four Western Electric rules with increasing,
+decreasing, above-center, below-center, and alternating variants, a stable
+series, and the empty/zero-sigma case; capability indices, the off-center flag,
+and the verdict bands; severity grading; every disposition constraint including
+the safety-critical use-as-is customer-approval gate and the unknown-option
+case; fault-tree AND/OR and the invalid-node error; CAPA closure met and each
+failure mode; sampling plan across lot sizes; inspection switching; and lot
+accept/reject including critical-defect zero tolerance). Probe confirmed all
+thirteen behavior groups. Full suite 8116 passed; 119F/9E all pre-existing env
+(host-runtime, durable-worker, coordinator, SQLite session/strategy-host parity,
+cryptanalysis), zero regressions from S353.
