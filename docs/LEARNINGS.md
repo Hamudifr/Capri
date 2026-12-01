@@ -4614,3 +4614,46 @@ convergence-bad-element). Probe confirmed the gate, dedup, and the
 shipped/escalated convergence. Full suite 7780 passed; 119F/9E all pre-existing
 env (SQLite session/strategy-host parity, cryptanalysis), zero regressions from
 S341.
+
+## LL-135 - Locale Key Sync Diff: missing, extra, and stale keys
+
+**What:** ECC's ``i18n-sync`` skill translates and synchronizes application JSON
+locale files, using source-key usage to identify **missing and stale
+translations** before reviewing or applying a patch. Its buildable core is the
+**locale key drift detection**: compare a reference (source) locale's keys and
+values against a target locale to find keys that are **missing** (in the
+reference but not the target), **extra** (in the target but not the reference -
+orphans), and **stale** (present in both but with a changed source value,
+needing review). Adopted as ``capri_runtime/i18n_sync.py``. `sync_locales` takes
+a reference locale (a mapping of key -> source value) and a target locale (a
+mapping of key -> translated value) and returns a `LocaleDiff` with the missing
+keys (reference keys absent from the target, in reference order), the extra keys
+(target keys absent from the reference, in target order), the stale keys
+(present in both but with differing values, in reference order), and the
+unchanged count. `sync_report` takes the reference and a mapping of locale ->
+locale dict and returns a `SyncReport` with the per-locale diffs and an overall
+**in_sync** flag (True only when every locale has no missing, no extra, and no
+stale keys).
+
+**Why:** The skill's principle is that a translation patch must be **scoped to
+the actual drift** - missing keys need translating, orphan keys need removing,
+and stale keys (where the source copy changed) need re-review - rather than
+rewriting the whole locale file. Turning the drift detection into code means
+"which translations are missing, orphaned, or stale?" becomes a computed drift
+report rather than a manual diff. The **three-way split** is the load-bearing
+part: missing, extra, and stale are distinguished, because they need different
+actions (translate, remove, re-review) - and treating them as one "out of sync"
+bucket would lose the actionable distinction the skill's worklist is built on.
+The **in_sync flag** matters too: it is True only when *every* target locale is
+clean across all three categories, so a single drifted locale fails the whole
+report rather than passing on a partial view. This complements the delivery
+gate (S325) and canary-watch (S321): those gate releases; here the concern is
+keeping a set of locale files synchronized against a source.
+
+**Verification:** 17 tests (missing/extra/stale, clean locale, only-missing,
+only-extra, stale-preserves-reference-order, unchanged-count, bad reference, bad
+target value, bad target key, bad locale name, report mixed, report all-in-sync,
+report all-drifted, report empty-targets, report bad targets, report bad locale
+name, report bad reference). Probe confirmed the three-way drift and the
+in-sync report. Full suite 7797 passed; 119F/9E all pre-existing env (SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S342.

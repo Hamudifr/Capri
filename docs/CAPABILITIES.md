@@ -5183,3 +5183,8 @@ run integrity.
 - **`santa_verdict(review_b, review_c)`** -> `SantaResult(verdict, issues, suggestions)` - NICE only when both pass; otherwise NAUGHTY with merged, deduplicated critical issues and suggestions.
 - **`resolve_convergence(rounds, max_iterations)`** -> `ConvergenceOutcome(status, iterations, final_issues)` - ships at the first NICE round, else escalates after the cap.
 - "Do both independent reviewers pass, and does the loop converge or escalate?" becomes a computed gate. 19 tests; full suite 7780, 119F/9E, zero regressions. Committed this turn.
+
+## S342 - Locale Key Sync Diff (capri_runtime/i18n_sync.py)
+- **`sync_locales(reference, target, locale)`** -> `LocaleDiff(locale, missing, extra, stale, unchanged_count)` - reference keys absent from the target, target-only orphans, and shared keys with changed values.
+- **`sync_report(reference, targets)`** -> `SyncReport(diffs, in_sync)` - per-locale drift with an overall in-sync flag (all locales clean across missing/extra/stale).
+- "Which translations are missing, orphaned, or stale?" becomes a computed drift report. 17 tests; full suite 7797, 119F/9E, zero regressions. Committed this turn.
