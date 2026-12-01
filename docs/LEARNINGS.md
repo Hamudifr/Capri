@@ -3491,3 +3491,43 @@ the confirm flow resolving a term, confirm-on-missing raising, bounded FIFO
 eviction, re-add replacing without growing, invalid-input rejection). Probe
 confirmed the traceability enforcement, the status views, the confirm flow, and
 the bounded registry. Full suite 7424 tests, 7F/113E, zero regressions.
+
+## LL-110 - Content Engine Quality Gate: the content checker
+
+**What:** ECC's ``content-engine`` skill builds platform-native content without
+flattening the author's voice into platform slop. Its **quality gate** is the
+buildable core: before delivering any draft, it checks that every draft
+contains a real claim, that no **generic hype language** remains (a fixed ban
+list), that there is no fake engagement bait, and that copy is not duplicated
+across platforms. The gate is a deterministic pass/fail over a draft's text and
+its atomic claims. Adopted as ``capri_runtime/content_engine.py``.
+`BANNED_PHRASES` is the fixed ban list. `ContentDraft` captures one draft with
+its platform, body text, and atomic claims. `check_draft` runs the gate -
+flagging any banned phrase present (case-insensitively), reporting the claim
+count against the one-claim-per-post rule, and detecting a trailing
+engagement-bait question - returning a `GateReport` with its findings and an
+overall pass. `check_campaign` runs the gate over a batch and additionally
+flags copy duplicated across platforms.
+
+**Why:** The skill's principle is that content quality is a **checkable set of
+rules**, not a subjective read: a draft either carries a real claim or it doesn't,
+hype language is on a fixed ban list, and duplicated copy across platforms is a
+defect. Turning the gate into code means "is this content ready to publish?"
+becomes a computed answer: banned phrases are matched case-insensitively against
+the ban list, the claim count is checked against the one-claim-per-post rule, a
+trailing question is flagged as potential engagement bait, and cross-platform
+duplication is detected by normalized-body comparison. The case-insensitive
+matching and the normalized-duplicate comparison are the load-bearing parts -
+``GAME-CHANGER`` is caught as well as ``game-changer``, and two drafts that
+differ only in whitespace/case are caught as duplicates. This is a general
+rule-based checker the fleet can reuse for any "validate against a fixed rule
+set" problem.
+
+**Verification:** 16 `ContentEngine` tests (draft validation, clean-draft pass,
+banned-phrase flagging, no-claim and multiple-claims flagging, engagement-bait
+detection with the non-trailing-question negative case, campaign duplicate
+detection across platforms with the same-platform negative case, clean-campaign
+pass, empty campaign, invalid-input rejection). Probe confirmed the case-
+insensitive ban matching, the claim-count rule, the bait detection, and the
+campaign duplicate detection. Full suite 7440 tests, 7F/113E, zero
+regressions.

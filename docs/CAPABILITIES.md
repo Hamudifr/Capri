@@ -5031,3 +5031,10 @@ run integrity.
 - **`DomainTerm(name, definition, status, source, related=(), avoided_synonyms=())`** - one governed term; `status` is `confirmed` or `needs_confirmation`; `source` is the required evidence.
 - **`TermRegistry(max_terms=256)`** - `add`, `get`, `terms`, `count`, `confirmed`, `needs_confirmation`, `confirm(name)`.
 - Terms must be traceable to evidence; unconfirmed interpretations are marked `needs_confirmation`, not guessed. 14 tests; full suite 7424, 7F/113E, zero regressions. Committed this turn.
+
+## S317 - Content Engine Quality Gate (capri_runtime/content_engine.py)
+- **`BANNED_PHRASES`** — the fixed ban list of generic hype language.
+- **`ContentDraft(platform, body, claims=())`** — one draft; `platform` is one of the known platforms.
+- **`check_draft(draft)`** -> `GateReport(platform, passed, claim_count, banned_phrases, findings)` — flags banned phrases (case-insensitive), enforces one-claim-per-post, detects trailing engagement bait.
+- **`check_campaign(drafts)`** -> `CampaignReport(drafts_checked, draft_reports, duplicates, passed)` — flags copy duplicated across platforms.
+- "Is this content ready to publish?" becomes a computed, checkable answer. 16 tests; full suite 7440, 7F/113E, zero regressions. Committed this turn.
