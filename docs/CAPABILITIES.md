@@ -5166,3 +5166,9 @@ run integrity.
 - **`evaluate_control(control, configured)`** -> `ControlStatus(control, status, detail)` - pass / fail (required unconfigured) / warn (optional unconfigured).
 - **`hardening_audit(controls, settings)`** -> `SecurityReport(statuses, pass_count, total, score, verdict)` - hardening score (% passing) and a secure / partial / hardening-needed verdict.
 - "Is this app security-hardened?" becomes a computed, checklist-backed score. 21 tests; full suite 7728, 119F/9E, zero regressions. Committed this turn.
+
+## S339 - Four-Lens Team Review Synthesis (capri_runtime/dev_team_review.py)
+- **`ROLES` / `Persona(role, lens)`** - the preset PM/Architect/Developer/QA panel; the lens is canonicalized from the role.
+- **`RoleReview(role, first_reaction, concerns, first_action, question)`** - one persona's review.
+- **`synthesize_review(reviews)`** -> `TeamSynthesis(roles_reviewed, consensus_concerns, blocking_count, complete)` - a normalized concern raised by 3+ distinct roles is a blocking consensus concern; `complete` checks all four roles present.
+- "What does the whole team think, and what must block this?" becomes a computed cross-role consensus. 17 tests; full suite 7745, 119F/9E, zero regressions. Committed this turn.

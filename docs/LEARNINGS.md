@@ -4473,3 +4473,48 @@ control, bad controls type, bad settings type, bad setting value, bad control
 element). Probe confirmed the three verdicts, the score, and the failed/warned
 split. Full suite 7728 passed; 119F/9E all pre-existing env (SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S338.
+
+## LL-132 - Four-Lens Team Review Synthesis: consensus + blocking
+
+**What:** ECC's ``dev-team`` skill runs a multi-persona session where four
+role-based personas (Product Manager, Architect, Developer, QA) each respond to
+the same topic from their own lens in one session, then a **synthesis** is
+written that names tensions explicitly rather than averaging conflicting
+positions - and specifically flags a concern raised by three or more personas
+as a **blocking issue**, not a mere bullet. Adopted as
+``capri_runtime/dev_team_review.py``. `ROLES` is the preset four-role panel with
+each role's lens. `Persona` captures one role and its lens. `RoleReview`
+captures one persona's response: a role, a first reaction, the concerns raised,
+a first action, and a question for the team. `synthesize_review` takes the four
+`RoleReview`s and returns a `TeamSynthesis`: the roles reviewed, the
+**consensus concerns** (a normalized concern string raised by three or more
+distinct roles, i.e. a blocking issue), the count of blocking concerns, and
+whether the panel is **complete** (all four roles present). The synthesis rule
+is deterministic: a concern is consensus (and blocking) only when at least
+three of the four roles raise it.
+
+**Why:** The skill's principle is that the value of a four-lens review is in the
+**cross-role patterns**, not four separate answers - and a concern that three
+or more roles raise is a signal strong enough to block, not a diplomatic bullet
+to average away. Turning the synthesis into code means "what does the whole team
+think, and what must block this?" becomes a computed consensus across the four
+lenses rather than a hand-written summary. The **three-role consensus rule** is
+the load-bearing part: it captures the skill's guardrail that "if three or more
+personas raise the same concern, flag it as a blocking issue" - two roles
+agreeing is a tension to note, three or more is a blocker. The **normalization**
+matters too: concerns are matched case-insensitively with whitespace collapsed,
+so "Auth Flow", "auth flow", and "AUTH FLOW" count as the same concern across
+roles rather than three separate ones. The **completeness check** ensures the
+synthesis knows when the full four-role panel was actually present. This
+complements the weighted scorecard (S330) and the intent-driven acceptance spec
+(S331): those score and verify; here the concern is the cross-role consensus
+that determines what blocks a proposal.
+
+**Verification:** 17 tests (role names, persona canonicalizes lens, persona bad
+role, review fields, review bad role/concerns/reaction/question, consensus
+blocking, two-roles-not-blocking, normalization, incomplete panel, all-four-
+complete, duplicate-role-counts-distinct, roles-reviewed order, synthesize bad
+type, synthesize bad element). Probe confirmed the consensus/blocking
+detection, normalization, and completeness. Full suite 7745 passed; 119F/9E all
+pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
+regressions from S339.
