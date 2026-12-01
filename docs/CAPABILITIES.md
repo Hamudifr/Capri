@@ -5149,3 +5149,8 @@ run integrity.
 - **`claim_credibility(claim, sources)`** - the weakest supporting source's effective credibility.
 - **`synthesize(topic, claims, sources)`** -> `ResearchReport` - per-claim state + credibility and an overall High/Medium/Low confidence.
 - "Is this research finding trustworthy?" becomes a computed, citation-backed confidence level. 26 tests; full suite 7669, 119F/9E, zero regressions. Committed this turn.
+
+## S336 - Deployment Strategy Selector (capri_runtime/deployment_strategy.py)
+- **`rollback_mode(strategy)`** - the rollback mechanism for rolling (progressive re-deploy), blue-green (instant switch-back), or canary (traffic re-route).
+- **`select_strategy(critical, risk, traffic_splitting)`** -> `DeploymentPlan(strategy, rollback, rationale)` - critical -> blue-green; high-risk -> canary if traffic-splitting, else blue-green; otherwise rolling.
+- "Which deployment strategy should I use, and how do I roll it back?" becomes a computed decision. 17 tests; full suite 7686, 119F/9E, zero regressions. Committed this turn.

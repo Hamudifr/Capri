@@ -4336,3 +4336,51 @@ low, report counts, bad-claims, bad-sources, empty-topic). Probe confirmed the
 credibility math, corroboration, weakest-link, and the three confidence levels.
 Full suite 7669 passed; 119F/9E all pre-existing env (SQLite session/strategy-host
 parity, cryptanalysis), zero regressions from S335.
+
+## LL-129 - Deployment Strategy Selector: criticality, risk, and rollback
+
+**What:** ECC's ``deployment-patterns`` skill covers production deployment
+workflows, containerization, health checks, and rollback strategies. Its
+buildable core is the **deployment-strategy selection model**: choose between
+rolling (default, backward-compatible), blue-green (instant rollback, 2x infra,
+critical services), and canary (gradual traffic percentage, high-traffic or
+risky changes) based on the service's criticality, the change's risk, and
+whether traffic-splitting infrastructure is available. Adopted as
+``capri_runtime/deployment_strategy.py``. `Strategy` names the three strategies.
+`select_strategy` decides a strategy from: `critical` (whether the service is
+critical / zero-tolerance for issues), `risk` (low / medium / high), and
+`traffic_splitting` (whether canary infrastructure is available). The decision
+is: a critical service -> BLUE_GREEN (instant switch-back, clean cutover);
+otherwise a high-risk change -> CANARY when traffic-splitting is available
+(catch issues with real traffic before full rollout), else BLUE_GREEN;
+otherwise -> ROLLING (the default for backward-compatible changes).
+`rollback_mode` returns the rollback mechanism for a strategy: BLUE_GREEN
+switches traffic back instantly, CANARY re-routes traffic away from the canary,
+and ROLLING re-deploys the previous version progressively. `DeploymentPlan`
+carries the chosen strategy, its rollback mode, and the rationale.
+
+**Why:** The skill's principle is that the deployment strategy should match the
+**risk profile of the change and the service** - not be a one-size-fits-all
+default. Turning the selection into code means "which deployment strategy should
+I use, and how do I roll it back?" becomes a computed decision rather than a
+rule of thumb. The **criticality-first rule** is the load-bearing part: a
+critical service always chooses BLUE_GREEN because its zero-tolerance for issues
+demands instant rollback and a clean cutover, regardless of the change's risk or
+available infra - criticality overrides the canary preference. The **high-risk
+with/without canary distinction** matters too: a high-risk change prefers
+CANARY to catch issues with real traffic before full rollout, but falls back to
+BLUE_GREEN when traffic-splitting is unavailable, so the decision degrades to the
+next-best instant-rollback option rather than silently picking a strategy whose
+infra is missing. The **rollback mode** is returned alongside the strategy so the
+rollback path is never an afterthought. This complements the delivery gate
+(S325) and canary-watch (S321): those gate the release and watch a canary once
+running; here the strategy and its rollback are decided up front.
+
+**Verification:** 17 tests (three rollback modes, bad-strategy rollback,
+critical-is-blue-green, critical-ignores-risk-and-infra, high-risk-with-canary,
+high-risk-without-canary, low-risk rolling with/without infra, medium-risk
+rolling, rollback_mode property, rationale present, strategy-in-set across the
+full decision grid, bad critical, bad risk, bad traffic_splitting). Probe
+confirmed the decision grid and rollback modes. Full suite 7686 passed; 119F/9E
+all pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
+regressions from S336.
