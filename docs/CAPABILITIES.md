@@ -5242,3 +5242,10 @@ run integrity.
 - **`check_dangerous_files(paths)`** -> files that must never be published (`.env` not `.env.example`, keys, credentials); **`check_config`** -> completeness warnings.
 - **`sanitize_scan(files)` / `sanitize_verdict(findings)`** -> findings and a PASS / PASS WITH WARNINGS / FAIL release verdict; **`redact_secret`** -> parameterize a secret.
 - "Is this private project safe to release?" becomes a computed fail-closed verdict. 19 tests; full suite 8036, 119F/9E, zero regressions. Committed this turn.
+
+## S351 - Parallel Execution Optimizer (capri_runtime/parallel_execution_optimizer.py)
+- **`Lane` / `can_parallel`** -> lane model and the write-surface collision rule.
+- **`compute_schedule(lanes)`** -> round placement respecting dependencies and isolation; **`critical_path`** -> longest dependency chain.
+- **`lane_matrix` / `verification_table` / `schedule_summary`** -> the plan and its verification table.
+- **`planner_state` / `apply_outcome` / `reconcile` / `version_conflict` / `conditional_write_allowed`** -> carry-forward verified/remaining state with fail-closed writes.
+- "What can run in parallel, and what has actually been verified?" become computed decisions. 25 tests; full suite 8061, 119F/9E, zero regressions. Committed this turn.

@@ -5060,3 +5060,57 @@ line-number recording, and redaction). Probe confirmed the full scanner and all
 three verdicts across representative file maps. Full suite 8036 passed; 119F/9E
 all pre-existing env (host-runtime, durable-worker, coordinator, SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S350.
+
+## LL-144 - Parallel Execution Optimizer: lane scheduling and planner state
+
+**What:** ECC's ``parallel-execution-optimizer`` skill turns urgency into a
+dependency graph of parallel lanes, isolating write surfaces, ending with a
+verification table. Its buildable core is the **scheduling and state
+machinery**, not the agent execution:
+``capri_runtime/parallel_execution_optimizer.py``. **Lane** describes a unit of
+work (``name``, ``write_surface``, ``depends_on``, ``kind``
+parallel/sequential/gated, ``risk``, ``verification``). **can_parallel**
+decides whether two lanes may share a round: only two parallelizable lanes
+whose write surfaces do not collide (an empty surface collides with nothing,
+otherwise equal surfaces collide). **validate_lanes** checks for dangling
+dependencies and invalid kinds; **topological_order** orders lanes with Kahn's
+algorithm and raises on a cycle. **compute_schedule** places each lane in the
+earliest round where all dependencies finished and no write surface collides -
+so a gated/sequential lane occupies its own round and two same-surface lanes
+cannot overlap. **critical_path** returns the longest dependency chain (the
+minimum time a strictly-sequential executor needs). **lane_matrix**,
+**verification_table**, and **schedule_summary** render the plan. The
+**bounded-homogeneous planner state** (**planner_state**, **apply_outcome**,
+**reconcile**, **version_conflict**, **conditional_write_allowed**) models
+carry-forward: ``remaining`` shrinks **only on verified success**; failed and
+uncertain outcomes stay unresolved in ``remaining``, and an uncertain record is
+reconciled before any retry. A write is permitted only with no version conflict
+**and** conflict protection (a conditional write/transaction/lock).
+
+**Why:** The skill's principle is that speed comes from doing independent work
+at the same time **without losing correctness**: turns urgency into a graph
+**before** acting, runs lanes in parallel only when their write surfaces do not
+collide, merges only after evidence, and ends with a verification table rather
+than a vague speed claim - and it **fails closed** on destructive/unisolated
+work. Turning it into code makes the graph, the isolation rule, the critical
+path, and the carry-forward state computed and testable rather than a manual
+plan. The **write-surface collision rule** is the load-bearing safety property:
+two lanes touching the same file/worktree/branch/service cannot overlap, which
+is why ``compute_schedule`` defers a colliding lane to the next round and a
+gated/sequential lane gets its own round. The **carry-forward rule that a
+record leaves ``remaining`` only on verified success** is the other safety
+property - an attempted write is not a verified success, and ambiguous outcomes
+are reconciled before retry, so nothing is assumed done. This complements the
+deployment/delivery gates (S325/S336) and the coordination modules by giving the
+planner a deterministic way to decide what can run together and what has
+actually been verified.
+
+**Verification:** 25 tests (can_parallel across distinct/same/empty surfaces and
+gated/sequential lanes, validation, cycle detection, topological ordering,
+schedule placement including write-surface collision and the gated-lane-own-round
+case, critical path, lane matrix, verification table with no duplicate rows,
+summary shape, planner state success/failed/uncertain, reconcile, version
+conflict, and conditional-write gating). Probe confirmed the full scheduler,
+critical path, and planner state. Full suite 8061 passed; 119F/9E all
+pre-existing env (host-runtime, durable-worker, coordinator, SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S351.
