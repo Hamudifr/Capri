@@ -53,6 +53,7 @@ from dataclasses import dataclass, field
 
 from capri_core.validation import contains_surrogate
 from .proof import VERIFIED, REFUTED, ProofClaim, ProofReport
+from .plan_acceptance import AcceptanceReport
 from .swarm import SwarmAgent, SwarmDispatcher, SwarmTask, SwarmOutcome
 from .trust_boundary import (
     AgentTrustBoundary,
@@ -748,6 +749,7 @@ class FleetCoordinator:
         replay_store=None,
         consensus: ConsensusResolver | None = None,
         reflection_store=None,
+        plan_gate=None,
     ) -> None:
         fleet = tuple(fleet)
         if not fleet or any(type(a) is not FleetAgent for a in fleet):
@@ -777,6 +779,16 @@ class FleetCoordinator:
         # block, so routing never deadlocks when every capable agent has
         # recently failed.
         self._reflections = reflection_store
+        # Plan-acceptance gate (S297): an optional callable
+        # ``(goal_id, steps, context) -> AcceptanceReport``. When supplied,
+        # run_goal admits a goal only when its plan passes the deterministic
+        # hard-constraint acceptance checks (see plan_acceptance). A rejected
+        # plan is fail-closed: no step is dispatched and the goal is returned
+        # BLOCKED, so an unacceptable plan never executes at runtime. The gate
+        # only constrains - plans that pass execute exactly as before.
+        if plan_gate is not None and not callable(plan_gate):
+            raise CoordinationError("plan_gate must be callable or None")
+        self._plan_gate = plan_gate
         # Deterministic exploration rotation, keyed by capability. Used when no
         # skill has been learned yet: the capable agents (including the primary
         # owner) are cycled so every agent gets a turn to accumulate evidence.
@@ -985,6 +997,29 @@ class FleetCoordinator:
         # 2. Dependency graph + build order (Punta della Caccia).
         graph = DependencyGraph(steps)
         order = graph.build_order()
+
+        # 2b. Plan-acceptance gate (S297): when a plan gate is supplied,
+        # the goal is admitted only when its plan passes deterministic
+        # hard-constraint checks. A rejected plan is fail-closed: no step
+        # is dispatched and the goal returns BLOCKED, so an unacceptable
+        # plan never executes at runtime.
+        if self._plan_gate is not None:
+            acc = self._plan_gate(goal_id, tuple(steps), {"goal_id": goal_id})
+            if not isinstance(acc, AcceptanceReport):
+                raise CoordinationError("plan_gate must return an AcceptanceReport")
+            if not acc.accepted:
+                blocked = FleetSnapshot(
+                    goal_id=goal_id, status=GOAL_BLOCKED,
+                    baseline_commit=baseline_commit, completed_steps=(),
+                    current_step="", open_handoffs=(), watcher_alerts=(),
+                    aggregate_confidence=0.0,
+                )
+                return GoalReport(
+                    goal_id=goal_id, status=GOAL_BLOCKED, snapshot=blocked,
+                    records=(), handoffs=(),
+                    watcher=run_watcher_ring(tuple(watchers), goal_id),
+                    consensus=None,
+                )
 
         records: list[StepRecord] = []
         handoffs: list[Handoff] = []

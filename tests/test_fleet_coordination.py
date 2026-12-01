@@ -44,6 +44,10 @@ from capri_runtime.proof import (
     ProofReport,
     proof_id_for,
 )
+from capri_runtime.goal_planner import GoalDecomposer
+from capri_runtime.plan_acceptance import (
+    PlanProfile, PlanRequirements, verify_plan_acceptance,
+)
 from capri_runtime.reflection_memory import Reflection, ReflectionStore
 from capri_runtime.swarm_learning import SwarmSkillLedger
 from capri_runtime.trust_boundary import TrustLevel
@@ -580,6 +584,83 @@ class ReflectionAwareRoutingTests(unittest.TestCase):
         # We assert the common path: a real store works, None is the default.
         coord = FleetCoordinator(default_fleet(), reflection_store=None)
         self.assertIsNone(coord._reflections)
+
+
+class PlanAcceptanceGateTests(unittest.TestCase):
+    """Plan-acceptance gate wired into FleetCoordinator dispatch (S297).
+
+    The deterministic plan-acceptance gate (S294) is a runtime guard on goal
+    execution: when a plan_gate is supplied, a goal whose plan fails the
+    hard-constraint checks is fail-closed - BLOCKED, no step dispatched.
+    Accepted plans and the no-gate path execute exactly as before.
+    """
+
+    def _steps(self):
+        return [
+            StepSpec("build", "build the module", "build"),
+            StepSpec("test", "run tests", "testing", depends_on=("build",)),
+        ]
+
+    def _gate(self, accept):
+        def gate(goal_id, steps, context):
+            plan = GoalDecomposer(lambda gid, ctx: [
+                {"description": s.description, "capability": s.required_capability}
+                for s in steps
+            ]).plan(goal_id)
+            reqs = PlanRequirements(
+                goal_id=goal_id,
+                required_capabilities={s.required_capability for s in steps},
+                time_budget=10.0,
+            )
+            profile = PlanProfile(
+                capabilities={s.required_capability for s in steps},
+                estimated_time=5.0 if accept else 50.0,
+            )
+            return verify_plan_acceptance(plan, profile, reqs)
+        return gate
+
+    def test_rejected_plan_blocks_goal_without_dispatch(self) -> None:
+        coord = FleetCoordinator(default_fleet(), plan_gate=self._gate(accept=False))
+        report = coord.run_goal(
+            "g1", self._steps(), actor_id="capri",
+            handler=_handler, verifier=_verifier(VERIFIED),
+        )
+        self.assertEqual(report.status, GOAL_BLOCKED)
+        self.assertEqual(len(report.records), 0)
+        self.assertEqual(len(report.handoffs), 0)
+
+    def test_accepted_plan_executes_and_verifies(self) -> None:
+        coord = FleetCoordinator(default_fleet(), plan_gate=self._gate(accept=True))
+        report = coord.run_goal(
+            "g2", self._steps(), actor_id="capri",
+            handler=_handler, verifier=_verifier(VERIFIED),
+        )
+        self.assertEqual(report.status, GOAL_VERIFIED)
+        self.assertEqual(len(report.records), 2)
+
+    def test_no_plan_gate_unchanged(self) -> None:
+        coord = FleetCoordinator(default_fleet())
+        report = coord.run_goal(
+            "g3", self._steps(), actor_id="capri",
+            handler=_handler, verifier=_verifier(VERIFIED),
+        )
+        self.assertEqual(report.status, GOAL_VERIFIED)
+        self.assertEqual(len(report.records), 2)
+
+    def test_bad_gate_return_raises(self) -> None:
+        coord = FleetCoordinator(
+            default_fleet(),
+            plan_gate=lambda gid, steps, ctx: "not-an-acceptance-report",
+        )
+        with self.assertRaises(CoordinationError):
+            coord.run_goal(
+                "g4", self._steps(), actor_id="capri",
+                handler=_handler, verifier=_verifier(VERIFIED),
+            )
+
+    def test_invalid_plan_gate_rejected(self) -> None:
+        with self.assertRaises(CoordinationError):
+            FleetCoordinator(default_fleet(), plan_gate="not-callable")
 
 
 if __name__ == "__main__":

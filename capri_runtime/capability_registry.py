@@ -165,6 +165,8 @@ def default_registry() -> CapabilityRegistry:
          "Verification-gated plan acceptance: a plan is accepted only when deterministic hard-constraint checks (resources, predicates, capabilities, temporal budget, structure) pass, with an auditable provenance certificate - never on similarity.", "workspace-verified"),
         ("Reflection Retrieval Index", "reflection_index", "Knowledge", "—",
          "Relevance-ranked retrieval over failure lessons (Voyager-style skill-library indexing): rank the reflection store by capability, agent, and text similarity so a new task retrieves the most applicable prior lessons instead of starting cold.", "workspace-verified"),
+        ("Runtime Plan Acceptance Gate", "fleet_coordination", "Agents", "—",
+         "Plan acceptance as a runtime dispatch guard: when a plan_gate is supplied, FleetCoordinator admits a goal only when its plan passes deterministic hard-constraint checks; a rejected plan is fail-closed (BLOCKED, no step dispatched), so an unacceptable plan never executes at runtime.", "workspace-verified"),
         ("Source Adapters", "source_adapters", "Data", "Roadmap: source adapters",
          "Eight source adapters (EDGAR/FRED/BLS/BEA/CFTC/FINRA/CME/ECB) turning payloads into facts.", "workspace-verified"),
         ("Swarm Dispatch", "swarm", "Agents", "Vision §6 fleet",
