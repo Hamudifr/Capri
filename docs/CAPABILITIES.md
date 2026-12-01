@@ -4913,3 +4913,9 @@ run integrity.
 - **O(n log n) recency** - recency is derived from the iteration index in the single scoring pass, replacing the O(n²) `reflections.index()` call inside the sort key. Fixed an inverted recency tiebreak so the newest lesson ranks first on equal scores (regression caught by probe, locked by a new test).
 - **Hot-path import hoist** - `_record_learning` (runs every step) re-executed a local `from .swarm_learning import SwarmSkillLedger`; no circular-import reason, so hoisted to module level, removing the per-step import from the routing hot path.
 - Both optimizations are behavior-preserving. 3 new index tests; full suite 7124, 7F/113E, zero regressions. Committed this turn.
+
+## S299 - Instinct Memory (capri_runtime/instinct_memory.py)
+- **`Instinct`** - bounded immutable rule: `(trigger, action, domain, confidence∈[0.3,0.9], evidence, scope, source)`. `is_strong` marks confidence >= 0.7. Adopts ECC's (affaan-m/ECC) continuous-learning-v2 instinct model: atomic learned behaviors, one trigger one action, confidence-weighted, evidence-backed.
+- **`InstinctStore`** - bounded FIFO (like the reflection store). `create()`, `reinforce(id, success=)` (success raises confidence toward 0.9, failure lowers toward 0.3, clamped; evidence appended bounded), `for_domain`/`for_capability`/`strong`/`retrieve` (relevance-ranked by domain, capability, Jaccard text), `evolve()` (cluster by domain + flag promotable strong instincts for project->global).
+- **`FleetTrainer(..., instinct_store=)`** - optional store. Failures distill into instincts (trigger=capability, action=critique); each step's outcome reinforces the instincts for that capability, so instincts evolve with actual outcomes.
+- Unifies reflection (S290), confidence (S292), and retrieval (S296) into actionable, evolving rules. 23 instinct tests + 5 wiring tests; training suite 28 green; full suite 7152, 7F/113E, zero regressions. Committed this turn.

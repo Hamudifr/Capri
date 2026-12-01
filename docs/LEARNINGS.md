@@ -2845,3 +2845,43 @@ changing any result, so the loop runs faster while staying correct.
 token-cache no-collision, recency-tiebreak-newest-first regression guard). Probe
 confirmed correct scoring, correct newest-first recency, and measured retrieval
 over 256 reflections. Full suite 7124 tests, 7F/113E, zero regressions.
+
+## LL-92 — Instinct Memory (S299)
+
+**Learning:** A critique describes what went wrong; a *rule* tells the fleet what
+to do, with a confidence that reflects how well-supported it is. Capri already
+had the descriptive layer (reflection memory S290), the confidence layer
+(conformal calibration S292), and the retrieval layer (reflection index S296) —
+but these were separate mechanisms. ECC's continuous-learning-v2 (affaan-m/ECC)
+unifies them as **instincts**: atomic learned behaviors, one trigger and one
+action, each with a confidence score (0.3 tentative to 0.9 near-certain), a
+domain tag, and an evidence trail, reinforced by outcomes and evolved into
+higher-level guidance. The unit of learning should be a small, actionable,
+confidence-weighted rule — not just a descriptive critique.
+
+**Change:** Added `capri_runtime/instinct_memory.py` — Capri's adaptation of the
+instinct model. `Instinct` is a bounded immutable rule `(trigger, action,
+domain, confidence∈[0.3,0.9], evidence, scope, source)`. `InstinctStore` is
+bounded FIFO (like the reflection store) with: `create()`; `reinforce()` —
+success raises confidence toward 0.9, failure lowers it toward 0.3, clamped;
+`for_domain`/`for_capability`/`strong`/`retrieve` (relevance-ranked by domain,
+capability, and Jaccard text); and `evolve()` — cluster instincts by domain and
+flag the strong, project-scoped ones as promotable to global. Wired into
+`FleetTrainer` via an optional `instinct_store`: failures distill into instincts
+(trigger=capability, action=critique), and each step's outcome reinforces the
+instincts for that capability, so instincts evolve with the fleet's actual
+outcomes.
+
+**Why:** Instincts turn the fleet's lessons from passive records into actionable,
+evolving rules. A failure both creates a new instinct and adjusts the confidence
+of existing ones; repeated successes raise a rule's confidence until it is strong
+enough to act on or promote. This is the S299 step of the self-improvement loop:
+the descriptive (reflection), confidence (calibration), and retrieval layers are
+unified into a single evolving rule set, grounded in ECC's instinct model.
+
+**Verification:** 23 `InstinctMemory` tests (validation, FIFO, reinforcement
+bounds/evidence, retrieval, evolve/promotion) + 5 `InstinctWiringTests` (rejected
+plan distills an instinct, successful step reinforces it, failed step lowers it,
+no-store path unchanged, invalid store rejected). Probe confirmed distillation on
+failure and confidence change on outcome. Full suite 7152 tests, 7F/113E, zero
+regressions.
