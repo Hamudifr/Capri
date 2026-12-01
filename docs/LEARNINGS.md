@@ -3705,3 +3705,50 @@ API-latency ratio, SSE-heartbeat ratio; critical-dominates-warning rollup,
 threshold matrix and the rollup. Full suite 7393 passed; 119F/9E all pre-existing
 env (SQLite session/strategy-host parity, cryptanalysis), zero regressions
 from S321.
+
+## LL-115 - Click-Path Audit: the sequential state-change tracer
+
+**What:** ECC's ``click-path-audit`` skill finds bugs that static code reading
+misses: handlers whose calls individually work but **cancel each other out**,
+leaving the final state contradicting what the button promises. Its signature
+pattern is **Sequential Undo** - a later call resets a field an earlier call
+just set, so the earlier set is pointless (the "New Email" bug:
+``setComposeMode(true)`` followed by ``selectThread(null)`` which resets
+``composeMode: false``). Its buildable core is that **trace**: each action
+declares the fields it **sets** and the fields it **resets** as a side effect;
+a handler is an ordered sequence of calls. Adopted as
+``capri_runtime/click_path_audit.py``. `Action` captures one action's `sets`
+and `resets`. `audit_handler` applies each call's sets and resets **in order**
+to compute the **final state**, tracks the most recent set of each field, and
+flags a **Sequential Undo** conflict when a reset undoes a prior set of the
+same field to a different value. An optional `expected_final` map flags a
+**Final-state mismatch** when a field's final value contradicts the intended
+state. The result is a `HandlerTrace` with the steps, the final state, and the
+conflicts, and a verdict of ``BUG (sequential undo)`` or ``OK``.
+
+**Why:** The skill's principle is that a button can "do nothing" while every
+function it calls works: the defect is in the **interaction between calls**,
+not in any single call, so per-function checks (does it exist, does it crash,
+does it return the right type) cannot see it. Turning the audit into code means
+"does this handler actually do what the button promises?" becomes a computed
+trace over declared set/reset effects rather than a manual read of every
+handler. The **sequential-undo detection** is the load-bearing part: it only
+fires when a reset undoes a *prior set to a different value*, so a reset to
+the same value (a no-op re-confirm) is correctly **not** flagged, and a reset
+of a field no call ever set is not flagged either - matching the skill's rule
+that the bug is a later call silently undoing an earlier one. The **final-state
+simulation** gives the "Actual" half of the report (what state results), and
+the optional `expected_final` gives the "Expected" half (what the button
+promises), so a mismatch is mechanical. This complements change-impact (S318)
+and module-regression (S319): those analyze cross-module effects, this one
+analyzes the intra-handler effect of ordered state changes.
+
+**Verification:** 17 `ClickPathAudit` tests (the New-Email sequential-undo
+case, clean handler OK, same-value reset not flagged, multi-set-then-reset
+uses the most recent set, multiple conflicts, final-state simulation in
+order, reset-without-prior-set not flagged, expected-final match and mismatch,
+missing expected field, step ordering, conflict string, invalid-input
+rejection). Probe confirmed the New-Email bug, the same-value negative, the
+multi-set case, and the mismatch. Full suite 7410 passed; 119F/9E all
+pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
+regressions from S322.

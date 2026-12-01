@@ -5062,3 +5062,8 @@ run integrity.
 - **`DEFAULT_RULES`** - the skill's critical/warning thresholds (HTTP status, console errors, LCP, CLS, API latency, API status, static assets, SSE heartbeat).
 - **`evaluate_check(check, rules)`** -> `CheckResult`; **`watch_canary(checks, rules)`** -> `CanaryReport(status, results)` - rolls up to CRITICAL if any check is critical, WARNING if any is warning, else HEALTHY.
 - "Is this deploy clean?" becomes a computed verdict from observed checks against thresholds. 22 tests; full suite 7393, 119F/9E, zero regressions. Committed this turn.
+
+## S322 - Click-Path Audit (capri_runtime/click_path_audit.py)
+- **`Action(name, sets, resets)`** - one state-store action: fields it sets and fields it resets as a side effect.
+- **`audit_handler(touchpoint, calls, expected_final=None)`** -> `HandlerTrace(steps, final_state, conflicts)` - applies sets/resets in order to compute the final state; flags **Sequential Undo** conflicts (a reset undoes a prior set to a different value) and, with `expected_final`, **Final-state mismatch** conflicts. `verdict` is `BUG (sequential undo)` or `OK`.
+- "Does this handler actually do what the button promises?" becomes a computed trace over ordered set/reset effects. 17 tests; full suite 7410, 119F/9E, zero regressions. Committed this turn.
