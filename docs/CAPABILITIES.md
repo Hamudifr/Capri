@@ -5083,3 +5083,9 @@ run integrity.
 - **`evaluate_delivery_gate(edit_count, disk_free_gb, libs_updated, growth_log_updated, memory_dir_exists, rationalization_hits, stop_hook_active, ...)`** -> `GateDecision(status, blocking, warnings, reminders)`.
 - **Status `PASS` / `WARN` / `BLOCK`** - blocks on disk critical, or (complex task) `>=3` stale learning libs or a stale growth-log; warns on the disk warning band, simple-task staleness, rationalization, or a missing memory dir; `stop_hook_active` short-circuits to PASS.
 - "May this session finish?" becomes a computed gate over machine-verifiable facts. 18 tests; full suite 7465, 119F/9E, zero regressions. Committed this turn.
+
+## S326 - AI Regression Testing (capri_runtime/ai_regression_testing.py)
+- **`check_required_fields(payload, required)`** -> tuple of missing required fields.
+- **`check_parity(output_a, output_b)`** -> tuple of fields present in exactly one output (sandbox/production shape drift).
+- **`RegressionSuite(max_snapshots=64)`** - `record(name, baseline)` golden snapshots; `check(name, output, numeric_tolerance=0.0)` -> `SnapshotReport(name, matched, drift)` with `Drift(field, kind, expected, actual)` for missing/value/extra.
+- "Did this AI change regress the output?" becomes a computed comparison against a recorded baseline. 20 tests; full suite 7485, 119F/9E, zero regressions. Committed this turn.

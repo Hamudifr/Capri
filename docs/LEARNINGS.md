@@ -3882,3 +3882,47 @@ complex-threshold boundary, invalid-input rejection). Probe confirmed the full
 block/warn/remind matrix and the short-circuit. Full suite 7465 passed; 119F/9E
 all pre-existing env (SQLite session/strategy-host parity, cryptanalysis),
 zero regressions from S325.
+
+## LL-119 - AI Regression Testing: the golden-snapshot + parity checker
+
+**What:** ECC's ``ai-regression-testing`` skill catches regressions in
+AI-assisted code, where the same model writes and reviews a change and carries
+the same blind spots into both - so "looks correct" can coexist with a bug.
+Its buildable core is **deterministic regression checking over AI output**: a
+set of fields that must be present in a response, a golden snapshot to compare
+new output against (with numeric tolerance), and a sandbox/production parity
+check that two outputs have the same shape. Its signature finding is the
+**sandbox/production path mismatch** - a fix applied to one path but not the
+other. Adopted as ``capri_runtime/ai_regression_testing.py``.
+`check_required_fields` returns the required fields missing from a payload;
+`check_parity` returns the fields present in one of two outputs but not the
+other (the symmetric difference - the shape drift that signals a path
+mismatch); and `RegressionSuite` records golden snapshots by name and `check`
+compares a new output against the baseline, reporting `Drift` entries for
+missing fields, value mismatches (numbers compared within a tolerance), and
+extra fields.
+
+**Why:** The skill's principle is that a self-review shares the writer's blind
+spots, so regressions must be caught **mechanically against a recorded
+baseline**, not by the same model re-reading its own change. Turning the check
+into code means "did this AI change regress the output?" becomes a computed
+comparison rather than a self-assessment. The **parity check** is the
+load-bearing part for the skill's signature bug: it flags the symmetric
+difference in field sets between two outputs, which is exactly the shape drift
+of a fix applied to one path (sandbox or production) but not the other - the
+mismatch a single-path review cannot see. The **numeric tolerance** on the
+snapshot comparison matters too: AI output that is a measurement or a computed
+value should be compared within a tolerance rather than byte-exact, so
+legitimate small variation is not flagged as drift while real value changes
+still are. This complements module-regression (S319): that one gates
+*execution* on observed exit codes across modules, this one checks *output
+shape and values* against a golden snapshot within a single boundary.
+
+**Verification:** 20 `AIRegression` tests (required-field missing, required
+all-present, parity symmetric-difference and match, matching snapshot, missing-
+field drift, numeric tolerance within/beyond, extra-field drift, non-numeric
+value drift, boolean value-change drift, bounded FIFO, snapshots/count,
+missing/duplicate snapshot, bad tolerance, bad required, bad parity, bad
+suite, bad name). Probe confirmed the snapshot matrix, the tolerance band, and
+the parity check. Full suite 7485 passed; 119F/9E all pre-existing env (SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S326.
