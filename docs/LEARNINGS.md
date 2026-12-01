@@ -3453,3 +3453,41 @@ mode-gated classification of an ambiguous connection, invalid-mode rejection,
 review-pack assembly, empty batch, invalid-input rejection). Probe confirmed
 the net-score arithmetic, the mutual penalty rule, the mode gating, and the
 review-pack queues. Full suite 7410 tests, 7F/113E, zero regressions.
+
+## LL-109 - Domain Context Term Registry: the glossary governance
+
+**What:** ECC's ``context-and-decisions`` skill governs stable domain context
+in a narrowly scoped ``CONTEXT.md``: it records **domain terms and precise
+definitions**, relationships among core concepts, confirmed ambiguities and
+their chosen interpretation, and ambiguities still awaiting confirmation. The
+governance rules are the buildable core: a term must be **traceable to
+evidence** (code, contracts, or business evidence), unconfirmed interpretations
+are marked ``needs confirmation`` rather than guessed, and definitions stay
+short and free of implementation detail. Adopted as
+``capri_runtime/domain_context.py``. `DomainTerm` captures one term with its
+definition, status (confirmed or needs-confirmation), evidence source, related
+terms, and avoided synonyms. `TermRegistry` accumulates terms and exposes the
+confirmed and needs-confirmation views, with a `confirm` flow that marks a term
+resolved when a domain owner settles it.
+
+**Why:** The skill's principle is that domain language needs a **governed,
+evidence-backed home** - terms are repeatedly re-explained, an overloaded word
+means several things, and unclear language causes module-boundary mistakes.
+Turning the governance into a registry means "what do these business terms
+mean?" is a settled, inspectable answer: every term carries the evidence it is
+traceable to, unconfirmed interpretations are explicitly marked rather than
+silently guessed, and the confirmed/needs-confirmation split shows at a glance
+what is settled and what still awaits a domain owner. The traceability rule is
+the load-bearing part - a term without a source is rejected, so the glossary
+can't accumulate ungrounded definitions. This complements the runtime's
+knowledge layer: alongside the audits and ledgers, the fleet can maintain a
+bounded, evidence-backed glossary of the domain terms it works with, and
+resolve ambiguities through an explicit confirm flow rather than ad-hoc
+redefinition.
+
+**Verification:** 14 `DomainContext` tests (term validation including the
+required evidence source, add/get, confirmed and needs-confirmation views,
+the confirm flow resolving a term, confirm-on-missing raising, bounded FIFO
+eviction, re-add replacing without growing, invalid-input rejection). Probe
+confirmed the traceability enforcement, the status views, the confirm flow, and
+the bounded registry. Full suite 7424 tests, 7F/113E, zero regressions.

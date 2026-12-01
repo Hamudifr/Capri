@@ -5026,3 +5026,8 @@ run integrity.
 - **`score_connection(signals, mode=)`** -> `ScoredConnection(handle, net_score, classification, reason)` - weighted net score (mutuals penalized less); classifies prune/review/keep against mode-gated thresholds.
 - **`optimize(signals, mode=)`** -> `ReviewPack(mode, prune, review, keep)`.
 - "Who to prune, review, or keep" becomes a computed, checkable answer. 13 tests; full suite 7410, 7F/113E, zero regressions. Committed this turn.
+
+## S316 - Domain Context Term Registry (capri_runtime/domain_context.py)
+- **`DomainTerm(name, definition, status, source, related=(), avoided_synonyms=())`** - one governed term; `status` is `confirmed` or `needs_confirmation`; `source` is the required evidence.
+- **`TermRegistry(max_terms=256)`** - `add`, `get`, `terms`, `count`, `confirmed`, `needs_confirmation`, `confirm(name)`.
+- Terms must be traceable to evidence; unconfirmed interpretations are marked `needs_confirmation`, not guessed. 14 tests; full suite 7424, 7F/113E, zero regressions. Committed this turn.
