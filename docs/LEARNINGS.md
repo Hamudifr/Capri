@@ -3261,3 +3261,39 @@ that keeps the newest and doesn't disturb other categories, report
 consistency, invalid-input rejection). Probe confirmed the sum invariant,
 share reconciliation, and FIFO eviction. Full suite 7326 tests, 7F/113E, zero
 regressions.
+
+## LL-104 - Continuous Agent Loop Selector: the loop decision tree + recovery
+
+**What:** ECC's ``continuous-agent-loop`` skill defines patterns for
+continuous autonomous agent loops with quality gates, evals, and recovery
+controls. Its buildable core is the **loop-selection flow** - a decision tree
+that routes a need to a loop variant (strict CI/PR control -> ``continuous-pr``;
+RFC decomposition -> ``rfc-dag``; exploratory parallel generation ->
+``infinite``; otherwise the default ``sequential``) - and the
+**failure-mode -> recovery** mapping (loop churn, repeated retries, merge-queue
+stalls, cost drift each map to recovery controls: freeze the loop, run a
+harness audit, reduce scope, replay with explicit acceptance criteria).
+Adopted as ``capri_runtime/agent_loop.py``. `LoopSelector.select` applies the
+decision tree to the need signals and returns the matching variant with a
+rationale. `recovery_for` maps a failure mode to its directed recovery actions.
+`LoopSession` records a bounded FIFO history of loop runs with the variant
+chosen and the recovery applied.
+
+**Why:** The skill's principle is that loop choice and loop recovery are
+**decisions with a defined decision table**, not ad-hoc choices. Routing the
+tree to code means "which loop should I run, and what do I do on failure?"
+becomes a checkable, deterministic answer: precedence is explicit (CI/PR
+control wins over RFC decomposition, which wins over exploratory), and every
+failure mode has a named, ordered set of recovery controls. This complements
+the runtime's existing loop/recovery primitives - the fleet can now select a
+loop variant for a need and, when it fails, recover from the named failure
+mode with the directed controls rather than guessing. The decision table and
+its precedence are the load-bearing part; the precedence test (CI/PR first)
+guards the tree's order against regressions.
+
+**Verification:** 23 `AgentLoop` tests (tree routing for all four variants,
+CI/PR and RFC precedence, all four recovery-table mappings, session
+variant/recovery recording, default failure mode, bounded FIFO, first-use-order
+variant list, invalid-input rejection). Probe confirmed the full decision tree,
+the recovery table, and session behavior. Full suite 7349 tests, 7F/113E, zero
+regressions.

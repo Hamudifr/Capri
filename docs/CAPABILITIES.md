@@ -4997,3 +4997,9 @@ run integrity.
 - **`ContextComponent(name, size_bytes, category)`** - one named context component; category is one of the fixed `CONTEXT_CATEGORIES` classes.
 - **`ContextBudget(capacity_bytes, max_per_category=50)`** - `add`/`add_all` record components with FIFO eviction past the per-class cap; `total_bytes`, `category_bytes`, `shares` (sum to the total), `categories_sum_to_total`, `heaviest`/`heaviest_n`, `headroom`, `utilization`, `fits`, `report()`.
 - Context overhead becomes an accounted, sum-consistent claim; headroom signals when to trim the heaviest classes. 18 tests; full suite 7326, 7F/113E, zero regressions. Committed this turn.
+
+## S311 - Continuous Agent Loop Selector (capri_runtime/agent_loop.py)
+- **`LoopSelector.select(need_ci_pr=, need_rfc_decomposition=, need_exploratory_parallel=)`** - routes a need to a `LoopVariant` (`continuous_pr` / `rfc_dag` / `infinite` / `sequential`) via the precedence decision tree, returning a `LoopDecision(variant, rationale)`.
+- **`recovery_for(failure_mode)`** - maps each `FailureMode` (loop_churn, repeated_retries, merge_queue_stall, cost_drift) to its ordered recovery actions.
+- **`LoopSession(max_size=)`** - `run(need, ...)` selects and records a `LoopRun` (need, variant, failure_mode, recovery); `all`, `count`, `variants_used`.
+- "Which loop, and what to do on failure" becomes a checkable, deterministic answer. 23 tests; full suite 7349, 7F/113E, zero regressions. Committed this turn.
