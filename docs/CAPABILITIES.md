@@ -5055,3 +5055,10 @@ run integrity.
 - **`Rollout(rollout_id, candidates, prior_winner_score, ensemble_match, recursive_match, latest_match, live_approved)`** - one rollout; `top_candidate`/`top_score`, `beats_prior`, `coherence_holds`, and `promoted` (true only when it beats the prior winner, all coherence marks hold, and the live action was explicitly approved).
 - **`DecisionLedger(max_rollouts=32)`** - `record` a rollout and apply the promotion gate; the **accepted winner** advances only on a valid promotion, and the gate reports its reason otherwise.
 - "Should this candidate be promoted?" becomes a computed gate - and recursive confidence never auto-approves a live action. 19 tests; full suite 7371, 119F/9E, zero regressions. Committed this turn.
+
+## S321 - Canary Watch (capri_runtime/canary_watch.py)
+- **`CanaryCheck(name, value, baseline)`** - one observed check with its `delta`.
+- **`CanaryRule(check, level, op, threshold)`** - a threshold rule; `op` covers `gt/lt/gte/lte/ne/eq`, `delta_gt` (value minus baseline above threshold), `ratio_gt` (value above a factor of baseline), and `is_none`.
+- **`DEFAULT_RULES`** - the skill's critical/warning thresholds (HTTP status, console errors, LCP, CLS, API latency, API status, static assets, SSE heartbeat).
+- **`evaluate_check(check, rules)`** -> `CheckResult`; **`watch_canary(checks, rules)`** -> `CanaryReport(status, results)` - rolls up to CRITICAL if any check is critical, WARNING if any is warning, else HEALTHY.
+- "Is this deploy clean?" becomes a computed verdict from observed checks against thresholds. 22 tests; full suite 7393, 119F/9E, zero regressions. Committed this turn.

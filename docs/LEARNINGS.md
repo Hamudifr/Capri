@@ -3657,3 +3657,51 @@ immutable rollout view, no-winner fallback, decision-mark constants,
 invalid-input rejection). Probe confirmed the three gate branches and the
 bounded FIFO. Full suite 7371 passed; 119F/9E all pre-existing env (SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S320.
+
+## LL-114 - Canary Watch: the threshold-gated post-deploy watchdog
+
+**What:** ECC's ``canary-watch`` skill monitors a deployed URL after releases by
+checking HTTP endpoints, console errors, performance metrics (LCP/CLS/INP),
+static assets, API health, and SSE streams, and flags regressions against
+**critical / warning / info** thresholds, rolling the checks up into an overall
+verdict. Its buildable core is that **threshold evaluation**: each check has an
+observed value and a baseline, the watchdog compares the value against
+configured rules (computing the delta), and the checks roll up into a verdict
+of ``HEALTHY`` / ``WARNING`` / ``CRITICAL``. Adopted as
+``capri_runtime/canary_watch.py``. `CanaryCheck` captures one check's observed
+value and baseline with a ``delta``. The rule ops cover the skill's thresholds:
+greater/less/equal/not-equal, a **delta** rule (value minus baseline above a
+threshold, e.g. "LCP increased > 500ms"), a **ratio** rule (value above a
+factor of baseline, e.g. "response time > 2x baseline"), and an **is_none**
+rule (an SSE stream that cannot connect). `DEFAULT_RULES` encodes the skill's
+critical/warning thresholds for HTTP status, console errors, LCP, CLS, API
+latency, API status, static assets, and SSE heartbeat. `evaluate_check` returns
+the highest-level matching rule; `watch_canary` rolls the checks up into a
+`CanaryReport` whose ``status`` is CRITICAL if any check is critical, WARNING
+if any is warning, else HEALTHY.
+
+**Why:** The skill's principle is that a deploy is not "done" until the
+deployed system is **measured against explicit thresholds**, not just
+"pushed without errors": a 200 on the page can coexist with a 5xx API, a
+slowdown, or a silently dropped SSE stream. Turning the watch into code means
+"is this deploy clean?" becomes a computed verdict from observed checks against
+thresholds rather than a vibe. The **rollup order** is load-bearing: a single
+critical check makes the whole deploy CRITICAL even if every other check is
+green, and a warning is flagged without masking a critical - matching the
+skill's "critical: immediate alert / warning: flag in report" split. The
+**delta and ratio rules** are what make the watch meaningful: absolute
+thresholds catch hard failures (HTTP != 200, LCP > 4s), while delta/ratio
+thresholds catch *regressions* against a baseline (LCP up > 500ms, latency >
+2x baseline) that absolute thresholds would miss. This complements the
+gateway smoke test (S308): that one is a one-shot pre-deploy probe, this one is
+a threshold-gated post-deploy watch over a set of checks.
+
+**Verification:** 22 `CanaryWatch` tests (all-healthy rollup, each critical
+rule - HTTP 500, console errors > 5, LCP > 4s, API 503, static asset error,
+SSE not connected; each warning rule - console errors > 0, LCP delta, CLS,
+API-latency ratio, SSE-heartbeat ratio; critical-dominates-warning rollup,
+`evaluate_check` match/no-match, custom rules, `delta` with/without baseline,
+`DEFAULT_RULES` coverage, invalid-input rejection). Probe confirmed the full
+threshold matrix and the rollup. Full suite 7393 passed; 119F/9E all pre-existing
+env (SQLite session/strategy-host parity, cryptanalysis), zero regressions
+from S321.
