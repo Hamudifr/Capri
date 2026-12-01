@@ -4859,3 +4859,12 @@ run integrity.
 - **FIFO eviction on both sides** - when the in-memory window evicts the oldest reflection to stay within `max_size`, it is also deleted from SQLite, so the durable copy holds exactly the same bounded window.
 - **Thread-safe** via a per-instance lock; standalone SQLite file; context manager + `close()`.
 - Closes the asymmetry with the durable skill ledger (S285): scores and lessons both persist across restarts. 10 tests; reflection store suites 26 green. Registered in `default_registry()`. Committed this turn.
+
+## S292 - Conformal Calibration (capri_runtime/conformal_calibration.py)
+- **ConformalCalibrator(risk_level)** - turns heuristic confidence scores into risk-controlled trust decisions with a distribution-free, finite-sample guarantee.
+- **CalibrationPoint(confidence, correct)** - one (confidence, correct) observation; nonconformity score is 1-c when correct, 1+c when wrong (a wrong high-confidence verdict is maximally nonconforming).
+- **Finite-sample quantile** - threshold q = the ceil((n+1)(1-alpha))-th smallest nonconformity score; the conformal threshold that makes the false-trust rate <= alpha.
+- **trust() / is_trusted()** - return TRUST or ABSTAIN; a claim is trusted iff its prediction set is exactly {correct} (correct covered, wrong not).
+- **record(confidence, correct)** - online evolving calibration: every ground-truth outcome becomes a calibration point, so the threshold tightens as the verification history grows.
+- **Wired into verify_claim** - the optional `calibrator` parameter applies a risk-controlled trust gate: a positive verdict whose confidence the calibrator abstains on is downgraded to UNVERIFIABLE (risk-controlled refusal). The verdict is not self-recorded; the caller records ground-truth outcomes once known.
+- Found via internet search (split conformal prediction / conformal risk control, Vovk et al.; UniCR 2025; FermiEval 2025). 17 conformal + 7 wiring tests; proof+conformal suites 50 green. Registered in `default_registry()`. Committed this turn.
