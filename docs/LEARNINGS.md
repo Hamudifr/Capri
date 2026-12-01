@@ -3797,3 +3797,44 @@ string-not-number, `by_field` grouping, `required_names`, invalid-input
 rejection). Probe confirmed the full violation matrix and the type strictness.
 Full suite 7431 passed; 119F/9E all pre-existing env (SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S323.
+
+## LL-117 - Architecture Decision Records: the ADR lifecycle ledger
+
+**What:** ECC's ``architecture-decision-records`` skill captures architectural
+decisions as numbered ADR documents with a lifecycle of
+``proposed -> accepted -> [deprecated | superseded by ADR-NNNN]``. Its
+buildable core is that **lifecycle ledger**: each ADR has a status and, when
+superseded, a link to the ADR that replaces it; the store enforces the
+transitions and can answer "what is the decision in effect now?". Adopted as
+``capri_runtime/architecture_decision_records.py``. `ADR` captures a number,
+title, status, optional supersede link, and date. `ADRStore` adds ADRs in a
+bounded FIFO, enforces the lifecycle via `accept` (proposed -> accepted),
+`deprecate`, and `supersede` (which marks the old ADR superseded **by** the
+new one), and `current` returns the accepted ADRs that are neither superseded
+nor deprecated - the decisions actually in effect - with `current_decision`
+returning the latest one.
+
+**Why:** The skill's principle is that a decision only has force if its
+**status and lineage are explicit**: a decision that was superseded must not
+be mistaken for the one in effect, and "why did we choose X?" should be
+answerable from the ledger rather than a search through documents or memory.
+Turning the ADR into a store means "what is the decision in effect now?"
+becomes a computed query. The **supersede link** is the load-bearing part: it
+records *which* ADR replaced an old one, so the old ADR's rationale is
+preserved while its authority is transferred - matching the skill's rule that
+a superseded decision must reference its replacement. The **lifecycle
+guards** matter too: an ADR can only be accepted from proposed, can only be
+superseded once, cannot supersede itself, and both sides of a supersede must
+exist - so the ledger cannot silently produce a contradictory state. This is
+the decision-tracking counterpart to the recursive-decision ledger (S320):
+that one gates a *candidate promotion*, this one tracks the *lifecycle of a
+decision that has already been made*.
+
+**Verification:** 16 `ADRStore` tests (add + accept -> current, supersede
+moves the current decision and sets the link, deprecate removes from current,
+no-accepted -> `current_decision` None, `current` ordered by number, get/count,
+adrs view, bounded FIFO eviction, supersede keeps ordering, duplicate number,
+accept-non-proposed, supersede requires existing / self / repeat, invalid ADR
+and store rejection). Probe confirmed the supersede flow and the lifecycle
+guards. Full suite 7447 passed; 119F/9E all pre-existing env (SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S324.

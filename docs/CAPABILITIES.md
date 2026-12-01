@@ -5073,3 +5073,8 @@ run integrity.
 - **`Contract(name, fields)`** - an ordered collection of unique field specs with a `required_names` view.
 - **`validate_payload(payload, contract)`** -> `ValidationReport(contract, violations)` - collects all violations (`missing`, `type`, `null_not_allowed`, `enum`, `minimum`, `maximum`); `valid` and `by_field` grouping.
 - "Does this payload satisfy the contract?" becomes a computed list of violations. 21 tests; full suite 7431, 119F/9E, zero regressions. Committed this turn.
+
+## S324 - Architecture Decision Records (capri_runtime/architecture_decision_records.py)
+- **`ADR(number, title, status, superseded_by, date)`** - one decision record (statuses: proposed/accepted/deprecated/superseded).
+- **`ADRStore(max_adrs=128)`** - `add`, `get`, `adrs`, `count`, `accept`, `deprecate`, `supersede(old, new)` (marks old superseded by new, both must exist), `current` (accepted, non-superseded, non-deprecated), `current_decision` (latest current).
+- "What is the decision in effect now?" becomes a computed query over the lifecycle ledger. 16 tests; full suite 7447, 119F/9E, zero regressions. Committed this turn.
