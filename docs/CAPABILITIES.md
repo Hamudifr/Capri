@@ -4980,3 +4980,9 @@ run integrity.
 - **`workspace_path(workspace, requested)`** - contain filesystem access: reject absolute paths, traversal components, and Windows-unsafe components (reserved device names, trailing dots/spaces, `:` ADS syntax), then prove the resolved path stays inside the workspace.
 - **`validate_url(url, *, allowed_schemes=("https",))`** - allow only permitted schemes, require a host, reject embedded credentials, block private-network destinations (loopback, private ranges, link-local, IPv6 loopback/link-local).
 - Trust-boundary enforcement that fails closed before any filesystem, network, or credential side effect. 23 tests; full suite 7281, 7F/113E, zero regressions. Committed this turn.
+
+## S308 - Gateway Smoke Test Report (capri_runtime/gateway_smoke_test.py)
+- **`SmokeTestReport(local_api_healthy, gateway_probe_status, gateway_log_confirmed, remote_callback_observed, task_terminal, answer_matched, route_restored, blocker="")`** - the smoke-test output contract. `passed` is true only when every critical checkpoint holds and there is no blocker. `checkpoint(name)`.
+- **`failure_next_check(observation)`** - maps a failure observation to its next check per the decision table (web page loads/API fails, gateway probe error/404, auth-no-log, task stuck, wrong answer).
+- **`SmokeTestLedger(max_size=)`** - bounded FIFO history: `record`, `reports`, `count`.
+- A structured, checkable end-to-end gateway pass/fail; a failure becomes a directed next action. 13 tests; full suite 7294, 7F/113E, zero regressions. Committed this turn.

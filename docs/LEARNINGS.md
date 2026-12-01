@@ -3160,3 +3160,38 @@ absolute/traversal/Windows-unsafe/valid-nested cases, URL scheme/host/credential
 confirmed every validator rejects its hostile inputs. Full suite 7281 tests,
 7F/113E, zero regressions. (A transient 10F/118E spike was traced to an
 over-long registry description and fixed before commit.)
+
+## LL-101 - Gateway Smoke Test Report: the end-to-end check contract
+
+**What:** ECC's ``agent-runtime-gateway-smoke-test`` skill verifies a local
+agent API, a temporary gateway tunnel, and a remote sandbox callback with a
+tool-free task, then restores the original app connection. Its buildable core
+is the **output contract** — a short report of yes/no checkpoints — plus a
+**failure-handling decision table** mapping each observation to the next check.
+Adopted as ``capri_runtime/gateway_smoke_test.py``. `SmokeTestReport` captures
+each checkpoint: local API healthy, gateway probe status + local log
+confirmation, remote callback observed, tool-free task terminal status + exact
+answer match, and original route restored. Its ``passed`` property is true only
+when **every** critical checkpoint holds and there is no unresolved blocker —
+a queued or running task, a wrong answer, or a failed restoration is not a
+pass. `failure_next_check` maps a failure observation (web page loads but API
+fails, gateway probe connection error/404, auth response with no local log,
+task stuck queued/running, wrong answer) to its directed next check per the
+decision table. `SmokeTestLedger` keeps a bounded FIFO history.
+
+**Why:** The skill's principle is that "the smoke test passed" must be a
+structured, checkable claim — not an impression — and a failure must point at
+what to check next rather than leaving a dead end. The report contract makes
+the end-to-end gateway path (API → tunnel → callback → task → restoration)
+auditable as a set of named checkpoints, and the decision table turns each
+failure mode into a directed next action. This extends the verification layer
+of the self-improvement stack: alongside the verification loop (S293) and the
+architecture audit (S306), the fleet can now record a bounded, structured
+smoke-test report whose pass/fail is computed, not asserted.
+
+**Verification:** 13 `GatewaySmokeTest` tests (full pass, each checkpoint
+failure blocking pass, blocker blocking pass, checkpoint lookup, decision-table
+mapping with normalization and fallback, ledger FIFO bounds, invalid-input
+rejection). Probe confirmed a full pass, that any checkpoint or blocker
+blocks it, and that the decision table directs each failure to its next check.
+Full suite 7294 tests, 7F/113E, zero regressions.
