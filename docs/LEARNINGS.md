@@ -4010,3 +4010,49 @@ override, details preserved, invalid-input rejection). Probe confirmed the
 full routing matrix, the override, and the no-leak fallback. Full suite 7520
 passed; 119F/9E all pre-existing env (SQLite session/strategy-host parity,
 cryptanalysis), zero regressions from S328.
+
+## LL-122 - Cost-Aware LLM Pipeline: routing, budget, retry, selection
+
+**What:** ECC's ``cost-aware-llm-pipeline`` skill controls LLM API spend while
+keeping quality: model routing by task complexity (cheap model for simple tasks,
+expensive for complex), immutable cost tracking against a budget, narrow retry
+logic (retry only transient errors, fail fast on permanent ones), and prompt
+caching. Its buildable core is the **deterministic cost machinery**: route a
+task to a model tier by thresholds, track cumulative spend with an immutable
+tracker that never mutates, classify an error as retryable or not, and select
+pipeline steps to run within a budget. Adopted as
+``capri_runtime/cost_aware_llm_pipeline.py``. `select_model` picks a model by
+text length / item count against thresholds (with an explicit override).
+`CostRecord` captures one call's spend; `CostTracker` is a frozen, immutable
+tracker whose `add` returns a new tracker (never mutates), exposing
+`total_cost`, `remaining`, and `over_budget`. `is_retryable` classifies an
+error kind (transient vs permanent/auth/validation) and `retry_decision`
+decides whether to retry given the attempt count. `plan_pipeline` greedily
+selects steps by priority to fit a budget, returning the included and skipped
+steps.
+
+**Why:** The skill's principle is that LLM spend is a **controlled resource, not
+an afterthought**: using the most expensive model for everything, retrying
+permanent failures, or mutating cost state all waste budget and hide the true
+spend. Turning the machinery into code means "which model, does this fit the
+budget, and should I retry?" become computed answers rather than guesses. The
+**immutability** of `CostTracker` is the load-bearing part: `add` returns a new
+tracker and never mutates, so a pipeline's cost state is auditable and
+debuggable - matching the skill's anti-pattern of mutating cost tracking. The
+**retry classification** matters too: only transient errors (network, rate
+limit, server) are retried, while authentication and validation errors fail
+fast, so budget is not burned on permanent failures - matching the skill's
+"never retry on authentication or validation errors". The **budget-gated
+selection** captures the pipeline's guardrail: steps are greedily included by
+priority while the cumulative cost fits, and the rest are skipped, so a batch
+cannot silently overspend. This complements the delivery gate (S325): that one
+gates session hygiene, this one gates LLM spend.
+
+**Verification:** 19 `CostAwarePipeline` tests (model routing simple/text-
+threshold/item-threshold/override/custom-threshold, immutable tracker add +
+totals + over-budget, retryable classification, retry decision including the
+exhausted and max-zero cases, pipeline selection by priority, all-fit,
+none-fit, tie-break stability, invalid-input rejection). Probe confirmed the
+routing matrix, the immutability, the retry rules, and the greedy selection.
+Full suite 7539 passed; 119F/9E all pre-existing env (SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S329.

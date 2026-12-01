@@ -5100,3 +5100,10 @@ run integrity.
 - **`AppError(message, code, status_code, details, user_message)`** - base typed error; subclasses `NotFoundError`, `ValidationError`, `UnauthorizedError`, `RateLimitError`, `ConflictError` each carry a code, status, and safe user message.
 - **`ErrorRouter`** - `register(code, status_code, user_message)` overrides a code's response spec; `route(error)` -> `ErrorResponse(status_code, code, user_message, developer_message, details)`, defaulting to the error's own fields and a generic message (no detail leak) for errors without a user message.
 - "How does this error become a response?" becomes a computed routing over typed errors, keeping user messages separate from developer detail. 17 tests; full suite 7520, 119F/9E, zero regressions. Committed this turn.
+
+## S329 - Cost-Aware LLM Pipeline (capri_runtime/cost_aware_llm_pipeline.py)
+- **`select_model(text_length, item_count, force_model, ...)`** - route a task to a model tier by complexity thresholds (cheap for simple, expensive for complex; explicit override wins).
+- **`CostTracker(budget_limit, records)`** - frozen, immutable; `add` returns a new tracker; `total_cost`, `remaining`, `over_budget`, `count`.
+- **`is_retryable(error_kind)` / `retry_decision(error_kind, attempt, max_retries)`** - retry only transient errors, up to max_retries; auth/validation/permanent fail fast.
+- **`plan_pipeline(steps, budget)`** -> `PipelinePlan(included, skipped, total_cost)` - greedy priority-ordered selection that fits the budget.
+- "Which model, does this fit the budget, and should I retry?" become computed answers. 19 tests; full suite 7539, 119F/9E, zero regressions. Committed this turn.
