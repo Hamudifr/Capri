@@ -38,6 +38,7 @@ from .proof import ProofClaim, ProofReport, REFUTED, VERIFIED
 from .reflection_memory import ReflectionStore
 from .reflection_index import ReflectionIndex
 from .instinct_memory import InstinctStore, InstinctMemoryError
+from .iterative_retrieval import IterativeRetriever
 
 
 class FleetTrainingError(ValueError):
@@ -118,7 +119,8 @@ class FleetTrainer:
                  reflection_store: ReflectionStore | None = None,
                  plan_gate=None,
                  reflection_index: ReflectionIndex | None = None,
-                 instinct_store: InstinctStore | None = None) -> None:
+                 instinct_store: InstinctStore | None = None,
+                 iterative_retriever: IterativeRetriever | None = None) -> None:
         fleet = tuple(fleet)
         if not fleet or any(type(a) is not FleetAgent for a in fleet):
             raise FleetTrainingError("fleet must be a non-empty tuple of FleetAgent")
@@ -135,6 +137,8 @@ class FleetTrainer:
             raise FleetTrainingError("reflection_index must wrap the supplied reflection_store")
         if instinct_store is not None and type(instinct_store) is not InstinctStore:
             raise FleetTrainingError("instinct_store must be an InstinctStore or None")
+        if iterative_retriever is not None and type(iterative_retriever) is not IterativeRetriever:
+            raise FleetTrainingError("iterative_retriever must be an IterativeRetriever or None")
         self._fleet = fleet
         self._ledger = ledger
         self._rounds = rounds
@@ -142,6 +146,7 @@ class FleetTrainer:
         self._plan_gate = plan_gate
         self._reflection_index = reflection_index
         self._instincts = instinct_store
+        self._iterative = iterative_retriever
 
     @staticmethod
     def _total_skill(ledger) -> float:
@@ -159,15 +164,24 @@ class FleetTrainer:
         Uses the optional reflection index (S296) to pull the most relevant
         past reflections by capability, agent, and text similarity, so the
         generated critique is conditioned on prior lessons rather than
-        starting cold. Returns an empty tuple when no index is supplied or
-        no relevant lessons exist.
+        starting cold. When an iterative retriever (S300) is supplied, lessons
+        are pulled through the DISPATCH-EVALUATE-REFINE-LOOP so broad queries
+        progressively focus on the highest-relevance lessons. Returns an empty
+        tuple when no index is supplied or no relevant lessons exist.
         """
         if self._reflection_index is None:
             return ()
-        hits = self._reflection_index.retrieve(
-            subject, capability=capability or None, agent=agent or None,
-            limit=3,
-        )
+        retriever = self._iterative
+        if retriever is None:
+            hits = self._reflection_index.retrieve(
+                subject, capability=capability or None, agent=agent or None,
+                limit=3,
+            )
+        else:
+            hits = retriever.retrieve(
+                subject, capability=capability or None, agent=agent or None,
+                limit=3,
+            )
         lessons: list[str] = []
         for hit in hits:
             critique = hit.reflection.critique

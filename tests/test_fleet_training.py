@@ -590,5 +590,65 @@ class InstinctWiringTests(unittest.TestCase):
         ledger.close()
 
 
+class IterativeWiringTests(unittest.TestCase):
+    """Iterative retriever wired into the lesson-retrieval path (S300).
+
+    When an :class:`IterativeRetriever` is supplied, the trainer pulls prior
+    failure lessons through the DISPATCH-EVALUATE-REFINE-LOOP instead of the
+    single-pass index, so broad queries progressively focus on the most
+    relevant lessons.
+    """
+
+    def setUp(self) -> None:
+        self._dir = tempfile.mkdtemp()
+        self._path = os.path.join(self._dir, "train.db")
+
+    def _goal(self, cap="build"):
+        return CoordinationEvalCase(
+            case_id="train-iter",
+            steps=(StepSpec("b1", "build timeout starvation", cap),),
+            verifier_behaviour={cap: REFUTED},
+        )
+
+    def _seed(self, store, subject, critique, cap="build"):
+        claim = ProofClaim(statement=subject, claim_type="logical",
+                           confidence=0.5, claim_id=subject)
+        report = ProofReport(claim_id=subject, statement=subject, status=REFUTED,
+                             score=0.0, suggested_confidence=0.0,
+                             verifier_name="test", problems=())
+        store.reflect_on_failure(claim, report, agent="amalfi", capability=cap,
+                                 reflect=lambda c, r, a, cap: critique)
+
+    def test_iterative_retriever_used_for_lessons(self) -> None:
+        from capri_runtime.iterative_retrieval import IterativeRetriever
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore()
+        self._seed(store, "build one failed",
+                   "the build step timed out on resource starvation", "build")
+        self._seed(store, "build two failed",
+                   "the build step hit a missing dependency", "build")
+        index = ReflectionIndex(store)
+        trainer = FleetTrainer(
+            default_fleet(), ledger=ledger, rounds=1,
+            reflection_store=store, reflection_index=index,
+            iterative_retriever=IterativeRetriever(index, max_cycles=3, sufficient=3),
+        )
+        # The iterative path pulls the starvation lesson for a broad query.
+        lessons = trainer._retrieve_lessons(
+            "build timeout starvation", capability="build", agent="amalfi")
+        self.assertTrue(any("starvation" in lesson for lesson in lessons))
+        # And the training completes through the iterative path.
+        trainer.train([self._goal()], verifier=_verifier(self._goal().verifier_behaviour),
+                      reflect=lambda claim, report, agent, capability: "starved build")
+        ledger.close()
+
+    def test_invalid_iterative_retriever_rejected(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        with self.assertRaises(FleetTrainingError):
+            FleetTrainer(default_fleet(), ledger=ledger, rounds=1,
+                         iterative_retriever="not-a-retriever")
+        ledger.close()
+
+
 if __name__ == "__main__":
     unittest.main()

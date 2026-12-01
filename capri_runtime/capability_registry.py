@@ -169,6 +169,8 @@ def default_registry() -> CapabilityRegistry:
          "Plan acceptance as a runtime dispatch guard: when a plan_gate is supplied, FleetCoordinator admits a goal only when its plan passes deterministic hard-constraint checks; a rejected plan is fail-closed (BLOCKED, no step dispatched), so an unacceptable plan never executes at runtime.", "workspace-verified"),
         ("Instinct Memory", "instinct_memory", "Knowledge", "—",
          "Atomic learned behaviors with confidence scoring (ECC-style instincts): distill failure lessons into trigger/action rules with confidence in [0.3, 0.9], reinforce them by step outcome, retrieve by relevance, and evolve (cluster by domain, promote well-supported instincts) - unifying reflection, confidence, and retrieval into actionable rules.", "workspace-verified"),
+        ("Iterative Retrieval", "iterative_retrieval", "Knowledge", "—",
+         "Progressive retrieval refinement (ECC iterative-retrieval pattern): a DISPATCH-EVALUATE-REFINE-LOOP over the reflection index that sends a broad first query, evaluates candidate relevance by query-token coverage, folds high-relevance hits' terms into the next cycle's query while excluding low-relevance hits, and loops until enough high-relevance lessons are gathered - so broad queries progressively focus on the most relevant prior reflections instead of a single flat pass.", "workspace-verified"),
         ("Source Adapters", "source_adapters", "Data", "Roadmap: source adapters",
          "Eight source adapters (EDGAR/FRED/BLS/BEA/CFTC/FINRA/CME/ECB) turning payloads into facts.", "workspace-verified"),
         ("Swarm Dispatch", "swarm", "Agents", "Vision §6 fleet",
