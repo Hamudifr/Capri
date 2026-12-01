@@ -163,6 +163,8 @@ def default_registry() -> CapabilityRegistry:
          "Fail-closed evidence obligations on verification claims: a claim must discharge its MUST obligations to be accepted, and a WORLD obligation needs an independent world-check, so an agent cannot settle world-grounding with its own record.", "workspace-verified"),
         ("Deterministic Plan Acceptance", "plan_acceptance", "Agents", "—",
          "Verification-gated plan acceptance: a plan is accepted only when deterministic hard-constraint checks (resources, predicates, capabilities, temporal budget, structure) pass, with an auditable provenance certificate - never on similarity.", "workspace-verified"),
+        ("Reflection Retrieval Index", "reflection_index", "Knowledge", "—",
+         "Relevance-ranked retrieval over failure lessons (Voyager-style skill-library indexing): rank the reflection store by capability, agent, and text similarity so a new task retrieves the most applicable prior lessons instead of starting cold.", "workspace-verified"),
         ("Source Adapters", "source_adapters", "Data", "Roadmap: source adapters",
          "Eight source adapters (EDGAR/FRED/BLS/BEA/CFTC/FINRA/CME/ECB) turning payloads into facts.", "workspace-verified"),
         ("Swarm Dispatch", "swarm", "Agents", "Vision §6 fleet",

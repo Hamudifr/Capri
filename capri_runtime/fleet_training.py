@@ -36,6 +36,7 @@ from .fleet_coordination_eval import CoordinationEvalCase
 from .plan_acceptance import AcceptanceReport
 from .proof import ProofClaim, ProofReport, REFUTED, VERIFIED
 from .reflection_memory import ReflectionStore
+from .reflection_index import ReflectionIndex
 
 
 class FleetTrainingError(ValueError):
@@ -114,7 +115,8 @@ class FleetTrainer:
 
     def __init__(self, fleet, *, ledger, rounds: int = 3,
                  reflection_store: ReflectionStore | None = None,
-                 plan_gate=None) -> None:
+                 plan_gate=None,
+                 reflection_index: ReflectionIndex | None = None) -> None:
         fleet = tuple(fleet)
         if not fleet or any(type(a) is not FleetAgent for a in fleet):
             raise FleetTrainingError("fleet must be a non-empty tuple of FleetAgent")
@@ -124,11 +126,17 @@ class FleetTrainer:
             raise FleetTrainingError("reflection_store must be a ReflectionStore or None")
         if plan_gate is not None and not callable(plan_gate):
             raise FleetTrainingError("plan_gate must be callable or None")
+        if reflection_index is not None and type(reflection_index) is not ReflectionIndex:
+            raise FleetTrainingError("reflection_index must be a ReflectionIndex or None")
+        if reflection_index is not None and reflection_store is not None \
+                and reflection_index.store is not reflection_store:
+            raise FleetTrainingError("reflection_index must wrap the supplied reflection_store")
         self._fleet = fleet
         self._ledger = ledger
         self._rounds = rounds
         self._reflections = reflection_store
         self._plan_gate = plan_gate
+        self._reflection_index = reflection_index
 
     @staticmethod
     def _total_skill(ledger) -> float:
@@ -139,6 +147,28 @@ class FleetTrainer:
             )
         except Exception:  # noqa: BLE001 - skill sum is a metric, best-effort
             return 0.0
+
+    def _retrieve_lessons(self, subject, *, capability, agent) -> tuple[str, ...]:
+        """Retrieve relevant prior failure lessons for ``subject``.
+
+        Uses the optional reflection index (S296) to pull the most relevant
+        past reflections by capability, agent, and text similarity, so the
+        generated critique is conditioned on prior lessons rather than
+        starting cold. Returns an empty tuple when no index is supplied or
+        no relevant lessons exist.
+        """
+        if self._reflection_index is None:
+            return ()
+        hits = self._reflection_index.retrieve(
+            subject, capability=capability or None, agent=agent or None,
+            limit=3,
+        )
+        lessons: list[str] = []
+        for hit in hits:
+            critique = hit.reflection.critique
+            if critique and critique not in lessons:
+                lessons.append(critique)
+        return tuple(lessons)
 
     def _reflect_on_goal(self, case, report, *, reflect) -> None:
         """Generate reflections for every failed step of a goal run.
@@ -161,10 +191,16 @@ class FleetTrainer:
                 statement=rec.step_id, claim_type="logical",
                 confidence=0.5, claim_id=rec.step_id,
             )
-            self._reflections.reflect_on_failure(
-                claim, rec.proof,
+            cap = capability_by_step.get(rec.step_id, "")
+            lessons = self._retrieve_lessons(
+                rec.step_id, capability=cap,
                 agent=rec.agent_id or "",
-                capability=capability_by_step.get(rec.step_id, ""),
+            )
+            step_report = _with_problems(rec.proof, lessons) if lessons else rec.proof
+            self._reflections.reflect_on_failure(
+                claim, step_report,
+                agent=rec.agent_id or "",
+                capability=cap,
                 reflect=reflect,
             )
 
@@ -194,6 +230,12 @@ class FleetTrainer:
             problems=tuple(acc_report.failed_constraints),
         )
         capability = case.steps[0].required_capability if case.steps else ""
+        lessons = self._retrieve_lessons(
+            case.case_id, capability=capability,
+            agent=case.actor_id or "",
+        )
+        if lessons:
+            report = _with_problems(report, lessons)
         self._reflections.reflect_on_failure(
             claim, report,
             agent=case.actor_id or "",
@@ -282,6 +324,12 @@ class FleetTrainer:
             skill_grew=last.total_skill >= first.total_skill,
         )
 
+
+def _with_problems(report, lessons):
+    """Return a copy of ``report`` with retrieved lessons appended to problems."""
+    from dataclasses import replace
+    extra = tuple(f"relevant prior lesson: {text}" for text in lessons)
+    return replace(report, problems=tuple(report.problems) + extra)
 
 def _handler(task, agent) -> str:
     return f"{agent.agent_id}:{task.required_capability}"

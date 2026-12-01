@@ -20,6 +20,7 @@ from capri_runtime.fleet_training import (
 )
 from capri_runtime.proof import ProofReport, ProofClaim, VERIFIED, REFUTED
 from capri_runtime.reflection_memory import ReflectionStore
+from capri_runtime.reflection_index import ReflectionIndex
 
 
 def _verifier(behaviour):
@@ -349,6 +350,131 @@ class FleetTrainerReflectionTests(unittest.TestCase):
                      reflection_store=store).train(
             [goal], verifier=verifier, reflect=self._reflect)
         self.assertEqual(len(set(routed)), 3)  # three distinct agents
+        ledger.close()
+
+
+class ReflectionIndexWiringTests(unittest.TestCase):
+    """Reflection retrieval index wired into the training loop (S296).
+
+    The optional reflection index (S296) retrieves the most relevant prior
+    failure lessons for a subject, and the trainer folds them into the
+    reflection's problems so the critique is conditioned on prior lessons.
+    """
+
+    def setUp(self) -> None:
+        self._dir = tempfile.mkdtemp()
+        self._path = os.path.join(self._dir, "train.db")
+
+    def _goal(self):
+        return CoordinationEvalCase(
+            case_id="train-build",
+            steps=(StepSpec("b1", "build one", "build"),),
+            verifier_behaviour={"build": REFUTED},
+        )
+
+    def _reject_gate(self, case, context):
+        from capri_runtime.goal_planner import GoalDecomposer
+        from capri_runtime.plan_acceptance import (
+            PlanProfile, PlanRequirements, verify_plan_acceptance,
+        )
+        plan = GoalDecomposer(lambda gid, ctx: [
+            {"description": st.description, "capability": st.required_capability}
+            for st in case.steps
+        ]).plan(case.case_id)
+        reqs = PlanRequirements(
+            goal_id=case.case_id,
+            required_capabilities={st.required_capability for st in case.steps},
+            time_budget=10.0,
+        )
+        profile = PlanProfile(
+            capabilities={st.required_capability for st in case.steps},
+            estimated_time=50.0,  # exceeds time_budget -> temporal rejection
+        )
+        return verify_plan_acceptance(plan, profile, reqs)
+
+    def _seed_prior_lesson(self, store, agent, capability, critique):
+        claim = ProofClaim(statement="prior", claim_type="logical",
+                           confidence=0.5, claim_id="prior")
+        report = ProofReport(claim_id="prior", statement="prior",
+                             status=REFUTED, score=0.0,
+                             suggested_confidence=0.0, verifier_name="test",
+                             problems=())
+        store.reflect_on_failure(claim, report, agent=agent,
+                                 capability=capability, reflect=lambda *a: critique)
+
+    def test_prior_lesson_folded_into_plan_rejection_reflection(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore()
+        self._seed_prior_lesson(store, "amalfi", "build",
+                               "prior build lesson: timed out on starvation")
+        idx = ReflectionIndex(store)
+        trainer = FleetTrainer(
+            default_fleet(), ledger=ledger, rounds=1,
+            reflection_store=store, plan_gate=self._reject_gate,
+            reflection_index=idx,
+        )
+        captured = []
+        def reflect(claim, report, agent, capability):
+            captured.append(tuple(report.problems))
+            return "critique"
+        trainer.train([self._goal()], verifier=_verifier(self._goal().verifier_behaviour),
+                      reflect=reflect)
+        self.assertTrue(captured)
+        has_lesson = any(
+            "prior build lesson" in p for problems in captured for p in problems
+        )
+        self.assertTrue(has_lesson, "prior lesson should be folded into reflection problems")
+        ledger.close()
+
+    def test_no_index_does_not_fold_lessons(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore()
+        self._seed_prior_lesson(store, "amalfi", "build",
+                               "prior build lesson: timed out on starvation")
+        trainer = FleetTrainer(
+            default_fleet(), ledger=ledger, rounds=1,
+            reflection_store=store, plan_gate=self._reject_gate,
+        )
+        captured = []
+        def reflect(claim, report, agent, capability):
+            captured.append(tuple(report.problems))
+            return "critique"
+        trainer.train([self._goal()], verifier=_verifier(self._goal().verifier_behaviour),
+                      reflect=reflect)
+        no_lesson = all(
+            "prior build lesson" not in p for problems in captured for p in problems
+        )
+        self.assertTrue(no_lesson, "no index means no lessons folded")
+        ledger.close()
+
+    def test_invalid_index_type_rejected(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        with self.assertRaises(FleetTrainingError):
+            FleetTrainer(default_fleet(), ledger=ledger, rounds=1,
+                         reflection_store=ReflectionStore(),
+                         reflection_index="not-an-index")
+        ledger.close()
+
+    def test_index_must_wrap_supplied_store(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore()
+        other = ReflectionStore()
+        other_idx = ReflectionIndex(other)
+        with self.assertRaises(FleetTrainingError):
+            FleetTrainer(default_fleet(), ledger=ledger, rounds=1,
+                         reflection_store=store, reflection_index=other_idx)
+        ledger.close()
+
+    def test_index_without_store_accepted(self) -> None:
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore()
+        idx = ReflectionIndex(store)
+        # Index alone (no store) is allowed; no lessons to fold, runs clean.
+        trainer = FleetTrainer(default_fleet(), ledger=ledger, rounds=1,
+                               reflection_index=idx)
+        report = trainer.train([self._goal()],
+                               verifier=_verifier(self._goal().verifier_behaviour))
+        self.assertIsInstance(report, TrainingReport)
         ledger.close()
 
 
