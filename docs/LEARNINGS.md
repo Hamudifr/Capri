@@ -4149,3 +4149,52 @@ bad-results-type, bad-spec-type). Probe confirmed the PASS/FAIL/PARTIAL
 verdicts and the vague-word guard. Full suite 7575 passed; 120F/9E all
 pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
 regressions from S331.
+
+## LL-125 - Agent Harness Contract: structured observations and error recovery
+
+**What:** ECC's ``agent-harness-construction`` skill improves how an agent
+plans, calls tools, recovers from errors, and converges on completion. Its
+buildable core is the **observation design contract**: every tool response
+should include a ``status`` (success|warning|error), a one-line ``summary``,
+``next_actions``, and ``artifacts`` (file paths / IDs), and every error path
+should carry a root cause hint, a safe retry instruction, and an explicit stop
+condition. Adopted as ``capri_runtime/harness_construction.py``.
+`Observation` captures one tool response in that contract shape and validates
+that its status is one of success / warning / error, that the summary is a
+non-empty single line, that next-actions is a tuple of strings, and that
+artifacts is a tuple of strings. `ToolSpec` captures a tool definition with a
+stable explicit name, a granularity (micro / medium / macro), and an input-shape
+kind. `ErrorRecovery` captures the error contract: a root-cause hint, a
+safe-retry instruction, and an explicit stop condition. `build_observation`
+builds a well-formed `Observation` from a result, a summary, next-actions, and
+artifacts. `select_granularity` selects a tool's granularity from its risk
+level: high-risk operations (deploy, migration, permissions) use micro-tools,
+common edit/read/search loops use medium tools, and macro-tools are used only
+when round-trip overhead is the dominant cost.
+
+**Why:** The skill's principle is that an agent's output quality is constrained
+by **action space, observation, recovery, and context-budget quality** - and the
+observation and recovery contracts are what make a tool response usable by the
+agent at the next step. Turning that into code means "does this tool response
+follow the harness contract?" and "which granularity should this tool have?"
+become computed checks rather than implicit conventions. The **single-line
+summary** rule is the load-bearing part: a summary that spans lines or is empty
+gives the agent nothing to anchor on, so it is rejected - the summary must be a
+concise one-line result. The **granularity rule** matters too: micro-tools for
+high-risk operations minimize blast radius, while macro-tools only pay off when
+round-trip overhead dominates, so `select_granularity` captures that
+cost-aware sizing deterministically. The **error-recovery contract** forces
+every error path to carry a cause hint, a safe retry, and a stop condition - so
+an agent never gets an error without a recovery plan. This complements the
+typed error handling (S328) and cost-aware pipeline (S329): those model the
+error type and the cost of calls; here the contract shapes the tool response and
+its recovery.
+
+**Verification:** 23 tests (success/warning/error observations, list-input
+acceptance, bad status, empty summary, multiline summary rejection, trailing-
+newline summary acceptance, bad next-actions, bad artifacts, string-tuple
+rejection, bad element, bad status, tool spec, empty name, bad granularity,
+default input shape, error-recovery fields, empty-field rejection, three
+granularity mappings, bad risk). Probe confirmed the contract and granularity
+selection. Full suite 7599 passed; 119F/9E all pre-existing env (SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S332.

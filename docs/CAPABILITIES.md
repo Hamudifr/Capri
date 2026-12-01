@@ -5120,3 +5120,10 @@ run integrity.
 - **`IntentSpec(goal, criteria, in_scope, out_of_scope, assumptions)`** - a scoped intent; criteria ids unique and `AC-NNN`.
 - **`verify_spec(spec, results)`** -> `SpecReport(passed, failed, pending, verdict)` - results map criterion id to True/False/"pending"; verdict is FAIL on a required failure, PASS when required criteria pass with nothing pending, else PARTIAL.
 - "Does this change satisfy the intent?" becomes a computed verification against observable criteria. 18 tests; full suite 7575, 120F/9E, zero regressions. Committed this turn.
+
+## S332 - Agent Harness Contract (capri_runtime/harness_construction.py)
+- **`Observation(status, summary, next_actions, artifacts)`** - a tool response following the contract; status is success/warning/error, summary is a non-empty single line.
+- **`ToolSpec(name, granularity, input_shape)`** - a tool definition; granularity is micro/medium/macro.
+- **`ErrorRecovery(root_cause_hint, safe_retry, stop_condition)`** - the error-recovery contract, all fields required.
+- **`build_observation(...)`** and **`select_granularity(risk)`** - build a well-formed observation; risk-based granularity (high→micro, low→medium, overhead→macro).
+- "Does this tool response follow the harness contract?" and "which granularity should this tool have?" become computed checks. 23 tests; full suite 7599, 119F/9E, zero regressions. Committed this turn.
