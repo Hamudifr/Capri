@@ -41,7 +41,7 @@ def validate_webhook_url(value: str) -> str:
         raise DiscordRelayError("invalid Discord webhook configuration") from None
     if (
         parsed.scheme != "https"
-        or parsed.netloc != "discord.com"
+        or parsed.netloc not in {"discord.com", "discord.com:443"}
         or parsed.query
         or parsed.fragment
         or not _WEBHOOK_PATH.fullmatch(parsed.path)

@@ -26,6 +26,10 @@ class DiscordWebhookValidationTests(unittest.TestCase):
     def test_accepts_canonical_discord_webhook_url(self):
         self.assertEqual(discord_relay.validate_webhook_url(WEBHOOK), WEBHOOK)
 
+    def test_accepts_explicit_standard_https_port(self):
+        explicit_port = WEBHOOK.replace("https://discord.com", "https://discord.com:443")
+        self.assertEqual(discord_relay.validate_webhook_url(explicit_port), explicit_port)
+
     def test_rejects_non_discord_or_ambiguous_destinations(self):
         suffix = "/api/webhooks/123456789012345678/" + "a" * 68
         invalid = (
@@ -34,7 +38,6 @@ class DiscordWebhookValidationTests(unittest.TestCase):
             "https://evil.example" + suffix,
             "https://user@discord.com" + suffix,
             "https://discord.com:8443" + suffix,
-            "https://discord.com:443" + suffix,
             "https://localhost" + suffix,
             "https://127.0.0.1" + suffix,
             "https://discord.com" + suffix + "?wait=true",
@@ -167,6 +170,14 @@ class DiscordDeliveryTests(unittest.TestCase):
         run.assert_not_called()
         self.assertNotIn(WEBHOOK, output.getvalue())
 
+    def test_success_output_does_not_include_message_id(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            with patch.object(discord_relay, "deliver", return_value=MESSAGE_ID):
+                result = discord_relay.main()
+        self.assertEqual(result, 0)
+        self.assertNotIn(MESSAGE_ID, output.getvalue())
+
     def test_workflow_uses_secret_and_has_no_public_issue_diagnostic(self):
         workflow = (
             Path(__file__).resolve().parents[1]
@@ -178,6 +189,7 @@ class DiscordDeliveryTests(unittest.TestCase):
         self.assertIn("permissions:\n  contents: read", workflow)
         self.assertIn("capri_runtime.discord_relay", workflow)
         self.assertNotIn("inputs.webhook", workflow)
+        self.assertNotIn("webhook:", workflow)
         self.assertNotIn("gh issue create", workflow)
         self.assertNotIn("Report to Issue", workflow)
 
