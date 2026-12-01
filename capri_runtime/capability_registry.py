@@ -157,6 +157,8 @@ def default_registry() -> CapabilityRegistry:
          "Bounded episodic memory of verbal self-critiques from failed verifications, so the loop learns why a step failed, not just that it did.", "workspace-verified"),
         ("Durable Reflection Store", "durable_reflection_store", "Knowledge", "—",
          "SQLite-backed reflection store so the fleet's learned failure lessons persist across restarts, matching the durable skill ledger.", "workspace-verified"),
+        ("Conformal Calibration", "conformal_calibration", "Knowledge", "—",
+         "Distribution-free risk-controlled trust: calibrate on verdict outcomes so a heuristic confidence score carries a finite-sample false-trust guarantee instead of being blindly trusted.", "workspace-verified"),
         ("Source Adapters", "source_adapters", "Data", "Roadmap: source adapters",
          "Eight source adapters (EDGAR/FRED/BLS/BEA/CFTC/FINRA/CME/ECB) turning payloads into facts.", "workspace-verified"),
         ("Swarm Dispatch", "swarm", "Agents", "Vision §6 fleet",

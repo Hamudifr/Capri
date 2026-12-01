@@ -235,5 +235,72 @@ class RegistryTests(unittest.TestCase):
             verify_claim("not a claim", {})  # type: ignore[arg-type]
 
 
+class ConformalCalibrationGateTests(unittest.TestCase):
+    """The risk-controlled trust gate applied by verify_claim."""
+
+    def _overconfident_calibrator(self):
+        # History: verdicts at confidence 0.9 are right only 60% of the time,
+        # so 0.9 is not trustworthy at the 10% risk level.
+        from capri_runtime.conformal_calibration import ConformalCalibrator
+        cal = ConformalCalibrator(risk_level=0.10)
+        for _ in range(6):
+            cal.record(0.9, True)
+        for _ in range(4):
+            cal.record(0.9, False)
+        return cal
+
+    def test_untrusted_positive_verdict_downgraded(self):
+        cal = self._overconfident_calibrator()
+        claim = ProofClaim(statement="2+2=4", claim_type="numeric", confidence=0.9)
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              calibrator=cal)
+        self.assertEqual(report.status, UNVERIFIABLE)
+        self.assertTrue(any("not trusted" in p for p in report.problems))
+
+    def test_trusted_positive_verdict_passes(self):
+        cal = self._overconfident_calibrator()
+        # Confidence 1.0 is the maximum and stays trusted even under an
+        # overconfident history.
+        claim = ProofClaim(statement="2+2=4", claim_type="numeric", confidence=1.0)
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              calibrator=cal)
+        self.assertEqual(report.status, VERIFIED)
+
+    def test_refuted_verdict_not_gated(self):
+        cal = self._overconfident_calibrator()
+        claim = ProofClaim(statement="2+2=4", claim_type="numeric", confidence=0.9)
+        report = verify_claim(claim, {"expected": 5.0, "independent": 4.0},
+                              calibrator=cal)
+        self.assertEqual(report.status, REFUTED)
+
+    def test_no_calibrator_unchanged(self):
+        claim = ProofClaim(statement="2+2=4", claim_type="numeric", confidence=0.9)
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0})
+        self.assertEqual(report.status, VERIFIED)
+
+    def test_uncalibrated_calibrator_passes_through(self):
+        from capri_runtime.conformal_calibration import ConformalCalibrator
+        cal = ConformalCalibrator(risk_level=0.10)  # no history yet
+        claim = ProofClaim(statement="2+2=4", claim_type="numeric", confidence=0.9)
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              calibrator=cal)
+        self.assertEqual(report.status, VERIFIED)
+
+    def test_bad_calibrator_type_raises(self):
+        claim = ProofClaim(statement="2+2=4", claim_type="numeric", confidence=0.9)
+        with self.assertRaises(ProofError):
+            verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                         calibrator="not-a-calibrator")
+
+    def test_gate_composes_with_self_consistency(self):
+        cal = self._overconfident_calibrator()
+        claim = ProofClaim(statement="2+2=4", claim_type="numeric", confidence=0.9)
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              samples=3, calibrator=cal)
+        # Self-consistency still VERIFIES (all samples agree), but the
+        # calibrated gate downgrades the untrusted confidence.
+        self.assertEqual(report.status, UNVERIFIABLE)
+
+
 if __name__ == "__main__":
     unittest.main()

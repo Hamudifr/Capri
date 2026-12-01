@@ -388,7 +388,8 @@ class ProofVerifierRegistry:
 def verify_claim(claim: ProofClaim, ctx: dict,
                  registry: ProofVerifierRegistry | None = None,
                  *, samples: int | None = None,
-                 verifiers=None) -> ProofReport:
+                 verifiers=None,
+                 calibrator=None) -> ProofReport:
     """Verify a claim with the registry's verifier for its claim_type.
 
     Two optional consensus modes, layered on the resolved registry verifier:
@@ -403,6 +404,16 @@ def verify_claim(claim: ProofClaim, ctx: dict,
 
     ``samples=None`` and ``verifiers=None`` (defaults) keep single-pass
     behavior. If both are set, the diversity ensemble is used.
+
+    ``calibrator`` (a :class:`capri_runtime.conformal_calibration.ConformalCalibrator`)
+    adds a risk-controlled trust gate: the verdict's ``suggested_confidence``
+    is judged against the calibration history, and a verdict the calibrator
+    cannot trust is downgraded to ``UNVERIFIABLE`` rather than passed on. The
+    current claim is judged against history only, never its own score. The
+    verdict is not recorded here - recording requires independent ground truth
+    (whether the claim was actually true), which the caller supplies via
+    :meth:`ConformalCalibrator.record` once known, closing the online
+    conformally-guaranteed calibration loop.
     """
     if type(claim) is not ProofClaim:
         raise ProofError("claim must be a ProofClaim")
@@ -410,13 +421,65 @@ def verify_claim(claim: ProofClaim, ctx: dict,
     if verifiers is not None:
         from .diversity_consensus import DiversityConsensusError, DiversityConsensusVerifier
         try:
-            return DiversityConsensusVerifier(tuple(verifiers)).verify(claim, ctx)
+            report = DiversityConsensusVerifier(tuple(verifiers)).verify(claim, ctx)
         except DiversityConsensusError as exc:
             raise ProofError(str(exc)) from exc
-    if samples is not None:
+    elif samples is not None:
         from .self_consistency import SelfConsistencyError, SelfConsistencyVerifier
         try:
-            return SelfConsistencyVerifier(resolved, samples=samples).verify(claim, ctx)
+            report = SelfConsistencyVerifier(resolved, samples=samples).verify(claim, ctx)
         except SelfConsistencyError as exc:
             raise ProofError(str(exc)) from exc
-    return resolved.verify(claim, ctx)
+    else:
+        report = resolved.verify(claim, ctx)
+    return _calibrated_report(claim, report, calibrator)
+
+
+def _calibrated_report(claim: ProofClaim, report: ProofReport, calibrator) -> ProofReport:
+    """Apply the conformal trust gate to a verdict.
+
+    The verdict is judged against the calibrator's existing history of
+    ``(confidence, correct)`` outcomes. A positive verdict whose confidence
+    the calibrator abstains on is downgraded to ``UNVERIFIABLE``
+    (risk-controlled refusal): the evidence is not strong enough to trust at
+    the requested risk level.
+
+    The verdict is NOT recorded here. Conformal calibration needs
+    independent ground truth (whether the verified claim was actually true),
+    which is only known later - after a goal resolves, an evaluation
+    resolves, or an external check confirms. Recording the verifier's own
+    verdict as "correct" would be circular. The caller records outcomes via
+    :meth:`ConformalCalibrator.record` once ground truth is known, closing
+    the online calibration loop.
+    """
+    if calibrator is None:
+        return report
+    from .conformal_calibration import ConformalCalibrator
+    if not isinstance(calibrator, ConformalCalibrator):
+        raise ProofError("calibrator must be a ConformalCalibrator")
+    # Judge against history only (exchangeability: past outcomes of this
+    # verifier/claim family predict the current one).
+    if calibrator.calibrated and report.status in (VERIFIED, PARTIAL):
+        if not calibrator.is_trusted(report.suggested_confidence):
+            problems = tuple(report.problems) + (
+                f"verdict confidence {report.suggested_confidence:.3f} not "
+                f"trusted by conformal calibrator (risk "
+                f"{calibrator.risk_level:.2f})",
+            )
+            return ProofReport(
+                claim_id=claim.claim_id,
+                statement=claim.statement,
+                status=UNVERIFIABLE,
+                score=report.score,
+                suggested_confidence=report.suggested_confidence,
+                verifier_name=report.verifier_name,
+                evidence_used=report.evidence_used,
+                problems=problems,
+            )
+    # The verdict is NOT recorded here. Conformal calibration needs
+    # independent ground truth (whether the verified claim was actually
+    # true), known only later - after a goal resolves or an evaluation
+    # confirms. Recording the verifier's own verdict as "correct" would be
+    # circular. The caller records outcomes via ConformalCalibrator.record
+    # once ground truth is known, closing the online calibration loop.
+    return report
