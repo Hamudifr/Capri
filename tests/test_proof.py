@@ -302,5 +302,94 @@ class ConformalCalibrationGateTests(unittest.TestCase):
         self.assertEqual(report.status, UNVERIFIABLE)
 
 
+class EvidenceObligationGateTests(unittest.TestCase):
+    """The fail-closed evidence-obligation gate applied by verify_claim."""
+
+    def _claim(self, **kw):
+        base = dict(statement="2+2=4", claim_type="numeric", confidence=1.0,
+                    evidence=("independent",))
+        base.update(kw)
+        return ProofClaim(**base)
+
+    def test_all_must_discharged_stays_verified(self):
+        from capri_runtime.evidence_obligations import EvidenceObligation, RECORD
+        claim = self._claim()
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              obligations=[EvidenceObligation(condition="independent", basis=RECORD)])
+        self.assertEqual(report.status, VERIFIED)
+
+    def test_unmet_must_record_folds_to_partial(self):
+        from capri_runtime.evidence_obligations import EvidenceObligation, RECORD
+        claim = self._claim()
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              obligations=[EvidenceObligation(condition="missing", basis=RECORD)])
+        self.assertEqual(report.status, PARTIAL)
+        self.assertTrue(any("unmet MUST" in p for p in report.problems))
+
+    def test_world_must_without_world_check_folds(self):
+        from capri_runtime.evidence_obligations import EvidenceObligation, WORLD
+        claim = self._claim()
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              obligations=[EvidenceObligation(condition="delivered", basis=WORLD)])
+        self.assertEqual(report.status, PARTIAL)
+
+    def test_world_must_confirmed_by_world_check_stays_verified(self):
+        from capri_runtime.evidence_obligations import EvidenceObligation, WORLD
+        claim = self._claim()
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              obligations=[EvidenceObligation(condition="delivered", basis=WORLD)],
+                              world_check=lambda ob: True)
+        self.assertEqual(report.status, VERIFIED)
+
+    def test_world_must_refuted_by_world_check_folds(self):
+        from capri_runtime.evidence_obligations import EvidenceObligation, WORLD
+        claim = self._claim()
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              obligations=[EvidenceObligation(condition="delivered", basis=WORLD)],
+                              world_check=lambda ob: False)
+        self.assertEqual(report.status, PARTIAL)
+
+    def test_should_obligation_unmet_does_not_fold(self):
+        from capri_runtime.evidence_obligations import EvidenceObligation, RECORD, SHOULD
+        claim = self._claim()
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              obligations=[EvidenceObligation(condition="advisory", basis=RECORD, severity=SHOULD)])
+        self.assertEqual(report.status, VERIFIED)
+
+    def test_refuted_verdict_not_gated(self):
+        from capri_runtime.evidence_obligations import EvidenceObligation, RECORD
+        claim = self._claim()
+        report = verify_claim(claim, {"expected": 5.0, "independent": 4.0},
+                              obligations=[EvidenceObligation(condition="missing", basis=RECORD)])
+        self.assertEqual(report.status, REFUTED)
+
+    def test_no_obligations_unchanged(self):
+        claim = self._claim()
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0})
+        self.assertEqual(report.status, VERIFIED)
+
+    def test_bad_obligations_raises_proof_error(self):
+        claim = self._claim()
+        with self.assertRaises(ProofError):
+            verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                         obligations="not-obligations")
+
+    def test_composes_with_conformal_calibration(self):
+        from capri_runtime.conformal_calibration import ConformalCalibrator
+        from capri_runtime.evidence_obligations import EvidenceObligation, RECORD
+        cal = ConformalCalibrator(risk_level=0.10)
+        for _ in range(6):
+            cal.record(0.9, True)
+        for _ in range(4):
+            cal.record(0.9, False)
+        claim = ProofClaim(statement="2+2=4", claim_type="numeric", confidence=0.9)
+        # Obligations fold VERIFIED -> PARTIAL; conformal then folds the
+        # untrusted PARTIAL -> UNVERIFIABLE.
+        report = verify_claim(claim, {"expected": 4.0, "independent": 4.0},
+                              calibrator=cal,
+                              obligations=[EvidenceObligation(condition="missing", basis=RECORD)])
+        self.assertEqual(report.status, UNVERIFIABLE)
+
+
 if __name__ == "__main__":
     unittest.main()

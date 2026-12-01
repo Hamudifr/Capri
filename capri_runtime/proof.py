@@ -389,7 +389,9 @@ def verify_claim(claim: ProofClaim, ctx: dict,
                  registry: ProofVerifierRegistry | None = None,
                  *, samples: int | None = None,
                  verifiers=None,
-                 calibrator=None) -> ProofReport:
+                 calibrator=None,
+                 obligations=None,
+                 world_check=None) -> ProofReport:
     """Verify a claim with the registry's verifier for its claim_type.
 
     Two optional consensus modes, layered on the resolved registry verifier:
@@ -414,6 +416,16 @@ def verify_claim(claim: ProofClaim, ctx: dict,
     (whether the claim was actually true), which the caller supplies via
     :meth:`ConformalCalibrator.record` once known, closing the online
     conformally-guaranteed calibration loop.
+
+    ``obligations`` (see :mod:`capri_runtime.evidence_obligations`) adds an
+    evidence-obligation gate: the claim must discharge its ``MUST``
+    obligations to be accepted. A ``VERIFIED`` verdict with an unmet ``MUST``
+    obligation is folded down to ``PARTIAL`` (fail-closed). ``RECORD``
+    obligations are settled by the claim's own recorded evidence (its
+    ``evidence`` refs); ``WORLD`` obligations require an independent
+    ``world_check`` against the delivered state and can never be settled by
+    the claim's own record - the spoofing resistance. ``world_check`` is a
+    callable ``(obligation) -> bool``.
     """
     if type(claim) is not ProofClaim:
         raise ProofError("claim must be a ProofClaim")
@@ -432,7 +444,7 @@ def verify_claim(claim: ProofClaim, ctx: dict,
             raise ProofError(str(exc)) from exc
     else:
         report = resolved.verify(claim, ctx)
-    return _calibrated_report(claim, report, calibrator)
+    return _gated_report(claim, report, calibrator, obligations, world_check)
 
 
 def _calibrated_report(claim: ProofClaim, report: ProofReport, calibrator) -> ProofReport:
@@ -482,4 +494,56 @@ def _calibrated_report(claim: ProofClaim, report: ProofReport, calibrator) -> Pr
     # confirms. Recording the verifier's own verdict as "correct" would be
     # circular. The caller records outcomes via ConformalCalibrator.record
     # once ground truth is known, closing the online calibration loop.
+    return report
+
+
+def _gated_report(claim: ProofClaim, report: ProofReport, calibrator,
+                  obligations, world_check) -> ProofReport:
+    """Apply the evidence-obligation gate, then the conformal trust gate.
+
+    Order: evidence admissibility first (can the claim be accepted at all
+    on its obligations?), then confidence trust (is the verdict's confidence
+    trustworthy?). Both gates only constrain - they never inflate a verdict.
+    """
+    report = _obligation_gated_report(claim, report, obligations, world_check)
+    return _calibrated_report(claim, report, calibrator)
+
+
+def _obligation_gated_report(claim: ProofClaim, report: ProofReport,
+                             obligations, world_check) -> ProofReport:
+    """Apply the fail-closed evidence-obligation gate to a verdict.
+
+    A ``VERIFIED`` verdict whose ``MUST`` obligations are not all discharged
+    is folded down to ``PARTIAL`` with a problem note listing the unmet
+    obligations. ``RECORD`` obligations are settled by the claim's own
+    recorded evidence (its ``evidence`` refs); ``WORLD`` obligations need an
+    independent ``world_check`` and are unmet without one. Negative verdicts
+    and ``SHOULD`` obligations are left untouched.
+    """
+    if obligations is None:
+        return report
+    from .evidence_obligations import EvidenceObligationError, check_obligations
+    try:
+        ob_report = check_obligations(
+            obligations,
+            record_evidence={ref: True for ref in claim.evidence},
+            world_check=world_check,
+        )
+    except EvidenceObligationError as exc:
+        raise ProofError(str(exc)) from exc
+    if report.status == VERIFIED and not ob_report.all_must_discharged:
+        unmet = ", ".join(ob.condition for ob in ob_report.unmet_must)
+        problems = tuple(report.problems) + (
+            f"unmet MUST evidence obligation(s): {unmet}",
+        )
+        return ProofReport(
+            claim_id=claim.claim_id,
+            statement=claim.statement,
+            status=PARTIAL,
+            score=report.score,
+            suggested_confidence=report.suggested_confidence,
+            verifier_name=report.verifier_name,
+            evidence_used=report.evidence_used,
+            problems=problems,
+        )
     return report
