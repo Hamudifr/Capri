@@ -161,6 +161,8 @@ def default_registry() -> CapabilityRegistry:
          "Distribution-free risk-controlled trust: calibrate on verdict outcomes so a heuristic confidence score carries a finite-sample false-trust guarantee instead of being blindly trusted.", "workspace-verified"),
         ("Evidence Obligations", "evidence_obligations", "Knowledge", "—",
          "Fail-closed evidence obligations on verification claims: a claim must discharge its MUST obligations to be accepted, and a WORLD obligation needs an independent world-check, so an agent cannot settle world-grounding with its own record.", "workspace-verified"),
+        ("Deterministic Plan Acceptance", "plan_acceptance", "Agents", "—",
+         "Verification-gated plan acceptance: a plan is accepted only when deterministic hard-constraint checks (resources, predicates, capabilities, temporal budget, structure) pass, with an auditable provenance certificate - never on similarity.", "workspace-verified"),
         ("Source Adapters", "source_adapters", "Data", "Roadmap: source adapters",
          "Eight source adapters (EDGAR/FRED/BLS/BEA/CFTC/FINRA/CME/ECB) turning payloads into facts.", "workspace-verified"),
         ("Swarm Dispatch", "swarm", "Agents", "Vision §6 fleet",
