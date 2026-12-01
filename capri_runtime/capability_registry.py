@@ -281,6 +281,8 @@ def default_registry() -> CapabilityRegistry:
          "Policy-gated x402 payment authorization: per-task/per-session budgets, allowlisted recipients, and per-minute/per-hour rate limits, enforced by an immutable payment gate.", "workspace-verified"),
         ("Source-Credibility Research Synthesis", "deep_research_synthesis", "Agents", "Decisions & self-improvement",
          "Deep-research synthesis: sources carry a credibility kind and recency-adjusted score, claims are verified only when cross-referenced across two sources, and an overall confidence level is computed.", "workspace-verified"),
+        ("Deployment Strategy Selector", "deployment_strategy", "Agents", "Decisions & self-improvement",
+         "Deployment-strategy selection: chooses rolling, blue-green, or canary from service criticality, change risk, and traffic-splitting availability, with the matching rollback mode.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
