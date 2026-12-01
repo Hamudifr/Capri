@@ -4518,3 +4518,50 @@ type, synthesize bad element). Probe confirmed the consensus/blocking
 detection, normalization, and completeness. Full suite 7745 passed; 119F/9E all
 pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
 regressions from S339.
+
+## LL-133 - Council Verdict Synthesis: majority, dissent, premise check
+
+**What:** ECC's ``council`` skill convenes four advisors for ambiguous
+decisions - the in-context voice plus Skeptic, Pragmatist, and Critic
+subagents - and synthesizes a verdict that **always includes the strongest
+dissent**, names the consensus, and runs a **premise check** (did the Skeptic
+challenge the question itself). The value is not unanimity; it is making the
+disagreement legible before choosing. Adopted as
+``capri_runtime/council_verdict.py``. `VOICES` is the four-voice panel
+(Architect, Skeptic, Pragmatist, Critic) with each voice's lens.
+`VoicePosition` captures one voice's stance on the decision: a role, a position
+statement, a stance ("for" / "against" / "conditional"), reasoning, the biggest
+risk, and a surprise the other voices may miss. `council_verdict` takes the
+four `VoicePosition`s and returns a `CouncilVerdict`: **recommendation** (the
+majority stance, with a deterministic tie-break for > conditional > against),
+**consensus** (the stance the majority aligns on and how many voices hold it),
+**strongest_dissent** (the positions whose stance differs from the majority,
+always surfaced even when rejected), and **premise_challenged** (whether the
+Skeptic is among the dissenters, i.e. whether the Skeptic challenged the
+question or its framing).
+
+**Why:** The skill's principle is that the value of a council is **not
+unanimity but making the disagreement legible** - and the synthesizer must
+"always include the strongest dissent, even if you reject it." Turning the
+verdict into code means "what is the council's verdict, and what is the strongest
+dissent?" becomes a computed synthesis rather than a hand-written summary. The
+**strongest-dissent rule** is the load-bearing part: the dissenters are computed
+as every position whose stance differs from the majority and returned in full, so
+disagreement can never be hidden in the final verdict - matching the skill's
+guardrail to surface, not average away, disagreement. The **premise check**
+matters too: `premise_challenged` is derived from whether the *Skeptic* is among
+the dissenters, capturing the skill's distinct question of whether the Skeptic
+challenged the question itself rather than just disagreeing with the answer. The
+**deterministic tie-break** ensures a 2-2 split resolves consistently (for >
+conditional > against) rather than depending on iteration order. This complements
+the four-lens team review (S339), which synthesizes consensus concerns across
+roles; here the focus is a single decision's majority recommendation with its
+dissent made explicit.
+
+**Verification:** 16 tests (voice names, position fields, bad role/stance/empty/
+reasoning/risk, majority-for, premise-not-challenged-when-skeptic-aligns,
+tie-breaks-to-for, conditional-majority, against-majority, unanimous-no-dissent,
+incomplete-panel, bad-positions-type, bad-position-element). Probe confirmed the
+majority/dissent/premise logic and the tie-break. Full suite 7760 passed;
+120F/9E all pre-existing env (SQLite session/strategy-host parity,
+cryptanalysis), zero regressions from S340.

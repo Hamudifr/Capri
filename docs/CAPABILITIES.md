@@ -5172,3 +5172,8 @@ run integrity.
 - **`RoleReview(role, first_reaction, concerns, first_action, question)`** - one persona's review.
 - **`synthesize_review(reviews)`** -> `TeamSynthesis(roles_reviewed, consensus_concerns, blocking_count, complete)` - a normalized concern raised by 3+ distinct roles is a blocking consensus concern; `complete` checks all four roles present.
 - "What does the whole team think, and what must block this?" becomes a computed cross-role consensus. 17 tests; full suite 7745, 119F/9E, zero regressions. Committed this turn.
+
+## S340 - Council Verdict Synthesis (capri_runtime/council_verdict.py)
+- **`VOICES` / `VoicePosition(role, position, stance, reasoning, risk, surprise)`** - the Architect/Skeptic/Pragmatist/Critic panel and one voice's stance (for/against/conditional).
+- **`council_verdict(positions)`** -> `CouncilVerdict(recommendation, consensus_stance, consensus_count, strongest_dissent, premise_challenged)` - majority recommendation with a deterministic tie-break, the strongest dissent surfaced, and a skeptic premise check.
+- "What is the council's verdict, and what is the strongest dissent?" becomes a computed synthesis. 16 tests; full suite 7760, 120F/9E, zero regressions. Committed this turn.
