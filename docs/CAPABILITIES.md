@@ -5067,3 +5067,9 @@ run integrity.
 - **`Action(name, sets, resets)`** - one state-store action: fields it sets and fields it resets as a side effect.
 - **`audit_handler(touchpoint, calls, expected_final=None)`** -> `HandlerTrace(steps, final_state, conflicts)` - applies sets/resets in order to compute the final state; flags **Sequential Undo** conflicts (a reset undoes a prior set to a different value) and, with `expected_final`, **Final-state mismatch** conflicts. `verdict` is `BUG (sequential undo)` or `OK`.
 - "Does this handler actually do what the button promises?" becomes a computed trace over ordered set/reset effects. 17 tests; full suite 7410, 119F/9E, zero regressions. Committed this turn.
+
+## S323 - Contract-First Validator (capri_runtime/contract_first.py)
+- **`FieldSpec(name, type, required, nullable, enum, minimum, maximum)`** - one field's contract (types: string/number/integer/boolean; bool kept distinct from integer/number).
+- **`Contract(name, fields)`** - an ordered collection of unique field specs with a `required_names` view.
+- **`validate_payload(payload, contract)`** -> `ValidationReport(contract, violations)` - collects all violations (`missing`, `type`, `null_not_allowed`, `enum`, `minimum`, `maximum`); `valid` and `by_field` grouping.
+- "Does this payload satisfy the contract?" becomes a computed list of violations. 21 tests; full suite 7431, 119F/9E, zero regressions. Committed this turn.

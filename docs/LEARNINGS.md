@@ -3752,3 +3752,48 @@ rejection). Probe confirmed the New-Email bug, the same-value negative, the
 multi-set case, and the mismatch. Full suite 7410 passed; 119F/9E all
 pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
 regressions from S322.
+
+## LL-116 - Contract-First Validator: the machine-checkable schema
+
+**What:** ECC's ``contract-first`` skill coordinates frontend/backend or
+service-to-service work through one authoritative, machine-checkable contract
+(JSON Schema / OpenAPI), so consumers and providers verify against the same
+artifact and field drift is caught at the boundary. Its buildable core is that
+**runtime schema validation**: the contract declares each field's type,
+whether it is required, whether it is nullable, its allowed enum values, and
+its numeric bounds, and a payload is validated against that contract, reporting
+every violation. Adopted as ``capri_runtime/contract_first.py``. `FieldSpec`
+describes one field (type, required, nullable, enum, minimum, maximum);
+`Contract` is an ordered collection of field specs with unique names and a
+`required_names` view. `validate_payload` checks a payload against the contract
+and returns a `ValidationReport` listing `Violation`s (each with a field and a
+code: ``missing``, ``type``, ``null_not_allowed``, ``enum``, ``minimum``,
+``maximum``) plus a boolean ``valid`` and a ``by_field`` grouping. Types are
+``string`` / ``number`` / ``integer`` / ``boolean``.
+
+**Why:** The skill's principle is that an interface is only trustworthy when
+**both sides verify against the same artifact** - a cast or a handwritten copy
+of a shape can hide incompatible runtime data, and "did both sides pass their
+own tests?" is not the same as "did both sides pass against the same contract."
+Turning the contract into code means "does this payload satisfy the contract?"
+becomes a computed list of violations rather than a manual shape check. The
+**type strictness** is load-bearing: ``bool`` is kept distinct from
+``integer``/``number`` (Python's ``bool`` is a subclass of ``int``, so a naive
+``isinstance`` check would silently accept a boolean as a number), matching the
+skill's rule that a cast must not hide incompatible runtime data. The
+**collect-all-violations** behavior matters too: validating one field at a time
+hides the full picture, so the validator reports every offending field in one
+pass, and unknown extra fields are correctly **not** violations (the contract
+constrains what it defines, it does not forbid what it does not). This
+complements config-health (S313) and accessibility (S309): those validate
+configuration and a11y, this validates a declared contract at a serialization
+boundary.
+
+**Verification:** 21 `ContractFirst` tests (valid payload, missing required,
+optional missing OK, wrong type, null-not-allowed, nullable accepts None,
+enum violation, below-minimum, above-maximum, multiple violations collected,
+extra fields ignored, bool-not-integer, bool-not-number, int-is-number,
+string-not-number, `by_field` grouping, `required_names`, invalid-input
+rejection). Probe confirmed the full violation matrix and the type strictness.
+Full suite 7431 passed; 119F/9E all pre-existing env (SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S323.
