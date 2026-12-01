@@ -4198,3 +4198,47 @@ default input shape, error-recovery fields, empty-field rejection, three
 granularity mappings, bad risk). Probe confirmed the contract and granularity
 selection. Full suite 7599 passed; 119F/9E all pre-existing env (SQLite
 session/strategy-host parity, cryptanalysis), zero regressions from S332.
+
+## LL-126 - Evidence-Backed Component Classification: DAILY vs LIBRARY
+
+**What:** ECC's ``agent-sort`` skill trims a large bundle to what a project
+actually needs by classifying components (skills, commands, rules, hooks,
+extras) into two buckets - ``DAILY`` (load every session) and ``LIBRARY`` (keep
+accessible but not loaded by default) - using **evidence from the actual
+codebase** rather than generic preference. Its buildable core is that
+**classification model**: each component carries a path, a type, a repo
+evidence citation, and a ``matched`` flag recording whether the evidence
+confirms the matching stack is active. Adopted as
+``capri_runtime/agent_sort.py``. `Component` captures one candidate surface;
+`classify_component` decides a bucket deterministically: **DAILY when the
+component's matching stack is confirmed by repo evidence (``matched`` true
+with a non-empty citation) or the component is general enough for every
+session; otherwise LIBRARY.** `build_evidence_table` turns a list of
+`Component`s into a deterministic DAILY/LIBRARY `ClassificationPlan`,
+preserving input order and reporting counts, and `verify_plan` checks a plan
+against expected counts.
+
+**Why:** The skill's principle is that the goal is not to guess what "feels
+useful" but to **classify with evidence from the actual codebase** - file
+extensions, package managers, framework configs, CI/hook configs. Turning the
+classifier into code means "does this repo actually use this component?"
+becomes a computed, evidence-backed classification rather than a hand-curated
+guess. The **citation requirement** is the load-bearing part: a DAILY decision
+must cite concrete repo evidence, so a component whose matching stack is flagged
+``matched`` but carries no citation is demoted to LIBRARY - the evidence must be
+present, not merely assumed. The **two-bucket model** matters too: LIBRARY does
+not mean "delete", it means "keep accessible without loading by default", so
+the classification preserves reachability while trimming the default surface.
+This complements the capability registry (S283+): the registry records what
+capabilities exist; here the classifier decides which of them are DAILY-loaded
+versus LIBRARY-reachable for a specific repo stack.
+
+**Verification:** 23 tests (component fields, empty path/type, bad evidence,
+bad matched, bad general, matched-with-citation DAILY, off-stack LIBRARY,
+general DAILY, matched-without-citation LIBRARY, no-evidence LIBRARY,
+classify-bad-type, evidence-table split, order preservation, counts, empty
+table, bad-table type, bad element, verify-plan ok/daily-mismatch/
+library-mismatch, bad count type, bad plan type). Probe confirmed the
+classification, the plan split, and verification. Full suite 7622 passed;
+119F/9E all pre-existing env (SQLite session/strategy-host parity,
+cryptanalysis), zero regressions from S333.

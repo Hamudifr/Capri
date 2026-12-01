@@ -5127,3 +5127,10 @@ run integrity.
 - **`ErrorRecovery(root_cause_hint, safe_retry, stop_condition)`** - the error-recovery contract, all fields required.
 - **`build_observation(...)`** and **`select_granularity(risk)`** - build a well-formed observation; risk-based granularity (high→micro, low→medium, overhead→macro).
 - "Does this tool response follow the harness contract?" and "which granularity should this tool have?" become computed checks. 23 tests; full suite 7599, 119F/9E, zero regressions. Committed this turn.
+
+## S333 - Evidence-Backed Component Classification (capri_runtime/agent_sort.py)
+- **`Component(path, type, evidence, matched, general)`** - a candidate surface with its repo evidence and a matched flag.
+- **`classify_component(component)`** -> `DAILY` / `LIBRARY` - DAILY when the matching stack is confirmed by a cited evidence or the component is general; else LIBRARY.
+- **`build_evidence_table(components)`** -> `ClassificationPlan(daily, library)` - deterministic split preserving order, with counts.
+- **`verify_plan(plan, expected_daily, expected_library)`** - checks a plan against expected counts.
+- "Does this repo actually use this component?" becomes a computed, evidence-backed classification. 23 tests; full suite 7622, 119F/9E, zero regressions. Committed this turn.
