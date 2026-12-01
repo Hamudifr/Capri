@@ -5209,3 +5209,10 @@ run integrity.
 - **`detect_injection(text)`** -> flagged agent-directed phrases (ticket content is untrusted data, not instructions).
 - **`workflow_comment(step, ...)`** -> standard progress comments for start/branch/tests/pr/done.
 - "Is this transition legal, and what does this ticket actually require?" become deterministic answers. 22 tests; full suite 7911, 119F/9E, zero regressions. Committed this turn.
+
+## S346 - Latency Critical Systems (capri_runtime/latency_critical_systems.py)
+- **`percentile(values, p)`** -> the p-th percentile via linear interpolation; **`latency_stats(values)`** -> `LatencyStats(p50, p95, p99, mean, min, max)`.
+- **`check_freshness(age, max_age)`** -> is the datum within its freshness budget.
+- **`queue_status(depth, high_watermark)`** -> `QueueStatus` with ok/warning/critical backpressure.
+- **`slo_check(p95, budget)`** -> `SLOResult(met, margin)`; **`latency_report(...)`** -> a combined health view.
+- "Is this latency-sensitive path healthy?" becomes a computed report. 27 tests; full suite 7938, 119F/9E, zero regressions. Committed this turn.

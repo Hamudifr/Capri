@@ -4804,3 +4804,49 @@ and dedup, the keyword detection, the injection guard, and the comments. Full
 suite 7911 passed; 119F/9E all pre-existing env (host-runtime, durable-worker,
 coordinator, SQLite session/strategy-host parity, cryptanalysis), zero
 regressions from S345.
+
+## LL-139 - Latency Critical Systems: percentiles, freshness, and SLOs
+
+**What:** ECC's ``latency-critical-systems`` skill optimizes and verifies
+latency-sensitive systems by tracking p50/p95/p99 latency, freshness age, and
+queue depth, mapping hot paths, and running live readbacks. Its buildable core
+is the **metrics and status decisions** behind those readbacks:
+``capri_runtime/latency_critical_systems.py``. ``percentile`` computes the
+p-th percentile of a latency series with linear interpolation (the standard
+method: the sorted value at rank ``p/100 * (n - 1)``, interpolated between
+neighbors), and ``latency_stats`` returns p50/p95/p99 plus mean/min/max.
+``freshness_age`` computes a datum's age and ``check_freshness`` compares it
+against a freshness budget. ``queue_status`` classifies queue depth against a
+high-watermark into ``ok`` (below 70%), ``warning`` (70% to the watermark), or
+``critical`` (at or above the watermark, i.e. backpressure). ``slo_check``
+checks whether p95 meets a budget (returning the margin), and
+``latency_report`` combines the latency stats, freshness, queue, and SLO into a
+single health view that is ``healthy`` only when the SLO is met, the datum is
+fresh, and the queue is not in a critical state.
+
+**Why:** The skill's principle is to **split the metrics, not collapse them into
+"fast"** - each signal (latency percentiles, freshness, queue depth) answers a
+different question and fails differently. Turning it into code means "is this
+path healthy?" becomes a computed, deterministic report rather than a vibe. The
+**percentile method** is the load-bearing detail: p95/p99 are only meaningful if
+computed consistently, and linear interpolation is the standard, reproducible
+choice (a wrong method silently shifts the percentile). The **three-way queue
+status** matters because a queue approaching its watermark is a warning while
+reaching it is critical backpressure - collapsing them loses the early-warning
+signal. The **combined report** is the point: a path can pass on latency yet be
+stale (a fast but old cache) or backpressured, so health requires all three
+checks to pass. This complements the delivery gate (S325) and the inventory
+planning (S344): the gate governs release, the planning sizes inventory, and
+here the concern is verifying realtime behavior.
+
+**Verification:** 27 tests (percentile interpolation at p50/p95/p99 and the
+0/100 bounds, single- and two-element edge cases, empty and out-of-range
+rejects, full latency stats with mean/min/max, negative-value reject, freshness
+age and at-budget boundary, queue ok/warning/critical with depth/watermark
+recorded and bad-input rejects, SLO met/breach/at-budget with margin and bad
+input, and the combined report healthy and each of SLO-breach, stale, and
+queue-critical unhealthy, plus a warning-queue report that stays healthy). Probe
+confirmed the percentile arithmetic, the stats, the freshness/queue/SLO checks,
+and the combined health logic. Full suite 7938 passed; 119F/9E all pre-existing
+env (host-runtime, durable-worker, coordinator, SQLite session/strategy-host
+parity, cryptanalysis), zero regressions from S346.
