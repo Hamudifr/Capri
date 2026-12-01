@@ -4384,3 +4384,46 @@ full decision grid, bad critical, bad risk, bad traffic_splitting). Probe
 confirmed the decision grid and rollback modes. Full suite 7686 passed; 119F/9E
 all pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
 regressions from S336.
+
+## LL-130 - UI Visual Audit Scoring: 10 dimensions + slop detection
+
+**What:** ECC's ``design-system`` skill generates and audits visual systems. Its
+buildable core is the **visual audit**: score the UI across 10 dimensions
+(0-10 each) - color consistency, typography hierarchy, spacing rhythm,
+component consistency, responsive behavior, dark mode, animation,
+accessibility, information density, polish - where each dimension gets a score,
+specific examples, and a fix, then a slop-pattern check that flags generic
+AI-generated design patterns. Adopted as
+``capri_runtime/design_system_audit.py``. `DimensionScore` captures one
+dimension's audit: a canonical name, a 0-10 score, example strings, and a fix.
+`DIMENSIONS` names the ten canonical dimensions. `audit_ui` takes a collection
+of `DimensionScore`s and returns an `AuditReport` with the per-dimension
+scores, the **total** (sum across dimensions, 0-100), the **average** (0-10),
+and a **verdict**: "strong" when the average is >= 8, "adequate" when >= 6,
+else "needs-work". `SLOP_PATTERNS` names the canonical AI-slop patterns, and
+`check_slop` checks which canonical patterns appear in a collection of observed
+patterns, returning a `SlopReport` with the detected patterns and whether any
+were found.
+
+**Why:** The skill's principle is that visual consistency is not a gut-feel
+judgment but a **scored audit** - the same 10 dimensions scored the same way,
+each with evidence and a fix, so "how consistent is this UI?" has a computed
+answer. Turning the audit into code means the consistency score and its verdict
+are derived from the dimension scores rather than asserted. The **10-dimension
+rubric** is the load-bearing part: scoring only a subset still yields a valid
+total and average over whatever dimensions were audited, and duplicate
+dimensions are rejected so a dimension cannot be double-counted to inflate the
+score. The **slop detection** matters too: `check_slop` checks observed patterns
+against the canonical AI-slop set in a fixed order, so "does this UI show
+generic AI-generated patterns?" is a deterministic, reproducible check rather
+than a vague impression. This complements the weighted scorecard (S330), which
+scores entities against a weighted rubric; here the rubric is a fixed 10-point
+visual audit with a slop overlay specific to UI design.
+
+**Verification:** 21 tests (valid dimension, bad name, score out of range,
+score not int, bad examples, bad fix, strong/needs-work/adequate audits, high
+boundary, partial subset, empty audit, duplicate dimension, bad scores type,
+bad score element, slop detected, slop clean, slop order, all detected, slop bad
+input, ten dimensions). Probe confirmed the totals, verdict thresholds, and
+slop detection. Full suite 7707 passed; 119F/9E all pre-existing env (SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S337.

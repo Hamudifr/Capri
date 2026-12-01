@@ -5154,3 +5154,9 @@ run integrity.
 - **`rollback_mode(strategy)`** - the rollback mechanism for rolling (progressive re-deploy), blue-green (instant switch-back), or canary (traffic re-route).
 - **`select_strategy(critical, risk, traffic_splitting)`** -> `DeploymentPlan(strategy, rollback, rationale)` - critical -> blue-green; high-risk -> canary if traffic-splitting, else blue-green; otherwise rolling.
 - "Which deployment strategy should I use, and how do I roll it back?" becomes a computed decision. 17 tests; full suite 7686, 119F/9E, zero regressions. Committed this turn.
+
+## S337 - UI Visual Audit Scoring (capri_runtime/design_system_audit.py)
+- **`DimensionScore(name, score, examples, fix)`** - one dimension's audit; name is one of the 10 canonical dimensions, score is 0-10.
+- **`audit_ui(scores)`** -> `AuditReport(scores, total, average, verdict)` - total (0-100), average (0-10), and a strong/adequate/needs-work verdict.
+- **`SLOP_PATTERNS`** and **`check_slop(observed)`** -> `SlopReport(detected)` - which canonical AI-slop patterns were observed, in canonical order.
+- "How consistent is this UI, and does it show AI-slop?" becomes a computed, scored audit. 21 tests; full suite 7707, 119F/9E, zero regressions. Committed this turn.
