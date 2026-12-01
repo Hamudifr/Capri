@@ -3297,3 +3297,42 @@ variant/recovery recording, default failure mode, bounded FIFO, first-use-order
 variant list, invalid-input rejection). Probe confirmed the full decision tree,
 the recovery table, and session behavior. Full suite 7349 tests, 7F/113E, zero
 regressions.
+
+## LL-105 - Content-Hash File Cache: path-independent, auto-invalidating
+
+**What:** ECC's ``content-hash-cache-pattern`` skill caches expensive
+file-processing results using a **SHA-256 content hash** as the cache key.
+Unlike path-based caching, content hashing survives file moves/renames and
+auto-invalidates when content changes: a rename is a cache hit, a content
+change produces a new key and so a miss. Its buildable core is the **cache**:
+the content hash as the key, ``{hash}`` storage for O(1) lookup, a frozen
+entry, a service-layer wrapper that keeps the processing function pure, and
+graceful corruption handling (an invalid entry is a miss, never a crash).
+Adopted as ``capri_runtime/content_hash_cache.py``. `content_hash` computes the
+SHA-256 of bytes (with `hash_reader` for streaming large inputs).
+`ContentHashCache` stores entries keyed by content hash - in memory, or
+file-backed as ``{hash}.json`` - and reports hits and misses. The service
+layer `extract_with_cache` wraps a pure compute function: cache check, then
+compute-and-store on a miss, with the compute function never knowing about the
+cache.
+
+**Why:** The skill's principle is that the **cache key should be content
+identity, not path**. A path-based cache breaks on rename and never invalidates
+on edit; a content hash makes both correct automatically - the cache key
+*is* the thing whose change should invalidate the entry. Turning this into a
+deterministic module means caching decisions are inspectable: the key is
+content, a hit/miss is counted, a rename is provably a hit, a content change
+provably a miss, and corruption degrades to a miss rather than crashing the
+pipeline. The service-layer wrapper preserves SRP - the compute function stays
+pure and cache-agnostic, so caching can be added to existing pure functions
+without modifying them. This is a general, reusable runtime primitive the
+fleet can use for any expensive deterministic processing.
+
+**Verification:** 21 `ContentHashCache` tests (hash determinism and
+str/bytes equality, streaming `hash_reader`, in-memory put/get/hit/miss,
+path-independent rename hit, auto-invalidation on change, size and clear,
+file-backed persistence across instances, corruption-as-miss, invalid-input
+rejection, service-layer miss-then-hit and bypass, frozen-entry validation).
+Probe confirmed the rename/change semantics, the counters, the service layer
+computing once, and corruption handling. Full suite 7370 tests, 7F/113E, zero
+regressions.

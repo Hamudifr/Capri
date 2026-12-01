@@ -5003,3 +5003,9 @@ run integrity.
 - **`recovery_for(failure_mode)`** - maps each `FailureMode` (loop_churn, repeated_retries, merge_queue_stall, cost_drift) to its ordered recovery actions.
 - **`LoopSession(max_size=)`** - `run(need, ...)` selects and records a `LoopRun` (need, variant, failure_mode, recovery); `all`, `count`, `variants_used`.
 - "Which loop, and what to do on failure" becomes a checkable, deterministic answer. 23 tests; full suite 7349, 7F/113E, zero regressions. Committed this turn.
+
+## S312 - Content-Hash File Cache (capri_runtime/content_hash_cache.py)
+- **`content_hash(data)`** - SHA-256 hex of bytes/str; **`hash_reader(read_chunk)`** - streaming SHA-256 for large inputs.
+- **`ContentHashCache(cache_dir=None)`** - in-memory or file-backed (`{hash}.json`); `get`/`put`/`put_value`/`clear`; counts `hits`/`misses`; corruption degrades to a miss.
+- **`extract_with_cache(compute_fn, source_path, file_hash, cache=, cache_enabled=)`** - service layer (cache check -> compute -> store) wrapping a pure compute function.
+- Cache key is content identity (rename = hit, change = miss). 21 tests; full suite 7370, 7F/113E, zero regressions. Committed this turn.
