@@ -4944,3 +4944,9 @@ run integrity.
 - **`Hypothesis(hypothesis_id, claim, status, confidence, support, contrad, falsifier)`** - a claim with the evidence supporting/contradicting it, a falsifier, and a status.
 - **`InvestigationCase(case_id, question, *, max_evidence=32, max_hypotheses=32)`** - bounded two-record system. `add_evidence`, `add_hypothesis`, `add_support(evidence_id, hypothesis_id)`, `add_contradiction(...)`, `verify`/`falsify`/`set_hypothesis_status`, `evidence`/`hypothesis`/`evidence_all`/`hypotheses`/`verdicts`. Bounded FIFO; evicting evidence drops it from hypotheses' support.
 - Structural honesty under sparse input: a blocked original is not a disproved hypothesis; support tracked separately from contradiction; every claim carries its falsifier. 15 tests; full suite 7202, 7F/113E, zero regressions. Committed this turn.
+
+## S303 - Self-Evaluation Scorecard (capri_runtime/self_evaluation.py)
+- **`Axis`** - enum: accuracy / completeness / clarity / actionability / conciseness.
+- **`AxisScore(axis, score, evidence)`** - one axis's score (1-5) with its evidence. Enforces the evidence rule: any score below 5 must cite concrete evidence; a 5 may carry empty evidence.
+- **`SelfEvaluation(task, summary, axis_scores, improvements, self_check)`** - a complete scorecard. Requires all five axes exactly once. `overall` is the simple average rounded to 1 decimal (computed, never self-contradictory). `score_for(axis)`; `weak_axes()` returns axes scored <= 3.
+- Reflection made self-critical: a validated, evidence-backed rating that catches omissions and overconfidence before the user has to. 12 tests; full suite 7214, 7F/113E, zero regressions. Committed this turn.

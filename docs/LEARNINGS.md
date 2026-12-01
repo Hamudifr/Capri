@@ -2991,3 +2991,36 @@ evicted-evidence-dropped-from-support, missing-id and bounds rejection).
 Probe confirmed support/contradiction linkage, terminal verdicts, and that a
 blocked evidence item leaves a hypothesis open. Full suite 7202 tests, 7F/113E,
 zero regressions.
+
+## LL-96 - Self-Evaluation Scorecard: the 5-axis rubric with the evidence rule
+
+**What:** ECC's ``agent-self-evaluation`` skill pauses after a non-trivial task
+and rates the output on five axes — **accuracy, completeness, clarity,
+actionability, conciseness** — each scored 1-5 with concrete evidence. Its
+load-bearing rule is the **Evidence Rule**: every score below 5 MUST cite
+specific evidence ("show the gap, don't just name it"); a 5 requires proving
+there is nothing to improve. Adopted as ``capri_runtime/self_evaluation.py``.
+`AxisScore` is one axis's score plus its evidence and enforces the rule at
+construction. `SelfEvaluation` is a complete scorecard that requires all five
+axes exactly once, carries a one-line summary, ranked improvements, and a
+self-check, and computes the **overall** as the simple average rounded to one
+decimal — so the headline score is never self-contradictory with the axis
+scores. `weak_axes()` returns the axes scored 3 or below (the ones to improve).
+
+**Why:** This is reflection made *self-critical*. The earlier reflection work
+(S290) records what went wrong; the instinct work (S299) turns lessons into
+rules; but none of it rates the *deliverable itself* against a structured
+rubric. The 5-axis scorecard closes that gap: it catches omissions, flags
+overconfidence, and surfaces improvement areas *before* the user has to, with
+the evidence rule preventing the classic failure mode of "everything is a 5"
+(self-congratulation rather than evaluation). Making it a validated record means
+a self-evaluation is inspectable and consistent, not a vague impression. This
+completes the reflective layer of the self-improvement stack: record →
+calibrate → retrieve → decide → investigate → **self-rate**.
+
+**Verification:** 12 `SelfEvaluation` tests (axis-score validation, the evidence
+rule for scores below 5, score-5-allows-empty-evidence, overall computation and
+rounding, all-five-axes and duplicate-axis enforcement, `score_for` /
+`weak_axes`, invalid-input rejection). Probe confirmed a 4.6 good evaluation
+and a 2.8 weak evaluation surfacing its four weak axes. Full suite 7214 tests,
+7F/113E, zero regressions.
