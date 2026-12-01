@@ -295,6 +295,8 @@ def default_registry() -> CapabilityRegistry:
          "Santa-method dual-review gate: two independent reviews ship only when both pass, otherwise merged issues drive a fix-and-re-review loop that escalates after a cap.", "workspace-verified"),
         ("Locale Key Sync Diff", "i18n_sync", "Agents", "Decisions & self-improvement",
          "i18n locale drift detection: diffs a reference locale against targets into missing, extra (orphan), and stale keys, with an overall in-sync report.", "workspace-verified"),
+        ("Hookify Rule Engine", "hookify_rules", "Agents", "Decisions & self-improvement",
+         "Hookify rule engine: parses markdown-frontmatter rules and matches bash/file/prompt/stop events by regex or conditions, returning warn/block triggers.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
