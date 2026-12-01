@@ -275,6 +275,8 @@ def default_registry() -> CapabilityRegistry:
          "Acceptance-criteria spec with observable criteria: vague wording rejected, required vs optional priority, and a verifier that turns 'does this satisfy the intent' into a computed PASS/FAIL/PARTIAL.", "workspace-verified"),
         ("Agent Harness Contract", "harness_construction", "Agents", "Decisions & self-improvement",
          "Agent harness contract: every tool response carries status/summary/next_actions/artifacts, an error-recovery contract with cause hint + safe retry + stop condition, and risk-based tool-granularity selection.", "workspace-verified"),
+        ("Evidence-Backed Component Classification", "agent_sort", "Agents", "Decisions & self-improvement",
+         "Evidence-backed DAILY/LIBRARY classification: components carry repo evidence and a matched flag, and a deterministic classifier splits a bundle into always-loaded vs searchable buckets with a verifiable plan.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
