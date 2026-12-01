@@ -5177,3 +5177,9 @@ run integrity.
 - **`VOICES` / `VoicePosition(role, position, stance, reasoning, risk, surprise)`** - the Architect/Skeptic/Pragmatist/Critic panel and one voice's stance (for/against/conditional).
 - **`council_verdict(positions)`** -> `CouncilVerdict(recommendation, consensus_stance, consensus_count, strongest_dissent, premise_challenged)` - majority recommendation with a deterministic tie-break, the strongest dissent surfaced, and a skeptic premise check.
 - "What is the council's verdict, and what is the strongest dissent?" becomes a computed synthesis. 16 tests; full suite 7760, 120F/9E, zero regressions. Committed this turn.
+
+## S341 - Dual-Review Verdict Gate (capri_runtime/santa_method.py)
+- **`Review(verdict, checks, critical_issues, suggestions)`** - one reviewer's typed assessment; verdict is PASS or FAIL.
+- **`santa_verdict(review_b, review_c)`** -> `SantaResult(verdict, issues, suggestions)` - NICE only when both pass; otherwise NAUGHTY with merged, deduplicated critical issues and suggestions.
+- **`resolve_convergence(rounds, max_iterations)`** -> `ConvergenceOutcome(status, iterations, final_issues)` - ships at the first NICE round, else escalates after the cap.
+- "Do both independent reviewers pass, and does the loop converge or escalate?" becomes a computed gate. 19 tests; full suite 7780, 119F/9E, zero regressions. Committed this turn.

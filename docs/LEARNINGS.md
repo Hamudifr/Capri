@@ -4565,3 +4565,52 @@ incomplete-panel, bad-positions-type, bad-position-element). Probe confirmed the
 majority/dissent/premise logic and the tie-break. Full suite 7760 passed;
 120F/9E all pre-existing env (SQLite session/strategy-host parity,
 cryptanalysis), zero regressions from S340.
+
+## LL-134 - Dual-Review Verdict Gate: both must pass, then converge or escalate
+
+**What:** ECC's ``santa-method`` skill is a multi-agent adversarial verification
+framework: a generator produces output, **two independent reviewers with the
+same rubric** review it with no shared context, and the output ships only when
+**both** reviewers pass ("NICE"); otherwise it is "NAUGHTY" and enters a
+fix-and-re-review convergence loop, escalating to a human after a maximum number
+of iterations. The core insight: a single agent reviewing its own output shares
+the biases that produced it; two independent reviewers break that failure mode,
+and if only one catches an issue, that issue is real. Adopted as
+``capri_runtime/santa_method.py``. `Review` captures one reviewer's typed
+assessment: a verdict ("PASS" / "FAIL"), the per-criterion checks, the critical
+issues (blockers), and non-blocking suggestions. `santa_verdict` takes the two
+independent `Review`s and returns a `SantaResult`: "NICE" when both pass,
+otherwise "NAUGHTY" with the **merged, deduplicated** critical issues and
+suggestions from both reviewers - so an issue caught by only one reviewer is
+still surfaced. `resolve_convergence` takes the sequence of per-round
+`SantaResult`s from the fix-and-re-review loop and returns a
+`ConvergenceOutcome`: "shipped" at the first round that is NICE, otherwise
+"escaped" (escalated to human) after the rounds are exhausted, capped at
+``max_iterations``.
+
+**Why:** The skill's principle is that **both reviewers must pass, with no
+partial credit** - if only one reviewer catches an issue, that issue is real,
+and the other reviewer's blind spot is exactly the failure mode the method
+exists to eliminate. Turning the gate into code means "do both independent
+reviewers pass, and does the loop converge or escalate?" becomes a computed
+gate rather than a manual check. The **both-must-pass rule** is the load-bearing
+part: NICE requires both reviews to be PASS, so a single FAIL makes the output
+NAUGHTY - there is no averaging or partial credit. The **merge-and-dedupe**
+matters too: when the output is NAUGHTY, the critical issues from *both*
+reviewers are merged and deduplicated, so an issue caught by only one reviewer
+is still in the fix list rather than lost to the other reviewer's blind spot.
+The **convergence cap** ensures the loop ships at the first NICE round or
+escalates after ``max_iterations`` rather than looping forever. This complements
+the council verdict (S340), which synthesizes a decision from four voices; here
+the concern is verifying a single output against two independent reviewers before
+it ships.
+
+**Verification:** 19 tests (review pass, bad verdict/checks/check-element/issues,
+both-pass-nice, one-fail-naughty, both-fail-merge-dedupe, suggestions-merged,
+single-reviewer-issue-surfaced, santa-verdict-bad-input, shipped-first-round,
+shipped-after-fix, escalated-when-never-nice, escalated-final-issues,
+max-iterations-cap, convergence-bad-rounds, convergence-bad-max-iterations,
+convergence-bad-element). Probe confirmed the gate, dedup, and the
+shipped/escalated convergence. Full suite 7780 passed; 119F/9E all pre-existing
+env (SQLite session/strategy-host parity, cryptanalysis), zero regressions from
+S341.
