@@ -307,6 +307,8 @@ def default_registry() -> CapabilityRegistry:
          "Freight-exception core: three-axis severity classification, eat-the-cost vs fight-the-claim thresholds, escalation triggers, and priority sequencing.", "workspace-verified"),
         ("MCP Dependency Review", "mcp_dependency_review", "Agents", "Decisions & self-improvement",
          "MCP config review core: static classification of package/image selectors (SAFE/HIGH/MEDIUM/REVIEW) and package extraction from runner commands, without executing servers.", "workspace-verified"),
+        ("Network Config Validation", "network_config_validation", "Infrastructure", "Infrastructure & operations",
+         "Network-config pre-flight core: dangerous-command detection, duplicate-IP and subnet-overlap checks, VTY management-plane checks, security hygiene, and stale ACL/route-map/prefix-list references.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
