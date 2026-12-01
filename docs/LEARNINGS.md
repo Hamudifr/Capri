@@ -3412,3 +3412,44 @@ wildcard itself never shadowed, no-wildcard clean, empty scan, candidate
 ranking and typing, invalid-input rejection). Probe confirmed the duplicate and
 shadow classifications, the candidate list, and the error paths. Full suite 7397
 tests, 7F/113E, zero regressions.
+
+## LL-108 - Connections Optimizer Scorer: the signal scoring model
+
+**What:** ECC's ``connections-optimizer`` skill reorganizes a social graph
+with review-first pruning: it scores each connection with **positive signals**
+(reciprocity, recent activity, priority alignment, bridge value, role
+relevance, engagement, responsiveness) and **negative signals** (disappeared
+account, stale one-way follow, off-priority topic, low-value noise, repeated
+non-response, no follow-back), then classifies each into a **prune**, **review**,
+or **keep** queue. The classification is **gated by a mode** -
+``light-pass``, ``default``, or ``aggressive`` - which adjusts the prune/keep
+thresholds. Its buildable core is that **scoring model**: a deterministic net
+score from the signals, classified against mode-specific thresholds, producing
+a ranked review pack. Adopted as ``capri_runtime/connections_optimizer.py``.
+`ConnectionSignals` captures a connection's signal values. `score_connection`
+computes a weighted net score (mutuals are penalized less than one-way follows
+for a missing follow-back) and classifies it against the mode's thresholds.
+`optimize` scores a batch and returns a `ReviewPack` with the prune, review, and
+keep queues, each entry carrying its net score and the reason.
+
+**Why:** The skill's principle is that pruning decisions are a **computed
+score against explicit signals**, gated by an aggressiveness mode - not a
+manual sweep. Turning the model into code means "who should I prune, review, or
+keep?" becomes a checkable answer: the net score is the weighted sum of
+positive and negative signals, the classification falls out of the mode's
+thresholds, and the review pack separates the three queues. The two design
+points are load-bearing: **mutuals are penalized less** (a reciprocal
+connection that hasn't followed back is still connected, so the missing
+follow-back shouldn't count against it), and **mode gating** means the same
+connection can be a keep under a light pass but a prune under an aggressive
+one - the thresholds, not the signals, control the aggressiveness. This is a
+general decision-scoring primitive: any "rank and triage a set of items"
+problem can reuse the score-then-classify-against-thresholds shape.
+
+**Verification:** 13 `ConnectionsOptimizer` tests (signal validation, strong
+mutual scoring high and keeping, stale one-way scoring low and pruning, mutual
+not penalized for no-follow-back, one-way penalty, disappeared penalty,
+mode-gated classification of an ambiguous connection, invalid-mode rejection,
+review-pack assembly, empty batch, invalid-input rejection). Probe confirmed
+the net-score arithmetic, the mutual penalty rule, the mode gating, and the
+review-pack queues. Full suite 7410 tests, 7F/113E, zero regressions.

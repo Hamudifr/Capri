@@ -5020,3 +5020,9 @@ run integrity.
 - **`parse_grant(entry)`** - splits a `Tool(spec)` allow-entry into a `Grant(tool, spec, raw)`; returns None for non-grant forms.
 - **`scan_permissions(entries)`** -> `PermissionScan(total, duplicates, shadowed, clean, candidates)` - classifies entries into duplicates (exact repeats), shadowed grants (specific grants covered by a wildcard of the same tool), and clean; `candidates` are ranked `GcCandidate(grant, signal, confidence, evidence)`.
 - Duplicates and wildcard-shadowed grants surface as high-confidence removal candidates. 14 tests; full suite 7397, 7F/113E, zero regressions. Committed this turn.
+
+## S315 - Connections Optimizer Scorer (capri_runtime/connections_optimizer.py)
+- **`ConnectionSignals(handle, ...)`** - a connection's positive/negative signals (booleans + `[0,1]` floats for bridge_value/engagement/responsiveness).
+- **`score_connection(signals, mode=)`** -> `ScoredConnection(handle, net_score, classification, reason)` - weighted net score (mutuals penalized less); classifies prune/review/keep against mode-gated thresholds.
+- **`optimize(signals, mode=)`** -> `ReviewPack(mode, prune, review, keep)`.
+- "Who to prune, review, or keep" becomes a computed, checkable answer. 13 tests; full suite 7410, 7F/113E, zero regressions. Committed this turn.
