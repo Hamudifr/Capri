@@ -153,6 +153,8 @@ def default_registry() -> CapabilityRegistry:
          "Run multiple independent verification passes and take a majority vote, so one unlucky path cannot let an unsound claim through.", "workspace-verified"),
         ("Diversity-of-Thought Consensus", "diversity_consensus", "Knowledge", "—",
          "Aggregate distinct verifiers with a diversity-aware confidence: broad independent agreement is more robust than one perspective repeated.", "workspace-verified"),
+        ("Reflection Memory", "reflection_memory", "Knowledge", "—",
+         "Bounded episodic memory of verbal self-critiques from failed verifications, so the loop learns why a step failed, not just that it did.", "workspace-verified"),
         ("Source Adapters", "source_adapters", "Data", "Roadmap: source adapters",
          "Eight source adapters (EDGAR/FRED/BLS/BEA/CFTC/FINRA/CME/ECB) turning payloads into facts.", "workspace-verified"),
         ("Swarm Dispatch", "swarm", "Agents", "Vision §6 fleet",
