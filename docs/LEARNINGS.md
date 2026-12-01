@@ -4242,3 +4242,48 @@ library-mismatch, bad count type, bad plan type). Probe confirmed the
 classification, the plan split, and verification. Full suite 7622 passed;
 119F/9E all pre-existing env (SQLite session/strategy-host parity,
 cryptanalysis), zero regressions from S333.
+
+## LL-127 - x402 Payment Spending Gate: policy-gated authorization
+
+**What:** ECC's ``agent-payment-x402`` skill gives AI agents the ability to make
+policy-gated payments with built-in **spending controls**: a `SpendingPolicy`
+with a per-task budget, a per-session budget, allowlisted recipients, and rate
+limits (max transactions per minute/hour). Every payment tool call enforces that
+policy before any transaction is signed or submitted. Adopted as
+``capri_runtime/payment_spending_gate.py``. `SpendingPolicy` captures the
+spending controls and validates them. `PaymentAttempt` captures one proposed
+payment: a recipient, an amount, and a minute/hour stamp for rate limiting.
+`PaymentGate` is a frozen, **immutable** gate holding the policy, the cumulative
+spend against each budget, and the record of prior payments. `authorize` checks
+an attempt against the policy and returns a `PaymentOutcome`: a `PaymentDecision`
+(allowed + reason + remaining budgets) and a new `PaymentGate` that reflects the
+spend when the payment is allowed (or is unchanged when denied). The checks are:
+the recipient is allowlisted (when an allowlist is set), the spend fits the
+per-task budget, the spend fits the per-session budget, and the attempt does not
+exceed the per-minute or per-hour rate limit.
+
+**Why:** The skill's principle is that the agent can pay for things itself, but
+**spending policy is enforced by the orchestrator, never by the agent** - the
+agent holds its own non-custodial wallet, but can only spend within bounds it
+was given. Turning the gate into code means "is this payment permitted under the
+spending policy?" becomes a computed, evidence-backed decision rather than a
+policy the agent could escalate itself. The **immutable gate** is the load-bearing
+part: `authorize` returns a *new* gate reflecting the spend when allowed, and the
+unchanged gate when denied, so the spend ledger can never be mutated retroactively
+- matching the skill's rule that policy is set before delegation, not adjustable
+mid-session. The **allowlist** and **rate limits** matter too: an allowlist
+restricts which recipients the agent may pay, and the minute/hour rate limits cap
+transaction frequency, so a payment is authorized only when it satisfies all of
+the controls at once. This complements the cost-aware LLM pipeline (S329), which
+budgets LLM-call spend; here the gate budgets and gates *payment* spend against
+recipients and rate limits, not model cost.
+
+**Verification:** 21 tests (policy fields, negative budget, bad allowlist, bad rate
+limit, attempt fields, empty recipient, negative amount, bad stamps, allowed-
+advances-gate, non-allowlisted denied, empty-allowlist-allows-any, per-task
+denied, per-session denied, per-minute limit, new-minute reset, per-hour limit,
+gate immutability, records-payments, new-gate-bad-policy, authorize-bad-gate,
+authorize-bad-attempt). Probe confirmed the allowlist/budget/rate-limit checks,
+the immutability, and the minute-reset. Full suite 7643 passed; 119F/9E all
+pre-existing env (SQLite session/strategy-host parity, cryptanalysis), zero
+regressions from S334.
