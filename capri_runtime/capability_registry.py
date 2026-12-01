@@ -315,6 +315,8 @@ def default_registry() -> CapabilityRegistry:
          "Parallel-lane scheduling core: lane dependency graph, write-surface collision rules, round placement, critical path, lane matrix, and bounded-homogeneous carry-forward planner state.", "workspace-verified"),
         ("Prediction Market Risk Review", "prediction_market_risk_review", "Security", "Security & compliance",
          "Prediction-market review-gate core: advice/venue/data-quality/security/privacy checks over a workflow profile, producing pass/warn/fail findings, blocked actions, mitigations, and a verdict.", "workspace-verified"),
+        ("Quality Non-Conformance", "quality_nonconformance", "Infrastructure", "Quality & operations",
+         "Quality/nonconformance core: Western Electric SPC signals, capability indices, NCR severity and MRB disposition, fault-tree evaluation, CAPA closure, and AQL sampling/switching.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
