@@ -4964,3 +4964,52 @@ duplicate - that skill was already adopted as S319 (commit ``4c859b6``) - so the
 three files it touched were reverted to HEAD and ``mcp-dependency-review`` was
 adopted instead. Always check the capability registry for an existing entry
 before adopting a skill.
+
+## LL-142 - Network Config Validation: layered pre-flight checks
+
+**What:** ECC's ``network-config-validation`` skill pre-flights router and switch
+configuration before a change window or automation run touches production. Its
+buildable core is the **layered check set**, all deterministic and offline:
+``capri_runtime/network_config_validation.py``. **find_dangerous_commands**
+flags destructive commands against the seven-pattern set (reload,
+``erase startup|nvram|flash``, format, ``no router bgp|ospf|eigrp``,
+``no interface X``, ``aaa new-model``, ``crypto key zeroize|generate``) and
+returns ``{line, command, reason}`` findings. **extract_interfaces** walks
+``interface`` blocks and parses ``ip address`` lines into
+``{interface, ip, network}`` records; **find_duplicate_ips** (sorted IPs on more
+than one interface) and **find_subnet_overlaps** (pairwise overlapping
+``ip_network``s) build on that. **check_vty_blocks** parses ``line vty`` blocks
+with ``iter_blocks`` so access-class checks do not spill across unrelated
+sections, and flags Telnet input, a missing ``access-class X in``, and a missing
+``exec-timeout``. **check_security** applies the security pattern set (default
+SNMP community, SNMPv2 community string, ``ip ssh version 1``, ``enable
+password``, ``username ... password``); **check_missing_hygiene** returns
+``Missing ...`` for the best-practice patterns that do **not** appear (NTP, log
+timestamps, logging destination, SNMPv3 authPriv group, login banner).
+**find_stale_references** finds ACLs, route-maps, and prefix-lists that are
+referenced (``ip access-group``/``access-class``/``route-map``/``prefix-list``)
+but never defined. **validate_config** runs all layers into one summary dict.
+
+**Why:** The skill's principle is that config validation is **layered evidence,
+not a complete parser** - regex checks produce pre-flight warnings, and final
+approval still needs a network engineer to review intent, syntax, and rollback -
+and it should **fail closed** on dangerous commands and credentials. Turning it
+into code means each of those layers becomes computed and testable rather than a
+manual skim. The **block parsing** is load-bearing: if a VTY check ran against
+the whole config text rather than a section, an ``access-class`` on one VTY block
+would mask the Telnet on another, so ``iter_blocks`` isolates each ``line vty``
+section. The **duplicate/overlap** checks are pure arithmetic on parsed IPs, and
+the **stale-reference** check closes the loop the skill calls out explicitly: an
+ACL, route-map, or prefix-list that is applied but never defined is a silent
+configuration gap. This complements the security-hardening audit (S338) and the
+latency/deployment gates by bringing the same fail-closed pre-flight discipline
+to network configuration.
+
+**Verification:** 23 tests (all seven dangerous patterns and safe-line exclusion,
+interface extraction and its non-interface exclusion, duplicate IPs and clean
+cases, subnet overlaps and distinct subnets, VTY issues and clean/spill-free
+blocks, security flags, missing hygiene, stale references and the no-stale case,
+iter_blocks, and the validate_config summary shape). Probe confirmed the full
+layered summary across a representative config. Full suite 8017 passed; 119F/9E
+all pre-existing env (host-runtime, durable-worker, coordinator, SQLite
+session/strategy-host parity, cryptanalysis), zero regressions from S349.

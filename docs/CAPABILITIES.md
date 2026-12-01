@@ -5229,3 +5229,10 @@ run integrity.
 - **`extract_package(command)`** -> the package selector or image from a runner command (npx, npm exec, bunx, pnpm/yarn dlx, uvx, pipx run, docker run), without executing it.
 - **`review_command(...)` / `review_servers(...)`** -> `ReviewFinding` per configured server.
 - "Is this package reference pinned, mutable, or ambiguous?" becomes a computed classification. 29 tests; full suite 7994, 119F/9E, zero regressions. Committed this turn.
+
+## S349 - Network Config Validation (capri_runtime/network_config_validation.py)
+- **`find_dangerous_commands(lines)`** -> destructive-command findings ({line, command, reason}).
+- **`extract_interfaces(config)`** -> {interface, ip, network} records; **`find_duplicate_ips`** / **`find_subnet_overlaps`** build on it.
+- **`check_vty_blocks(config)`** -> VTY management-plane issues; **`check_security`** / **`check_missing_hygiene`** -> security and best-practice gaps.
+- **`find_stale_references(config)`** -> ACLs/route-maps/prefix-lists applied but never defined.
+- "Is this router/switch config safe to apply?" becomes a layered computed check. 23 tests; full suite 8017, 119F/9E, zero regressions. Committed this turn.
