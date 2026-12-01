@@ -3087,3 +3087,35 @@ six patterns plus unknown, priority ordering, report validation, session
 recording, bounded FIFO, invalid-input rejection). Probe confirmed each pattern
 classifies correctly, loop takes priority, and reports record with their
 result. Full suite 7244 tests, 7F/113E, zero regressions.
+
+## LL-99 - Architecture Audit Ledger: the 12-layer stack, made rankable
+
+**What:** ECC's ``agent-architecture-audit`` skill diagnoses agent systems that
+hide failures behind wrapper layers, stale memory, retry loops, or transport
+mutation, modeling every agent system as a **12-layer stack** and producing
+**severity-ranked findings** with a code-first fix plan. Adopted as
+``capri_runtime/architecture_audit.py``. `Layer` enumerates the 12 layers
+(system prompt, session history, long-term memory, distillation, active recall,
+tool selection, tool execution, tool interpretation, answer shaping, platform
+rendering, hidden repair loops, persistence). `AuditFinding` captures a
+symptom, its mechanism, the responsible layer, the root cause, evidence,
+confidence, and a severity (critical/high/medium/low). `ArchitectureAudit`
+ranks findings **critical-first** (confidence as the tie-break within a
+severity), reports the highest severity present, and carries a code-first fix
+plan; `AuditLedger` keeps a bounded FIFO history.
+
+**Why:** The skill's target is the vague, expensive failure — "the agent is
+getting worse" or "it was working before the last update" — where the failing
+layer is unknown. The 12-layer model turns that into a diagnosable structure:
+each finding names *which layer* corrupted *what*, *how* (mechanism), and the
+*evidence*, and the severity ranking says what to fix first. Making it a
+bounded ledger means an architecture audit is reproducible and rankable, not a
+prose impression. This extends the diagnostic layer of the self-improvement
+stack: alongside self-debugging (S305), the fleet can now audit its own
+architecture across all 12 layers and prioritize code-first fixes.
+
+**Verification:** 14 `ArchitectureAudit` tests (12-layer enumeration, finding
+validation, severity ranking with confidence tie-break, highest-severity
+reporting, `findings_at`, empty-audit handling, ledger FIFO bounds, invalid-input
+rejection). Probe confirmed critical-first ordering, confidence tie-break, and
+bounded ledger eviction. Full suite 7258 tests, 7F/113E, zero regressions.

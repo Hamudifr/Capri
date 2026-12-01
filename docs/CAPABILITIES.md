@@ -4965,3 +4965,11 @@ run integrity.
 - **`DebugReport(session, goal, error, pattern, root_cause, recovery_action, result, evidence, follow_up)`** - a structured four-phase self-debug report.
 - **`DebugSession(session, max_size=)`** - bounded FIFO history of reports. `report(...)`, `reports()`, `count()`.
 - Reproducible self-debugging instead of blind retry: every report names the pattern, cause, recovery, and proof. 16 tests; full suite 7244, 7F/113E, zero regressions. Committed this turn.
+
+## S306 - Architecture Audit Ledger (capri_runtime/architecture_audit.py)
+- **`Layer`** - enum of the 12 agent-stack layers: system_prompt / session_history / long_term_memory / distillation / active_recall / tool_selection / tool_execution / tool_interpretation / answer_shaping / platform_rendering / hidden_repair_loops / persistence.
+- **`Severity`** - enum: critical / high / medium / low (ranked critical-first).
+- **`AuditFinding(symptom, mechanism, layer, root_cause, evidence, severity, confidence)`** - one severity-ranked finding.
+- **`ArchitectureAudit(target, findings, fix_plan)`** - `ranked_findings` (critical-first, confidence tie-break); `highest_severity`; `findings_at(severity)`; code-first `fix_plan`.
+- **`build_audit(target, findings, fix_plan=())`**, **`AuditLedger(max_size=)`** (bounded FIFO: `record`, `all`, `count`).
+- Diagnoses the 12-layer agent stack: "the agent is getting worse" becomes a ranked list of which layer corrupted what. 14 tests; full suite 7258, 7F/113E, zero regressions. Committed this turn.
