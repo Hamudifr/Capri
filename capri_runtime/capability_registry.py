@@ -257,6 +257,8 @@ def default_registry() -> CapabilityRegistry:
          "Sequential state-change tracer: model each action's sets and side-effect resets, simulate a handler's final state, and flag Sequential Undo conflicts where a later call resets a field an earlier call set.", "workspace-verified"),
         ("Contract-First Validator", "contract_first", "Agents", "Decisions & self-improvement",
          "Machine-checkable contract validator: declare each field's type, required/nullable, enum, and numeric bounds, and validate payloads against the contract, reporting missing/type/null/enum/minimum/maximum violations.", "workspace-verified"),
+        ("Architecture Decision Records", "architecture_decision_records", "Agents", "Decisions & self-improvement",
+         "ADR lifecycle ledger: add numbered decisions, accept/deprecate them, supersede an old ADR by a new one, and query the accepted decisions currently in effect.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
