@@ -1,11 +1,7 @@
 name: Discord relay
 
-# Free relay: this workflow runs on GitHub's infrastructure (which has full
-# internet access), so it can reach discord.com even where the Capri sandbox
-# is egress-blocked. The Capri connector service POSTs a message to the
-# workflow-dispatch endpoint below; this workflow forwards it to the Discord
-# webhook. The webhook is passed in as an input (the sandbox token cannot write
-# repo secrets) and is never echoed into the logs.
+# The webhook token is supplied only through a repository Actions secret.
+# The relay job has no GitHub token permissions and runs only from main.
 
 on:
   workflow_dispatch:
@@ -18,72 +14,35 @@ on:
         description: 'Override the webhook display username'
         required: false
         type: string
-      webhook:
-        description: 'Discord webhook URL to post to'
-        required: true
-        type: string
+
+permissions: {}
 
 jobs:
   relay:
+    if: github.repository == 'Hamudifr/Capri' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
-      - name: Post to Discord
+      - name: Fetch helper from this immutable workflow revision
+        env:
+          GITHUB_SHA: ${{ github.sha }}
         run: |
-          set -euo pipefail
-
-          # Build the JSON payload safely (avoid shell-quoting issues).
-          python3 - <<'PY' > /tmp/payload.json
-          import json, os
-          content = os.environ["CONTENT"]
-          username = os.environ.get("USERNAME", "")
-          body = {"content": content, "allowed_mentions": {"parse": []}}
-          if username:
-              body["username"] = username
-          print(json.dumps(body))
-          PY
-
-          # POST to the webhook; capture the HTTP status code without failing
-          # immediately, so we can report the real reason back.
-          status=$(curl -sS -o /tmp/resp.txt -w "%{http_code}" \
-            -X POST "$WEBHOOK" \
-            -H "Content-Type: application/json" \
-            --data @/tmp/payload.json || echo "curl-error")
-          echo "$status" > /tmp/status.txt
-
-          # Report the outcome to a GitHub Issue so it is readable via the API
-          # (the raw Actions log host may be unreachable from the sandbox).
-          python3 - <<'PY'
-          import json, os
-          status = open("/tmp/status.txt").read().strip()
-          resp = open("/tmp/resp.txt").read().strip()[:500]
-          body = (
-              f"## Discord relay result\n\n"
-              f"- HTTP status: `{status}`\n"
-              f"- Response: `{resp}`\n"
-              f"- Content: `{os.environ['CONTENT'][:200]}`\n"
-          )
-          payload = json.dumps({"title": "Discord relay result", "body": body})
-          open("/tmp/issue.json", "w").write(payload)
-          PY
-
-          # Fail the step if the POST did not succeed, with the reason as an
-          # annotation (best-effort) and a clear message.
-          if [ "$status" != "204" ] && [ "$status" != "200" ]; then
-            echo "::error::Discord relay failed: HTTP $status"
-            echo "Discord relay failed: HTTP $status"
+          if [[ ! "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid workflow revision."
             exit 1
           fi
-          echo "::notice::Discord relay OK: HTTP $status"
+          status="$(curl --silent --noproxy '*' \
+            --connect-timeout 5 --max-time 20 --max-filesize 65536 \
+            --output "$RUNNER_TEMP/discord_relay.py" --write-out '%{http_code}' \
+            "https://raw.githubusercontent.com/Hamudifr/Capri/${GITHUB_SHA}/capri_runtime/discord_relay.py")"
+          if [[ "$status" != "200" ]] || [[ ! -s "$RUNNER_TEMP/discord_relay.py" ]]; then
+            echo "::error::Unable to load the pinned relay helper."
+            exit 1
+          fi
+
+      - name: Deliver verified Discord message
         env:
           CONTENT: ${{ inputs.content }}
           USERNAME: ${{ inputs.username }}
-          WEBHOOK: ${{ inputs.webhook }}
-
-      - name: Report to Issue
-        if: always()
-        run: |
-          gh issue create \
-            --title "Discord relay result" \
-            --body-file /tmp/issue.json 2>/dev/null || true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 "$RUNNER_TEMP/discord_relay.py"
