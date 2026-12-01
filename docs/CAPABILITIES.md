@@ -4919,3 +4919,12 @@ run integrity.
 - **`InstinctStore`** - bounded FIFO (like the reflection store). `create()`, `reinforce(id, success=)` (success raises confidence toward 0.9, failure lowers toward 0.3, clamped; evidence appended bounded), `for_domain`/`for_capability`/`strong`/`retrieve` (relevance-ranked by domain, capability, Jaccard text), `evolve()` (cluster by domain + flag promotable strong instincts for project->global).
 - **`FleetTrainer(..., instinct_store=)`** - optional store. Failures distill into instincts (trigger=capability, action=critique); each step's outcome reinforces the instincts for that capability, so instincts evolve with actual outcomes.
 - Unifies reflection (S290), confidence (S292), and retrieval (S296) into actionable, evolving rules. 23 instinct tests + 5 wiring tests; training suite 28 green; full suite 7152, 7F/113E, zero regressions. Committed this turn.
+
+## S300 - Iterative Retrieval (capri_runtime/iterative_retrieval.py)
+- **`IterativeRetriever(index, *, max_cycles=3, high_threshold=, mid_threshold=, sufficient=3)`** - progressive refinement over `ReflectionIndex`, adopting ECC's iterative-retrieval skill. Wraps a `ReflectionIndex`; `retrieve(query, *, capability=, agent=, limit=)` runs a **DISPATCH-EVALUATE-REFINE-LOOP**.
+- **DISPATCH** - cycle 1 sends the original query; later cycles append terms learned from high-relevance hits.
+- **EVALUATE** - candidates are banded by **query-token coverage** (fraction of query tokens a candidate satisfies, 0-1), not the index's raw mixed score (dominated by capability match). High >= `high_threshold`, low < `mid_threshold`.
+- **REFINE** - high-relevance hits' tokens fold into the next query; low-relevance hits are excluded from future cycles.
+- **LOOP** - stops early once `sufficient` high-relevance hits are gathered, else runs all `max_cycles`. Returns high-coverage hits first, then mid-coverage fillers, capped at `limit`.
+- **`FleetTrainer(..., iterative_retriever=)`** - optional. When supplied, `_retrieve_lessons` pulls prior failure lessons through the iterative loop, so broad queries progressively focus on the most relevant prior reflections instead of a single flat pass.
+- Closes the retrieval layer of the self-improvement stack (reflection S290, retrieval S296). 14 iterative tests + 2 wiring tests; full suite 7168, 8F/113E, zero regressions. Committed this turn.

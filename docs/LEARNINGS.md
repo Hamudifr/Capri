@@ -2885,3 +2885,40 @@ plan distills an instinct, successful step reinforces it, failed step lowers it,
 no-store path unchanged, invalid store rejected). Probe confirmed distillation on
 failure and confidence change on outcome. Full suite 7152 tests, 7F/113E, zero
 regressions.
+
+## LL-93 - Iterative Retrieval: progressive refinement of the lesson query
+
+**What:** ECC's iterative-retrieval skill turns a *single flat search* into a
+**DISPATCH-EVALUATE-REFINE-LOOP** that progressively focuses a query. Adopted as
+`capri_runtime/iterative_retrieval.py` (`IterativeRetriever` over
+`ReflectionIndex`). Cycle 1 dispatches the original query. Each cycle:
+**EVALUATE** each candidate's relevance — but not by the index's raw mixed
+score (that is dominated by the capability match, and a text-only query never
+reaches a "high" band on that scale); instead by **query-token coverage** — the
+fraction of the query's tokens a candidate satisfies, a stable 0-1 measure that
+is independent of the index's scoring and of candidate length (Jaccard dilutes
+a match against a long critique; coverage does not). **REFINE**: high-relevance
+hits contribute their tokens to the next cycle's query; low-relevance hits are
+excluded from future cycles. **LOOP**: stop early once `sufficient`
+high-relevance hits are gathered, else run all `max_cycles` (ECC caps at 3;
+Capri allows up to 5). Returns high-coverage hits first, then mid-coverage
+fillers, capped at `limit`.
+
+**Why:** The single-pass `ReflectionIndex.retrieve()` is good for a precise
+query, but a *broad* one ("build", "timeout", "starvation") returns a flat,
+noisy list and never re-focuses. The iterative loop turns that into a focused
+drill-down: the first pass is broad, each pass sharpens the query using what it
+already found, and low-relevance noise is excluded rather than re-surfaced.
+This closes the loop from reflection (S290) and retrieval (S296) into
+**focused, multi-pass retrieval** — the retrieval layer of the
+self-improvement stack, grounded in ECC's iterative-retrieval pattern. Wired
+optionally into `FleetTrainer._retrieve_lessons`, so training conditions its
+critique on progressively-focused prior lessons.
+
+**Verification:** 14 `IterativeRetrieval` tests (construction/validation,
+capability-scoped retrieval, text-only coverage, limit, empty store,
+determinism, refinement focus, low-relevance exclusion, multi-cycle, invalid
+inputs) + 2 `IterativeWiringTests` (iterative retriever used for lesson
+retrieval, invalid retriever rejected). Probe confirmed that a text-only
+"starvation" query surfaces both starvation lessons and that "build" drills
+down to the build lessons. Full suite 7168 tests, 8F/113E, zero regressions.
