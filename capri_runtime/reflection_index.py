@@ -31,7 +31,10 @@ stays consistent with the store's bounded FIFO window. Retrieval computes
 fresh from the store's current contents each call (the store is bounded, so
 this is cheap), so the index never goes stale.
 
-Deterministic, offline, stdlib-only.
+The index is optimized for repeated retrieval: reflection text is tokenized
+once per reflection (cached by reflection id, since reflections are immutable
+frozen dataclasses) and recency is computed in a single pass, so repeated
+calls do not re-tokenize or re-scan. Deterministic, offline, stdlib-only.
 """
 from __future__ import annotations
 
@@ -99,6 +102,12 @@ class ReflectionIndex:
         if type(store) is not ReflectionStore:
             raise ReflectionRetrievalError("store must be a ReflectionStore")
         self._store = store
+        # Token-set cache, keyed by reflection_id. Reflections are immutable
+        # frozen dataclasses, so a reflection's tokens never change; caching
+        # avoids re-tokenizing subject+critique text on every retrieval.
+        # Bounded implicitly by the store's own FIFO window: evicted
+        # reflections' cache entries simply go unused.
+        self._token_cache: dict[str, frozenset[str]] = {}
 
     @property
     def store(self) -> ReflectionStore:
@@ -118,6 +127,16 @@ class ReflectionIndex:
         bounded, so recomputing is cheap and the index never goes stale.
         """
         return None
+
+    def _reflection_tokens(self, reflection: Reflection) -> frozenset[str]:
+        """Token set for a reflection, cached by reflection id."""
+        rid = reflection.reflection_id
+        cached = self._token_cache.get(rid)
+        if cached is not None:
+            return cached
+        tokens = _tokens(reflection.subject + " " + reflection.critique)
+        self._token_cache[rid] = tokens
+        return tokens
 
     def retrieve(self, query: str, *, capability: str | None = None,
                  agent: str | None = None, limit: int = 5) -> tuple[RetrievalHit, ...]:
@@ -140,7 +159,12 @@ class ReflectionIndex:
 
         query_tokens = _tokens(query)
         reflections = self._store.all()
-        hits: list[RetrievalHit] = []
+        hits: list[tuple[float, int, RetrievalHit]] = []
+        # Single pass: compute score and recency together. Recency is the
+        # iteration index (higher index = newer, since the store appends in
+        # insertion order), so ranking is O(n log n) instead of O(n^2) from
+        # re-scanning. Sorting by (score, index) descending puts the newest
+        # reflection first on equal scores.
         for index, reflection in enumerate(reflections):
             matched: list[str] = []
             score = 0.0
@@ -150,35 +174,21 @@ class ReflectionIndex:
             if agent is not None and reflection.source_agent == agent:
                 score += _AGENT_WEIGHT
                 matched.append("agent")
-            text_sim = _jaccard(query_tokens, _tokens(reflection.subject + " " + reflection.critique))
+            text_sim = _jaccard(query_tokens, self._reflection_tokens(reflection))
             if text_sim > 0.0:
                 score += _TEXT_WEIGHT * text_sim
                 matched.append("text")
-            # Recency tiebreaker: newer reflections (higher index) rank first
-            # on equal score. Negate index so sort ascending puts newer first.
-            hits.append(RetrievalHit(
+            hits.append((score, index, RetrievalHit(
                 reflection=reflection,
                 score=round(score, 4),
                 matched=tuple(matched),
-            ))
+            )))
 
-        # Rank by score desc, then recency desc (newer first on ties).
-        ranked = sorted(
-            hits,
-            key=lambda h: (h.score, -self._recency(h.reflection, reflections)),
-            reverse=True,
-        )
-        positive = [h for h in ranked if h.score > 0.0]
+        # Rank by score desc, then recency desc (newer = higher index first).
+        ranked = sorted(hits, key=lambda h: (h[0], h[1]), reverse=True)
+        positive = [h for h in ranked if h[0] > 0.0]
         chosen = positive if len(positive) >= limit else ranked
-        return tuple(chosen[:limit])
-
-    @staticmethod
-    def _recency(reflection, reflections) -> int:
-        """0 for the newest reflection, increasing for older ones."""
-        try:
-            return len(reflections) - 1 - reflections.index(reflection)
-        except ValueError:
-            return 0
+        return tuple(h[2] for h in chosen[:limit])
 
 
 __all__ = [

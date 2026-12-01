@@ -161,5 +161,42 @@ class RetrievalHitValidationTests(unittest.TestCase):
             RetrievalHit(reflection=r, score=1.5, matched=())
 
 
+class RetrievalOptimizationTests(unittest.TestCase):
+    """Optimization correctness: token cache + recency, no regressions."""
+
+    def test_repeated_retrieval_is_stable(self) -> None:
+        idx = ReflectionIndex(_seeded_store())
+        first = idx.retrieve("build timeout", capability="build")
+        for _ in range(5):
+            again = idx.retrieve("build timeout", capability="build")
+            self.assertEqual(
+                [h.reflection.reflection_id for h in first],
+                [h.reflection.reflection_id for h in again],
+            )
+
+    def test_token_cache_does_not_collide_across_reflections(self) -> None:
+        # Two reflections with different text must not share a token cache
+        # entry: identical subject+critique text is the only way to collide,
+        # and even then the score is computed from the cached set correctly.
+        store = ReflectionStore()
+        _add(store, "alpha", "build failed on starvation", "amalfi", "build")
+        _add(store, "beta", "fetch failed on timeout", "furore", "fetch")
+        idx = ReflectionIndex(store)
+        hits_build = idx.retrieve("starvation", capability="build")
+        hits_fetch = idx.retrieve("timeout", capability="fetch")
+        self.assertEqual(hits_build[0].reflection.source_capability, "build")
+        self.assertEqual(hits_fetch[0].reflection.source_capability, "fetch")
+
+    def test_recency_tiebreak_newest_first_on_equal_score(self) -> None:
+        # Lock in the recency fix: equal capability score, no text overlap ->
+        # the newest reflection ranks first (not the oldest).
+        store = ReflectionStore()
+        _add(store, "old", "unrelated old lesson", "amalfi", "build")
+        _add(store, "new", "unrelated new lesson", "minori", "build")
+        idx = ReflectionIndex(store)
+        hits = idx.retrieve("zzzz", capability="build")
+        self.assertEqual(hits[0].reflection.subject, "new")
+
+
 if __name__ == "__main__":
     unittest.main()
