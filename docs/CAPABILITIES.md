@@ -4847,3 +4847,9 @@ run integrity.
 - **Composes with self-consistency** - each ensemble verifier may itself be a `SelfConsistencyVerifier`.
 - **Wired into `verify_claim`** - the optional `verifiers` parameter runs the diversity ensemble end-to-end; bad ensembles raise `ProofError`.
 - Found via internet search (multi-agent debate / diversity of thought). 21 tests; proof+self-consistency+diversity suites 64 green. Registered in `default_registry()`. Committed this turn.
+
+## S290 - Reflection Memory (capri_runtime/reflection_memory.py)
+- **Reflection** - a bounded, validated verbal critique with full provenance: the subject that failed, the source status (REFUTED/PARTIAL), the agent, and the capability.
+- **ReflectionStore** - bounded episodic memory (FIFO eviction at max_size, default 16) with scoped retrieval: by subject, by agent, by capability, and a recent() sliding-window view. Deterministic, oldest-first.
+- **reflect_on_failure** - the learn-from-failure gate: produces and stores a reflection from a non-verified report via a host-supplied reflect() callable. Returns None for a VERIFIED report (no fabrication from a non-failure).
+- Found via internet search (Reflexion, Shinn et al. 2023). Complements the skill ledger: the ledger answers "is this agent good at this" (a scalar); the reflection store answers "what went wrong and what to try" (a reason). 16 tests; reflection+verification suites 80 green. Registered in `default_registry()`. Committed this turn.
