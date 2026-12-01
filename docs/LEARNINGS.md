@@ -2922,3 +2922,36 @@ inputs) + 2 `IterativeWiringTests` (iterative retriever used for lesson
 retrieval, invalid retriever rejected). Probe confirmed that a text-only
 "starvation" query surfaces both starvation lessons and that "build" drills
 down to the build lessons. Full suite 7168 tests, 8F/113E, zero regressions.
+
+## LL-94 - Tool Decision Ledger: the search-first decision matrix
+
+**What:** ECC's ``search-first`` skill systematizes "search for existing
+solutions before implementing": analyze the need, search the channels, evaluate
+candidates, and decide **Adopt / Extend / Compose / Build**. Adopted as
+``capri_runtime/tool_decision.py``. The buildable artifact is the **decision
+matrix**, turned into a deterministic, count-backed ledger.
+`ToolCandidate` carries the signals — functionality, maintenance, community,
+documentation (each 0-1), a ``license_ok`` boolean gate, a dependency count, and
+an ``exact_match`` flag. ``decide()`` scores each candidate by a weighted sum
+(functionality and maintenance dominate; dependencies penalize), then applies
+ECC's rule: no candidates or none licensed → **BUILD**; the best is an exact,
+well-maintained (>= 0.7), licensed match scoring >= 0.75 → **ADOPT**; a solid
+partial (score >= 0.55) → **EXTEND**; several middling licensed candidates with no
+standout → **COMPOSE**; otherwise **BUILD**. `ToolDecision` records the need,
+decision, rationale, best score, candidates evaluated, and chosen candidate;
+`ToolDecisionLedger` keeps a bounded FIFO history with `for_need` lookup.
+
+**Why:** The search-first discipline is a *process* — its value is that a
+tool/dependency choice is never a single opaque judgment but a rule-based
+decision with recorded reasoning. Making the matrix a deterministic ledger means
+build-time tool choices become auditable: you can see *why* a dependency was
+adopted, extended, or passed over, and the history can inform later decisions.
+This is the S301 step: the search-first workflow turned from agent guidance into
+an inspectable, testable process, completing the knowledge layer (reflection →
+retrieval → instincts → decisions).
+
+**Verification:** 19 `ToolDecision` tests (candidate validation, the four
+decision outcomes, best-candidate selection, ledger FIFO bounds, invalid-input
+rejection). Probe confirmed ADOPT for an exact well-maintained licensed match,
+EXTEND for a partial match, COMPOSE for two middling candidates, and BUILD for
+empty/unlicensed/weak cases. Full suite 7187 tests, 7F/113E, zero regressions.

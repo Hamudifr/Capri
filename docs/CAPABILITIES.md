@@ -4928,3 +4928,11 @@ run integrity.
 - **LOOP** - stops early once `sufficient` high-relevance hits are gathered, else runs all `max_cycles`. Returns high-coverage hits first, then mid-coverage fillers, capped at `limit`.
 - **`FleetTrainer(..., iterative_retriever=)`** - optional. When supplied, `_retrieve_lessons` pulls prior failure lessons through the iterative loop, so broad queries progressively focus on the most relevant prior reflections instead of a single flat pass.
 - Closes the retrieval layer of the self-improvement stack (reflection S290, retrieval S296). 14 iterative tests + 2 wiring tests; full suite 7168, 8F/113E, zero regressions. Committed this turn.
+
+## S301 - Tool Decision Ledger (capri_runtime/tool_decision.py)
+- **`ToolCandidate(name, kind, *, functionality, maintenance, community, documentation, license_ok, dependencies, exact_match)`** - a candidate solution with its signals. Scores are floats in [0,1]; `license_ok` is a boolean gate; `exact_match` flags a candidate satisfying the need outright. `score()` returns a weighted sum (functionality/maintenance dominate; dependencies penalize).
+- **`decide(need, candidates)`** - applies ECC's search-first decision matrix. No candidates or none licensed → **BUILD**; best is an exact, well-maintained (>=0.7), licensed match scoring >=0.75 → **ADOPT**; solid partial (>=0.55) → **EXTEND**; several middling licensed candidates with no standout → **COMPOSE**; else **BUILD**. Returns a `ToolDecision`.
+- **`ToolDecision(need, decision, rationale, best_score, candidates_evaluated, chosen)`** - frozen record of the outcome, with its reasoning.
+- **`ToolDecisionLedger(max_size=)`** - bounded FIFO history. `record(need, candidates)` evaluates + records; `for_need(need)`; `all()`; `count()`.
+- **`Decision`** - enum: ADOPT / EXTEND / COMPOSE / BUILD.
+- Turns the search-first workflow from agent guidance into an inspectable, testable process: build-time tool choices become auditable. 19 tests; full suite 7187, 7F/113E, zero regressions. Committed this turn.
