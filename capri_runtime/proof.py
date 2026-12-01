@@ -387,17 +387,32 @@ class ProofVerifierRegistry:
 
 def verify_claim(claim: ProofClaim, ctx: dict,
                  registry: ProofVerifierRegistry | None = None,
-                 *, samples: int | None = None) -> ProofReport:
+                 *, samples: int | None = None,
+                 verifiers=None) -> ProofReport:
     """Verify a claim with the registry's verifier for its claim_type.
 
-    When ``samples`` is set, the resolved verifier is wrapped in a
-    self-consistency pass (see :mod:`capri_runtime.self_consistency`): the
-    verifier runs ``samples`` independent passes and a majority vote decides
-    the verdict. ``samples=None`` (default) keeps the single-pass behavior.
+    Two optional consensus modes, layered on the resolved registry verifier:
+
+    * ``samples`` (int) - wrap the resolved verifier in a self-consistency
+      pass (see :mod:`capri_runtime.self_consistency`): the verifier runs
+      ``samples`` independent passes and a majority vote decides.
+    * ``verifiers`` (tuple of verifiers) - run a diversity-of-thought
+      consensus (see :mod:`capri_runtime.diversity_consensus`) over the
+      provided distinct verifiers, so breadth of independent agreement
+      raises the confidence ceiling.
+
+    ``samples=None`` and ``verifiers=None`` (defaults) keep single-pass
+    behavior. If both are set, the diversity ensemble is used.
     """
     if type(claim) is not ProofClaim:
         raise ProofError("claim must be a ProofClaim")
     resolved = (registry or ProofVerifierRegistry())
+    if verifiers is not None:
+        from .diversity_consensus import DiversityConsensusError, DiversityConsensusVerifier
+        try:
+            return DiversityConsensusVerifier(tuple(verifiers)).verify(claim, ctx)
+        except DiversityConsensusError as exc:
+            raise ProofError(str(exc)) from exc
     if samples is not None:
         from .self_consistency import SelfConsistencyError, SelfConsistencyVerifier
         try:

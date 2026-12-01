@@ -13,7 +13,9 @@ from capri_runtime.proof import (
     REFUTED,
     VERIFIED,
     ProofClaim,
+    ProofError,
     ProofReport,
+    verify_claim,
     _report,
 )
 from capri_runtime.self_consistency import SelfConsistencyVerifier
@@ -172,6 +174,38 @@ class DiversityConsensusValidationTests(unittest.TestCase):
     def test_name_is_diversity_consensus(self):
         dc = DiversityConsensusVerifier([_verified("numeric")])
         self.assertEqual(dc.name, "diversity-consensus")
+
+
+class VerifyClaimDiversityTests(unittest.TestCase):
+    """Diversity consensus wired into the end-to-end verify_claim flow."""
+
+    def test_verify_claim_diversity_consensus(self):
+        claim = make_claim(confidence=0.9)
+        ensemble = (_verified("numeric", 0.9), _verified("code", 0.8))
+        report = verify_claim(claim, {}, verifiers=ensemble)
+        self.assertEqual(report.status, VERIFIED)
+        self.assertAlmostEqual(report.suggested_confidence, 0.85)
+
+    def test_verify_claim_diversity_narrow_support_capped(self):
+        claim = make_claim(confidence=0.9)
+        # Two verifiers, same name -> narrow support -> capped at 0.5.
+        ensemble = (_verified("numeric", 0.95), _verified("numeric", 0.95))
+        report = verify_claim(claim, {}, verifiers=ensemble)
+        self.assertEqual(report.status, VERIFIED)
+        self.assertEqual(report.suggested_confidence, 0.5)
+
+    def test_verify_claim_empty_ensemble_raises_proof_error(self):
+        claim = make_claim()
+        with self.assertRaises(ProofError):
+            verify_claim(claim, {}, verifiers=())
+
+    def test_verify_claim_self_consistency_still_wired(self):
+        claim = ProofClaim(statement="42", claim_type="numeric",
+                           confidence=0.9, subject="answer",
+                           predicate="=", value="42")
+        ctx = {"expected": 42.0, "independent": 42.0}
+        report = verify_claim(claim, ctx, samples=3)
+        self.assertEqual(report.status, VERIFIED)
 
 
 if __name__ == "__main__":
