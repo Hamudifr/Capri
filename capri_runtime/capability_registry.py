@@ -269,6 +269,8 @@ def default_registry() -> CapabilityRegistry:
          "Typed error hierarchy plus router: typed application errors carry a code, status, and developer detail, and an ErrorRouter maps them to responses keeping user messages separate from developer detail.", "workspace-verified"),
         ("Cost-Aware LLM Pipeline", "cost_aware_llm_pipeline", "Agents", "Decisions & self-improvement",
          "Cost machinery for LLM calls: model routing by complexity thresholds, an immutable budget tracker, transient-only retry classification, and greedy budget-gated step selection.", "workspace-verified"),
+        ("Weighted Scorecard", "weighted_scorecard", "Agents", "Decisions & self-improvement",
+         "Rubric-scored weighted scorecard: weighted dimensions summing to 100%, 1-5 evidence-anchored scores, an asserted-claim bias cap, and tension poles reported separately.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
