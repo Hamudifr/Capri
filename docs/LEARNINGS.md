@@ -3372,3 +3372,43 @@ window counting only recent records, empty log, JSONL parsing that skips
 malformed and non-object lines, invalid-input rejection). Probe confirmed the
 stale/active split, the verdict gate, FIFO windowing, and JSONL parsing. Full
 suite 7383 tests, 7F/113E, zero regressions.
+
+## LL-107 - Config GC Permission Redundancy: the redundancy scan
+
+**What:** ECC's ``config-gc`` skill is garbage collection for a configuration
+setup: it periodically scans accumulation channels (skills, memory, hooks,
+permissions, MCP servers, caches) for redundant, stale, orphaned, or low-value
+items and walks the user through a confirm-each-deletion cleanup. Its
+buildable core is the **redundancy detection** for the highest-value channel,
+permissions: **duplicate** allow-entries, and **specific grants shadowed by a
+wildcard** (e.g. ``Bash(git push)`` is redundant when ``Bash(*)`` is already
+allowed). Candidates are ranked by confidence (redundant = high). Adopted as
+``capri_runtime/config_gc.py``. `parse_grant` splits a ``Tool(spec)``
+permission entry into its tool and spec. `scan_permissions` classifies entries
+into **duplicates** (exact repeats), **shadowed** (a specific grant already
+covered by a wildcard grant of the same tool), and **clean** (unique and not
+shadowed), producing a ranked list of GC candidates with their evidence and a
+confidence.
+
+**Why:** The skill's principle is that **append-only configs leak** - entries
+only get added, so redundant ones accumulate silently, and cleanup must be
+**confirm-each-deletion** with an undo path, never autonomous. Turning the
+redundancy scan into a deterministic detector means "which permission entries
+are redundant?" is a computed, checkable answer: a duplicate is flagged with
+its repeat count, a grant shadowed by a wildcard is flagged with its covering
+grant, and the rest are clean - each a named, evidenced candidate rather than a
+manual review. The two signals are the load-bearing part: duplicates are exact
+repeats, and shadowing is **per-tool** (``Bash(*)`` covers ``Bash(...)`` but
+not ``Read(...)``), so a wildcard for one tool never cross-shadows another.
+This complements the runtime's config-health layer: config-health flags stale
+*rules* by fire count, config-gc flags redundant *permissions* by structure -
+together they surface both dead and redundant configuration. The probe caught a
+real deduplication bug: repeated shadowed grants produced duplicate candidates
+until the shadowed set was deduplicated to one candidate per redundant grant.
+
+**Verification:** 14 `ConfigGC` tests (grant parsing including non-grant forms,
+duplicate detection, per-tool wildcard shadowing, no cross-tool shadow, the
+wildcard itself never shadowed, no-wildcard clean, empty scan, candidate
+ranking and typing, invalid-input rejection). Probe confirmed the duplicate and
+shadow classifications, the candidate list, and the error paths. Full suite 7397
+tests, 7F/113E, zero regressions.

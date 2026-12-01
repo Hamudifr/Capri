@@ -5015,3 +5015,8 @@ run integrity.
 - **`RuleHealthLog(window=5)`** - bounded FIFO of recent records; `add`/`add_many`; `RuleHealthLog.from_jsonl(text, window=)` skips malformed lines.
 - **`analyze()`** -> `StalenessReport(window, total_records, verdict_possible, fire_totals, stale_rules, active_rules)` - flags stale rules (zero fires across the window) and active rules; verdict gated on enough records.
 - "Which guards are stale?" becomes a checkable, deterministic answer. 13 tests; full suite 7383, 7F/113E, zero regressions. Committed this turn.
+
+## S314 - Config GC Permission Redundancy (capri_runtime/config_gc.py)
+- **`parse_grant(entry)`** - splits a `Tool(spec)` allow-entry into a `Grant(tool, spec, raw)`; returns None for non-grant forms.
+- **`scan_permissions(entries)`** -> `PermissionScan(total, duplicates, shadowed, clean, candidates)` - classifies entries into duplicates (exact repeats), shadowed grants (specific grants covered by a wildcard of the same tool), and clean; `candidates` are ranked `GcCandidate(grant, signal, confidence, evidence)`.
+- Duplicates and wildcard-shadowed grants surface as high-confidence removal candidates. 14 tests; full suite 7397, 7F/113E, zero regressions. Committed this turn.
