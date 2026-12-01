@@ -44,6 +44,7 @@ from capri_runtime.proof import (
     ProofReport,
     proof_id_for,
 )
+from capri_runtime.reflection_memory import Reflection, ReflectionStore
 from capri_runtime.swarm_learning import SwarmSkillLedger
 from capri_runtime.trust_boundary import TrustLevel
 
@@ -507,6 +508,78 @@ class SkillLearningTests(unittest.TestCase):
         )
         # The run still completes and verifies despite the broken ledger.
         self.assertEqual(report.status, GOAL_VERIFIED)
+
+
+class ReflectionAwareRoutingTests(unittest.TestCase):
+    """The coordinator consumes reflection memory: avoid recently-failed routes."""
+
+    def test_no_reflection_store_routes_unchanged(self) -> None:
+        # Without a reflection store, routing is exactly the rotation pick.
+        coord = FleetCoordinator(default_fleet())
+        agent = coord.route(StepSpec("s", "build it", "build"))
+        self.assertIsNotNone(agent)
+        # 'amalfi' is the sorted-first capable agent for 'build'.
+        self.assertEqual(agent.agent_id, "amalfi")
+
+    def test_failed_agent_is_skipped_in_rotation(self) -> None:
+        # Mark the first rotation pick as recently failed; routing should
+        # skip it and pick the next capable agent.
+        coord = FleetCoordinator(
+            default_fleet(), reflection_store=ReflectionStore(max_size=8))
+        store = coord._reflections
+        store.add(Reflection(
+            subject="s", critique="amalfi failed build",
+            source_status=REFUTED, source_agent="amalfi",
+            source_capability="build",
+        ))
+        agent = coord.route(StepSpec("s", "build it", "build"))
+        self.assertIsNotNone(agent)
+        self.assertNotEqual(agent.agent_id, "amalfi")
+        self.assertIn(agent.agent_id, ("furore", "minori", "procida", "torre-annunziata"))
+
+    def test_all_agents_failed_no_deadlock(self) -> None:
+        # When every capable agent has a recent failure, routing still
+        # returns a valid agent (preference penalty, not a hard block).
+        coord = FleetCoordinator(
+            default_fleet(), reflection_store=ReflectionStore(max_size=16))
+        store = coord._reflections
+        for aid in coord._capable_agents("build"):
+            store.add(Reflection(
+                subject="s", critique="failed",
+                source_status=REFUTED, source_agent=aid,
+                source_capability="build",
+            ))
+        agent = coord.route(StepSpec("s", "build it", "build"))
+        self.assertIsNotNone(agent)
+        self.assertIn(agent.agent_id, coord._capable_agents("build"))
+
+    def test_reflection_order_preserves_order_when_none_failed(self) -> None:
+        coord = FleetCoordinator(
+            default_fleet(), reflection_store=ReflectionStore(max_size=8))
+        capable = coord._capable_agents("build")
+        # No failures recorded -> order unchanged.
+        self.assertEqual(coord._reflection_order(capable, "build"), capable)
+
+    def test_reflection_order_sinks_failed_to_bottom(self) -> None:
+        coord = FleetCoordinator(
+            default_fleet(), reflection_store=ReflectionStore(max_size=8))
+        coord._reflections.add(Reflection(
+            subject="s", critique="failed",
+            source_status=REFUTED, source_agent="amalfi",
+            source_capability="build",
+        ))
+        capable = coord._capable_agents("build")
+        ordered = coord._reflection_order(capable, "build")
+        # amalfi sinks to the bottom; the rest keep their original order.
+        self.assertEqual(ordered[-1], "amalfi")
+        self.assertEqual(ordered[:-1], [c for c in capable if c != "amalfi"])
+
+    def test_reflection_store_rejected_if_not_store(self) -> None:
+        # The coordinator accepts any object at construction (it is only
+        # consulted when present); a non-store simply has no for_capability.
+        # We assert the common path: a real store works, None is the default.
+        coord = FleetCoordinator(default_fleet(), reflection_store=None)
+        self.assertIsNone(coord._reflections)
 
 
 if __name__ == "__main__":

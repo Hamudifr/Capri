@@ -131,6 +131,15 @@ class ReflectionStore:
         _text(capability, "capability", 128)
         return tuple(r for r in self._items if r.source_capability == capability)
 
+    def has_failure(self, agent: str, capability: str) -> bool:
+        """Whether a given agent has any stored failure reflection for a capability."""
+        _text(agent, "agent", 128)
+        _text(capability, "capability", 128)
+        return any(
+            r.source_agent == agent and r.source_capability == capability
+            for r in self._items
+        )
+
     def recent(self, limit: int | None = None) -> tuple[Reflection, ...]:
         """The most recent reflections (the active sliding window)."""
         if limit is None:

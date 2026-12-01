@@ -747,6 +747,7 @@ class FleetCoordinator:
         boundary: AgentTrustBoundary | None = None,
         replay_store=None,
         consensus: ConsensusResolver | None = None,
+        reflection_store=None,
     ) -> None:
         fleet = tuple(fleet)
         if not fleet or any(type(a) is not FleetAgent for a in fleet):
@@ -768,6 +769,14 @@ class FleetCoordinator:
         # prefers the agent with the highest *proven* skill for a capability,
         # so the fleet evolves its routing the more it runs.
         self._skill_ledger = skill_ledger
+        # Reflection store: bounded episodic memory of verbal failure critiques
+        # (see capri_runtime.reflection_memory). When attached, routing applies
+        # a *preference* penalty: agents with a recent failure reflection for a
+        # capability sink to the bottom of the candidate order, so the fleet
+        # avoids recently-failed routes. This is a preference, never a hard
+        # block, so routing never deadlocks when every capable agent has
+        # recently failed.
+        self._reflections = reflection_store
         # Deterministic exploration rotation, keyed by capability. Used when no
         # skill has been learned yet: the capable agents (including the primary
         # owner) are cycled so every agent gets a turn to accumulate evidence.
@@ -809,6 +818,23 @@ class FleetCoordinator:
             if capability in a.capabilities
         )
 
+    def _reflection_order(self, agent_ids, capability: str) -> list[str]:
+        """Order candidates so agents without a recent failure come first.
+
+        A *preference* penalty, not an exclusion: agents with a stored failure
+        reflection for ``capability`` sink to the bottom of the order, but
+        remain available. The order is otherwise preserved (stable sort), so
+        when no reflection store is attached, or every candidate has failed,
+        the original order is unchanged and routing never deadlocks.
+        """
+        if self._reflections is None or not agent_ids:
+            return list(agent_ids)
+        failed = {
+            r.source_agent
+            for r in self._reflections.for_capability(capability)
+        }
+        return sorted(agent_ids, key=lambda aid: 1 if aid in failed else 0)
+
     def route(self, step: StepSpec) -> FleetAgent | None:
         """Route a step to its agent: learned skill first, then exploration.
 
@@ -833,19 +859,27 @@ class FleetCoordinator:
         task = SwarmTask(step.description, cap)
 
         # 1. Route by proven skill (evidence) when the ledger has any.
+        # Reflection-aware: a recent failure reflection sinks an agent to the
+        # bottom of the ranked order (preference, not exclusion), so a proven
+        # agent that just failed yields to the next-best proven agent.
         if self._skill_ledger is not None:
             ranked = self._skill_ledger.ranked_agents(
                 task, tuple(self._dispatcher.agents()))
             if ranked:
-                best = ranked[0]
-                if self._skill_ledger.skill(best.agent_id, cap) > 0.0:
-                    return self._fleet.get(best.agent_id)
+                ordered = self._reflection_order(
+                    [r.agent_id for r in ranked], cap)
+                for agent_id in ordered:
+                    if self._skill_ledger.skill(agent_id, cap) > 0.0:
+                        return self._fleet.get(agent_id)
 
         # 2. No proven skill: deterministic exploration rotation.
+        # Reflection-aware: skip agents with a recent failure reflection in
+        # the rotation before falling back to them.
         capable = self._capable_agents(cap)
         if capable:
+            ordered = self._reflection_order(capable, cap)
             idx = self._rotation.get(cap, 0)
-            agent_id = capable[idx % len(capable)]
+            agent_id = ordered[idx % len(ordered)]
             self._rotation[cap] = idx + 1
             return self._fleet.get(agent_id)
 
