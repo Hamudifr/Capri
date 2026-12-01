@@ -5202,3 +5202,10 @@ run integrity.
 - **`promo_lift(...)` / `post_promo_dip(...)`** -> promotional lift layer and the concentrated post-promo dip.
 - **`forecast_accuracy(...)` / `forecast_status(...)`** -> MAPE, WMAPE, bias, MAD, tracking signal, and readiness flags.
 - "Which segment is this SKU, how much safety stock, when to reorder, and how accurate is the forecast?" become deterministic calculations. 55 tests; full suite 7888, 120F/9E, zero regressions. Committed this turn.
+
+## S345 - Jira Integration (capri_runtime/jira_integration.py)
+- **`can_transition(...)` / `transition(issue, to)`** -> validate and apply a status move against the workflow state machine (To Do -> In Progress -> In Review -> Done, with back-edges).
+- **`analyze_ticket(issue)`** -> `TicketAnalysis` - requirements, acceptance criteria, test types, edge cases, test data, and dependencies from the description.
+- **`detect_injection(text)`** -> flagged agent-directed phrases (ticket content is untrusted data, not instructions).
+- **`workflow_comment(step, ...)`** -> standard progress comments for start/branch/tests/pr/done.
+- "Is this transition legal, and what does this ticket actually require?" become deterministic answers. 22 tests; full suite 7911, 119F/9E, zero regressions. Committed this turn.

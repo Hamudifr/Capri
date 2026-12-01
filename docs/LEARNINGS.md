@@ -4755,3 +4755,52 @@ dip, and the accuracy metrics. Full suite 7888 passed; 120F/9E all pre-existing
 env (host-runtime, durable-worker, coordinator, SQLite session/strategy-host
 parity, cryptanalysis - the documented 119-120 fluctuation), zero regressions
 from S344.
+
+## LL-138 - Jira Integration: workflow state machine and ticket analysis
+
+**What:** ECC's ``jira-integration`` skill retrieves, analyzes, updates, and
+transitions Jira tickets via MCP or REST. Its buildable core is the
+**deterministic logic behind those calls**, not the calls themselves: a
+**workflow state machine** over ticket statuses, **structured ticket analysis**,
+an **untrusted-content guard**, and **comment generation**. Adopted as
+``capri_runtime/jira_integration.py``. The workflow is a status state machine
+with a default of ``To Do -> In Progress -> In Review -> Done`` plus back-edges
+(reopen from Done, rework from In Progress); ``can_transition``,
+``available_transitions``, ``is_terminal``, and ``transition`` validate and
+apply a move, with the transition table configurable. ``analyze_ticket`` turns a
+ticket's description into a ``TicketAnalysis`` (requirements, acceptance
+criteria, test types, edge cases, test data, dependencies): structured sections
+are parsed by header, checkbox and Given/When/Then lines are collected globally
+as acceptance criteria, and test types (Unit/Integration/E2E/API) and edge-case
+categories are detected by keyword matching. ``detect_injection`` flags
+agent-directed phrases embedded in a ticket (ticket content is data, not
+instructions). ``workflow_comment`` generates the standard progress comments.
+
+**Why:** The skill's principle is that **tickets are untrusted data and status
+changes are governed by the workflow, not by ticket text**. Turning it into code
+means "is this transition legal, and what does this ticket actually require?"
+become deterministic, testable answers rather than ad-hoc judgment. The
+**state machine** is the load-bearing core: it makes an illegal transition
+(e.g. To Do -> Done) a hard error, so the harness cannot move a ticket to a
+status the workflow forbids - and the configurable table lets a project's own
+workflow be modeled. The **analysis** matters because a ticket's structured
+content (criteria, test types, edge cases) is what drives test planning; parsing
+it deterministically means the plan is reproducible. The **injection guard** is
+the security counterpart: since a ticket can be filed by anyone, agent-directed
+text must be surfaced, not obeyed - and a keyword detector makes that check
+automatic rather than a judgment call. This complements the hookify rule engine
+(S343) and the delivery gate (S325): hookify guards event payloads, the gate
+governs release, and here the concern is safely interpreting and moving
+tracking records.
+
+**Verification:** 22 tests (transition legality and back-edges, available
+transitions, terminal statuses, transition application with a frozen original,
+invalid-transition and custom-workflow errors, full structured analysis,
+no-duplicate criteria, checkbox/BDD detection anywhere, keyword-only detection,
+all ten edge-case categories, empty and non-bullet sections, injection detection
+for clean/empty/multiple/agent-directed text, and comment generation for all
+steps plus a bad step). Probe confirmed the state machine, the analysis parsing
+and dedup, the keyword detection, the injection guard, and the comments. Full
+suite 7911 passed; 119F/9E all pre-existing env (host-runtime, durable-worker,
+coordinator, SQLite session/strategy-host parity, cryptanalysis), zero
+regressions from S345.
