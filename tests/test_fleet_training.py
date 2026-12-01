@@ -215,6 +215,48 @@ class FleetTrainerReflectionTests(unittest.TestCase):
                           reflect="not-callable")
         ledger.close()
 
+    def test_reflections_break_cross_round_stuck_failure(self) -> None:
+        # Every agent refutes, so no skill forms and routing uses the
+        # exploration rotation. Each round constructs a FRESH coordinator, so
+        # the rotation resets to index 0 every round. Without reflection
+        # memory, the same agent is routed every round (stuck repeating the
+        # failure). The reflection store is the only cross-round state, so
+        # with it the fleet routes a DIFFERENT agent each round, avoiding the
+        # recently-failed one - the closed loop in action.
+        routed: list[str] = []
+
+        def verifier(claim, ctx):
+            routed.append(claim.source)
+            return ProofReport(
+                claim_id=claim.claim_id, statement=claim.statement,
+                status=REFUTED, score=0.0, suggested_confidence=0.0,
+                verifier_name="train", problems=(),
+            )
+
+        goal = CoordinationEvalCase(
+            case_id="train-build",
+            steps=(StepSpec("b1", "build one", "build"),),
+            verifier_behaviour={},
+        )
+
+        # Without reflections: stuck on the same agent every round.
+        routed.clear()
+        ledger = SQLiteSkillLedger(self._path)
+        FleetTrainer(default_fleet(), ledger=ledger, rounds=3).train(
+            [goal], verifier=verifier)
+        self.assertEqual(len(set(routed)), 1)  # all three the same agent
+        ledger.close()
+
+        # With reflections: a different agent each round (avoids failures).
+        routed.clear()
+        ledger = SQLiteSkillLedger(self._path)
+        store = ReflectionStore(max_size=16)
+        FleetTrainer(default_fleet(), ledger=ledger, rounds=3,
+                     reflection_store=store).train(
+            [goal], verifier=verifier, reflect=self._reflect)
+        self.assertEqual(len(set(routed)), 3)  # three distinct agents
+        ledger.close()
+
 
 if __name__ == "__main__":
     unittest.main()

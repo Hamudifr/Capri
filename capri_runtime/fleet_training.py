@@ -187,7 +187,10 @@ class FleetTrainer:
 
         rounds: list[TrainingRound] = []
         for round_no in range(1, self._rounds + 1):
-            coord = FleetCoordinator(self._fleet, skill_ledger=self._ledger)
+            coord = FleetCoordinator(
+                self._fleet, skill_ledger=self._ledger,
+                reflection_store=self._reflections,
+            )
             goal_verified = 0
             total_steps = 0
             step_verified = 0
