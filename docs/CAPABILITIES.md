@@ -4992,3 +4992,8 @@ run integrity.
 - **`AccessibilityAudit(target, checks)`** - `passed_checks`, `failing_checks`, `compliance_rate` (fraction passing), `passed` (all checks pass).
 - **`build_audit(target, checks)`**, **`AccessibilityLedger(max_size=)`** (bounded FIFO: `record`, `all`, `count`).
 - "This UI is accessible" becomes a measurable claim against explicit WCAG 2.2 thresholds. 14 tests; full suite 7308, 7F/113E, zero regressions. Committed this turn.
+
+## S310 - Context Budget Audit (capri_runtime/context_budget.py)
+- **`ContextComponent(name, size_bytes, category)`** - one named context component; category is one of the fixed `CONTEXT_CATEGORIES` classes.
+- **`ContextBudget(capacity_bytes, max_per_category=50)`** - `add`/`add_all` record components with FIFO eviction past the per-class cap; `total_bytes`, `category_bytes`, `shares` (sum to the total), `categories_sum_to_total`, `heaviest`/`heaviest_n`, `headroom`, `utilization`, `fits`, `report()`.
+- Context overhead becomes an accounted, sum-consistent claim; headroom signals when to trim the heaviest classes. 18 tests; full suite 7326, 7F/113E, zero regressions. Committed this turn.

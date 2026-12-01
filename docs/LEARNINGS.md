@@ -3226,3 +3226,38 @@ fail, boundary equality, partial compliance rate, empty audit, ledger FIFO
 bounds, invalid-input rejection). Probe confirmed a full-pass audit, a
 one-third-compliance audit with two named failing checks, and the at_most
 comparison. Full suite 7308 tests, 7F/113E, zero regressions.
+
+## LL-103 - Context Budget Audit: bounded static-context accounting
+
+**What:** ECC's ``context-budget`` skill manages context-window usage. For a
+live request it routes to the provider's native meter, but for an explicit
+installation audit it performs a **bounded, read-only** static component audit
+that classifies components by class, estimates eager/discovery overhead by
+class, and reports the heaviest entries and headroom. Its buildable core is the
+**accounting**: components classified into categories, byte sizes summed per
+category, and each category's share of the total - with the invariant that the
+categories add up to the whole. Adopted as ``capri_runtime/context_budget.py``.
+`ContextComponent` captures a named component with a byte size and category.
+`ContextBudget` accumulates components into a **bounded** per-class FIFO
+inventory and computes the total, the per-category byte breakdown and shares
+(which always sum to the total), the heaviest components, and the headroom
+against a declared capacity.
+
+**Why:** The skill's principle is that context usage is an **accounted** claim,
+not an estimate: categories must reconcile with the total (the unclassified
+bucket absorbs the remainder), and the inventory is bounded. Turning that into
+a computed budget means "how much context does this use?" becomes a
+sum-consistent breakdown you can check - a component that doesn't fit into a
+known class lands in `unclassified`, and the shares reconcile. The FIFO
+eviction (drop the *oldest* past the per-class cap) was a real bug the probe
+caught: the first implementation evicted the newest entries, inverting the
+intended "keep the most recent" semantics. This extends the runtime's
+accounting layer alongside the audits and adds a headroom signal the fleet can
+act on (when utilization approaches capacity, trim the heaviest classes).
+
+**Verification:** 18 `ContextBudget` tests (accounting, shares summing to one,
+headroom/utilization, over-capacity capping, heaviest ordering, FIFO eviction
+that keeps the newest and doesn't disturb other categories, report
+consistency, invalid-input rejection). Probe confirmed the sum invariant,
+share reconciliation, and FIFO eviction. Full suite 7326 tests, 7F/113E, zero
+regressions.
