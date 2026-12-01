@@ -4868,3 +4868,12 @@ run integrity.
 - **record(confidence, correct)** - online evolving calibration: every ground-truth outcome becomes a calibration point, so the threshold tightens as the verification history grows.
 - **Wired into verify_claim** - the optional `calibrator` parameter applies a risk-controlled trust gate: a positive verdict whose confidence the calibrator abstains on is downgraded to UNVERIFIABLE (risk-controlled refusal). The verdict is not self-recorded; the caller records ground-truth outcomes once known.
 - Found via internet search (split conformal prediction / conformal risk control, Vovk et al.; UniCR 2025; FermiEval 2025). 17 conformal + 7 wiring tests; proof+conformal suites 50 green. Registered in `default_registry()`. Committed this turn.
+
+## S293 - Evidence Obligations (capri_runtime/evidence_obligations.py)
+- **EvidenceObligation(condition, basis, severity)** - a single obligation: the checkable condition, the evidence basis that may settle it, and the severity.
+- **Evidence basis** - RECORD (settled by the agent's own recorded evidence) or WORLD (needs an independent world-check against the delivered state). A WORLD obligation can never be settled by the agent's own record - the spoofing resistance.
+- **Severity** - MUST (acceptance depends on it) or SHOULD (advisory; tracked but does not block).
+- **ObligationSet** - a bounded, validated collection with must()/should() views.
+- **check_obligations(obligations, record_evidence, world_check)** - returns an ObligationReport with per-obligation discharge and all_must_discharged. RECORD obligations are settled by record evidence; WORLD obligations need a world_check and are unmet without one (fail-closed).
+- **Wired into verify_claim** - the optional `obligations` and `world_check` parameters apply a fail-closed gate: a VERIFIED verdict with an unmet MUST obligation is folded down to PARTIAL. Composes with the conformal trust gate (S292): obligations fold first, then confidence trust.
+- Found via internet search (verification-and-self-improvement obligations, arXiv 2610.10611; evidence-gated claim admissibility, arXiv 2607.14890, 2611.34132). 27 obligation + 10 wiring tests; proof+obligation suites 70 green. Registered in `default_registry()`. Committed this turn.
