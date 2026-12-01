@@ -291,6 +291,8 @@ def default_registry() -> CapabilityRegistry:
          "Dev-team four-lens review: PM/Architect/Developer/QA persona reviews synthesized into consensus concerns, with a concern raised by 3+ roles flagged as a blocking issue.", "workspace-verified"),
         ("Council Verdict Synthesis", "council_verdict", "Agents", "Decisions & self-improvement",
          "Council four-voice decision: Architect/Skeptic/Pragmatist/Critic positions synthesized into a majority recommendation, the strongest dissent, and a skeptic premise check.", "workspace-verified"),
+        ("Dual-Review Verdict Gate", "santa_method", "Agents", "Decisions & self-improvement",
+         "Santa-method dual-review gate: two independent reviews ship only when both pass, otherwise merged issues drive a fix-and-re-review loop that escalates after a cap.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
