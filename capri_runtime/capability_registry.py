@@ -285,6 +285,8 @@ def default_registry() -> CapabilityRegistry:
          "Deployment-strategy selection: chooses rolling, blue-green, or canary from service criticality, change risk, and traffic-splitting availability, with the matching rollback mode.", "workspace-verified"),
         ("UI Visual Audit Scoring", "design_system_audit", "Agents", "Decisions & self-improvement",
          "Design-system visual audit: 10-dimension 0-10 scoring with total/average/verdict, plus AI-slop pattern detection against a canonical pattern set.", "workspace-verified"),
+        ("Security Hardening Audit", "security_hardening_audit", "Agents", "Decisions & self-improvement",
+         "Security-hardening checklist audit: controls carry severity and a required flag, evaluated against settings into pass/fail/warn statuses, a hardening score, and a secure/partial/hardening-needed verdict.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
