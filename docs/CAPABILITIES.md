@@ -4877,3 +4877,15 @@ run integrity.
 - **check_obligations(obligations, record_evidence, world_check)** - returns an ObligationReport with per-obligation discharge and all_must_discharged. RECORD obligations are settled by record evidence; WORLD obligations need a world_check and are unmet without one (fail-closed).
 - **Wired into verify_claim** - the optional `obligations` and `world_check` parameters apply a fail-closed gate: a VERIFIED verdict with an unmet MUST obligation is folded down to PARTIAL. Composes with the conformal trust gate (S292): obligations fold first, then confidence trust.
 - Found via internet search (verification-and-self-improvement obligations, arXiv 2610.10611; evidence-gated claim admissibility, arXiv 2607.14890, 2611.34132). 27 obligation + 10 wiring tests; proof+obligation suites 70 green. Registered in `default_registry()`. Committed this turn.
+
+## S294 - Deterministic Plan Acceptance (capri_runtime/plan_acceptance.py)
+- **verify_plan_acceptance(plan, profile, requirements)** - gates a plan's acceptance on deterministic hard-constraint checks; a plan is ACCEPTED only when every check passes.
+- **Hard-constraint checks** (exact predicate evaluations, deterministic pass/fail):
+  - structural - plan non-empty, dependency graph valid (defense in depth).
+  - resource - required_resources <= plan.resources (set containment).
+  - logical - required_predicates <= plan.predicates (containment).
+  - capability - required_capabilities <= plan.capabilities (containment).
+  - temporal - estimated_time <= time_budget (threshold comparison).
+- **PlanRequirements** - what the goal demands (required resources, predicates, capabilities, time budget). **PlanProfile** - what the plan declares (resources, predicates, capabilities, estimated time). Both validated, bounded.
+- **Auditable certificate** - the checks fold into a provenance chain; `AcceptanceReport.certified` re-verifies it, so acceptance is tamper-evident. Acceptance is never based on similarity - that is for ranking/pruning only.
+- Found via internet search (SQ-BCP verification-gated acceptance, arXiv 2601.20014). 24 tests. Registered in `default_registry()`. Committed this turn.
