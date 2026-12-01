@@ -4973,3 +4973,10 @@ run integrity.
 - **`ArchitectureAudit(target, findings, fix_plan)`** - `ranked_findings` (critical-first, confidence tie-break); `highest_severity`; `findings_at(severity)`; code-first `fix_plan`.
 - **`build_audit(target, findings, fix_plan=())`**, **`AuditLedger(max_size=)`** (bounded FIFO: `record`, `all`, `count`).
 - Diagnoses the 12-layer agent stack: "the agent is getting worse" becomes a ranked list of which layer corrupted what. 14 tests; full suite 7258, 7F/113E, zero regressions. Committed this turn.
+
+## S307 - Security Boundary Validators (capri_runtime/security_boundaries.py)
+- **`require_agent_id(value, *, max_length=64)`** - allowlist an identifier that becomes a filename/key/selector/argv; hard 64-char max, stricter deployment limits allowed but the boundary cannot be raised.
+- **`require_env(name, environ)`** - reject missing or whitespace-only environment values before constructing a client.
+- **`workspace_path(workspace, requested)`** - contain filesystem access: reject absolute paths, traversal components, and Windows-unsafe components (reserved device names, trailing dots/spaces, `:` ADS syntax), then prove the resolved path stays inside the workspace.
+- **`validate_url(url, *, allowed_schemes=("https",))`** - allow only permitted schemes, require a host, reject embedded credentials, block private-network destinations (loopback, private ranges, link-local, IPv6 loopback/link-local).
+- Trust-boundary enforcement that fails closed before any filesystem, network, or credential side effect. 23 tests; full suite 7281, 7F/113E, zero regressions. Committed this turn.

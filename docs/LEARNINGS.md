@@ -3119,3 +3119,44 @@ validation, severity ranking with confidence tie-break, highest-severity
 reporting, `findings_at`, empty-audit handling, ledger FIFO bounds, invalid-input
 rejection). Probe confirmed critical-first ordering, confidence tie-break, and
 bounded ledger eviction. Full suite 7258 tests, 7F/113E, zero regressions.
+
+## LL-100 - Security Boundary Validators: trust boundaries, enforced
+
+**What:** ECC's ``agent-security-hardening`` skill hardens the boundaries where
+an agent turns untrusted data (model output, retrieved content, tool output,
+memory, cross-agent messages) into filesystem, network, or credential actions.
+Its buildable core is **validators that run at the action boundary**, failing
+closed before any side effect. Adopted as
+``capri_runtime/security_boundaries.py``:
+
+* `require_agent_id` — allowlist an identifier that becomes a filename, key,
+  selector, or command argument, with a hard 64-character maximum (a stricter
+  deployment limit is allowed; the boundary cannot be raised).
+* `require_env` — reject missing or whitespace-only environment values before a
+  client is constructed.
+* `workspace_path` — contain filesystem access: reject absolute paths,
+  traversal components, and Windows-unsafe components (reserved device names,
+  trailing dots/spaces, drive-relative ``:`` syntax), then resolve both the
+  workspace root and the candidate and prove the candidate stays inside the
+  root.
+* `validate_url` — allow only permitted schemes, require a host, reject
+  embedded credentials, and block private-network destinations (loopback,
+  private ranges, link-local, IPv6 loopback/link-local).
+
+**Why:** The skill's principle is that a checklist without enforcement evidence
+is incomplete — validation must happen at the action boundary, not just in a
+prompt or upstream schema, and must fail closed when identity, destination, or
+containment cannot be proven. These pure, deterministic validators are the
+enforcement: they make the trust boundaries *testable* and *enforced in code*,
+so an agent cannot turn untrusted input into an absolute path, a traversal
+escape, a credential-leaking URL, or a private-network call. This extends
+Capri's hardening: the same fail-closed discipline the fleet applies to claims
+(S293) and plans (S294) is now applied to the primitive input boundaries.
+
+**Verification:** 23 `SecurityBoundary` tests (identifier allowlist and length
+boundary, env missing/whitespace rejection, workspace-path containment for
+absolute/traversal/Windows-unsafe/valid-nested cases, URL scheme/host/credential
+/private-destination rejection including IPv6, invalid-input rejection). Probe
+confirmed every validator rejects its hostile inputs. Full suite 7281 tests,
+7F/113E, zero regressions. (A transient 10F/118E spike was traced to an
+over-long registry description and fixed before commit.)
