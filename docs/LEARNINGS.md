@@ -5404,3 +5404,35 @@ Spanish + session maintenance, the advisor plan + presentation, code-prompt
 planning, frozen immutability, and the constants). 29 tests; full suite 8280
 passed, 119F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-153 - S361 Verification Loop
+ECC `skills/verification-loop`. Runs a six-phase verification of a session's
+work - build, type check, lint, tests with coverage, security grep, and diff
+review - then produces a PASS/FAIL verification report. The skill runs shell
+commands; the adoptable deterministic core is the **verification aggregation
+and reporting machinery**, with command execution modeled as injectable
+per-phase callables.
+
+- **`PhaseResult`** -> one phase's outcome (PASS/FAIL, detail, count), frozen.
+- **`VerificationRun`** -> runs the six phases in order via `run_phase`,
+  **short-circuiting on a build failure** (the skill: "If build fails, STOP
+  and fix before continuing"); `overall` is READY only when every phase
+  passed, `stopped_at` reports where it stopped early.
+- **`security_scan(files)`** -> Phase 5: greps (path, content) pairs for secret
+  patterns (`sk-...`, `api_key=`, `password=`/`secret=`/`token=`) and stray
+  `console.log`, returning a PASS/FAIL PhaseResult with the issue count.
+- **`diff_review(changed_files)`** -> Phase 6: the changed-file inventory
+  review (PASS when the change set is non-empty).
+- **`TargetAcceptance`** -> the **separately-reported** target-environment
+  verdict (VERIFIED / FAILED / NOT PERFORMED / NOT APPLICABLE), since passing
+  local checks does not establish target acceptance.
+- **`build_report(run, target, next_step)`** -> composes a `VerificationReport`
+  and `format()` renders the skill's VERIFICATION REPORT block (Build/Types/
+  Lint/Tests/Security/Diff, Overall READY/NOT READY, Target, Next permitted
+  step).
+
+Probe confirmed all ten behavior groups (phase results, all-pass run, build
+short-circuit, later-phase failure, clean/dirty security scans, diff review,
+target acceptance, the formatted all-pass and failing reports, and frozen
+immutability). 21 tests; full suite 8301 passed, 119F/9E all pre-existing env
+failures, zero regressions. Committed and pushed.

@@ -5307,3 +5307,10 @@ run integrity.
 - **`parse_depth_signal(signal, session_level)`** -> shortcut table (numbered/spoken, incl. Spanish) to a level; maintains a prior session level silently.
 - **`advisor_plan(prompt, output_limit, language)`** -> full Step 1-3 plan (estimate, classify, present) with a formatted depth-choice block.
 - "How many tokens, and at what depth should I answer?" become computed rule-based decisions. 29 tests; full suite 8280, 119F/9E, zero regressions. Committed this turn.
+
+## S361 - Verification Loop (capri_runtime/verification_loop.py)
+- **`PhaseResult`** -> one phase's outcome (PASS/FAIL, detail, count), frozen.
+- **`VerificationRun`** -> runs the six phases in order, **short-circuiting on a build failure**; `overall` is READY only when every phase passed, `stopped_at` reports where it stopped.
+- **`security_scan(files)`** -> Phase 5 secret/console.log grep (PASS/FAIL + issue count); **`diff_review(changed_files)`** -> Phase 6 changed-file inventory review.
+- **`TargetAcceptance`** -> separately-reported target verdict (VERIFIED/FAILED/NOT PERFORMED/NOT APPLICABLE); **`build_report(run, target, next_step)`** -> composes a `VerificationReport`, `format()` renders the VERIFICATION REPORT block.
+- "Are the build, types, lint, tests, security, and diff all green, and is the target verified?" become computed rule-based decisions. 21 tests; full suite 8301, 119F/9E, zero regressions. Committed this turn.
