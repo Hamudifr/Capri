@@ -5337,3 +5337,11 @@ run integrity.
 - **`dedupe_candidates(...)`** -> merges same-principle candidates (by kebab-case ID), unioning evidence; **`merge_batches(...)`** -> cross-batch merge re-checking the 2+ skills requirement on combined evidence.
 - **`candidate_id(principle)`** -> kebab-case candidate ID; **`distillation_report(...)`** -> summary table (skills/rules scanned, per-candidate principle/verdict/target/confidence).
 - "Which recurring principles should be promoted to rules, and how?" become computed rule-based decisions. 30 tests; full suite 8377, 120F/9E, zero regressions. Committed this turn.
+
+## S365 - Web Perimeter Audit (capri_runtime/web_perimeter_audit.py)
+- **`validate_cache_buster(value)`** -> `^[0-9a-f]{16}$` entropy gate; **`cache_isolation_proven(hit, miss)`** -> HIT-then-MISS query-key isolation proof.
+- **Artifact signatures** -> `check_git_head` / `check_git_config` / `check_docker_compose` / `check_env_artifact` / `check_lockfile` / `check_npmrc`.
+- **`check_cors_reflection(...)`** -> CRITICAL/HIGH origin reflection; **`check_cache_poisoning(...)`** -> MEDIUM reflection, HIGH on cached replay.
+- **Transport/policy** -> `check_hsts` / `check_csp` (flags unsafe-eval, unsafe-inline w/o strict-dynamic) / `check_session_cookie` / `check_error_surface`.
+- **`audit_perimeter(responses)`** -> runs all checks over captured responses; **`format_audit(findings)`** -> severity-ranked report mapped to OWASP Top 10:2025 leads, with application-layer areas flagged unverified.
+- "Is this web perimeter exposed, and which OWASP 2025 lead does each finding map to?" become computed rule-based decisions. 54 tests; full suite 8431, 120F/9E, zero regressions. Committed this turn.

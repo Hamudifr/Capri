@@ -5528,3 +5528,41 @@ dedup with evidence union and 3-way merging, cross-batch promotion and 1-skill
 dropping, the summary report, and frozen immutability). 30 tests; full suite
 8377 passed, 120F/9E all pre-existing env failures, zero regressions. Committed
 and pushed.
+
+## LL-157 - S365 Web Perimeter Audit (OWASP Top 10:2025)
+ECC `skills/web-perimeter-owasp-2025-audit`. A non-destructive, deterministic
+perimeter security audit against web applications, APIs, and CDN edges, mapping
+observable edge findings to **OWASP Top 10:2025** categories as perimeter
+leads. The skill runs live `curl` probes; the adoptable deterministic core is
+the **signature matching, cache-isolation validation, and finding
+classification** machinery, operating on captured HTTP responses.
+
+- **`validate_cache_buster(value)`** -> the `^[0-9a-f]{16}$` entropy gate
+  (16 lowercase hex chars), the fail-closed precondition for any live probe.
+- **`cache_isolation_proven(hit_headers, miss_headers)`** -> proves query-key
+  cache isolation: a cache HIT on the A key and a MISS (no HIT) on the B key.
+- **Artifact signatures** -> `check_git_head` (200 + first line `^ref: refs/`
+  or `^[0-9a-f]{40}$`), `check_git_config` (`[core]` / `[remote "`),
+  `check_docker_compose` (top-level `services:`), `check_env_artifact`
+  (env-style lines, not HTML), `check_lockfile` (not 404/403),
+  `check_npmrc` (registry/token lines, not HTML).
+- **`check_cors_reflection(...)`** -> CRITICAL when the arbitrary origin is
+  reflected with credentials, HIGH without; **`check_cache_poisoning(...)`**
+  -> MEDIUM on first-request reflection, escalating to HIGH only when the
+  clean follow-up is served from cache and replays the injected host.
+- **Transport/policy** -> `check_hsts` (Strict-Transport-Security + max-age),
+  `check_csp` (required directives; flags `unsafe-eval` and `unsafe-inline`
+  without `strict-dynamic`), `check_session_cookie` (HttpOnly + Secure),
+  `check_error_surface` (stack-trace leak patterns on 4xx/5xx).
+- **`audit_perimeter(responses)`** -> runs all checks over captured responses;
+  **`format_audit(findings)`** -> severity-ranked report, each finding mapped
+  to its OWASP lead category, with application-layer areas reported as
+  *unverified by perimeter probing*.
+
+Probe confirmed all behavior groups (cache-buster validation, HIT-then-MISS
+isolation, the artifact signatures, CORS and cache-poisoning severity
+escalation, supply-chain checks, HSTS/CSP evaluation, session-cookie
+hardening, error-surface leaks, the full audit pipeline, the summary report
+with severity ordering, and frozen immutability). 54 tests; full suite 8431
+passed, 120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.
