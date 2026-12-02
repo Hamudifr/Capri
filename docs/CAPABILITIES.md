@@ -5490,3 +5490,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (two-arg open, indirect object syntax, no strict refs, string eval, mutable globals, excessive $_ reliance).
 - **`review_perl_code(code)`** -> frozen `PerlReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which modern Perl pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 36 tests; full suite 8937, 120F/9E, zero regressions. Committed this turn.
+
+## S385 - SwiftUI Patterns (capri_runtime/swiftui_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (state management, view composition, navigation, performance, previews, environment).
+- **`select_idiom(area)`** -> recommended property-wrapper/technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (legacy ObservableObject/@Published/@StateObject/@EnvironmentObject, async in body/init, view model as @State in child, AnyView, ignored Sendable).
+- **`review_swiftui_code(code)`** -> frozen `SwiftUIReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which SwiftUI pattern applies / what anti-patterns does this view have" become computed rule-based decisions instead of manual review. 31 tests; full suite 8968, 120F/9E, zero regressions. Committed this turn.

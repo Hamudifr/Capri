@@ -6141,3 +6141,32 @@ $fh, ...` form, and indirect-object detection must not match `Foo->new`.
 Registry grew 116 -> 117 ("Perl Patterns"). 36 tests; full suite 8937
 passed, 120F/9E all pre-existing env failures, zero regressions. Committed
 and pushed.
+
+## LL-177 - S385 swiftui-patterns
+Adopted ECC skill `swiftui-patterns` (declarative, performant SwiftUI
+interfaces, @Observable state, navigation, render performance) as a
+deterministic, tested Capri runtime module
+`capri_runtime/swiftui_patterns.py`. The skill's adoptable core is the
+**classification / idiom (property-wrapper & technique) selection /
+anti-pattern detection / review** machinery, not its code examples or
+prose:
+- `PATTERN_AREAS` maps six areas (state_management, view_composition,
+  navigation, performance, previews, environment);
+  `classify_pattern_area(concern)` keyword-matches and defaults to
+  `state_management`.
+- `IDIOMS` / `select_idiom(area)` return the recommended wrapper/technique
+  for each area (drawn from the skill's property-wrapper selection table).
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates over code to
+  detect legacy ObservableObject/@Published/@StateObject/@EnvironmentObject
+  wrappers, async work in body/init, view models as @State in child views,
+  AnyView type erasure, and ignored Sendable requirements.
+- frozen `SwiftUIReview(area, anti_patterns, idiom)`;
+  `review_swiftui_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: predicate care — the legacy-wrapper check must not use `\b`
+word boundaries around `@`-prefixed tokens (they fail), and the
+view-model-as-@State check keys off the initializer type (`= MyVM()`), not
+just the variable name. The async-in-body predicate correctly does NOT flag
+the idiomatic `.task`/`Task { await }` form. Registry grew 117 -> 118
+("SwiftUI Patterns"). 31 tests; full suite 8968 passed, 120F/9E all
+pre-existing env failures, zero regressions. Committed and pushed.
