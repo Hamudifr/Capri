@@ -5539,3 +5539,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (missing global validation, entity leak, logic in controllers, public API without auth, per-route validation, controller transactions).
 - **`review_nest_code(code)`** -> frozen `NestReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which NestJS pattern applies / what anti-patterns does this backend have" become computed rule-based decisions instead of manual review. 35 tests; full suite 9183, 121F/9E, zero regressions. Committed this turn.
+
+## S392 - Frontend Patterns (capri_runtime/frontend_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (component composition, custom hooks, state management, performance, forms, error boundaries, animation, accessibility).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (derived state in useEffect, inline refetch, unjustified memoization, index keys, in-place sort, uncontrolled inputs).
+- **`review_frontend_code(code)`** -> frozen `FrontendReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which frontend pattern applies / what anti-patterns does this component have" become computed rule-based decisions instead of manual review. 31 tests; full suite 9215, 120F/9E, zero regressions. Committed this turn.

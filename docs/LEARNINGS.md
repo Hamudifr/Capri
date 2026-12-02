@@ -6370,3 +6370,34 @@ specific area must use signal-specific concerns. Registry grew 123 -> 124
 ("NestJS Patterns", desc 480 chars). 35 tests; full suite 9183 passed,
 121F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-184 - S392 frontend-patterns
+Adopted ECC skill `frontend-patterns` (React/Next.js frontend patterns:
+component composition, custom hooks, state management, performance
+optimization, forms, error boundaries, animation, accessibility) as a
+deterministic, tested Capri runtime module
+`capri_runtime/frontend_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its TypeScript examples or prose:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to component_patterns.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  derived state in useEffect, inline refetch (fetcher/options not in
+  refs), unjustified memoization, index keys, in-place array sort, and
+  uncontrolled form inputs.
+- frozen `FrontendReview(area, anti_patterns, idiom)`;
+  `review_frontend_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: reused the standing pattern that a probe/test asserting a
+specific area must use signal-specific concerns and match the module's
+actual (correct) output. The `inline_refetch` predicate had a
+Python operator-precedence bug (`A or B and C and D`) — rewritten as an
+explicit `if useQuery: return True` then conjunction. A review snippet
+containing `useState` is reviewed under state_management, not the default
+component_patterns. Idiom text uses capitalized words ("Compose",
+"Memoize"), so probe/test assertions use case-safe substrings
+("ompos", "emoize"). Registry grew 124 -> 125 ("Frontend Patterns",
+desc 420 chars). 31 tests; full suite 9215 passed, 120F/9E all
+pre-existing env failures, zero regressions. Committed and pushed.
