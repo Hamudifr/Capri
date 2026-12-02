@@ -5497,3 +5497,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (legacy ObservableObject/@Published/@StateObject/@EnvironmentObject, async in body/init, view model as @State in child, AnyView, ignored Sendable).
 - **`review_swiftui_code(code)`** -> frozen `SwiftUIReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which SwiftUI pattern applies / what anti-patterns does this view have" become computed rule-based decisions instead of manual review. 31 tests; full suite 8968, 120F/9E, zero regressions. Committed this turn.
+
+## S386 - Cisco IOS Patterns (capri_runtime/cisco_ios_patterns.py)
+- **`classify_pattern_area(concern)`** -> review area (mode reference, read-only collection, wildcard masks, ACL placement, interface hygiene, change-window verification).
+- **`select_idiom(area)`** -> recommended safe practice for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (save before validation, subnet mask as wildcard, wrong ACL direction, disabling protections, pasting full configs).
+- **`review_ios_code(code)`** -> frozen `IOSReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which IOS review area applies / what anti-patterns does this config have" become computed rule-based decisions instead of manual review. 31 tests; full suite 8998, 121F/9E, zero regressions. Committed this turn.

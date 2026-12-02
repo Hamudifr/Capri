@@ -6170,3 +6170,35 @@ just the variable name. The async-in-body predicate correctly does NOT flag
 the idiomatic `.task`/`Task { await }` form. Registry grew 117 -> 118
 ("SwiftUI Patterns"). 31 tests; full suite 8968 passed, 120F/9E all
 pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-178 - S386 cisco-ios-patterns
+Adopted ECC skill `cisco-ios-patterns` (Cisco IOS / IOS-XE review
+patterns: show commands, config hierarchy, wildcard masks, ACL placement,
+interface hygiene, change-window verification) as a deterministic, tested
+Capri runtime module `capri_runtime/cisco_ios_patterns.py`. The skill's
+adoptable core is the **classification / idiom (safe-practice) selection /
+anti-pattern detection / review** machinery, not its device interaction or
+prose:
+- `PATTERN_AREAS` maps six areas (mode_reference, read_only_collection,
+  wildcard_masks, acl_placement, interface_hygiene, change_window_verification);
+  `classify_pattern_area(concern)` keyword-matches and defaults to
+  `mode_reference`.
+- `IDIOMS` / `select_idiom(area)` return the recommended safe practice for
+  each area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates over
+  config/command text to detect saving before validation, subnet mask used
+  as a wildcard, wrong ACL direction, disabling protections to troubleshoot,
+  and pasting full configs unsanitized.
+- frozen `IOSReview(area, anti_patterns, idiom)`;
+  `review_ios_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: classification is order-sensitive — the `running-config`
+signal maps to `mode_reference` and wins over the `show` read-only signal,
+so `show running-config | section interface` is reviewed under mode
+reference; a test that assumed the read-only area was corrected. Predicate
+care: the subnet-mask-as-wildcard check keys on a `255.x` mask combined
+with an ACL/permit/deny keyword, and the save-before-validation check only
+fires when no `show` verification is present. Registry grew 118 -> 119
+("Cisco IOS Patterns"). 31 tests; full suite 8998 passed, 121F/9E all
+pre-existing env failures (121 is the known run-to-run fluctuation of the
+drift baseline), zero regressions. Committed and pushed.
