@@ -143,6 +143,8 @@ def default_registry() -> CapabilityRegistry:
     """
     reg = CapabilityRegistry()
     entries = [
+        (".NET Patterns", "dotnet_patterns", "Engineering", "—",
+         ".NET patterns core: classifies a concern into a pattern area (data models/immutability, dependency injection, async/await, configuration, result pattern, repository/EF Core, middleware, minimal APIs), selects the recommended technique, detects documented anti-patterns (async void, blocking on async, swallowed exceptions, new in constructors, public fields, dynamic in logic, mutable static state, string.Format in loops), and renders a deterministic review.", "workspace-verified"),
         ("Fact Extraction", "fact_extraction", "Knowledge", "—",
          "Extract durable facts from text and structured data, fail-closed.", "workspace-verified"),
         ("Fact Consolidation", "fact_consolidation", "Knowledge", "—",
