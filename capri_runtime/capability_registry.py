@@ -377,6 +377,8 @@ def default_registry() -> CapabilityRegistry:
          "Council four-voice decision: Architect/Skeptic/Pragmatist/Critic positions synthesized into a majority recommendation, the strongest dissent, and a skeptic premise check.", "workspace-verified"),
         ("Dual-Review Verdict Gate", "santa_method", "Agents", "Decisions & self-improvement",
          "Santa-method dual-review gate: two independent reviews ship only when both pass, otherwise merged issues drive a fix-and-re-review loop that escalates after a cap.", "workspace-verified"),
+        ("Kotlin Ktor Patterns", "kotlin_ktor_patterns", "Engineering", "—",
+         "Ktor server patterns core: classifies a concern into a pattern area (application structure, routing DSL, serialization, authentication, error handling, dependency injection, WebSockets, testing), selects the recommended technique, detects documented anti-patterns (logic in routes, missing request validation, missing authentication on write routes, broad exceptions without logging, hardcoded JWT secrets, unvalidated route parameters), and renders a deterministic review.", "workspace-verified"),
         ("Kotlin Patterns", "kotlin_patterns", "Engineering", "—",
          "Kotlin patterns core: classifies a concern into a pattern area (null safety, immutability, expression bodies, data classes, sealed hierarchies, scope functions, extensions, coroutines, delegation, DSL, sequences, error handling, collections), selects the recommended idiom, detects documented anti-patterns (force-unwrap !!, mutable state, GlobalScope, exception control flow, nested scope functions), and renders a deterministic review.", "workspace-verified"),
         ("Kubernetes Patterns", "kubernetes_patterns", "Engineering", "—",
