@@ -5345,3 +5345,11 @@ run integrity.
 - **Transport/policy** -> `check_hsts` / `check_csp` (flags unsafe-eval, unsafe-inline w/o strict-dynamic) / `check_session_cookie` / `check_error_surface`.
 - **`audit_perimeter(responses)`** -> runs all checks over captured responses; **`format_audit(findings)`** -> severity-ranked report mapped to OWASP Top 10:2025 leads, with application-layer areas flagged unverified.
 - "Is this web perimeter exposed, and which OWASP 2025 lead does each finding map to?" become computed rule-based decisions. 54 tests; full suite 8431, 120F/9E, zero regressions. Committed this turn.
+
+## S366 - Research Ops (capri_runtime/research_ops.py)
+- **`classify_question(question)`** -> routes the ask into a lane: factual / comparison / enrichment / monitoring.
+- **`normalize_material(items)`** -> classifies supplied material into already-evidenced facts, needs-verification items, and open questions.
+- **`EVIDENCE_TYPES` / `label_claim(claim, source)`** -> the four evidence boundaries: sourced fact / user-provided / inference / recommendation.
+- **`select_lane(question_type)`** -> lightest useful evidence path per lane; **`should_monitor(question, recurrence)`** -> recurring-question monitor decision.
+- **`research_report(...)` / `format_report(report)`** -> QUESTION TYPE / EVIDENCE / INFERENCE / RECOMMENDATION report; **`verify_report(report, question)`** -> evidence-labeling and freshness checklist.
+- "Research this current topic with explicit evidence boundaries" become computed rule-based decisions. 38 tests; full suite 8469, 120F/9E, zero regressions. Committed this turn.

@@ -5566,3 +5566,35 @@ hardening, error-surface leaks, the full audit pipeline, the summary report
 with severity ordering, and frozen immutability). 54 tests; full suite 8431
 passed, 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-158 - S366 Research Ops
+ECC `skills/research-ops`. An evidence-first current-state research workflow —
+the operator wrapper around the repo's research stack (exa-search,
+deep-research, market-research, lead-intelligence, knowledge-ops). The
+adoptable deterministic core is the **classification, routing, evidence-
+boundary labeling, and report/verification machinery**.
+
+- **`classify_question(question)`** -> routes the ask into one of four lanes:
+  factual / comparison / enrichment / monitoring, with a rationale.
+- **`normalize_material(items)`** -> classifies supplied material into
+  already-evidenced facts, needs-verification items (claims with a verb of
+  being or a citation), and open questions (lines ending in `?`).
+- **`EVIDENCE_TYPES` / `label_claim(claim, source)`** -> the four evidence
+  boundaries (sourced fact / user-provided / inference / recommendation) that
+  must never be mixed without labeling.
+- **`select_lane(question_type)`** -> picks the lightest useful evidence path
+  per lane: exa-search (factual) / deep-research (comparison, monitoring) /
+  lead-intelligence (enrichment).
+- **`should_monitor(question, recurrence)`** -> decides whether a recurring
+  question should become a monitored workflow instead of a one-off lookup.
+- **`research_report(...)` / `format_report(report)`** -> composes and renders
+  the QUESTION TYPE / EVIDENCE / INFERENCE / RECOMMENDATION report.
+- **`verify_report(report, question)`** -> checks the skill's verification
+  checklist: valid lane, dates on freshness-sensitive answers, a recommendation
+  for comparison reports, and monitor/mode consistency.
+
+Probe confirmed all behavior groups (the four lane classifications, the three
+material categories, evidence-boundary labeling, lane routing, monitoring
+decisions, report composition and rendering, the verification checklist across
+pass/fail cases, and frozen immutability). 38 tests; full suite 8469 passed,
+120F/9E all pre-existing env failures, zero regressions. Committed and pushed.
