@@ -369,6 +369,8 @@ def default_registry() -> CapabilityRegistry:
          "Deep-research synthesis: sources carry a credibility kind and recency-adjusted score, claims are verified only when cross-referenced across two sources, and an overall confidence level is computed.", "workspace-verified"),
         ("Deployment Strategy Selector", "deployment_strategy", "Agents", "Decisions & self-improvement",
          "Deployment-strategy selection: chooses rolling, blue-green, or canary from service criticality, change risk, and traffic-splitting availability, with the matching rollback mode.", "workspace-verified"),
+        ("UI To Vue Patterns", "ui_to_vue_patterns", "Engineering", "—",
+         "UI to Vue conversion core: classifies a conversion step into a pattern area (page grouping, UI library mapping, asset priority, component extraction, output review, security/privacy), selects the recommended technique, detects documented anti-patterns (committing API keys or config files, missing UI library selection, extracting shared components without reuse, committing customer screenshots, unpinned converter version, mismatched CSS units), and renders a deterministic review.", "workspace-verified"),
         ("UI Visual Audit Scoring", "design_system_audit", "Agents", "Decisions & self-improvement",
          "Design-system visual audit: 10-dimension 0-10 scoring with total/average/verdict, plus AI-slop pattern detection against a canonical pattern set.", "workspace-verified"),
         ("Security Hardening Audit", "security_hardening_audit", "Agents", "Decisions & self-improvement",
