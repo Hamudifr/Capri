@@ -297,6 +297,8 @@ def default_registry() -> CapabilityRegistry:
          "Fact-forcing PreToolUse gate: deny the first Edit/Write/Bash touch to a target, demand concrete facts, and allow retry once the target is cleared.", "workspace-verified"),
         ("Git Workflow", "git_workflow", "Engineering", "—",
          "Git workflow core: deterministic branching-strategy selection (GitHub Flow/Trunk-Based/GitFlow) from team size and release cadence, Conventional Commit parsing and validation, branch-purpose classification, merge-vs-rebase decisions, semantic-version bumping, and anti-pattern detection.", "workspace-verified"),
+        ("TypeScript Patterns", "typescript_patterns", "Engineering", "—",
+         "TypeScript patterns core: classifies a concern into a pattern area (strictness, type design, narrowing, error handling, async, modules, dependencies, performance, type testing, null/undefined), selects the recommended idiom, detects documented anti-patterns (any-as-speed-hack, enum usage, silent catch, promise chains, barrel exports), and renders a deterministic review.", "workspace-verified"),
         ("Typed Error Handling", "error_handling", "Agents", "Decisions & self-improvement",
          "Typed error hierarchy plus router: typed application errors carry a code, status, and developer detail, and an ErrorRouter maps them to responses keeping user messages separate from developer detail.", "workspace-verified"),
         ("Cost-Aware LLM Pipeline", "cost_aware_llm_pipeline", "Agents", "Decisions & self-improvement",
