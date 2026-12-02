@@ -5665,3 +5665,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (logic in resources, missing @Transactional, missing @Valid, broad exceptions without logging, field injection, hardcoded config secrets, missing cache invalidation).
 - **`review_quarkus_code(code)`** -> frozen `QuarkusReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Quarkus pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 36 tests; full suite 9805, 120F/9E, zero regressions. Committed this turn.
+
+## S410 - .NET Patterns (capri_runtime/dotnet_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (data models/immutability, dependency injection, async/await, configuration, result pattern, repository/EF Core, middleware, minimal APIs).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (async void, blocking on async, swallowed exceptions, new in constructors, public fields, dynamic in logic, mutable static state, string.Format in loops).
+- **`review_dotnet_code(code)`** -> frozen `DotnetReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which .NET pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 38 tests; full suite 9843, 120F/9E, zero regressions. Committed this turn.

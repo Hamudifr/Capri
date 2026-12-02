@@ -6921,3 +6921,38 @@ persistence calls (`repo.`, `.persist(`, `.find(`, etc.). No other
 collisions occurred. Registry grew 141 -> 142 ("Quarkus Patterns", desc
 454 chars). 36 tests; full suite 9805 passed, 120F/9E all pre-existing
 env failures, zero regressions. Committed and pushed.
+
+## LL-202 - S410 dotnet-patterns
+Adopted ECC skill `dotnet-patterns` (idiomatic C# and .NET patterns:
+immutability and data models, dependency injection and abstractions,
+async/await, the options pattern, the result pattern, the repository
+pattern with EF Core, middleware and the request pipeline, minimal
+APIs, and guard clauses) as a deterministic, tested Capri runtime module
+`capri_runtime/dotnet_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to data_models.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect async void,
+  blocking on async (.Result/.Wait()), swallowed exceptions, new in
+  constructors, public fields, dynamic in business logic, mutable
+  static state, and string.Format in loops.
+- frozen `DotnetReview(area, anti_patterns, idiom)`;
+  `review_dotnet_code(code)`; `format_review(review)`.
+Design notes: the async area's bare `async` signal matched inside the
+middleware term `invokeAsync`, so a middleware snippet was classified
+as async; the signal was narrowed to multi-word forms (`async await`,
+`async task`, `async method`, plus `await`/`cancellationtoken`/etc.).
+The `swallow_exception` predicate required a variable name
+(`catch (Exception ex)`), missing the common `catch (Exception) { }`;
+it was broadened to `catch (Exception\b[^)]*) { }`. The
+`mutable_static_state` predicate's type regex used `\w+`, which failed
+on generic types like `List<Order>`; it was broadened to
+`[\w<>\[\],.]+`. The `public_fields` predicate matches field
+declarations ending in `;` and correctly skips properties, const
+fields, and class/record declarations. No other collisions occurred.
+Registry grew 142 -> 143 (".NET Patterns", desc 459 chars). 38 tests;
+full suite 9843 passed, 120F/9E all pre-existing env failures, zero
+regressions. Committed and pushed.
