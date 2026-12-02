@@ -5698,3 +5698,35 @@ placeholder validation, the audit findings across missing-translation /
 placeholder / tone-stripped cases, the report renderer, and frozen
 immutability). 26 tests; full suite 8569 passed, 120F/9E all pre-existing env
 failures, zero regressions. Committed and pushed.
+
+## LL-162 - S370 Rust Testing
+ECC `skills/rust-testing`. Rust testing patterns for unit, integration, async,
+property-based, doc, and benchmark tests following TDD methodology. The skill
+ships code examples and guidance; the adoptable deterministic core is the
+**classification, state-machine, and planning machinery**.
+
+- **`classify_test(declaration)`** -> classifies a test declaration into its
+  type (unit / integration / async / property / doc / benchmark) from its
+  attributes: `#[tokio::test]`/`async fn` -> async, `proptest!` -> property,
+  criterion/`#[bench]` -> benchmark, a doc example block -> doc, `#[test]` in
+  `tests/` -> integration, else unit.
+- **`TDDPhase` / `next_phase(phase)`** -> the RED -> GREEN -> REFACTOR ->
+  REPEAT -> RED cycle (invalid phases default to RED).
+- **`classify_assertion(macro)`** -> classifies a Rust assertion macro:
+  equality (`assert_eq!`), inequality (`assert_ne!`), boolean (`assert!`),
+  float (`assert!` with `EPSILON`/`abs()`), should_panic.
+- **`COVERAGE_TARGETS` / `check_coverage(coverage, code_type)`** -> the
+  per-code-type targets (critical 100%, public API 90%, general 80%,
+  generated/FFI excluded) with a pass/fail gate.
+- **`TestCase` / `plan_test(...)`** -> deterministic test planning with type,
+  assertions, and starting TDD phase (invalid type/phase fall back to unit/RED).
+- **`organize_tests(tests)`** -> groups test names by type;
+  **`format_plan(tests)`** -> renders the plan grouped by type in canonical
+  order.
+
+Probe confirmed all behavior groups (the six test-type classifications, the TDD
+cycle advancement and invalid-phase default, the five assertion kinds, the
+coverage gate across all code types incl. the excluded generated case, test
+planning with fallbacks, type grouping, the plan renderer with ordering, and
+frozen immutability). 35 tests; full suite 8604 passed, 120F/9E all
+pre-existing env failures, zero regressions. Committed and pushed.

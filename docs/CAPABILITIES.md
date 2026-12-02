@@ -5379,3 +5379,11 @@ run integrity.
 - **`validate_placeholders(text, expected_fields)`** -> interpolation-field preservation.
 - **`audit_localization(keys, dictionaries, expected_fields)`** -> missing-translation, tone-stripping (HIGH), and placeholder checks; **`format_report(findings)`** -> the report.
 - "Validate Yoruba-English localization deterministically" become computed rule-based decisions. 26 tests; full suite 8569, 120F/9E, zero regressions. Committed this turn.
+
+## S370 - Rust Testing (capri_runtime/rust_testing.py)
+- **`classify_test(declaration)`** -> unit / integration / async / property / doc / benchmark from test attributes.
+- **`next_phase(phase)`** -> the RED -> GREEN -> REFACTOR -> REPEAT -> RED TDD cycle.
+- **`classify_assertion(macro)`** -> equality / inequality / boolean / float / should_panic.
+- **`COVERAGE_TARGETS` / `check_coverage(coverage, code_type)`** -> critical 100% / public API 90% / general 80% / generated excluded.
+- **`plan_test(...)`** -> deterministic test plan (type, assertions, TDD phase); **`organize_tests(tests)`** -> group by type; **`format_plan(tests)`** -> render the plan.
+- "Plan and classify Rust tests deterministically" become computed rule-based decisions. 35 tests; full suite 8604, 120F/9E, zero regressions. Committed this turn.
