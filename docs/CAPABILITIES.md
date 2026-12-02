@@ -6151,3 +6151,100 @@ run integrity.
 - **`review_autonomous_loops_code(code)`** -> frozen `AutonomousLoopsReview`; **`format_review(review)`** renders it.
 
 - Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 358 tests total for this batch; full suite 11697, 121F/9E, zero regressions from these modules. Committed this turn.
+## S486 - Docs Governance (capri_runtime/docs_governance_patterns.py)
+- **`classify_pattern_area(concern)`** -> governance area (intent routing, read-only audit, role contract, intent match, audit scope, governance boundary).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (speculative routing, doc authoritative over code, mutating audit, missing role contract, scope misuse, duplicate docs).
+- **`review_docs_governance_code(code)`** -> frozen `DocsGovernanceReview`; **`format_review(review)`** renders it.
+
+## S487 - Documentation Lookup (capri_runtime/documentation_lookup_patterns.py)
+- **`classify_pattern_area(concern)`** -> lookup area (resolve library id, library selection, fetch docs, use documentation, query limits, secret redaction).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (training-data reliance, no library id, no library selection, over-querying, secrets in query, stale docs).
+- **`review_documentation_lookup_code(code)`** -> frozen `DocumentationLookupReview`; **`format_review(review)`** renders it.
+
+## S488 - Living Docs Governance (capri_runtime/living_docs_governance_patterns.py)
+- **`classify_pattern_area(concern)`** -> governance role (inventory, constitution, map, status, history, harness wiring).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no inventory, role duplication, no harness wiring, doc as truth, wrong-role update, secret in docs, parallel system).
+- **`review_living_docs_governance_code(code)`** -> frozen `LivingDocsGovernanceReview`; **`format_review(review)`** renders it.
+
+## S489 - Context and Decisions (capri_runtime/context_and_decisions_patterns.py)
+- **`classify_pattern_area(concern)`** -> context area (domain glossary, refine language, ADR handoff, evidence check, scope boundary, confirmation gate).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (empty context, impl in context, second ADR system, guessed interpretation, synonym collision, scope creep, no ADR handoff).
+- **`review_context_and_decisions_code(code)`** -> frozen `ContextAndDecisionsReview`; **`format_review(review)`** renders it.
+
+## S490 - Knowledge Ops (capri_runtime/knowledge_ops_patterns.py)
+- **`classify_pattern_area(concern)`** -> knowledge layer (source store, local memory, memory graph, knowledge repo, external store, local archive).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (one store, no layer, no dedupe, no redaction, no routing, no index, full snapshot dump).
+- **`review_knowledge_ops_code(code)`** -> frozen `KnowledgeOpsReview`; **`format_review(review)`** renders it.
+
+## S491 - Module Governance (capri_runtime/module_governance_patterns.py)
+- **`classify_pattern_area(concern)`** -> module area (module-local, delegate route, ADR handoff, contract-first, docs map, verify audit, module scope).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (global copy, no delegate, missing ADR handoff, public contract edit, stale map, checklist in agents, module-local scope miss, non-verify governance).
+- **`review_module_governance_code(code)`** -> frozen `ModuleGovernanceReview`; **`format_review(review)`** renders it.
+
+## S492 - Plan Canvas (capri_runtime/plan_canvas_patterns.py)
+- **`classify_pattern_area(concern)`** -> canvas area (open canvas, await feedback, end loop, render, feedback contract, loopback bound).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (renderer only, blocked client, remote host, merged feedback, missing loop, stale plan, unsandboxed diagrams, no resolution loop).
+- **`review_plan_canvas_code(code)`** -> frozen `PlanCanvasReview`; **`format_review(review)`** renders it.
+
+## S493 - Plan Orchestrate (capri_runtime/plan_orchestrate_patterns.py)
+- **`classify_pattern_area(concern)`** -> orchestration area (fail-closed gate, scope command map, step prompt text, per-step execution, plan source, blocked steps).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (unscoped command, wrong command map, bare step text, non-plan step, unprompted freeform, no plan source, plan without step ids, ignores blocked steps).
+- **`review_plan_orchestrate_code(code)`** -> frozen `PlanOrchestrateReview`; **`format_review(review)`** renders it.
+
+## S494 - Dynamic Workflow Mode (capri_runtime/dynamic_workflow_mode_patterns.py)
+- **`classify_pattern_area(concern)`** -> template area (harness template, action bindings, entity scope, eval gate, eval check, handoff).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (memory-built template, non-eval gate, action not bound, scope mismatch, template drift, prompt copy, no deterministic pass, stale bindings).
+- **`review_dynamic_workflow_mode_code(code)`** -> frozen `DynamicWorkflowModeReview`; **`format_review(review)`** renders it.
+
+## S495 - Eval Harness (capri_runtime/eval_harness_patterns.py)
+- **`classify_pattern_area(concern)`** -> eval area (EDD framework, capability eval, regression eval, grading, statistics, isolation gate).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (uncalibrated grading, missing eval, unsandboxed execution, no discriminating power, stale evals, candidate execution, mixed graders, weak baseline).
+- **`review_eval_harness_code(code)`** -> frozen `EvalHarnessReview`; **`format_review(review)`** renders it.
+
+## S496 - Issue Review (capri_runtime/issue_review_patterns.py)
+- **`classify_pattern_area(concern)`** -> review area (fetch content, build context, classify, verify, post consent, untrusted content).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (verbatim echo, posted without consent, trusting commands, no verification, stale issue, missing phase, blocked dispatch ignored).
+- **`review_issue_review_code(code)`** -> frozen `IssueReviewReview`; **`format_review(review)`** renders it.
+
+## S497 - ECC Contribution Review (capri_runtime/ecc_contribution_review_patterns.py)
+- **`classify_pattern_area(concern)`** -> packet area (packet, summary, evidence, reviewer gate, output, source).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (rewrite instead of packet, self approval, stale packet, no reviewer gate, untrusted copy, manual compile, scope drift, unverified claim).
+- **`review_ecc_contribution_review_code(code)`** -> frozen `EccContributionReviewReview`; **`format_review(review)`** renders it.
+
+## S498 - ECC Guide (capri_runtime/ecc_guide_patterns.py)
+- **`classify_pattern_area(concern)`** -> guide area (live source, surface map, navigation, install guidance, response style, onboarding).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (memory answer, full catalog dump, catalog instead of skill, unmanaged install, unverified component, stale catalog, retired shim, claim without check).
+- **`review_ecc_guide_code(code)`** -> frozen `EccGuideReview`; **`format_review(review)`** renders it.
+
+## S499 - ECC Recipes (capri_runtime/ecc_recipes_patterns.py)
+- **`classify_pattern_area(concern)`** -> recipe area (family classification, run order, stop condition, match mode, catalog mode, advisory boundary).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (executing recipes, stale table, no stop condition, wrong family, no catalog, no warning, no singleton map, order without rationale).
+- **`review_ecc_recipes_code(code)`** -> frozen `EccRecipesReview`; **`format_review(review)`** renders it.
+
+## S500 - Code Tour (capri_runtime/code_tour_patterns.py)
+- **`classify_pattern_area(concern)`** -> tour area (discover, persona depth, anchor verification, ref field, step types, narrative shape).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (flat listing, generic description, guessed anchors, wrong ref for PR, wrong step depth, content-only first step, persona mismatch, wrong output format).
+- **`review_code_tour_code(code)`** -> frozen `CodeTourReview`; **`format_review(review)`** renders it.
+
+## S501 - Codebase Onboarding (capri_runtime/codebase_onboarding_patterns.py)
+- **`classify_pattern_area(concern)`** -> phase area (reconnaissance, architecture mapping, convention detection, onboarding guide, starter claude md, request lifecycle).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (read everything, guessed stack, replaced claude.md, verbose guide, listing all deps, obvious dirs, readme copy, unverified convention, no artifact).
+- **`review_codebase_onboarding_code(code)`** -> frozen `CodebaseOnboardingReview`; **`format_review(review)`** renders it.
+
+- Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 395 tests total for this batch; full suite 12091, 120F/9E, zero regressions from these modules. Committed this turn.

@@ -7689,3 +7689,48 @@ word "X" and false-negated the detection. Converted these predicates from
 
 Probe 308/0. 16 pytest suites, 358 tests PASS. Registry 202 -> 218. Full suite 11697 passed,
 121F/9E baseline, zero regressions. Committed `acec92c`.
+
+## LL-225 - Batch 8: docs/governance/workflow ECC skills (S486-S501)
+
+Sixteen skills adopted in one large batch, continuing the user's standing directive to adopt
+larger batches at once rather than pacing at 12 skills. Cluster: docs-governance,
+documentation-lookup, living-docs-governance, context-and-decisions, knowledge-ops,
+module-governance, plan-canvas, plan-orchestrate, dynamic-workflow-mode, eval-harness,
+issue-review, ecc-contribution-review, ecc-guide, ecc-recipes, code-tour, codebase-onboarding.
+
+### Registry-grep false positive (eval-harness)
+`eval-harness` produced registry_grep=1, but `grep -n` inspection showed the hit was a substring
+inside the "Healthcare Eval Harness Patterns" description, not an adopted module. Same lesson as
+Batch 7: always inspect the actual registry lines before excluding a skill.
+
+### Classify ordering collisions (3)
+- `docs_governance`: "routing table intent" matched AREA_ROUTE's bare "routing" signal. Moved
+  AREA_INTENT ahead of AREA_ROUTE and gave AREA_INTENT the specific "routing table" signal.
+- `plan_canvas`: the bare "end" signal matched the substring "end" inside "render" (r-**end**-er).
+  Removed the bare "end" signal; AREA_END now matches "end loop"/"end the canvas"/"close canvas",
+  and AREA_RENDER is checked before AREA_END.
+- `plan_orchestrate`: "blocked steps" matched AREA_GATE's "blocked" signal. Dropped "blocked" from
+  AREA_GATE and moved AREA_BLOCKED ahead of AREA_GATE.
+
+### Logically impossible predicates (2)
+- `ecc_guide.catalog_instead_of_skill`: the NOT-clause contained the word "skill", which the
+  positive phrase "skill-first" also contains, so the predicate could never fire. Rebuilt it as
+  command/catalog + recommend/choose/prefer, NOT skill-first/prefer-skills/use-skill.
+- `ecc_recipes.order_without_rationale`: positive "why/rationale/because" and NOT the same words.
+  Rebuilt as run-order/sequence + (no-why/no-reason/unjustified), NOT rationale/because/reason.
+
+### Over-broad NOT-clause collisions (sample fixes)
+Several smoke samples contained the mitigation word the NOT-clause looked for (e.g. "calibration"
+in uncalibrated_grading, "completion signal" in no_stop_condition, "evidence" in unverified_claim,
+"reviewer" in self_approval, "existing" in replaced_claude_md) and were correctly excluded. Fixed
+the samples to describe the actual anti-pattern, and narrowed `plan_canvas.blocked_client` to
+require an explicit no/missing/absent client phrase plus canvas/plan context. Also fixed
+`eval_harness.candidate_exec` to accept the "execution" noun (execute did not match "execution").
+
+### format_review renders the area key
+`review.area` holds the raw area key (e.g. "open_canvas"), not the human label; 16 format tests
+were asserting the label. Updated the assertions to use the area constants.
+
+Probe 0/0 (classify self-consistency + anti-pattern smoke). 16 pytest suites, 395 tests PASS.
+Registry 218 -> 234. Full suite 12091 passed, 120F/9E baseline, zero regressions from these
+modules. Committed `c3aefb6`.
