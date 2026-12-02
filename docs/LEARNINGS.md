@@ -6266,3 +6266,36 @@ in by dedicated tests (`shallowref` -> performance, `usetemplateref` ->
 vue35_apis). Registry grew 120 -> 121 ("Vue Patterns"). 40 tests; full
 suite 9075 passed, 120F/9E all pre-existing env failures, zero
 regressions. Committed and pushed.
+
+## LL-181 - S389 vite-patterns
+Adopted ECC skill `vite-patterns` (Vite 8+ build-tool patterns: config,
+plugins, HMR, environment variables, proxy, build optimization, library
+mode, SSR, dependency pre-bundling, performance, security, pitfalls) as a
+deterministic, tested Capri runtime module
+`capri_runtime/vite_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its config examples or prose:
+- `PATTERN_AREAS` maps twelve areas (config, plugins, hmr,
+  environment_variables, server_proxy, build_optimization, library_mode,
+  ssr, dependency_prebundling, performance, security, common_pitfalls);
+  `classify_pattern_area(concern)` keyword-matches and defaults to
+  `config`.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique for
+  each area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates over
+  config/code text to detect empty envPrefix, require() in ESM source,
+  chunk-per-package splitting, missing peer externals in library mode,
+  deprecated esbuild minifier, and reassigning import.meta.hot.data.
+- frozen `ViteReview(area, anti_patterns, idiom)`;
+  `review_vite_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: substring-signal collisions again — `build.lib` matched the
+bare `build` build signal and `stale chunk` matched the bare `chunk`
+build signal, so the build-area signals were narrowed (removed bare
+`build` and `chunk`; kept "build optimization", "manualchunks", "minify",
+"sourcemap", "outdir"). A review snippet containing `minify` is reviewed
+under build, not config. The registry description initially exceeded the
+500-char `_MAX_DESCRIPTION` limit and was shortened to 451 chars. Registry
+grew 121 -> 122 ("Vite Patterns"). 39 tests; full suite 9114 passed,
+120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.

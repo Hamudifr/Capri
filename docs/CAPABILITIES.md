@@ -5518,3 +5518,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (destructured defineProps, v-if+v-for, index keys, mutating props, v-html, mixins, Options API, watcher without cleanup).
 - **`review_vue_code(code)`** -> frozen `VueReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Vue pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 40 tests; full suite 9075, 120F/9E, zero regressions. Committed this turn.
+
+## S389 - Vite Patterns (capri_runtime/vite_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (config, plugins, HMR, env vars, server proxy, build optimization, library mode, SSR, dependency pre-bundling, performance, security, pitfalls).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (empty envPrefix, require() in ESM, chunk-per-package, missing peer externals, deprecated esbuild minifier, reassigning hot.data).
+- **`review_vite_code(code)`** -> frozen `ViteReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Vite pattern applies / what anti-patterns does this config have" become computed rule-based decisions instead of manual review. 39 tests; full suite 9114, 120F/9E, zero regressions. Committed this turn.
