@@ -5793,3 +5793,31 @@ unsafe-with/without-SAFETY distinction, the full review pipeline, the report
 renderer with the clean and anti-pattern cases, and frozen immutability). 24
 tests; full suite 8662 passed, 120F/9E all pre-existing env failures, zero
 regressions. Committed and pushed.
+
+## LL-165 - S373 EVM Token Decimals
+ECC `skills/evm-token-decimals`. Prevents silent decimal-mismatch bugs across
+EVM chains. The skill ships runtime `decimals()` lookup, chain-aware caching,
+bridged-token precision drift, and normalization guidance; the adoptable
+deterministic core is the **decimal-safe math and normalization machinery**.
+
+- **`normalize_to_wad(amount, decimals)`** -> scales an integer amount to
+  18-decimal WAD with exact integer math (`* 10**(18-d)` when d<18, unchanged
+  at d==18, `// 10**(d-18)` when d>18).
+- **`wad_to_amount(wad, decimals)`** -> the inverse (scale WAD down to a token's
+  precision).
+- **`scale_amount(amount, from_decimals, to_decimals)`** -> exact cross-precision
+  conversion.
+- **`human_amount(raw, decimals)`** -> exact `Decimal` human-readable value (never
+  float).
+- **`TokenDecimalsPlan` / `plan_decimals(decimals, fallback)`** -> the
+  deterministic lookup decision: use the runtime `decimals()` value, or fall
+  back to 18 with a visible reason when it reverts/is unavailable.
+- **`format_amount(raw, decimals, places)`** -> renders an exact amount string
+  for dashboards/bots.
+
+Probe confirmed all behavior groups (WAD normalization across d<18/==18/d>18
+incl. truncation, the wad_to_amount round-trip, cross-precision scaling, exact
+Decimal human values, the runtime-vs-fallback plan, the formatter with and
+without fixed places, and frozen immutability). 21 tests; full suite 8683
+passed, 120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.

@@ -5402,3 +5402,11 @@ run integrity.
 - **`ANTI_PATTERNS` / `detect_anti_pattern(code)`** -> unwrap-in-production, wildcard match, unnecessary clone, unsafe-without-Safety, and more.
 - **`review_rust_code(code)`** -> deterministic review (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Review Rust code against idiomatic patterns deterministically" become computed rule-based decisions. 24 tests; full suite 8662, 120F/9E, zero regressions. Committed this turn.
+
+## S373 - EVM Token Decimals (capri_runtime/evm_token_decimals.py)
+- **`normalize_to_wad(amount, decimals)`** -> exact integer scaling to 18-decimal WAD.
+- **`wad_to_amount(wad, decimals)`** -> inverse (WAD back to a token's precision).
+- **`scale_amount(amount, from_decimals, to_decimals)`** -> exact cross-precision conversion.
+- **`human_amount(raw, decimals)`** -> exact `Decimal` human value (no float).
+- **`plan_decimals(decimals, fallback)`** -> deterministic runtime-vs-fallback decimals decision; **`format_amount(...)`** -> renders the amount.
+- "Compare/price token amounts across EVM chains" become computed rule-based decisions instead of guesswork. 21 tests; full suite 8683, 120F/9E, zero regressions. Committed this turn.
