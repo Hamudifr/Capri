@@ -6657,3 +6657,32 @@ matched the `KEY` in `FOREIGN KEY`; it was narrowed to
 an index. Registry grew 132 -> 133 ("MySQL Patterns", desc 467 chars).
 37 tests; full suite 9484 passed, 120F/9E all pre-existing env failures,
 zero regressions. Committed and pushed.
+
+## LL-193 - S401 docker-patterns
+Adopted ECC skill `docker-patterns` (Docker Compose for local dev,
+multi-stage Dockerfiles, networking, volumes, container security,
+debugging) as a deterministic, tested Capri runtime module
+`capri_runtime/docker_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its YAML/Dockerfile examples:
+- `PATTERN_AREAS` maps six areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to compose.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  compose-in-production, data without volumes, running as root, :latest
+  tag, giant all-in-one container, and secrets in docker-compose.yml.
+- frozen `DockerReview(area, anti_patterns, idiom)`;
+  `review_docker_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: three bare generic signals caused collisions and were
+narrowed. The compose signal `services` matched "all services" in a
+Dockerfile comment; the networking signal `network` matched
+"network diagnostics" in a debugging concern; both were dropped. The
+`secrets_in_compose` predicate was broadened to accept unquoted values
+(`API_KEY=sk-proj-xxxxx`) in addition to quoted ones. The probe's review
+snippet was made Dockerfile-focused so the area classification is
+deterministic (a mixed compose+Dockerfile snippet correctly classifies
+compose, since it is checked first). Registry grew 133 -> 134 ("Docker
+Patterns", desc 386 chars). 32 tests; full suite 9516 passed, 120F/9E all
+pre-existing env failures, zero regressions. Committed and pushed.

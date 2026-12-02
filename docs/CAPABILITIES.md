@@ -5602,3 +5602,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (select-star, deep offset pagination, no FK index, long transactions, direct DML on mysql.user, admin grants to app users, stale pooled connections, replica reads after writes).
 - **`review_mysql_code(code)`** -> frozen `MySQLReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which MySQL pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 37 tests; full suite 9484, 120F/9E, zero regressions. Committed this turn.
+
+## S401 - Docker Patterns (capri_runtime/docker_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (compose, Dockerfile, networking, volumes, security, debugging).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (compose in production, data without volumes, running as root, :latest tag, giant all-in-one container, secrets in docker-compose.yml).
+- **`review_docker_code(code)`** -> frozen `DockerReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Docker pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 32 tests; full suite 9516, 120F/9E, zero regressions. Committed this turn.
