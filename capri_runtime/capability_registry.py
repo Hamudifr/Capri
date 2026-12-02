@@ -161,6 +161,8 @@ def default_registry() -> CapabilityRegistry:
          "Distribution-free risk-controlled trust: calibrate on verdict outcomes so a heuristic confidence score carries a finite-sample false-trust guarantee instead of being blindly trusted.", "workspace-verified"),
         ("EVM Token Decimals", "evm_token_decimals", "Infrastructure", "—",
          "EVM token decimal-mismatch guard: exact integer WAD (18-decimal) normalization, cross-precision scaling, exact Decimal human values, and a deterministic runtime-vs-fallback decimals decision so balances, prices, and transfer amounts are never off by orders of magnitude.", "workspace-verified"),
+        ("Database Migrations", "database_migrations", "Infrastructure", "—",
+         "Safe reversible migration core: classifies migration statements DDL/DML/mixed (schema and data never mixed in one migration), evaluates the pre-apply safety checklist with pass/warn/fail findings, plans the expand-contract zero-downtime phases, detects documented anti-patterns, and renders the migration plan report.", "workspace-verified"),
         ("Evidence Obligations", "evidence_obligations", "Knowledge", "—",
          "Fail-closed evidence obligations on verification claims: a claim must discharge its MUST obligations to be accepted, and a WORLD obligation needs an independent world-check, so an agent cannot settle world-grounding with its own record.", "workspace-verified"),
         ("Deterministic Plan Acceptance", "plan_acceptance", "Agents", "—",
