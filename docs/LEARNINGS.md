@@ -5467,3 +5467,32 @@ decision table, inventory filtering, recommendation ranking + per-category cap
 + custom cap, the five-section report, env key-name extraction with no values,
 and frozen immutability). 23 tests; full suite 8324 passed, 119F/9E all
 pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-155 - S363 Repo Scan
+ECC `skills/repo-scan`. A cross-stack source-code asset audit that tells you how
+much code is actually yours, what's third-party, and what's dead weight. The
+skill installs an external tool and produces HTML reports; the adoptable
+deterministic core is the **classification and scoring machinery**.
+
+- **`classify_file(path)` / `classify_files(paths)`** -> tags each file as
+  PROJECT_CODE, THIRD_PARTY (vendor/node_modules/third_party dirs), or
+  BUILD_ARTIFACT (build/dist/obj dirs and binary/minified extensions).
+- **`detect_libraries(surface)`** -> identifies bundled dependencies (FFmpeg,
+  Boost, OpenSSL, SQLite, etc.) from directory names, headers, and license
+  markers, extracting a likely version from version markers.
+- **`score_module(...)`** -> assigns one of the four verdicts: Core Asset
+  (mostly project code), Extract & Merge (duplicated wrappers), Rebuild
+  (outdated vendored code or high maintenance cost), Deprecate (mostly
+  third-party dead weight).
+- **`scan_repo(paths, module_specs)`** -> the full pipeline: classify the
+  surface, detect libraries, score modules (per-module specs or a single root
+  module), and highlight structural risks (build artifacts, third-party
+  weight, duplication, outdated modules).
+- **`ScanReport.format()`** -> renders the concise summary (counts, library
+  inventory, module verdicts, structural risks).
+
+Probe confirmed all nine behavior groups (project/third-party/build
+classification, classify_files, library detection with version extraction, the
+four verdict branches, the full scan with counts/libraries/risks, per-module
+spec scoring, and frozen immutability). 22 tests; full suite 8346 passed,
+119F/9E all pre-existing env failures, zero regressions. Committed and pushed.

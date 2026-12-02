@@ -5322,3 +5322,10 @@ run integrity.
 - **`recommend(gaps, max_per_category=2)`** -> impact-ranked recommendations with per-category cap; **`audit_report(inventory, gaps)`** -> five-section report, `format()` renders it.
 - **`env_key_names(env_lines)`** -> env key names only (never values), honoring the no-secrets rule.
 - "What can this workspace do now, and what should ECC own next?" become computed rule-based decisions. 23 tests; full suite 8324, 119F/9E, zero regressions. Committed this turn.
+
+## S363 - Repo Scan (capri_runtime/repo_scan.py)
+- **`classify_file(path)` / `classify_files(paths)`** -> PROJECT_CODE / THIRD_PARTY / BUILD_ARTIFACT tagging.
+- **`detect_libraries(surface)`** -> bundled-dependency detection (FFmpeg, Boost, OpenSSL, etc.) with version extraction.
+- **`score_module(...)`** -> four-level verdict: Core Asset / Extract & Merge / Rebuild / Deprecate.
+- **`scan_repo(paths, module_specs)`** -> full pipeline (classify, detect, score, risk highlight); **`ScanReport.format()`** -> concise summary.
+- "How much code is ours, what's third-party, and what's dead weight?" become computed rule-based decisions. 22 tests; full suite 8346, 119F/9E, zero regressions. Committed this turn.
