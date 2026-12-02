@@ -361,6 +361,8 @@ def default_registry() -> CapabilityRegistry:
          "Open-release sanitization core: secret/PII/internal-reference scans, dangerous-file detection, config-completeness warnings, and a PASS/FAIL release verdict over an in-memory file map.", "workspace-verified"),
         ("Parallel Execution Optimizer", "parallel_execution_optimizer", "Agents", "Decisions & self-improvement",
          "Parallel-lane scheduling core: lane dependency graph, write-surface collision rules, round placement, critical path, lane matrix, and bounded-homogeneous carry-forward planner state.", "workspace-verified"),
+        ("Production Audit", "production_audit", "Engineering", "—",
+         "Production-readiness audit core: classifies a concern into a risk lens (security/auth, data integrity, payments/webhooks, operations, user experience), derives a readiness band (Blocked/Risky/Launchable/Strong) from a score, applies deterministic hard caps (69 for critical gaps, 84 for CI/test gaps), and renders a ship/block recommendation with blockers and high-value fixes.", "workspace-verified"),
         ("Prediction Market Risk Review", "prediction_market_risk_review", "Security", "Security & compliance",
          "Prediction-market review-gate core: advice/venue/data-quality/security/privacy checks over a workflow profile, producing pass/warn/fail findings, blocked actions, mitigations, and a verdict.", "workspace-verified"),
         ("Quality Non-Conformance", "quality_nonconformance", "Infrastructure", "Quality & operations",
