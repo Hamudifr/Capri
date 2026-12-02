@@ -5424,3 +5424,11 @@ run integrity.
 - **`as_path_token_regex(asn)`** -> token-bounded (`_65001_`) AS-path regex.
 - **`diagnose_bgp(rows)`** -> per-neighbor triage (established/transport/policy/idle); **`format_report(diagnoses)`** -> renders the report.
 - "Triage a BGP neighbor state" become computed rule-based decisions instead of manual reading. 18 tests; full suite 8714, 120F/9E, zero regressions. Committed this turn.
+
+## S376 - Database Migrations (capri_runtime/database_migrations.py)
+- **`classify_operation(op)` / `classify_migration(operations)`** -> DDL/DML/mixed classification (schema and data never mixed in one migration).
+- **`evaluate_safety(properties)`** -> deterministic pre-apply checklist with pass/warn/fail findings.
+- **`plan_expand_contract(requires_dual_write)`** -> expand/migrate/contract phase plan.
+- **`detect_anti_pattern(text)`** -> documented migration anti-patterns.
+- **`plan_migration(...)`** -> combined plan; **`format_report(plan)`** -> renders it.
+- "Plan a safe reversible database migration" become computed rule-based decisions instead of ad-hoc review. 19 tests; full suite 8734, 120F/9E, zero regressions. Committed this turn.

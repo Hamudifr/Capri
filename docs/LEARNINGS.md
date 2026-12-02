@@ -5879,3 +5879,36 @@ matching and rejecting longer ASNs, the full diagnose + report pipeline with
 summary, the empty report, and frozen immutability). 18 tests; full suite 8714
 passed, 120F/9E pre-existing env failures (one env test fluctuates run-to-run),
 zero regressions from this module. Committed and pushed.
+
+## LL-168 - S376 Database Migrations
+ECC `skills/database-migrations`. Safe, reversible database schema changes —
+forward-only production changes, expand-contract zero-downtime renames,
+concurrent indexes, batched backfills. The skill ships SQL examples, a safety
+checklist, an expand-contract phase plan, and anti-pattern tables; the
+adoptable deterministic core is the **classification, safety evaluation, phase
+planning, and anti-pattern detection machinery**.
+
+- **`classify_operation(op)` / `classify_migration(operations)`** -> classify
+  each statement DDL vs DML and flag mixing them in one migration (schema and
+  data must never be mixed in one migration).
+- **`SAFETY_CHECKS` / `evaluate_safety(properties)`** -> the deterministic
+  pre-apply checklist evaluator (UP/DOWN, lock modes, nullable-or-default,
+  concurrent index, separate backfill, prod-sized testing, rollback plan),
+  producing pass/warn/fail findings with critical checks failing hard.
+- **`EXPAND_CONTRACT_PHASES` / `plan_expand_contract(requires_dual_write)`** ->
+  the zero-downtime expand/migrate/contract phase plan (full three phases for
+  a dual-write rename, expand/contract otherwise).
+- **`ANTI_PATTERNS` / `detect_anti_pattern(text)`** -> documented anti-pattern
+  detection (manual SQL in production, editing deployed migrations, NOT NULL
+  without default, inline index on large table, mixed schema+data, dropping a
+  column before removing code).
+- **`plan_migration(...)`** -> combines classification, safety, phase plan, and
+  anti-pattern checks into a `MigrationPlan`; **`format_report(plan)`** ->
+  renders it.
+
+Probe confirmed all behavior groups (operation classification DDL/DML/other,
+migration classification ddl/dml/mixed, the full safety checklist with all-pass
+and critical-fail/non-critical-warn cases, the expand-contract phase plans,
+anti-pattern detection incl. clean input, the combined plan + report, and frozen
+immutability). 19 tests; full suite 8734 passed, 120F/9E pre-existing env
+failures, zero regressions. Committed and pushed.
