@@ -325,6 +325,8 @@ def default_registry() -> CapabilityRegistry:
          "Design-system visual audit: 10-dimension 0-10 scoring with total/average/verdict, plus AI-slop pattern detection against a canonical pattern set.", "workspace-verified"),
         ("Security Hardening Audit", "security_hardening_audit", "Agents", "Decisions & self-improvement",
          "Security-hardening checklist audit: controls carry severity and a required flag, evaluated against settings into pass/fail/warn statuses, a hardening score, and a secure/partial/hardening-needed verdict.", "workspace-verified"),
+        ("Security Scan", "security_scan", "Security", "Security & safety",
+         "Config security-scan core: classifies .claude config files (CLAUDE.md, settings.json, mcp.json, hooks, agents) and their applicable checks, detects documented findings (hardcoded secrets, Bash(*) allow, command injection, missing deny list, silent error suppression, npx auto-install) with severity, computes a 0-100 score with severity deductions, and assigns an A-F grade.", "workspace-verified"),
         ("Safety Guard", "safety_guard", "Security", "Security & safety",
          "Destructive-operation guard: scans shell commands against a watchlist (rm -rf, git push --force, DROP TABLE, chmod 777, --no-verify, etc.) for confirmation, enforces a write-allowed directory tree (Freeze scope), and combines both into a unified safe/destructive/blocked verdict.", "workspace-verified"),
         ("Skill Comply", "skill_comply", "Agents", "Compliance & verification",
