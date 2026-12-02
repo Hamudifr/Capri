@@ -5476,3 +5476,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (any-as-speed-hack, enum usage, silent catch, promise chains, barrel exports).
 - **`review_typescript_code(code)`** -> frozen `TypeScriptReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which TypeScript pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 31 tests; full suite 8866, 120F/9E, zero regressions. Committed this turn.
+
+## S383 - Kotlin Patterns (capri_runtime/kotlin_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (null safety, immutability, expression bodies, data classes, sealed hierarchies, scope functions, extensions, coroutines, delegation, DSL, sequences, error handling, collections).
+- **`select_idiom(area)`** -> recommended idiom for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (force-unwrap !!, mutable state, GlobalScope, exception control flow, nested scope functions).
+- **`review_kotlin_code(code)`** -> frozen `KotlinReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Kotlin pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 35 tests; full suite 8901, 120F/9E, zero regressions. Committed this turn.

@@ -6084,3 +6084,31 @@ both is reviewed under error handling (this is correct, and a probe that
 assumed otherwise was corrected, not the module). Registry grew 114 -> 115
 ("TypeScript Patterns"). 31 tests; full suite 8866 passed, 120F/9E all
 pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-175 - S383 kotlin-patterns
+Adopted ECC skill `kotlin-patterns` (idiomatic, type-safe, maintainable
+Kotlin) as a deterministic, tested Capri runtime module
+`capri_runtime/kotlin_patterns.py`. The skill's adoptable core is the
+**classification / idiom-selection / anti-pattern-detection / review**
+machinery, not its code examples or prose:
+- `PATTERN_AREAS` maps thirteen areas (null_safety, immutability,
+  expression_bodies, data_classes, sealed_classes, scope_functions,
+  extension_functions, coroutines, delegation, dsl_builders, sequences,
+  error_handling, collections); `classify_pattern_area(concern)`
+  keyword-matches and defaults to `null_safety`.
+- `IDIOMS` / `select_idiom(area)` return the recommended idiom per area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates over code to
+  detect force-unwrapping `!!`, mutable state (`var`/`mutableListOf`),
+  `GlobalScope`, exception control flow (try/catch/throw), and nested scope
+  functions.
+- frozen `KotlinReview(area, anti_patterns, idiom)`;
+  `review_kotlin_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: classification is order-sensitive — the `null` signal maps to
+`null_safety` and wins early, so a snippet containing `null` is reviewed
+under null safety even when it also has try/catch; a probe that assumed
+otherwise was corrected, not the module. The mutable-state predicate must
+detect `mutableListOf` mid-line (`val items = mutableListOf(1)`), not only
+line-leading `var`. Registry grew 115 -> 116 ("Kotlin Patterns"). 35 tests;
+full suite 8901 passed, 120F/9E all pre-existing env failures, zero
+regressions. Committed and pushed.
