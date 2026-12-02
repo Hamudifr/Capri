@@ -5742,3 +5742,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (mixing frameworks, mocking data classes, Thread.sleep in coroutine tests, skipping the RED phase, testing private functions, ignoring flaky tests).
 - **`review_kotlin_testing_code(code)`** -> frozen `KotlinTestingReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Kotlin testing area applies / what anti-patterns does this test code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 10176, 120F/9E, zero regressions. Committed this turn.
+
+## S421 - UI To Vue Patterns (capri_runtime/ui_to_vue_patterns.py)
+- **`classify_pattern_area(concern)`** -> conversion area (page grouping, UI library mapping, asset priority, component extraction, output review, security/privacy).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(text)`** -> documented anti-patterns (committing API keys/config files, missing UI library selection, extracting shared components without reuse, committing customer screenshots, unpinned converter version, mismatched CSS units).
+- **`review_ui_to_vue(text)`** -> frozen `UiToVueReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which UI-to-Vue conversion step applies / what anti-patterns does this conversion flow have" become computed rule-based decisions instead of manual review. 34 tests; full suite 10210, 120F/9E, zero regressions. Committed this turn.

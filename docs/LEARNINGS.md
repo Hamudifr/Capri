@@ -7264,3 +7264,31 @@ when any data class was present). Registry grew 152 -> 153 ("Kotlin
 Testing Patterns", desc 448 chars). 34 tests; full suite 10176 passed,
 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-213 - S421 ui-to-vue
+Adopted ECC skill `ui-to-vue` (batch converting UI design screenshots
+into Vue 3 Composition API component code with Vant, Element Plus, or
+Ant Design Vue) as a deterministic, tested Capri runtime module
+`capri_runtime/ui_to_vue_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps six areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to page_grouping.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(text)` detect committing API
+  keys or config files, missing UI library selection, extracting shared
+  components without reuse, committing customer screenshots, unpinned
+  converter version, and mismatched CSS units.
+- frozen `UiToVueReview(area, anti_patterns, idiom)`;
+  `review_ui_to_vue(text)`; `format_review(review)`.
+Design notes: two predicates were reworked for precision.
+`_missing_ui_library` originally required that no library name appear
+anywhere, but the library import itself names it; it now fires when a
+library is imported but no `--ui <lib>` selection is present. The
+`ignoring_cut_image_dirs` heuristic (cut-images substring clash with
+"images") was replaced by the cleaner documented
+`unpinned_converter_version` (using `@latest` instead of a pinned
+`@1.0.2`). Registry grew 153 -> 154 ("UI To Vue Patterns", desc 483
+chars). 34 tests; full suite 10210 passed, 120F/9E all pre-existing env
+failures, zero regressions. Committed and pushed.
