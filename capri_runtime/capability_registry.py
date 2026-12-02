@@ -281,6 +281,8 @@ def default_registry() -> CapabilityRegistry:
          "Cost machinery for LLM calls: model routing by complexity thresholds, an immutable budget tracker, transient-only retry classification, and greedy budget-gated step selection.", "workspace-verified"),
         ("Weighted Scorecard", "weighted_scorecard", "Agents", "Decisions & self-improvement",
          "Rubric-scored weighted scorecard: weighted dimensions summing to 100%, 1-5 evidence-anchored scores, an asserted-claim bias cap, and tension poles reported separately.", "workspace-verified"),
+        ("Workspace Surface Audit", "workspace_surface_audit", "Agents", "Audit & setup",
+         "Read-only workspace audit: classifies repo/env/MCP/plugin/connector surfaces into available-now / primitive-only / missing, maps each gap type to its preferred ECC-native shape (skill/hook/agent/mcp/setup), ranks recommendations by impact with a per-category cap, and composes the five-section audit report - surfacing env key names only, never values.", "workspace-verified"),
         ("Intent-Driven Acceptance Spec", "intent_driven_development", "Agents", "Decisions & self-improvement",
          "Acceptance-criteria spec with observable criteria: vague wording rejected, required vs optional priority, and a verifier that turns 'does this satisfy the intent' into a computed PASS/FAIL/PARTIAL.", "workspace-verified"),
         ("Agent Harness Contract", "harness_construction", "Agents", "Decisions & self-improvement",
