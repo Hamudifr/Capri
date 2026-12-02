@@ -7017,3 +7017,32 @@ inside "form state"; it was dropped in favor of compound forms
 occurred. Registry grew 144 -> 145 ("React Native Patterns", desc 440
 chars). 34 tests; full suite 9912 passed, 120F/9E all pre-existing env
 failures, zero regressions. Committed and pushed.
+
+## LL-205 - S413 kotlin-ktor-patterns
+Adopted ECC skill `kotlin-ktor-patterns` (Ktor server patterns:
+application structure, routing DSL, serialization/content negotiation,
+JWT authentication, status pages/error handling, Koin dependency
+injection, WebSockets, and testApplication testing) as a deterministic,
+tested Capri runtime module `capri_runtime/kotlin_ktor_patterns.py`.
+The adoptable core is the **classification / idiom selection /
+anti-pattern detection / review** machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to application_structure.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect logic in
+  routes, missing request validation, missing authentication on write
+  routes, broad exceptions without logging, hardcoded JWT secrets, and
+  unvalidated route parameters.
+- frozen `KtorReview(area, anti_patterns, idiom)`;
+  `review_ktor_code(code)`; `format_review(review)`.
+Design notes: two keyword collisions were resolved by narrowing bare
+signals. The routing area's bare `route` matched inside "auth routes";
+it was narrowed to `route(` / `route group` / `routing`. The DI area's
+bare `module` matched inside "test module"; it was narrowed to
+`koin module`. The `logic_in_route` and `missing_auth` predicates
+required `get(`/`post(` with a parenthesis, but the Ktor DSL uses
+`get { }`/`post { }`; both were broadened to accept `{` or `(`. No
+other collisions occurred. Registry grew 145 -> 146 ("Kotlin Ktor
+Patterns", desc 473 chars). 34 tests; full suite 9946 passed, 120F/9E
+all pre-existing env failures, zero regressions. Committed and pushed.

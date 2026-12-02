@@ -5686,3 +5686,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (unvirtualized lists, server state in client store, tokens in AsyncStorage, unvalidated route params, inline style on hot paths, secrets in the bundle).
 - **`review_reactnative_code(code)`** -> frozen `ReactNativeReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which React Native pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 9912, 120F/9E, zero regressions. Committed this turn.
+
+## S413 - Kotlin Ktor Patterns (capri_runtime/kotlin_ktor_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (application structure, routing DSL, serialization, authentication, error handling, dependency injection, WebSockets, testing).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (logic in routes, missing request validation, missing authentication on write routes, broad exceptions without logging, hardcoded JWT secrets, unvalidated route parameters).
+- **`review_ktor_code(code)`** -> frozen `KtorReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Ktor pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 9946, 120F/9E, zero regressions. Committed this turn.
