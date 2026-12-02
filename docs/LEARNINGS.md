@@ -7446,3 +7446,37 @@ the assertion and the quoted string. csharp's `over_mocking` and
 style calls. Registry grew 158 -> 163. 65 tests; full suite 10408
 passed, 120F/9E all pre-existing env failures, zero regressions.
 Committed and pushed.
+
+## LL-219 - Adopting Batch 2 ECC skills (S431-S435): godot / godot-testing / mcp-server / hexagonal / deployment patterns
+
+Five more unadopted ECC skills were adopted as deterministic Capri runtime
+modules: `godot-patterns` (S431), `godot-testing` (S432), `mcp-server-patterns`
+(S433), `hexagonal-architecture` (S434), and `deployment-patterns` (S435).
+Each module follows the same deterministic core: a `PATTERN_AREAS` map with
+`classify_pattern_area`, an `IDIOMS` map with `select_idiom`, an
+`ANTI_PATTERNS` map with `detect_anti_pattern`, and a frozen review dataclass
+with `review_*_code` / `format_review`.
+
+Predicate fixes made while probing (84-check combined probe, all passing):
+- **S431 godot** `missing_instance_valid` required a leading `.` before the
+  method name; `take_damage(...)` has no dot, so the call regex was widened to
+  `\b(take_damage|set_[a-z_]+|get_[a-z_]+|call[a-z_]*)\s*\(`.
+- **S432 godot-testing** `mocking_class_under_test` required `class_name`;
+  GDScript uses `class`, so the class signal became
+  `(?m)^\s*(class|class_name)\s+\w+`.
+- **S433 mcp-server** `transport_coupled_logic` required a `function name(){}`
+  form but MCP handlers are arrow functions; the function-body signal now also
+  accepts `(...) =>`.
+- **S434 hexagonal** classification matched `inbound` before `adapters`, so
+  "inbound and outbound adapters" resolved to inbound_ports; the adapter area
+  is now checked before inbound/outbound. `missing_outbound_port` was matching
+  any `repository` substring (e.g. an injected `IUserRepository` port); it now
+  requires a concrete infra call (`db.`, `database.`, `new XRepository(`, etc.)
+  before flagging. `e2e_only_testing` required a usecase/domain token and was
+  relaxed to "mentions e2e with no unit/fake/mock signal".
+- **S435 deployment** `secrets_in_image` required quoted values; Dockerfile
+  `ENV API_KEY=...` is unquoted, so the value pattern now accepts optional
+  quotes.
+
+Registry grew 163 -> 168. 127 new tests; full suite 10535 passed, 120F/9E all
+pre-existing env failures, zero regressions. Committed and pushed.

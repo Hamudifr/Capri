@@ -5809,3 +5809,35 @@ run integrity.
 - **`review_python_testing_code(code)`** -> frozen `PythonTestingReview`; **`format_review(review)`** renders it.
 
 - Each converts "which testing area applies / what anti-patterns does this test code have" into computed rule-based decisions. 65 tests total; full suite 10408, 120F/9E, zero regressions. Committed this turn.
+
+## S431 - Godot Patterns (capri_runtime/godot_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (static typing, scene/node design, signals, resources, autoloads, input lifecycle, lifecycle safety).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (untyped vars, child reaching up, logic in Nodes, hard get_node paths, signals for hot data, mutating shared resources, autoload per-level state, free() instead of queue_free, missing is_instance_valid).
+- **`review_godot_code(code)`** -> frozen `GodotReview`; **`format_review(review)`** renders it.
+
+## S432 - Godot Testing Patterns (capri_runtime/godot_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> testing area (logic tests, scene tests, check scene, gdUnit4, GUT, CI headless).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (logic in Nodes, missing --import step, mixing frameworks, non-headless tests, not freeing nodes, mocking the class under test, brittle assertions).
+- **`review_godot_testing_code(code)`** -> frozen `GodotTestingReview`; **`format_review(review)`** renders it.
+
+## S433 - MCP Server Patterns (capri_runtime/mcp_server_patterns.py)
+- **`classify_pattern_area(concern)`** -> MCP area (tools, resources, prompts, transport, validation, errors).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (missing input schema, raw stack traces, non-idempotent tools, unpinned SDK version, transport-coupled logic, missing rate/cost documentation).
+- **`review_mcp_server_code(code)`** -> frozen `McpServerReview`; **`format_review(review)`** renders it.
+
+## S434 - Hexagonal Architecture (capri_runtime/hexagonal_architecture_patterns.py)
+- **`classify_pattern_area(concern)`** -> architecture area (domain model, use cases, inbound ports, outbound ports, adapters, composition root, testing per boundary).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (domain framework dependencies, transport in use cases, logic split across layers, hidden service locator, missing outbound port, e2e-only testing).
+- **`review_hexagonal_code(code)`** -> frozen `HexagonalReview`; **`format_review(review)`** renders it.
+
+## S435 - Deployment Patterns (capri_runtime/deployment_patterns.py)
+- **`classify_pattern_area(concern)`** -> deployment area (rolling, blue-green, canary, Docker, CI/CD, health checks, rollback).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (running as root, :latest tags, single COPY layer, dev deps in prod, secrets in image, missing HEALTHCHECK, no rollback plan, backward-incompatible rolling deploy).
+- **`review_deployment_code(code)`** -> frozen `DeploymentReview`; **`format_review(review)`** renders it.
+
+- Each converts "which pattern area applies / what anti-patterns does this code have" into computed rule-based decisions. 127 tests total; full suite 10535, 120F/9E, zero regressions. Committed this turn.
