@@ -281,6 +281,8 @@ def default_registry() -> CapabilityRegistry:
          "Query layer over the knowledge graph (lookup, traverse, paths).", "workspace-verified"),
         ("Goal Planner", "goal_planner", "Agents", "—",
          "Decompose a goal into a validated, provenance-tagged plan.", "workspace-verified"),
+        ("Backend Patterns", "backend_patterns", "Engineering", "—",
+         "Backend development patterns core: classifies a concern into a pattern area (API design, repository/service/controller layers, database query optimization, caching, error handling, auth & rate limiting, background jobs, logging), selects the recommended technique, detects documented anti-patterns (select-all columns, N+1 queries, in-memory rate limiting, missing cache invalidation, missing auth, broad error swallow, unstructured logging), and renders a deterministic review.", "workspace-verified"),
         ("Backup & Restore", "backup_restore", "Reliability", "S06",
          "Backup-plan and isolated-restore acceptance validation.", "workspace-verified"),
         ("Fleet Coordination", "fleet_coordination", "Agents", "Fleet coordination & optimization",
