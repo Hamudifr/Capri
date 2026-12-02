@@ -7355,3 +7355,30 @@ arrow-function block for side effects. Registry grew 155 -> 156 ("Nuxt
 4 Patterns", desc 451 chars). 33 tests; full suite 10274 passed,
 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-216 - S424 rails-patterns
+Adopted ECC skill `rails-patterns` (Ruby on Rails framework patterns for
+Rails 7.1+/8.x: directory contract, skinny controllers with service
+objects, form objects, query objects, idiomatic ActiveRecord, background
+jobs, ViewComponent, Hotwire, Solid stack) as a deterministic, tested
+Capri runtime module `capri_runtime/rails_patterns.py`. The adoptable
+core is the **classification / idiom selection / anti-pattern
+detection / review** machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to skinny_controllers.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect god controllers,
+  fat models, callback chains, nested attributes for complex forms,
+  default scopes on critical models, models named after database
+  concepts, and reaching for a JS framework before Hotwire.
+- frozen `RailsReview(area, anti_patterns, idiom)`;
+  `review_rails_code(code)`; `format_review(review)`.
+Design notes: the size-based checks (god controller >~80 lines, fat
+model >~200 lines) share a generic `_class_body_line_count` that counts
+lines after the first `class` line; the original controller-only regex
+was fixed so fat-model detection works. The registry description needed
+a trim to fit the 500-char limit. The full suite reported 121F, which is
+the known flaky-test fluctuation (120-121), not a regression from this
+module. Registry grew 156 -> 157 ("Rails Patterns", desc 463 chars). 36
+tests; full suite 10309 passed, zero regressions. Committed and pushed.

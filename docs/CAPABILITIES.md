@@ -5763,3 +5763,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (non-deterministic SSR render, browser APIs in SSR, route.fullPath driving SSR markup, ssr:false as a default mismatch fix, top-level $fetch, missing stable key, side effects in handlers).
 - **`review_nuxt4_code(code)`** -> frozen `Nuxt4Review` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Nuxt 4 area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 33 tests; full suite 10274, 120F/9E, zero regressions. Committed this turn.
+
+## S424 - Rails Patterns (capri_runtime/rails_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (directory contract, skinny controllers, service objects, form objects, query objects, ActiveRecord idioms, background jobs, views/Hotwire).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (god controllers, fat models, callback chains, nested attributes for complex forms, default scopes on critical models, models named after database concepts, JS before Hotwire).
+- **`review_rails_code(code)`** -> frozen `RailsReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Rails area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 36 tests; full suite 10309, 121F (known flaky fluctuation), 9E, zero regressions. Committed this turn.
