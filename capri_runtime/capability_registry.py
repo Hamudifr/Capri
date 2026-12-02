@@ -291,6 +291,8 @@ def default_registry() -> CapabilityRegistry:
          "Golden-snapshot regression checker for AI output: required-field checks, snapshot comparison with numeric tolerance, and sandbox/production shape parity, catching drift the writer's own review misses.", "workspace-verified"),
         ("GateGuard", "gateguard", "Agents", "Decisions & self-improvement",
          "Fact-forcing PreToolUse gate: deny the first Edit/Write/Bash touch to a target, demand concrete facts, and allow retry once the target is cleared.", "workspace-verified"),
+        ("Git Workflow", "git_workflow", "Engineering", "—",
+         "Git workflow core: deterministic branching-strategy selection (GitHub Flow/Trunk-Based/GitFlow) from team size and release cadence, Conventional Commit parsing and validation, branch-purpose classification, merge-vs-rebase decisions, semantic-version bumping, and anti-pattern detection.", "workspace-verified"),
         ("Typed Error Handling", "error_handling", "Agents", "Decisions & self-improvement",
          "Typed error hierarchy plus router: typed application errors carry a code, status, and developer detail, and an ErrorRouter maps them to responses keeping user messages separate from developer detail.", "workspace-verified"),
         ("Cost-Aware LLM Pipeline", "cost_aware_llm_pipeline", "Agents", "Decisions & self-improvement",
