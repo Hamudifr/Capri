@@ -5532,3 +5532,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (derived state in useEffect, side effects in render, conditional hooks, useEffect+fetch, unjustified React.memo, index keys).
 - **`review_react_code(code)`** -> frozen `ReactReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which React pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 35 tests; full suite 9148, 121F/9E, zero regressions. Committed this turn.
+
+## S391 - NestJS Patterns (capri_runtime/nestjs_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (structure, bootstrap/validation, modules/controllers/providers, DTO validation, auth/guards, exception filters, config, persistence, testing, production defaults).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (missing global validation, entity leak, logic in controllers, public API without auth, per-route validation, controller transactions).
+- **`review_nest_code(code)`** -> frozen `NestReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which NestJS pattern applies / what anti-patterns does this backend have" become computed rule-based decisions instead of manual review. 35 tests; full suite 9183, 121F/9E, zero regressions. Committed this turn.

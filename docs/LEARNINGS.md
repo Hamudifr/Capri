@@ -6335,3 +6335,38 @@ JSX uses `key={index}` (no colon), so the unstable_key predicate was
 Patterns"). 35 tests; full suite 9148 passed, 121F/9E all pre-existing
 env failures (the 120->121 fluctuation is the known run-to-run drift),
 zero regressions. Committed and pushed.
+
+## LL-183 - S391 nestjs-patterns
+Adopted ECC skill `nestjs-patterns` (NestJS architecture patterns: project
+structure, bootstrap/global validation, modules/controllers/providers, DTO
+validation, auth/guards, exception filters, config/environment,
+persistence/transactions, testing, production defaults) as a
+deterministic, tested Capri runtime module
+`capri_runtime/nestjs_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its TypeScript examples or prose:
+- `PATTERN_AREAS` maps ten areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to project_structure.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  missing global validation, entity leak (returning ORM entities), logic
+  in controllers, public API without auth, per-route validation, and
+  controller-coordinated transactions.
+- frozen `NestReview(area, anti_patterns, idiom)`;
+  `review_nest_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: signal ordering and substring collisions again — "config
+module" matched the bare `module` modules signal before config, and
+"testing module" matched `module` before testing, so CONFIG and TESTING
+are checked before MODULES in the scan order. The bare `dto` signal
+matched the `CreateUserDto` identifier in controller code, so the DTO
+signal was narrowed to specific phrases ("dto validation", "class-validator",
+"isemail", "isstring", "isoptional", "response dto", "request dto"). The
+initial `missing_global_validation` predicate had a Python
+operator-precedence bug (`A or B or C and D`) — rewritten as a clear
+conjunction. Reused the standing pattern that a probe/test asserting a
+specific area must use signal-specific concerns. Registry grew 123 -> 124
+("NestJS Patterns", desc 480 chars). 35 tests; full suite 9183 passed,
+121F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.
