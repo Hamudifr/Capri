@@ -7321,3 +7321,37 @@ registry description needed a one-character trim to stay under the
 Patterns", desc 495 chars). 31 tests; full suite 10241 passed,
 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-215 - S423 nuxt4-patterns
+Adopted ECC skill `nuxt4-patterns` (Nuxt 4 hydration safety, SSR-safe
+data fetching with useFetch/useAsyncData, route rules, lazy loading and
+performance, review checklist) as a deterministic, tested Capri runtime
+module `capri_runtime/nuxt4_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps five areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to hydration_safety.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect non-deterministic
+  SSR render (Date.now/Math.random), browser APIs in SSR, route.fullPath
+  driving SSR markup, ssr:false as a default mismatch fix, top-level
+  $fetch instead of useFetch/useAsyncData, missing stable key, and side
+  effects in handlers.
+- frozen `Nuxt4Review(area, anti_patterns, idiom)`;
+  `review_nuxt4_code(code)`; `format_review(review)`.
+Design notes: four predicate refinements were needed. The hydration
+area's bare `ssr-safe` signal collided with the data-fetching phrase
+"ssr-safe data", and its bare `hydration` matched "lazy hydration";
+both were replaced with specific signals ("hydration mismatch",
+"hydration safety", "first render", "deterministic render",
+"client-only"). `_top_level_fetch_instead_of_usefetch` used `\b\$fetch`
+which never matched (a space before `$` is not a word boundary) and was
+rewritten with fixed-width lookbehinds. `_missing_stable_key` now fires
+when useAsyncData's first argument is not a string literal key.
+`_side_effects_in_handler` was rewritten as a scan over useAsyncData
+calls (the nested-paren regex failed on `console.log`) checking the
+arrow-function block for side effects. Registry grew 155 -> 156 ("Nuxt
+4 Patterns", desc 451 chars). 33 tests; full suite 10274 passed,
+120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.

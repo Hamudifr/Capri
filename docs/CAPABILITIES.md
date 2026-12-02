@@ -5756,3 +5756,10 @@ run integrity.
 - **`detect_anti_pattern(text)`** -> documented anti-patterns (flagging proxy.ts as misnamed, disabling Turbopack unnecessarily, clearing the cache unnecessarily, recommending middleware.ts on Next.js 16+, using webpack in dev without a reason, disabling Turbopack on Next.js 16+).
 - **`review_nextjs_turbopack(text)`** -> frozen `NextjsTurbopackReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Next.js/Turbopack area applies / what anti-patterns does this guidance have" become computed rule-based decisions instead of manual review. 31 tests; full suite 10241, 120F/9E, zero regressions. Committed this turn.
+
+## S423 - Nuxt 4 Patterns (capri_runtime/nuxt4_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (hydration safety, data fetching, route rules, lazy loading/performance, review checklist).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (non-deterministic SSR render, browser APIs in SSR, route.fullPath driving SSR markup, ssr:false as a default mismatch fix, top-level $fetch, missing stable key, side effects in handlers).
+- **`review_nuxt4_code(code)`** -> frozen `Nuxt4Review` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Nuxt 4 area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 33 tests; full suite 10274, 120F/9E, zero regressions. Committed this turn.
