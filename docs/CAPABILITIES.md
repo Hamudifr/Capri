@@ -5262,3 +5262,10 @@ run integrity.
 - **`disposition(option, ...)`** -> MRB disposition constraints; **`fault_tree_eval(node)`** -> AND/OR evaluation.
 - **`capa_can_close(...)`** -> CAPA closure criteria; **`sampling_plan` / `inspection_switch` / `classify_lot`** -> AQL sampling and switching.
 - "Is this process in control, and is this NCR dispositionable?" become computed rule-based decisions. 33 tests; full suite 8116, 119F/9E, zero regressions. Committed this turn.
+
+## S355 - Regex vs LLM Structured Text (capri_runtime/regex_vs_llm_structured_text.py)
+- **`parse_structured_text(content)`** -> regex extraction of quiz-style items (id, text, choices, answer) via the skill's compiled pattern.
+- **`score_confidence(item)`** -> 1.0 minus penalties (0.3 <3 choices, 0.5 missing answer, 0.2 short text), clamped, with reasons; **`identify_low_confidence(items, threshold=0.95)`** -> flags below threshold.
+- **`choose_approach(consistent, repeating, pattern_fraction)`** -> regex-first only when consistent AND repeating AND >90% follows a pattern, else LLM-direct.
+- **`clean_text`** -> strips page numbers/markers; **`process_document(content, llm_validator, threshold)`** -> regex -> confidence check -> LLM on flagged items only (injectable validator); **`pipeline_metrics`** -> success rate / low-confidence / LLM-call estimate. `ParsedItem`/`ConfidenceFlag` are frozen.
+- "Does regex suffice, or does this item need LLM validation?" become computed rule-based decisions. 19 tests; full suite 8137, 119F/9E, zero regressions. Committed this turn.

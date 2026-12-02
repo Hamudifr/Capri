@@ -5220,3 +5220,34 @@ accept/reject including critical-defect zero tolerance). Probe confirmed all
 thirteen behavior groups. Full suite 8116 passed; 119F/9E all pre-existing env
 (host-runtime, durable-worker, coordinator, SQLite session/strategy-host parity,
 cryptanalysis), zero regressions from S353.
+
+## LL-147 - S355 Regex vs LLM Structured Text Parsing
+ECC `skills/regex-vs-llm-structured-text`. The deterministic buildable core is
+the **hybrid regex-first parsing pipeline**: regex extraction handles the
+majority of structured text (quizzes, forms, invoices, receipts, tables) cheaply
+and deterministically, a confidence scorer flags the low-confidence items, and
+an LLM validator fixes only those edge cases. Reconstructed deterministically,
+stdlib-only, with the LLM validator modeled as an **injectable callable** so the
+pipeline is fully testable without a model client.
+
+- **`parse_structured_text(content)`** -> regex extraction of quiz-style items
+  (id, text, choices, answer) via a compiled pattern; the skill's own pattern.
+- **`score_confidence(item)`** -> start at 1.0, subtract 0.3 for <3 choices,
+  0.5 for a missing answer, 0.2 for text <10 chars, clamped to 0.0, returning
+  reasons; **`identify_low_confidence(items, threshold=0.95)`** -> flags below it.
+- **`choose_approach(consistent, repeating, pattern_fraction)`** -> the
+  decision framework: regex-first only when consistent AND repeating AND
+  >90% follows a pattern, else LLM-direct.
+- **`clean_text(content)`** -> strips page numbers / standalone markers;
+  **`process_document(content, llm_validator=None, threshold=0.95)`** ->
+  regex -> confidence check -> LLM on flagged items only; without a validator
+  (or with none flagged) the regex results pass through untouched.
+- **`pipeline_metrics(items, flags)`** -> regex success rate, low-confidence
+  count, and LLM-call estimate. `ParsedItem`/`ConfidenceFlag` are frozen -
+  validation returns new instances, never mutates.
+
+Probe confirmed all nine behavior groups (parse, confidence, low-confidence
+flagging, decision framework, cleaning, no-validator pipeline, validator routing
+on only the flagged items, metrics, and frozen immutability). 19 tests; full
+suite 8137 passed, 119F/9E all pre-existing env failures, zero regressions.
+Committed and pushed.
