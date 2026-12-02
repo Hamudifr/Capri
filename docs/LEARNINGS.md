@@ -6202,3 +6202,35 @@ fires when no `show` verification is present. Registry grew 118 -> 119
 ("Cisco IOS Patterns"). 31 tests; full suite 8998 passed, 121F/9E all
 pre-existing env failures (121 is the known run-to-run fluctuation of the
 drift baseline), zero regressions. Committed and pushed.
+
+## LL-179 - S387 dart-flutter-patterns
+Adopted ECC skill `dart-flutter-patterns` (production-ready Dart and
+Flutter patterns: null safety, immutable state with Freezed, async
+composition, widget architecture, BLoC/Riverpod state management,
+GoRouter navigation, Dio networking, error handling, testing) as a
+deterministic, tested Capri runtime module
+`capri_runtime/dart_flutter_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its code examples or prose:
+- `PATTERN_AREAS` maps nine areas (null_safety, immutable_state,
+  async_composition, widget_architecture, state_management, navigation,
+  networking, error_handling, testing);
+  `classify_pattern_area(concern)` keyword-matches and defaults to
+  `null_safety`.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique for
+  each area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates over code to
+  detect the bang operator, `late` overuse, BuildContext after await
+  without a mounted guard, widget-as-private-method, and unscoped rebuilds.
+- frozen `DartReview(area, anti_patterns, idiom)`;
+  `review_dart_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: substring-signal collisions were the recurring failure —
+`errorwidget` contains `widget` and `bloctest` contains `bloc`, so the
+widget and state-management signals had to be made specific (e.g.
+"widget architecture", "bloc " with a trailing space) to avoid
+misclassification; both are now covered by dedicated tests. A review
+snippet containing `stream` (async signal) is reviewed under async, not
+navigation. Registry grew 119 -> 120 ("Dart/Flutter Patterns"). 36 tests;
+full suite 9035 passed, 120F/9E all pre-existing env failures, zero
+regressions. Committed and pushed.

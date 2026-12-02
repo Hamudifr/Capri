@@ -5504,3 +5504,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (save before validation, subnet mask as wildcard, wrong ACL direction, disabling protections, pasting full configs).
 - **`review_ios_code(code)`** -> frozen `IOSReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which IOS review area applies / what anti-patterns does this config have" become computed rule-based decisions instead of manual review. 31 tests; full suite 8998, 121F/9E, zero regressions. Committed this turn.
+
+## S387 - Dart/Flutter Patterns (capri_runtime/dart_flutter_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (null safety, immutable state, async composition, widget architecture, state management, navigation, networking, error handling, testing).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (bang operator, late overuse, BuildContext after await, widget-as-private-method, unscoped rebuilds).
+- **`review_dart_code(code)`** -> frozen `DartReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Dart/Flutter pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 36 tests; full suite 9035, 120F/9E, zero regressions. Committed this turn.
