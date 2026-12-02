@@ -5975,3 +5975,32 @@ and clean cases, the full review pipeline, the report renderer with clean and
 anti-pattern cases, and frozen immutability). 22 tests; full suite 8783
 passed, 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-171 - S379 Golang Patterns
+ECC `skills/golang-patterns`. Idiomatic Go patterns and best practices for
+robust, efficient, maintainable applications. The skill ships code examples, an
+idiom table, and anti-patterns; the adoptable deterministic core is the
+**classification, idiom selection, anti-pattern detection, and review
+machinery** (mirroring the rust-patterns/python-patterns approach).
+
+- **`PATTERN_AREAS` / `classify_pattern_area(concern)`** -> classifies a
+  concern or code snippet into a pattern area (errors, concurrency, interfaces,
+  package organization, structs, memory, readability), defaulting to
+  readability.
+- **`IDIOMS` / `select_idiom(area)`** -> the recommended idiom per area
+  (errors are values, channels for coordination, accept interfaces/return
+  structs, standard layout, zero value/functional options/embedding,
+  preallocate/sync.Pool/strings.Builder, clear-is-better/return-early/gofmt).
+- **`ANTI_PATTERNS` / `detect_anti_pattern(code)`** -> detects documented
+  anti-patterns: naked returns, panic for control flow, context in struct
+  (context should be a first parameter), mixed value/pointer receivers.
+- **`GoReview` / `review_go_code(code)`** -> a deterministic review combining
+  area classification, detected anti-patterns, and an idiom recommendation;
+  **`format_review(review)`** -> renders the report.
+
+Probe confirmed all behavior groups (area classification across all seven
+areas incl. the default, idiom selection, anti-pattern detection incl. the
+all-four and clean cases, the full review pipeline, the report renderer with
+clean and anti-pattern cases, and frozen immutability). 20 tests; full suite
+8803 passed, 120F/9E all pre-existing env failures, zero regressions.
+Committed and pushed.

@@ -5448,3 +5448,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> mutable default args, type() checks, == None, star imports, bare except.
 - **`review_python_code(code)`** -> deterministic review (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Review Python code against idiomatic patterns deterministically" become computed rule-based decisions. 22 tests; full suite 8783, 120F/9E, zero regressions. Committed this turn.
+
+## S379 - Golang Patterns (capri_runtime/golang_patterns.py)
+- **`classify_pattern_area(concern)`** -> errors, concurrency, interfaces, package organization, structs, memory, readability.
+- **`select_idiom(area)`** -> the recommended idiomatic pattern per area.
+- **`detect_anti_pattern(code)`** -> naked returns, panic for control flow, context in struct, mixed receivers.
+- **`review_go_code(code)`** -> deterministic review (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Review Go code against idiomatic patterns deterministically" become computed rule-based decisions. 20 tests; full suite 8803, 120F/9E, zero regressions. Committed this turn.
