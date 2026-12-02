@@ -385,6 +385,8 @@ def default_registry() -> CapabilityRegistry:
          "Hookify rule engine: parses markdown-frontmatter rules and matches bash/file/prompt/stop events by regex or conditions, returning warn/block triggers.", "workspace-verified"),
         ("Inventory Demand Planning", "inventory_demand_planning", "Agents", "Decisions & self-improvement",
          "Demand-planning core: ABC/XYZ classification, safety stock and reorder points, EOQ, promotional lift with post-promo dip, and MAPE/WMAPE/bias/tracking-signal metrics.", "workspace-verified"),
+        ("JPA Patterns", "jpa_patterns", "Engineering", "—",
+         "JPA/Hibernate patterns core: classifies a concern into a pattern area (entity design, relationships, repository, transactions, pagination, indexing/performance, pooling/caching), selects the recommended technique, detects documented anti-patterns (EAGER on collections, N+1 without fetch join, SELECT * in JPQL, missing @Transactional, read paths without readOnly, Hibernate auto DDL in production, missing indexes), and renders a deterministic review.", "workspace-verified"),
         ("Jira Integration", "jira_integration", "Agents", "Decisions & self-improvement",
          "Jira core: a workflow status state machine for transitions, structured ticket analysis, an untrusted-content injection guard, and workflow comment generation.", "workspace-verified"),
         ("Laravel Patterns", "laravel_patterns", "Engineering", "—",
