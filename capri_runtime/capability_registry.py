@@ -165,6 +165,8 @@ def default_registry() -> CapabilityRegistry:
          "Verification-gated plan acceptance: a plan is accepted only when deterministic hard-constraint checks (resources, predicates, capabilities, temporal budget, structure) pass, with an auditable provenance certificate - never on similarity.", "workspace-verified"),
         ("Reflection Retrieval Index", "reflection_index", "Knowledge", "—",
          "Relevance-ranked retrieval over failure lessons (Voyager-style skill-library indexing): rank the reflection store by capability, agent, and text similarity so a new task retrieves the most applicable prior lessons instead of starting cold.", "workspace-verified"),
+        ("Redis Patterns", "redis_patterns", "Infrastructure", "Infrastructure & operations",
+         "Redis patterns core: selects the data structure for a use case, the cache strategy (cache-aside vs write-through), the rate-limit algorithm (fixed vs sliding window), and the eviction policy; validates key naming conventions, suggests TTLs, detects documented anti-patterns, and composes a deterministic Redis usage plan.", "workspace-verified"),
         ("Repo Scan", "repo_scan", "Agents", "Audit & analysis",
          "Cross-stack repo surface scan: classifies every file as project code, embedded third-party, or build artifact, detects bundled libraries (FFmpeg, Boost, OpenSSL, etc.) with version extraction from directory/header/license markers, scores each module into a four-level verdict (Core Asset / Extract & Merge / Rebuild / Deprecate), and produces a concise summary with structural risks.", "workspace-verified"),
         ("Research Ops", "research_ops", "Agents", "Research & discovery",
