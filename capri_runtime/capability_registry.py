@@ -157,6 +157,8 @@ def default_registry() -> CapabilityRegistry:
          "Bounded episodic memory of verbal self-critiques from failed verifications, so the loop learns why a step failed, not just that it did.", "workspace-verified"),
         ("Durable Reflection Store", "durable_reflection_store", "Knowledge", "—",
          "SQLite-backed reflection store so the fleet's learned failure lessons persist across restarts, matching the durable skill ledger.", "workspace-verified"),
+        ("ClickHouse Patterns", "clickhouse_patterns", "Engineering", "—",
+         "ClickHouse analytics patterns core: classifies a concern into a pattern area (table design, query optimization, data insertion, materialized views, performance monitoring, analytics queries, data pipelines), selects the recommended technique, detects documented anti-patterns (select-all, non-indexed filters, individual inserts in a loop, FINAL usage, too many joins, non-time partition key), and renders a deterministic review.", "workspace-verified"),
         ("Cisco IOS Patterns", "cisco_ios_patterns", "Engineering", "—",
          "Cisco IOS / IOS-XE review patterns core: classifies a concern into a review area (mode reference, read-only collection, wildcard masks, ACL placement, interface hygiene, change-window verification), selects the recommended safe practice, detects documented anti-patterns (save before validation, subnet mask used as a wildcard, wrong ACL direction, disabling protections to troubleshoot, pasting full configs unsanitized), and renders a deterministic review.", "workspace-verified"),
         ("Conformal Calibration", "conformal_calibration", "Knowledge", "—",
