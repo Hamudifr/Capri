@@ -6715,3 +6715,31 @@ specific term from another area must be narrowed. Registry grew 134 -> 135
 ("Kubernetes Patterns", desc 411 chars). 34 tests; full suite 9550
 passed, 120F/9E all pre-existing env failures, zero regressions.
 Committed and pushed.
+
+## LL-195 - S403 terraform-patterns
+Adopted ECC skill `terraform-patterns` (project layout, remote state,
+variables/outputs, secrets, resources, modules, safe plan/apply
+workflow) as a deterministic, tested Capri runtime module
+`capri_runtime/terraform_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its HCL/YAML/bash examples:
+- `PATTERN_AREAS` maps seven areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to project_layout.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  apply-without-saved-plan, -auto-approve, local state, one huge state,
+  secrets in .tf/.tfvars, unpinned providers/modules, count over a list,
+  routine -target, editing state by hand, and locking disabled.
+- frozen `TerraformReview(area, anti_patterns, idiom)`;
+  `review_terraform_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: the `apply_no_saved_plan` predicate uses a negative
+lookahead `(?!\s+tfplan)` so `terraform apply tfplan` (the safe form) is
+not flagged while a bare `terraform apply` is. The `local_state`
+predicate requires the absence of `encrypt` so a remote backend with
+`encrypt = true` is not misclassified as local state. No bare-signal
+collisions occurred this iteration; the concern strings were kept
+signal-specific. Registry grew 135 -> 136 ("Terraform Patterns", desc
+474 chars). 35 tests; full suite 9585 passed, 120F/9E all pre-existing
+env failures, zero regressions. Committed and pushed.

@@ -5616,3 +5616,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (:latest tag, running as root, no resource limits, plaintext secrets in ConfigMaps, ClusterAdmin grants, PDB minAvailable: 0, Job restartPolicy Always).
 - **`review_k8s_code(code)`** -> frozen `K8sReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Kubernetes pattern area applies / what anti-patterns does this manifest have" become computed rule-based decisions instead of manual review. 34 tests; full suite 9550, 120F/9E, zero regressions. Committed this turn.
+
+## S403 - Terraform Patterns (capri_runtime/terraform_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (project layout, remote state, variables/outputs, secrets, resources, modules, safe workflow).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (apply without saved plan, -auto-approve, local state, one huge state, secrets in .tf/.tfvars, unpinned providers/modules, count over a list, routine -target, editing state by hand, locking disabled).
+- **`review_terraform_code(code)`** -> frozen `TerraformReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Terraform pattern area applies / what anti-patterns does this config have" become computed rule-based decisions instead of manual review. 35 tests; full suite 9585, 120F/9E, zero regressions. Committed this turn.
