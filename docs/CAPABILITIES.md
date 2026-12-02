@@ -5361,3 +5361,12 @@ run integrity.
 - **`FLAKY_CAUSES`** -> flakiness cause->fix table; **`ISOLATION_TIERS`** -> the three isolation tiers.
 - **`TestCase` / `TestStep` / `plan_test_case(...)`** -> deterministic test-case planning with smoke/flaky markers; **`TraceRecord` / `make_trace_record(...)`** -> per-step trace with PII redaction; **`format_plan(...)`** -> renders the plan.
 - "Plan and model Windows desktop E2E tests deterministically" become computed rule-based decisions. 36 tests; full suite 8505, 120F/9E, zero regressions. Committed this turn.
+
+## S368 - X API (capri_runtime/x_api.py)
+- **`classify_auth(operation)`** -> OAuth 1.0a (write) vs OAuth 2.0 Bearer (read/search).
+- **`ENDPOINTS` / `classify_operation(operation)`** -> operation -> endpoint catalog + category (post/read/search/media/user).
+- **`rate_limit_decision(remaining, reset, now, threshold)`** -> runtime backoff from x-rate-limit headers.
+- **`handle_error(status, headers, body)`** -> 201/429/403/generic error classification; **`validate_tweet_length(text)`** -> 280-char limit.
+- **`plan_post_thread(tweets)`** -> reply-chained thread plan with over-length flags.
+- **`SecurityPolicy` / `evaluate_content_action(...)`** -> untrusted-content policy (no post instructions, no read-triggered writes, no post-link auth, no data to post endpoints); **`format_rate_limit_report(...)`**.
+- "Interact with the X API safely and deterministically" become computed rule-based decisions. 38 tests; full suite 8543, 120F/9E, zero regressions. Committed this turn.

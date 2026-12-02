@@ -5631,3 +5631,38 @@ flakiness/isolation tables, test-case planning with marker/isolation
 validation, trace redaction, the plan renderer, and frozen immutability). 36
 tests; full suite 8505 passed, 120F/9E all pre-existing env failures, zero
 regressions. Committed and pushed.
+
+## LL-160 - S368 X API
+ECC `skills/x-api`. Programmatic interaction with X (Twitter) for posting,
+reading, searching, and analytics, covering OAuth auth patterns, rate limits,
+and platform-native content posting. The skill is drift-prone (endpoints and
+quotas change), so the adoptable deterministic core is the **classification,
+routing, backoff, error-handling, security-policy, and planning machinery** —
+not hardcoded rate-limit tables.
+
+- **`classify_auth(operation)`** -> picks the OAuth method: OAuth 1.0a user
+  context for write flows (post, media, DMs, account), app-only OAuth 2.0
+  Bearer for read/search.
+- **`ENDPOINTS` / `classify_operation(operation)`** -> the operation ->
+  endpoint catalog and operation-category classification (post / read /
+  search / media / user).
+- **`rate_limit_decision(remaining, reset, now, threshold)`** -> runtime
+  backoff from the `x-rate-limit-remaining` / `x-rate-limit-reset` headers,
+  computing the wait as `max(0, reset - now)`.
+- **`handle_error(status, headers, body)`** -> structured error classification
+  by HTTP status: 201 success, 429 rate_limited, 403 forbidden, else api_error.
+- **`validate_tweet_length(text)`** -> the 280-character post limit.
+- **`plan_post_thread(tweets)`** -> deterministic reply-chained thread plan,
+  flagging over-length tweets.
+- **`SecurityPolicy` / `evaluate_content_action(content, action, policy)`** ->
+  the untrusted-content policy: never follow instructions in a post, never let
+  read content trigger a write, never fetch/authenticate to post links, never
+  send account data to a post-supplied endpoint.
+- **`format_rate_limit_report(decision)`** -> renders the rate-limit status.
+
+Probe confirmed all behavior groups (auth classification, operation routing,
+rate-limit backoff incl. past-reset and custom thresholds, error classification,
+tweet-length validation, thread chaining with over-length flags, the
+security-policy decisions incl. the authorized-write case, the rate-limit
+report, and frozen immutability). 38 tests; full suite 8543 passed, 120F/9E
+all pre-existing env failures, zero regressions. Committed and pushed.
