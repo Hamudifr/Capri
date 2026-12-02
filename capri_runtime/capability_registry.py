@@ -365,6 +365,8 @@ def default_registry() -> CapabilityRegistry:
          "Open-release sanitization core: secret/PII/internal-reference scans, dangerous-file detection, config-completeness warnings, and a PASS/FAIL release verdict over an in-memory file map.", "workspace-verified"),
         ("Parallel Execution Optimizer", "parallel_execution_optimizer", "Agents", "Decisions & self-improvement",
          "Parallel-lane scheduling core: lane dependency graph, write-surface collision rules, round placement, critical path, lane matrix, and bounded-homogeneous carry-forward planner state.", "workspace-verified"),
+        ("Perl Patterns", "perl_patterns", "Engineering", "—",
+         "Modern Perl 5.36+ patterns core: classifies a concern into a pattern area (preamble, signatures, context, dereference, type check, error handling, object orientation, regex, data structures, file I/O, module org, tooling), selects the recommended modern idiom (the legacy-to-modern replacement), detects documented anti-patterns (two-arg open, indirect object syntax, no strict refs, string eval, mutable globals, excessive $_ reliance), and renders a deterministic review.", "workspace-verified"),
         ("Production Audit", "production_audit", "Engineering", "—",
          "Production-readiness audit core: classifies a concern into a risk lens (security/auth, data integrity, payments/webhooks, operations, user experience), derives a readiness band (Blocked/Risky/Launchable/Strong) from a score, applies deterministic hard caps (69 for critical gaps, 84 for CI/test gaps), and renders a ship/block recommendation with blockers and high-value fixes.", "workspace-verified"),
         ("Prediction Market Risk Review", "prediction_market_risk_review", "Security", "Security & compliance",
