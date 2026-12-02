@@ -211,6 +211,8 @@ def default_registry() -> CapabilityRegistry:
          "The module-regression ledger and audit made deterministic (ECC module-regression): ModuleEntry records a module's downstream consumers, acceptance command, and propagation rule; RegressionLedger.required_for resolves the modules to rerun (changed + transitive downstream); run_audit gates the verdict on observed exit codes, counting a missing command as a failure and blocking all-green on affected unverified edges.", "workspace-verified"),
         ("Source Adapters", "source_adapters", "Data", "Roadmap: source adapters",
          "Eight source adapters (EDGAR/FRED/BLS/BEA/CFTC/FINRA/CME/ECB) turning payloads into facts.", "workspace-verified"),
+        ("Strategic Compact", "strategic_compact", "Agents", "Context management",
+         "Strategic context-compaction decision engine: resolves the effective context window (explicit override, [1m] marker, large-window family, observed tokens, native budget, 200k default), computes the window-scaled compaction threshold with the 80%-budget cap, fires the context-size signal at the threshold and re-reminders on growth, fires the tool-count signal, applies the phase-transition decision table, and combines them into a compact/don't recommendation.", "workspace-verified"),
         ("Swarm Dispatch", "swarm", "Agents", "Vision §6 fleet",
          "Route sub-tasks to specialized agents and verify every result.", "workspace-verified"),
         ("Swarm Skill Learning", "swarm_learning", "Agents", "—",
