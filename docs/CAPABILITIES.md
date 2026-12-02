@@ -5770,3 +5770,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (god controllers, fat models, callback chains, nested attributes for complex forms, default scopes on critical models, models named after database concepts, JS before Hotwire).
 - **`review_rails_code(code)`** -> frozen `RailsReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Rails area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 36 tests; full suite 10309, 121F (known flaky fluctuation), 9E, zero regressions. Committed this turn.
+
+## S425 - Android Clean Architecture Patterns (capri_runtime/android_clean_architecture_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (module structure, dependency rules, use cases, repositories, mappers, dependency injection, error handling).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (Android framework in domain, entities/DTOs exposed to UI, business logic in ViewModels, GlobalScope/unstructured coroutines, fat repositories, circular module dependencies).
+- **`review_android_clean_architecture(code)`** -> frozen `AndroidCleanArchitectureReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Android/KMP Clean Architecture area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 33 tests; full suite 10343, 120F/9E, zero regressions. Committed this turn.

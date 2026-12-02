@@ -7382,3 +7382,34 @@ a trim to fit the 500-char limit. The full suite reported 121F, which is
 the known flaky-test fluctuation (120-121), not a regression from this
 module. Registry grew 156 -> 157 ("Rails Patterns", desc 463 chars). 36
 tests; full suite 10309 passed, zero regressions. Committed and pushed.
+
+## LL-217 - S425 android-clean-architecture
+Adopted ECC skill `android-clean-architecture` (Clean Architecture for
+Android and KMP: module structure, dependency rules, UseCases,
+Repositories, mappers, dependency injection, error handling, and the
+Room/SQLDelight/Ktor data layer) as a deterministic, tested Capri
+runtime module
+`capri_runtime/android_clean_architecture_patterns.py`. The adoptable
+core is the **classification / idiom selection / anti-pattern
+detection / review** machinery:
+- `PATTERN_AREAS` maps seven areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to module_structure.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect Android
+  framework classes in domain, entities/DTOs exposed to the UI,
+  business logic in ViewModels, GlobalScope/unstructured coroutines,
+  fat repositories, and circular module dependencies.
+- frozen `AndroidCleanArchitectureReview(area, anti_patterns, idiom)`;
+  `review_android_clean_architecture(code)`; `format_review(review)`.
+Design notes: three predicate refinements. `_entities_exposed_to_ui`
+used `\bEntity\b`, which never matched "ItemEntity" (no word boundary
+before "Entity"); it now uses substring matching `(entity|dto)`.
+`_circular_module_dependency` matched "A depends on B only" as
+circular; it now requires both directions (A depends on B AND B
+depends on A) or an explicit "circular" term. The fat-repository
+threshold was set to 80 lines with a shared `_class_body_line_count`
+helper counting lines after the first `class` line. Registry grew
+157 -> 158 ("Android Clean Architecture Patterns", desc 451 chars). 33
+tests; full suite 10343 passed, 120F/9E all pre-existing env failures,
+zero regressions. Committed and pushed.
