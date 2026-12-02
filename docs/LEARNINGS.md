@@ -6434,3 +6434,34 @@ The registry description initially exceeded the 500-char
 grew 125 -> 126 ("Prisma Patterns"). 32 tests; full suite 9247 passed,
 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-186 - S394 backend-patterns
+Adopted ECC skill `backend-patterns` (Node.js/Express/Next.js backend
+patterns: API design, repository/service/controller layers, database
+query optimization, caching, error handling, auth & rate limiting,
+background jobs, logging) as a deterministic, tested Capri runtime module
+`capri_runtime/backend_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its TypeScript examples or prose:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to api_design.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  select-all columns, N+1 queries, in-memory rate limiting, missing cache
+  invalidation, missing auth, broad error swallow, and unstructured
+  logging.
+- frozen `BackendReview(area, anti_patterns, idiom)`;
+  `review_backend_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: probe/test concerns must be signal-specific — the concern
+"indexing job" contains the `indexing` database signal (classified as
+database, not queues); rewrote the probe concern to "job queue" terms.
+The `unstructured_logging` predicate was initially too broad (checked the
+whole sample for `JSON.stringify`/`requestId`, giving false negatives when
+caching code mixed in); narrowed to detect a bare
+`console.log('...')` string-literal call. Reused the standing pattern
+that a review snippet with no explicit area keyword defaults to
+api_design. Registry grew 126 -> 127 ("Backend Patterns", desc 478
+chars). 31 tests; full suite 9278 passed, 120F/9E all pre-existing env
+failures, zero regressions. Committed and pushed.

@@ -5553,3 +5553,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (updateMany count as records, $transaction timeout, migrate dev on shared DB, migration checksums, breaking single migration, @updatedAt on bulk writes, soft-delete leak, deleteMany without where).
 - **`review_prisma_code(code)`** -> frozen `PrismaReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Prisma pattern applies / what traps does this query have" become computed rule-based decisions instead of manual review. 32 tests; full suite 9247, 120F/9E, zero regressions. Committed this turn.
+
+## S394 - Backend Patterns (capri_runtime/backend_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (API design, repository/service/controller layers, database query optimization, caching, error handling, auth & rate limiting, background jobs, logging).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (select-all columns, N+1 queries, in-memory rate limiting, missing cache invalidation, missing auth, broad error swallow, unstructured logging).
+- **`review_backend_code(code)`** -> frozen `BackendReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which backend pattern applies / what anti-patterns does this server code have" become computed rule-based decisions instead of manual review. 31 tests; full suite 9278, 120F/9E, zero regressions. Committed this turn.
