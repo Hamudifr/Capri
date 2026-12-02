@@ -271,6 +271,8 @@ def default_registry() -> CapabilityRegistry:
          "Bounded TF-IDF cosine retrieval over the knowledge foundation.", "workspace-verified"),
         ("Forecasting", "forecasting", "Data", "Roadmap: model comparison",
          "Forecasting baselines with model comparison on real data.", "workspace-verified"),
+        ("Frontend Patterns", "frontend_patterns", "Engineering", "—",
+         "Frontend development patterns core: classifies a concern into a pattern area (component composition, custom hooks, state management, performance, forms, error boundaries, animation, accessibility), selects the recommended technique, detects documented anti-patterns (derived state in useEffect, inline refetch, unjustified memoization, index keys, in-place sort, uncontrolled inputs), and renders a deterministic review.", "workspace-verified"),
         ("Pagination & Hydration", "pagination", "APIs", "S14",
          "Exact-cursor pagination and source-bounded hydration.", "workspace-verified"),
         ("Auth Review", "auth_review", "Security", "S17",
