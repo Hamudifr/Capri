@@ -5441,3 +5441,10 @@ run integrity.
 - **`bump_version(version, change)`** -> semantic-version bump; **`detect_git_anti_pattern(text)`** -> bad-practice detection.
 - **`plan_git_operation(...)`** -> combined plan; **`format_report(plan)`** -> renders it.
 - "Choose a branching strategy / validate a commit / plan a merge" become computed rule-based decisions instead of ad-hoc judgment. 27 tests; full suite 8761, 120F/9E, zero regressions. Committed this turn.
+
+## S378 - Python Patterns (capri_runtime/python_patterns.py)
+- **`classify_pattern_area(concern)`** -> exceptions/EAFP, context managers, comprehensions/generators, typing, dataclasses, concurrency, package organization, memory, readability.
+- **`select_idiom(area)`** -> the recommended idiomatic pattern per area.
+- **`detect_anti_pattern(code)`** -> mutable default args, type() checks, == None, star imports, bare except.
+- **`review_python_code(code)`** -> deterministic review (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Review Python code against idiomatic patterns deterministically" become computed rule-based decisions. 22 tests; full suite 8783, 120F/9E, zero regressions. Committed this turn.

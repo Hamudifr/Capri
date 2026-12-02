@@ -5946,3 +5946,32 @@ semver bumping incl. the v-prefix and invalid-input errors, anti-pattern
 detection incl. clean input, the combined plan + report, and frozen
 immutability). 27 tests; full suite 8761 passed, 120F/9E pre-existing env
 failures, zero regressions. Committed and pushed.
+
+## LL-170 - S378 Python Patterns
+ECC `skills/python-patterns`. Pythonic idioms, PEP 8 standards, type hints, and
+best practices for robust, efficient, maintainable Python. The skill ships code
+examples, an idiom table, and anti-patterns; the adoptable deterministic core
+is the **classification, idiom selection, anti-pattern detection, and review
+machinery** (mirroring the rust-patterns approach).
+
+- **`PATTERN_AREAS` / `classify_pattern_area(concern)`** -> classifies a
+  concern or code snippet into a pattern area (exceptions/EAFP, context
+  managers, comprehensions/generators, typing, dataclasses, concurrency,
+  package organization, memory, readability), defaulting to readability.
+- **`IDIOMS` / `select_idiom(area)`** -> the recommended idiom per area
+  (EAFP, context managers, comprehensions, type hints, dataclasses,
+  thread/process/async, package layout, __slots__/generators/join,
+  readability/f-strings/pathlib).
+- **`ANTI_PATTERNS` / `detect_anti_pattern(code)`** -> detects documented
+  anti-patterns: mutable default arguments, `type()` checks (use isinstance),
+  `== None` (use `is`), star imports, and bare `except:`.
+- **`PythonReview` / `review_python_code(code)`** -> a deterministic review
+  combining area classification, detected anti-patterns, and an idiom
+  recommendation; **`format_review(review)`** -> renders the report.
+
+Probe confirmed all behavior groups (area classification across all nine areas
+incl. the default, idiom selection, anti-pattern detection incl. the all-five
+and clean cases, the full review pipeline, the report renderer with clean and
+anti-pattern cases, and frozen immutability). 22 tests; full suite 8783
+passed, 120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.
