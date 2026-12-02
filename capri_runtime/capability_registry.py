@@ -393,6 +393,8 @@ def default_registry() -> CapabilityRegistry:
          "Freight-exception core: three-axis severity classification, eat-the-cost vs fight-the-claim thresholds, escalation triggers, and priority sequencing.", "workspace-verified"),
         ("MCP Dependency Review", "mcp_dependency_review", "Agents", "Decisions & self-improvement",
          "MCP config review core: static classification of package/image selectors (SAFE/HIGH/MEDIUM/REVIEW) and package extraction from runner commands, without executing servers.", "workspace-verified"),
+        ("MyBatis Patterns", "mybatis_patterns", "Engineering", "—",
+         "MyBatis patterns core: classifies a concern into a pattern area (mapper design, parameter binding, result mapping, dynamic SQL, transactions, pagination, batch writes, query performance), selects the recommended technique, detects documented anti-patterns (${} injection, N+1 nested selects, transaction-on-mapper, raw DefaultSqlSession, SELECT *, deep OFFSET pagination, giant foreach, global automapping, huge XML), and renders a deterministic review.", "workspace-verified"),
         ("MySQL Patterns", "mysql_patterns", "Engineering", "—",
          "MySQL/MariaDB patterns core: classifies a concern into a pattern area (schema design, indexing, query patterns, transactions, connection pools, diagnostics, replication, configuration), selects the recommended technique, detects documented anti-patterns (select-star, deep offset pagination, no FK index, long transactions, direct DML on mysql.user, admin grants to app users, stale pooled connections, replica reads after writes), and renders a deterministic review.", "workspace-verified"),
         ("NestJS Patterns", "nestjs_patterns", "Engineering", "—",
