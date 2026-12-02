@@ -5432,3 +5432,12 @@ run integrity.
 - **`detect_anti_pattern(text)`** -> documented migration anti-patterns.
 - **`plan_migration(...)`** -> combined plan; **`format_report(plan)`** -> renders it.
 - "Plan a safe reversible database migration" become computed rule-based decisions instead of ad-hoc review. 19 tests; full suite 8734, 120F/9E, zero regressions. Committed this turn.
+
+## S377 - Git Workflow (capri_runtime/git_workflow.py)
+- **`select_branching_strategy(team_size, release_cadence)`** -> GitHub Flow / Trunk-Based / GitFlow selection.
+- **`parse_commit(message)` / `validate_commit(message)`** -> Conventional Commits parsing and validation.
+- **`classify_branch(name)`** -> branch-purpose classification.
+- **`decide_merge_or_rebase(...)`** -> merge vs rebase from branch properties.
+- **`bump_version(version, change)`** -> semantic-version bump; **`detect_git_anti_pattern(text)`** -> bad-practice detection.
+- **`plan_git_operation(...)`** -> combined plan; **`format_report(plan)`** -> renders it.
+- "Choose a branching strategy / validate a commit / plan a merge" become computed rule-based decisions instead of ad-hoc judgment. 27 tests; full suite 8761, 120F/9E, zero regressions. Committed this turn.

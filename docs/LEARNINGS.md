@@ -5912,3 +5912,37 @@ and critical-fail/non-critical-warn cases, the expand-contract phase plans,
 anti-pattern detection incl. clean input, the combined plan + report, and frozen
 immutability). 19 tests; full suite 8734 passed, 120F/9E pre-existing env
 failures, zero regressions. Committed and pushed.
+
+## LL-169 - S377 Git Workflow
+ECC `skills/git-workflow`. Git workflow patterns: branching strategies, commit
+conventions, merge vs rebase, branch naming, semantic versioning, and
+collaborative best practices. The skill ships strategy tables, the Conventional
+Commits format, and anti-pattern lists; the adoptable deterministic core is the
+**selection, parsing, decision, and detection machinery**.
+
+- **`BRANCHING_STRATEGIES` / `select_branching_strategy(team_size,
+  release_cadence)`** -> deterministic branching-strategy selection (GitFlow for
+  large/scheduled, trunk-based for high-velocity, GitHub Flow otherwise).
+- **`COMMIT_TYPES` / `parse_commit(message)` / `validate_commit(message)`** ->
+  Conventional Commits parsing into type/scope/subject with validity against
+  the type table.
+- **`classify_branch(name)`** -> branch-purpose classification
+  (feature/fix/hotfix/release/experiment, with poc→experiment).
+- **`decide_merge_or_rebase(pushed, shared, protected, local_only)`** -> rebase
+  only for local-only, unpushed, unshared, unprotected branches; merge
+  otherwise (rebase rewrites history).
+- **`bump_version(version, change)`** -> semantic-version bump
+  (major/minor/patch, with ``v`` prefix handling).
+- **`ANTI_PATTERNS` / `detect_git_anti_pattern(text)`** -> bad-practice
+  detection (commit to main, commit secrets, giant PR, vague commits, rewriting
+  public history, long-lived branches, committing generated files).
+- **`plan_git_operation(...)`** -> combines all decisions into a `GitPlan`;
+  **`format_report(plan)`** -> renders it.
+
+Probe confirmed all behavior groups (strategy selection across all three
+strategies, commit parsing valid/invalid/unknown-type, branch classification
+incl. poc→experiment and other, merge-vs-rebase across pushed/shared/protected,
+semver bumping incl. the v-prefix and invalid-input errors, anti-pattern
+detection incl. clean input, the combined plan + report, and frozen
+immutability). 27 tests; full suite 8761 passed, 120F/9E pre-existing env
+failures, zero regressions. Committed and pushed.
