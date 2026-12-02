@@ -6863,3 +6863,31 @@ falsely flagged. No other collisions occurred. Registry grew 139 -> 140
 ("Laravel Patterns", desc 474 chars). 36 tests; full suite 9729
 passed, 120F/9E all pre-existing env failures, zero regressions.
 Committed and pushed.
+
+## LL-200 - S408 mybatis-patterns
+Adopted ECC skill `mybatis-patterns` (mapper design, parameter binding
+and SQL safety, XML/annotation SQL, result mapping, dynamic SQL,
+transactions and sessions, pagination and large reads, batch writes,
+query performance) as a deterministic, tested Capri runtime module
+`capri_runtime/mybatis_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to mapper_design.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect dollar-brace SQL
+  injection, N+1 nested selects, transaction-on-mapper, raw
+  DefaultSqlSession, SELECT star, deep OFFSET pagination, giant foreach
+  batch, global automapping, and huge XML statements.
+- frozen `MyBatisReview(area, anti_patterns, idiom)`;
+  `review_mybatis_code(code)`; `format_review(review)`.
+Design notes: the performance area's bare `select *` signal matched
+inside any mapper `<select>` statement, so a mapper snippet was
+classified as query_performance; the signal was narrowed to
+`select star` (the `select_star` anti-pattern already covers the
+literal). The registry description initially exceeded the 500-char cap
+and was trimmed to 453 chars. No other collisions occurred. Registry
+grew 140 -> 141 ("MyBatis Patterns", desc 453 chars). 40 tests; full
+suite 9769 passed, 120F/9E all pre-existing env failures, zero
+regressions. Committed and pushed.

@@ -5651,3 +5651,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (logic in controllers, missing eager loading/N+1, missing transactional boundaries, missing validation, missing cache invalidation, hardcoded secrets, missing authorization).
 - **`review_laravel_code(code)`** -> frozen `LaravelReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Laravel pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 36 tests; full suite 9729, 120F/9E, zero regressions. Committed this turn.
+
+## S408 - MyBatis Patterns (capri_runtime/mybatis_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (mapper design, parameter binding, result mapping, dynamic SQL, transactions/sessions, pagination/reads, batch writes, query performance).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (dollar-brace SQL injection, N+1 nested selects, transaction-on-mapper, raw DefaultSqlSession, SELECT star, deep OFFSET pagination, giant foreach, global automapping, huge XML statement).
+- **`review_mybatis_code(code)`** -> frozen `MyBatisReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which MyBatis pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 40 tests; full suite 9769, 120F/9E, zero regressions. Committed this turn.
