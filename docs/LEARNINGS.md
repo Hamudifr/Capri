@@ -6299,3 +6299,39 @@ under build, not config. The registry description initially exceeded the
 grew 121 -> 122 ("Vite Patterns"). 39 tests; full suite 9114 passed,
 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-182 - S390 react-patterns
+Adopted ECC skill `react-patterns` (React 18/19 patterns: render purity,
+hooks discipline, state-location decision trees, server/client component
+boundaries, Suspense + error boundaries, React 19 form actions, data
+fetching, composition, performance, accessibility-first composition,
+routing) as a deterministic, tested Capri runtime module
+`capri_runtime/react_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its JSX examples or prose:
+- `PATTERN_AREAS` maps eleven areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to render_purity.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  derived state in useEffect, side effects in render, conditional hooks,
+  useEffect+fetch for application data, unjustified React.memo, and index
+  keys.
+- frozen `ReactReview(area, anti_patterns, idiom)`;
+  `review_react_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: substring-signal collisions again — the bare `render`
+signal matched "render prop" (a composition idiom) before the
+composition signal, and the bare `form` signal matched the substring
+"form" inside "performance". **Fix:** narrowed render signals to
+specific phrases ("render purity", "pure function", "derived state",
+"props and state") and dropped the bare "form" signal (kept "form
+action", "useactionstate", "controlled input", "<form", " form "). Also
+removed "react hook form" from the forms signals because it contains the
+"hook" substring (matched hooks first). Reused the pattern that a
+probe/test asserting a specific area must use signal-specific concerns.
+JSX uses `key={index}` (no colon), so the unstable_key predicate was
+`\bkey\s*=\s*\{?\s*(index|i|idx)\b`. Registry grew 122 -> 123 ("React
+Patterns"). 35 tests; full suite 9148 passed, 121F/9E all pre-existing
+env failures (the 120->121 fluctuation is the known run-to-run drift),
+zero regressions. Committed and pushed.

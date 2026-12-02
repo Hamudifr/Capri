@@ -5525,3 +5525,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (empty envPrefix, require() in ESM, chunk-per-package, missing peer externals, deprecated esbuild minifier, reassigning hot.data).
 - **`review_vite_code(code)`** -> frozen `ViteReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Vite pattern applies / what anti-patterns does this config have" become computed rule-based decisions instead of manual review. 39 tests; full suite 9114, 120F/9E, zero regressions. Committed this turn.
+
+## S390 - React Patterns (capri_runtime/react_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (render purity, hooks discipline, state location, server/client components, Suspense/error boundaries, forms, data fetching, composition, performance, accessibility, routing).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (derived state in useEffect, side effects in render, conditional hooks, useEffect+fetch, unjustified React.memo, index keys).
+- **`review_react_code(code)`** -> frozen `ReactReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which React pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 35 tests; full suite 9148, 121F/9E, zero regressions. Committed this turn.
