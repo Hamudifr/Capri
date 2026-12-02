@@ -229,6 +229,8 @@ def default_registry() -> CapabilityRegistry:
          "Role-by-operation authorization test matrix, fail-closed.", "workspace-verified"),
         ("Provenance Ledger", "provenance", "Delivery", "S18",
          "Tamper-evident hash-chained provenance over the full trace.", "workspace-verified"),
+        ("Verification Loop", "verification_loop", "Agents", "Quality & verification",
+         "Six-phase verification aggregator: runs build, type-check, lint, tests-with-coverage, security grep, and diff review in order (short-circuiting on a build failure), aggregates the overall READY/NOT READY verdict, tracks target acceptance separately (VERIFIED/FAILED/NOT PERFORMED/NOT APPLICABLE), and composes the formatted VERIFICATION REPORT.", "workspace-verified"),
         ("Verified Research Pipeline", "agent_pipeline", "Delivery", "Integration",
          "End-to-end integration: one goal through the whole stack.", "workspace-verified"),
         ("Audit Reports", "audit_report", "Reliability", "S15",
