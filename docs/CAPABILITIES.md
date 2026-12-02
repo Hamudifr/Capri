@@ -5546,3 +5546,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (derived state in useEffect, inline refetch, unjustified memoization, index keys, in-place sort, uncontrolled inputs).
 - **`review_frontend_code(code)`** -> frozen `FrontendReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which frontend pattern applies / what anti-patterns does this component have" become computed rule-based decisions instead of manual review. 31 tests; full suite 9215, 120F/9E, zero regressions. Committed this turn.
+
+## S393 - Prisma Patterns (capri_runtime/prisma_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (schema design, query optimization, transactions, pagination, error handling, connection pooling, migrations, bulk operations).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (updateMany count as records, $transaction timeout, migrate dev on shared DB, migration checksums, breaking single migration, @updatedAt on bulk writes, soft-delete leak, deleteMany without where).
+- **`review_prisma_code(code)`** -> frozen `PrismaReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Prisma pattern applies / what traps does this query have" become computed rule-based decisions instead of manual review. 32 tests; full suite 9247, 120F/9E, zero regressions. Committed this turn.

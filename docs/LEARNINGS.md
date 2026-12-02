@@ -6401,3 +6401,36 @@ component_patterns. Idiom text uses capitalized words ("Compose",
 ("ompos", "emoize"). Registry grew 124 -> 125 ("Frontend Patterns",
 desc 420 chars). 31 tests; full suite 9215 passed, 120F/9E all
 pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-185 - S393 prisma-patterns
+Adopted ECC skill `prisma-patterns` (Prisma ORM patterns: schema design,
+query optimization, transactions, pagination, error handling, connection
+pooling, migrations, bulk operations) as a deterministic, tested Capri
+runtime module `capri_runtime/prisma_patterns.py`. The skill's adoptable
+core is the **classification / idiom (technique) selection / anti-pattern
+detection / review** machinery, not its TypeScript examples or prose:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to schema_design.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  updateMany count-as-records, $transaction interactive timeout, migrate
+  dev on shared DB, edited migration checksum, breaking single
+  migration, @updatedAt skipped on bulk writes, soft-delete
+  findUniqueOrThrow leak, and deleteMany without where.
+- frozen `PrismaReview(area, anti_patterns, idiom)`;
+  `review_prisma_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: substring-signal collision again — `connection_limit`
+contains the bare `limit` pagination signal, so the bare `limit` signal
+was dropped (kept `take`, `skip`, `cursor`, `orderby`, `pagination`);
+the probe/test pagination concern still matches via the other signals.
+The `transaction_interactive_timeout` predicate initially used
+`\b(send|fetch)\b` which failed on `sendWelcomeEmail` (no word boundary
+after "send"); fixed to `\b(send|fetch|axios|request|http)\w*`. A
+review snippet containing `$transaction` is reviewed under transactions.
+The registry description initially exceeded the 500-char
+`_MAX_DESCRIPTION` limit twice and was shortened to 482 chars. Registry
+grew 125 -> 126 ("Prisma Patterns"). 32 tests; full suite 9247 passed,
+120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.
