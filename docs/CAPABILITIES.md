@@ -5581,3 +5581,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (null signal field values, field state without calling the field, older form API, HTML attrs on formField, inject outside context, effect for derived state, $parent.$index in @for).
 - **`review_angular_code(code)`** -> frozen `AngularReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Angular pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 35 tests; full suite 9376, 120F/9E, zero regressions. Committed this turn.
+
+## S398 - Security Review Patterns (capri_runtime/security_review_patterns.py)
+- **`classify_pattern_area(concern)`** -> review area (secrets, input validation, SQL injection, auth/authz, XSS, CSRF, rate limiting, sensitive data, blockchain, dependencies).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (hardcoded secrets, unvalidated input, concatenated SQL, tokens in localStorage, unsanitized HTML, missing CSRF, missing rate limit, sensitive data in logs, exposed errors).
+- **`review_security_code(code)`** -> frozen `SecurityReviewResult` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which security review area applies / what vulnerabilities does this code have" become computed rule-based decisions instead of manual review. 38 tests; full suite 9414, 120F/9E, zero regressions. Committed this turn.

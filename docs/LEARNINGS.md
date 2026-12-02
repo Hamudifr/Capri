@@ -6565,3 +6565,36 @@ containing `@for` is reviewed under components. Registry grew 129 -> 130
 ("Angular Patterns", desc 483 chars). 35 tests; full suite 9376 passed,
 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-190 - S398 security-review
+Adopted ECC skill `security-review` (secrets management, input
+validation, SQL injection prevention, auth/authz, XSS, CSRF, rate
+limiting, sensitive data exposure, blockchain security, dependency
+security) as a deterministic, tested Capri runtime module
+`capri_runtime/security_review_patterns.py`. The skill's adoptable core
+is the **classification / idiom (technique) selection / anti-pattern
+detection / review** machinery, not its code examples or checklists:
+- `PATTERN_AREAS` maps ten areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to secrets_management.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  hardcoded secrets, unvalidated input, concatenated SQL, tokens in
+  localStorage, unsanitized HTML, missing CSRF, missing rate limit,
+  sensitive data in logs, and exposed error details.
+- frozen `SecurityReviewResult(area, anti_patterns, idiom)`;
+  `review_security_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: the `missing_csrf` and `missing_rate_limit` predicates were
+case-sensitive and missed lowercase `app.post`/`app.get`; both now use
+`re.IGNORECASE` and the rate-limit predicate was broadened to
+`(app|router).(use|get|post|put|delete|patch)`. The
+`exposed_error_details` predicate dropped a spurious `"status" in code`
+requirement. The SQL signals were broadened with `sql` and `select ` so
+code containing SQL (e.g. `SELECT * FROM users`) classifies under
+sql_injection rather than defaulting. Reused the standing pattern that a
+probe/test asserting a specific area must use signal-specific concerns
+and match the module's actual (correct) output. Registry grew 130 -> 131
+("Security Review Patterns", desc 472 chars). 38 tests; full suite 9414
+passed, 120F/9E all pre-existing env failures, zero regressions.
+Committed and pushed.
