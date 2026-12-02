@@ -5630,3 +5630,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (business logic in handlers, sync DB calls in async routes, missing response_model, missing deterministic ordering, broad exception handling, auth/authz conflation).
 - **`review_fastapi_code(code)`** -> frozen `FastAPIReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which FastAPI pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 9618, 121F/9E, zero regressions in touched modules. Committed this turn.
+
+## S405 - Django Patterns (capri_runtime/django_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (project structure, settings, models, DRF API, service layer, caching, signals, performance).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (N+1 queries, missing select_related, logic in views, missing indexes, uncached expensive queries, broad exception handling, hardcoded SECRET_KEY).
+- **`review_django_code(code)`** -> frozen `DjangoReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Django pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 37 tests; full suite 9656, 120F/9E, zero regressions. Committed this turn.

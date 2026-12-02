@@ -6774,3 +6774,30 @@ deps signals correctly classifies deps, since deps is checked first.
 Registry grew 136 -> 137 ("FastAPI Patterns", desc 464 chars). 34 tests;
 full suite 9618 passed, 121F/9E all pre-existing env failures (drift
 from 120), zero regressions in touched modules. Committed and pushed.
+
+## LL-197 - S405 django-patterns
+Adopted ECC skill `django-patterns` (project structure, settings,
+models, DRF API, service layer, caching, signals, performance) as a
+deterministic, tested Capri runtime module
+`capri_runtime/django_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its Python examples:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to project_structure.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  N+1 queries, missing select_related, logic in views, missing indexes,
+  uncached expensive queries, broad exception handling, and hardcoded
+  SECRET_KEY.
+- frozen `DjangoReview(area, anti_patterns, idiom)`;
+  `review_django_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: the bare `orm` models signal matched inside the word
+"performance" (per-FORM-ance), so the models signal was narrowed to drop
+`orm`. The `missing_select_related` predicate's attribute-chain regex
+required a trailing dot (`.\w+.\w+.`) which failed to match
+`product.category.name`; it was relaxed to `.\w+.\w+`. No other
+collisions occurred. Registry grew 137 -> 138 ("Django Patterns", desc
+408 chars). 37 tests; full suite 9656 passed, 120F/9E all pre-existing
+env failures, zero regressions. Committed and pushed.
