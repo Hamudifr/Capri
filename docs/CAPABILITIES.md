@@ -5595,3 +5595,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (select-all, non-indexed filters, individual inserts in a loop, FINAL usage, too many joins, non-time partition key).
 - **`review_clickhouse_code(code)`** -> frozen `ClickHouseReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which ClickHouse pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 33 tests; full suite 9447, 120F/9E, zero regressions. Committed this turn.
+
+## S400 - MySQL Patterns (capri_runtime/mysql_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (schema design, indexing, query patterns, transactions, connection pools, diagnostics, replication, configuration).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (select-star, deep offset pagination, no FK index, long transactions, direct DML on mysql.user, admin grants to app users, stale pooled connections, replica reads after writes).
+- **`review_mysql_code(code)`** -> frozen `MySQLReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which MySQL pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 37 tests; full suite 9484, 120F/9E, zero regressions. Committed this turn.

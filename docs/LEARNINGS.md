@@ -6625,3 +6625,35 @@ specific signal must precede a broader one. Registry grew 131 -> 132
 ("ClickHouse Patterns", desc 429 chars). 33 tests; full suite 9447
 passed, 120F/9E all pre-existing env failures, zero regressions.
 Committed and pushed.
+
+## LL-192 - S400 mysql-patterns
+Adopted ECC skill `mysql-patterns` (schema design, indexing, query
+patterns, transactions, connection pools, diagnostics, replication,
+configuration for MySQL/MariaDB) as a deterministic, tested Capri runtime
+module `capri_runtime/mysql_patterns.py`. The skill's adoptable core is
+the **classification / idiom (technique) selection / anti-pattern
+detection / review** machinery, not its SQL/config examples:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to schema_design.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  select-star, deep OFFSET pagination, no FK index, long transactions,
+  direct DML on mysql.user, admin grants to app users, stale pooled
+  connections (pool_recycle above 4 digits), and replica reads after
+  writes.
+- frozen `MySQLReview(area, anti_patterns, idiom)`;
+  `review_mysql_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: the bare `explain` indexing signal collided with the
+diagnostics area (which also uses EXPLAIN); the indexing signal was
+narrowed to specific terms (`indexing`, `composite index`, `index
+strategy`, `selective predicate`, `index order`) so `explain` now routes
+to diagnostics. The `direct_dml_mysql_user` predicate was too narrow -
+`UPDATE mysql.user` (no `INTO`) is the common form, so the optional
+`(INTO\s+)?` was added. The `no_fk_index` predicate's bare `\bKEY\b`
+matched the `KEY` in `FOREIGN KEY`; it was narrowed to
+`\bKEY\s+\w+` so only a real index definition (`KEY idx_name`) counts as
+an index. Registry grew 132 -> 133 ("MySQL Patterns", desc 467 chars).
+37 tests; full suite 9484 passed, 120F/9E all pre-existing env failures,
+zero regressions. Committed and pushed.
