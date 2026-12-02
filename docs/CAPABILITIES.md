@@ -5679,3 +5679,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (EAGER on collections, N+1 without fetch join, SELECT * in JPQL, missing @Transactional, read paths without readOnly, Hibernate auto DDL in production, missing indexes).
 - **`review_jpa_code(code)`** -> frozen `JpaReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which JPA pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 35 tests; full suite 9878, 120F/9E, zero regressions. Committed this turn.
+
+## S412 - React Native Patterns (capri_runtime/react_native_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (navigation, state separation, data fetching, lists, styling, native APIs, secure storage, forms).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (unvirtualized lists, server state in client store, tokens in AsyncStorage, unvalidated route params, inline style on hot paths, secrets in the bundle).
+- **`review_reactnative_code(code)`** -> frozen `ReactNativeReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which React Native pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 9912, 120F/9E, zero regressions. Committed this turn.

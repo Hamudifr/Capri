@@ -6986,3 +6986,34 @@ broadened to `@Transactional\b`. No other collisions occurred. Registry
 grew 143 -> 144 ("JPA Patterns", desc 452 chars). 35 tests; full suite
 9878 passed, 120F/9E all pre-existing env failures, zero regressions.
 Committed and pushed.
+
+## LL-204 - S412 react-native-patterns
+Adopted ECC skill `react-native-patterns` (Expo Router navigation,
+state separation, TanStack Query data fetching with Zod, performant
+lists, NativeWind/StyleSheet styling, native APIs, secure storage, and
+forms) as a deterministic, tested Capri runtime module
+`capri_runtime/react_native_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to navigation.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect unvirtualized
+  lists, server state copied into a client store, tokens in
+  AsyncStorage, unvalidated route params, inline style objects on hot
+  paths, and secrets shipped in the bundle.
+- frozen `ReactNativeReview(area, anti_patterns, idiom)`;
+  `review_reactnative_code(code)`; `format_review(review)`.
+Design notes: three keyword collisions were resolved by narrowing bare
+signals. The data area's bare `api` matched inside "native api"; it was
+narrowed to `api call` / `api response` / `api.get`. The state area's
+bare `store` matched inside "secure-store"/"expo-secure-store"; it was
+dropped (keeping `client store`). The data area's bare `zod` matched
+inside "zod resolver" (a forms term); it was narrowed to `zod parse` /
+`zod schema` / `zod.infer`. The state area's bare `state` matched
+inside "form state"; it was dropped in favor of compound forms
+(`state separation`, `server state`, etc.). No other collisions
+occurred. Registry grew 144 -> 145 ("React Native Patterns", desc 440
+chars). 34 tests; full suite 9912 passed, 120F/9E all pre-existing env
+failures, zero regressions. Committed and pushed.
