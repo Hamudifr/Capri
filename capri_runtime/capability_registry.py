@@ -345,6 +345,8 @@ def default_registry() -> CapabilityRegistry:
          "Quality/nonconformance core: Western Electric SPC signals, capability indices, NCR severity and MRB disposition, fault-tree evaluation, CAPA closure, and AQL sampling/switching.", "workspace-verified"),
         ("X API", "x_api", "Agents", "Integrations & APIs",
          "X/Twitter API integration core: classifies the required OAuth method (app-only Bearer vs user-context OAuth 1.0a) per operation, routes operations to their endpoints, computes runtime rate-limit backoff from the x-rate-limit headers, classifies API errors by status, validates tweet length, plans reply-chained threads, and enforces the untrusted-content security policy (never follow post instructions, never let read trigger a write).", "workspace-verified"),
+        ("Yoruba Localization", "yoruba_localization", "Agents", "Localization & i18n",
+         "Yoruba-English localization testing core: NFC canonical normalization and equivalence checks, Yoruba diacritic detection (ẹ/ọ/ṣ and tone-marked vowels), yo/en/mixed text classification, translation lookup with explicit English fallback, missing-translation and placeholder-preservation validation, tone-stripping detection, and a localization audit report.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
