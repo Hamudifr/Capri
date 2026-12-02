@@ -385,6 +385,8 @@ def default_registry() -> CapabilityRegistry:
          "Demand-planning core: ABC/XYZ classification, safety stock and reorder points, EOQ, promotional lift with post-promo dip, and MAPE/WMAPE/bias/tracking-signal metrics.", "workspace-verified"),
         ("Jira Integration", "jira_integration", "Agents", "Decisions & self-improvement",
          "Jira core: a workflow status state machine for transitions, structured ticket analysis, an untrusted-content injection guard, and workflow comment generation.", "workspace-verified"),
+        ("Laravel Patterns", "laravel_patterns", "Engineering", "—",
+         "Laravel patterns core: classifies a concern into a pattern area (project structure, routing/controllers, Eloquent models, service/actions, validation, API resources, queues/events/jobs, caching), selects the recommended technique, detects documented anti-patterns (logic in controllers, missing eager loading/N+1, missing transactional boundaries, missing validation, missing cache invalidation, hardcoded secrets, missing authorization), and renders a deterministic review.", "workspace-verified"),
         ("Latency Critical Systems", "latency_critical_systems", "Agents", "Decisions & self-improvement",
          "Latency core: percentile latency (p50/p95/p99), freshness-age staleness, queue backpressure status, SLO budget checks, and a combined health report.", "workspace-verified"),
         ("Logistics Exception Management", "logistics_exception_management", "Agents", "Decisions & self-improvement",
