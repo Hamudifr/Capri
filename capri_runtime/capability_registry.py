@@ -159,6 +159,8 @@ def default_registry() -> CapabilityRegistry:
          "SQLite-backed reflection store so the fleet's learned failure lessons persist across restarts, matching the durable skill ledger.", "workspace-verified"),
         ("Conformal Calibration", "conformal_calibration", "Knowledge", "—",
          "Distribution-free risk-controlled trust: calibrate on verdict outcomes so a heuristic confidence score carries a finite-sample false-trust guarantee instead of being blindly trusted.", "workspace-verified"),
+        ("EVM Token Decimals", "evm_token_decimals", "Infrastructure", "—",
+         "EVM token decimal-mismatch guard: exact integer WAD (18-decimal) normalization, cross-precision scaling, exact Decimal human values, and a deterministic runtime-vs-fallback decimals decision so balances, prices, and transfer amounts are never off by orders of magnitude.", "workspace-verified"),
         ("Evidence Obligations", "evidence_obligations", "Knowledge", "—",
          "Fail-closed evidence obligations on verification claims: a claim must discharge its MUST obligations to be accepted, and a WORLD obligation needs an independent world-check, so an agent cannot settle world-grounding with its own record.", "workspace-verified"),
         ("Deterministic Plan Acceptance", "plan_acceptance", "Agents", "—",
