@@ -387,6 +387,8 @@ def default_registry() -> CapabilityRegistry:
          "Production-readiness audit core: classifies a concern into a risk lens (security/auth, data integrity, payments/webhooks, operations, user experience), derives a readiness band (Blocked/Risky/Launchable/Strong) from a score, applies deterministic hard caps (69 for critical gaps, 84 for CI/test gaps), and renders a ship/block recommendation with blockers and high-value fixes.", "workspace-verified"),
         ("Prediction Market Risk Review", "prediction_market_risk_review", "Security", "Security & compliance",
          "Prediction-market review-gate core: advice/venue/data-quality/security/privacy checks over a workflow profile, producing pass/warn/fail findings, blocked actions, mitigations, and a verdict.", "workspace-verified"),
+        ("Prisma Patterns", "prisma_patterns", "Engineering", "—",
+         "Prisma ORM patterns core: classifies a concern into a pattern area (schema, query optimization, transactions, pagination, error handling, connection pooling, migrations, bulk ops), selects the recommended technique, detects documented anti-patterns (updateMany count as records, $transaction timeout, migrate dev on shared DB, migration checksums, breaking single migration, @updatedAt on bulk writes, soft-delete leak, deleteMany without where), and renders a deterministic review.", "workspace-verified"),
         ("Quality Non-Conformance", "quality_nonconformance", "Infrastructure", "Quality & operations",
          "Quality/nonconformance core: Western Electric SPC signals, capability indices, NCR severity and MRB disposition, fault-tree evaluation, CAPA closure, and AQL sampling/switching.", "workspace-verified"),
         ("X API", "x_api", "Agents", "Integrations & APIs",
