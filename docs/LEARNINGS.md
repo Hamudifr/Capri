@@ -7203,3 +7203,34 @@ with `[^=\n]*`. Registry grew 150 -> 151 ("PyTorch Patterns", desc 461
 chars). 33 tests; full suite 10110 passed, 120F/9E all pre-existing
 env failures (one flaky test fluctuates 120-121, unrelated to this
 change), zero regressions. Committed and pushed.
+
+## LL-211 - S419 kotlin-coroutines-flows
+Adopted ECC skill `kotlin-coroutines-flows` (Kotlin Coroutines and
+Flow patterns for Android/KMP: structured concurrency, Flow operators,
+StateFlow, dispatchers, cancellation, testing) as a deterministic,
+tested Capri runtime module
+`capri_runtime/kotlin_coroutines_flows_patterns.py`. The adoptable core
+is the **classification / idiom selection / anti-pattern detection /
+review** machinery:
+- `PATTERN_AREAS` maps five areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to flow_patterns.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect GlobalScope
+  usage, collecting Flows in init without a scope, MutableStateFlow
+  with mutable collections, catching CancellationException,
+  flowOn(Main) to collect, and Flow in @Composable without remember.
+- frozen `CoroutineReview(area, anti_patterns, idiom)`;
+  `review_coroutine_code(code)`; `format_review(review)`.
+Design notes: three keyword collisions were resolved by narrowing bare
+signals. The flow area's bare `flow` matched inside "faking flow"; it
+was dropped (keeping `stateflow`, `sharedflow`, `flow operator`,
+`combine`, `statein`, `reactive stream`). The dispatchers area's bare
+`dispatcher` matched inside "testdispatcher"; it was dropped (keeping
+`dispatchers.default`, `dispatchers.io`, `dispatchers.main`,
+`withcontext`). To make a scoped-launch snippet classify as
+structured_concurrency, scope names `viewmodelscope` and
+`lifecyclescope` were added to the concurrency signals. Registry grew
+151 -> 152 ("Kotlin Coroutines & Flows Patterns", desc 464 chars). 31
+tests; full suite 10142 passed, 120F/9E all pre-existing env failures,
+zero regressions. Committed and pushed.

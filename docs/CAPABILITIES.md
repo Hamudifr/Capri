@@ -5728,3 +5728,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (hardcoded device, missing eval mode, in-place ops breaking autograd, moving the model in the loop, `.item()` before backward, saving the entire model).
 - **`review_pytorch_code(code)`** -> frozen `PytorchReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which PyTorch pattern area applies / what anti-patterns does this DL code have" become computed rule-based decisions instead of manual review. 33 tests; full suite 10110, 120F/9E, zero regressions. Committed this turn.
+
+## S419 - Kotlin Coroutines & Flows Patterns (capri_runtime/kotlin_coroutines_flows_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (structured concurrency, Flow patterns, dispatchers, cancellation, testing).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (GlobalScope usage, collecting Flows in init without a scope, MutableStateFlow with mutable collections, catching CancellationException, flowOn(Main) to collect, Flow in @Composable without remember).
+- **`review_coroutine_code(code)`** -> frozen `CoroutineReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which coroutines/Flow pattern area applies / what anti-patterns does this async code have" become computed rule-based decisions instead of manual review. 31 tests; full suite 10142, 120F/9E, zero regressions. Committed this turn.
