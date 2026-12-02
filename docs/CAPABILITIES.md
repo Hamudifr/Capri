@@ -5700,3 +5700,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (missing transaction scope, non-suspended transaction, selectAll without pagination, hardcoded DB URL, inline table without DAO, unsuspended query).
 - **`review_exposed_code(code)`** -> frozen `ExposedReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Exposed pattern area applies / what anti-patterns does this ORM code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 9980, 120F/9E, zero regressions. Committed this turn.
+
+## S415 - Compose Multiplatform Patterns (capri_runtime/compose_multiplatform_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (state management, navigation, composable design, platform-specific UI, performance, theming).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (mutableStateOf in a ViewModel, NavController passed into a composable, heavy computation in a composable, LaunchedEffect(Unit) as a ViewModel-init substitute, unstable objects in parameters).
+- **`review_compose_code(code)`** -> frozen `ComposeReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Compose pattern area applies / what anti-patterns does this UI code have" become computed rule-based decisions instead of manual review. 30 tests; full suite 10010, 120F/9E, zero regressions. Committed this turn.

@@ -7076,3 +7076,35 @@ collision fixes were required. Registry grew 146 -> 147 ("Kotlin
 Exposed Patterns", desc 457 chars). 34 tests; full suite 9980 passed,
 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-207 - S415 compose-multiplatform-patterns
+Adopted ECC skill `compose-multiplatform-patterns` (Compose
+Multiplatform / Jetpack Compose: state management, navigation,
+composable design, platform-specific UI, performance, theming) as a
+deterministic, tested Capri runtime module
+`capri_runtime/compose_multiplatform_patterns.py`. The adoptable core
+is the **classification / idiom selection / anti-pattern detection /
+review** machinery:
+- `PATTERN_AREAS` maps six areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to state_management.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect mutableStateOf
+  in a ViewModel, NavController passed into a composable, heavy
+  computation in a composable, LaunchedEffect(Unit) as a
+  ViewModel-init substitute, and unstable objects in parameters.
+- frozen `ComposeReview(area, anti_patterns, idiom)`;
+  `review_compose_code(code)`; `format_review(review)`.
+Design notes: two keyword/syntax collisions were resolved. The state
+area's bare `state` matched inside "derivedstateof"; it was dropped
+(keeping `state management`, `stateflow`, `single state object`, etc.).
+Kotlin collection calls use brace syntax (`.filter { }`) not
+parentheses; the `heavy_computation_in_composable` predicate was
+broadened to accept `{` or `(` after filter/map/forEach/fold/reduce.
+The `navcontroller_passed_into_composable` predicate was tightened to
+match a `NavController` parameter in the composable's signature (the
+anti-pattern is passing the controller in, not merely referencing it);
+an earlier `onClick`-based exemption caused false negatives and was
+removed. Registry grew 147 -> 148 ("Compose Multiplatform Patterns",
+desc 487 chars). 30 tests; full suite 10010 passed, 120F/9E all
+pre-existing env failures, zero regressions. Committed and pushed.
