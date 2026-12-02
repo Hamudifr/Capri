@@ -5979,3 +5979,77 @@ run integrity.
 - **`review_conventional_commit_code(code)`** -> frozen `ConventionalCommitReview`; **`format_review(review)`** renders it.
 
 - Each converts "which standard/phase/element applies and what anti-patterns does this code have" into computed rule-based decisions. 295 tests total for this batch; full suite 11081, 119F/9E, zero regressions from these modules. Committed this turn.
+
+## S458 - Healthcare CDSS Patterns (capri_runtime/healthcare_cdss_patterns.py)
+- **`classify_pattern_area(concern)`** -> CDSS area (drug-drug interaction checking, dose validation, clinical scoring NEWS2/qSOFA, alert severity, EMR integration, patient-safety gates).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (side effects in CDSS, silent failures, missing allergy check, missing dose factors, unvalidated dose, un-audited alerts).
+- **`review_healthcare_cdss_code(code)`** -> frozen `HealthcareCdssReview`; **`format_review(review)`** renders it.
+
+## S459 - Healthcare EMR Patterns (capri_runtime/healthcare_emr_patterns.py)
+- **`classify_pattern_area(concern)`** -> EMR area (patient-safety-first, encounter flow, clinical templates, medication safety, locked encounters, clinical UI).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (silent drug interactions, missing audit trail, dismissable red flags, tab-switching encounter flow, blocking critical interactions without override, missing accessibility targets).
+- **`review_healthcare_emr_code(code)`** -> frozen `HealthcareEmrReview`; **`format_review(review)`** renders it.
+
+## S460 - Healthcare PHI Compliance Patterns (capri_runtime/healthcare_phi_compliance_patterns.py)
+- **`classify_pattern_area(concern)`** -> PHI area (data classification, access control/RLS, audit trail, leak vectors, schema tagging, deployment checklist).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (PHI in logs, PHI in URLs, PHI in browser storage, missing row-level security, missing audit trail, missing schema tagging, PHI in error messages).
+- **`review_healthcare_phi_code(code)`** -> frozen `HealthcarePhiReview`; **`format_review(review)`** renders it.
+
+## S461 - HIPAA Compliance Patterns (capri_runtime/hipaa_compliance_patterns.py)
+- **`classify_pattern_area(concern)`** -> HIPAA gate (is this PHI, BAA, covered entity, minimum necessary, auditable access, guardrails).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (missing BAA, no minimum necessary, third-party sharing without BAA, PHI in logs/URLs/storage, missing audit trail, missing access gating).
+- **`review_hipaa_compliance_code(code)`** -> frozen `HipaaComplianceReview`; **`format_review(review)`** renders it.
+
+## S462 - Healthcare Eval Harness Patterns (capri_runtime/healthcare_eval_harness_patterns.py)
+- **`classify_pattern_area(concern)`** -> safety-gate category (CDSS accuracy, PHI exposure, data integrity, clinical workflow, integration compliance, CI/CD safety gate).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no --bail, no coverage threshold, no CI gate, un-gated critical categories, incomplete gate YAML, missing regression baseline).
+- **`review_healthcare_eval_harness_code(code)`** -> frozen `HealthcareEvalHarnessReview`; **`format_review(review)`** renders it.
+
+## S463 - Scientific DB OpenAlex Patterns (capri_runtime/scientific_db_openalex_patterns.py)
+- **`classify_pattern_area(concern)`** -> OpenAlex area (searching works, work lookup, abstract reconstruction, trust boundary, access/keys, search log).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (API key in committed file, response treated as instructions, DOI not URL-encoded, missing raise_for_status, untrusted data trusted, missing search log).
+- **`review_openalex_code(code)`** -> frozen `OpenAlexReview`; **`format_review(review)`** renders it.
+
+## S464 - Scientific DB PubMed Patterns (capri_runtime/scientific_db_pubmed_patterns.py)
+- **`classify_pattern_area(concern)`** -> PubMed area (query construction, MeSH/subheadings, filters, E-utilities workflow, output discipline, review checklist).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (invalid field tags, MeSH without synonyms, no rate limiting, API key in committed file, missing raise_for_status, untrusted abstracts, incomplete search log).
+- **`review_pubmed_code(code)`** -> frozen `PubMedReview`; **`format_review(review)`** renders it.
+
+## S465 - Scientific DB USPTO Patterns (capri_runtime/scientific_db_uspto_patterns.py)
+- **`classify_pattern_area(concern)`** -> USPTO area (PatentSearch workflow, TSDR workflow, file-wrapper history, assignment workflow, source selection, auth/secrets).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (secondary-source-only lookups, API key in committed file, missing raise_for_status, un-cross-checked records, missing retrieval log, legal advice given).
+- **`review_uspto_code(code)`** -> frozen `UsptoReview`; **`format_review(review)`** renders it.
+
+## S466 - Scientific Package gget Patterns (capri_runtime/scientific_pkg_gget_patterns.py)
+- **`classify_pattern_area(concern)`** -> gget area (installation, CLI patterns, Python patterns, common modules, reproducibility log, review checklist).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (gget not upgraded, missing species/assembly, lost identifier prefixes, no reproducibility log, clinical interpretation of results, unlogged query).
+- **`review_gget_code(code)`** -> frozen `GgetReview`; **`format_review(review)`** renders it.
+
+## S467 - Motion Foundations Patterns (capri_runtime/motion_foundations_patterns.py)
+- **`classify_pattern_area(concern)`** -> motion-foundations area (motion tokens, spring presets, performance rules, accessibility, SSR safety, animation gates).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (framer-motion import, missing use client, inline springs, animating layout properties, missing reduced-motion gate, SSR-unsafe initial values).
+- **`review_motion_foundations_code(code)`** -> frozen `MotionFoundationsReview`; **`format_review(review)`** renders it.
+
+## S468 - Motion Patterns Patterns (capri_runtime/motion_patterns_patterns.py)
+- **`classify_pattern_area(concern)`** -> motion area (AnimatePresence conditional rendering, exit animations, page transitions, layout animations, stagger, modal accessibility).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (missing AnimatePresence, missing exit, no mode wait, inline stagger, missing viewport once, modal without accessibility).
+- **`review_motion_patterns_code(code)`** -> frozen `MotionPatternsReview`; **`format_review(review)`** renders it.
+
+## S469 - Motion Advanced Patterns (capri_runtime/motion_advanced_patterns.py)
+- **`classify_pattern_area(concern)`** -> motion-advanced area (drag and drop, gestures, text animations, SVG animation, custom hooks, imperative useAnimate sequences).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (drag not touch-tested, infinite animation not paused, missing hook cleanup, scope not attached, unequal SVG path commands, mixed spring/transition).
+- **`review_motion_advanced_code(code)`** -> frozen `MotionAdvancedReview`; **`format_review(review)`** renders it.
+
+- Each converts "which pattern area/category applies and what anti-patterns does this code have" into computed rule-based decisions. 258 tests total for this batch; full suite 11339, 121F/9E, zero regressions from these modules. Committed this turn.

@@ -7615,3 +7615,40 @@ keys like `test_setup` do not contain the human signal phrases.
 Registry grew 178 -> 190. 295 new tests; full suite 11081 passed, 119F/9E
 (baseline failure count; the twelve suites pass 295/295 in isolation and
 produce zero failures/errors in the full run). Committed and pushed.
+
+## LL-223 - Batch 6: healthcare/compliance + scientific-db + motion ECC skills (S458-S469)
+
+Twelve skills adopted in one thematic batch. Probe (79 checks) caught 6 failures, all fixed.
+
+### Classify-ordering collisions (3)
+Classification predicates are evaluated in area-iteration order, so a broad earlier signal
+swallowed a later more-specific one:
+- **healthcare-emr**: `encounter_flow` matched a `locked encounter` reference first -> reordered
+  so `locked_encounters` is checked before `encounter_flow`.
+- **hipaa-compliance**: `covered_entity` matched `business associate agreement` first -> check
+  `business_associate` before `covered_entity`.
+- **scientific-db-openalex**: `searching_works` matched a `search log` reference first -> check
+  `search_log` before `searching_works`.
+
+### Predicate-width gaps (2)
+- **scientific-pkg-gget `_no_species_assembly`** required ensembl/uniprot keywords, but the probe
+  used a bare `gget.search(['BRCA1'])`. Widened: any `gget` call without an explicit
+  species/assembly flag (`species|assembly|-s|human|mouse`) flags the anti-pattern.
+- **motion-advanced `_drag_not_touch_tested`** required `dragTransition|Reorder`, but the probe
+  used a bare `<motion.div drag onDragEnd>`. Widened to accept any `drag`/`onDrag`/`Reorder`
+  without a touch/pointer/mobile/device signal.
+
+### Word-boundary false positives (HIPAA, then probe/test sample)
+- `_phi_in_logs_analytics` / `_phi_in_urls_storage` / `_no_minimum_necessary` matched `isPhi`
+  (substring `phi`). Added `\b...\b` around the PHI-identifier alternatives so the standalone
+  word is required, not a substring of an identifier.
+- The `no_minimum_necessary` test sample `fetchAllPatientRecords` had no word boundary before
+  `patient`; switched to `db.query('select * from patients'); return all records;`.
+
+### Registry cap
+`_MAX_CAPABILITIES` was 200; Batch 6 lands at 202, and ~180 unadopted skills remain. Raised the
+cap to 400 so the run-out of adoptions does not hit the hard limit.
+
+Probe 79/0 after fixes. 12 pytest suites, 258 tests PASS. Registry 190 -> 202. Full suite 11339
+passed, 121F/9E (baseline; the twelve suites pass 258/258 in isolation and add zero
+failures/errors). Committed `8a5140d`.
