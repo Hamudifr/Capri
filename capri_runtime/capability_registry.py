@@ -173,6 +173,8 @@ def default_registry() -> CapabilityRegistry:
          "Verification-gated plan acceptance: a plan is accepted only when deterministic hard-constraint checks (resources, predicates, capabilities, temporal budget, structure) pass, with an auditable provenance certificate - never on similarity.", "workspace-verified"),
         ("Reflection Retrieval Index", "reflection_index", "Knowledge", "—",
          "Relevance-ranked retrieval over failure lessons (Voyager-style skill-library indexing): rank the reflection store by capability, agent, and text similarity so a new task retrieves the most applicable prior lessons instead of starting cold.", "workspace-verified"),
+        ("React Patterns", "react_patterns", "Engineering", "—",
+         "React 18/19 patterns core: classifies a concern into a pattern area (render purity, hooks discipline, state location, server/client components, Suspense/error boundaries, forms, data fetching, composition, performance, accessibility, routing), selects the recommended technique, detects documented anti-patterns (derived state in useEffect, side effects in render, conditional hooks, useEffect+fetch, unjustified React.memo, index keys), and renders a deterministic review.", "workspace-verified"),
         ("Redis Patterns", "redis_patterns", "Infrastructure", "Infrastructure & operations",
          "Redis patterns core: selects the data structure for a use case, the cache strategy (cache-aside vs write-through), the rate-limit algorithm (fixed vs sliding window), and the eviction policy; validates key naming conventions, suggests TTLs, detects documented anti-patterns, and composes a deterministic Redis usage plan.", "workspace-verified"),
         ("Repo Scan", "repo_scan", "Agents", "Audit & analysis",
