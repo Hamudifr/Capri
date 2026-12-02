@@ -5373,3 +5373,34 @@ coverage minimum/none, checkpoint ledger completeness and ordering, plan-safety
 rejections/flags, clean plans, and validation-intent translation). 34 tests;
 full suite 8251 passed, 119F/9E all pre-existing env failures, zero regressions.
 Committed and pushed.
+
+## LL-152 - S360 Token Budget Advisor
+ECC `skills/token-budget-advisor`. Offers a choice of response depth
+(25%/50%/75%/100%) with token estimates before answering, then answers at that
+level. The skill is an intercept-the-flow agent procedure; the adoptable
+deterministic core is the **estimation and depth-selection engine** (heuristic,
+~85-90% accuracy, +/-15%; no real tokenizer).
+
+- **`estimate_input_tokens(text)`** -> the canonical context-budget heuristics:
+  code-heavy/mixed uses ``chars / 4``, prose uses ``words x 1.3``.
+- **`classify_complexity(prompt)`** -> Simple/Medium/Medium-High/Complex/Creative
+  with the skill's multiplier ranges (3-8x / 8-20x / 10-25x / 15-40x / 10-30x);
+  creative is matched only on explicit narrative triggers, code on code hints,
+  complex on multi-part/comparison phrases, simple on factual ("What is X?").
+- **`response_window(input_tokens, complexity, output_limit)`** -> the
+  ``input x mult_min .. input x mult_max`` window, capped at an output limit.
+- **`level_tokens(...)`** -> the per-depth estimate
+  ``min + (max - min) * depth/100`` (100% -> max); invalid depth raises.
+- **`parse_depth_signal(signal, session_level)`** -> the shortcut table mapping
+  numbered/spoken signals (incl. Spanish) to a level, maintaining a prior
+  session level silently when no explicit signal is given.
+- **`advisor_plan(prompt, output_limit, language)`** -> the full Step 1-3 plan
+  (estimate, classify, present) with a formatted depth-choice block.
+
+Probe confirmed all nine behavior groups (prose/code token estimation, the five
+complexity classes with multiplier ranges, response window + output cap, the
+four depth estimates + invalid-depth rejection, the shortcut table incl.
+Spanish + session maintenance, the advisor plan + presentation, code-prompt
+planning, frozen immutability, and the constants). 29 tests; full suite 8280
+passed, 119F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.

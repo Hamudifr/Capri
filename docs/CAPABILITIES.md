@@ -5298,3 +5298,12 @@ run integrity.
 - **`CheckpointLedger`** -> task -> test -> RED/GREEN evidence mapping (Step 8 source); `record_green` before `record_red` raises.
 - **`validate_plan(plan_text)`** -> plan-safety checklist (reject destructive/credential, flag override/fetch-execute); **`translate_validation_intent(command)`** -> whitelisted action (test/lint/typecheck/coverage/build).
 - "Is this a valid RED, a valid GREEN, and is this plan safe to follow?" become computed rule-based decisions. 34 tests; full suite 8251, 119F/9E, zero regressions. Committed this turn.
+
+## S360 - Token Budget Advisor (capri_runtime/token_budget_advisor.py)
+- **`estimate_input_tokens(text)`** -> canonical heuristics: code-heavy `chars / 4`, prose `words x 1.3`.
+- **`classify_complexity(prompt)`** -> Simple/Medium/Medium-High/Complex/Creative with multiplier ranges (3-8x / 8-20x / 10-25x / 15-40x / 10-30x).
+- **`response_window(input_tokens, complexity, output_limit)`** -> `input x mult_min .. input x mult_max`, capped at output limit.
+- **`level_tokens(...)`** -> per-depth estimate `min + (max-min) * depth/100` (100% -> max); invalid depth raises.
+- **`parse_depth_signal(signal, session_level)`** -> shortcut table (numbered/spoken, incl. Spanish) to a level; maintains a prior session level silently.
+- **`advisor_plan(prompt, output_limit, language)`** -> full Step 1-3 plan (estimate, classify, present) with a formatted depth-choice block.
+- "How many tokens, and at what depth should I answer?" become computed rule-based decisions. 29 tests; full suite 8280, 119F/9E, zero regressions. Committed this turn.
