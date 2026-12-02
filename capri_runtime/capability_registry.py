@@ -163,6 +163,8 @@ def default_registry() -> CapabilityRegistry:
          "Distribution-free risk-controlled trust: calibrate on verdict outcomes so a heuristic confidence score carries a finite-sample false-trust guarantee instead of being blindly trusted.", "workspace-verified"),
         ("EVM Token Decimals", "evm_token_decimals", "Infrastructure", "—",
          "EVM token decimal-mismatch guard: exact integer WAD (18-decimal) normalization, cross-precision scaling, exact Decimal human values, and a deterministic runtime-vs-fallback decimals decision so balances, prices, and transfer amounts are never off by orders of magnitude.", "workspace-verified"),
+        ("Dart/Flutter Patterns", "dart_flutter_patterns", "Engineering", "—",
+         "Dart/Flutter patterns core: classifies a concern into a pattern area (null safety, immutable state, async composition, widget architecture, state management, navigation, networking, error handling, testing), selects the recommended technique, detects documented anti-patterns (bang operator, late overuse, BuildContext after await, widget-as-private-method, unscoped rebuilds), and renders a deterministic review.", "workspace-verified"),
         ("Database Migrations", "database_migrations", "Infrastructure", "—",
          "Safe reversible migration core: classifies migration statements DDL/DML/mixed (schema and data never mixed in one migration), evaluates the pre-apply safety checklist with pass/warn/fail findings, plans the expand-contract zero-downtime phases, detects documented anti-patterns, and renders the migration plan report.", "workspace-verified"),
         ("Evidence Obligations", "evidence_obligations", "Knowledge", "—",
