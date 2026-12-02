@@ -6033,3 +6033,31 @@ score/grade computation, the clean scan, and frozen immutability). 13 tests;
 full suite 8815 passed, 120F/9E pre-existing env failures (one env test
 fluctuates run-to-run), zero regressions from this module. Committed and
 pushed.
+
+## LL-173 - S381 Production Audit
+ECC `skills/production-audit`. Local-evidence production-readiness audit for
+shipped apps, pre-launch reviews, and "what breaks in prod?" checks. The skill
+ships risk lenses, a scoring table with hard caps, and an output format; the
+adoptable deterministic core is the **lens classification, scoring, capping,
+and recommendation machinery**.
+
+- **`RISK_LENSES` / `classify_lens(concern)`** -> classifies a concern into a
+  risk lens (security/auth, data integrity, payments/webhooks, operations,
+  user experience), defaulting to operations.
+- **`SCORING_BANDS` / `score_band(score)`** -> the readiness band from a
+  numeric score (Strong 85–100, Launchable With Caveats 70–84, Risky 50–69,
+  Blocked 0–49).
+- **`HARD_CAP_69_FLAGS` / `HARD_CAP_84_FLAGS` / `apply_caps(score, ...)`** ->
+  the deterministic hard caps: cap at 69 for critical gaps (auth missing,
+  webhooks not idempotent, migrations unsafe, secrets exposed, no rollback
+  path), cap at 84 for CI/test gaps (CI not green, launch path not tested);
+  the most restrictive applicable cap wins.
+- **`ProductionAudit` / `audit_production(...)`** -> caps the score, derives
+  the band, and carries blockers + high-value fixes; **`format_report(report)`**
+  -> renders the ship/block recommendation.
+
+Probe confirmed all behavior groups (lens classification across all five
+lenses incl. the default, score bands at every threshold, the cap logic incl.
+no-caps, below-cap, and 69-wins-over-84, the full capped audit + report, the
+strong audit, and frozen immutability). 19 tests; full suite 8835 passed,
+120F/9E all pre-existing env failures, zero regressions. Committed and pushed.

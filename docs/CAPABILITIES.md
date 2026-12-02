@@ -5462,3 +5462,10 @@ run integrity.
 - **`detect_findings(content, file_type)`** -> findings with severity (hardcoded secrets, Bash(*) allow, command injection, missing deny list, silent error suppression, npx auto-install).
 - **`scan_config(files)`** -> 0–100 score with severity deductions + grade; **`format_report(report)`** -> renders it.
 - "Scan a config directory for security issues" become computed rule-based decisions instead of manual review. 13 tests; full suite 8815, 120F/9E, zero regressions. Committed this turn.
+
+## S381 - Production Audit (capri_runtime/production_audit.py)
+- **`classify_lens(concern)`** -> risk lens (security/auth, data integrity, payments/webhooks, operations, user experience).
+- **`score_band(score)`** -> readiness band (Strong/Launchable/Risky/Blocked).
+- **`apply_caps(score, cap69_flags, cap84_flags)`** -> deterministic hard caps (69 critical, 84 CI/test).
+- **`audit_production(...)`** -> capped score + band + blockers/fixes; **`format_report(report)`** -> renders the recommendation.
+- "Is this production-ready / what breaks in prod" become computed rule-based decisions instead of ad-hoc judgment. 19 tests; full suite 8835, 120F/9E, zero regressions. Committed this turn.
