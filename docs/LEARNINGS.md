@@ -5598,3 +5598,36 @@ material categories, evidence-boundary labeling, lane routing, monitoring
 decisions, report composition and rendering, the verification checklist across
 pass/fail cases, and frozen immutability). 38 tests; full suite 8469 passed,
 120F/9E all pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-159 - S367 Windows Desktop E2E
+ECC `skills/windows-desktop-e2e`. End-to-end testing for Windows native desktop
+apps (WPF, WinForms, Win32/MFC, Qt) using pywinauto and Windows UI Automation.
+The skill ships code examples and guidance; the adoptable deterministic core is
+the **modeling and decision machinery**.
+
+- **`UIA_QUALITY` / `classify_framework(name)`** -> the per-framework UIA
+  quality table (AutomationId support 0-5, reliability, notes) with alias and
+  case-insensitive normalization (WPF, WinForms, UWP/WinUI 3, Qt 5/6, Win32/MFC).
+- **`LOCATOR_PRIORITY` / `recommend_locator(...)`** -> the locator strategy
+  AutomationId > Name > ClassName+index > XPath, picking the highest-priority
+  usable strategy.
+- **`evaluate_testability(controls)`** -> splits controls into stable
+  (identifier-like AutomationId) vs unstable, gating the skill's "give every
+  interactive control a stable AutomationId" rule; `TestabilityReport.is_testable`.
+- **`FLAKY_CAUSES`** -> the common flakiness cause -> fix table;
+  **`ISOLATION_TIERS`** -> the three isolation tiers (filesystem / process /
+  full sandbox).
+- **`TestCase` / `TestStep` / `plan_test_case(...)`** -> deterministic test-case
+  planning with smoke/flaky markers (invalid markers dropped, invalid isolation
+  falls back to tier1).
+- **`TraceRecord` / `make_trace_record(...)`** -> per-step trace with PII
+  redaction (typed text -> `<redacted>` unless `include_text=True`).
+- **`format_plan(test_cases)`** -> renders the test plan (markers, isolation,
+  ordered steps).
+
+Probe confirmed all behavior groups (the UIA quality table, framework
+classification incl. aliases, the locator priority, testability splitting, the
+flakiness/isolation tables, test-case planning with marker/isolation
+validation, trace redaction, the plan renderer, and frozen immutability). 36
+tests; full suite 8505 passed, 120F/9E all pre-existing env failures, zero
+regressions. Committed and pushed.

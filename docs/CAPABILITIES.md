@@ -5353,3 +5353,11 @@ run integrity.
 - **`select_lane(question_type)`** -> lightest useful evidence path per lane; **`should_monitor(question, recurrence)`** -> recurring-question monitor decision.
 - **`research_report(...)` / `format_report(report)`** -> QUESTION TYPE / EVIDENCE / INFERENCE / RECOMMENDATION report; **`verify_report(report, question)`** -> evidence-labeling and freshness checklist.
 - "Research this current topic with explicit evidence boundaries" become computed rule-based decisions. 38 tests; full suite 8469, 120F/9E, zero regressions. Committed this turn.
+
+## S367 - Windows Desktop E2E (capri_runtime/windows_desktop_e2e.py)
+- **`UIA_QUALITY` / `classify_framework(name)`** -> per-framework UIA quality table (WPF, WinForms, UWP/WinUI 3, Qt 5/6, Win32/MFC) with alias/case normalization.
+- **`LOCATOR_PRIORITY` / `recommend_locator(...)`** -> AutomationId > Name > ClassName+index > XPath.
+- **`evaluate_testability(controls)`** -> splits controls into stable vs unstable AutomationIds (`TestabilityReport.is_testable`).
+- **`FLAKY_CAUSES`** -> flakiness cause->fix table; **`ISOLATION_TIERS`** -> the three isolation tiers.
+- **`TestCase` / `TestStep` / `plan_test_case(...)`** -> deterministic test-case planning with smoke/flaky markers; **`TraceRecord` / `make_trace_record(...)`** -> per-step trace with PII redaction; **`format_plan(...)`** -> renders the plan.
+- "Plan and model Windows desktop E2E tests deterministically" become computed rule-based decisions. 36 tests; full suite 8505, 120F/9E, zero regressions. Committed this turn.
