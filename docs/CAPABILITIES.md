@@ -6053,3 +6053,101 @@ run integrity.
 - **`review_motion_advanced_code(code)`** -> frozen `MotionAdvancedReview`; **`format_review(review)`** renders it.
 
 - Each converts "which pattern area/category applies and what anti-patterns does this code have" into computed rule-based decisions. 258 tests total for this batch; full suite 11339, 121F/9E, zero regressions from these modules. Committed this turn.
+
+## S470 - Agent Architecture Audit (capri_runtime/agent_architecture_audit_patterns.py)
+- **`classify_pattern_area(concern)`** -> agent-stack layer (wrapper regression, memory contamination, tool discipline, rendering corruption, hidden agent layers, evidence gathering).
+- **`select_idiom(area)`** -> recommended audit technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (wrapper regression, memory contamination, tool discipline failure, rendering corruption, hidden agent layers, missing evidence).
+- **`review_agent_architecture_audit_code(code)`** -> frozen `AgentArchitectureAuditReview`; **`format_review(review)`** renders it.
+
+## S471 - Agent Eval (capri_runtime/agent_eval_patterns.py)
+- **`classify_pattern_area(concern)`** -> eval area (task definitions, metrics, judges, worktree isolation, comparison runs, report output).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no pinned commit, no deterministic judge, too few trials, no cost tracking, no worktree isolation, no report format).
+- **`review_agent_eval_code(code)`** -> frozen `AgentEvalReview`; **`format_review(review)`** renders it.
+
+## S472 - Agent Harness Construction (capri_runtime/agent_harness_construction_patterns.py)
+- **`classify_pattern_area(concern)`** -> harness area (action space, observation design, error recovery, context budgeting, architecture pattern, completion verification).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (overlapping tools, opaque output, error-only output, context overloading, no completion check, catch-all tool).
+- **`review_agent_harness_construction_code(code)`** -> frozen `AgentHarnessConstructionReview`; **`format_review(review)`** renders it.
+
+## S473 - Agent Introspection Debugging (capri_runtime/agent_introspection_debugging_patterns.py)
+- **`classify_pattern_area(concern)`** -> debug phase (failure capture, root-cause diagnosis, contained recovery, introspection report, recovery heuristics, output standard).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (blind retry, no failure capture, no pattern match, speculative recovery, no introspection report, no evidence standard).
+- **`review_agent_introspection_debugging_code(code)`** -> frozen `AgentIntrospectionDebuggingReview`; **`format_review(review)`** renders it.
+
+## S474 - Agent Payment x402 (capri_runtime/agent_payment_x402_patterns.py)
+- **`classify_pattern_area(concern)`** -> payment area (integration path, spending controls, non-custodial wallet, MCP tools, settlement flow, audit trail).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (unpinned package, agent-set spending policy, no user confirmation, custodial wallet, no audit trail, wrong network default).
+- **`review_agent_payment_x402_code(code)`** -> frozen `AgentPaymentX402Review`; **`format_review(review)`** renders it.
+
+## S475 - Agent Runtime Gateway Smoke Test (capri_runtime/agent_runtime_gateway_smoke_test_patterns.py)
+- **`classify_pattern_area(concern)`** -> smoke-test area (required inputs, authorization/cleanup, gateway probe, route switch, tool-free task, route restore).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no route restore, no auth probe, no callback check, production app switched, no cleanup, credentials in URL).
+- **`review_agent_runtime_gateway_smoke_test_code(code)`** -> frozen `AgentRuntimeGatewaySmokeTestReview`; **`format_review(review)`** renders it.
+
+## S476 - Agent Security Hardening (capri_runtime/agent_security_hardening_patterns.py)
+- **`classify_pattern_area(concern)`** -> hardening area (trust boundaries, identifier validation, filesystem containment, credential protection, fail-closed, enforcement evidence).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (untrusted input trusted, default write access, no action-boundary validation, unbounded identifier, path traversal, secrets in logs, no fail-closed).
+- **`review_agent_security_hardening_code(code)`** -> frozen `AgentSecurityHardeningReview`; **`format_review(review)`** renders it.
+
+## S477 - Agent Self-Evaluation (capri_runtime/agent_self_evaluation_patterns.py)
+- **`classify_pattern_area(concern)`** -> eval axis (accuracy, completeness, clarity, actionability, conciseness, scorecard).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (everything is a 5, no evidence, scope creep, re-litigate, preference not evidence, no improvement plan).
+- **`review_agent_self_evaluation_code(code)`** -> frozen `AgentSelfEvaluationReview`; **`format_review(review)`** renders it.
+
+## S478 - Agentic Engineering (capri_runtime/agentic_engineering_patterns.py)
+- **`classify_pattern_area(concern)`** -> principle area (completion criteria, eval-first loop, task decomposition, model routing, review focus, tool-result interpretation, cost discipline).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no completion criteria, no eval-first loop, unbounded units, no model routing, style-only review, misread tool result, no cost discipline).
+- **`review_agentic_engineering_code(code)`** -> frozen `AgenticEngineeringReview`; **`format_review(review)`** renders it.
+
+## S479 - Agentic OS (capri_runtime/agentic_os_patterns.py)
+- **`classify_pattern_area(concern)`** -> OS layer (kernel, specialist agents, slash commands, file-based memory, scheduled automation, state management).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (non-declarative kernel, no routing rules, missing agent registry, DB memory, inline long docs, no slash commands, state not tracked).
+- **`review_agentic_os_code(code)`** -> frozen `AgenticOsReview`; **`format_review(review)`** renders it.
+
+## S480 - AI-First Engineering (capri_runtime/ai_first_engineering_patterns.py)
+- **`classify_pattern_area(concern)`** -> ops area (process shifts, architecture, code review, eval coverage, acceptance criteria, testing standard).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (implicit behavior, style-only review, no eval coverage, no acceptance criteria, weak decomposition, no regression coverage, no integration checks).
+- **`review_ai_first_engineering_code(code)`** -> frozen `AiFirstEngineeringReview`; **`format_review(review)`** renders it.
+
+## S481 - Benchmark (capri_runtime/benchmark_patterns.py)
+- **`classify_pattern_area(concern)`** -> benchmark mode (page performance, API performance, build performance, before/after, target thresholds, CI integration).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no baseline stored, no before/after, no percentiles, no CI gate, no target thresholds, untracked baseline).
+- **`review_benchmark_code(code)`** -> frozen `BenchmarkReview`; **`format_review(review)`** renders it.
+
+## S482 - Benchmark Methodology (capri_runtime/benchmark_methodology_patterns.py)
+- **`classify_pattern_area(concern)`** -> methodology area (nine dimensions, scoring rubric, tension axes, data collection, bias controls, profile card).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (composite score, asserted not proven, aesthetic bias, recency bias, no calibration, no tension plot, missing evidence).
+- **`review_benchmark_methodology_code(code)`** -> frozen `BenchmarkMethodologyReview`; **`format_review(review)`** renders it.
+
+## S483 - Benchmark Optimization Loop (capri_runtime/benchmark_optimization_loop_patterns.py)
+- **`classify_pattern_area(concern)`** -> loop area (goal/metric, required baseline, variant testing, run ledger, hard constraints, recursive search, promotion gate).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no baseline, no hard constraints, no search budget, no ledger, lowered standard, single attempt, unbounded recursion, no promotion gate).
+- **`review_benchmark_optimization_loop_code(code)`** -> frozen `BenchmarkOptimizationLoopReview`; **`format_review(review)`** renders it.
+
+## S484 - Autonomous Agent Harness (capri_runtime/autonomous_agent_harness_patterns.py)
+- **`classify_pattern_area(concern)`** -> harness area (consent boundaries, persistent memory, scheduled operations, dispatch, task queue, dry-run plans).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no consent boundary, in-session cron, unauth dispatch, no task queue, no dry-run, no memory persistence, computer use without isolation).
+- **`review_autonomous_agent_harness_code(code)`** -> frozen `AutonomousAgentHarnessReview`; **`format_review(review)`** renders it.
+
+## S485 - Autonomous Loops (capri_runtime/autonomous_loops_patterns.py)
+- **`classify_pattern_area(concern)`** -> loop pattern (sequential pipeline, REPL, infinite agentic loop, continuous PR loop, de-sloppify, RFC-driven DAG).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no isolation, no exit-code propagation, negative instructions, no cleanup pass, no model routing, no quality gate, no merge coordination).
+- **`review_autonomous_loops_code(code)`** -> frozen `AutonomousLoopsReview`; **`format_review(review)`** renders it.
+
+- Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 358 tests total for this batch; full suite 11697, 121F/9E, zero regressions from these modules. Committed this turn.

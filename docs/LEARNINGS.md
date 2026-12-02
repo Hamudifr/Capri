@@ -7652,3 +7652,40 @@ cap to 400 so the run-out of adoptions does not hit the hard limit.
 Probe 79/0 after fixes. 12 pytest suites, 258 tests PASS. Registry 190 -> 202. Full suite 11339
 passed, 121F/9E (baseline; the twelve suites pass 258/258 in isolation and add zero
 failures/errors). Committed `8a5140d`.
+
+## LL-224 - Batch 7: agent/harness/eval/benchmark ECC skills (S470-S485)
+
+Sixteen skills adopted in one large batch (the user pushed for larger batches: "do all in one
+go, or 100"). Probe (308 checks) clean after fixes.
+
+### Classify-signal normalization (batch-wide)
+Area keys use underscores (`error_recovery`) but the classify signals used spaces ("error
+recovery"). Normalized every `classify_pattern_area` in the batch to
+`concern.strip().lower().replace("_", " ")` so area keys classify to themselves.
+
+### Hyphen/slash signal variants
+A few area keys normalize to a form whose signal used a different separator:
+- `eval_first_loop` -> "eval first" (signal was "eval-first") -> added "eval first".
+- `before_after` -> "before after" (signal was "before/after") -> added "before after".
+- `de_sloppify` -> "de sloppify" (signal was "de-sloppify") -> added "de sloppify".
+
+### Signal collision (introspection)
+`contained_recovery`'s bare "recovery" signal matched `recovery_heuristics`; narrowed the
+recovery signal to "contained recovery / recovery action / recovery contract".
+
+### Negation-phrasing predicate fixes (13)
+Test samples phrased anti-patterns as "no X" / "without X", but the NOT-clauses matched the bare
+word "X" and false-negated the detection. Converted these predicates from
+`... and not bool(re.search(X))` to `... and bool(re.search(r"(no|without|missing)\s+X"))`:
+- error_only_output, no_regression_coverage, no_integration_checks, no_calibration,
+  no_merge_coordination.
+- Fixed over-broad exclusions: wrapper_regression (dropped "base.?model" from NOT),
+  hidden_agent_layers ("without a contract" -> "with a contract" NOT),
+  production_app_switched ("local API" destination no longer clears it),
+  default_write_access ("allowlist" no longer matches "allow"; dropped "grant.*write" NOT),
+  asserted_not_proven (require asserted/claim context, not bare "evidence"),
+  no_search_budget ("bounded" now clears it),
+  unauth_dispatch (broadened second group to "agent"; "auth" no longer matches "authentication").
+
+Probe 308/0. 16 pytest suites, 358 tests PASS. Registry 202 -> 218. Full suite 11697 passed,
+121F/9E baseline, zero regressions. Committed `acec92c`.
