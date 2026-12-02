@@ -5483,3 +5483,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (force-unwrap !!, mutable state, GlobalScope, exception control flow, nested scope functions).
 - **`review_kotlin_code(code)`** -> frozen `KotlinReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Kotlin pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 35 tests; full suite 8901, 120F/9E, zero regressions. Committed this turn.
+
+## S384 - Perl Patterns (capri_runtime/perl_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (preamble, signatures, context, dereference, type check, error handling, object orientation, regex, data structures, file I/O, module org, tooling).
+- **`select_idiom(area)`** -> recommended modern (legacy-to-modern) idiom for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (two-arg open, indirect object syntax, no strict refs, string eval, mutable globals, excessive $_ reliance).
+- **`review_perl_code(code)`** -> frozen `PerlReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which modern Perl pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 36 tests; full suite 8937, 120F/9E, zero regressions. Committed this turn.

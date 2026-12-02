@@ -6112,3 +6112,32 @@ detect `mutableListOf` mid-line (`val items = mutableListOf(1)`), not only
 line-leading `var`. Registry grew 115 -> 116 ("Kotlin Patterns"). 35 tests;
 full suite 8901 passed, 120F/9E all pre-existing env failures, zero
 regressions. Committed and pushed.
+
+## LL-176 - S384 perl-patterns
+Adopted ECC skill `perl-patterns` (modern Perl 5.36+ idioms, best
+practices, and conventions) as a deterministic, tested Capri runtime module
+`capri_runtime/perl_patterns.py`. The skill's adoptable core is the
+**classification / idiom (legacy-to-modern) selection / anti-pattern
+detection / review** machinery, not its code examples or prose:
+- `PATTERN_AREAS` maps twelve areas (preamble, signatures, context,
+  dereference, type_check, error_handling, object_orientation, regex,
+  data_structures, file_io, module_org, tooling);
+  `classify_pattern_area(concern)` keyword-matches and defaults to
+  `preamble`.
+- `IDIOMS` / `select_idiom(area)` return the recommended modern replacement
+  for each area (drawn from the skill's legacy->modern reference table).
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates over code to
+  detect two-arg open, indirect object syntax, `no strict 'refs'`, string
+  eval for module loading, mutable globals, and excessive `$_` reliance.
+- frozen `PerlReview(area, anti_patterns, idiom)`;
+  `review_perl_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: classification is order-sensitive — the `strict` signal maps
+to `preamble` and wins early, so a snippet containing `no strict 'refs'` is
+reviewed under the preamble area even when it also has `eval` (an
+error_handling signal); a probe that assumed otherwise was corrected, not
+the module. Predicate care: two-arg open must exclude the three-arg `open my
+$fh, ...` form, and indirect-object detection must not match `Foo->new`.
+Registry grew 116 -> 117 ("Perl Patterns"). 36 tests; full suite 8937
+passed, 120F/9E all pre-existing env failures, zero regressions. Committed
+and pushed.
