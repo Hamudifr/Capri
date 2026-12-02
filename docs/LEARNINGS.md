@@ -7170,3 +7170,36 @@ method is `registerAction(`; the regex was widened to `.register\w*`
 passed, 120F/9E all pre-existing env failures (one flaky test
 fluctuates between 120-121 failures across runs, unrelated to this
 change), zero regressions. Committed and pushed.
+
+## LL-210 - S418 pytorch-patterns
+Adopted ECC skill `pytorch-patterns` (PyTorch deep learning patterns:
+device management, reproducibility, model architecture, training
+loop, data pipeline, checkpointing, performance optimization) as a
+deterministic, tested Capri runtime module
+`capri_runtime/pytorch_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps seven areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to model_architecture.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect hardcoded
+  device, missing eval mode, in-place ops breaking autograd, moving
+  the model in the loop, `.item()` before backward, and saving the
+  entire model.
+- frozen `PytorchReview(area, anti_patterns, idiom)`;
+  `review_pytorch_code(code)`; `format_review(review)`.
+Design notes: two keyword/predicate refinements. The checkpoint area's
+bare `checkpoint` matched inside "gradient checkpointing" (a
+performance-optimization technique); checkpoint signals were narrowed
+to save/load-specific terms (`state_dict`, `torch.save`, `save
+checkpoint`, `load checkpoint`, `checkpoint file`). The
+`moving_model_in_loop` predicate required `for \w+ in dataloader`,
+which missed tuple-unpacking loops (`for data, target in dataloader`);
+the loop match was broadened to `for [^:]+? in dataloader`. The
+`item_before_backward` predicate's `[^=]*` greedily crossed newlines
+into a later `print(loss.item())`; it was restricted to a single line
+with `[^=\n]*`. Registry grew 150 -> 151 ("PyTorch Patterns", desc 461
+chars). 33 tests; full suite 10110 passed, 120F/9E all pre-existing
+env failures (one flaky test fluctuates 120-121, unrelated to this
+change), zero regressions. Committed and pushed.

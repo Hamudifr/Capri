@@ -5721,3 +5721,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (external JSON library, private @Action, hardcoded main(), manual ActionRegistry registration, missing explicit mode, comma-separated --import).
 - **`review_tinystruct_code(code)`** -> frozen `TinystructReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which tinystruct pattern area applies / what anti-patterns does this framework code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 10077, 120F/9E, zero regressions. Committed this turn.
+
+## S418 - PyTorch Patterns (capri_runtime/pytorch_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (device management, reproducibility, model architecture, training loop, data pipeline, checkpointing, performance optimization).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (hardcoded device, missing eval mode, in-place ops breaking autograd, moving the model in the loop, `.item()` before backward, saving the entire model).
+- **`review_pytorch_code(code)`** -> frozen `PytorchReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which PyTorch pattern area applies / what anti-patterns does this DL code have" become computed rule-based decisions instead of manual review. 33 tests; full suite 10110, 120F/9E, zero regressions. Committed this turn.
