@@ -5714,3 +5714,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (sequential await waterfalls, barrel imports, mutable module-level state, components defined inside components, non-primitive effect deps, `&&` conditional that renders zero).
 - **`review_react_performance_code(code)`** -> frozen `ReactPerfReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which React performance category applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 10044, 120F/9E, zero regressions. Committed this turn.
+
+## S417 - Tinystruct Patterns (capri_runtime/tinystruct_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (dispatcher tool, application actions, routing registry, JSON data, database persistence, HTTP features, MCP integration, configuration).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (external JSON library, private @Action, hardcoded main(), manual ActionRegistry registration, missing explicit mode, comma-separated --import).
+- **`review_tinystruct_code(code)`** -> frozen `TinystructReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which tinystruct pattern area applies / what anti-patterns does this framework code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 10077, 120F/9E, zero regressions. Committed this turn.

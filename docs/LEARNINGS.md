@@ -7140,3 +7140,33 @@ eight categories. Registry grew 148 -> 149 ("React Performance
 Patterns", desc 468 chars). 34 tests; full suite 10044 passed,
 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-209 - S417 tinystruct-patterns
+Adopted ECC skill `tinystruct-patterns` (the tinystruct Java framework:
+bin/dispatcher launcher, Application/@Action modules, ActionRegistry
+routing, native Builder/Builders JSON, AbstractData persistence, HTTP
+features, MCP integration, configuration) as a deterministic, tested
+Capri runtime module `capri_runtime/tinystruct_patterns.py`. The
+adoptable core is the **classification / idiom selection /
+anti-pattern detection / review** machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to application_actions.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect external JSON
+  library, private @Action, hardcoded main(), manual ActionRegistry
+  registration, missing explicit mode, and comma-separated --import.
+- frozen `TinystructReview(area, anti_patterns, idiom)`;
+  `review_tinystruct_code(code)`; `format_review(review)`.
+Design notes: one keyword collision was resolved. The actions area's
+bare `application` matched inside "application.properties"; it was
+dropped (keeping `abstractapplication`, `@action`, `init()`, `application
+module`), so the configuration area's `application.properties` signal
+now classifies correctly. One predicate was broadened: the
+`manual_action_registry` check required `.register(` but the framework
+method is `registerAction(`; the regex was widened to `.register\w*`
+(`registerAction`, `addAction`, `setAction`). Registry grew 149 -> 150
+("Tinystruct Patterns", desc 468 chars). 34 tests; full suite 10077
+passed, 120F/9E all pre-existing env failures (one flaky test
+fluctuates between 120-121 failures across runs, unrelated to this
+change), zero regressions. Committed and pushed.
