@@ -5873,3 +5873,35 @@ run integrity.
 - **`review_test_collaboration_code(code)`** -> frozen `TestCollaborationReview`; **`format_review(review)`** renders it.
 
 - Each converts "which testing/governance area applies / what anti-patterns does this code have" into computed rule-based decisions. 122 tests total; full suite 10656, 121F/9E (pre-existing flaky), zero regressions from these modules. Committed this turn.
+
+## S441 - Django Security (capri_runtime/django_security_patterns.py)
+- **`classify_pattern_area(concern)`** -> security area (production config, authentication, authorization, SQL injection, XSS/CSRF, secrets/sessions).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (DEBUG=True, hardcoded SECRET_KEY, string-interpolated SQL, mark_safe on user input, disabled CSRF, weak password hashing, insecure cookie flags, mass assignment).
+- **`review_django_security_code(code)`** -> frozen `DjangoSecurityReview`; **`format_review(review)`** renders it.
+
+## S442 - Laravel Security (capri_runtime/laravel_security_patterns.py)
+- **`classify_pattern_area(concern)`** -> security area (production config, authentication, authorization, Eloquent SQL, XSS/CSRF, secrets/sessions).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (APP_DEBUG enabled, committed .env secrets, string-interpolated SQL, mass assignment, disabled CSRF, weak password hashing, wildcard CORS, session fixation).
+- **`review_laravel_security_code(code)`** -> frozen `LaravelSecurityReview`; **`format_review(review)`** renders it.
+
+## S443 - Rails Security (capri_runtime/rails_security_patterns.py)
+- **`classify_pattern_area(concern)`** -> security area (production config, authentication, authorization, SQL injection, XSS/CSRF, secrets/uploads).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (raw params mass assignment, string-interpolated SQL, html_safe/raw on user data, disabled CSRF, unfiltered logs, wildcard host header, unvalidated uploads, debug in production).
+- **`review_rails_security_code(code)`** -> frozen `RailsSecurityReview`; **`format_review(review)`** renders it.
+
+## S444 - Spring Boot Security (capri_runtime/springboot_security_patterns.py)
+- **`classify_pattern_area(concern)`** -> security area (authentication, authorization, input validation, SQL injection, secrets/CSRF, headers/CORS).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (missing @Valid, string-concatenated SQL, hardcoded secrets, CSRF disabled for browser apps, wildcard CORS, plaintext passwords, missing method security, logging PII).
+- **`review_springboot_security_code(code)`** -> frozen `SpringBootSecurityReview`; **`format_review(review)`** renders it.
+
+## S445 - Quarkus Security (capri_runtime/quarkus_security_patterns.py)
+- **`classify_pattern_area(concern)`** -> security area (authentication, authorization, input validation, SQL injection, secrets/CORS, rate limiting).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (missing @Valid, string-concatenated SQL, hardcoded secrets, wildcard CORS, plaintext passwords, missing role checks, insecure JWT config, logging PII).
+- **`review_quarkus_security_code(code)`** -> frozen `QuarkusSecurityReview`; **`format_review(review)`** renders it.
+
+- Each converts "which security area applies / what anti-patterns does this code have" into computed rule-based decisions. 130 tests total; full suite 10787, 120F/9E, zero regressions from these modules. Committed this turn.

@@ -7517,3 +7517,39 @@ Registry grew 168 -> 173. 122 new tests; full suite 10656 passed, 121F/9E
 (the +1 failure is a pre-existing flaky/env test, not from these modules;
 the five suites pass 122/122 in isolation with zero failures). Committed and
 pushed.
+
+## LL-221 - Adopting Batch 4 ECC skills (S441-S445): django / laravel / rails / springboot / quarkus security
+
+Five more unadopted ECC security skills were adopted as deterministic Capri
+runtime modules: `django-security` (S441), `laravel-security` (S442),
+`rails-security` (S443), `springboot-security` (S444), and
+`quarkus-security` (S445). Each follows the same deterministic core:
+`PATTERN_AREAS`/`classify_pattern_area`, `IDIOMS`/`select_idiom`,
+`ANTI_PATTERNS`/`detect_anti_pattern`, and a frozen review dataclass with
+`review_*_code` / `format_review`.
+
+Predicate fixes made while probing (87-check combined probe, all passing):
+- **S442 laravel** `_disabled_csrf` had an unclosed regex group (the trailing
+  `\)` was an escaped literal paren, not the group close), raising
+  `re.error: missing )`; the pattern was simplified to
+  `(verifyCsrfToken\s*\(\s*\$request\s*\)|csrf_exempt|except\s*:)`.
+  `debug_true` failed on `env('APP_DEBUG', true)` because a closing quote sits
+  between `APP_DEBUG` and the comma; the pattern now allows an optional quote
+  (`APP_DEBUG['\"]?\s*[,=]\s*true`). `committed_env_secrets` and
+  `insecure_cors` required quoted values but `.env`/config values are often
+  unquoted; quote classes were made optional.
+- **S444 spring** `hardcoded_secrets` required quoted values (YAML often
+  unquoted) and `plaintext_password` only matched `password = "..."` not a
+  positional string in `new User(email, "plaintext123")`; both patterns were
+  broadened (quote-optional value class; `new \w*User\w*(... "string")`).
+- **S445 quarkus** `hardcoded_secrets`/`cors_wildcard` had the same
+  quote-optional issue (properties-file format is unquoted).
+  `insecure_jwt_config` was matching the config *key* regardless of value, so
+  an empty `publickey.location=` was not flagged; it now flags an empty value
+  (`...location\s*=\s*$`) or a missing key/issuer entirely.
+- A proactive AST scan compiled every `re.search` literal across the five
+  modules to catch malformed regexes before running the probe.
+
+Registry grew 173 -> 178. 130 new tests; full suite 10787 passed, 120F/9E
+(baseline failure count; the five suites pass 130/130 in isolation with zero
+failures). Committed and pushed.
