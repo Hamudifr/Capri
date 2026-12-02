@@ -5275,3 +5275,11 @@ run integrity.
 - **`FreezeScope(allowed_root)`** -> `allows_write(target)` enforces a write-allowed directory tree (absolute prefix, blocks `../` escape).
 - **`guard_verdict(command, write_target, freeze)`** -> combined Guard-mode decision: BLOCKED (scope violation, takes precedence) / DESTRUCTIVE (watchlist match) / SAFE. `DESTRUCTIVE_PATTERNS` exposes the catalog; `CommandVerdict` is frozen.
 - "Is this command destructive, and is this write in the frozen scope?" become computed rule-based decisions. 29 tests; full suite 8165, 119F/9E, zero regressions. Committed this turn.
+
+## S357 - Skill Comply (capri_runtime/skill_comply.py)
+- **`parse_spec(markdown)`** -> extracts the expected behavioral sequence (numbered/bulleted imperative steps) from a markdown skill/rule/agent file into frozen `SpecStep` objects.
+- **`generate_scenarios(spec_text, levels)`** -> scenarios at three prompt-strictness levels (supportive/neutral/competing) to measure prompt independence.
+- **`classify_step(call, steps, classifier=None)`** -> `StepLabel` (matched step index or extra); injectable LLM classifier hook, deterministic keyword-overlap fallback with plural normalization.
+- **`check_ordering(labels, steps)`** -> verifies matched steps appear in the spec's expected sequence.
+- **`compliance_report(scenario, trace, steps, classifier=None)`** -> compliance rate (fraction of steps matched, capped at 0.5 on ordering violation) with the full tool-call timeline.
+- "Are these rules actually being followed, even when the prompt doesn't support them?" become computed rule-based decisions. 21 tests; full suite 8187, 119F/9E, zero regressions. Committed this turn.

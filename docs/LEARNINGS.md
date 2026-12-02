@@ -5279,3 +5279,34 @@ patterns across 14 cases, benign rm/chmod, FreezeScope in/out/escape/root, the
 four guard_verdict combinations, blocked-beats-destructive precedence, frozen
 immutability, and the catalog count). 29 tests; full suite 8165 passed,
 119F/9E all pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-149 - S357 Skill Comply
+ECC `skills/skill-comply`. Measures whether agents actually follow skills,
+rules, or agent definitions. The skill runs an LLM agent and uses an LLM to
+classify tool calls; the adoptable deterministic core is the surrounding
+**spec/scenario/ordering/compliance machinery**, with the agent-run and
+LLM-classification modeled as injectable callables so the pipeline is fully
+deterministic and testable.
+
+- **`parse_spec(markdown)`** -> extracts the expected behavioral sequence from a
+  markdown skill/rule/agent file (numbered/bulleted imperative steps), falling
+  back to imperative-sentence extraction; returns frozen `SpecStep` objects.
+- **`generate_scenarios(spec_text, levels)`** -> produces scenarios at three
+  prompt-strictness levels (supportive -> neutral -> competing) to measure
+  prompt independence, each embedding the spec into a strictness-specific prompt.
+- **`classify_step(call, steps, classifier=None)`** -> assigns a `StepLabel`
+  (matched step index or extra) against spec steps; uses the injectable LLM
+  classifier when provided, else a deterministic keyword-overlap fallback with
+  light plural normalization.
+- **`check_ordering(labels, steps)`** -> verifies matched steps appear in the
+  spec's expected sequence (non-decreasing indices).
+- **`compliance_report(scenario, trace, steps, classifier=None)`** -> runs
+  classification + ordering and computes the compliance rate (fraction of spec
+  steps matched, capped at 0.5 when ordering is violated), with the full
+  tool-call timeline.
+
+Probe confirmed all eight behavior groups (spec parsing, three-level scenario
+generation with strictness-specific prompts, matched/extra classification,
+plural normalization, injectable classifier, ordering checks, partial/out-of-
+order/full/empty compliance rates). 21 tests; full suite 8187 passed,
+119F/9E all pre-existing env failures, zero regressions. Committed and pushed.
