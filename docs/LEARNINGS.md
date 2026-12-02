@@ -7046,3 +7046,33 @@ required `get(`/`post(` with a parenthesis, but the Ktor DSL uses
 other collisions occurred. Registry grew 145 -> 146 ("Kotlin Ktor
 Patterns", desc 473 chars). 34 tests; full suite 9946 passed, 120F/9E
 all pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-206 - S414 kotlin-exposed-patterns
+Adopted ECC skill `kotlin-exposed-patterns` (JetBrains Exposed ORM:
+HikariCP connection pooling, Flyway migrations, table definitions, DSL
+queries, DAO pattern, transactions, repository pattern, JSON columns)
+as a deterministic, tested Capri runtime module
+`capri_runtime/kotlin_exposed_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to dsl_queries.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect missing
+  transaction scope, non-suspended transaction, selectAll without
+  pagination, hardcoded DB URL, inline table without DAO, and
+  unsuspended query.
+- frozen `ExposedReview(area, anti_patterns, idiom)`;
+  `review_exposed_code(code)`; `format_review(review)`.
+Design notes: no keyword collisions were hit (pooling/migrations/tables/
+DSL/DAO/transactions/repository/JSON signals are unambiguous). One
+design decision was codified: when a snippet contains a repository
+impl that also issues a DSL query, classification returns the earliest
+matching area in iteration order, so a repository impl with a
+`selectAll()` classifies as dsl_queries (DSL is iterated before
+repository) — the test expectation was written to match this. No
+collision fixes were required. Registry grew 146 -> 147 ("Kotlin
+Exposed Patterns", desc 457 chars). 34 tests; full suite 9980 passed,
+120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.

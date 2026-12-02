@@ -5693,3 +5693,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (logic in routes, missing request validation, missing authentication on write routes, broad exceptions without logging, hardcoded JWT secrets, unvalidated route parameters).
 - **`review_ktor_code(code)`** -> frozen `KtorReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Ktor pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 9946, 120F/9E, zero regressions. Committed this turn.
+
+## S414 - Kotlin Exposed Patterns (capri_runtime/kotlin_exposed_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (connection pooling, migrations, table definitions, DSL queries, DAO pattern, transactions, repository pattern, JSON columns).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (missing transaction scope, non-suspended transaction, selectAll without pagination, hardcoded DB URL, inline table without DAO, unsuspended query).
+- **`review_exposed_code(code)`** -> frozen `ExposedReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Exposed pattern area applies / what anti-patterns does this ORM code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 9980, 120F/9E, zero regressions. Committed this turn.
