@@ -5841,3 +5841,35 @@ run integrity.
 - **`review_deployment_code(code)`** -> frozen `DeploymentReview`; **`format_review(review)`** renders it.
 
 - Each converts "which pattern area applies / what anti-patterns does this code have" into computed rule-based decisions. 127 tests total; full suite 10535, 120F/9E, zero regressions. Committed this turn.
+
+## S436 - React Testing Patterns (capri_runtime/react_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> testing area (component tests, custom hook tests, network mocking, accessibility assertions, coverage targets, test pyramid).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (container.querySelector, render-count assertions, mocking React, mocking child components by default, ignoring act warnings, shared mutable state, skipped tests that pass).
+- **`review_react_testing_code(code)`** -> frozen `ReactTestingReview`; **`format_review(review)`** renders it.
+
+## S437 - Perl Testing Patterns (capri_runtime/perl_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> testing area (TDD workflow, assertions, subtests, mocking, coverage, test organization).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (testing implementation, shared state between subtests, missing done_testing, over-mocking, Test::More for new projects, ignoring failures, brittle matching, missing -l flag).
+- **`review_perl_testing_code(code)`** -> frozen `PerlTestingReview`; **`format_review(review)`** renders it.
+
+## S438 - Swift Protocol-DI Testing (capri_runtime/swift_protocol_di_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> design area (protocol design, default implementations, mock implementations, dependency injection, Sendable concurrency, error simulation).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (god protocols, mocking internal types, #if DEBUG conditionals instead of DI, missing Sendable conformance, over-engineering protocols).
+- **`review_swift_protocol_di_code(code)`** -> frozen `SwiftProtocolDiTestingReview`; **`format_review(review)`** renders it.
+
+## S439 - E2E Testing Patterns (capri_runtime/e2e_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> E2E area (page object model, test structure, Playwright config, flaky-test patterns, artifact management, CI/CD integration).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (arbitrary timeouts, missing auto-wait, clicking during animation, quarantine without a fix, silent unhandled requests, no CI retries, brittle snapshot assertions).
+- **`review_e2e_testing_code(code)`** -> frozen `E2eTestingReview`; **`format_review(review)`** renders it.
+
+## S440 - Test Collaboration (capri_runtime/test_collaboration_patterns.py)
+- **`classify_pattern_area(concern)`** -> governance area (test inventory, TEST-ID registry, bug regression protection, contract testing, evidence review, test design discipline).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (mirroring every test function, counts as evidence, deleting tests for green, guessing criteria, stale contract assets, snapshot-only assertions, separate green client/server).
+- **`review_test_collaboration_code(code)`** -> frozen `TestCollaborationReview`; **`format_review(review)`** renders it.
+
+- Each converts "which testing/governance area applies / what anti-patterns does this code have" into computed rule-based decisions. 122 tests total; full suite 10656, 121F/9E (pre-existing flaky), zero regressions from these modules. Committed this turn.

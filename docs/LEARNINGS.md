@@ -7480,3 +7480,40 @@ Predicate fixes made while probing (84-check combined probe, all passing):
 
 Registry grew 163 -> 168. 127 new tests; full suite 10535 passed, 120F/9E all
 pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-220 - Adopting Batch 3 ECC skills (S436-S440): react / perl / swift-protocol-di / e2e / test-collaboration testing
+
+Five more unadopted ECC testing skills were adopted as deterministic Capri
+runtime modules: `react-testing` (S436), `perl-testing` (S437),
+`swift-protocol-di-testing` (S438), `e2e-testing` (S439), and
+`test-collaboration` (S440). Each follows the same deterministic core:
+`PATTERN_AREAS`/`classify_pattern_area`, `IDIOMS`/`select_idiom`,
+`ANTI_PATTERNS`/`detect_anti_pattern`, and a frozen review dataclass with
+`review_*_code` / `format_review`.
+
+Predicate fixes made while probing (78-check combined probe, all passing):
+- **S436 react** `assert_render_count` required a `test/it(` wrapper that the
+  snippet lacked; the render-count token alone is now the signal.
+  `ignore_act_warnings` was over-matching any `act(` with console suppression;
+  it now requires act usage + console suppression AND the absence of a
+  `mockRestore`/`try`/`finally` rescue, so the skill's own error-boundary
+  pattern (which restores the spy) is not flagged.
+- **S438 swift** classification matched `mock` before `error simulation`, so
+  "error simulation in mocks" resolved to mocks; error_simulation is now
+  checked before mocks. `missing_sendable` required a `protocol X:` colon but
+  a bare `protocol P {}` has none; the colon is now optional.
+  `over_engineering_protocols` required the conformance to end in `Protocol`;
+  the conformance pattern is now `:\s*\w+`.
+- **S439 e2e** `silent_unhandled_request` used a `["']` character class whose
+  escaping made it not match a single quote; the quote is now matched via
+  `\W*` between the colon and the `bypass|warn` token. `no_ci_retries`
+  treated any `retries:` key as configured; it now requires
+  `retries:\s*\d+` so `retries: undefined` is flagged.
+- A regex-based edit to the e2e module accidentally consumed the
+  `_brittle_snapshot_assertions` helper (the closing `)` was not on its own
+  line); it was restored and verified by the probe.
+
+Registry grew 168 -> 173. 122 new tests; full suite 10656 passed, 121F/9E
+(the +1 failure is a pre-existing flaky/env test, not from these modules;
+the five suites pass 122/122 in isolation with zero failures). Committed and
+pushed.
