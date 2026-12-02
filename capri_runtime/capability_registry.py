@@ -251,6 +251,8 @@ def default_registry() -> CapabilityRegistry:
          "Long-horizon train/learn/evolve loop: run goals over rounds against a durable ledger and report the learning curve; an optional plan-acceptance gate admits a goal only when its plan passes deterministic hard-constraint checks, so rejected plans drive reflection.", "workspace-verified"),
         ("Recursive Decision Ledger", "recursive_decision_ledger", "Agents", "Decisions & self-improvement",
          "Marked rollout ledger: each rollout records candidates with metric scores, a coherence mark against the prior winner, and a promotion gate that promotes only when the top candidate beats the prior winner, coherence holds, and the live action was explicitly approved.", "workspace-verified"),
+        ("Regex vs LLM Structured Text", "regex_vs_llm_structured_text", "Agents", "Decisions & self-improvement",
+         "Hybrid regex-first parsing pipeline: regex extraction handles the majority of structured text, a confidence scorer flags low-confidence items, and an injectable LLM validator fixes only the edge cases, with a decision framework for choosing regex-first vs LLM-direct.", "workspace-verified"),
         ("Canary Watch", "canary_watch", "Agents", "Decisions & self-improvement",
          "Post-deploy threshold watchdog: evaluate HTTP status, console errors, LCP/CLS, API latency, static assets, and SSE heartbeat against critical/warning rules, computing deltas and rolling checks up into a HEALTHY/WARNING/CRITICAL verdict.", "workspace-verified"),
         ("Click-Path Audit", "click_path_audit", "Agents", "Decisions & self-improvement",
