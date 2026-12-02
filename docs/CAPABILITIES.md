@@ -5658,3 +5658,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (dollar-brace SQL injection, N+1 nested selects, transaction-on-mapper, raw DefaultSqlSession, SELECT star, deep OFFSET pagination, giant foreach, global automapping, huge XML statement).
 - **`review_mybatis_code(code)`** -> frozen `MyBatisReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which MyBatis pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 40 tests; full suite 9769, 120F/9E, zero regressions. Committed this turn.
+
+## S409 - Quarkus Patterns (capri_runtime/quarkus_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (service layer, REST API, repository/Panache, DTOs/validation, exception mapping, caching, async/Camel, configuration).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (logic in resources, missing @Transactional, missing @Valid, broad exceptions without logging, field injection, hardcoded config secrets, missing cache invalidation).
+- **`review_quarkus_code(code)`** -> frozen `QuarkusReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Quarkus pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 36 tests; full suite 9805, 120F/9E, zero regressions. Committed this turn.

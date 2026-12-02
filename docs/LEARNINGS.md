@@ -6891,3 +6891,33 @@ and was trimmed to 453 chars. No other collisions occurred. Registry
 grew 140 -> 141 ("MyBatis Patterns", desc 453 chars). 40 tests; full
 suite 9769 passed, 120F/9E all pre-existing env failures, zero
 regressions. Committed and pushed.
+
+## LL-201 - S409 quarkus-patterns
+Adopted ECC skill `quarkus-patterns` (Quarkus 3.x service layer with
+multiple dependencies, RESTful API design, Panache data access, CDI
+services, DTOs and validation, exception mapping, caching, async
+CompletableFuture, Camel messaging, YAML configuration, health checks)
+as a deterministic, tested Capri runtime module
+`capri_runtime/quarkus_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to service_layer.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect logic in
+  resources, missing @Transactional on writes, missing @Valid
+  validation, broad exceptions without logging, field injection,
+  hardcoded config secrets, and missing cache invalidation.
+- frozen `QuarkusReview(area, anti_patterns, idiom)`;
+  `review_quarkus_code(code)`; `format_review(review)`.
+Design notes: the `hardcoded_config` predicate required a quoted value,
+but YAML config values are frequently unquoted (`password:
+hardcodedpassword123`), so it was broadened to allow optional quotes
+while still skipping env-var placeholders like `${DB_PASSWORD}` (the
+`$` prefix fails the alphanumeric class). The `logic_in_resource`
+predicate was scoped to the resource class body and restricted to
+persistence calls (`repo.`, `.persist(`, `.find(`, etc.). No other
+collisions occurred. Registry grew 141 -> 142 ("Quarkus Patterns", desc
+454 chars). 36 tests; full suite 9805 passed, 120F/9E all pre-existing
+env failures, zero regressions. Committed and pushed.
