@@ -5310,3 +5310,32 @@ generation with strictness-specific prompts, matched/extra classification,
 plural normalization, injectable classifier, ordering checks, partial/out-of-
 order/full/empty compliance rates). 21 tests; full suite 8187 passed,
 119F/9E all pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-150 - S358 Strategic Compact
+ECC `skills/strategic-compact`. Suggests manual context compaction at logical
+task boundaries rather than arbitrary auto-compaction. The skill's hook
+combines two signals (context size primary, tool-count secondary) and a
+phase-transition decision table; the adoptable deterministic core is the
+**compaction decision engine**.
+
+- **`resolve_window(explicit_window, model_id, observed_tokens, native_budget)`**
+  -> resolves the effective context window with the skill's precedence: explicit
+  override, `[1m]` marker, known large-window family, observed tokens >200k,
+  native budget, then the 200k default.
+- **`context_threshold(window, native_budget, explicit_threshold)`** -> the
+  window-scaled threshold (160k on 200k, 250k on 1M), capped at 80% of a valid
+  native budget; an explicit positive threshold overrides, `0` disables.
+- **`context_signal(...)`** -> fires at the threshold and re-fires every
+  `COMPACT_CONTEXT_INTERVAL` tokens of growth; **`tool_count_signal(...)`** ->
+  fires at the first tool-call threshold and every interval after.
+- **`phase_decision(phase_transition)`** -> the phase-transition decision table
+  (compact / maybe / no); **`suggest_compact(...)`** -> combines the signals
+  and the phase decision into a `CompactDecision` (suggest + reason), with
+  'maybe' not triggering on its own.
+
+Probe confirmed all twelve behavior groups (window resolution across all
+precedence levels, threshold scaling and budget caps, context firing +
+re-reminders + disable, tool-count firing + re-reminders, the full phase table,
+and the combined suggest/no-suggest cases including the combined reason string
+and frozen immutability). 30 tests; full suite 8217 passed, 119F/9E all
+pre-existing env failures, zero regressions. Committed and pushed.

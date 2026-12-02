@@ -5283,3 +5283,10 @@ run integrity.
 - **`check_ordering(labels, steps)`** -> verifies matched steps appear in the spec's expected sequence.
 - **`compliance_report(scenario, trace, steps, classifier=None)`** -> compliance rate (fraction of steps matched, capped at 0.5 on ordering violation) with the full tool-call timeline.
 - "Are these rules actually being followed, even when the prompt doesn't support them?" become computed rule-based decisions. 21 tests; full suite 8187, 119F/9E, zero regressions. Committed this turn.
+
+## S358 - Strategic Compact (capri_runtime/strategic_compact.py)
+- **`resolve_window(explicit_window, model_id, observed_tokens, native_budget)`** -> resolves the effective context window via the skill's precedence (explicit override, `[1m]` marker, large-window family, observed tokens, native budget, 200k default).
+- **`context_threshold(window, native_budget, explicit_threshold)`** -> window-scaled threshold (160k on 200k, 250k on 1M), capped at 80% of a valid native budget; explicit positive overrides, `0` disables.
+- **`context_signal(...)`** -> fires at the threshold and re-fires every interval; **`tool_count_signal(...)`** -> fires at the first threshold and every interval after.
+- **`phase_decision(phase_transition)`** -> the phase-transition decision table (compact/maybe/no); **`suggest_compact(...)`** -> combines signals + phase into a `CompactDecision` (suggest + reason); 'maybe' does not trigger alone.
+- "Is this a good point to compact?" become computed rule-based decisions. 30 tests; full suite 8217, 119F/9E, zero regressions. Committed this turn.
