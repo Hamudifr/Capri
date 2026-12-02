@@ -5436,3 +5436,34 @@ short-circuit, later-phase failure, clean/dirty security scans, diff review,
 target acceptance, the formatted all-pass and failing reports, and frozen
 immutability). 21 tests; full suite 8301 passed, 119F/9E all pre-existing env
 failures, zero regressions. Committed and pushed.
+
+## LL-154 - S362 Workspace Surface Audit
+ECC `skills/workspace-surface-audit`. A read-only audit answering "what can this
+workspace and machine actually do right now, and what should we add or enable
+next?". The skill inspects files and settings; the adoptable deterministic core
+is the **classification and recommendation machinery**, with the actual
+inspection supplied as inventory data.
+
+- **`classify_availability(kind, present, wrapped, has_primitive)`** -> the
+  skill's three-way split: AVAILABLE (present and well-wrapped),
+  PRIMITIVE_ONLY (a primitive exists but ECC lacks a clean operator layer),
+  MISSING (would require a new integration).
+- **`Surface` / `SurfaceInventory`** -> a structured inventory of repo/env/MCP/
+  plugin/connector surfaces with `by_kind` / `by_availability` filters.
+- **`GAP_SHAPES` / `classify_gap(gap_type)`** -> the gap-type decision table
+  mapping operator_workflow/enforcement/delegated_role/external_bridge/bootstrap
+  to skill/hook/agent/mcp/setup (default skill).
+- **`recommend(gaps, max_per_category=2)`** -> ranks (gap_type, idea, impact)
+  by impact descending, mapping each to its ECC-native shape and capping at the
+  skill's "at most 1-2 per category".
+- **`audit_report(inventory, gaps)`** -> composes the five-section report
+  (current surface, parity, primitive-only gaps, missing integrations, top next
+  moves); `format()` renders it.
+- **`env_key_names(env_lines)`** -> extracts env key *names* only (never
+  values), honoring the skill's non-negotiable no-secrets rule.
+
+Probe confirmed all seven behavior groups (availability classification, the gap
+decision table, inventory filtering, recommendation ranking + per-category cap
++ custom cap, the five-section report, env key-name extraction with no values,
+and frozen immutability). 23 tests; full suite 8324 passed, 119F/9E all
+pre-existing env failures, zero regressions. Committed and pushed.

@@ -5314,3 +5314,11 @@ run integrity.
 - **`security_scan(files)`** -> Phase 5 secret/console.log grep (PASS/FAIL + issue count); **`diff_review(changed_files)`** -> Phase 6 changed-file inventory review.
 - **`TargetAcceptance`** -> separately-reported target verdict (VERIFIED/FAILED/NOT PERFORMED/NOT APPLICABLE); **`build_report(run, target, next_step)`** -> composes a `VerificationReport`, `format()` renders the VERIFICATION REPORT block.
 - "Are the build, types, lint, tests, security, and diff all green, and is the target verified?" become computed rule-based decisions. 21 tests; full suite 8301, 119F/9E, zero regressions. Committed this turn.
+
+## S362 - Workspace Surface Audit (capri_runtime/workspace_surface_audit.py)
+- **`classify_availability(kind, present, wrapped, has_primitive)`** -> three-way split: AVAILABLE / PRIMITIVE_ONLY / MISSING.
+- **`Surface` / `SurfaceInventory`** -> structured repo/env/MCP/plugin/connector inventory with `by_kind` / `by_availability` filters.
+- **`GAP_SHAPES` / `classify_gap(gap_type)`** -> gap-type -> ECC-native shape (skill/hook/agent/mcp/setup, default skill).
+- **`recommend(gaps, max_per_category=2)`** -> impact-ranked recommendations with per-category cap; **`audit_report(inventory, gaps)`** -> five-section report, `format()` renders it.
+- **`env_key_names(env_lines)`** -> env key names only (never values), honoring the no-secrets rule.
+- "What can this workspace do now, and what should ECC own next?" become computed rule-based decisions. 23 tests; full suite 8324, 119F/9E, zero regressions. Committed this turn.
