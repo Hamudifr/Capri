@@ -243,6 +243,8 @@ def default_registry() -> CapabilityRegistry:
          "Per-(agent,capability) EMA skill ledger so the swarm improves routing.", "workspace-verified"),
         ("Swarm Evaluation", "swarm_eval", "Agents", "—",
          "Measure swarm reliability over controlled eval cases.", "workspace-verified"),
+        ("SwiftUI Patterns", "swiftui_patterns", "Engineering", "—",
+         "SwiftUI patterns core: classifies a concern into a pattern area (state management, view composition, navigation, performance, previews, environment), selects the recommended property-wrapper/technique idiom, detects documented anti-patterns (legacy ObservableObject/@Published/@StateObject/@EnvironmentObject, async work in body/init, view models as @State in child views, AnyView type erasure, ignored Sendable requirements), and renders a deterministic review.", "workspace-verified"),
         ("Agent Network", "agent_network", "Agents", "—",
          "Verified identity, challenges, and host-ratified decisions.", "workspace-verified"),
         ("Authorization Matrix", "authz_matrix", "Security", "S03",
