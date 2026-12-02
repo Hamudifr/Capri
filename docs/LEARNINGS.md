@@ -6829,3 +6829,37 @@ only for direct repo/.save/.delete calls within the controller. No other
 collisions occurred. Registry grew 138 -> 139 ("Spring Boot Patterns",
 desc 453 chars). 37 tests; full suite 9693 passed, 120F/9E all pre-existing
 env failures, zero regressions. Committed and pushed.
+
+## LL-199 - S407 laravel-patterns
+Adopted ECC skill `laravel-patterns` (project structure, routing and
+controllers, Eloquent models, service/actions layer, form requests and
+validation, API resources, events/jobs/queues, caching, transactions,
+migrations, configuration) as a deterministic, tested Capri runtime
+module `capri_runtime/laravel_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to project_structure.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect logic in
+  controllers, missing eager loading (N+1), missing transactional
+  boundaries, missing validation, missing cache invalidation,
+  hardcoded secrets, and missing authorization.
+- frozen `LaravelReview(area, anti_patterns, idiom)`;
+  `review_laravel_code(code)`; `format_review(review)`.
+Design notes: the validation area's bare `validation` signal matched
+inside the caching term "invalidation" (in-VALID-ation), so the signal
+was narrowed to `validation rules` / `request validation` /
+`form request` / `rules` / `validated` / `\w+Request`. The
+`missing_validation` predicate required a literal `FormRequest`, which
+missed the common `StoreOrderRequest` form-request type hint; it was
+broadened to accept any `\w+Request\b` type hint (plain `Request` does
+not match, since `\w+` needs a prefix). The `logic_in_controller`
+predicate was scoped to the controller class body and restricted to
+Eloquent-specific static calls (`::query/create/update/...`) and
+`->save/update/delete`, so a thin controller returning a resource is not
+falsely flagged. No other collisions occurred. Registry grew 139 -> 140
+("Laravel Patterns", desc 474 chars). 36 tests; full suite 9729
+passed, 120F/9E all pre-existing env failures, zero regressions.
+Committed and pushed.

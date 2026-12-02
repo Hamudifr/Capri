@@ -5644,3 +5644,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (logic in controllers, field injection, missing @Transactional, trusting X-Forwarded-For, broad exceptions without logging, missing validation, missing cache eviction).
 - **`review_springboot_code(code)`** -> frozen `SpringBootReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Spring Boot pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 37 tests; full suite 9693, 120F/9E, zero regressions. Committed this turn.
+
+## S407 - Laravel Patterns (capri_runtime/laravel_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (project structure, routing/controllers, Eloquent models, service/actions, validation, API resources, queues/events/jobs, caching).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (logic in controllers, missing eager loading/N+1, missing transactional boundaries, missing validation, missing cache invalidation, hardcoded secrets, missing authorization).
+- **`review_laravel_code(code)`** -> frozen `LaravelReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Laravel pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 36 tests; full suite 9729, 120F/9E, zero regressions. Committed this turn.
