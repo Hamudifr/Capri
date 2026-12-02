@@ -5410,3 +5410,10 @@ run integrity.
 - **`human_amount(raw, decimals)`** -> exact `Decimal` human value (no float).
 - **`plan_decimals(decimals, fallback)`** -> deterministic runtime-vs-fallback decimals decision; **`format_amount(...)`** -> renders the amount.
 - "Compare/price token amounts across EVM chains" become computed rule-based decisions instead of guesswork. 21 tests; full suite 8683, 120F/9E, zero regressions. Committed this turn.
+
+## S374 - Network Interface Health (capri_runtime/network_interface_health.py)
+- **`parse_show_interfaces(raw)`** -> block-scoped `show interfaces` parser (name, status, protocol, duplex, speed, input/output errors, CRC).
+- **`classify_health(interface)`** -> critical/warning/ok from counters and link state.
+- **`counter_trend(baseline, current)`** -> counter increments between snapshots.
+- **`evaluate_interfaces(interfaces)`** -> per-interface findings; **`format_report(findings)`** -> renders the report with a summary.
+- "Assess interface health from counters" become computed rule-based decisions instead of manual reading. 14 tests; full suite 8697, 120F/9E, zero regressions. Committed this turn.

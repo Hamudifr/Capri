@@ -5821,3 +5821,30 @@ Decimal human values, the runtime-vs-fallback plan, the formatter with and
 without fixed places, and frozen immutability). 21 tests; full suite 8683
 passed, 120F/9E all pre-existing env failures, zero regressions. Committed and
 pushed.
+
+## LL-166 - S374 Network Interface Health
+ECC `skills/network-interface-health`. Diagnoses interface errors, drops, CRCs,
+duplex mismatches, flapping, and speed negotiation issues. The skill ships an
+exact `show interfaces` parser and counter-evidence guidance; the adoptable
+deterministic core is the **parsing, health classification, and trend
+machinery**.
+
+- **`parse_show_interfaces(raw)`** -> slices each interface block from one
+  header to the next (not an arbitrary window) and extracts name, status,
+  protocol, duplex, speed, input/output errors, and CRC.
+- **`classify_health(interface)`** -> ``critical`` / ``warning`` / ``ok`` from
+  status, protocol, CRC, input/output errors, and duplex (half-duplex is a
+  warning; down/protocol-down, CRC, or input errors are critical).
+- **`counter_trend(baseline, current)`** -> increments between two snapshots so
+  historical counters are not mistaken for active problems (the trend matters
+  more than the absolute number).
+- **`evaluate_interfaces(interfaces)`** -> per-interface `InterfaceFinding`
+  report; **`format_report(findings)`** -> renders it with an ok/warning/
+  critical summary.
+
+Probe confirmed all behavior groups (block-scoped parsing across four
+interfaces incl. administratively-down, health classification across
+critical/warning/ok cases, counter trends with and without increments, the
+full report with summary, the empty report, and frozen immutability). 14
+tests; full suite 8697 passed, 120F/9E all pre-existing env failures, zero
+regressions. Committed and pushed.
