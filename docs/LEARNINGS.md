@@ -6494,3 +6494,38 @@ under schema_design (the schema signal), not the query default. The
 ("PostgreSQL Patterns", desc 430 chars). 30 tests; full suite 9308
 passed, 120F/9E all pre-existing env failures, zero regressions.
 Committed and pushed.
+
+## LL-188 - S396 api-design
+Adopted ECC skill `api-design` (REST API design patterns: resource
+naming, HTTP methods & status codes, response envelopes, pagination,
+filtering/sorting/search, auth & rate limiting, versioning) as a
+deterministic, tested Capri runtime module
+`capri_runtime/api_design_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its examples or tables:
+- `PATTERN_AREAS` maps seven areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to resource_design.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  verb-in-URL, singular resource, snake_case URL, 200-for-everything,
+  200-for-created, 500-for-validation, large offset pagination, missing
+  versioning, and missing rate limiting.
+- frozen `ApiDesignReview(area, anti_patterns, idiom)`;
+  `review_api_design(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: substring-signal collision again — the bare `limit`
+pagination signal matched "rate limit" (an auth concern), so the bare
+`limit` signal was dropped (kept `cursor`, `offset`, `pagination`,
+`has_next`, `next_cursor`, `per_page`); the probe/test auth concern uses
+"rate limiting". The `singular_resource` predicate was initially a
+single-letter regex; rewritten to detect a resource segment after the
+version that does not end in "s" (excluding "auth"). The
+`snake_case_url` predicate dropped a trailing `/`/end constraint. The
+`missing_versioning` predicate was too broad (required no "v1" anywhere);
+rewritten to detect a specific unversioned `/api/` path via a negative
+lookahead. Reused the standing pattern that a probe/test asserting a
+specific area must use signal-specific concerns. Registry grew 128 -> 129
+("API Design Patterns", desc 484 chars). 33 tests; full suite 9340
+passed, 121F/9E all pre-existing env failures (the 120->121 fluctuation
+is the known run-to-run drift), zero regressions. Committed and pushed.

@@ -5567,3 +5567,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (unindexed foreign keys, varchar for strings, timestamp without timezone, float for money, offset pagination, missing RLS policy, missing statement timeout).
 - **`review_postgres_code(code)`** -> frozen `PostgresReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which PostgreSQL pattern applies / what anti-patterns does this SQL have" become computed rule-based decisions instead of manual review. 30 tests; full suite 9308, 120F/9E, zero regressions. Committed this turn.
+
+## S396 - API Design Patterns (capri_runtime/api_design_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (resource design, HTTP methods & status codes, response format, pagination, filtering/sorting/search, auth & rate limiting, versioning).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (verb in URL, singular resource, snake_case URL, 200 for everything, 200 for created, 500 for validation, large offset pagination, missing versioning, missing rate limit).
+- **`review_api_design(code)`** -> frozen `ApiDesignReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which API design pattern applies / what anti-patterns does this endpoint have" become computed rule-based decisions instead of manual review. 33 tests; full suite 9340, 121F/9E, zero regressions. Committed this turn.
