@@ -5269,3 +5269,9 @@ run integrity.
 - **`choose_approach(consistent, repeating, pattern_fraction)`** -> regex-first only when consistent AND repeating AND >90% follows a pattern, else LLM-direct.
 - **`clean_text`** -> strips page numbers/markers; **`process_document(content, llm_validator, threshold)`** -> regex -> confidence check -> LLM on flagged items only (injectable validator); **`pipeline_metrics`** -> success rate / low-confidence / LLM-call estimate. `ParsedItem`/`ConfidenceFlag` are frozen.
 - "Does regex suffice, or does this item need LLM validation?" become computed rule-based decisions. 19 tests; full suite 8137, 119F/9E, zero regressions. Committed this turn.
+
+## S356 - Safety Guard (capri_runtime/safety_guard.py)
+- **`classify_command(command)`** -> scans a shell command against the destructive watchlist (`rm -rf`, `git push --force`, `git reset --hard`, `git checkout .`, `DROP TABLE`/`DROP DATABASE`, `docker system prune`, `kubectl delete`, `chmod 777`, `sudo rm`, `npm publish`, `--no-verify`), returning a `CommandVerdict` (SAFE/DESTRUCTIVE level, matched labels, safer-alternative suggestion).
+- **`FreezeScope(allowed_root)`** -> `allows_write(target)` enforces a write-allowed directory tree (absolute prefix, blocks `../` escape).
+- **`guard_verdict(command, write_target, freeze)`** -> combined Guard-mode decision: BLOCKED (scope violation, takes precedence) / DESTRUCTIVE (watchlist match) / SAFE. `DESTRUCTIVE_PATTERNS` exposes the catalog; `CommandVerdict` is frozen.
+- "Is this command destructive, and is this write in the frozen scope?" become computed rule-based decisions. 29 tests; full suite 8165, 119F/9E, zero regressions. Committed this turn.

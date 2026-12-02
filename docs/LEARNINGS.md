@@ -5251,3 +5251,31 @@ flagging, decision framework, cleaning, no-validator pipeline, validator routing
 on only the flagged items, metrics, and frozen immutability). 19 tests; full
 suite 8137 passed, 119F/9E all pre-existing env failures, zero regressions.
 Committed and pushed.
+
+## LL-148 - S356 Safety Guard
+ECC `skills/safety-guard`. The deterministic buildable core is the
+**destructive-command detection and freeze-scope enforcement logic** behind the
+skill's three modes (Careful, Freeze, Guard). The skill itself is advisory agent
+instructions, so the adoptable core is the pattern catalog and scope checker,
+not any hook.
+
+- **`classify_command(command)`** -> scans a shell command against the
+  watchlist (`rm -rf`, `git push --force`, `git reset --hard`, `git checkout .`,
+  `DROP TABLE`/`DROP DATABASE`, `docker system prune`, `kubectl delete`,
+  `chmod 777`, `sudo rm`, `npm publish`, `--no-verify`), returning a
+  `CommandVerdict` (level SAFE/DESTRUCTIVE, matched pattern labels, and a
+  safer-alternative suggestion). Benign `rm file.txt` / `chmod 644` are safe.
+- **`FreezeScope(allowed_root)`** -> `allows_write(target)` enforces a
+  write-allowed directory tree (absolute-path prefix, blocks `../` escape).
+- **`guard_verdict(command, write_target, freeze)`** -> the combined Guard-mode
+  decision: BLOCKED if the write target is outside the frozen scope,
+  DESTRUCTIVE if the command matches a watchlist pattern, else SAFE (blocked
+  takes precedence over destructive).
+- **`DESTRUCTIVE_PATTERNS`** exposes the compiled watchlist catalog.
+  `CommandVerdict` is frozen.
+
+Probe confirmed all eight behavior groups (safe commands, all 13 watchlist
+patterns across 14 cases, benign rm/chmod, FreezeScope in/out/escape/root, the
+four guard_verdict combinations, blocked-beats-destructive precedence, frozen
+immutability, and the catalog count). 29 tests; full suite 8165 passed,
+119F/9E all pre-existing env failures, zero regressions. Committed and pushed.
