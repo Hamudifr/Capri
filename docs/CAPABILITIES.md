@@ -5588,3 +5588,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (hardcoded secrets, unvalidated input, concatenated SQL, tokens in localStorage, unsanitized HTML, missing CSRF, missing rate limit, sensitive data in logs, exposed errors).
 - **`review_security_code(code)`** -> frozen `SecurityReviewResult` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which security review area applies / what vulnerabilities does this code have" become computed rule-based decisions instead of manual review. 38 tests; full suite 9414, 120F/9E, zero regressions. Committed this turn.
+
+## S399 - ClickHouse Patterns (capri_runtime/clickhouse_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (table design, query optimization, data insertion, materialized views, performance monitoring, analytics queries, data pipelines).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (select-all, non-indexed filters, individual inserts in a loop, FINAL usage, too many joins, non-time partition key).
+- **`review_clickhouse_code(code)`** -> frozen `ClickHouseReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which ClickHouse pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 33 tests; full suite 9447, 120F/9E, zero regressions. Committed this turn.

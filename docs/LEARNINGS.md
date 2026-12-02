@@ -6598,3 +6598,30 @@ and match the module's actual (correct) output. Registry grew 130 -> 131
 ("Security Review Patterns", desc 472 chars). 38 tests; full suite 9414
 passed, 120F/9E all pre-existing env failures, zero regressions.
 Committed and pushed.
+
+## LL-191 - S399 clickhouse-io
+Adopted ECC skill `clickhouse-io` (MergeTree engine selection, query
+optimization, data insertion, materialized views, performance monitoring,
+analytics queries, data pipelines) as a deterministic, tested Capri
+runtime module `capri_runtime/clickhouse_patterns.py`. The skill's
+adoptable core is the **classification / idiom (technique) selection /
+anti-pattern detection / review** machinery, not its SQL/TS examples:
+- `PATTERN_AREAS` maps seven areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to table_design.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  select-all, non-indexed filters (LIKE '%...%'), individual inserts in a
+  loop, FINAL usage, too many joins (>=3), and non-time partition keys.
+- frozen `ClickHouseReview(area, anti_patterns, idiom)`;
+  `review_clickhouse_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: the MV area was initially ordered after query_optimization,
+so a concern containing both a generic `aggregation` signal and MV's
+specific `sumstate`/`countstate`/`uniqstate`/`real-time aggregation`
+signals matched query first. MV is more specific, so it is now checked
+before QUERY. This mirrors the recurring lesson that an area with a more
+specific signal must precede a broader one. Registry grew 131 -> 132
+("ClickHouse Patterns", desc 429 chars). 33 tests; full suite 9447
+passed, 120F/9E all pre-existing env failures, zero regressions.
+Committed and pushed.
