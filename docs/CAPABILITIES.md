@@ -5395,3 +5395,10 @@ run integrity.
 - **`validate_key(key)`** -> key-naming convention validation; **`suggest_ttl(data_type)`** -> TTL suggestion.
 - **`detect_anti_pattern(usage)`** -> anti-pattern detection; **`plan_redis_usage(...)`** -> deterministic Redis usage plan; **`format_plan(plan)`** -> renders it.
 - "Choose and validate Redis patterns deterministically" become computed rule-based decisions. 34 tests; full suite 8638, 120F/9E, zero regressions. Committed this turn.
+
+## S372 - Rust Patterns (capri_runtime/rust_patterns.py)
+- **`PATTERN_AREAS` / `classify_pattern_area(concern)`** -> ownership / error_handling / enums / traits / concurrency / module_system / unsafe.
+- **`IDIOMS` / `select_idiom(area)`** -> the recommended idiomatic pattern per area.
+- **`ANTI_PATTERNS` / `detect_anti_pattern(code)`** -> unwrap-in-production, wildcard match, unnecessary clone, unsafe-without-Safety, and more.
+- **`review_rust_code(code)`** -> deterministic review (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Review Rust code against idiomatic patterns deterministically" become computed rule-based decisions. 24 tests; full suite 8662, 120F/9E, zero regressions. Committed this turn.

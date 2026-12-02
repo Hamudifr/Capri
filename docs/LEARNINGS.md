@@ -5762,3 +5762,34 @@ anti-pattern detection, the full plan composition, the plan renderer incl. the
 match-window and anti-pattern-warning cases, and frozen immutability). 34
 tests; full suite 8638 passed, 120F/9E all pre-existing env failures, zero
 regressions. Committed and pushed.
+
+## LL-164 - S372 Rust Patterns
+ECC `skills/rust-patterns`. Idiomatic Rust patterns and best practices for
+ownership, error handling, enums, traits, concurrency, unsafe, and crate
+structure. The skill ships code examples and guidance; the adoptable
+deterministic core is the **classification, idiom selection, anti-pattern
+detection, and review machinery**.
+
+- **`PATTERN_AREAS` / `classify_pattern_area(concern)`** -> classifies a
+  concern or code snippet into a pattern area (ownership / error_handling /
+  enums / traits / concurrency / module_system / unsafe), checking more
+  specific areas first and defaulting to ownership.
+- **`IDIOMS` / `select_idiom(area)`** -> the recommended idiom per area (borrow
+  don't clone, `?` over `unwrap()`, make illegal states unrepresentable,
+  accept generics/return concrete, `Arc<Mutex<T>>`/channels/async, organize by
+  domain with minimal `pub`, justify `unsafe`).
+- **`ANTI_PATTERNS` / `detect_anti_pattern(code)`** -> detects documented
+  anti-patterns by code signal: `.unwrap()` in production, wildcard `_ =>`,
+  unnecessary `.clone()`, `String` when `&str` suffices, `Box<dyn Error>` in
+  libraries, ignored `must_use`, blocking in async, and `unsafe` without a
+  `// SAFETY` comment.
+- **`RustReview` / `review_rust_code(code)`** -> a deterministic review
+  combining the area classification, detected anti-patterns, and an idiom
+  recommendation; **`format_review(review)`** -> renders the report.
+
+Probe confirmed all behavior groups (area classification across all seven
+areas incl. the default, idiom selection, anti-pattern detection incl. the
+unsafe-with/without-SAFETY distinction, the full review pipeline, the report
+renderer with the clean and anti-pattern cases, and frozen immutability). 24
+tests; full suite 8662 passed, 120F/9E all pre-existing env failures, zero
+regressions. Committed and pushed.
