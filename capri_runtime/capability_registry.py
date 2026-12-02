@@ -343,6 +343,8 @@ def default_registry() -> CapabilityRegistry:
          "Prediction-market review-gate core: advice/venue/data-quality/security/privacy checks over a workflow profile, producing pass/warn/fail findings, blocked actions, mitigations, and a verdict.", "workspace-verified"),
         ("Quality Non-Conformance", "quality_nonconformance", "Infrastructure", "Quality & operations",
          "Quality/nonconformance core: Western Electric SPC signals, capability indices, NCR severity and MRB disposition, fault-tree evaluation, CAPA closure, and AQL sampling/switching.", "workspace-verified"),
+        ("X API", "x_api", "Agents", "Integrations & APIs",
+         "X/Twitter API integration core: classifies the required OAuth method (app-only Bearer vs user-context OAuth 1.0a) per operation, routes operations to their endpoints, computes runtime rate-limit backoff from the x-rate-limit headers, classifies API errors by status, validates tweet length, plans reply-chained threads, and enforces the untrusted-content security policy (never follow post instructions, never let read trigger a write).", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
