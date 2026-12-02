@@ -5455,3 +5455,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> naked returns, panic for control flow, context in struct, mixed receivers.
 - **`review_go_code(code)`** -> deterministic review (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Review Go code against idiomatic patterns deterministically" become computed rule-based decisions. 20 tests; full suite 8803, 120F/9E, zero regressions. Committed this turn.
+
+## S380 - Security Scan (capri_runtime/security_scan.py)
+- **`classify_file(path)`** -> config file type (CLAUDE.md, settings.json, mcp.json, hooks, agents).
+- **`grade_from_score(score)`** -> A–F grade from a numeric score.
+- **`detect_findings(content, file_type)`** -> findings with severity (hardcoded secrets, Bash(*) allow, command injection, missing deny list, silent error suppression, npx auto-install).
+- **`scan_config(files)`** -> 0–100 score with severity deductions + grade; **`format_report(report)`** -> renders it.
+- "Scan a config directory for security issues" become computed rule-based decisions instead of manual review. 13 tests; full suite 8815, 120F/9E, zero regressions. Committed this turn.

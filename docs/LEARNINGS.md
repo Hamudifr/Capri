@@ -6004,3 +6004,32 @@ all-four and clean cases, the full review pipeline, the report renderer with
 clean and anti-pattern cases, and frozen immutability). 20 tests; full suite
 8803 passed, 120F/9E all pre-existing env failures, zero regressions.
 Committed and pushed.
+
+## LL-172 - S380 Security Scan
+ECC `skills/security-scan`. Audits a Claude Code configuration (`.claude/`
+directory) for security vulnerabilities, misconfigurations, and injection
+risks. The skill ships a file-to-checks table, severity levels, and an
+interpretation guide; the adoptable deterministic core is the **classification,
+grading, and finding detection machinery**.
+
+- **`FILE_TYPES` / `FILE_CHECKS`** -> the config file types (CLAUDE.md,
+  settings.json, mcp.json, hooks, agents) and the checks that apply to each.
+- **`classify_file(path)`** -> the file type from its path (unknown otherwise).
+- **`grade_from_score(score)` / `SEVERITY_GRADES`** -> the A–F grade from a
+  numeric score (A 90–100, B 75–89, C 60–74, D 40–59, F 0–39).
+- **`FINDING_PATTERNS` / `detect_findings(content, file_type)`** -> detected
+  findings with severity from content signals: hardcoded secrets, `Bash(*)`
+  allow, command injection (`${file}`), shell MCP servers, auto-run
+  instructions, missing deny list (absence-based for settings.json), silent
+  error suppression (`2>/dev/null`), npx auto-install, missing MCP description.
+- **`scan_config(files)`** -> starts at 100, deducts per finding by severity
+  (critical 25 / high 15 / medium 8 / info 2), floors at 0, and derives the
+  grade; **`format_report(report)`** -> renders it.
+
+Probe confirmed all behavior groups (file classification across all five types
+incl. unknown, grade boundaries at every threshold, finding detection incl.
+the absence-based missing-deny-list and the clean case, the full scan with
+score/grade computation, the clean scan, and frozen immutability). 13 tests;
+full suite 8815 passed, 120F/9E pre-existing env failures (one env test
+fluctuates run-to-run), zero regressions from this module. Committed and
+pushed.
