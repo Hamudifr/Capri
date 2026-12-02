@@ -5339,3 +5339,37 @@ re-reminders + disable, tool-count firing + re-reminders, the full phase table,
 and the combined suggest/no-suggest cases including the combined reason string
 and frozen immutability). 30 tests; full suite 8217 passed, 119F/9E all
 pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-151 - S359 TDD Workflow
+ECC `skills/tdd-workflow`. Ensures code development follows TDD - write a
+failing test first (RED), implement the smallest change to green (GREEN), then
+refactor - with 80%+ coverage and checkpoint evidence. The skill is a long agent
+procedure; the adoptable deterministic core is the **TDD process machinery**.
+
+- **`TDDCycle`** - the RED/GREEN/REFACTOR/COMPLETE state machine. `can_implement`
+  is True only in RED (production code gated on confirmed RED); `can_refactor`
+  only in GREEN. `confirm_green` (RED->GREEN), `finish_refactor`
+  (GREEN->REFACTOR), `complete` (REFACTOR->COMPLETE), with illegal transitions
+  rejected and history recorded.
+- **`evaluate_red(...)`** -> the RED gate: a valid RED requires the test to be
+  compiled AND executed AND fail, with the failure caused by the intended
+  bug/missing implementation (unrelated errors rejected). **`evaluate_green(...)`**
+  -> compiled + executed + passed.
+- **`CoverageTracker`** -> aggregates unit/integration/E2E coverage;
+  `overall()` is the mean of measured tiers, `meets_minimum()` against the 80%
+  skill threshold.
+- **`CheckpointLedger`** -> maps plan task -> test target -> RED evidence ->
+  GREEN evidence (the Step 8 evidence-report source); `record_green` before
+  `record_red` raises.
+- **`validate_plan(plan_text)`** -> the plan-safety checklist: rejects
+  destructive filesystem/credential commands outright, flags
+  instruction-to-agent override phrases and fetch-and-execute remote code for
+  review. **`translate_validation_intent(command)`** -> maps a plan's validation
+  command to a whitelisted action (test/lint/typecheck/coverage/build).
+
+Probe confirmed all thirteen behavior groups (state machine transitions,
+illegal-transition rejection, history, RED/GREEN evaluation edge cases,
+coverage minimum/none, checkpoint ledger completeness and ordering, plan-safety
+rejections/flags, clean plans, and validation-intent translation). 34 tests;
+full suite 8251 passed, 119F/9E all pre-existing env failures, zero regressions.
+Committed and pushed.

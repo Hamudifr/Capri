@@ -5290,3 +5290,11 @@ run integrity.
 - **`context_signal(...)`** -> fires at the threshold and re-fires every interval; **`tool_count_signal(...)`** -> fires at the first threshold and every interval after.
 - **`phase_decision(phase_transition)`** -> the phase-transition decision table (compact/maybe/no); **`suggest_compact(...)`** -> combines signals + phase into a `CompactDecision` (suggest + reason); 'maybe' does not trigger alone.
 - "Is this a good point to compact?" become computed rule-based decisions. 30 tests; full suite 8217, 119F/9E, zero regressions. Committed this turn.
+
+## S359 - TDD Workflow (capri_runtime/tdd_workflow.py)
+- **`TDDCycle`** -> RED/GREEN/REFACTOR/COMPLETE state machine; `can_implement` only in RED, `can_refactor` only in GREEN; `confirm_green`/`finish_refactor`/`complete` advance with illegal transitions rejected.
+- **`evaluate_red(...)`** -> RED gate (compiled + executed + failed, intended cause, no unrelated error); **`evaluate_green(...)`** -> compiled + executed + passed.
+- **`CoverageTracker`** -> unit/integration/E2E aggregation; `overall()` mean, `meets_minimum()` against the 80% threshold.
+- **`CheckpointLedger`** -> task -> test -> RED/GREEN evidence mapping (Step 8 source); `record_green` before `record_red` raises.
+- **`validate_plan(plan_text)`** -> plan-safety checklist (reject destructive/credential, flag override/fetch-execute); **`translate_validation_intent(command)`** -> whitelisted action (test/lint/typecheck/coverage/build).
+- "Is this a valid RED, a valid GREEN, and is this plan safe to follow?" become computed rule-based decisions. 34 tests; full suite 8251, 119F/9E, zero regressions. Committed this turn.
