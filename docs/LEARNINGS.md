@@ -7553,3 +7553,65 @@ Predicate fixes made while probing (87-check combined probe, all passing):
 Registry grew 173 -> 178. 130 new tests; full suite 10787 passed, 120F/9E
 (baseline failure count; the five suites pass 130/130 in isolation with zero
 failures). Committed and pushed.
+
+## LL-222 - Adopting Batch 5 ECC skills (S446-S457): TDD / verification / coding-standards
+
+Twelve more unadopted ECC skills were adopted as deterministic Capri
+runtime modules, in a larger thematic batch (the 5-per-batch limit was
+revoked; the user asked to adopt all remaining unadopted skills). The
+batch covers four TDD skills, four verification-loop skills, three
+coding-standards skills, and one commit-review skill:
+
+- TDD: `django-tdd` (S446), `laravel-tdd` (S448), `quarkus-tdd` (S450),
+  `springboot-tdd` (S452).
+- Verification: `django-verification` (S447), `laravel-verification`
+  (S449), `quarkus-verification` (S451), `springboot-verification` (S453).
+- Coding standards: `cpp-coding-standards` (S454), `java-coding-standards`
+  (S455), `coding-standards` (S456).
+- Commit review: `conventional-commit-review` (S457).
+
+Each follows the same deterministic core: `PATTERN_AREAS` /
+`classify_pattern_area`, `IDIOMS` / `select_idiom`,
+`ANTI_PATTERNS` / `detect_anti_pattern`, and a frozen review dataclass
+with `review_*_code` / `format_review`.
+
+Predicate fixes made while probing (89-check combined probe, all passing):
+- **C++ S454** `_manual_delete` used `\bdelete\s+(?![])` — an unterminated
+  character class (`[]`) raising `re.error: unterminated character set`;
+  rewritten to `\bdelete\s+\w`.
+- **coding-standards S456** `_default_mutating_params` had unbalanced
+  parentheses (`= {}|= []`); rewritten to match a function/arrow signature
+  with a `= {}` / `= []` default plus a mutation call (`.push(`, `.splice(`,
+  `.pop(`, `.shift(`, `.add(`).
+- **django-verification S447** `_unapplied_migrations`'s negative guard
+  `applied` matched the substring inside `unapplied`; switched to a word
+  boundary `\bapplied\b` so "unapplied" is no longer falsely cleared.
+- **laravel-verification S449** `_queue_not_configured` required the
+  absence of `worker`/`running`, which wrongly cleared "queue worker not
+  running"; it now requires an explicit negative marker (`not`, `missing`,
+  `unconfigured`, `disabled`, `down`, `failing`). The `composer` and
+  `artisan` env signals were also too broad and swallowed
+  "composer audit security" and "artisan test coverage"; narrowed to
+  `composer install` / `composer validate` / `artisan about`.
+- **quarkus-verification S451** `classify_pattern_area` checked the build
+  area before the native-image area, so "GraalVM native image build"
+  classified as `build_check`; native-image is now checked first.
+- **coding-standards S456** `classify_pattern_area` checked immutability
+  (which matches the word `state`) before the React area, so "React hooks
+  state" classified as `immutability`; React is now checked before
+  immutability.
+- **conventional-commit-review S457** `_lowercase_subject` was inverted:
+  conventional commits prefer a lowercase subject, so a capitalized
+  subject is the real anti-pattern; renamed to `capitalized_subject` with
+  the predicate matching an initial uppercase letter. `_missing_breaking_marker`
+  originally flagged `feat(api)!:` (which is a valid marker); it now flags
+  breaking-change language (`breaking`, `incompat`, `no longer`, `removes`,
+  `drops`, ...) when neither `!:` nor a `BREAKING CHANGE` footer is present.
+
+The probe's own `classify_all_areas` assertions were corrected to feed
+human-readable concerns (not raw area-key identifiers) per area, since area
+keys like `test_setup` do not contain the human signal phrases.
+
+Registry grew 178 -> 190. 295 new tests; full suite 11081 passed, 119F/9E
+(baseline failure count; the twelve suites pass 295/295 in isolation and
+produce zero failures/errors in the full run). Committed and pushed.

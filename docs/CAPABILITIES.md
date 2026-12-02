@@ -5905,3 +5905,77 @@ run integrity.
 - **`review_quarkus_security_code(code)`** -> frozen `QuarkusSecurityReview`; **`format_review(review)`** renders it.
 
 - Each converts "which security area applies / what anti-patterns does this code have" into computed rule-based decisions. 130 tests total; full suite 10787, 120F/9E, zero regressions from these modules. Committed this turn.
+
+## S446 - Django TDD (capri_runtime/django_tdd_patterns.py)
+- **`classify_pattern_area(concern)`** -> Django TDD area (tdd workflow, test setup, factories, model tests, API tests, coverage).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (tests written after implementation, DB-touching tests without the db fixture, factory state leaks, unmarked slow tests, real email backend, coverage without a fail-under gate).
+- **`review_django_tdd_code(code)`** -> frozen `DjangoTddReview`; **`format_review(review)`** renders it.
+
+## S447 - Django Verification (capri_runtime/django_verification_patterns.py)
+- **`classify_pattern_area(concern)`** -> verification phase (environment check, lint/format, migrations, tests/coverage, security scan, config review, diff review).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (DEBUG in production config, unapplied migrations, missing coverage gate, vulnerable dependencies, hardcoded secrets in the diff, debug statements left, missing type hints).
+- **`review_django_verification_code(code)`** -> frozen `DjangoVerificationReview`; **`format_review(review)`** renders it.
+
+## S448 - Laravel TDD (capri_runtime/laravel_tdd_patterns.py)
+- **`classify_pattern_area(concern)`** -> Laravel TDD area (tdd workflow, test setup, factories, model tests, HTTP tests, coverage).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (tests written after implementation, factory tests without RefreshDatabase, factory state leaks, bcrypt rounds not lowered, real queue in tests, coverage without a fail-under gate).
+- **`review_laravel_tdd_code(code)`** -> frozen `LaravelTddReview`; **`format_review(review)`** renders it.
+
+## S449 - Laravel Verification (capri_runtime/laravel_verification_patterns.py)
+- **`classify_pattern_area(concern)`** -> verification phase (environment check, lint/static analysis, tests/coverage, security/deps, migrations, deploy readiness).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (APP_DEBUG enabled for production, static analysis not run, vulnerable dependencies, destructive migration without backup, production cache not warmed, queue/scheduler not configured).
+- **`review_laravel_verification_code(code)`** -> frozen `LaravelVerificationReview`; **`format_review(review)`** renders it.
+
+## S450 - Quarkus TDD (capri_runtime/quarkus_tdd_patterns.py)
+- **`classify_pattern_area(concern)`** -> Quarkus TDD area (tdd workflow, unit tests, Camel route tests, integration tests, coverage, assertions).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (tests written after implementation, missing @Nested grouping, error-path verify without never(), coverage check without a threshold, blocking calls in tests, partial mocks/spies).
+- **`review_quarkus_tdd_code(code)`** -> frozen `QuarkusTddReview`; **`format_review(review)`** renders it.
+
+## S451 - Quarkus Verification (capri_runtime/quarkus_verification_patterns.py)
+- **`classify_pattern_area(concern)`** -> verification phase (build, static analysis, coverage, dependency/security, native image, health checks, deploy config).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (debug/dev-mode in a native build, static analysis not run, coverage below target, vulnerable dependencies, health checks not verified, production config unvalidated, native build failure).
+- **`review_quarkus_verification_code(code)`** -> frozen `QuarkusVerificationReview`; **`format_review(review)`** renders it.
+
+## S452 - Spring Boot TDD (capri_runtime/springboot_tdd_patterns.py)
+- **`classify_pattern_area(concern)`** -> Spring Boot TDD area (tdd workflow, unit tests, web layer tests, persistence tests, Testcontainers, coverage).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (tests written after implementation, partial mocks/spies, H2 used where Testcontainers is needed, coverage without a fail-under gate, implementation-detail assertions, slow sequential tests).
+- **`review_springboot_tdd_code(code)`** -> frozen `SpringBootTddReview`; **`format_review(review)`** renders it.
+
+## S453 - Spring Boot Verification (capri_runtime/springboot_verification_patterns.py)
+- **`classify_pattern_area(concern)`** -> verification phase (build, static analysis, Testcontainers, API tests, security/deps, JaCoCo hotspots, diff review).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (debug profile in production, static analysis skipped, H2 instead of Testcontainers, vulnerable dependencies, hotspots not covered, security disabled, missing API tests).
+- **`review_springboot_verification_code(code)`** -> frozen `SpringBootVerificationReview`; **`format_review(review)`** renders it.
+
+## S454 - C++ Coding Standards (capri_runtime/cpp_coding_standards_patterns.py)
+- **`classify_pattern_area(concern)`** -> C++ Core Guidelines family (RAII, immutability, F.* functions, C.* classes, R.* resources, constants).
+- **`select_idiom(area)`** -> recommended rule.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (raw pointer ownership, manual delete, C-style casts, non-RAII resource handling, mutable global state, exception-safety problems, valueless returns).
+- **`review_cpp_coding_standards_code(code)`** -> frozen `CppCodingStandardsReview`; **`format_review(review)`** renders it.
+
+## S455 - Java Coding Standards (capri_runtime/java_coding_standards_patterns.py)
+- **`classify_pattern_area(concern)`** -> Java 21+ standard family (naming, immutability/records, Optional, streams, dependency injection, reactive types, exceptions, project layout).
+- **`select_idiom(area)`** -> recommended rule.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (mutable entities, Optional on fields, explicit null returns, object-literal streams, raw collections, swallowed exceptions, field injection, getters/setters on immutable types).
+- **`review_java_coding_standards_code(code)`** -> frozen `JavaCodingStandardsReview`; **`format_review(review)`** renders it.
+
+## S456 - Coding Standards (capri_runtime/coding_standards_patterns.py)
+- **`classify_pattern_area(concern)`** -> TS/JS baseline standard family (naming, immutability, error handling, React hooks/state, API conventions, input validation).
+- **`select_idiom(area)`** -> recommended rule.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (object/state mutation, direct DOM access, inline hooks, unvalidated input, swallowed rejections, raw fetch error handling, default params mutated in place, unclear naming).
+- **`review_coding_standards_code(code)`** -> frozen `CodingStandardsReview`; **`format_review(review)`** renders it.
+
+## S457 - Conventional Commit Review (capri_runtime/conventional_commit_review_patterns.py)
+- **`classify_pattern_area(concern)`** -> commit element (type, scope, subject, body, breaking marker, issue ref).
+- **`select_idiom(area)`** -> recommended format.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (missing type, capitalized subject, past-tense subject, body not wrapped, missing issue ref, body not separated from the subject, breaking change not marked, message too long).
+- **`review_conventional_commit_code(code)`** -> frozen `ConventionalCommitReview`; **`format_review(review)`** renders it.
+
+- Each converts "which standard/phase/element applies and what anti-patterns does this code have" into computed rule-based decisions. 295 tests total for this batch; full suite 11081, 119F/9E, zero regressions from these modules. Committed this turn.
