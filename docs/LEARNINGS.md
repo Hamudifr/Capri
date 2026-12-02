@@ -7234,3 +7234,33 @@ structured_concurrency, scope names `viewmodelscope` and
 151 -> 152 ("Kotlin Coroutines & Flows Patterns", desc 464 chars). 31
 tests; full suite 10142 passed, 120F/9E all pre-existing env failures,
 zero regressions. Committed and pushed.
+
+## LL-212 - S420 kotlin-testing
+Adopted ECC skill `kotlin-testing` (Kotlin testing with Kotest specs,
+MockK, coroutine testing, property-based testing, data-driven testing,
+Kover coverage, and Ktor testApplication testing, following TDD) as a
+deterministic, tested Capri runtime module
+`capri_runtime/kotlin_testing_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to kotest_specs.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect mixing testing
+  frameworks, mocking data classes, Thread.sleep in coroutine tests,
+  skipping the RED phase, testing private functions, and ignoring flaky
+  tests.
+- frozen `KotlinTestingReview(area, anti_patterns, idiom)`;
+  `review_kotlin_testing_code(code)`; `format_review(review)`.
+Design notes: keyword collisions were resolved by tightening
+predicates. `_mixing_frameworks` and `_mocking_data_classes` use
+case-insensitive regexes because Kotlin code typically writes
+`io.mockk` / `mockk<T>()` lowercase. `_mocking_data_classes` was made
+precise: it collects declared `data class <Name>` names and fires only
+when a `mockk<Name>()` mocks one of those exact names (an earlier
+"data class in scope" heuristic over-matched mocking a repository
+when any data class was present). Registry grew 152 -> 153 ("Kotlin
+Testing Patterns", desc 448 chars). 34 tests; full suite 10176 passed,
+120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.

@@ -5735,3 +5735,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (GlobalScope usage, collecting Flows in init without a scope, MutableStateFlow with mutable collections, catching CancellationException, flowOn(Main) to collect, Flow in @Composable without remember).
 - **`review_coroutine_code(code)`** -> frozen `CoroutineReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which coroutines/Flow pattern area applies / what anti-patterns does this async code have" become computed rule-based decisions instead of manual review. 31 tests; full suite 10142, 120F/9E, zero regressions. Committed this turn.
+
+## S420 - Kotlin Testing Patterns (capri_runtime/kotlin_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (TDD workflow, Kotest specs, MockK, coroutine testing, property-based testing, data-driven testing, coverage, Ktor testing).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (mixing frameworks, mocking data classes, Thread.sleep in coroutine tests, skipping the RED phase, testing private functions, ignoring flaky tests).
+- **`review_kotlin_testing_code(code)`** -> frozen `KotlinTestingReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Kotlin testing area applies / what anti-patterns does this test code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 10176, 120F/9E, zero regressions. Committed this turn.
