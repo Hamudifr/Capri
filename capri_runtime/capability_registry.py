@@ -157,6 +157,8 @@ def default_registry() -> CapabilityRegistry:
          "Bounded episodic memory of verbal self-critiques from failed verifications, so the loop learns why a step failed, not just that it did.", "workspace-verified"),
         ("Durable Reflection Store", "durable_reflection_store", "Knowledge", "—",
          "SQLite-backed reflection store so the fleet's learned failure lessons persist across restarts, matching the durable skill ledger.", "workspace-verified"),
+        ("Cisco IOS Patterns", "cisco_ios_patterns", "Engineering", "—",
+         "Cisco IOS / IOS-XE review patterns core: classifies a concern into a review area (mode reference, read-only collection, wildcard masks, ACL placement, interface hygiene, change-window verification), selects the recommended safe practice, detects documented anti-patterns (save before validation, subnet mask used as a wildcard, wrong ACL direction, disabling protections to troubleshoot, pasting full configs unsanitized), and renders a deterministic review.", "workspace-verified"),
         ("Conformal Calibration", "conformal_calibration", "Knowledge", "—",
          "Distribution-free risk-controlled trust: calibrate on verdict outcomes so a heuristic confidence score carries a finite-sample false-trust guarantee instead of being blindly trusted.", "workspace-verified"),
         ("EVM Token Decimals", "evm_token_decimals", "Infrastructure", "—",
