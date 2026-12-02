@@ -5666,3 +5666,35 @@ tweet-length validation, thread chaining with over-length flags, the
 security-policy decisions incl. the authorized-write case, the rate-limit
 report, and frozen immutability). 38 tests; full suite 8543 passed, 120F/9E
 all pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-161 - S369 Yoruba Localization Testing
+ECC `skills/yoruba-localization-testing`. Testing Yoruba (yo) and English
+bilingual interfaces for tone marks, underdots, Unicode normalization,
+translation fallback, and accessibility. The adoptable deterministic core is
+the **text-normalization, classification, fallback, and validation machinery**.
+
+- **`normalize_text(text)` / `same_normalized_text(a, b)`** -> NFC canonical
+  comparison (ẹ́ == ẹ + combining acute) without stripping tones/underdots
+  from visible text; ẹ != e (distinct Yoruba letters).
+- **`YORUBA_CHARS` / `has_yoruba_diacritics(text)`** -> the distinct Yoruba
+  letters ẹ, ọ, ṣ and tone-marked vowels (á, à, é, è, ...).
+- **`classify_text(text)`** -> yo / en / mixed. Because Yoruba uses the Latin
+  alphabet, ASCII letters alone do not imply English; "mixed" requires a
+  substantial ASCII-only word (length >= 3) alongside Yoruba diacritics.
+- **`translate(locale, key, dictionaries)`** -> locale lookup with explicit
+  English fallback for missing keys (never silently fabricating strings);
+  **`check_fallback(key, dictionaries)`** -> whether a key falls back to English.
+- **`validate_placeholders(text, expected_fields)`** -> interpolation-field
+  preservation (identifiers are code contracts, not translated/removed).
+- **`audit_localization(keys, dictionaries, expected_fields)`** -> runs the
+  checks: missing-translation fallback, tone-stripping detection (a yo
+  translation that dropped diacritics vs a yo source -> HIGH), and
+  placeholder-missing detection; **`format_report(findings)`** -> the report.
+
+Probe confirmed all behavior groups (NFC equivalence and distinct-letter
+distinction, diacritic detection, the three text classifications incl. the
+Yoruba-with-short-ASCII case, translation with fallback, fallback detection,
+placeholder validation, the audit findings across missing-translation /
+placeholder / tone-stripped cases, the report renderer, and frozen
+immutability). 26 tests; full suite 8569 passed, 120F/9E all pre-existing env
+failures, zero regressions. Committed and pushed.

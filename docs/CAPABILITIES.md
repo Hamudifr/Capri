@@ -5370,3 +5370,12 @@ run integrity.
 - **`plan_post_thread(tweets)`** -> reply-chained thread plan with over-length flags.
 - **`SecurityPolicy` / `evaluate_content_action(...)`** -> untrusted-content policy (no post instructions, no read-triggered writes, no post-link auth, no data to post endpoints); **`format_rate_limit_report(...)`**.
 - "Interact with the X API safely and deterministically" become computed rule-based decisions. 38 tests; full suite 8543, 120F/9E, zero regressions. Committed this turn.
+
+## S369 - Yoruba Localization (capri_runtime/yoruba_localization.py)
+- **`normalize_text(text)` / `same_normalized_text(a, b)`** -> NFC canonical equivalence (ẹ́ == ẹ+combining acute); ẹ != e.
+- **`YORUBA_CHARS` / `has_yoruba_diacritics(text)`** -> detects ẹ/ọ/ṣ and tone-marked vowels.
+- **`classify_text(text)`** -> yo / en / mixed (mixed requires an ASCII-only word >= 3 chars alongside Yoruba diacritics).
+- **`translate(locale, key, dictionaries)`** -> lookup with explicit English fallback; **`check_fallback(key, dictionaries)`** -> missing-translation detection.
+- **`validate_placeholders(text, expected_fields)`** -> interpolation-field preservation.
+- **`audit_localization(keys, dictionaries, expected_fields)`** -> missing-translation, tone-stripping (HIGH), and placeholder checks; **`format_report(findings)`** -> the report.
+- "Validate Yoruba-English localization deterministically" become computed rule-based decisions. 26 tests; full suite 8569, 120F/9E, zero regressions. Committed this turn.
