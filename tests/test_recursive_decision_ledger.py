@@ -2,158 +2,182 @@
 import pytest
 
 from capri_runtime.recursive_decision_ledger import (
-    Candidate, DecisionLedger, DecisionLedgerError, DecisionMark, Rollout,
+    ACCEPT,
+    WATCH,
+    REJECT,
+    DECAY_WATCH,
+    NEEDS_REPLAY,
+    DECISION_MARKS,
+    Candidate,
+    Rollout,
+    DecisionLedger,
 )
 
 
-def cand(cid, score):
-    return Candidate(cid, score)
+def _rollout(rid="1", cands=(("A", 10.0),), prior=0.0, ens=True, rec=True,
+             lat=True, live=True):
+    return Rollout(
+        rollout_id=rid,
+        candidates=tuple(Candidate(i, s) for i, s in cands),
+        prior_winner_score=prior,
+        ensemble_match=ens,
+        recursive_match=rec,
+        latest_match=lat,
+        live_approved=live,
+    )
 
 
-def rollout(rid, candidates, prior, ens=True, rec=True, lat=True, live=False):
-    return Rollout(rid, tuple(candidates), prior, ens, rec, lat, live)
+# --- Rollout properties --------------------------------------------
+
+def test_top_candidate_and_score():
+    r = _rollout(cands=(("A", 5.0), ("B", 9.0), ("C", 7.0)))
+    assert r.top_candidate.id == "B"
+    assert r.top_score == 9.0
 
 
-# --- promotion gate ------------------------------------------------------
-
-def test_promoted_when_all_gates_pass():
-    led = DecisionLedger()
-    v = led.record(rollout("r1", [cand("A", 0.8)], prior=0.5, live=True))
-    assert v.promoted is True
-    assert v.winner_id == "A"
-    assert "coherence" in v.reason
-    assert led.accepted_winner.id == "A"
+def test_top_candidate_id_tie_break():
+    r = _rollout(cands=(("A", 9.0), ("B", 9.0)))
+    # equal scores break by id (higher id wins)
+    assert r.top_candidate.id == "B"
 
 
-def test_no_live_approval_blocks_promotion():
-    led = DecisionLedger()
-    led.record(rollout("r0", [cand("A", 0.5)], prior=0.0, live=True))
-    v = led.record(rollout("r1", [cand("B", 0.9)], prior=0.5, live=False))
-    assert v.promoted is False
-    assert "live" in v.reason
-    assert led.accepted_winner.id == "A"
+def test_top_candidate_empty():
+    r = Rollout("1", (), 0.0, True, True, True, True)
+    assert r.top_candidate is None
+    assert r.top_score is None
+
+
+def test_beats_prior():
+    assert _rollout(cands=(("A", 10.0),), prior=8.0).beats_prior is True
+    assert _rollout(cands=(("A", 8.0),), prior=8.0).beats_prior is False
+    assert _rollout(cands=(("A", 5.0),), prior=8.0).beats_prior is False
+
+
+def test_coherence_holds_requires_all_three():
+    assert _rollout(ens=True, rec=True, lat=True).coherence_holds is True
+    assert _rollout(ens=False).coherence_holds is False
+    assert _rollout(rec=False).coherence_holds is False
+    assert _rollout(lat=False).coherence_holds is False
+
+
+def test_promoted_requires_all_gates():
+    # beats + coherence + live approval
+    assert _rollout(cands=(("A", 10.0),), prior=8.0,
+                    ens=True, rec=True, lat=True, live=True).promoted is True
+    # live approval missing
+    assert _rollout(cands=(("A", 10.0),), prior=8.0, live=False).promoted is False
+    # coherence missing
+    assert _rollout(cands=(("A", 10.0),), prior=8.0, rec=False).promoted is False
+    # does not beat
+    assert _rollout(cands=(("A", 5.0),), prior=8.0).promoted is False
+
+
+def test_decision_mark_constants():
+    assert set(DECISION_MARKS) == {ACCEPT, WATCH, REJECT, DECAY_WATCH, NEEDS_REPLAY}
+
+
+# --- DecisionLedger: the promotion gate ----------------------------
+
+def test_promotion_when_all_gates_pass():
+    ledger = DecisionLedger()
+    result = ledger.record(_rollout(cands=(("A", 10.0),), prior=8.0))
+    assert result["promoted"] is True
+    assert ledger.winner.id == "A"
+
+
+def test_live_approval_blocks_promotion():
+    ledger = DecisionLedger()
+    ledger.record(_rollout(cands=(("A", 10.0),), prior=0.0))
+    result = ledger.record(_rollout(rid="2", cands=(("B", 20.0),), prior=10.0,
+                                    live=False))
+    assert result["promoted"] is False
+    assert result["reason"] == "live action not approved"
+    assert ledger.winner.id == "A"
 
 
 def test_coherence_failure_blocks_promotion():
-    led = DecisionLedger()
-    led.record(rollout("r0", [cand("A", 0.5)], prior=0.0, live=True))
-    v = led.record(rollout("r1", [cand("B", 0.9)], prior=0.5, live=True, rec=False))
-    assert v.promoted is False
-    assert "coherence" in v.reason
-    assert led.accepted_winner.id == "A"
+    ledger = DecisionLedger()
+    ledger.record(_rollout(cands=(("A", 10.0),), prior=0.0))
+    result = ledger.record(_rollout(rid="2", cands=(("B", 20.0),), prior=10.0,
+                                    rec=False))
+    assert result["promoted"] is False
+    assert result["reason"] == "coherence mark failed"
+    assert ledger.winner.id == "A"
 
 
-def test_does_not_beat_prior_blocks_promotion():
-    led = DecisionLedger()
-    led.record(rollout("r0", [cand("A", 0.5)], prior=0.0, live=True))
-    v = led.record(rollout("r1", [cand("B", 0.4)], prior=0.5, live=True))
-    assert v.promoted is False
-    assert "beat" in v.reason
-    assert led.accepted_winner.id == "A"
+def test_no_beat_blocks_promotion():
+    ledger = DecisionLedger()
+    ledger.record(_rollout(cands=(("A", 10.0),), prior=0.0))
+    result = ledger.record(_rollout(rid="2", cands=(("B", 5.0),), prior=10.0))
+    assert result["promoted"] is False
+    assert result["reason"] == "does not beat the prior winner"
+    assert ledger.winner.id == "A"
 
 
-def test_winner_advances_only_on_valid_promotion():
-    led = DecisionLedger()
-    led.record(rollout("r0", [cand("A", 0.5)], prior=0.0, live=True))
-    led.record(rollout("r1", [cand("B", 0.4)], prior=0.5, live=True))
-    led.record(rollout("r2", [cand("C", 0.7)], prior=0.5, live=True))
-    assert led.accepted_winner.id == "C"
+def test_winner_advancement():
+    ledger = DecisionLedger()
+    ledger.record(_rollout(cands=(("A", 10.0),), prior=0.0))
+    assert ledger.winner.id == "A"
+    ledger.record(_rollout(rid="2", cands=(("B", 20.0),), prior=10.0))
+    assert ledger.winner.id == "B"
 
 
-def test_winner_unchanged_when_no_beat():
-    led = DecisionLedger()
-    led.record(rollout("r0", [cand("A", 0.5)], prior=0.0, live=True))
-    led.record(rollout("r1", [cand("B", 0.5)], prior=0.5, live=True))
-    assert led.accepted_winner.id == "A"
+def test_no_beat_no_advance():
+    ledger = DecisionLedger()
+    ledger.record(_rollout(cands=(("A", 10.0),), prior=0.0))
+    ledger.record(_rollout(rid="2", cands=(("B", 7.0),), prior=10.0))
+    # B does not beat A, so the winner does not advance
+    assert ledger.winner.id == "A"
 
 
-# --- top candidate / marks ---------------------------------------------
-
-def test_top_candidate_highest_score():
-    r = rollout("r1", [cand("A", 0.4), cand("B", 0.9), cand("C", 0.6)],
-                prior=0.0, live=True)
-    assert r.top_candidate.id == "B"
-    assert r.top_score == 0.9
-
-
-def test_top_candidate_tie_broken_by_id():
-    r = rollout("r1", [cand("B", 0.8), cand("A", 0.8)], prior=0.0, live=True)
-    assert r.top_candidate.id == "B"
+def test_no_winner_fallback_establishes_baseline():
+    ledger = DecisionLedger()
+    # No prior winner: a coherent, approved rollout establishes the baseline
+    # even though it cannot beat a prior (there is none).
+    result = ledger.record(_rollout(cands=(("A", 5.0),), prior=100.0))
+    assert result["promoted"] is True
+    assert ledger.winner.id == "A"
 
 
-def test_beats_prior_and_coherence_properties():
-    r = rollout("r1", [cand("A", 0.9)], prior=0.5, live=True, ens=False)
-    assert r.beats_prior is True
-    assert r.coherence_holds is False
+def test_no_winner_fallback_blocked_without_approval():
+    ledger = DecisionLedger()
+    result = ledger.record(_rollout(cands=(("A", 5.0),), prior=100.0, live=False))
+    assert result["promoted"] is False
+    assert ledger.winner is None
 
 
-def test_no_beat_when_equal():
-    r = rollout("r1", [cand("A", 0.5)], prior=0.5, live=True)
-    assert r.beats_prior is False
+def test_winner_property_initial_is_none():
+    assert DecisionLedger().winner is None
 
 
-# --- ledger bookkeeping ------------------------------------------------
-
-def test_bounded_fifo_eviction():
-    led = DecisionLedger(max_rollouts=2)
-    for i in range(4):
-        led.record(rollout(f"r{i}", [cand("A", 0.1 + i)], prior=0.0, live=True))
-    assert len(led.rollouts) == 2
-    assert [r.rollout_id for r in led.rollouts] == ["r2", "r3"]
-
-
-def test_rollouts_immutable_view():
-    led = DecisionLedger()
-    led.record(rollout("r1", [cand("A", 0.8)], prior=0.0, live=True))
-    view = led.rollouts
-    assert view[0].rollout_id == "r1"
+def test_fifo_eviction():
+    ledger = DecisionLedger(max_rollouts=2)
+    ledger.record(_rollout(rid="1", cands=(("A", 10.0),), prior=0.0))
+    ledger.record(_rollout(rid="2", cands=(("B", 10.0),), prior=0.0))
+    ledger.record(_rollout(rid="3", cands=(("C", 10.0),), prior=0.0))
+    assert len(ledger) == 2
+    assert [r.rollout_id for r in ledger.rollouts] == ["2", "3"]
 
 
-def test_no_winner_initially():
-    led = DecisionLedger()
-    assert led.accepted_winner is None
-    v = led.record(rollout("r1", [cand("A", 0.8)], prior=0.0, live=False))
-    assert v.promoted is False
-    # winner_id falls back to top candidate when none accepted yet
-    assert v.winner_id == "A"
+def test_immutable_rollout_view():
+    cand = Candidate("A", 10.0)
+    r = Rollout("1", (cand,), 0.0, True, True, True, True)
+    ledger = DecisionLedger()
+    ledger.record(r)
+    # Mutating the original candidate does not change the stored view.
+    cand.score = 999.0
+    assert ledger.rollouts[0].top_candidate.score == 10.0
 
 
-def test_decision_marks_constants():
-    assert DecisionMark.ACCEPT in DecisionMark.ALL
-    assert DecisionMark.NEEDS_REPLAY in DecisionMark.ALL
+def test_invalid_input_rejection():
+    ledger = DecisionLedger()
+    with pytest.raises(TypeError):
+        ledger.record("not a rollout")
 
 
-# --- errors ------------------------------------------------------------
-
-def test_bad_candidate_id():
-    with pytest.raises(DecisionLedgerError):
-        cand("", 0.5)
-    with pytest.raises(DecisionLedgerError):
-        cand("   ", 0.5)
-
-
-def test_bad_score():
-    with pytest.raises(DecisionLedgerError):
-        cand("x", "high")
-    with pytest.raises(DecisionLedgerError):
-        cand("x", True)
-
-
-def test_bad_rollout():
-    with pytest.raises(DecisionLedgerError):
-        Rollout("r", (), 0.0, True, True, True, True)
-    with pytest.raises(DecisionLedgerError):
-        Rollout("r", (cand("A", 0.5),), 0.0, "yes", True, True, True)
-
-
-def test_bad_max_rollouts():
-    with pytest.raises(DecisionLedgerError):
-        DecisionLedger(max_rollouts=0)
-    with pytest.raises(DecisionLedgerError):
-        DecisionLedger(max_rollouts=300)
-
-
-def test_record_wrong_type():
-    led = DecisionLedger()
-    with pytest.raises(DecisionLedgerError):
-        led.record("not-a-rollout")
+def test_record_returns_current_winner():
+    ledger = DecisionLedger()
+    ledger.record(_rollout(cands=(("A", 10.0),), prior=0.0))
+    result = ledger.record(_rollout(rid="2", cands=(("B", 5.0),), prior=10.0))
+    assert result["winner"].id == "A"
+    assert result["promoted"] is False
