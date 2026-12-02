@@ -6956,3 +6956,33 @@ fields, and class/record declarations. No other collisions occurred.
 Registry grew 142 -> 143 (".NET Patterns", desc 459 chars). 38 tests;
 full suite 9843 passed, 120F/9E all pre-existing env failures, zero
 regressions. Committed and pushed.
+
+## LL-203 - S411 jpa-patterns
+Adopted ECC skill `jpa-patterns` (JPA/Hibernate entity design,
+relationships and N+1 prevention, repository patterns, transactions,
+pagination, indexing and performance, connection pooling and caching)
+as a deterministic, tested Capri runtime module
+`capri_runtime/jpa_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps seven areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to entity_design.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect EAGER on
+  collections, N+1 without a fetch join, SELECT * in JPQL, missing
+  @Transactional on writes, read paths without readOnly, Hibernate
+  auto DDL in production, and missing indexes on filtered/unique
+  columns.
+- frozen `JpaReview(area, anti_patterns, idiom)`;
+  `review_jpa_code(code)`; `format_review(review)`.
+Design notes: the repository area's bare `projection` signal matched
+before the indexing area's `select projection`, so a combined
+indexing/projection concern was classified as repository; the signal
+was narrowed to `projection query` (the indexing area keeps
+`select projection`). The `missing_readonly_read` predicate required
+`@Transactional(`, missing the bare `@Transactional` annotation; it was
+broadened to `@Transactional\b`. No other collisions occurred. Registry
+grew 143 -> 144 ("JPA Patterns", desc 452 chars). 35 tests; full suite
+9878 passed, 120F/9E all pre-existing env failures, zero regressions.
+Committed and pushed.

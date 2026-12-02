@@ -5672,3 +5672,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (async void, blocking on async, swallowed exceptions, new in constructors, public fields, dynamic in logic, mutable static state, string.Format in loops).
 - **`review_dotnet_code(code)`** -> frozen `DotnetReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which .NET pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 38 tests; full suite 9843, 120F/9E, zero regressions. Committed this turn.
+
+## S411 - JPA Patterns (capri_runtime/jpa_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (entity design, relationships, repository, transactions, pagination, indexing/performance, pooling/caching).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (EAGER on collections, N+1 without fetch join, SELECT * in JPQL, missing @Transactional, read paths without readOnly, Hibernate auto DDL in production, missing indexes).
+- **`review_jpa_code(code)`** -> frozen `JpaReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which JPA pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 35 tests; full suite 9878, 120F/9E, zero regressions. Committed this turn.
