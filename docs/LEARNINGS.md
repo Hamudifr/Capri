@@ -6686,3 +6686,32 @@ deterministic (a mixed compose+Dockerfile snippet correctly classifies
 compose, since it is checked first). Registry grew 133 -> 134 ("Docker
 Patterns", desc 386 chars). 32 tests; full suite 9516 passed, 120F/9E all
 pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-194 - S402 kubernetes-patterns
+Adopted ECC skill `kubernetes-patterns` (workloads, probes, resource
+management, RBAC, config/secrets, autoscaling, kubectl debugging) as a
+deterministic, tested Capri runtime module
+`capri_runtime/kubernetes_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its YAML/kubectl examples:
+- `PATTERN_AREAS` maps seven areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to workloads.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  :latest tags, empty securityContext (running as root), missing
+  resource limits, plaintext secrets in ConfigMaps, ClusterAdmin grants
+  to app SAs, PDB minAvailable: 0, and Job restartPolicy Always.
+- frozen `K8sReview(area, anti_patterns, idiom)`;
+  `review_k8s_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: two workloads signals caused substring collisions. The bare
+`service` matched inside `serviceaccount` (RBAC); the bare `replicas`
+matched inside `minreplicas` (autoscaling). Both were narrowed - `service`
+became `service `/`services`, and `replicas` became ` replicas` (leading
+space) so only standalone `replicas` matches. This is the same recurring
+rule: a bare substring signal that is a prefix/substring of a more
+specific term from another area must be narrowed. Registry grew 134 -> 135
+("Kubernetes Patterns", desc 411 chars). 34 tests; full suite 9550
+passed, 120F/9E all pre-existing env failures, zero regressions.
+Committed and pushed.

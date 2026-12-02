@@ -5609,3 +5609,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (compose in production, data without volumes, running as root, :latest tag, giant all-in-one container, secrets in docker-compose.yml).
 - **`review_docker_code(code)`** -> frozen `DockerReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Docker pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 32 tests; full suite 9516, 120F/9E, zero regressions. Committed this turn.
+
+## S402 - Kubernetes Patterns (capri_runtime/kubernetes_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (workloads, probes, resource management, RBAC, config/secrets, autoscaling, debugging).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (:latest tag, running as root, no resource limits, plaintext secrets in ConfigMaps, ClusterAdmin grants, PDB minAvailable: 0, Job restartPolicy Always).
+- **`review_k8s_code(code)`** -> frozen `K8sReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Kubernetes pattern area applies / what anti-patterns does this manifest have" become computed rule-based decisions instead of manual review. 34 tests; full suite 9550, 120F/9E, zero regressions. Committed this turn.
