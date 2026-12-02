@@ -5496,3 +5496,35 @@ classification, classify_files, library detection with version extraction, the
 four verdict branches, the full scan with counts/libraries/risks, per-module
 spec scoring, and frozen immutability). 22 tests; full suite 8346 passed,
 119F/9E all pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-156 - S364 Rules Distill
+ECC `skills/rules-distill`. Scans installed skills to extract cross-cutting
+principles and distills them into rules - appending, revising, or creating new
+rule files. The skill applies "deterministic collection + LLM judgment"; the
+adoptable deterministic core is the **candidate validation, verdict, dedup,
+merge, and reporting machinery**.
+
+- **`extraction_criteria()`** -> the four hard criteria a candidate must
+  satisfy: appears in 2+ skills, actionable do/don't form, clear violation
+  risk, and not already in rules.
+- **`validate_candidate(...)`** -> deterministically checks a candidate against
+  the criteria (the 2+ skills and actionable-form checks are mechanical; the
+  "not already in rules" semantic check is supplied as a flag).
+- **`assign_verdict(...)`** -> the six-verdict disposition: Append / Revise /
+  New Section / New File / Already Covered / Too Specific, with Too Specific
+  and Already Covered short-circuiting before the structural verdict.
+- **`dedupe_candidates(...)`** -> merges candidates sharing a principle (by
+  kebab-case ID), unioning evidence while preserving order.
+- **`merge_batches(...)`** -> cross-batch merge that re-checks the 2+ skills
+  requirement on combined evidence, so a principle found once per batch but
+  twice overall is promoted.
+- **`candidate_id(principle)`** -> derives a kebab-case candidate ID.
+- **`distillation_report(...)`** -> composes the summary table (skills/rules
+  scanned, candidate count, per-candidate principle/verdict/target/confidence).
+
+Probe confirmed all behavior groups (the four criteria, validation across
+pass/fail cases, the six verdicts and precedence, kebab-case ID derivation,
+dedup with evidence union and 3-way merging, cross-batch promotion and 1-skill
+dropping, the summary report, and frozen immutability). 30 tests; full suite
+8377 passed, 120F/9E all pre-existing env failures, zero regressions. Committed
+and pushed.

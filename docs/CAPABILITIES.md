@@ -5329,3 +5329,11 @@ run integrity.
 - **`score_module(...)`** -> four-level verdict: Core Asset / Extract & Merge / Rebuild / Deprecate.
 - **`scan_repo(paths, module_specs)`** -> full pipeline (classify, detect, score, risk highlight); **`ScanReport.format()`** -> concise summary.
 - "How much code is ours, what's third-party, and what's dead weight?" become computed rule-based decisions. 22 tests; full suite 8346, 119F/9E, zero regressions. Committed this turn.
+
+## S364 - Rules Distill (capri_runtime/rules_distill.py)
+- **`extraction_criteria()`** -> the four hard criteria: 2+ skills, actionable do/don't form, clear violation risk, not already in rules.
+- **`validate_candidate(...)`** -> deterministic per-criterion validation (2+ skills and actionable-form are mechanical; not-already-in-rules is a supplied flag).
+- **`assign_verdict(...)`** -> six-verdict disposition (Append / Revise / New Section / New File / Already Covered / Too Specific) with Too Specific and Already Covered short-circuiting.
+- **`dedupe_candidates(...)`** -> merges same-principle candidates (by kebab-case ID), unioning evidence; **`merge_batches(...)`** -> cross-batch merge re-checking the 2+ skills requirement on combined evidence.
+- **`candidate_id(principle)`** -> kebab-case candidate ID; **`distillation_report(...)`** -> summary table (skills/rules scanned, per-candidate principle/verdict/target/confidence).
+- "Which recurring principles should be promoted to rules, and how?" become computed rule-based decisions. 30 tests; full suite 8377, 120F/9E, zero regressions. Committed this turn.
