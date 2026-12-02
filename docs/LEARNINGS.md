@@ -6529,3 +6529,39 @@ specific area must use signal-specific concerns. Registry grew 128 -> 129
 ("API Design Patterns", desc 484 chars). 33 tests; full suite 9340
 passed, 121F/9E all pre-existing env failures (the 120->121 fluctuation
 is the known run-to-run drift), zero regressions. Committed and pushed.
+
+## LL-189 - S397 angular-developer
+Adopted ECC skill `angular-developer` (Angular patterns: project
+scaffolding, components, reactivity/signals, forms, dependency injection,
+routing, styling/animations, accessibility, testing, tooling) as a
+deterministic, tested Capri runtime module
+`capri_runtime/angular_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its reference pointers or prose:
+- `PATTERN_AREAS` maps ten areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to components.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  null signal form field values, field state accessed without calling the
+  field, older form API, HTML attrs on formField, inject outside injection
+  context, effect for derived state, and $parent.$index in @for.
+- frozen `AngularReview(area, anti_patterns, idiom)`;
+  `review_angular_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: signal ordering and substring collisions again — "signal
+form" matched the `signal` signals signal before forms, so FORMS is
+checked before SIGNALS. The bare `input`/`output` components signals
+matched HTML `<input>` tags, so they were narrowed to Angular-specific
+`@input`/`@output`. The `null_signal_field` predicate was initially
+`= null` but the pattern is `signal(null)`; rewritten to
+`signal\s*\(\s*(null|undefined)\s*\)`. The `field_state_no_call`
+predicate was generalized from `.field.valid` to `.\w+.(valid|...)`.
+The `older_form_api` predicate was broadened to include `fb.group`
+(formBuilder shorthand). Reused the standing pattern that a
+probe/test asserting a specific area must use signal-specific concerns
+and match the module's actual (correct) output — a review snippet
+containing `@for` is reviewed under components. Registry grew 129 -> 130
+("Angular Patterns", desc 483 chars). 35 tests; full suite 9376 passed,
+120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.

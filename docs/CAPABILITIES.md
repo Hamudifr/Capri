@@ -5574,3 +5574,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (verb in URL, singular resource, snake_case URL, 200 for everything, 200 for created, 500 for validation, large offset pagination, missing versioning, missing rate limit).
 - **`review_api_design(code)`** -> frozen `ApiDesignReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which API design pattern applies / what anti-patterns does this endpoint have" become computed rule-based decisions instead of manual review. 33 tests; full suite 9340, 121F/9E, zero regressions. Committed this turn.
+
+## S397 - Angular Patterns (capri_runtime/angular_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (projects, components, reactivity/signals, forms, dependency injection, routing, styling/animations, accessibility, testing, tooling).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (null signal field values, field state without calling the field, older form API, HTML attrs on formField, inject outside context, effect for derived state, $parent.$index in @for).
+- **`review_angular_code(code)`** -> frozen `AngularReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Angular pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 35 tests; full suite 9376, 120F/9E, zero regressions. Committed this turn.
