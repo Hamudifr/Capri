@@ -339,6 +339,8 @@ def default_registry() -> CapabilityRegistry:
          "Council four-voice decision: Architect/Skeptic/Pragmatist/Critic positions synthesized into a majority recommendation, the strongest dissent, and a skeptic premise check.", "workspace-verified"),
         ("Dual-Review Verdict Gate", "santa_method", "Agents", "Decisions & self-improvement",
          "Santa-method dual-review gate: two independent reviews ship only when both pass, otherwise merged issues drive a fix-and-re-review loop that escalates after a cap.", "workspace-verified"),
+        ("Kotlin Patterns", "kotlin_patterns", "Engineering", "—",
+         "Kotlin patterns core: classifies a concern into a pattern area (null safety, immutability, expression bodies, data classes, sealed hierarchies, scope functions, extensions, coroutines, delegation, DSL, sequences, error handling, collections), selects the recommended idiom, detects documented anti-patterns (force-unwrap !!, mutable state, GlobalScope, exception control flow, nested scope functions), and renders a deterministic review.", "workspace-verified"),
         ("Locale Key Sync Diff", "i18n_sync", "Agents", "Decisions & self-improvement",
          "i18n locale drift detection: diffs a reference locale against targets into missing, extra (orphan), and stale keys, with an overall in-sync report.", "workspace-verified"),
         ("Hookify Rule Engine", "hookify_rules", "Agents", "Decisions & self-improvement",
