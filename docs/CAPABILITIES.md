@@ -5560,3 +5560,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (select-all columns, N+1 queries, in-memory rate limiting, missing cache invalidation, missing auth, broad error swallow, unstructured logging).
 - **`review_backend_code(code)`** -> frozen `BackendReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which backend pattern applies / what anti-patterns does this server code have" become computed rule-based decisions instead of manual review. 31 tests; full suite 9278, 120F/9E, zero regressions. Committed this turn.
+
+## S395 - PostgreSQL Patterns (capri_runtime/postgres_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (query optimization, schema design, indexing, Row Level Security, connection pooling, configuration).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (unindexed foreign keys, varchar for strings, timestamp without timezone, float for money, offset pagination, missing RLS policy, missing statement timeout).
+- **`review_postgres_code(code)`** -> frozen `PostgresReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which PostgreSQL pattern applies / what anti-patterns does this SQL have" become computed rule-based decisions instead of manual review. 30 tests; full suite 9308, 120F/9E, zero regressions. Committed this turn.

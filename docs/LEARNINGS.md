@@ -6465,3 +6465,32 @@ that a review snippet with no explicit area keyword defaults to
 api_design. Registry grew 126 -> 127 ("Backend Patterns", desc 478
 chars). 31 tests; full suite 9278 passed, 120F/9E all pre-existing env
 failures, zero regressions. Committed and pushed.
+
+## LL-187 - S395 postgres-patterns
+Adopted ECC skill `postgres-patterns` (PostgreSQL patterns: query
+optimization, schema design, indexing, Row Level Security, connection
+pooling, configuration) as a deterministic, tested Capri runtime module
+`capri_runtime/postgres_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its SQL examples or tables:
+- `PATTERN_AREAS` maps six areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to query_optimization.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  unindexed foreign keys, varchar-for-strings, timestamp-without-tz,
+  float-for-money, offset pagination, missing RLS policy, and missing
+  statement timeout.
+- frozen `PostgresReview(area, anti_patterns, idiom)`;
+  `review_postgres_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: reused the standing pattern that a probe/test asserting a
+specific area must use signal-specific concerns and match the module's
+actual (correct) output. A review snippet containing `bigint` is reviewed
+under schema_design (the schema signal), not the query default. The
+`timestamp_no_tz` predicate uses a negative lookahead
+`\btimestamp\b(?!\s*(tz|with\s+time\s+zone))` so `timestamptz` and
+`timestamp with time zone` are not flagged. Registry grew 127 -> 128
+("PostgreSQL Patterns", desc 430 chars). 30 tests; full suite 9308
+passed, 120F/9E all pre-existing env failures, zero regressions.
+Committed and pushed.
