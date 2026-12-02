@@ -345,6 +345,8 @@ def default_registry() -> CapabilityRegistry:
          "Network-config pre-flight core: dangerous-command detection, duplicate-IP and subnet-overlap checks, VTY management-plane checks, security hygiene, and stale ACL/route-map/prefix-list references.", "workspace-verified"),
         ("Network Interface Health", "network_interface_health", "Infrastructure", "Infrastructure & operations",
          "Interface-health core: parses show-interfaces blocks into per-port counters (status, protocol, duplex, speed, input/output errors, CRC), classifies each interface critical/warning/ok, computes counter trends between baseline and current snapshots, and renders a health report.", "workspace-verified"),
+        ("Network BGP Diagnostics", "network_bgp_diagnostics", "Infrastructure", "Infrastructure & operations",
+         "BGP diagnostics core: parses show-bgp-summary output into neighbor rows, interprets each neighbor state (Established/Active/Connect/OpenSent/OpenConfirm/Idle) with deterministic first-check guidance, builds token-bounded AS-path regexes, classifies neighbors established/transport/policy/idle, and renders a read-only triage report.", "workspace-verified"),
         ("Open-Source Pipeline", "opensource_pipeline", "Security", "Security & release",
          "Open-release sanitization core: secret/PII/internal-reference scans, dangerous-file detection, config-completeness warnings, and a PASS/FAIL release verdict over an in-memory file map.", "workspace-verified"),
         ("Parallel Execution Optimizer", "parallel_execution_optimizer", "Agents", "Decisions & self-improvement",
