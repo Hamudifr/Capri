@@ -6061,3 +6061,26 @@ lenses incl. the default, score bands at every threshold, the cap logic incl.
 no-caps, below-cap, and 69-wins-over-84, the full capped audit + report, the
 strong audit, and frozen immutability). 19 tests; full suite 8835 passed,
 120F/9E all pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-174 - S382 typescript-patterns
+Adopted ECC skill `typescript-patterns` (strict, type-safe, maintainable
+TypeScript patterns) as a deterministic, tested Capri runtime module
+`capri_runtime/typescript_patterns.py`. The skill's adoptable core is the
+**classification / idiom-selection / anti-pattern-detection / review**
+machinery, not its code examples or prose:
+- `PATTERN_AREAS` maps ten areas (strictness, type_design, narrowing,
+  error_handling, async, modules, dependencies, performance, type_testing,
+  null_undefined); `classify_pattern_area(concern)` keyword-matches and
+  defaults to `type_design`.
+- `IDIOMS` / `select_idiom(area)` return the recommended idiom per area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect `any` as a speed
+  hack, enum usage, silent catch, promise chains, and barrel exports.
+- frozen `TypeScriptReview(area, anti_patterns, idiom)`;
+  `review_typescript_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: classification is order-sensitive — the `catch` signal maps to
+`error_handling` and wins over the `export` module signal, so a snippet with
+both is reviewed under error handling (this is correct, and a probe that
+assumed otherwise was corrected, not the module). Registry grew 114 -> 115
+("TypeScript Patterns"). 31 tests; full suite 8866 passed, 120F/9E all
+pre-existing env failures, zero regressions. Committed and pushed.

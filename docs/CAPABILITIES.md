@@ -5469,3 +5469,10 @@ run integrity.
 - **`apply_caps(score, cap69_flags, cap84_flags)`** -> deterministic hard caps (69 critical, 84 CI/test).
 - **`audit_production(...)`** -> capped score + band + blockers/fixes; **`format_report(report)`** -> renders the recommendation.
 - "Is this production-ready / what breaks in prod" become computed rule-based decisions instead of ad-hoc judgment. 19 tests; full suite 8835, 120F/9E, zero regressions. Committed this turn.
+
+## S382 - TypeScript Patterns (capri_runtime/typescript_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (strictness, type design, narrowing, error handling, async, modules, dependencies, performance, type testing, null/undefined).
+- **`select_idiom(area)`** -> recommended idiom for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (any-as-speed-hack, enum usage, silent catch, promise chains, barrel exports).
+- **`review_typescript_code(code)`** -> frozen `TypeScriptReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which TypeScript pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 31 tests; full suite 8866, 120F/9E, zero regressions. Committed this turn.
