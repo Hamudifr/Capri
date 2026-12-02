@@ -5777,3 +5777,35 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (Android framework in domain, entities/DTOs exposed to UI, business logic in ViewModels, GlobalScope/unstructured coroutines, fat repositories, circular module dependencies).
 - **`review_android_clean_architecture(code)`** -> frozen `AndroidCleanArchitectureReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Android/KMP Clean Architecture area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 33 tests; full suite 10343, 120F/9E, zero regressions. Committed this turn.
+
+## S426 - C++ Testing Patterns (capri_runtime/cpp_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> testing area (TDD, fixtures, mocks vs fakes, CTest, coverage, sanitizers).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (real time/network deps, sleeps, fixed temp paths, over-mocking value objects, brittle log matching, non-deterministic seeds).
+- **`review_cpp_testing_code(code)`** -> frozen `CppTestingReview`; **`format_review(review)`** renders it.
+
+## S427 - C# Testing Patterns (capri_runtime/csharp_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> testing area (AAA, parameterized, mocking, integration, builders, organization).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (implementation details, shared mutable state, Thread.Sleep async, ignoring CancellationToken, over-mocking, brittle assertions).
+- **`review_csharp_testing_code(code)`** -> frozen `CSharpTestingReview`; **`format_review(review)`** renders it.
+
+## S428 - F# Testing Patterns (capri_runtime/fsharp_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> testing area (unit, assertions, property, mocking, integration, organization).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (implementation details, mutable shared state, Thread.Sleep async, sprintf assertions, ignoring CancellationToken, skipped property tests).
+- **`review_fsharp_testing_code(code)`** -> frozen `FSharpTestingReview`; **`format_review(review)`** renders it.
+
+## S429 - Go Testing Patterns (capri_runtime/golang_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> testing area (TDD, table-driven, subtests, helpers, golden files, mocking, benchmarks/fuzzing).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (real time/network deps, sleeps, shared state, implementation details, brittle assertions, non-deterministic seeds).
+- **`review_golang_testing_code(code)`** -> frozen `GoTestingReview`; **`format_review(review)`** renders it.
+
+## S430 - Python Testing Patterns (capri_runtime/python_testing_patterns.py)
+- **`classify_pattern_area(concern)`** -> testing area (TDD, fixtures, parametrization, mocking, markers, coverage).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (implementation details, shared mutable state, sleeps, real time/network deps, over-mocking, brittle assertions).
+- **`review_python_testing_code(code)`** -> frozen `PythonTestingReview`; **`format_review(review)`** renders it.
+
+- Each converts "which testing area applies / what anti-patterns does this test code have" into computed rule-based decisions. 65 tests total; full suite 10408, 120F/9E, zero regressions. Committed this turn.

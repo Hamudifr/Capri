@@ -7413,3 +7413,36 @@ helper counting lines after the first `class` line. Registry grew
 157 -> 158 ("Android Clean Architecture Patterns", desc 451 chars). 33
 tests; full suite 10343 passed, 120F/9E all pre-existing env failures,
 zero regressions. Committed and pushed.
+
+## LL-218 - S426-S430 five language testing-pattern skills
+Adopted five ECC testing skills as deterministic, tested Capri runtime
+modules, each following the classification / idiom selection /
+anti-pattern detection / review model:
+- `cpp_testing_patterns` (S426) - GoogleTest/GoogleMock, CMake/CTest,
+  coverage, sanitizers. Areas: TDD, fixtures, mocks vs fakes, CTest,
+  coverage, sanitizers.
+- `csharp_testing_patterns` (S427) - xUnit, FluentAssertions,
+  NSubstitute, integration tests. Areas: AAA, parameterized, mocking,
+  integration, builders, organization.
+- `fsharp_testing_patterns` (S428) - xUnit/FsUnit/Unquote/FsCheck.
+  Areas: unit, assertions, property, mocking, integration,
+  organization.
+- `golang_testing_patterns` (S429) - table-driven, subtests, helpers,
+  golden files, mocking, benchmarks/fuzzing.
+- `python_testing_patterns` (S430) - pytest fixtures, parametrization,
+  mocking, markers, coverage.
+Design notes: the shared anti-pattern set (testing implementation
+details, shared mutable state, sleeps for sync, real time/network
+deps, over-mocking, brittle assertions) is expressed per-language with
+language-specific tokens. Key fixes: bare classification signals
+collided with substrings - fsharp's `fact` matched inside
+"webapplicationfactory" and csharp's `act` matched inside "factory";
+both were replaced with specific signals (`xunit`; removed bare `act`,
+keeping `arrange`/`assert`/`aaa`). cpp's `non_deterministic_seeds`
+regex was fixed to match `srand(...)` without a trailing paren
+requirement, and `brittle_string_matching` now allows content between
+the assertion and the quoted string. csharp's `over_mocking` and
+`brittle_assertions` regexes were widened to match `Should().Be(...)`
+style calls. Registry grew 158 -> 163. 65 tests; full suite 10408
+passed, 120F/9E all pre-existing env failures, zero regressions.
+Committed and pushed.
