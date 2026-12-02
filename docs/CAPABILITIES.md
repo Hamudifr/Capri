@@ -5387,3 +5387,11 @@ run integrity.
 - **`COVERAGE_TARGETS` / `check_coverage(coverage, code_type)`** -> critical 100% / public API 90% / general 80% / generated excluded.
 - **`plan_test(...)`** -> deterministic test plan (type, assertions, TDD phase); **`organize_tests(tests)`** -> group by type; **`format_plan(tests)`** -> render the plan.
 - "Plan and classify Rust tests deterministically" become computed rule-based decisions. 35 tests; full suite 8604, 120F/9E, zero regressions. Committed this turn.
+
+## S371 - Redis Patterns (capri_runtime/redis_patterns.py)
+- **`DATA_STRUCTURE_MAP` / `select_structure(use_case)`** -> string/hash/sorted_set/set/list/stream/hyperloglog for a use case.
+- **`select_cache_strategy(requirements)`** -> cache-aside vs write-through; **`select_rate_limit_algo(requirements)`** -> fixed vs sliding window.
+- **`select_eviction_policy(workload)`** -> noeviction / allkeys-lru / volatile-lru / allkeys-lfu / volatile-ttl.
+- **`validate_key(key)`** -> key-naming convention validation; **`suggest_ttl(data_type)`** -> TTL suggestion.
+- **`detect_anti_pattern(usage)`** -> anti-pattern detection; **`plan_redis_usage(...)`** -> deterministic Redis usage plan; **`format_plan(plan)`** -> renders it.
+- "Choose and validate Redis patterns deterministically" become computed rule-based decisions. 34 tests; full suite 8638, 120F/9E, zero regressions. Committed this turn.

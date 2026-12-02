@@ -5730,3 +5730,35 @@ coverage gate across all code types incl. the excluded generated case, test
 planning with fallbacks, type grouping, the plan renderer with ordering, and
 frozen immutability). 35 tests; full suite 8604 passed, 120F/9E all
 pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-163 - S371 Redis Patterns
+ECC `skills/redis-patterns`. A quick reference for Redis best practices across
+caching strategies, distributed locks, rate limiting, pub/sub, and connection
+management. The adoptable deterministic core is the **selection, validation,
+and planning machinery**.
+
+- **`DATA_STRUCTURE_MAP` / `select_structure(use_case)`** -> the Redis data
+  structure for a use case (string/hash/sorted set/set/list/stream/HLL), with
+  normalization and a string default for unknown cases.
+- **`CACHE_STRATEGIES` / `select_cache_strategy(requirements)`** -> cache-aside
+  (read-heavy, tolerate staleness) vs write-through (strong consistency).
+- **`RATE_LIMIT_ALGORITHMS` / `select_rate_limit_algo(requirements)`** -> fixed
+  window (low-traffic) vs sliding window (accurate per-user throttling).
+- **`EVICTION_POLICIES` / `select_eviction_policy(workload)`** -> the
+  maxmemory-policy best fit (noeviction / allkeys-lru / volatile-lru /
+  allkeys-lfu / volatile-ttl).
+- **`KEY_NAMING_PATTERNS` / `validate_key(key)`** -> key-naming convention
+  validation (resource:id:field, namespace:resource:id, resource:date).
+- **`TTL_STRATEGY` / `suggest_ttl(data_type)`** -> suggested TTL (session
+  24h, api cache 15m, rate limit = match window, etc.).
+- **`ANTI_PATTERNS` / `detect_anti_pattern(usage)`** -> anti-pattern detection
+  (no TTL, KEYS *, large blobs, single Redis, FLUSHALL).
+- **`RedisPlan` / `plan_redis_usage(...)`** -> composes a deterministic Redis
+  usage plan combining all selections; **`format_plan(plan)`** -> renders it.
+
+Probe confirmed all behavior groups (structure selection across use cases,
+cache/rate-limit/eviction selection, key validation, TTL suggestions,
+anti-pattern detection, the full plan composition, the plan renderer incl. the
+match-window and anti-pattern-warning cases, and frozen immutability). 34
+tests; full suite 8638 passed, 120F/9E all pre-existing env failures, zero
+regressions. Committed and pushed.
