@@ -5417,3 +5417,10 @@ run integrity.
 - **`counter_trend(baseline, current)`** -> counter increments between snapshots.
 - **`evaluate_interfaces(interfaces)`** -> per-interface findings; **`format_report(findings)`** -> renders the report with a summary.
 - "Assess interface health from counters" become computed rule-based decisions instead of manual reading. 14 tests; full suite 8697, 120F/9E, zero regressions. Committed this turn.
+
+## S375 - Network BGP Diagnostics (capri_runtime/network_bgp_diagnostics.py)
+- **`parse_bgp_summary(raw)`** -> parses `show bgp summary` into neighbor rows (neighbor, remote_as, state, prefixes_received, uptime).
+- **`interpret_state(state, prefixes_received)`** -> deterministic first-check guidance per BGP state.
+- **`as_path_token_regex(asn)`** -> token-bounded (`_65001_`) AS-path regex.
+- **`diagnose_bgp(rows)`** -> per-neighbor triage (established/transport/policy/idle); **`format_report(diagnoses)`** -> renders the report.
+- "Triage a BGP neighbor state" become computed rule-based decisions instead of manual reading. 18 tests; full suite 8714, 120F/9E, zero regressions. Committed this turn.

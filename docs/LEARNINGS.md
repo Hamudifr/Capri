@@ -5848,3 +5848,34 @@ critical/warning/ok cases, counter trends with and without increments, the
 full report with summary, the empty report, and frozen immutability). 14
 tests; full suite 8697 passed, 120F/9E all pre-existing env failures, zero
 regressions. Committed and pushed.
+
+## LL-167 - S375 Network BGP Diagnostics
+ECC `skills/network-bgp-diagnostics`. Read-only BGP troubleshooting for neighbor
+state, route exchange, prefix policy, AS path inspection, and safe evidence
+collection. The skill ships an exact `show bgp summary` parser, a state
+interpretation table, and AS-path regex guidance; the adoptable deterministic
+core is the **parsing, state interpretation, AS-path regex, and triage
+machinery**.
+
+- **`parse_bgp_summary(raw)`** -> parsed neighbor rows (neighbor, remote_as,
+  state, prefixes_received, uptime). An Established row's final column is a
+  numeric prefix count (state=Established, prefixes_received=int); any other
+  state is captured as the state string with prefixes_received None.
+- **`STATE_INTERPRETATION` / `interpret_state(state, prefixes_received)`** ->
+  deterministic first-check guidance per state; an Established state with zero
+  prefixes narrows to inbound-policy/max-prefix/advertised-route/AFI-SAFI
+  checks.
+- **`as_path_token_regex(asn)`** -> token-bounded AS-path regex (`_65001_`
+  style); the `_` delimiter avoids matching longer ASNs or unrelated text that
+  a plain `65001` substring would hit.
+- **`diagnose_bgp(rows)`** -> per-neighbor `BgpNeighbor` triage classified
+  established / transport / policy / idle; **`format_report(diagnoses)`** ->
+  renders the read-only triage report.
+
+Probe confirmed all behavior groups (parsing Established-with-prefixes,
+state-string, and Established-with-zero cases, state interpretation incl. the
+zero-prefix and unknown-state branches, the token-bounded AS-path regex
+matching and rejecting longer ASNs, the full diagnose + report pipeline with
+summary, the empty report, and frozen immutability). 18 tests; full suite 8714
+passed, 120F/9E pre-existing env failures (one env test fluctuates run-to-run),
+zero regressions from this module. Committed and pushed.
