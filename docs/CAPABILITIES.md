@@ -5749,3 +5749,10 @@ run integrity.
 - **`detect_anti_pattern(text)`** -> documented anti-patterns (committing API keys/config files, missing UI library selection, extracting shared components without reuse, committing customer screenshots, unpinned converter version, mismatched CSS units).
 - **`review_ui_to_vue(text)`** -> frozen `UiToVueReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which UI-to-Vue conversion step applies / what anti-patterns does this conversion flow have" become computed rule-based decisions instead of manual review. 34 tests; full suite 10210, 120F/9E, zero regressions. Committed this turn.
+
+## S422 - Next.js & Turbopack Patterns (capri_runtime/nextjs_turbopack_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (bundler selection, file-system caching, dev startup/HMR, bundle analysis, middleware file naming).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(text)`** -> documented anti-patterns (flagging proxy.ts as misnamed, disabling Turbopack unnecessarily, clearing the cache unnecessarily, recommending middleware.ts on Next.js 16+, using webpack in dev without a reason, disabling Turbopack on Next.js 16+).
+- **`review_nextjs_turbopack(text)`** -> frozen `NextjsTurbopackReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Next.js/Turbopack area applies / what anti-patterns does this guidance have" become computed rule-based decisions instead of manual review. 31 tests; full suite 10241, 120F/9E, zero regressions. Committed this turn.

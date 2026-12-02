@@ -7292,3 +7292,32 @@ library is imported but no `--ui <lib>` selection is present. The
 `@1.0.2`). Registry grew 153 -> 154 ("UI To Vue Patterns", desc 483
 chars). 34 tests; full suite 10210 passed, 120F/9E all pre-existing env
 failures, zero regressions. Committed and pushed.
+
+## LL-214 - S422 nextjs-turbopack
+Adopted ECC skill `nextjs-turbopack` (Next.js 16+ and Turbopack:
+incremental Rust bundling, file-system caching, dev startup/HMR,
+bundler tradeoffs, and the middleware.ts -> proxy.ts filename change)
+as a deterministic, tested Capri runtime module
+`capri_runtime/nextjs_turbopack_patterns.py`. The adoptable core is the
+**classification / idiom selection / anti-pattern detection / review**
+machinery:
+- `PATTERN_AREAS` maps five areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to bundler_selection.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(text)` detect flagging proxy.ts
+  as misnamed, disabling Turbopack unnecessarily, clearing the cache
+  unnecessarily, recommending middleware.ts on Next.js 16+, using
+  webpack in dev without a reason, and disabling Turbopack on Next.js
+  16+.
+- frozen `NextjsTurbopackReview(area, anti_patterns, idiom)`;
+  `review_nextjs_turbopack(text)`; `format_review(review)`.
+Design notes: each anti-pattern has a positive control (a justified
+case) to avoid false positives — disabling Turbopack with a documented
+bug/plugin reason, clearing the cache when corrupt/stale, and
+middleware.ts on pre-Next.js-16 are all correctly not flagged. The
+registry description needed a one-character trim to stay under the
+500-char limit. Registry grew 154 -> 155 ("Next.js & Turbopack
+Patterns", desc 495 chars). 31 tests; full suite 10241 passed,
+120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.
