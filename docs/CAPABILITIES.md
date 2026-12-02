@@ -5511,3 +5511,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (bang operator, late overuse, BuildContext after await, widget-as-private-method, unscoped rebuilds).
 - **`review_dart_code(code)`** -> frozen `DartReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Dart/Flutter pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 36 tests; full suite 9035, 120F/9E, zero regressions. Committed this turn.
+
+## S388 - Vue Patterns (capri_runtime/vue_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (project structure, component architecture, composables, state management, router, template patterns, performance, testing, Nuxt patterns, Vue 3.5 APIs).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (destructured defineProps, v-if+v-for, index keys, mutating props, v-html, mixins, Options API, watcher without cleanup).
+- **`review_vue_code(code)`** -> frozen `VueReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Vue pattern applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 40 tests; full suite 9075, 120F/9E, zero regressions. Committed this turn.

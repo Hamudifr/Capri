@@ -6234,3 +6234,35 @@ snippet containing `stream` (async signal) is reviewed under async, not
 navigation. Registry grew 119 -> 120 ("Dart/Flutter Patterns"). 36 tests;
 full suite 9035 passed, 120F/9E all pre-existing env failures, zero
 regressions. Committed and pushed.
+
+## LL-180 - S388 vue-patterns
+Adopted ECC skill `vue-patterns` (Vue 3 Composition API, component
+architecture, reactivity, Pinia state management, Vue Router, Nuxt SSR,
+Vue 3.5 APIs) as a deterministic, tested Capri runtime module
+`capri_runtime/vue_patterns.py`. The skill's adoptable core is the
+**classification / idiom (technique) selection / anti-pattern detection /
+review** machinery, not its code examples or prose:
+- `PATTERN_AREAS` maps ten areas (project_structure, component_architecture,
+  composables, state_management, router, template_patterns, performance,
+  testing, nuxt_patterns, vue35_apis);
+  `classify_pattern_area(concern)` keyword-matches and defaults to
+  `component_architecture`.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique for
+  each area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates over code to
+  detect destructured defineProps, v-if + v-for on one element, index
+  keys, mutating props, v-html with user content, mixins, Options API, and
+  watchers without cleanup.
+- frozen `VueReview(area, anti_patterns, idiom)`;
+  `review_vue_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: substring-signal collisions dominated this adoption —
+`shallowref` contains `ref` (state), `usetemplateref` contains `template`
+(template), and `component test` / `lazy route` contain `component` /
+`route`, so the state `ref` signal was space-prefixed (" ref"), the
+template signal was narrowed to "template pattern"/"template syntax", and
+probe concerns were made signal-specific. Both collision fixes are locked
+in by dedicated tests (`shallowref` -> performance, `usetemplateref` ->
+vue35_apis). Registry grew 120 -> 121 ("Vue Patterns"). 40 tests; full
+suite 9075 passed, 120F/9E all pre-existing env failures, zero
+regressions. Committed and pushed.
