@@ -5637,3 +5637,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (N+1 queries, missing select_related, logic in views, missing indexes, uncached expensive queries, broad exception handling, hardcoded SECRET_KEY).
 - **`review_django_code(code)`** -> frozen `DjangoReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Django pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 37 tests; full suite 9656, 120F/9E, zero regressions. Committed this turn.
+
+## S406 - Spring Boot Patterns (capri_runtime/springboot_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (REST API, repository, service layer, DTOs/validation, caching, async processing, logging, production defaults).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (logic in controllers, field injection, missing @Transactional, trusting X-Forwarded-For, broad exceptions without logging, missing validation, missing cache eviction).
+- **`review_springboot_code(code)`** -> frozen `SpringBootReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which Spring Boot pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 37 tests; full suite 9693, 120F/9E, zero regressions. Committed this turn.

@@ -6801,3 +6801,31 @@ required a trailing dot (`.\w+.\w+.`) which failed to match
 collisions occurred. Registry grew 137 -> 138 ("Django Patterns", desc
 408 chars). 37 tests; full suite 9656 passed, 120F/9E all pre-existing
 env failures, zero regressions. Committed and pushed.
+
+## LL-198 - S406 springboot-patterns
+Adopted ECC skill `springboot-patterns` (REST API structure, repository
+pattern, service layer with transactions, DTOs/validation, exception
+handling, caching, async processing, logging, middleware, pagination,
+retry, rate limiting, production defaults) as a deterministic, tested
+Capri runtime module `capri_runtime/springboot_patterns.py`. The adoptable
+core is the **classification / idiom selection / anti-pattern detection /
+review** machinery:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to rest_api.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect logic in
+  controllers, field injection, missing @Transactional, trusting
+  X-Forwarded-For, broad exceptions without logging, missing validation,
+  and missing cache eviction.
+- frozen `SpringBootReview(area, anti_patterns, idiom)`;
+  `review_springboot_code(code)`; `format_review(review)`.
+Design notes: the initial `logic_in_controller` predicate matched repo
+calls anywhere in the file, so a thin controller plus a service below it
+was wrongly flagged. The predicate was made line-scoped to the controller
+class body: it tracks the @Controller/@RestController annotation through
+the class declaration and stops at the next top-level class, checking
+only for direct repo/.save/.delete calls within the controller. No other
+collisions occurred. Registry grew 138 -> 139 ("Spring Boot Patterns",
+desc 453 chars). 37 tests; full suite 9693 passed, 120F/9E all pre-existing
+env failures, zero regressions. Committed and pushed.
