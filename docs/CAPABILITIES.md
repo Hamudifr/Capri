@@ -5707,3 +5707,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (mutableStateOf in a ViewModel, NavController passed into a composable, heavy computation in a composable, LaunchedEffect(Unit) as a ViewModel-init substitute, unstable objects in parameters).
 - **`review_compose_code(code)`** -> frozen `ComposeReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Compose pattern area applies / what anti-patterns does this UI code have" become computed rule-based decisions instead of manual review. 30 tests; full suite 10010, 120F/9E, zero regressions. Committed this turn.
+
+## S416 - React Performance Patterns (capri_runtime/react_performance_patterns.py)
+- **`classify_pattern_area(concern)`** -> priority category (waterfalls, bundle size, server-side, client fetching, re-render, rendering, JS micro-perf, advanced).
+- **`select_idiom(area)`** -> recommended technique for a category.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (sequential await waterfalls, barrel imports, mutable module-level state, components defined inside components, non-primitive effect deps, `&&` conditional that renders zero).
+- **`review_react_performance_code(code)`** -> frozen `ReactPerfReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which React performance category applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 10044, 120F/9E, zero regressions. Committed this turn.

@@ -7108,3 +7108,35 @@ an earlier `onClick`-based exemption caused false negatives and was
 removed. Registry grew 147 -> 148 ("Compose Multiplatform Patterns",
 desc 487 chars). 30 tests; full suite 10010 passed, 120F/9E all
 pre-existing env failures, zero regressions. Committed and pushed.
+
+## LL-208 - S416 react-performance
+Adopted ECC skill `react-performance` (React 18/19 + Next.js
+performance patterns across eight priority categories: waterfalls,
+bundle size, server-side, client fetching, re-render, rendering, JS
+micro-perf, advanced) as a deterministic, tested Capri runtime module
+`capri_runtime/react_performance_patterns.py`. The adoptable core is
+the **classification / idiom selection / anti-pattern detection /
+review** machinery:
+- `PATTERN_AREAS` maps eight priority categories;
+  `classify_pattern_area(concern)` keyword-matches and defaults to
+  waterfalls.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  category.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` detect sequential
+  await waterfalls, barrel imports, mutable module-level state,
+  components defined inside components, non-primitive effect deps, and
+  `&&` conditional that renders zero.
+- frozen `ReactPerfReview(area, anti_patterns, idiom)`;
+  `review_react_performance_code(code)`; `format_review(review)`.
+Design notes: one predicate refinement. The initial `barrel_import`
+regex tried to distinguish barrel vs direct imports by path shape, which
+is fragile; it was replaced with a robust heuristic: a named import
+listing 2+ names from a single source is the barrel-import smell. The
+`nonprimitive_effect_deps` predicate originally could not cross the
+`)` in an effect body (`useEffect(() => {...}, [{...}])`); it was
+rewritten to scan for a dependency array containing an object literal
+via a lazy `[\s\S]*?` bridge. No keyword collisions occurred among the
+eight categories. Registry grew 148 -> 149 ("React Performance
+Patterns", desc 468 chars). 34 tests; full suite 10044 passed,
+120F/9E all pre-existing env failures, zero regressions. Committed and
+pushed.
