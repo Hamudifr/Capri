@@ -6743,3 +6743,34 @@ collisions occurred this iteration; the concern strings were kept
 signal-specific. Registry grew 135 -> 136 ("Terraform Patterns", desc
 474 chars). 35 tests; full suite 9585 passed, 120F/9E all pre-existing
 env failures, zero regressions. Committed and pushed.
+
+## LL-196 - S404 fastapi-patterns
+Adopted ECC skill `fastapi-patterns` (project structure, app factory,
+configuration, Pydantic schemas, dependency injection, router/endpoint
+design, service layer, testing) as a deterministic, tested Capri runtime
+module `capri_runtime/fastapi_patterns.py`. The skill's adoptable core is
+the **classification / idiom (technique) selection / anti-pattern
+detection / review** machinery, not its Python examples:
+- `PATTERN_AREAS` maps eight areas; `classify_pattern_area(concern)`
+  keyword-matches and defaults to project_structure.
+- `IDIOMS` / `select_idiom(area)` return the recommended technique per
+  area.
+- `ANTI_PATTERNS` / `detect_anti_pattern(code)` use predicates to detect
+  business logic in handlers, sync DB calls in async routes, missing
+  response_model, missing deterministic ordering, broad exception
+  handling, and auth/authz conflation.
+- frozen `FastAPIReview(area, anti_patterns, idiom)`;
+  `review_fastapi_code(code)` combines classification + detection;
+  `format_review(review)` renders the report.
+Design notes: the testing signal `dependency` collided with the deps
+area's `dependency` signal (testing is checked after deps), so the
+testing signal was narrowed to drop the bare `dependency`. The
+`sync_db_in_async` predicate's `Session = Depends` matched inside
+`AsyncSession = Depends` (substring); a negative lookbehind
+`(?<!Async)Session` was added so only sync sessions are flagged. The
+probe's review snippet was made router-focused (without `get_db`) so
+the area classification is deterministic - a snippet mixing router and
+deps signals correctly classifies deps, since deps is checked first.
+Registry grew 136 -> 137 ("FastAPI Patterns", desc 464 chars). 34 tests;
+full suite 9618 passed, 121F/9E all pre-existing env failures (drift
+from 120), zero regressions in touched modules. Committed and pushed.

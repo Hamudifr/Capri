@@ -5623,3 +5623,10 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (apply without saved plan, -auto-approve, local state, one huge state, secrets in .tf/.tfvars, unpinned providers/modules, count over a list, routine -target, editing state by hand, locking disabled).
 - **`review_terraform_code(code)`** -> frozen `TerraformReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
 - "Which Terraform pattern area applies / what anti-patterns does this config have" become computed rule-based decisions instead of manual review. 35 tests; full suite 9585, 120F/9E, zero regressions. Committed this turn.
+
+## S404 - FastAPI Patterns (capri_runtime/fastapi_patterns.py)
+- **`classify_pattern_area(concern)`** -> pattern area (project structure, app factory, configuration, Pydantic schemas, dependency injection, router/endpoints, service layer, testing).
+- **`select_idiom(area)`** -> recommended technique for an area.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (business logic in handlers, sync DB calls in async routes, missing response_model, missing deterministic ordering, broad exception handling, auth/authz conflation).
+- **`review_fastapi_code(code)`** -> frozen `FastAPIReview` (area + anti-patterns + idiom); **`format_review(review)`** -> renders the report.
+- "Which FastAPI pattern area applies / what anti-patterns does this code have" become computed rule-based decisions instead of manual review. 34 tests; full suite 9618, 121F/9E, zero regressions in touched modules. Committed this turn.
