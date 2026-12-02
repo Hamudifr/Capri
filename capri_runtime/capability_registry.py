@@ -367,6 +367,8 @@ def default_registry() -> CapabilityRegistry:
          "Freight-exception core: three-axis severity classification, eat-the-cost vs fight-the-claim thresholds, escalation triggers, and priority sequencing.", "workspace-verified"),
         ("MCP Dependency Review", "mcp_dependency_review", "Agents", "Decisions & self-improvement",
          "MCP config review core: static classification of package/image selectors (SAFE/HIGH/MEDIUM/REVIEW) and package extraction from runner commands, without executing servers.", "workspace-verified"),
+        ("NestJS Patterns", "nestjs_patterns", "Engineering", "—",
+         "NestJS architecture patterns core: classifies a concern into a pattern area (structure, bootstrap/validation, modules/controllers/providers, DTO validation, auth/guards, exception filters, config, persistence, testing, production defaults), selects the recommended technique, detects documented anti-patterns (missing global validation, entity leak, logic in controllers, public API without auth, per-route validation, controller transactions), and renders a deterministic review.", "workspace-verified"),
         ("Network Config Validation", "network_config_validation", "Infrastructure", "Infrastructure & operations",
          "Network-config pre-flight core: dangerous-command detection, duplicate-IP and subnet-overlap checks, VTY management-plane checks, security hygiene, and stale ACL/route-map/prefix-list references.", "workspace-verified"),
         ("Network Interface Health", "network_interface_health", "Infrastructure", "Infrastructure & operations",
