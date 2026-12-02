@@ -291,6 +291,8 @@ def default_registry() -> CapabilityRegistry:
          "Security-hardening checklist audit: controls carry severity and a required flag, evaluated against settings into pass/fail/warn statuses, a hardening score, and a secure/partial/hardening-needed verdict.", "workspace-verified"),
         ("Safety Guard", "safety_guard", "Security", "Security & safety",
          "Destructive-operation guard: scans shell commands against a watchlist (rm -rf, git push --force, DROP TABLE, chmod 777, --no-verify, etc.) for confirmation, enforces a write-allowed directory tree (Freeze scope), and combines both into a unified safe/destructive/blocked verdict.", "workspace-verified"),
+        ("Skill Comply", "skill_comply", "Agents", "Compliance & verification",
+         "Automated skill-compliance measurement: extracts an expected behavioral sequence from a markdown spec, generates scenarios at three prompt-strictness levels (supportive/neutral/competing) to measure prompt independence, classifies captured tool calls against spec steps (LLM hook injectable), checks temporal ordering, and reports compliance rates with full tool-call timelines.", "workspace-verified"),
         ("Four-Lens Team Review Synthesis", "dev_team_review", "Agents", "Decisions & self-improvement",
          "Dev-team four-lens review: PM/Architect/Developer/QA persona reviews synthesized into consensus concerns, with a concern raised by 3+ roles flagged as a blocking issue.", "workspace-verified"),
         ("Council Verdict Synthesis", "council_verdict", "Agents", "Decisions & self-improvement",
