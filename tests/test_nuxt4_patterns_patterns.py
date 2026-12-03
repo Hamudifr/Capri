@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['hydration mismatches between server and client output', 'heavy components loaded eagerly without lazy loading', 'data fetched unsafely causing ssr issues', 'client-only code executed during server-side rendering', 'route rules not configured for proxy or redirects', 'bundle unoptimized without code splitting or lazy loading'])
     review = m.review_nuxt4_patterns_code(code)
-    assert set(review.anti_patterns) == {'missing_route_rules', 'missing_lazy', 'unsafe_fetch', 'no_bundle_opt', 'hydration_mismatch', 'client_only_ssr'}
+    assert set(review.anti_patterns) == {'missing_route_rules', 'hydration_mismatch', 'unsafe_fetch', 'no_bundle_opt', 'client_only_ssr', 'missing_lazy'}

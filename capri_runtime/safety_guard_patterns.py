@@ -1,0 +1,159 @@
+"""Safety Guard patterns core (S736).
+
+Deterministic, stdlib-only model of ECC's `safety-guard` skill: Guard against destructive operations with careful confirmation, freeze directory locks, and combined guard mode plus advisory enforcement and unlock control The adoptable
+deterministic core is the **classification, idiom selection, anti-pattern
+detection, and review** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(code)`` -> documented anti-patterns
+  (unconfirmed_destructive, freeze_ignored, guard_write_anywhere, pattern_gap, blocking_assumed, no_unlock_path);
+* ``SafetyGuardReview`` / ``review_safety_guard_code(code)`` -> a deterministic review;
+  ``format_review(review)`` renders it.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+"AREA_CAREFUL", "AREA_FREEZE", "AREA_GUARD", "AREA_WATCH", "AREA_ENFORCE", "AREA_UNLOCK",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "SafetyGuardReview", "review_safety_guard_code", "format_review",
+]
+
+AREA_CAREFUL = "careful_mode"
+AREA_FREEZE = "freeze_mode"
+AREA_GUARD = "guard_mode"
+AREA_WATCH = "watched_patterns"
+AREA_ENFORCE = "enforcement_model"
+AREA_UNLOCK = "unlock_control"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_CAREFUL: 'Careful mode: intercept destructive commands for confirmation before running',
+    AREA_FREEZE: 'Freeze mode: lock file edits to one directory tree',
+    AREA_GUARD: 'Guard mode: careful and freeze combined with read anywhere',
+    AREA_WATCH: 'Watched patterns: the destructive command patterns watched for interception',
+    AREA_ENFORCE: 'Enforcement model: advisory rules the agent applies itself',
+    AREA_UNLOCK: 'Unlock control: stop applying the guard rules when told',
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_CAREFUL: 'Stop and confirm before running destructive commands in careful mode',
+    AREA_FREEZE: 'Freeze edits to the designated directory tree and explain out-of-scope changes',
+    AREA_GUARD: 'Use guard mode to read anything but write only to the frozen directory',
+    AREA_WATCH: 'Watch the destructive pattern list including force pushes and drop statements',
+    AREA_ENFORCE: 'Treat the guard as advisory rules the agent applies itself',
+    AREA_UNLOCK: 'Unlock by telling the agent to stop applying the guard rules',
+}
+
+ANTI_PATTERNS: Dict[str, str] = {
+    'unconfirmed_destructive': 'Destructive command run without confirmation',
+    'freeze_ignored': 'Edits outside the frozen directory',
+    'guard_write_anywhere': 'Guard mode with writes anywhere',
+    'pattern_gap': 'Destructive pattern not watched',
+    'blocking_assumed': 'Advisory rules assumed to be blocking',
+    'no_unlock_path': 'Guard applied with no unlock path',
+}
+
+def _check_unconfirmed_destructive(code: str) -> bool:
+    if not re.search(r"destructive\ command\ run\ without\ confirmation\ in\ careful\ mode", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bdestructive\ command\ confirmed\ before\ running\ in\ careful\ mode\b", code, re.IGNORECASE)
+
+def _check_freeze_ignored(code: str) -> bool:
+    if not re.search(r"edits\ written\ outside\ the\ frozen\ directory\ tree", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bedits\ written\ only\ inside\ the\ frozen\ directory\ tree\b", code, re.IGNORECASE)
+
+def _check_guard_write_anywhere(code: str) -> bool:
+    if not re.search(r"guard\ mode\ active\ with\ writes\ allowed\ anywhere", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bguard\ mode\ active\ with\ writes\ limited\ to\ the\ frozen\ directory\b", code, re.IGNORECASE)
+
+def _check_pattern_gap(code: str) -> bool:
+    if not re.search(r"destructive\ pattern\ left\ out\ of\ the\ watched\ pattern\ list", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bdestructive\ patterns\ covered\ by\ the\ watched\ list\b", code, re.IGNORECASE)
+
+def _check_blocking_assumed(code: str) -> bool:
+    if not re.search(r"advisory\ guard\ rules\ assumed\ to\ be\ enforced\ blocking", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bguard\ rules\ understood\ as\ advisory\ applied\ by\ the\ agent\b", code, re.IGNORECASE)
+
+def _check_no_unlock_path(code: str) -> bool:
+    if not re.search(r"guard\ applied\ with\ no\ way\ to\ stop\ applying\ the\ rules", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bguard\ applied\ with\ an\ explicit\ unlock\ instruction\b", code, re.IGNORECASE)
+
+
+_ANTI_CHECKS = {
+    'unconfirmed_destructive': _check_unconfirmed_destructive,
+    'freeze_ignored': _check_freeze_ignored,
+    'guard_write_anywhere': _check_guard_write_anywhere,
+    'pattern_gap': _check_pattern_gap,
+    'blocking_assumed': _check_blocking_assumed,
+    'no_unlock_path': _check_no_unlock_path
+}
+
+_CLASSIFY_SIGNALS = {
+    AREA_CAREFUL: ['careful mode', 'destructive commands', 'confirmation gate'],
+    AREA_FREEZE: ['freeze mode', 'write lock', 'directory freeze'],
+    AREA_GUARD: ['guard mode', 'combined mode', 'read anything'],
+    AREA_WATCH: ['watched patterns', 'dangerous commands', 'destructive patterns'],
+    AREA_ENFORCE: ['enforcement model', 'advisory rules', 'permission deny'],
+    AREA_UNLOCK: ['unlock control', 'unlock rules', 'stop applying'],
+}
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Return the canonical area for a concern string."""
+    c = concern.strip().lower()
+    for area in (AREA_CAREFUL, AREA_FREEZE, AREA_GUARD, AREA_WATCH, AREA_ENFORCE, AREA_UNLOCK):
+        for sig in _CLASSIFY_SIGNALS[area]:
+            if sig in c:
+                return area
+    return AREA_CAREFUL
+
+
+def select_idiom(area: str) -> str:
+    return IDIOMS.get(area, IDIOMS[AREA_CAREFUL])
+
+
+def detect_anti_pattern(code: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, check in _ANTI_CHECKS.items():
+        if check(code):
+            hits.append(name)
+    return sorted(hits)
+
+
+@dataclass(frozen=True)
+class SafetyGuardReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_safety_guard_code(code: str) -> SafetyGuardReview:
+    area = classify_pattern_area(code)
+    return SafetyGuardReview(
+        area=area,
+        anti_patterns=tuple(detect_anti_pattern(code)),
+        idiom=select_idiom(area),
+    )
+
+
+def format_review(review: SafetyGuardReview) -> str:
+    lines = ["# Safety Guard Review", ""]
+    lines.append(f"area: {review.area}")
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    else:
+        lines.append("anti-patterns: none")
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

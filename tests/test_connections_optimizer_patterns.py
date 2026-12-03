@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['connections pruned automatically without review', 'followers pruned instead of only accounts the user follows', 'drafts auto-sent without explicit user action', 'decisions driven by raw follower count over signal quality', 'one-way follows penalized equally with mutuals', 'a dm forced when email or no outreach is the right move'])
     review = m.review_connections_optimizer_code(code)
-    assert set(review.anti_patterns) == {'follower_count_over_signal', 'blind_auto_prune', 'channel_forced', 'followers_pruned', 'one_way_penalty_ignored', 'auto_send_outreach'}
+    assert set(review.anti_patterns) == {'blind_auto_prune', 'follower_count_over_signal', 'followers_pruned', 'auto_send_outreach', 'channel_forced', 'one_way_penalty_ignored'}

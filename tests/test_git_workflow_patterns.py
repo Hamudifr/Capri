@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['commits made directly to the main branch', 'secrets committed to the repository without protection', 'merge conflict markers committed to the repository', 'force push used on shared branches', 'changes merged without pull request review', 'already-pushed shared branches rebased with history rewrite'])
     review = m.review_git_workflow_code(code)
-    assert set(review.anti_patterns) == {'merge_conflict_commit', 'direct_main', 'rebase_public', 'secrets_in_repo', 'force_push_shared', 'no_pr_review'}
+    assert set(review.anti_patterns) == {'rebase_public', 'direct_main', 'merge_conflict_commit', 'force_push_shared', 'secrets_in_repo', 'no_pr_review'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['parallel work executed without a dependency graph', 'parallel lanes defined without a lane matrix or work assignment', 'reads and checks executed without batching across lanes', 'write surfaces shared across lanes causing conflicts', 'parallel lanes completed without a final verification table', 'homogeneous work executed without bounds or shared preparation'])
     review = m.review_parallel_execution_optimizer_code(code)
-    assert set(review.anti_patterns) == {'no_lane_matrix', 'shared_writes', 'no_batching', 'unbounded_work', 'no_graph', 'no_verification'}
+    assert set(review.anti_patterns) == {'no_verification', 'no_batching', 'unbounded_work', 'no_graph', 'no_lane_matrix', 'shared_writes'}

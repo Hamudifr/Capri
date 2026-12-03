@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['regex validation treated as a device parser for configuration', 'generated config applied without a dry-run diff', 'snmpv2 community strings recommended as monitoring requirement', 'regex checking vty blocks that spans unrelated config sections', 'firewall behavior tested by disabling acls instead of reading counters', 'stale references and dangling config not detected'])
     review = m.review_network_config_validation_code(code)
-    assert set(review.anti_patterns) == {'no_dryrun', 'regex_as_parser', 'acl_disable', 'snmpv2_recommended', 'missing_stale_check', 'spanning_regex'}
+    assert set(review.anti_patterns) == {'regex_as_parser', 'no_dryrun', 'missing_stale_check', 'acl_disable', 'spanning_regex', 'snmpv2_recommended'}

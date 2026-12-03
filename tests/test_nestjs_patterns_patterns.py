@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic placed inside controllers instead of providers', 'inputs accepted without dto validation or validation pipes', 'routes accessible without guard protection', 'providers instantiated directly instead of through DI', 'logging and transformation not handled through interceptors', 'modules organized without proper feature scoping or imports'])
     review = m.review_nestjs_patterns_code(code)
-    assert set(review.anti_patterns) == {'no_guards', 'direct_provider_access', 'no_dto_validation', 'missing_interceptors', 'fat_controllers', 'module_bloat'}
+    assert set(review.anti_patterns) == {'missing_interceptors', 'direct_provider_access', 'module_bloat', 'fat_controllers', 'no_dto_validation', 'no_guards'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['mutablestateof used in viewmodels instead of stateflow', 'navcontroller passed deep into composables', 'heavy computation placed inside a composable function', 'launchedeffect used as a substitute for viewmodel init', 'new object instances created in composable parameters', 'unstable types causing unnecessary recomposition'])
     review = m.review_compose_multiplatform_code(code)
-    assert set(review.anti_patterns) == {'navcontroller_deep_pass', 'launchedeffect_init', 'new_instances_in_params', 'unstable_recomposition', 'computation_in_composable', 'mutable_state_in_vm'}
+    assert set(review.anti_patterns) == {'mutable_state_in_vm', 'unstable_recomposition', 'computation_in_composable', 'new_instances_in_params', 'launchedeffect_init', 'navcontroller_deep_pass'}

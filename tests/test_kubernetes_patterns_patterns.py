@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['latest image tags used in deployments', 'probe configuration omitted from workload manifests', 'containers running as root in pod specs', 'resource requests and limits omitted from pod specs', 'rbac roles granted with excessive privileges', 'configuration stored in environment variables instead of configmaps'])
     review = m.review_kubernetes_patterns_code(code)
-    assert set(review.anti_patterns) == {'config_in_env', 'missing_resource_limits', 'missing_probes', 'latest_tag', 'over_privileged_rbac', 'root_container'}
+    assert set(review.anti_patterns) == {'config_in_env', 'missing_probes', 'latest_tag', 'missing_resource_limits', 'root_container', 'over_privileged_rbac'}

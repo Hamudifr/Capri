@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['naked returns used in long functions with unclear control flow', 'panic used for control flow instead of returning errors', 'goroutines started without context cancellation or bounds', 'empty interface used instead of specific typed interfaces', 'error returns ignored without checking', 'global mutable state used across the application'])
     review = m.review_golang_patterns_code(code)
-    assert set(review.anti_patterns) == {'global_state', 'empty_interface', 'naked_returns', 'unchecked_goroutine', 'panic_control_flow', 'missing_error_check'}
+    assert set(review.anti_patterns) == {'missing_error_check', 'naked_returns', 'unchecked_goroutine', 'empty_interface', 'panic_control_flow', 'global_state'}

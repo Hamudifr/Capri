@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['scope functions nested deeply making code hard to read', 'nullable types force-unwrapped with !! operator', 'blocking calls used inside suspend functions', 'mutable collections used in functional transformation chains', 'lazy initialization implemented manually instead of lazy delegate', 'coroutine cancellation ignored in suspend functions'])
     review = m.review_kotlin_patterns_code(code)
-    assert set(review.anti_patterns) == {'manual_lazy', 'ignoring_cancellation', 'nested_scope_functions', 'force_unwrapping', 'blocking_in_suspend', 'mutable_collections'}
+    assert set(review.anti_patterns) == {'nested_scope_functions', 'mutable_collections', 'ignoring_cancellation', 'blocking_in_suspend', 'force_unwrapping', 'manual_lazy'}

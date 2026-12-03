@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['the bang operator used to dereference nullable values', 'late variables used to defer null errors to runtime', 'mutable state classes used instead of sealed immutable states', 'futures awaited sequentially instead of concurrently', 'buildcontext used after an await without a mounted guard', 'widgets built in private methods instead of widget classes'])
     review = m.review_dart_flutter_code(code)
-    assert set(review.anti_patterns) == {'method_widgets', 'context_after_await', 'late_overuse', 'mutable_state_classes', 'bang_operator', 'sequential_awaits'}
+    assert set(review.anti_patterns) == {'sequential_awaits', 'late_overuse', 'method_widgets', 'context_after_await', 'bang_operator', 'mutable_state_classes'}

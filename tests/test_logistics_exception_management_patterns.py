@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['shipment delays not reported or escalated', 'cargo damage reported without evidence or documentation', 'exceptions handled without severity-based escalation', 'carrier disputes handled with generic approaches ignoring mode', 'claims filed without complete evidence or documentation', 'cost decisions made without eat-the-cost vs fight-the-claim analysis'])
     review = m.review_logistics_exception_management_code(code)
-    assert set(review.anti_patterns) == {'silent_delays', 'undocumented_damage', 'no_cost_judgment', 'generic_carrier', 'no_escalation', 'weak_claims'}
+    assert set(review.anti_patterns) == {'silent_delays', 'no_cost_judgment', 'generic_carrier', 'weak_claims', 'no_escalation', 'undocumented_damage'}

@@ -8751,3 +8751,95 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** `capability_registry.py` grew from 404 to **408** (4 new entries; 16 upgraded from agent-capability names to pattern-module entries). `_MAX_CAPABILITIES` raised from 420 to 440.
 
 **Docs:** this batch's S697–S716 sections above; `docs/LEARNINGS.md` LL-236.
+### Postgres Patterns (S717)
+**Module:** `postgres_patterns_patterns` — **Domain:** Backend
+**Description:** postgres_patterns_patterns core: PostgreSQL patterns for query optimization, schema design, indexing, row level security, connection pooling, and migrations. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Prediction Market Risk Review (S718)
+**Module:** `prediction_market_risk_review_patterns` — **Domain:** Security
+**Description:** prediction_market_risk_review_patterns core: Review prediction-market, basket, oracle, and trading-agent workflows for compliance, safety, data-quality, privacy, and execution risk. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Prisma Patterns (S719)
+**Module:** `prisma_patterns_patterns` — **Domain:** Backend
+**Description:** prisma_patterns_patterns core: Prisma ORM patterns for TypeScript backends covering schema design, query optimization, transactions, bulk operations, migrations, and serverless connections. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Production Audit (S720)
+**Module:** `production_audit_patterns` — **Domain:** Engineering
+**Description:** production_audit_patterns core: Local-evidence production readiness audit for shipped apps covering release surface, security, data integrity, payments, operations, and scoring. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Python Patterns (S721)
+**Module:** `python_patterns_patterns` — **Domain:** Engineering
+**Description:** python_patterns_patterns core: Pythonic idioms, PEP 8 standards, type hints, error handling, context managers, comprehensions, and memory practices for robust Python applications. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### PyTorch Patterns (S722)
+**Module:** `pytorch_patterns_patterns` — **Domain:** Engineering
+**Description:** pytorch_patterns_patterns core: PyTorch deep learning patterns for device handling, reproducibility, model architecture, training loops, data pipelines, and performance optimization. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Quality Nonconformance (S723)
+**Module:** `quality_nonconformance_patterns` — **Domain:** Quality
+**Description:** quality_nonconformance_patterns core: Quality control and non-conformance management for regulated manufacturing covering NCR lifecycle, root cause analysis, CAPA, SPC, inspection, and supplier quality. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Quarkus Patterns (S724)
+**Module:** `quarkus_patterns_patterns` — **Domain:** Backend
+**Description:** quarkus_patterns_patterns core: Quarkus 3.x architecture patterns with Camel messaging, CDI services, Panache data access, event tracking, profile config, and native async. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Rails Patterns (S725)
+**Module:** `rails_patterns_patterns` — **Domain:** Backend
+**Description:** rails_patterns_patterns core: Ruby on Rails framework patterns for Rails 7.1+ and 8.x covering the directory contract, skinny controllers, service objects, forms and queries, jobs, and Hotwire. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### React Native Patterns (S726)
+**Module:** `react_native_patterns_patterns` — **Domain:** Frontend
+**Description:** react_native_patterns_patterns core: React Native and Expo app patterns covering Expo Router navigation, state separation, TanStack Query with Zod, virtualized lists, styling, and native APIs. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### React Patterns (S727)
+**Module:** `react_patterns_patterns` — **Domain:** Frontend
+**Description:** react_patterns_patterns core: React 18/19 patterns including render purity, hooks discipline, state location, server and client component boundaries, Suspense, and form actions. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Recursive Decision Ledger (S728)
+**Module:** `recursive_decision_ledger_patterns` — **Domain:** Workflow
+**Description:** recursive_decision_ledger_patterns core: Recursive rollout workflow with an append-only decision ledger of trials, marks, coherence checks, and promotion gates so recursive confidence never auto-approves live actions. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Redis Patterns (S729)
+**Module:** `redis_patterns_patterns` — **Domain:** Backend
+**Description:** redis_patterns_patterns core: Redis data structure patterns, caching strategies, cache invalidation, session storage, rate limiting, and pub/sub with streams for production applications. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Regex vs LLM Structured Text (S730)
+**Module:** `regex_vs_llm_structured_text_patterns` — **Domain:** Engineering
+**Description:** regex_vs_llm_structured_text_patterns core: Hybrid regex-first decision framework for parsing structured text with regex extraction, confidence scoring, and LLM validation of only the edge cases. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Repo Scan (S731)
+**Module:** `repo_scan_patterns` — **Domain:** Workflow
+**Description:** repo_scan_patterns core: Cross-stack source-code asset audit that classifies files, detects embedded libraries, scores modules with verdicts, and produces HTML reports at chosen depths. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Research Ops (S732)
+**Module:** `research_ops_patterns` — **Domain:** Workflow
+**Description:** research_ops_patterns core: Evidence-first current-state research workflow with lane classification, lightest-evidence paths, labeled reporting, and monitoring decisions. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Rules Distill (S733)
+**Module:** `rules_distill_patterns` — **Domain:** Workflow
+**Description:** rules_distill_patterns core: Scan skills to extract cross-cutting principles and distill them into rules with inventory collection, cross-read judgment, verdicts, and exclusion rules. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Rust Patterns (S734)
+**Module:** `rust_patterns_patterns` — **Domain:** Engineering
+**Description:** rust_patterns_patterns core: Idiomatic Rust patterns for ownership and borrowing, error handling, enums, traits and generics, safe concurrency, and minimal public surfaces. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Rust Testing (S735)
+**Module:** `rust_testing_patterns` — **Domain:** Engineering
+**Description:** rust_testing_patterns core: Rust testing patterns including TDD workflow, unit tests, assertion macros, mocking with mockall, property-based testing, and coverage checks. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Safety Guard (S736)
+**Module:** `safety_guard_patterns` — **Domain:** Security
+**Description:** safety_guard_patterns core: Guard against destructive operations with careful confirmation, freeze directory locks, and combined guard mode plus advisory enforcement and unlock control. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+
+## Batch 20 Summary (S717–S736)
+
+**Scope:** 20 ECC skills: postgres-patterns, prediction-market-risk-review, prisma-patterns, production-audit, python-patterns, pytorch-patterns, quality-nonconformance, quarkus-patterns, rails-patterns, react-native-patterns, react-patterns, recursive-decision-ledger, redis-patterns, regex-vs-llm-structured-text, repo-scan, research-ops, rules-distill, rust-patterns, rust-testing, safety-guard.
+
+**Modules:** 20 new pattern modules in `capri_runtime/`.
+
+**Tests:** 20 × `tests/test_<slug>_patterns.py` — **280/280 PASS**. Full suite: **17773 passed, 120F/9E** (pre-existing baseline, zero regressions in pattern modules).
+
+**Registry:** `capability_registry.py` grew from 408 to **410** (2 new entries; 18 upgraded from agent-capability names to pattern-module entries). `_MAX_CAPABILITIES` unchanged at 440 (headroom retained).
+
+**Docs:** this batch's S717–S736 sections above; `docs/LEARNINGS.md` LL-237.

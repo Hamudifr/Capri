@@ -8166,3 +8166,25 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Registry limit planning should account for all future batches.** Rather than raising the limit per batch, calculate the headroom needed for remaining batches and raise once with margin.
 
 **Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated. 37 skills remain unadopted (~2 more batches at 20/batch).
+
+## LL-237 — Batch 20 (S717–S736): 20 ECC pattern modules
+
+**Scope:** postgres-patterns, prediction-market-risk-review, prisma-patterns, production-audit, python-patterns, pytorch-patterns, quality-nonconformance, quarkus-patterns, rails-patterns, react-native-patterns, react-patterns, recursive-decision-ledger, redis-patterns, regex-vs-llm-structured-text, repo-scan, research-ops, rules-distill, rust-patterns, rust-testing, safety-guard.
+
+### Observations
+
+1. **CONCERNS must be full descriptive sentences, not bare area keys.** The classify machinery matches signals against the concern text, and the generated `classify_pattern_area` does NOT normalize underscores to spaces. Bare keys like `query_optimization` never match spaced signals like `query optimization`, so every concern falls through to the first-area fallback. The working convention (established in Batch 19, confirmed here) is a natural-language sentence per area that contains the area's signal words. When writing a new batch's CONCERNS, generate sentences first, then derive classify signals from the sentences — never from the area keys.
+
+2. **Classify signals must be derived from the concern sentences, and checked against all earlier areas.** Each area's signals must match its own sentence and must not appear in any earlier area's sentence (classify returns the first match). The pre-flight diagnostic reports the mismatching signal, which makes debugging fast — but the cheapest path is to hand-verify each sentence against all earlier signal sets before running the generator.
+
+3. **Registry headroom planning pays off.** `_MAX_CAPABILITIES` was raised to 440 in Batch 19 with margin; Batch 20 added 20 entries and the registry landed at 410, so no limit raise or `test_registry_limit` update was needed. 18 of the 20 names replaced existing agent-capability entries, keeping the registry compact.
+
+### Lessons
+
+1. **Generate CONCERNS sentences before classify signals.** The patch script's auto-generated bare-key CONCERNS produced 98 pre-flight failures across all 20 modules; replacing them with descriptive sentences and re-deriving signals fixed everything in one pass.
+
+2. **Anchor patch insertions with assertions.** The Batch 20 patch script asserts each dict marker appears exactly once and that the SPEC closing is followed by `def build_module`. These guards caught the orphaned-closing-brace issue immediately instead of producing a confusing SyntaxError later.
+
+3. **Double-suffix module names are the established convention.** Slugs ending in `-patterns` produce `<slug>_patterns_patterns.py` modules (e.g. `postgres_patterns_patterns`). This matches Batch 19's `perl_patterns_patterns` and keeps the generator's SLUG_TO_MODULE logic unchanged.
+
+**Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated. 17 skills remain unadopted (final batch).

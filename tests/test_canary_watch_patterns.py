@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['deploy results reported without comparing to a baseline', 'console errors ignored during the post-deploy check', 'static asset failures ignored during the watch', 'sse stream heartbeats ignored during the watch', 'performance regressions ignored during the watch', 'the watch loop runs without a duration bound'])
     review = m.review_canary_watch_code(code)
-    assert set(review.anti_patterns) == {'no_baseline_compare', 'perf_regression_ignored', 'sse_heartbeat_ignored', 'asset_status_ignored', 'silent_console_errors', 'watch_never_stops'}
+    assert set(review.anti_patterns) == {'perf_regression_ignored', 'silent_console_errors', 'sse_heartbeat_ignored', 'asset_status_ignored', 'watch_never_stops', 'no_baseline_compare'}

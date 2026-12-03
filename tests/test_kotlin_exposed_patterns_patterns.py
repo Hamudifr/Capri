@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['sql built from raw string concatenation instead of the dsl', 'database access performed without transaction boundaries', 'connection pool misconfigured with incorrect hikaricp settings', 'schema changes applied without versioned flyway migrations', 'data access performed directly without a repository abstraction', 'n plus one queries executed in dao methods'])
     review = m.review_kotlin_exposed_patterns_code(code)
-    assert set(review.anti_patterns) == {'unversioned_migrations', 'no_transaction_boundary', 'raw_sql_strings', 'missing_repository', 'pool_misconfiguration', 'n_plus_one_queries'}
+    assert set(review.anti_patterns) == {'unversioned_migrations', 'raw_sql_strings', 'missing_repository', 'no_transaction_boundary', 'n_plus_one_queries', 'pool_misconfiguration'}

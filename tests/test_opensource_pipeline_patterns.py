@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['code pushed to github without user approval', 'sanitizer skipped during the open source pipeline', 'pipeline proceeds after sanitizer failure without fixing critical findings', 'pushed with multiple commits or uncommitted changes', 'env files pem files or credentials left in the staging directory', 'secrets deleted instead of parameterized preserving functionality'])
     review = m.review_opensource_pipeline_code(code)
-    assert set(review.anti_patterns) == {'skip_sanitizer', 'proceed_after_fail', 'push_without_approval', 'leftover_secrets', 'delete_secrets', 'multi_commit_push'}
+    assert set(review.anti_patterns) == {'proceed_after_fail', 'multi_commit_push', 'delete_secrets', 'skip_sanitizer', 'leftover_secrets', 'push_without_approval'}

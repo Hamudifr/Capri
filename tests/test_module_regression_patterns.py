@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['regression ledger created for a small repository with no cross-module dependencies', 'dependencies guessed manually instead of scanned', 'executable acceptance-command exit codes replaced with model review', 'a single dependency scan treated as permanent truth', 'changes deployed without blast-radius analysis', 'regressions tracked without evidence or verification records'])
     review = m.review_module_regression_code(code)
-    assert set(review.anti_patterns) == {'manual_deps', 'static_ledger', 'model_review_only', 'no_blast_radius', 'no_evidence', 'ledger_for_small_repos'}
+    assert set(review.anti_patterns) == {'no_evidence', 'manual_deps', 'ledger_for_small_repos', 'static_ledger', 'no_blast_radius', 'model_review_only'}
