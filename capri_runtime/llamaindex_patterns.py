@@ -39,6 +39,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ingestion_step_decision", "chunk_strategy_decision", "index_decision",
     "retrieval_decision", "synthesis_decision", "agent_tool_decision",
+    "node_parser_decision", "query_pipeline_decision", "vector_store_decision",
     "LlamaIndexReview", "review_llamaindex_code", "format_review",
 ]
 
@@ -265,6 +266,63 @@ def agent_tool_decision(tooled: bool) -> Dict[str, object]:
     if tooled:
         return {"tooled": True, "reason": "agent given tools over the index and query engine"}
     return {"tooled": False, "reason": "agent has no tools; it cannot act on the data"}
+
+
+def node_parser_decision(parsed: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex node-parser decision.
+
+    Mirrors LlamaIndex's ingestion: documents are parsed into nodes
+    (the unit the index operates on) before chunking and indexing.
+
+    Args:
+        parsed: whether the document is parsed into nodes.
+
+    Returns:
+        A dict: ``{"parsed", "reason"}``.
+    """
+    if parsed:
+        return {"parsed": True,
+                "reason": "document parsed into nodes; the index has a unit to chunk and index"}
+    return {"parsed": False,
+            "reason": "document not parsed into nodes; the index has no unit to operate on"}
+
+
+def query_pipeline_decision(pipeline: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex query-pipeline decision.
+
+    Mirrors LlamaIndex's query engine: a query pipeline orchestrates
+    retrieval and synthesis into a coherent answer.
+
+    Args:
+        pipeline: whether the query pipeline is configured.
+
+    Returns:
+        A dict: ``{"pipeline", "reason"}``.
+    """
+    if pipeline:
+        return {"pipeline": True,
+                "reason": "query pipeline configured; retrieval and synthesis are orchestrated"}
+    return {"pipeline": False,
+            "reason": "query pipeline not configured; retrieval and synthesis are not orchestrated"}
+
+
+def vector_store_decision(vectorized: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex vector-store decision.
+
+    Mirrors LlamaIndex's vector index: chunks are embedded and stored
+    in a vector store for similarity retrieval.
+
+    Args:
+        vectorized: whether the chunks are embedded into a vector store.
+
+    Returns:
+        A dict: ``{"vectorized", "reason"}``.
+    """
+    if vectorized:
+        return {"vectorized": True,
+                "reason": "chunks embedded into a vector store for similarity retrieval"}
+    return {"vectorized": False,
+            "reason": "chunks not embedded; there is no vector store for similarity retrieval"}
 
 
 # --- review -------------------------------------------------------------

@@ -39,6 +39,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "trace_kind_decision", "eval_method_decision", "prompt_version_decision",
     "cost_decision", "alert_decision", "gateway_decision",
+    "topic_decision", "skill_version_decision", "session_decision",
     "LangfuseReview", "review_langfuse_code", "format_review",
 ]
 
@@ -267,6 +268,64 @@ def gateway_decision(guarded: bool) -> Dict[str, object]:
                 "reason": "model calls routed through the gateway; credentials and approvals centralized"}
     return {"guarded": False,
             "reason": "model calls bypass the gateway; credentials and approvals are not centralized"}
+
+
+def topic_decision(topics: int) -> Dict[str, object]:
+    """Decide the Langfuse topic-clustering decision.
+
+    Mirrors Langfuse's Topics: production traces are continuously
+    clustered into named topics (Intent, Sentiment, Outcome, Issues) so
+    usage and breakage are visible without reading every trace.
+
+    Args:
+        topics: the number of active topic clusters.
+
+    Returns:
+        A dict: ``{"clustered", "reason"}``.
+    """
+    if topics <= 0:
+        return {"clustered": False,
+                "reason": "no topic clusters; traces are not grouped for usage/breakage views"}
+    return {"clustered": True,
+            "reason": f"{topics} topic cluster(s) active; production traces are grouped"}
+
+
+def skill_version_decision(versioned: bool) -> Dict[str, object]:
+    """Decide the Langfuse skill-version decision.
+
+    Mirrors Langfuse's Skill Management: agent skills carry versioning
+    and labels, and skill versions are linked to the traces they produced.
+
+    Args:
+        versioned: whether the skill is version-controlled.
+
+    Returns:
+        A dict: ``{"versioned", "reason"}``.
+    """
+    if versioned:
+        return {"versioned": True,
+                "reason": "skill version-controlled; versions link to the traces they produced"}
+    return {"versioned": False,
+            "reason": "skill not version-controlled; versions are not linked to traces"}
+
+
+def session_decision(session_tracked: bool) -> Dict[str, object]:
+    """Decide the Langfuse session-tracing decision.
+
+    Mirrors Langfuse's observability: user sessions are traced so
+    complex multi-step agent flows can be inspected and debugged.
+
+    Args:
+        session_tracked: whether user sessions are traced.
+
+    Returns:
+        A dict: ``{"traced", "reason"}``.
+    """
+    if session_tracked:
+        return {"traced": True,
+                "reason": "user sessions traced; multi-step agent flows are inspectable"}
+    return {"traced": False,
+            "reason": "user sessions not traced; multi-step flows lose their session context"}
 
 
 # --- review -------------------------------------------------------------

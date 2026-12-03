@@ -97,3 +97,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "agents" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S796) ------------------------------------
+
+def test_node_parser_on():
+    assert m.node_parser_decision(True)["parsed"] is True
+
+
+def test_node_parser_off():
+    assert m.node_parser_decision(False)["parsed"] is False
+
+
+def test_query_pipeline_on():
+    assert m.query_pipeline_decision(True)["pipeline"] is True
+
+
+def test_query_pipeline_off():
+    assert m.query_pipeline_decision(False)["pipeline"] is False
+
+
+def test_vector_store_on():
+    assert m.vector_store_decision(True)["vectorized"] is True
+
+
+def test_vector_store_off():
+    assert m.vector_store_decision(False)["vectorized"] is False

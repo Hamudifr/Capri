@@ -93,3 +93,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "alerts" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S796) ------------------------------------
+
+def test_topic_clustered():
+    assert m.topic_decision(3)["clustered"] is True
+
+
+def test_topic_none():
+    assert m.topic_decision(0)["clustered"] is False
+
+
+def test_skill_version_on():
+    assert m.skill_version_decision(True)["versioned"] is True
+
+
+def test_skill_version_off():
+    assert m.skill_version_decision(False)["versioned"] is False
+
+
+def test_session_traced():
+    assert m.session_decision(True)["traced"] is True
+
+
+def test_session_not_traced():
+    assert m.session_decision(False)["traced"] is False

@@ -93,3 +93,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "proxy" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S796) ------------------------------------
+
+def test_cache_on():
+    assert m.cache_decision(True)["cached"] is True
+
+
+def test_cache_off():
+    assert m.cache_decision(False)["cached"] is False
+
+
+def test_markdown_on():
+    assert m.markdown_decision(True)["markdown"] is True
+
+
+def test_markdown_off():
+    assert m.markdown_decision(False)["markdown"] is False
+
+
+def test_javascript_on():
+    assert m.javascript_decision(True)["rendered"] is True
+
+
+def test_javascript_off():
+    assert m.javascript_decision(False)["rendered"] is False

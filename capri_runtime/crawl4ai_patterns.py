@@ -39,6 +39,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "output_kind_decision", "extraction_decision", "search_decision",
     "browser_decision", "proxy_decision", "schema_decision",
+    "cache_decision", "markdown_decision", "javascript_decision",
     "Crawl4AIReview", "review_crawl4ai_code", "format_review",
 ]
 
@@ -255,6 +256,63 @@ def schema_decision(schema: str) -> Dict[str, object]:
                 "reason": "no schema specified; the structured output shape is undefined"}
     return {"specified": True,
             "reason": f"schema {schema!r} specified; the structured output shape is defined"}
+
+
+def cache_decision(cached: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI cache decision.
+
+    Mirrors Crawl4AI's caching: crawl results are cached so repeated
+    fetches of the same page are avoided.
+
+    Args:
+        cached: whether crawl caching is enabled.
+
+    Returns:
+        A dict: ``{"cached", "reason"}``.
+    """
+    if cached:
+        return {"cached": True,
+                "reason": "crawl results cached; repeated fetches of the same page are avoided"}
+    return {"cached": False,
+            "reason": "crawl results not cached; repeated fetches re-download the page"}
+
+
+def markdown_decision(markdown: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI clean-Markdown decision.
+
+    Mirrors Crawl4AI's output: pages are converted to clean Markdown
+    suitable for RAG ingestion.
+
+    Args:
+        markdown: whether Markdown output is requested.
+
+    Returns:
+        A dict: ``{"markdown", "reason"}``.
+    """
+    if markdown:
+        return {"markdown": True,
+                "reason": "page converted to clean Markdown, suited to RAG ingestion"}
+    return {"markdown": False,
+            "reason": "Markdown output not requested; the page is not cleaned for RAG"}
+
+
+def javascript_decision(js_rendered: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI JavaScript-rendering decision.
+
+    Mirrors Crawl4AI's browser rendering: JavaScript-heavy pages are
+    rendered so dynamic content is captured.
+
+    Args:
+        js_rendered: whether JavaScript rendering is enabled.
+
+    Returns:
+        A dict: ``{"rendered", "reason"}``.
+    """
+    if js_rendered:
+        return {"rendered": True,
+                "reason": "JavaScript rendering enabled; dynamic content is captured"}
+    return {"rendered": False,
+            "reason": "JavaScript rendering disabled; dynamic content is not captured"}
 
 
 # --- review -------------------------------------------------------------

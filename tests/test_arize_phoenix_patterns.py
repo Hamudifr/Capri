@@ -89,3 +89,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "playground" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S796) ------------------------------------
+
+def test_span_nesting_on():
+    assert m.span_nesting_decision(True)["nested"] is True
+
+
+def test_span_nesting_off():
+    assert m.span_nesting_decision(False)["nested"] is False
+
+
+def test_annotation_on():
+    assert m.annotation_decision(True)["annotated"] is True
+
+
+def test_annotation_off():
+    assert m.annotation_decision(False)["annotated"] is False
+
+
+def test_model_registration_on():
+    assert m.model_registration_decision(True)["registered"] is True
+
+
+def test_model_registration_off():
+    assert m.model_registration_decision(False)["registered"] is False

@@ -39,6 +39,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "trace_kind_decision", "eval_kind_decision", "dataset_version_decision",
     "experiment_decision", "prompt_version_decision", "playground_decision",
+    "span_nesting_decision", "annotation_decision", "model_registration_decision",
     "ArizePhoenixReview", "review_arize_phoenix_code", "format_review",
 ]
 
@@ -264,6 +265,63 @@ def playground_decision(used: bool) -> Dict[str, object]:
                 "reason": "playground used to optimize prompts, compare models and replay traced calls"}
     return {"used": False,
             "reason": "playground not used; traced calls are not replayed or debugged"}
+
+
+def span_nesting_decision(nested: bool) -> Dict[str, object]:
+    """Decide the Phoenix span-nesting decision.
+
+    Mirrors Phoenix's traces: operations are nested as spans inside a
+    trace so the hierarchy of an LLM call is reconstructable.
+
+    Args:
+        nested: whether spans are nested within a trace.
+
+    Returns:
+        A dict: ``{"nested", "reason"}``.
+    """
+    if nested:
+        return {"nested": True,
+                "reason": "spans nested within a trace; the operation hierarchy is reconstructable"}
+    return {"nested": False,
+            "reason": "spans not nested; the operation hierarchy is flat and not reconstructable"}
+
+
+def annotation_decision(annotated: bool) -> Dict[str, object]:
+    """Decide the Phoenix annotation decision.
+
+    Mirrors Phoenix's evaluation: traces and spans can be annotated and
+    labeled, feeding the evaluation and experiment workflows.
+
+    Args:
+        annotated: whether traces/spans are annotated.
+
+    Returns:
+        A dict: ``{"annotated", "reason"}``.
+    """
+    if annotated:
+        return {"annotated": True,
+                "reason": "traces and spans annotated; labels feed the evaluation workflow"}
+    return {"annotated": False,
+            "reason": "traces and spans not annotated; the evaluation has no labels"}
+
+
+def model_registration_decision(registered: bool) -> Dict[str, object]:
+    """Decide the Phoenix model-registration decision.
+
+    Mirrors Phoenix's model management: models are registered so their
+    performance can be tracked and compared over time.
+
+    Args:
+        registered: whether the model is registered.
+
+    Returns:
+        A dict: ``{"registered", "reason"}``.
+    """
+    if registered:
+        return {"registered": True,
+                "reason": "model registered; its performance is tracked and compared"}
+    return {"registered": False,
+            "reason": "model not registered; its performance is not tracked"}
 
 
 # --- review -------------------------------------------------------------

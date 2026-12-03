@@ -9534,6 +9534,26 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's S795 section; `docs/LEARNINGS.md` LL-284.
 
+## Batch 58 Summary (S796: in-place deepening of S782–S786 Exec/Obs)
+
+**Scope:** Continued the in-place deepening phase on the **Execution/Observability layer** modules registered at S782–S786, adding executable distillations for the tracing, document-processing, crawling, and RAG-orchestration disciplines. **No new modules, no new registry entries** — deepened in place, registry-neutral.
+
+**S796 — Exec/Obs layer (S782 Langfuse, S783 Arize Phoenix, S784 Docling, S785 Crawl4AI, S786 LlamaIndex):**
+
+- **Langfuse (S782)** — `langfuse_patterns.py` deepened with 3 distillations: `topic_decision(topics)` (trace topic clustering), `skill_version_decision(versioned)` (skill versioning), `session_decision(session_tracked)` (session tracing). **Tests:** `test_langfuse_patterns.py` 20 → **26 PASS** (6 new).
+- **Arize Phoenix (S783)** — `arize_phoenix_patterns.py` deepened with 3 distillations: `span_nesting_decision(nested)` (span hierarchy), `annotation_decision(annotated)` (trace/span labeling), `model_registration_decision(registered)` (model registration). **Tests:** `test_arize_phoenix_patterns.py` 19 → **25 PASS** (6 new).
+- **Docling (S784)** — `docling_patterns.py` deepened with 3 distillations: `table_structure_decision(has_tables)` (table structure), `formula_decision(has_formulas)` (formula extraction), `doclang_decision(needs_doclang)` (unified representation). **Tests:** `test_docling_patterns.py` 19 → **25 PASS** (6 new).
+- **Crawl4AI (S785)** — `crawl4ai_patterns.py` deepened with 3 distillations: `cache_decision(cached)` (crawl caching), `markdown_decision(markdown)` (clean Markdown), `javascript_decision(js_rendered)` (JS rendering). **Tests:** `test_crawl4ai_patterns.py` 19 → **26 PASS** (6 new).
+- **LlamaIndex (S786)** — `llamaindex_patterns.py` deepened with 3 distillations: `node_parser_decision(parsed)` (node parsing), `query_pipeline_decision(pipeline)` (query orchestration), `vector_store_decision(vectorized)` (vector index). **Tests:** `test_llamaindex_patterns.py` 21 → **27 PASS** (6 new).
+
+**Combined run:** **129/129 PASS**; full pattern-module regression **944/944 PASS**.
+
+**Registry:** unchanged at **481/600** (in-place deepening, no new entries).
+
+**Source:** `skills/langfuse/`, `skills/arize-phoenix/`, `skills/docling/`, `skills/crawl4ai/`, `skills/llamaindex/` (already preserved; the deepening is grounded in the tracing, document-processing, crawling, and RAG-orchestration operating rules).
+
+**Docs:** this batch's S796 section; `docs/LEARNINGS.md` LL-285.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

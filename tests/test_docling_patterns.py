@@ -91,3 +91,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "security" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S796) ------------------------------------
+
+def test_table_structure_on():
+    assert m.table_structure_decision(True)["tables"] is True
+
+
+def test_table_structure_off():
+    assert m.table_structure_decision(False)["tables"] is False
+
+
+def test_formula_on():
+    assert m.formula_decision(True)["formulas"] is True
+
+
+def test_formula_off():
+    assert m.formula_decision(False)["formulas"] is False
+
+
+def test_doclang_on():
+    assert m.doclang_decision(True)["unified"] is True
+
+
+def test_doclang_off():
+    assert m.doclang_decision(False)["unified"] is False

@@ -9071,3 +9071,25 @@ Combined run **63/63 PASS**; full pattern-module regression **914/914 PASS**.
 3. **Browser automation is a bounded, isolated context.** `headless_decision()`, `isolation_decision()`, and `permission_decision()` (Playwright) capture that the browser runs in a controlled context — headless by default, profile-isolated, permissions explicitly granted — the same bounded-context discipline as Playwright's host allowlists and origin boundaries (S781).
 
 **Status:** Complete — S795 Interop deepening (2 modules + 6 distillations, 63/63 tests); registry unchanged at 481/600 (in-place deepening); source `skills/a2a/`, `skills/playwright/`; docs (CAPABILITIES.md Batch 57, LEARNINGS.md LL-284). **In-place deepening phase: Intelligence (S792), Memory (S793), Evaluation (S794), and Interop (S795) done; Exec/Obs (S796) and Skill repos (S797) next.**
+
+## LL-285 — Batch 58 (S796): Exec/Obs-Layer In-Place Deepening and the Tracing/Parsing/Orchestration Disciplines
+
+**What was done:** Continued the **in-place deepening phase** on the **Execution/Observability layer** (S782 Langfuse, S783 Arize Phoenix, S784 Docling, S785 Crawl4AI, S786 LlamaIndex), adding executable distillations for the tracing, document-processing, crawling, and RAG-orchestration disciplines that were read but not yet computable. **No new modules or registry entries** — deepened in place, registry-neutral.
+
+**The modules:**
+
+- `langfuse_patterns.py` (S782) — added 3: `topic_decision(topics)` (trace topic clustering), `skill_version_decision(versioned)` (skill versioning), `session_decision(session_tracked)` (session tracing). Tests 20 → **26**.
+- `arize_phoenix_patterns.py` (S783) — added 3: `span_nesting_decision(nested)` (span hierarchy), `annotation_decision(annotated)` (labeling), `model_registration_decision(registered)` (model registration). Tests 19 → **25**.
+- `docling_patterns.py` (S784) — added 3: `table_structure_decision(has_tables)`, `formula_decision(has_formulas)`, `doclang_decision(needs_doclang)` (unified representation). Tests 19 → **25**.
+- `crawl4ai_patterns.py` (S785) — added 3: `cache_decision(cached)` (caching), `markdown_decision(markdown)` (clean Markdown), `javascript_decision(js_rendered)` (JS rendering). Tests 19 → **26**.
+- `llamaindex_patterns.py` (S786) — added 3: `node_parser_decision(parsed)` (node parsing), `query_pipeline_decision(pipeline)` (query orchestration), `vector_store_decision(vectorized)` (vector index). Tests 21 → **27**.
+
+Combined run **129/129 PASS**; full pattern-module regression **944/944 PASS**.
+
+**Key takeaways:**
+
+1. **Observability is trace-first and version-linked.** `topic_decision()`, `session_decision()`, and `span_nesting_decision()` (Langfuse/Phoenix) capture that production flows are clustered into topics, traced across sessions, and nested as spans — the observability discipline that also links versioned prompts and skills to the traces they produced.
+2. **Document processing is structure-aware and local-first.** `table_structure_decision()`, `formula_decision()`, and `doclang_decision()` (Docling) capture that parsing preserves structure (tables, formulas) into a unified representation — the same structured-representation discipline as Crawl4AI's schema-driven extraction (S785) and LlamaIndex's node parsing (S786).
+3. **Crawling and RAG are pipeline-orchestrated and bounded.** `cache_decision()`, `javascript_decision()`, `markdown_decision()` (Crawl4AI) and `query_pipeline_decision()`, `vector_store_decision()` (LlamaIndex) capture that ingestion and retrieval are orchestrated pipelines (cache → render → Markdown → vectorize → query) — the bounded, orchestrated pipeline discipline shared across the Exec/Obs layer.
+
+**Status:** Complete — S796 Exec/Obs deepening (5 modules + 15 distillations, 129/129 tests); registry unchanged at 481/600 (in-place deepening); source `skills/langfuse/`, `skills/arize-phoenix/`, `skills/docling/`, `skills/crawl4ai/`, `skills/llamaindex/`; docs (CAPABILITIES.md Batch 58, LEARNINGS.md LL-285). **In-place deepening phase: Intelligence (S792), Memory (S793), Evaluation (S794), Interop (S795), and Exec/Obs (S796) done; only the Skill repos (S797) remain.**

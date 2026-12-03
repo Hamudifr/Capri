@@ -38,6 +38,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "doc_format_decision", "pdf_structure_decision", "reading_order_decision",
     "export_format_decision", "local_execution_decision", "ocr_decision",
+    "table_structure_decision", "formula_decision", "doclang_decision",
     "DoclingReview", "review_docling_code", "format_review",
 ]
 
@@ -258,6 +259,64 @@ def ocr_decision(needs_ocr: bool) -> Dict[str, object]:
                 "reason": "OCR applied for the scanned PDF or image"}
     return {"ocr": False,
             "reason": "no OCR needed; the document has a text layer"}
+
+
+def table_structure_decision(has_tables: bool) -> Dict[str, object]:
+    """Decide the Docling table-structure decision.
+
+    Mirrors Docling's PDF understanding: tables are detected and their
+    structure (rows/columns) is preserved in the document representation.
+
+    Args:
+        has_tables: whether the document contains tables.
+
+    Returns:
+        A dict: ``{"tables", "reason"}``.
+    """
+    if has_tables:
+        return {"tables": True,
+                "reason": "table structure detected and preserved in the representation"}
+    return {"tables": False,
+            "reason": "no tables detected; the document has no table structure"}
+
+
+def formula_decision(has_formulas: bool) -> Dict[str, object]:
+    """Decide the Docling formula-extraction decision.
+
+    Mirrors Docling's PDF understanding: formulas are detected and
+    extracted from the document.
+
+    Args:
+        has_formulas: whether the document contains formulas.
+
+    Returns:
+        A dict: ``{"formulas", "reason"}``.
+    """
+    if has_formulas:
+        return {"formulas": True,
+                "reason": "formulas detected and extracted from the document"}
+    return {"formulas": False,
+            "reason": "no formulas detected; the document has no formulas"}
+
+
+def doclang_decision(needs_doclang: bool) -> Dict[str, object]:
+    """Decide the Docling unified-representation decision.
+
+    Mirrors Docling's DoclingDocument: a unified, expressive
+    representation format that the various export formats are produced
+    from.
+
+    Args:
+        needs_doclang: whether the unified representation is needed.
+
+    Returns:
+        A dict: ``{"unified", "reason"}``.
+    """
+    if needs_doclang:
+        return {"unified": True,
+                "reason": "parsed into the unified DoclingDocument representation"}
+    return {"unified": False,
+            "reason": "not parsed into the unified representation; exports lack a single source"}
 
 
 # --- review -------------------------------------------------------------
