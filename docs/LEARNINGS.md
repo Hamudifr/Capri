@@ -8030,3 +8030,30 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 4. **The static unadopted list is stale — always recompute** membership against `capri_runtime/` before selecting the next batch.
 
 **Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated.
+
+## LL-232 — Batch 15 (S620–S639): ECC Skill Adoption — 20 New Pattern Modules
+
+**Date:** 2026-11-26
+**Scope:** Adopted the next 20 unadopted ECC skills as deterministic `capri_runtime` pattern modules with test suites.
+
+**What was done:**
+
+- Recomputed the unadopted set against `capri_runtime/` (37 remained after Batch 14; the static `/tmp/unadopted.clean.txt` is NOT authoritative).
+- Read all 20 SKILL.md sources (line counts 43–496; large ones read in ranges) and wrote 20 canonical pattern modules (`capri_runtime/<slug>_patterns.py`), each with PATTERN_AREAS / IDIOMS / ANTI_PATTERNS (6/6/6), classify / select / detect / review / format functions, and a frozen review dataclass.
+- Wrote 20 canonical test suites (`tests/test_<slug>_patterns.py`) via a generator script with a pre-flight verifier: every trigger is checked to fire exactly its own anti-pattern (and no other), every negative trigger to fire none, and every classify fixture to land in its intended area.
+- Registered all 20 in `capability_registry.py`: **352 → 372**.
+
+**Results:**
+
+- Batch tests: **600/600 PASS**.
+- Full suite: **16413 passed, 120F/9E** — identical to the pre-existing baseline, zero regressions.
+- Registry: **372**.
+
+**Lessons:**
+
+1. **Guard clauses exclude triggers that use their own vocabulary.** A trigger like "pii not redacted before sharing" is silently excluded by the anti-pattern's own guard `pii.*redacted` — the guard is broader than the pattern clause. Triggers must be phrased so the affirmative wording is disjoint from every clause of the check, including negation guards.
+2. **Hidden substring collisions in classify signals.** "aspect ratio and vertical formats" classified to `one_spec_one_master` because "aspect" contains "spec"; "uninstall" contains "install"; "identity.md" contains "identity". Classify fixtures must be scanned for substrings of every earlier area's signals, not just whole words.
+3. **Pre-written modules may use different anti-pattern names than the batch template.** The first 5 modules of a batch can carry a different anti-pattern set; always dump `ANTI_PATTERNS` per module and build the test trigger table from the actual keys before generating.
+4. **A pre-flight verifier beats iterating on pytest.** The generator's in-process checks (detect-exactly-one, classify-fixture, clean-code, format-title) caught all 30+ gaps in one pass per fix round instead of 20 separate pytest runs.
+
+**Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated.

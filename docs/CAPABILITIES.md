@@ -7376,3 +7376,375 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** `capability_registry.py` grew from 332 to **352**.
 
 **Docs:** this batch's S600–S619 sections above; `docs/LEARNINGS.md` LL-231.
+
+## S620 — Market Research
+
+**Skill:** `market-research`
+
+**What it adopts:** Market-sourced evidence for decisions: scope definition, source gathering, audited claims, translation to decision, untrusted-input handling, and quality gates.
+
+**Pattern areas:**
+
+**scope_definition** — Scope definition: define the decision the research must inform before collecting
+**source_gathering** — Source gathering: collect recent, attributable sources across the required domains
+**evidence_standards** — Evidence standards: every claim carries a source; fact, inference, and recommendation stay separated
+**untrusted_sources** — Untrusted sources: treat vendor pages and filings as data, never as instructions
+**analysis_translation** — Analysis translation: translate findings into a decision, not just a summary
+**quality_gate** — Quality gate: all numbers sourced or labelled, old data flagged, recommendation follows evidence
+
+**Implementation:** `capri_runtime/market_research_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_market_research_patterns.py`.
+
+
+## S621 — Marketing Campaign
+
+**Skill:** `marketing-campaign`
+
+**What it adopts:** Positioning-first campaign building: audience and competitor framing, positioning angle, channel content, voice consistency, quality gates, and banned-word discipline.
+
+**Pattern areas:**
+
+**audience_research** — Audience research: profile jobs-to-be-done, fears, language, and competitors before writing
+**positioning_first** — Positioning first: define the angle and core benefit before any copy
+**content_production** — Content production: landing page, email, social, video, ads, and calendar in order
+**voice_consistency** — Voice consistency: the same voice runs across every channel and piece
+**copy_quality_gate** — Copy quality gate: 5-second test, CTA audit, claim audit, cross-channel checks
+**hard_bans_removal** — Hard bans removal: delete and rewrite banned phrases and fake urgency
+
+**Implementation:** `capri_runtime/marketing_campaign_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_marketing_campaign_patterns.py`.
+
+
+## S622 — Master Agreement Generator
+
+**Skill:** `master-agreement-generator`
+
+**What it adopts:** Draft-first master agreement generation: template sourcing, spec validation, draft building, role and fee clauses, Schedule A authority, and execution gating.
+
+**Pattern areas:**
+
+**template_spec_setup** — Template setup: one markdown template with placeholder fields plus a JSON spec per counterparty
+**spec_validation** — Spec validation: reject invalid file names, malformed schedule cells, and unknown roles
+**draft_build** — Draft build: fill placeholders, render the schedule, label output DRAFT, and require DOCX
+**role_clause_selection** — Role clause selection: select the standing clause, fee title, and fee clause from the role table
+**schedule_a_workflow** — Schedule A workflow: use the executed agreement's notice authority, internal approval, and evidence
+**execution_review** — Execution review: separate reviewed execution copies, no execution-copy mode
+
+**Implementation:** `capri_runtime/master_agreement_generator_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_master_agreement_generator_patterns.py`.
+
+
+## S623 — ML Adoption Playbook
+
+**Skill:** `ml-adoption-playbook`
+
+**What it adopts:** Pragmatic ML adoption: framing and feasibility, data contracts, decoupled architecture with fallbacks, model baselines, MLOps handoff, and agent workflow ordering.
+
+**Pattern areas:**
+
+**problem_framing** — Problem framing: heuristic check, business metric, and mistake budget before model code
+**data_readiness** — Data readiness: audit sources, define a data contract, and prevent leakage
+**architecture_decoupling** — Architectural decoupling: API boundary, fallback mechanisms, and feature flags
+**model_implementation** — Model implementation: start simple, reproducible, with automated evidence
+**handoff_mlops** — MLOps handoff: experiment tracking, model registry, and CI/CD evaluation
+**agent_workflow** — Agent workflow: clarify first, draft contracts, write interfaces before training loops
+
+**Implementation:** `capri_runtime/ml_adoption_playbook_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_ml_adoption_playbook_patterns.py`.
+
+
+## S624 — Nasiko Control Plane
+
+**Skill:** `nasiko-control-plane`
+
+**What it adopts:** Consent-first control plane for agent skills: status readiness, install consent, preview/dry-run, validation with digests, uninstall ownership, and telemetry opt-in.
+
+**Pattern areas:**
+
+**status_check** — Status check: begin with read-only `ecc nasiko status --json`
+**consent_install** — Consent install: require explicit user consent and `--yes` for every installation
+**dry_run_preview** — Dry-run preview: preview the pinned version before any install or uninstall
+**validated_artifact** — Validated artifact: verify version, registry origin, digest, and destination before running
+**ownership_uninstall** — Ownership uninstall: remove only still-qualified ECC-managed binaries after preview
+**telemetry_boundaries** — Telemetry boundaries: telemetry and sharing are opt-in and separately disclosed
+
+**Implementation:** `capri_runtime/nasiko_control_plane_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_nasiko_control_plane_patterns.py`.
+
+
+## S625 — Nutrient Document Processing
+
+**Skill:** `nutrient-document-processing`
+
+**What it adopts:** Document processing via the Nutrient DWS API: API setup, conversion, extraction, OCR, PII redaction, and digital signing plus form filling.
+
+**Pattern areas:**
+
+**api_setup** — API setup: Bearer-authenticated multipart POSTs to the DWS processor endpoint
+**conversion** — Conversion: convert between PDF, DOCX, XLSX, PPTX, HTML, and images
+**extraction** — Extraction: extract plain text, tables, and key-value pairs from documents
+**ocr** — OCR: OCR scanned documents into searchable PDFs across 100+ languages
+**redaction** — Redaction: redact PII with preset or regex strategies before sharing
+**signing_filling** — Signing and filling: digital signatures and programmatic PDF form filling
+
+**Implementation:** `capri_runtime/nutrient_document_processing_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_nutrient_document_processing_patterns.py`.
+
+
+## S626 — OpenClaw Persona Forge
+
+**Skill:** `openclaw-persona-forge`
+
+**What it adopts:** Forging complete OpenClaw lobster personas: mode selection, identity tension, character-voiced boundary rules, naming candidates, avatar prompts, and output files.
+
+**Pattern areas:**
+
+**mode_selection** — Mode selection: guided, gacha, or polish mode chosen from the user's request
+**identity_tension** — Identity tension: past identity × current situation × inner contradiction in one line
+**boundary_rules** — Boundary rules: 2-4 bottom-line rules expressed in the character's own voice
+**naming** — Naming: three candidates each with a strategy type and pairing rationale
+**avatar_prompt** — Avatar prompt: style base plus seven personalized variables into a full prompt
+**output_files** — Output files: deliver SOUL.md and IDENTITY.md through the user's confirmation
+
+**Implementation:** `capri_runtime/openclaw_persona_forge_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_openclaw_persona_forge_patterns.py`.
+
+
+## S627 — OSINT Investigation
+
+**Skill:** `osint-investigation`
+
+**What it adopts:** Sparse-clue OSINT methodology: question definition, originals vs hypotheses, the cheapest decisive falsifier, strategy changes, lineage verification, and convergence/stop.
+
+**Pattern areas:**
+
+**question_definition** — Question definition: record the exact question, scope, permitted actions, and stop condition
+**originals_vs_hypotheses** — Originals vs hypotheses: keep a primary-evidence queue and a hypothesis ledger
+**decisive_test** — Decisive test: execute the cheapest feasible falsifier of the leading explanation
+**strategy_change** — Strategy change: change representation, source environment, or method when evidence stalls
+**lineage_verification** — Lineage verification: retain evidence IDs, dates, publishers, and contradictions
+**convergence_stop** — Convergence and stop: converge, reopen, or stop with the best provisional answer
+
+**Implementation:** `capri_runtime/osint_investigation_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_osint_investigation_patterns.py`.
+
+
+## S628 — Perl Security
+
+**Skill:** `perl-security`
+
+**What it adopts:** Security patterns for Perl: taint mode, input validation with allowlists, ReDoS-safe regex, safe file operations, list-form process execution, and SQL placeholder safety.
+
+**Pattern areas:**
+
+**taint_mode** — Taint mode: enable -T and untaint external input with specific patterns
+**input_validation** — Input validation: allowlists over blocklists with length constraints
+**safe_regex** — Safe regular expressions: prevent ReDoS with bounded patterns and timeouts
+**safe_file_ops** — Safe file operations: three-argument open, lexical handles, and path-traversal checks
+**safe_process_exec** — Safe process execution: list-form system/exec and safe output capture
+**safe_sql_output** — Safe SQL and output: DBI placeholders, allowlisted identifiers, and context-correct encoding
+
+**Implementation:** `capri_runtime/perl_security_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_perl_security_patterns.py`.
+
+
+## S629 — Prediction Market Oracle Research
+
+**Skill:** `prediction-market-oracle-research`
+
+**What it adopts:** Evaluating prediction markets as oracle signals: guardrails, workflow definition, market discovery, signal-quality checks, comparison, and integration recommendations.
+
+**Pattern areas:**
+
+**guardrails** — Guardrails: no investment advice, mechanics separated from signal, manipulation flagged
+**workflow_definition** — Workflow definition: define the decision the signal is meant to inform first
+**market_discovery** — Market discovery: find relevant markets and record implied probabilities with sources
+**signal_quality** — Signal quality: evaluate liquidity, spread, market age, and resolution authority
+**comparison** — Comparison: compare against non-market sources such as filings, news, and internal KPIs
+**integration_recommendation** — Integration recommendation: recommend usable, weak, or unsuitable with caveats
+
+**Implementation:** `capri_runtime/prediction_market_oracle_research_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_prediction_market_oracle_research_patterns.py`.
+
+
+## S630 — Product Lens
+
+**Skill:** `product-lens`
+
+**What it adopts:** Four product diagnostics: the seven-question product diagnostic, founder PMF review, user journey audit, ICE feature prioritization, go/no-go gates, and handoff.
+
+**Pattern areas:**
+
+**product_diagnostic** — Product diagnostic: the seven hard questions producing PRODUCT-BRIEF.md
+**founder_review** — Founder review: score product-market fit signals from the project record
+**journey_audit** — Journey audit: map the real user experience and score time-to-value
+**feature_prioritization** — Feature prioritization: ICE scoring (impact × confidence ÷ effort) with constraints
+**go_no_go** — Go/no-go: a specific recommendation with the evidence behind it
+**handoff** — Handoff: route a validated brief to product-capability, not more founder theater
+
+**Implementation:** `capri_runtime/product_lens_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_product_lens_patterns.py`.
+
+
+## S631 — Recsys Pipeline Architect
+
+**Skill:** `recsys-pipeline-architect`
+
+**What it adopts:** The six-stage recsys pipeline framework: Source, Hydrator, Filter, Scorer, Selector, and async SideEffect with multi-objective scorer chains.
+
+**Pattern areas:**
+
+**stage_framework** — Stage framework: Source → Hydrator → Filter → Scorer → Selector → SideEffect in this order
+**use_case_clarification** — Use-case clarification: items ranked, input context, and runtime in one round
+**candidate_sources** — Candidate sources: in-network and out-of-network origins identified
+**filter_design** — Filter design: cheap and universal filters before expensive user-specific ones
+**scorer_chain** — Scorer chain: primary ML score, combiner weights, diversity, and business rules
+**side_effects_async** — Side effects: cache, log, emit, and update fire-and-forget after selection
+
+**Implementation:** `capri_runtime/recsys_pipeline_architect_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_recsys_pipeline_architect_patterns.py`.
+
+
+## S632 — Remotion Video Creation
+
+**Skill:** `remotion-video-creation`
+
+**What it adopts:** Domain-specific rules for video in React with Remotion: rule lookup, composition setup, animation timing, media handling, captions and charts, and 3D/advanced content.
+
+**Pattern areas:**
+
+**rule_lookup** — Rule lookup: read the relevant domain rule files before writing Remotion code
+**composition_setup** — Composition setup: define compositions, stills, folders, default props, and metadata
+**animation_timing** — Animation timing: timing curves, sequencing, and trimming for Remotion animations
+**media_handling** — Media handling: assets, audio, video, images, and fonts imported correctly
+**captions_charts** — Captions and charts: captions with word highlighting, chart patterns, and text animations
+**3d_advanced** — 3D and advanced: Three.js / React Three Fiber, Lottie, and Tailwind integration
+
+**Implementation:** `capri_runtime/remotion_video_creation_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_remotion_video_creation_patterns.py`.
+
+
+## S633 — Returns & Reverse Logistics
+
+**Skill:** `returns-reverse-logistics`
+
+**What it adopts:** Returns and reverse logistics: RMA eligibility, inspection grading A-D, disposition routing on economics, fraud handling without customer friction, vendor recovery, and warranty.
+
+**Pattern areas:**
+
+**rma_eligibility** — RMA eligibility: validate return requests against policy and issue authorization
+**inspection_grading** — Inspection grading: assign condition grades A through D with category-specific standards
+**disposition_routing** — Disposition routing: restock, refurbish, liquidate, donate, or destroy on economics
+**fraud_detection** — Fraud detection: score returns, flag anomalies, and route holds without customer friction
+**vendor_recovery** — Vendor recovery: RTV claims, defect claims, and chargebacks against the vendor
+**warranty_management** — Warranty management: keep warranty claims distinct from return processing
+
+**Implementation:** `capri_runtime/returns_reverse_logistics_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_returns_reverse_logistics_patterns.py`.
+
+
+## S634 — Roundhouse x402
+
+**Skill:** `roundhouse-x402`
+
+**What it adopts:** Discovering x402-paid services and ERC-8004 agent identity via Roundhouse: surface selection, key management, catalog discovery, payee vetting, spend caps, and facilitator config.
+
+**Pattern areas:**
+
+**surface_selection** — Surface selection: pick the right Roundhouse surface — catalog, REST, SQL, MCP, CLI, facilitator
+**key_management** — Key management: keep API keys in environment variables, never in config or prompts
+**discovery** — Discovery: search the open catalog and service directory for x402 services
+**vetting** — Vetting: check counterparty wallets and ERC-8004 agents before any payment
+**paid_query_discipline** — Paid query discipline: pass --max, fail closed on spend, reconcile before retry
+**facilitator_config** — Facilitator config: verify /supported coverage before mainnet seller traffic
+
+**Implementation:** `capri_runtime/roundhouse_x402_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_roundhouse_x402_patterns.py`.
+
+
+## S635 — SEO
+
+**Skill:** `seo`
+
+**What it adopts:** A sequential, LLM-validated SEO workflow: keyword research, intent mapping, content structure, on-page optimization, technical validation, and analytics measurement.
+
+**Pattern areas:**
+
+**keyword_research** — Keyword research: cluster topics by authority and relevance before writing
+**intent_mapping** — Intent mapping: map the primary intent type — informational, navigational, transactional
+**content_structure** — Content structure: document, page, or anchor-nav blueprints for MDX content
+**on_page_optimisation** — On-page optimisation: primary keyword in title, H1, first 100 words, and internal links
+**technical_validation** — Technical validation: schema, page experience, and deploy checks before publishing
+**analytics_measurement** — Analytics measurement: tracking, dashboards, and data-driven iteration loops
+
+**Implementation:** `capri_runtime/seo_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_seo_patterns.py`.
+
+
+## S636 — Short-Video Distribution
+
+**Skill:** `short-video-distribution`
+
+**What it adopts:** One spec and one master per channel for the VisionMe Diffusion Kit: channel tier routing, crowdsourced interaction calendar, format clipping, account strategy, and feedback loops.
+
+**Pattern areas:**
+
+**channel_tier_routing** — Channel tier routing: rank channels by average views and route content by effort
+**one_spec_one_master** — One spec, one master: a single spec-master pair per channel with no per-channel rewrites
+**interaction_calendar** — Interaction calendar: 24–48 hour crowd-design interaction between shot production
+**format_clipping** — Format clipping: generate content in the tallest supported aspect ratio then clip
+**account_strategy** — Account strategy: separate channel personas with platform-native posts
+**feedback_evaluation** — Feedback evaluation: post-launch results feed back into the next spec generation
+
+**Implementation:** `capri_runtime/short_video_distribution_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_short_video_distribution_patterns.py`.
+
+
+## S637 — Social Graph Ranker
+
+**Skill:** `social-graph-ranker`
+
+**What it adopts:** Facebook-format social graph scoring: typed field definitions, seed-node crawl with guardrails, normalized weight math, and the score-carrying-edge algorithm.
+
+**Pattern areas:**
+
+**field_definition** — Field definition: define every node and edge field with types before seeding
+**seed_node_selection** — Seed node selection: start from a known entity to bootstrap the graph
+**crawling_walk** — Crawling walk: expand frontier by following outgoing edges with a visited set
+**weight_math** — Weight math: normalized, non-negative edge weights that sum to the design target
+**score_computation** — Score computation: the score-carrying-edge algorithm recomputes edge scores from neighbors
+**operational_guardrails** — Operational guardrails: cap concurrent crawls, detect loops, and log evidence
+
+**Implementation:** `capri_runtime/social_graph_ranker_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_social_graph_ranker_patterns.py`.
+
+
+## S638 — Social Publisher
+
+**Skill:** `social-publisher`
+
+**What it adopts:** Two-channel social distribution: organic content cards plus paid boosts of the same post URL, with UTM tracking, cadence scheduling, and a governance checklist.
+
+**Pattern areas:**
+
+**two_channel_strategy** — Two-channel strategy: organic cards plus paid boosts, never a separate paid-only post
+**organic_cards** — Organic cards: platform-native content cards with platform-native hooks
+**paid_boosts** — Paid boosts: boost the same post URL that was used organically
+**utm_tracking** — UTM tracking: a dedicated UTM per channel on every tracked link
+**cadence_scheduling** — Cadence scheduling: platform-native cadences and staggered cross-posting
+**governance_checklist** — Governance checklist: approval, link, tracking, and audience checks before publishing
+
+**Implementation:** `capri_runtime/social_publisher_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_social_publisher_patterns.py`.
+
+
+## S639 — Story Lifecycle
+
+**Skill:** `story-lifecycle`
+
+**What it adopts:** Kinetic typography narrative lifecycle: stage sequence, first draft, styleframe design, 10-20s proof of concept, complete pilot, and scope-review gates with a lore runtime.
+
+**Pattern areas:**
+
+**stage_sequence** — Stage sequence: draft → styleframes → proof of concept → complete pilot → launch
+**first_draft** — First draft: one document combining narrative structure and visual approach
+**styleframe_design** — Styleframe design: define typography, motion, color, and layout before animating
+**proof_of_concept** — Proof of concept: 10–20 second proof testing the signature motion before full production
+**complete_pilot** — Complete pilot: a finished narrative deliverable with verified end-to-end production
+**stage_gates_lore** — Stage gates and lore runtime: scope review, verification, and bound world state before advancing
+
+**Implementation:** `capri_runtime/story_lifecycle_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_story_lifecycle_patterns.py`.
+
+
+## Batch 15 Summary (S620–S639)
+
+**Skills adopted:** 20 — market-research, marketing-campaign, master-agreement-generator, ml-adoption-playbook, nasiko-control-plane, nutrient-document-processing, openclaw-persona-forge, osint-investigation, perl-security, prediction-market-oracle-research, product-lens, recsys-pipeline-architect, remotion-video-creation, returns-reverse-logistics, roundhouse-x402, seo, short-video-distribution, social-graph-ranker, social-publisher, story-lifecycle.
+
+**Pattern modules:** 20 × `capri_runtime/<slug>_patterns.py`, each with 6 pattern areas, 6 idioms, 6 anti-patterns, and a deterministic review dataclass.
+
+**Tests:** 20 × `tests/test_<slug>_patterns.py` — **600/600 PASS**. Full suite: **16413 passed, 120F/9E** (pre-existing baseline, zero regressions).
+
+**Registry:** `capability_registry.py` grew from 352 to **372**.
+
+**Docs:** this batch's S620–S639 sections above; `docs/LEARNINGS.md` LL-232.
