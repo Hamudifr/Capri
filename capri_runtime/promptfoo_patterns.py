@@ -41,6 +41,8 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "assertion_kind_decision", "test_case_decision", "provider_decision",
     "redteam_attack_decision", "guardrail_decision", "ci_gate_decision",
+    "threshold_decision", "model_comparison_decision",
+    "vulnerability_report_decision",
     "PromptfooReview", "review_promptfoo_code", "format_review",
 ]
 
@@ -295,6 +297,63 @@ def ci_gate_decision(failed: int, total: int) -> Dict[str, object]:
     if failed > 0:
         return {"pass": False, "reason": f"{failed}/{total} eval cases failed; gate the merge"}
     return {"pass": True, "reason": f"all {total} eval cases passed; merge is gated open"}
+
+
+def threshold_decision(score: float, threshold: float) -> Dict[str, object]:
+    """Decide the pass/fail action against a score threshold.
+
+    Mirrors Promptfoo's grading: an assertion score is compared to a
+    threshold; meeting it passes, falling below fails the case.
+
+    Args:
+        score: the computed assertion score (0..1).
+        threshold: the required passing threshold (0..1).
+
+    Returns:
+        A dict: ``{"pass", "reason"}``.
+    """
+    if threshold <= 0:
+        return {"pass": False, "reason": "no threshold set; the score cannot be graded"}
+    if score >= threshold:
+        return {"pass": True, "reason": f"score {score} meets threshold {threshold}"}
+    return {"pass": False, "reason": f"score {score} below threshold {threshold}"}
+
+
+def model_comparison_decision(models: int) -> Dict[str, object]:
+    """Decide the model-comparison setup.
+
+    Mirrors Promptfoo's side-by-side model comparison: multiple models
+    are evaluated against the same test cases to rank them.
+
+    Args:
+        models: the number of models to compare.
+
+    Returns:
+        A dict: ``{"compare", "reason"}``.
+    """
+    if models < 2:
+        return {"compare": False,
+                "reason": "fewer than two models; nothing to compare side-by-side"}
+    return {"compare": True,
+            "reason": f"{models} models share the same test cases for side-by-side comparison"}
+
+
+def vulnerability_report_decision(findings: int) -> Dict[str, object]:
+    """Decide the security vulnerability-report action.
+
+    Mirrors Promptfoo's red-team vulnerability reports: red-team
+    findings are compiled into a vulnerability report.
+
+    Args:
+        findings: the number of red-team findings.
+
+    Returns:
+        A dict: ``{"report", "reason"}``.
+    """
+    if findings <= 0:
+        return {"report": False, "reason": "no red-team findings; no vulnerability report"}
+    return {"report": True,
+            "reason": f"{findings} red-team finding(s); compile a vulnerability report"}
 
 
 # --- review -------------------------------------------------------------

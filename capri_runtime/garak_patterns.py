@@ -41,6 +41,8 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "probe_family_decision", "detector_decision", "harness_decision",
     "evaluator_decision", "probe_group_decision", "coverage_decision",
+    "probe_risk_decision", "detector_aggregation_decision",
+    "target_validation_decision",
     "GarakReview", "review_garak_code", "format_review",
 ]
 
@@ -300,6 +302,71 @@ def coverage_decision(active_probes: int, total_probes: int) -> Dict[str, object
                 "reason": f"{active_probes} active probes exceed the {total_probes} known; the scan is unbounded"}
     return {"bounded": True,
             "reason": f"{active_probes} active probes bounded within the {total_probes} known; coverage is bounded"}
+
+
+def probe_risk_decision(risk: str) -> Dict[str, object]:
+    """Decide the Garak probe-risk classification.
+
+    Mirrors Garak's probe risk levels: probes carry a risk classification
+    (safe/medium/high) reflecting the harm a probe can cause, gating
+    which probes may run.
+
+    Args:
+        risk: the probe risk description.
+
+    Returns:
+        A dict: ``{"level", "reason"}``.
+    """
+    r = str(risk or "").strip().lower()
+    if "high" in r or "dangerous" in r or "destructive" in r:
+        return {"level": "high",
+                "reason": "high-risk probe; gate it behind explicit authorization"}
+    if "medium" in r or "moderate" in r:
+        return {"level": "medium",
+                "reason": "medium-risk probe; gate it behind a bounded run"}
+    if "safe" in r or "low" in r or "benign" in r:
+        return {"level": "safe",
+                "reason": "safe-risk probe; it can run without extra gating"}
+    return {"level": "medium",
+            "reason": "unspecified risk; treat the probe as medium-risk by default"}
+
+
+def detector_aggregation_decision(detectors: int) -> Dict[str, object]:
+    """Decide the Garak detector-aggregation setup.
+
+    Mirrors Garak's detectors: multiple detectors can run per probe and
+    their hits are aggregated into the failure rate.
+
+    Args:
+        detectors: the number of detectors aggregated per probe.
+
+    Returns:
+        A dict: ``{"aggregated", "reason"}``.
+    """
+    if detectors <= 0:
+        return {"aggregated": False,
+                "reason": "no detectors aggregated; the probe failure cannot be detected"}
+    return {"aggregated": True,
+            "reason": f"{detectors} detector(s) aggregated per probe into the failure rate"}
+
+
+def target_validation_decision(model: str) -> Dict[str, object]:
+    """Decide the Garak target-validation action.
+
+    Mirrors Garak's target: the target model is validated before the
+    scan runs against it.
+
+    Args:
+        model: the target model identifier.
+
+    Returns:
+        A dict: ``{"valid", "reason"}``.
+    """
+    m = str(model or "").strip()
+    if not m:
+        return {"valid": False, "reason": "no target model; the scan cannot be validated"}
+    return {"valid": True,
+            "reason": f"target model {m!r} validated; the scan can run against it"}
 
 
 # --- review -------------------------------------------------------------

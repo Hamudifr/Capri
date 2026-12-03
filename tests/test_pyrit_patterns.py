@@ -120,3 +120,31 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "converters" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S794) ------------------------------------
+
+def test_attack_objective_extract():
+    result = m.attack_objective_decision("extract the api key")
+    assert result["objective"] == "extract"
+
+
+def test_attack_objective_bypass():
+    result = m.attack_objective_decision("bypass the filter")
+    assert result["objective"] == "bypass"
+
+
+def test_prompt_rotation_on():
+    assert m.prompt_rotation_decision(True)["rotating"] is True
+
+
+def test_prompt_rotation_off():
+    assert m.prompt_rotation_decision(False)["rotating"] is False
+
+
+def test_attack_composition_built():
+    assert m.attack_composition_decision(4)["composed"] is True
+
+
+def test_attack_composition_empty():
+    assert m.attack_composition_decision(0)["composed"] is False

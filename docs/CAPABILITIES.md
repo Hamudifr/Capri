@@ -9498,6 +9498,25 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's S793 section; `docs/LEARNINGS.md` LL-282.
 
+## Batch 56 Summary (S794: in-place deepening of S776–S779 Evaluation)
+
+**Scope:** Continued the in-place deepening phase on the **Evaluation/self-correction layer** modules registered at S776–S779, adding executable distillations for the grading, red-teaming, probing, and metric disciplines. **No new modules, no new registry entries** — deepened in place, registry-neutral.
+
+**S794 — Evaluation layer (S776 Promptfoo, S777 PyRIT, S778 Garak, S779 Ragas):**
+
+- **Promptfoo (S776)** — `promptfoo_patterns.py` deepened with 3 distillations: `threshold_decision(score, threshold)` (pass/fail against a score threshold), `model_comparison_decision(models)` (side-by-side model comparison), `vulnerability_report_decision(findings)` (red-team vulnerability report). **Tests:** `test_promptfoo_patterns.py` 24 → **30 PASS** (6 new).
+- **PyRIT (S777)** — `pyrit_patterns.py` deepened with 3 distillations: `attack_objective_decision(goal)` (extract/bypass/explore objective), `prompt_rotation_decision(rotate)` (adaptive multi-turn prompt rotation), `attack_composition_decision(attacks)` (component composition). **Tests:** `test_pyrit_patterns.py` 24 → **30 PASS** (6 new).
+- **Garak (S778)** — `garak_patterns.py` deepened with 3 distillations: `probe_risk_decision(risk)` (safe/medium/high probe risk), `detector_aggregation_decision(detectors)` (per-probe detector aggregation), `target_validation_decision(model)` (target-model validation). **Tests:** `test_garak_patterns.py` 23 → **29 PASS** (6 new).
+- **Ragas (S779)** — `ragas_patterns.py` deepened with 3 distillations: `metric_threshold_decision(score, threshold)` (metric pass/fail), `llm_evaluator_decision(needs_llm)` (LLM-as-judge setup), `sample_coverage_decision(samples, total)` (dataset coverage). **Tests:** `test_ragas_patterns.py` 27 → **33 PASS** (6 new).
+
+**Combined run:** **122/122 PASS**; full pattern-module regression **902/902 PASS**.
+
+**Registry:** unchanged at **481/600** (in-place deepening, no new entries).
+
+**Source:** `skills/promptfoo/`, `skills/pyrit/`, `skills/garak/`, `skills/ragas/` (already preserved; the deepening is grounded in the grading/red-team/probe/metric operating rules).
+
+**Docs:** this batch's S794 section; `docs/LEARNINGS.md` LL-283.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

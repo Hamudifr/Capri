@@ -130,3 +130,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "engines" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S794) ------------------------------------
+
+def test_metric_threshold_pass():
+    assert m.metric_threshold_decision(0.8, 0.7)["pass"] is True
+
+
+def test_metric_threshold_fail():
+    assert m.metric_threshold_decision(0.5, 0.7)["pass"] is False
+
+
+def test_llm_evaluator_judged():
+    assert m.llm_evaluator_decision(True)["judged"] is True
+
+
+def test_llm_evaluator_traditional():
+    assert m.llm_evaluator_decision(False)["judged"] is False
+
+
+def test_sample_coverage_full():
+    assert m.sample_coverage_decision(50, 30)["covered"] is True
+
+
+def test_sample_coverage_partial():
+    assert m.sample_coverage_decision(10, 30)["covered"] is False

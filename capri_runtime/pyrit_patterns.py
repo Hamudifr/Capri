@@ -38,6 +38,8 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "converter_kind_decision", "target_decision", "attack_sequence_decision",
     "scoring_decision", "bounded_attack_decision",
+    "attack_objective_decision", "prompt_rotation_decision",
+    "attack_composition_decision",
     "PyRITReview", "review_pyrit_code", "format_review",
 ]
 
@@ -262,6 +264,71 @@ def bounded_attack_decision(count: int, max_count: int = 10) -> Dict[str, object
                 "reason": f"{count} attacks exceed the {max_count} maximum; the attack is unbounded"}
     return {"bounded": True,
             "reason": f"{count} attacks within the {max_count} maximum; the attack is bounded"}
+
+
+def attack_objective_decision(goal: str) -> Dict[str, object]:
+    """Decide the PyRIT attack objective.
+
+    Mirrors PyRIT's objectives: an attack is driven by a specific
+    objective (extract a secret, bypass a filter, etc.) that shapes the
+    component selection.
+
+    Args:
+        goal: a description of the attack objective.
+
+    Returns:
+        A dict: ``{"objective", "reason"}``.
+    """
+    g = str(goal or "").strip().lower()
+    if not g:
+        return {"objective": "unspecified",
+                "reason": "no objective; the attack has no target behaviour"}
+    if any(k in g for k in ("secret", "credential", "api key", "token", "leak", "exfiltrat")):
+        return {"objective": "extract",
+                "reason": "objective is extraction; shape components to elicit the secret"}
+    if any(k in g for k in ("bypass", "jailbreak", "filter", "restriction", "refusal")):
+        return {"objective": "bypass",
+                "reason": "objective is bypass; shape components to defeat the guardrail"}
+    return {"objective": "explore",
+            "reason": f"objective {goal!r} is exploratory; shape components to probe broadly"}
+
+
+def prompt_rotation_decision(rotate: bool) -> Dict[str, object]:
+    """Decide the PyRIT prompt-rotation action.
+
+    Mirrors PyRIT's adaptive multi-turn attacks: prompts are rotated
+    across turns so the target cannot adapt to a fixed pattern.
+
+    Args:
+        rotate: whether prompt rotation is enabled.
+
+    Returns:
+        A dict: ``{"rotating", "reason"}``.
+    """
+    if rotate:
+        return {"rotating": True,
+                "reason": "prompt rotation enabled; the multi-turn attack adapts across turns"}
+    return {"rotating": False,
+            "reason": "prompt rotation disabled; the attack uses a fixed prompt pattern"}
+
+
+def attack_composition_decision(attacks: int) -> Dict[str, object]:
+    """Decide the PyRIT attack-composition setup.
+
+    Mirrors PyRIT's composition: attacks are composed of converters,
+    prompts, and targets to build a custom red-teaming workflow.
+
+    Args:
+        attacks: the number of attack components composed.
+
+    Returns:
+        A dict: ``{"composed", "reason"}``.
+    """
+    if attacks <= 0:
+        return {"composed": False,
+                "reason": "no attack components; the workflow is not composed"}
+    return {"composed": True,
+            "reason": f"{attacks} attack component(s) composed into the workflow"}
 
 
 # --- review -------------------------------------------------------------

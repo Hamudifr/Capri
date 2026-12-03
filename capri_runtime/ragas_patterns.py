@@ -38,6 +38,8 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "metric_kind_decision", "metric_engine_decision", "turn_kind_decision",
     "ground_truth_decision", "dataset_decision", "feedback_loop_decision",
+    "metric_threshold_decision", "llm_evaluator_decision",
+    "sample_coverage_decision",
     "RagasReview", "review_ragas_code", "format_review",
 ]
 
@@ -282,6 +284,67 @@ def feedback_loop_decision(improved: bool) -> Dict[str, object]:
     if improved:
         return {"closed": True, "reason": "evaluation results fed back to improve the application"}
     return {"closed": False, "reason": "evaluation results not fed back; the loop is unclosed"}
+
+
+def metric_threshold_decision(score: float, threshold: float) -> Dict[str, object]:
+    """Decide the Ragas metric pass/fail against a threshold.
+
+    Mirrors Ragas' metrics: a computed quality score is compared to a
+    threshold; meeting it passes, falling below fails the metric.
+
+    Args:
+        score: the computed metric score (0..1).
+        threshold: the required passing threshold (0..1).
+
+    Returns:
+        A dict: ``{"pass", "reason"}``.
+    """
+    if threshold <= 0:
+        return {"pass": False, "reason": "no threshold set; the metric cannot be graded"}
+    if score >= threshold:
+        return {"pass": True, "reason": f"score {score} meets threshold {threshold}"}
+    return {"pass": False, "reason": f"score {score} below threshold {threshold}"}
+
+
+def llm_evaluator_decision(needs_llm: bool) -> Dict[str, object]:
+    """Decide the Ragas LLM-evaluator setup.
+
+    Mirrors Ragas' LLM-based metrics: judgment metrics are evaluated
+    by an LLM-as-judge, requiring a judge model.
+
+    Args:
+        needs_llm: whether the metric needs an LLM judge.
+
+    Returns:
+        A dict: ``{"judged", "reason"}``.
+    """
+    if needs_llm:
+        return {"judged": True,
+                "reason": "LLM-based metric; an LLM judge evaluates the judgment"}
+    return {"judged": False,
+            "reason": "traditional metric; no LLM judge needed for exact scoring"}
+
+
+def sample_coverage_decision(samples: int, total: int) -> Dict[str, object]:
+    """Decide the Ragas dataset sample-coverage decision.
+
+    Mirrors Ragas' datasets: the sample count is checked against the
+    coverage needed to score reliably.
+
+    Args:
+        samples: the number of samples in the dataset.
+        total: the number of samples needed for coverage.
+
+    Returns:
+        A dict: ``{"covered", "reason"}``.
+    """
+    if samples <= 0:
+        return {"covered": False, "reason": "no samples; the dataset has no coverage"}
+    if samples < total:
+        return {"covered": False,
+                "reason": f"{samples} samples below the {total} needed; coverage is partial"}
+    return {"covered": True,
+            "reason": f"{samples} samples meet the {total} needed; coverage is full"}
 
 
 # --- review -------------------------------------------------------------

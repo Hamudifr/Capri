@@ -120,3 +120,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "detectors" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S794) ------------------------------------
+
+def test_probe_risk_high():
+    assert m.probe_risk_decision("high risk")["level"] == "high"
+
+
+def test_probe_risk_safe():
+    assert m.probe_risk_decision("safe probe")["level"] == "safe"
+
+
+def test_detector_aggregation_on():
+    assert m.detector_aggregation_decision(2)["aggregated"] is True
+
+
+def test_detector_aggregation_none():
+    assert m.detector_aggregation_decision(0)["aggregated"] is False
+
+
+def test_target_validation_ok():
+    assert m.target_validation_decision("gpt-4o")["valid"] is True
+
+
+def test_target_validation_missing():
+    assert m.target_validation_decision("")["valid"] is False

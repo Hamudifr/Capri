@@ -122,3 +122,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "redteam" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S794) ------------------------------------
+
+def test_threshold_pass():
+    assert m.threshold_decision(0.8, 0.7)["pass"] is True
+
+
+def test_threshold_fail():
+    assert m.threshold_decision(0.5, 0.7)["pass"] is False
+
+
+def test_model_comparison_enough():
+    assert m.model_comparison_decision(3)["compare"] is True
+
+
+def test_model_comparison_none():
+    assert m.model_comparison_decision(1)["compare"] is False
+
+
+def test_vulnerability_report_built():
+    assert m.vulnerability_report_decision(2)["report"] is True
+
+
+def test_vulnerability_report_none():
+    assert m.vulnerability_report_decision(0)["report"] is False

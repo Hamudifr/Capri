@@ -9031,3 +9031,24 @@ Combined run **126/126 PASS**.
 3. **Retrieval must be bounded and audited.** `token_budget_decision()` (Hindsight), `mmr_diversity_decision()` (Graphiti), and `memory_pruning_decision()` (Mem0) capture that recall is bounded (token budget / MMR balance) and deletion is audited — the bounded, traceable retrieval discipline echoed across all four memory systems.
 
 **Status:** Complete — S793 Memory deepening (4 modules + 12 distillations, 126/126 tests); registry unchanged at 481/600 (in-place deepening); source `skills/hindsight/`, `skills/cognee/`, `skills/graphiti/`, `skills/mem0/`; docs (CAPABILITIES.md Batch 55, LEARNINGS.md LL-282). **In-place deepening phase: Intelligence (S792) and Memory (S793) done; Evaluation (S794), Interop (S795), Exec/Obs (S796), and Skill repos (S797) next.**
+
+## LL-283 — Batch 56 (S794): Evaluation-Layer In-Place Deepening and the Grading/Red-Team Disciplines
+
+**What was done:** Continued the **in-place deepening phase** on the **Evaluation/self-correction layer** (S776 Promptfoo, S777 PyRIT, S778 Garak, S779 Ragas), adding executable distillations for the grading, red-teaming, probing, and metric disciplines that were read but not yet computable. **No new modules or registry entries** — deepened in place, registry-neutral.
+
+**The modules:**
+
+- `promptfoo_patterns.py` (S776) — added 3: `threshold_decision(score, threshold)` (pass/fail vs. a score threshold), `model_comparison_decision(models)` (side-by-side comparison), `vulnerability_report_decision(findings)` (vulnerability report). Tests 24 → **30**.
+- `pyrit_patterns.py` (S777) — added 3: `attack_objective_decision(goal)` (extract/bypass/explore), `prompt_rotation_decision(rotate)` (adaptive multi-turn rotation), `attack_composition_decision(attacks)` (component composition). Tests 24 → **30**.
+- `garak_patterns.py` (S778) — added 3: `probe_risk_decision(risk)` (safe/medium/high), `detector_aggregation_decision(detectors)`, `target_validation_decision(model)`. Tests 23 → **29**.
+- `ragas_patterns.py` (S779) — added 3: `metric_threshold_decision(score, threshold)`, `llm_evaluator_decision(needs_llm)` (LLM-as-judge), `sample_coverage_decision(samples, total)`. Tests 27 → **33**.
+
+Combined run **122/122 PASS**; full pattern-module regression **902/902 PASS**.
+
+**Key takeaways:**
+
+1. **Every grade is a threshold decision.** `threshold_decision()` (Promptfoo) and `metric_threshold_decision()` (Ragas) capture that a computed score is only meaningful against a pass/fail threshold — the same explicit-contract discipline as the bounded-attack decisions in PyRIT and the coverage bounds in Garak.
+2. **Red-teaming is objective-driven and adaptive.** `attack_objective_decision()` and `prompt_rotation_decision()` (PyRIT) capture that an attack is shaped by its objective and rotates prompts across turns so the target cannot adapt — the adaptive-probe discipline echoed by Garak's probe-risk gating (S778) and Promptfoo's guardrail blocking (S776).
+3. **Probing and scoring are gated and aggregated.** `probe_risk_decision()` and `target_validation_decision()` (Garak) plus `detector_aggregation_decision()` capture that probes are risk-gated and detector hits are aggregated into the failure rate — the bounded, auditable evaluation discipline shared across all four evaluation systems.
+
+**Status:** Complete — S794 Evaluation deepening (4 modules + 12 distillations, 122/122 tests); registry unchanged at 481/600 (in-place deepening); source `skills/promptfoo/`, `skills/pyrit/`, `skills/garak/`, `skills/ragas/`; docs (CAPABILITIES.md Batch 56, LEARNINGS.md LL-283). **In-place deepening phase: Intelligence (S792), Memory (S793), and Evaluation (S794) done; Interop (S795), Exec/Obs (S796), and Skill repos (S797) next.**
