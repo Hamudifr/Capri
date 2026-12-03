@@ -244,3 +244,70 @@ def test_format_review_no_anti():
     review = m.LettaReview(area=m.AREA_CONSTRAINTS, anti_patterns=(), idiom=m.IDIOMS[m.AREA_CONSTRAINTS])
     out = m.format_review(review)
     assert "anti-patterns: none" in out
+
+
+# --- S765 deepening: revision, discovery & priority distillations ----------
+
+def test_revision_decision_no_failure():
+    result = m.revision_decision(ac_failed=False)
+    assert result["action"] == "none"
+    assert result["revised"] is False
+    assert result["confirmation_required"] is False
+
+
+def test_revision_decision_constraint_blocking():
+    result = m.revision_decision(ac_failed=True, constraint_found=True, blocking=True)
+    assert result["action"] == "revise"
+    assert result["revised"] is True
+    assert result["confirmation_required"] is True
+    assert "constraint" in result["reason"]
+
+
+def test_revision_decision_constraint_not_blocking():
+    result = m.revision_decision(ac_failed=True, constraint_found=True, blocking=False)
+    assert result["revised"] is True
+    assert result["confirmation_required"] is False
+
+
+def test_revision_decision_no_constraint():
+    result = m.revision_decision(ac_failed=True, constraint_found=False, blocking=False)
+    assert result["action"] == "revise"
+    assert result["revised"] is True
+    assert "constraint" not in result["reason"]
+
+
+def test_discovery_path_found():
+    result = m.discovery_path(["architecture", "gotchas"], "architecture")
+    assert result["discoverable"] is True
+    assert result["entry"] == "architecture"
+
+
+def test_discovery_path_lost():
+    result = m.discovery_path(["architecture", "gotchas"], "incidents")
+    assert result["discoverable"] is False
+    assert result["entry"] == ""
+    assert "effectively lost" in result["reason"]
+
+
+def test_discovery_path_case_insensitive():
+    result = m.discovery_path(["Architecture"], "architecture")
+    assert result["discoverable"] is True
+
+
+def test_priority_kind_required():
+    assert m.priority_kind("Priority: Required") == "Required"
+    assert m.priority_kind("This must pass") == "Required"
+
+
+def test_priority_kind_important():
+    assert m.priority_kind("Important to handle") == "Important"
+    assert m.priority_kind("should be reviewed") == "Important"
+
+
+def test_priority_kind_optional():
+    assert m.priority_kind("nice to have") == "Optional"
+    assert m.priority_kind("Optional; can skip") == "Optional"
+
+
+def test_priority_kind_default():
+    assert m.priority_kind("an unspecified criterion") == "Required"

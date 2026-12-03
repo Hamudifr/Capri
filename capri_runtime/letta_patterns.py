@@ -41,7 +41,8 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "memory_tier", "progressive_disclosure", "memory_index_valid",
     "memory_budget", "constraint_check", "memory_commit",
-    "frontmatter_valid", "LettaReview", "review_letta_code", "format_review",
+    "frontmatter_valid", "revision_decision", "discovery_path", "priority_kind",
+    "LettaReview", "review_letta_code", "format_review",
 ]
 
 AREA_CORE = "core"
@@ -394,6 +395,88 @@ def frontmatter_valid(text: str) -> Dict[str, object]:
         "keys": keys,
         "reason": "exactly name and description" if valid else f"expected exactly ['name', 'description'], got {keys}",
     }
+
+
+# --- S765 deepening: revision, discovery & priority distillations ---------
+# Deterministic decision functions grounded in Letta's deferred-memory skill:
+# the revision/provenance contract, the index-discovery path, and the
+# acceptance-criterion priority model.
+
+
+def revision_decision(ac_failed, constraint_found=False, blocking=False):
+    """Decide the revision action when an acceptance criterion fails.
+
+    Mirrors Letta's revision discipline: when an AC cannot be satisfied due to
+    an architectural, platform, or external constraint, do not silently drop
+    or workaround it — mark it ``[revised]``, state the constraint, adjust
+    scope or verification, increment the revision number, and re-present only
+    the changed criteria. Explicit confirmation is required only when the
+    revision changes a blocking decision or materially reduces safety or
+    correctness guarantees.
+
+    Args:
+        ac_failed: whether the acceptance criterion failed.
+        constraint_found: whether a constraint caused the failure.
+        blocking: whether the revision changes a blocking decision or
+            materially reduces safety/correctness.
+
+    Returns:
+        A dict: ``{"action", "revised", "confirmation_required", "reason"}``.
+    """
+    if not ac_failed:
+        return {"action": "none", "revised": False, "confirmation_required": False,
+                "reason": "criterion satisfied; no revision needed"}
+    if constraint_found:
+        reason = ("criterion failed due to a constraint; mark [revised], state the "
+                  "constraint, adjust scope or verification, increment revision")
+    else:
+        reason = "criterion failed; mark [revised] and adjust scope or verification"
+    return {"action": "revise", "revised": True, "confirmation_required": blocking,
+            "reason": reason}
+
+
+def discovery_path(index_entries, target):
+    """Decide whether a target topic is discoverable through the index.
+
+    Mirrors Letta's rule that indexes are the only way the agent finds deferred
+    memory: it opens a file only when every entry on the path from root names
+    what it is looking for. A topic no index mentions is effectively lost.
+
+    Args:
+        index_entries: the topics/entries the current ``MEMORY.md`` index names.
+        target: the topic a future request would look for.
+
+    Returns:
+        A dict: ``{"discoverable", "entry", "reason"}``.
+    """
+    entries = {str(e).lower() for e in index_entries}
+    t = str(target).lower()
+    if t in entries:
+        return {"discoverable": True, "entry": t,
+                "reason": "target is named in the index; discoverable"}
+    return {"discoverable": False, "entry": "",
+            "reason": "target is not named in the index; the topic is effectively lost until the index is updated"}
+
+
+def priority_kind(text):
+    """Classify an acceptance criterion's priority.
+
+    Mirrors Letta's priority model: Required, Important, or Optional.
+
+    Args:
+        text: the criterion text or its priority statement.
+
+    Returns:
+        ``"Required"``, ``"Important"``, or ``"Optional"``.
+    """
+    t = str(text).lower()
+    if any(k in t for k in ("optional", "nice to have", "nice-to-have", "can skip", "if time")):
+        return "Optional"
+    if any(k in t for k in ("required", "must", "blocking", "critical", "mandatory")):
+        return "Required"
+    if any(k in t for k in ("important", "should", "recommended")):
+        return "Important"
+    return "Required"
 
 
 @dataclass(frozen=True)

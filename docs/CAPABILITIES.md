@@ -9081,9 +9081,9 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's S760 section above; `docs/LEARNINGS.md` LL-248.
 
-### Letta (S761)
+### Letta (S761, deepened S765)
 **Module:** `letta_patterns` — **Domain:** Engineering
-**Description:** letta_patterns core: Memory architecture for stateful agents: core memory, deferred memory with progressive disclosure, recall memory, shared memory, skills, and constraint validation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+**Description:** letta_patterns core: Memory architecture for stateful agents: core memory, deferred memory with progressive disclosure, recall memory, shared memory, skills, constraint validation, and the revision/discovery/priority disciplines of deferred memory. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
 ## Batch 32 Summary (S761: Letta deep dive)
 
@@ -9098,6 +9098,20 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/letta/` — memfs-architecture.md, memory-constraints.ts, maintaining-core-memory.md, maintaining-deferred-memory.md, managing-shared-memory.md, initializing-memory.md, README (verbatim, Apache-2.0). Engine not reproduced.
 
 **Docs:** this batch's S761 section above; `docs/LEARNINGS.md` LL-249.
+
+## Batch 38 Summary (S765: in-place deepening of S761 Letta)
+
+**Scope:** Deepened the Letta pillar **in place** (same approach as S756→S692 and S764→S760): the deferred-memory skill's revision/provenance contract, the index-discovery path, and the acceptance-criterion priority model are now computable decisions rather than only prose. Grounded in the preserved source `skills/letta/maintaining-deferred-memory.md` — the rule that a criterion failed on a constraint must be marked `[revised]` (never silently dropped), the index-discovery rule (a topic no index names is effectively lost), and the Required/Important/Optional priority model.
+
+**Module:** `letta_patterns.py` — **unchanged** as a registered module. **3 new distillations:** `revision_decision()` (the AC-failure → revise / constraint → confirm action), `discovery_path()` (whether a topic is reachable through the index), `priority_kind()` (Required/Important/Optional classification).
+
+**Tests:** `test_letta_patterns.py` **40 → 51 PASS** (11 new distillation tests).
+
+**Registry:** **unchanged** at 459/460 (in-place deepening, no new entry).
+
+**Source preserved:** `skills/letta/` (already present; no re-clone).
+
+**Docs:** this batch's Letta section update above; `docs/LEARNINGS.md` LL-254.
 
 ### DSPy (S762)
 **Module:** `dspy_patterns` — **Domain:** Engineering

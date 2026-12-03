@@ -8598,3 +8598,20 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Reuse contracts are cheap, high-value distillations.** "Must reset before reuse" is a tiny rule with a sharp failure mode (an exception on reuse). Encoding reuse-safety checks is low-cost and prevents real bugs — distillations should capture the sharp edge cases, not just the happy path.
 
 **Status:** Complete — S764 deepening of S760 AutoGen (6×6 + 10 executable distillations, 39 → 52 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/autogen/digraph-group-chat.py` + `termination-base.py`; docs (CAPABILITIES.md AutoGen update + Batch 37, LEARNINGS.md LL-253).
+
+## LL-254 — Batch 38 (S765): Deepening Letta in Place with Revision/Discovery/Priority Distillations
+
+**What was done:** Deepened the Letta pillar **in place** (S761, no new module, no registry entry), adding executable distillations for three disciplines in Letta's deferred-memory skill that were read but not yet captured as computable decisions.
+
+**The three distillations:**
+1. **`revision_decision()` — the revision/provenance contract.** When an acceptance criterion fails, Letta requires marking it `[revised]` with the constraint stated, adjusting scope or verification, incrementing the revision number, and re-presenting only the changed criteria — never silently dropping the criterion. Explicit confirmation is required only when the revision changes a blocking decision or materially reduces safety/correctness. The decision function distinguishes "revise due to constraint (confirm if blocking)" from "revise (non-blocking)" from "no revision needed".
+2. **`discovery_path()` — the index-discovery rule.** Letta's core rule is that indexes are the *only* way the agent finds deferred memory: a topic no index mentions is effectively lost. The decision function returns whether a target topic is named in the index chain — a single-line guard that turns "did I update the index?" into a check.
+3. **`priority_kind()` — the acceptance-criterion priority model.** Letta's Required/Important/Optional priority model classifies criteria; the distillation makes that classification deterministic and testable.
+
+**Key takeaways:**
+
+1. **Index discipline is a silent-loss class.** A missing index entry is not a crash — it is a silent non-discovery that looks like "the agent doesn't remember." Encoding `discovery_path()` turns a subtle memory-ops rule into a guard, the same principle as the cyclic-graph routing distillation in S764.
+2. **Provenance disciplines are general.** The "mark [revised] + state constraint + confirm if blocking" contract is the same shape as AutoGen's reuse-safety contract (S764) and S692's handoff-reconciliation: a decision with a sharp failure mode (silent drop / exception / unreconciled handoff). The in-place deepening pattern captures these across modules cheaply.
+3. **The in-place deepening pattern is now proven three times (S756→S692, S764→S760, S765→S761).** All three keep the registry unchanged and deepen an existing module with grounded distillations. The pattern scales: deepen the most-relevant pillar, preserve the source, update docs, no registry pressure.
+
+**Status:** Complete — S765 deepening of S761 Letta (6 areas + 10 executable distillations, 40 → 51 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/letta/maintaining-deferred-memory.md`; docs (CAPABILITIES.md Letta update + Batch 38, LEARNINGS.md LL-254).
