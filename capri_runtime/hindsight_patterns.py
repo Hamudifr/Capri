@@ -1,0 +1,330 @@
+"""Hindsight patterns core (S772).
+
+Deterministic, stdlib-only model of vectorize-io/hindsight — agent
+memory that learns: separating world facts, experiences, observations
+and mental models, with temporal/semantic/keyword/graph retrieval.
+The adoptable deterministic core is the **classification, idiom
+selection, anti-pattern detection, review, and executable
+distillation** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (memory_untyped, retain_unextracted, recall_single_strategy,
+  reflect_missing, bank_unscoped, consolidation_silent);
+* ``memory_type_decision(content)`` -> the memory type (world_fact /
+  experience / observation / mental_model);
+* ``operation_decision(goal)`` -> the operation (retain / recall /
+  reflect);
+* ``bank_decision(scope)`` -> the bank scoping decision;
+* ``retrieval_strategy_decision(query)`` -> the retrieval strategies
+  (semantic / keyword / graph / temporal);
+* ``recall_fusion_decision(strategies)`` -> the reciprocal rank fusion
+  merge decision;
+* ``consolidation_decision(memories)`` -> the observation/mental-model
+  consolidation decision;
+* ``HindsightReview`` / ``review_hindsight_code(text)`` -> a
+  deterministic review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/hindsight/``): embedded.py,
+api_namespaces.py, client_wrapper.py, README. Deterministic, offline,
+stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
+
+__all__ = [
+    "AREA_MEMORY_TYPES", "AREA_OPERATIONS", "AREA_BANKS", "AREA_RETRIEVAL",
+    "AREA_CONSOLIDATION", "AREA_INTEGRATION",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "MEMORY_TYPES", "OPERATIONS", "RETRIEVAL_STRATEGIES",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "memory_type_decision", "operation_decision", "bank_decision",
+    "retrieval_strategy_decision", "recall_fusion_decision",
+    "consolidation_decision",
+    "HindsightReview", "review_hindsight_code", "format_review",
+]
+
+AREA_MEMORY_TYPES = "memory_types"
+AREA_OPERATIONS = "operations"
+AREA_BANKS = "banks"
+AREA_RETRIEVAL = "retrieval"
+AREA_CONSOLIDATION = "consolidation"
+AREA_INTEGRATION = "integration"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_MEMORY_TYPES: 'Memory types: classify content as world facts, experiences, observations, or mental models',
+    AREA_OPERATIONS: 'Operations: retain (store/extract), recall (retrieve), reflect (synthesize)',
+    AREA_BANKS: 'Banks: scoped memory containers with a mission and disposition',
+    AREA_RETRIEVAL: 'Retrieval: semantic/keyword/graph/temporal strategies merged by rank fusion',
+    AREA_CONSOLIDATION: 'Consolidation: forming evidence-backed observations and mental models from memories',
+    AREA_INTEGRATION: 'Integration: wiring retain/recall/reflect into an agent loop via SDK/MCP',
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_MEMORY_TYPES: "Classify every memory into world fact, experience, observation, or mental model so retrieval and consolidation stay honest.",
+    AREA_OPERATIONS: "Use retain to store extracted facts, recall to retrieve, and reflect when deep synthesis is needed instead of a lookup.",
+    AREA_BANKS: "Scope memories into banks with a mission and disposition so context stays bounded and purposeful.",
+    AREA_RETRIEVAL: "Run semantic, keyword, graph and temporal retrieval in parallel and merge by reciprocal rank fusion.",
+    AREA_CONSOLIDATION: "Consolidate many memories into evidence-backed observations and mental models without silently discarding history.",
+    AREA_INTEGRATION: "Wire retain/recall/reflect into the agent loop and expose them as MCP tools for explicit control.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "memory_untyped": {
+        "description": "A memory stored without a type, so it cannot be retrieved or consolidated correctly",
+        "affirm": r"memory stored without a type|untyped memory|memory with no memory type",
+        "guard": r"memory typed as|world fact|experience|observation|mental model",
+    },
+    "retain_unextracted": {
+        "description": "A retain call that stores raw content without extracting entities, time series and relationships",
+        "affirm": r"retain that stores raw content|retain without extraction|retain with no extraction",
+        "guard": r"retain with extraction|retain extracts|entities and relationships extracted",
+    },
+    "recall_single_strategy": {
+        "description": "A recall that uses only one retrieval strategy, so relevant memories are missed",
+        "affirm": r"recall with a single strategy|recall using only one strategy|single-strategy recall",
+        "guard": r"recall with multiple strategies|parallel retrieval|rank fusion",
+    },
+    "reflect_missing": {
+        "description": "A deep question answered by recall lookup instead of reflect synthesis",
+        "affirm": r"deep question answered by recall|reflect needed but recall used|synthesis needed but only recall",
+        "guard": r"reflect used|reflect synthesis|reflect operation",
+    },
+    "bank_unscoped": {
+        "description": "Memories stored in a shared unscoped bank, so context leaks across agents or projects",
+        "affirm": r"memories in a shared unscoped bank|unscoped bank|bank with no scope|bank with no mission",
+        "guard": r"\bscoped bank\b|bank with a mission|per-agent bank|per-repo bank",
+    },
+    "consolidation_silent": {
+        "description": "Consolidation that discards historical memories without preserving the evidence trail",
+        "affirm": r"consolidation that discards history|silent consolidation|observations formed by discarding",
+        "guard": r"evidence-backed consolidation|consolidation preserves history|consolidation with provenance",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+# Concern-keyword sets for classify_pattern_area, most-specific first.
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_CONSOLIDATION, ("consolidat", "observation", "mental model", "synthesize", "synthesis", "evidence-backed")),
+    (AREA_RETRIEVAL, ("retrieval", "recall", "semantic", "keyword", "bm25", "graph retrieval", "temporal", "rank fusion", "cross-encoder")),
+    (AREA_OPERATIONS, ("retain", "recall", "reflect", "store", "retrieve", "the three operations")),
+    (AREA_BANKS, ("bank", "banks", "mission", "disposition", "scope", "scoped")),
+    (AREA_INTEGRATION, ("integration", "mcp", "sdk", "agent loop", "wrap_anthropic", "litellm")),
+    (AREA_MEMORY_TYPES, ("memory type", "world fact", "experience", "observation", "mental model", "memory types")),
+]
+
+MEMORY_TYPES = ("world_fact", "experience", "observation", "mental_model")
+OPERATIONS = ("retain", "recall", "reflect")
+RETRIEVAL_STRATEGIES = ("semantic", "keyword", "graph", "temporal")
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    """Return True if an anti-pattern fires: affirm matches and guard does not."""
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a Hindsight pattern area.
+
+    Matches the concern against the per-area keyword sets, most-specific
+    first. Defaults to ``memory_types`` — the foundational area — when no
+    keyword matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_MEMORY_TYPES
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_MEMORY_TYPES])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def memory_type_decision(content: str) -> Dict[str, object]:
+    """Decide the Hindsight memory type for content.
+
+    Mirrors Hindsight's memory types: **world facts** (facts about the
+    world), **experiences** (the agent's own experiences),
+    **observations** (consolidated, evidence-backed beliefs), and
+    **mental models** (learned understanding synthesized from
+    observations and facts).
+
+    Args:
+        content: the memory content text.
+
+    Returns:
+        A dict: ``{"memory_type", "reason"}``.
+    """
+    c = str(content or "").strip().lower()
+    if not c:
+        return {"memory_type": "world_fact", "reason": "empty content; default to a world fact"}
+    if "mental model" in c or ("synthes" in c and "understanding" in c):
+        return {"memory_type": "mental_model",
+                "reason": "learned understanding synthesized from observations and facts"}
+    if any(k in c for k in ("observe", "consolidated", "evidence-backed", "belief formed from")):
+        return {"memory_type": "observation",
+                "reason": "consolidated, evidence-backed belief formed from many memories"}
+    if any(k in c for k in ("i ", "my ", "i touched", "i did", "i tried", "experience", "the agent's own")):
+        return {"memory_type": "experience",
+                "reason": "the agent's own experience"}
+    return {"memory_type": "world_fact", "reason": "a fact about the world"}
+
+
+def operation_decision(goal: str) -> str:
+    """Decide the Hindsight operation for a goal.
+
+    Mirrors Hindsight's three operations: ``retain`` (store/extract
+    information), ``recall`` (retrieve memories for a lookup), and
+    ``reflect`` (deep synthesis that forms new connections).
+
+    Args:
+        goal: a description of the goal.
+
+    Returns:
+        One of ``retain``, ``recall``, ``reflect``.
+    """
+    g = str(goal or "").strip().lower()
+    if any(k in g for k in ("store", "retain", "save", "push", "add memory", "record")):
+        return "retain"
+    if any(k in g for k in ("reflect", "synthesize", "deep", "analyze", "think", "understand", "form connections")):
+        return "reflect"
+    return "recall"
+
+
+def bank_decision(scope: str) -> Dict[str, object]:
+    """Decide the Hindsight bank scoping.
+
+    Mirrors Hindsight's banks: scoped containers with a mission and
+    disposition. A per-agent or per-project scope yields a dedicated
+    bank; a shared/global scope is flagged.
+
+    Args:
+        scope: a description of the intended scope.
+
+    Returns:
+        A dict: ``{"scoped", "bank", "reason"}``.
+    """
+    s = str(scope or "").strip().lower()
+    scoped_markers = ("per-agent", "per agent", "per-repo", "per repo", "user-", "project-", "tenant")
+    shared_markers = ("shared", "global", "all", "common")
+    if any(k in s for k in scoped_markers):
+        return {"scoped": True, "bank": s,
+                "reason": "per-agent/per-project scope; a dedicated bank with a mission"}
+    if not s or all(k in shared_markers for k in s.split()) or s in shared_markers:
+        return {"scoped": False, "bank": "shared",
+                "reason": "shared/global scope; memories would leak across agents or projects"}
+    return {"scoped": True, "bank": s or "default",
+            "reason": "explicit scope; a dedicated bank bounded by its mission"}
+
+
+def retrieval_strategy_decision(query: str) -> List[str]:
+    """Decide which Hindsight retrieval strategies apply to a query.
+
+    Mirrors Hindsight's four parallel recall strategies: **semantic**
+    (vector similarity), **keyword** (BM25 exact matching), **graph**
+    (entity/temporal/causal links), and **temporal** (time-range
+    filtering).
+
+    Args:
+        query: the recall query.
+
+    Returns:
+        A list of the applicable strategy names (subset of the four).
+    """
+    q = str(query or "").strip().lower()
+    strategies: List[str] = ["semantic", "keyword"]
+    if any(k in q for k in ("when", "time", "date", "june", "july", "yesterday", "last ", "history", "temporal")):
+        strategies.append("temporal")
+    if any(k in q for k in ("relation", "relationship", "cause", "causal", "entity", "connect", "graph", "link", "why")):
+        strategies.append("graph")
+    return strategies
+
+
+def recall_fusion_decision(strategies: List[str]) -> Dict[str, object]:
+    """Decide the recall merge for a set of retrieval strategies.
+
+    Mirrors Hindsight's recall merge: individual strategy results are
+    merged by reciprocal rank fusion and a cross-encoder reranker, then
+    trimmed to the token budget.
+
+    Args:
+        strategies: the retrieval strategies that produced results.
+
+    Returns:
+        A dict: ``{"fused", "method", "reason"}``.
+    """
+    strats = [s for s in (strategies or []) if s]
+    if len(strats) <= 1:
+        return {"fused": False, "method": "direct",
+                "reason": "only one strategy; results returned directly without rank fusion"}
+    return {"fused": True, "method": "reciprocal_rank_fusion",
+            "reason": f"{len(strats)} strategies merged by reciprocal rank fusion and cross-encoder reranking"}
+
+
+def consolidation_decision(memories: int, preserve_history: bool = True) -> Dict[str, object]:
+    """Decide the consolidation action for a set of memories.
+
+    Mirrors Hindsight's consolidation: many memories are consolidated
+    into evidence-backed observations and mental models. History must be
+    preserved (not silently discarded) so the evidence trail survives.
+
+    Args:
+        memories: the number of memories to consolidate.
+        preserve_history: whether to preserve the underlying history.
+
+    Returns:
+        A dict: ``{"should_consolidate", "preserve", "reason"}``.
+    """
+    if memories < 2:
+        return {"should_consolidate": False, "preserve": preserve_history,
+                "reason": "fewer than two memories; consolidation would be premature"}
+    if not preserve_history:
+        return {"should_consolidate": True, "preserve": False,
+                "reason": "consolidation would discard history; preserve the evidence trail first"}
+    return {"should_consolidate": True, "preserve": True,
+            "reason": f"{memories} memories; consolidate into evidence-backed observations, preserving history"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class HindsightReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_hindsight_code(text: str) -> HindsightReview:
+    """Review a Hindsight concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return HindsightReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: HindsightReview) -> str:
+    """Render a HindsightReview as a short deterministic report."""
+    lines = [f"Hindsight review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

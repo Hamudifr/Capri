@@ -9241,6 +9241,24 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `google_adk_patterns` — **Domain:** Agents
 **Description:** google_adk_patterns core: Google Agent Development Kit discipline — multi-agent composition (LlmAgent/Sequential/Parallel/Loop/Workflow), typed function tools with confirmation gates, memory services (in-memory/SQLite/Vertex bank/Vertex RAG), eval multi-run aggregation, compiled workflow graphs with node retry policies, and event-driven flows. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 45 Summary (S772: Hindsight — Memory layer of the expanded research programme)
+
+**Scope:** Deep-dived **vectorize-io/hindsight** — agent memory that learns — as the first repo of the **Memory** layer of the expanded Capri capability-research programme. Hindsight's reusable substance is a **learning-memory discipline**: four memory types (world facts, experiences, observations, mental models), the retain/recall/reflect operations, scoped memory banks with missions, four parallel retrieval strategies (semantic/keyword/graph/temporal) merged by reciprocal rank fusion, and evidence-preserving consolidation. Adapted as S772.
+
+**Module:** `hindsight_patterns.py` (new, S772): 6 areas (memory_types, operations, banks, retrieval, consolidation, integration), 6 idioms, 6 anti-patterns (memory_untyped, retain_unextracted, recall_single_strategy, reflect_missing, bank_unscoped, consolidation_silent), 6 classify signals, 6 CONCERNS — plus executable distillations: `memory_type_decision()` (world_fact/experience/observation/mental_model), `operation_decision()` (retain/recall/reflect), `bank_decision()` (scoped vs shared), `retrieval_strategy_decision()` (semantic/keyword/graph/temporal), `recall_fusion_decision()` (reciprocal rank fusion), `consolidation_decision()` (evidence-preserving).
+
+**Tests:** `test_hindsight_patterns.py` **28/28 PASS**.
+
+**Registry:** `capability_registry.py` 461 → **462** (net-new Hindsight entry).
+
+**Source preserved:** `skills/hindsight/` — embedded.py, api_namespaces.py, client_wrapper.py, README (verbatim). Engine not reproduced.
+
+**Docs:** this batch's S772 section above; `docs/LEARNINGS.md` LL-261.
+
+### Hindsight (S772)
+**Module:** `hindsight_patterns` — **Domain:** Knowledge
+**Description:** hindsight_patterns core: Agent memory that learns — memory-type classification (world facts, experiences, observations, mental models), the retain/recall/reflect operations, scoped memory banks with missions, parallel semantic/keyword/graph/temporal retrieval merged by reciprocal rank fusion, and evidence-preserving consolidation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

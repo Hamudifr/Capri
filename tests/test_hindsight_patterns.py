@@ -1,0 +1,144 @@
+"""Tests for the Hindsight patterns core (S772)."""
+import capri_runtime.hindsight_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_MEMORY_TYPES, m.AREA_OPERATIONS, m.AREA_BANKS,
+        m.AREA_RETRIEVAL, m.AREA_CONSOLIDATION, m.AREA_INTEGRATION,
+    }
+
+
+def test_classify_pattern_area_retrieval():
+    assert m.classify_pattern_area("merge recall strategies with rank fusion") == m.AREA_RETRIEVAL
+
+
+def test_classify_pattern_area_consolidation():
+    assert m.classify_pattern_area("form evidence-backed observations") == m.AREA_CONSOLIDATION
+
+
+def test_classify_pattern_area_banks():
+    assert m.classify_pattern_area("scope memories into a bank with a mission") == m.AREA_BANKS
+
+
+def test_classify_pattern_area_memory_types_default():
+    assert m.classify_pattern_area("a world fact about the world") == m.AREA_MEMORY_TYPES
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_RETRIEVAL) == m.IDIOMS[m.AREA_RETRIEVAL]
+
+
+def test_detect_anti_pattern_recall_single_strategy():
+    hits = m.detect_anti_pattern("a recall with a single strategy misses memories")
+    assert "recall_single_strategy" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a recall with parallel retrieval and rank fusion")
+    assert "recall_single_strategy" not in hits
+
+
+def test_detect_anti_pattern_bank_unscoped():
+    hits = m.detect_anti_pattern("memories in a shared unscoped bank")
+    assert "bank_unscoped" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern("a scoped bank with a mission and parallel recall with rank fusion")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_memory_type_world_fact():
+    assert m.memory_type_decision("The stove gets hot")["memory_type"] == "world_fact"
+
+
+def test_memory_type_experience():
+    assert m.memory_type_decision("I touched the stove and it hurt")["memory_type"] == "experience"
+
+
+def test_memory_type_observation():
+    assert m.memory_type_decision("a consolidated evidence-backed belief")["memory_type"] == "observation"
+
+
+def test_memory_type_mental_model():
+    assert m.memory_type_decision("a mental model synthesizing understanding")["memory_type"] == "mental_model"
+
+
+def test_operation_retain():
+    assert m.operation_decision("store this information") == "retain"
+
+
+def test_operation_recall():
+    assert m.operation_decision("what does Alice do") == "recall"
+
+
+def test_operation_reflect():
+    assert m.operation_decision("deeply synthesize what I know") == "reflect"
+
+
+def test_bank_shared():
+    result = m.bank_decision("shared global")
+    assert result["scoped"] is False
+
+
+def test_bank_scoped():
+    result = m.bank_decision("per-agent scope")
+    assert result["scoped"] is True
+
+
+def test_retrieval_strategies_temporal():
+    result = m.retrieval_strategy_decision("what happened in June")
+    assert "temporal" in result
+
+
+def test_retrieval_strategies_graph():
+    result = m.retrieval_strategy_decision("what caused the failure")
+    assert "graph" in result
+
+
+def test_retrieval_strategies_plain():
+    result = m.retrieval_strategy_decision("what is Alice job")
+    assert result == ["semantic", "keyword"]
+
+
+def test_recall_fusion_multi():
+    result = m.recall_fusion_decision(["semantic", "keyword", "temporal"])
+    assert result["fused"] is True
+    assert result["method"] == "reciprocal_rank_fusion"
+
+
+def test_recall_fusion_single():
+    result = m.recall_fusion_decision(["semantic"])
+    assert result["fused"] is False
+
+
+def test_consolidation_ok():
+    result = m.consolidation_decision(5, True)
+    assert result["should_consolidate"] is True
+    assert result["preserve"] is True
+
+
+def test_consolidation_silent():
+    result = m.consolidation_decision(5, False)
+    assert result["should_consolidate"] is True
+    assert result["preserve"] is False
+
+
+def test_consolidation_few():
+    result = m.consolidation_decision(1)
+    assert result["should_consolidate"] is False
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_hindsight_code("merge recall strategies with rank fusion")
+    assert review.area == m.AREA_RETRIEVAL
+    text = m.format_review(review)
+    assert "retrieval" in text
+    assert "idiom" in text

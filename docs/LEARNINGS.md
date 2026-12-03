@@ -8711,3 +8711,17 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Retry policies recur across frameworks with the same shape.** ADK's `RetryConfig` (max_attempts + backoff_factor) is structurally identical to Pydantic AI's `AgentRetries` (S770) and LangGraph's `retry_policy_decision` (S768). The "bounded attempts + exponential backoff, fail-fast on deterministic failure" contract is a near-universal agent-engineering rule — distilling it once per framework keeps each module self-contained while the discipline stays consistent.
 
 **Status:** Complete — S771 Google ADK (6 areas + 6 distillations, 33/33 tests); registry 460 → 461; source `skills/google_adk/`; docs (CAPABILITIES.md S771 + Batch 44, LEARNINGS.md LL-260). The expanded Capri research programme continues with the Memory layer (Hindsight, Cognee, Graphiti, Mem0).
+
+## LL-261 — Batch 45 (S772): Hindsight and Learning-Memory Distillations
+
+**What was done:** Deep-dived **vectorize-io/hindsight** — agent memory that learns — as the first repo of the **Memory** layer of the expanded Capri capability-research programme.
+
+**The module:** `hindsight_patterns.py` (S772) — 6 areas (memory_types, operations, banks, retrieval, consolidation, integration), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `memory_type_decision()` (world_fact/experience/observation/mental_model), `operation_decision()` (retain/recall/reflect), `bank_decision()` (scoped vs shared), `retrieval_strategy_decision()` (semantic/keyword/graph/temporal), `recall_fusion_decision()` (reciprocal rank fusion), `consolidation_decision()` (evidence-preserving). 28/28 tests. Registry 461 → 462.
+
+**Key takeaways:**
+
+1. **The guard-substring trap reappeared and the word-boundary fix held.** The `bank_unscoped` guard `"scoped bank"` matched inside the fire phrase `"unscoped bank"`, suppressing the anti-pattern. Anchoring the guard with `\bscoped bank\b` fixed it — the recurring lesson ("guards must not be substrings of their own fire phrases") applies even inside regex character classes, and word boundaries are the reliable fix.
+2. **Memory-type taxonomies are a strong distillation class.** Hindsight's world-fact/experience/observation/mental-model split is a "classify the memory so retrieval and consolidation stay honest" decision — the same shape as Letta's memory tiers (S761). Taxonomies that determine downstream behaviour (retrieval strategy, consolidation) are high-value to make executable.
+3. **Multi-strategy retrieval + rank fusion is a reusable pattern.** `retrieval_strategy_decision()` + `recall_fusion_decision()` encode "which strategies apply, then merge by reciprocal rank fusion" — the same principle as DSPy's `metric_score()` max-over-references (S766). Combining multiple signals and fusing them is a recurring, testable discipline across memory and evaluation.
+
+**Status:** Complete — S772 Hindsight (6 areas + 6 distillations, 28/28 tests); registry 461 → 462; source `skills/hindsight/`; docs (CAPABILITIES.md S772 + Batch 45, LEARNINGS.md LL-261). The Memory layer continues with Cognee, Graphiti, Mem0.
