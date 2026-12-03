@@ -8666,3 +8666,20 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **The in-place deepening pattern is now proven six times (S756→S692, S764→S760, S765→S761, S766→S762, S767→S763, S768→S759).** All six keep the registry unchanged. Five of the six recommended repos plus LangGraph are now both deep-dived and deepened in place.
 
 **Status:** Complete — S768 deepening of S759 LangGraph (6 areas + 9 executable distillations, 41 → 49 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/langgraph/state-schema.py`, `node-policy.py`; docs (CAPABILITIES.md LangGraph update + Batch 41, LEARNINGS.md LL-257).
+
+## LL-258 — Batch 42 (S769): Deepening Inspect AI in Place with Outcome/Task/Denominator Distillations
+
+**What was done:** Deepened the Inspect AI pillar **in place** (S758, no new module, no registry entry), adding executable distillations for three disciplines in Inspect AI's source that were read but not yet captured as computable decisions.
+
+**The three distillations:**
+1. **`scoring_outcome()` — the scorer's three-way outcome routing.** Mirrors Inspect's scoring policy: a scorer records what happened via a scored verdict (enters metrics), `Score.unscored()` (a NaN value excluded from metrics, counted as unscored), returning `None` (no score entry), or raising (routed to `sample.error`). The decision function routes a result and reports whether it counts toward metrics.
+2. **`task_complete()` — the task recipe.** Mirrors Inspect's Task Basics: a task is a recipe consisting minimally of a dataset, a solver, and a scorer. The decision function validates the three required components.
+3. **`metric_denominator()` — the metric-denominator handling.** Mirrors Inspect's accuracy example: only scored samples enter the denominator; unscored (NaN) samples are excluded and counted separately; errored samples are recorded in `sample.error` and excluded. The decision function tallies the denominator from sample outcomes.
+
+**Key takeaways:**
+
+1. **"What counts toward the metric" is a sharp, silent-bias class.** The denominator decision (scored vs unscored vs errored) directly determines whether a reported accuracy is honest. Encoding it as `metric_denominator()` turns a subtle reporting rule into a check — the same principle as Letta's `discovery_path()` (S765): a silent exclusion that looks like a valid number.
+2. **Outcome-routing distillations generalize.** The scored/unscored/none/error routing shape applies to any judge/verifier that can fail or abstain. Encoding the routing (and whether each outcome counts) is more reusable than a single "score" field.
+3. **The in-place deepening pattern is now proven seven times (S756→S692, S764→S760, S765→S761, S766→S762, S767→S763, S768→S759, S769→S758).** All seven keep the registry unchanged. All six recommended repos are now both deep-dived and deepened in place, and the registry remains at 459/460 with headroom.
+
+**Status:** Complete — S769 deepening of S758 Inspect AI (6 areas + 9 executable distillations, 43 → 52 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/inspect-ai/scoring-policy.qmd`, `tasks.qmd`; docs (CAPABILITIES.md Inspect AI update + Batch 42, LEARNINGS.md LL-258).

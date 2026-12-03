@@ -244,3 +244,62 @@ def test_format_review_no_anti():
     review = m.InspectAIReview(area=m.AREA_LOG, anti_patterns=(), idiom=m.IDIOMS[m.AREA_LOG])
     out = m.format_review(review)
     assert "anti-patterns: none" in out
+
+
+# --- S769 deepening: outcome-routing, task & denominator distillations -----
+
+def test_scoring_outcome_scored():
+    result = m.scoring_outcome("scored")
+    assert result["route"] == "scored"
+    assert result["counts_toward_metrics"] is True
+
+
+def test_scoring_outcome_unscored():
+    result = m.scoring_outcome("unscored")
+    assert result["route"] == "unscored"
+    assert result["counts_toward_metrics"] is False
+
+
+def test_scoring_outcome_none():
+    result = m.scoring_outcome("none")
+    assert result["route"] == "none"
+    assert result["counts_toward_metrics"] is False
+
+
+def test_scoring_outcome_error():
+    result = m.scoring_outcome("error")
+    assert result["route"] == "error"
+    assert result["counts_toward_metrics"] is False
+
+
+def test_scoring_outcome_unknown():
+    result = m.scoring_outcome("weird")
+    assert result["route"] == "unknown"
+
+
+def test_task_complete():
+    result = m.task_complete(True, True, True)
+    assert result["complete"] is True
+    assert result["missing"] == []
+
+
+def test_task_incomplete():
+    result = m.task_complete(True, False, True)
+    assert result["complete"] is False
+    assert "solver" in result["missing"]
+
+
+def test_metric_denominator():
+    result = m.metric_denominator([
+        {"outcome": "scored"}, {"outcome": "scored"},
+        {"outcome": "unscored"}, {"outcome": "error"},
+    ])
+    assert result["denominator"] == 2
+    assert result["scored"] == 2
+    assert result["unscored"] == 1
+    assert result["errored"] == 1
+
+
+def test_metric_denominator_empty():
+    result = m.metric_denominator([])
+    assert result["denominator"] == 0

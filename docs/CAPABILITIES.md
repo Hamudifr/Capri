@@ -9027,9 +9027,9 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's S757 section above; `docs/LEARNINGS.md` LL-245.
 
-### Inspect AI (S758)
+### Inspect AI (S758, deepened S769)
 **Module:** `inspect_ai_patterns` — **Domain:** Engineering
-**Description:** inspect_ai_patterns core: Evaluation discipline for measuring whether an agent does what it claims: task definition, scorer selection, metric aggregation, scoring workflow, eval-log reproducibility, and sample checks. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+**Description:** inspect_ai_patterns core: Evaluation discipline for measuring whether an agent does what it claims: task definition, scorer selection, metric aggregation, scoring workflow, eval-log reproducibility, sample checks, and scorer outcome routing with metric denominators. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
 ## Batch 29 Summary (S758: Inspect AI deep dive)
 
@@ -9044,6 +9044,20 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/inspect-ai/` — tasks, scorers, metrics, scoring-workflow, eval-logs, standard-scorers, scoring-policy docs + README (verbatim, MIT). Engine not reproduced.
 
 **Docs:** this batch's S758 section above; `docs/LEARNINGS.md` LL-246.
+
+## Batch 42 Summary (S769: in-place deepening of S758 Inspect AI)
+
+**Scope:** Deepened the Inspect AI pillar **in place** (same approach as S756→S692, S764→S760, S765→S761, S766→S762, S767→S763, S768→S759): the scorer outcome-routing contract, the task recipe, and the metric-denominator handling are now computable rather than only prose. Grounded in the preserved source `skills/inspect-ai/scoring-policy.qmd` (the three-way scorer outcome and the accuracy-denominator example) and `skills/inspect-ai/tasks.qmd` (Task Basics).
+
+**Module:** `inspect_ai_patterns.py` — **unchanged** as a registered module. **3 new distillations:** `scoring_outcome()` (scored / unscored / none / error routing and whether each counts toward metrics), `task_complete()` (the dataset+solver+scorer recipe), `metric_denominator()` (which samples enter a metric's denominator).
+
+**Tests:** `test_inspect_ai_patterns.py` **43 → 52 PASS** (9 new distillation tests).
+
+**Registry:** **unchanged** at 459/460 (in-place deepening, no new entry).
+
+**Source preserved:** `skills/inspect-ai/` (already present; no re-clone).
+
+**Docs:** this batch's Inspect AI section update above; `docs/LEARNINGS.md` LL-258.
 
 ### LangGraph (S759, deepened S768)
 **Module:** `langgraph_patterns` — **Domain:** Engineering

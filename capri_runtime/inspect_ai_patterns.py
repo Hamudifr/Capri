@@ -41,6 +41,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "select_scorer", "compute_metric", "headline_metric",
     "scoring_action", "check_sample", "eval_log_identity",
+    "scoring_outcome", "task_complete", "metric_denominator",
     "InspectAIReview", "review_inspect_ai_code", "format_review",
 ]
 
@@ -326,6 +327,104 @@ def eval_log_identity(
         "tags": clean_tags,
         "complete": complete,
     }
+
+
+# --- S769 deepening: outcome-routing, task & denominator distillations ---
+# Deterministic decision functions grounded in Inspect AI's scoring-policy
+# and task source: the scorer's three-way outcome routing
+# (scoring-policy.qmd), the task recipe (tasks.qmd Task Basics), and the
+# metric-denominator handling of scored/unscored/errored samples
+# (scoring-policy.qmd accuracy example).
+
+
+def scoring_outcome(result):
+    """Route a scorer result to its downstream handling.
+
+    Mirrors Inspect's scoring policy: a scorer records what happened in one
+    of three ways — return a scored verdict (enters metrics), return
+    ``Score.unscored()`` (a NaN value excluded from metrics, counted as
+    unscored), or return ``None`` (no score entry, adds nothing). Raising an
+    error routes the sample to ``sample.error`` with no score.
+
+    Args:
+        result: one of ``"scored"``, ``"unscored"``, ``"none"``, or
+            ``"error"``.
+
+    Returns:
+        A dict: ``{"route", "counts_toward_metrics", "reason"}``.
+    """
+    r = str(result or "").strip().lower()
+    if r == "scored":
+        return {"route": "scored", "counts_toward_metrics": True,
+                "reason": "scorer assigned a verdict; the score enters metrics"}
+    if r == "unscored":
+        return {"route": "unscored", "counts_toward_metrics": False,
+                "reason": "Score.unscored() (NaN); excluded from metrics, counted as unscored"}
+    if r == "none":
+        return {"route": "none", "counts_toward_metrics": False,
+                "reason": "scorer returned None; no score entry, adds nothing"}
+    if r == "error":
+        return {"route": "error", "counts_toward_metrics": False,
+                "reason": "scorer raised; recorded in sample.error, no score produced"}
+    return {"route": "unknown", "counts_toward_metrics": False,
+            "reason": f"unknown scorer result: {result!r}"}
+
+
+def task_complete(has_dataset, has_solver, has_scorer):
+    """Decide whether a task recipe has its required components.
+
+    Mirrors Inspect's Task Basics: a task is a recipe consisting minimally of
+    a dataset, a solver, and a scorer. All three are required for a complete,
+    runnable task.
+
+    Args:
+        has_dataset: whether a dataset is present.
+        has_solver: whether a solver is present.
+        has_scorer: whether a scorer is present.
+
+    Returns:
+        A dict: ``{"complete", "missing", "reason"}``.
+    """
+    missing: List[str] = []
+    if not has_dataset:
+        missing.append("dataset")
+    if not has_solver:
+        missing.append("solver")
+    if not has_scorer:
+        missing.append("scorer")
+    if missing:
+        return {"complete": False, "missing": missing,
+                "reason": f"task incomplete: missing {', '.join(missing)}"}
+    return {"complete": True, "missing": [],
+            "reason": "task has dataset, solver, and scorer"}
+
+
+def metric_denominator(samples):
+    """Decide the denominator for a metric over a list of sample outcomes.
+
+    Mirrors Inspect's accuracy handling: only *scored* samples enter the
+    denominator; unscored (NaN) samples are excluded and counted separately;
+    errored samples are recorded in ``sample.error`` and excluded unless
+    ``score_on_error`` is set. Each sample is a dict with an ``outcome`` of
+    ``"scored"``, ``"unscored"``, or ``"error"``.
+
+    Args:
+        samples: a list of sample-outcome dicts.
+
+    Returns:
+        A dict: ``{"denominator", "scored", "unscored", "errored"}``.
+    """
+    scored = unscored = errored = 0
+    for s in samples:
+        outcome = str((s or {}).get("outcome", "")).strip().lower()
+        if outcome == "scored":
+            scored += 1
+        elif outcome == "unscored":
+            unscored += 1
+        elif outcome == "error":
+            errored += 1
+    return {"denominator": scored, "scored": scored,
+            "unscored": unscored, "errored": errored}
 
 
 @dataclass(frozen=True)
