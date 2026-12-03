@@ -7005,3 +7005,374 @@ run integrity.
 
 
 Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 600 tests total for this batch; full suite 15233, 120F/9E, zero regressions from these modules.
+## S600 — GAN Style Harness
+
+**Skill:** `gan_style_harness`
+
+**What it adopts:** A GAN-inspired Generator-Evaluator loop that builds applications autonomously: a planner spec, a generator sprint, a rigorous evaluator, and scoring thresholds with iteration budgets.
+
+**Pattern areas:**
+
+**planner_spec** — establish a planner spec and blueprint before any generation
+**generator_sprint** — run a generator sprint against the spec with live application interaction
+**evaluator_criteria** — define evaluator criteria and a rubric before scoring
+**scoring_threshold** — set scoring thresholds that gate acceptance
+**iteration_loop** — bound the iteration loop with budgets and feedback files
+**mode_selection** — choose between autonomous, guided, and review modes
+
+**Implementation:** `capri_runtime/gan_style_harness_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_gan_style_harness_patterns.py`.
+
+
+## S601 — Generating Python Installer
+
+**Skill:** `generating_python_installer`
+
+**What it adopts:** Commercial-grade Windows installers for Python tools: parameter confirmation, build checks, Nuitka compile optimization, module exclusion, dist slimming, and Inno Setup packaging.
+
+**Pattern areas:**
+
+**param_confirmation** — confirm parameters with the user before building
+**build_check** — run build checks before packaging
+**compile_optimization** — apply Nuitka compile optimization
+**module_exclusion** — exclude unneeded modules from the bundle
+**dist_slimming** — slim the dist with binary/module/data checks
+**installer_packaging** — package with Inno Setup with hidden console windows
+
+**Implementation:** `capri_runtime/generating_python_installer_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_generating_python_installer_patterns.py`.
+
+
+## S602 — Growth Log
+
+**Skill:** `growth_log`
+
+**What it adopts:** Learning logs that capture failures and extract transferable rules: entry selection, failure extraction, pattern generalization, signal naming, duplicate merge, and transferable-rule extraction.
+
+**Pattern areas:**
+
+**entry_selection** — select entries only when a pattern emerged
+**failure_extraction** — extract failures with root causes
+**pattern_generalization** — generalize the entry into a class of problem
+**signal_naming** — name observable signals that trigger recognition
+**duplicate_merge** — merge duplicates into the canonical entry
+**transferable_rule** — extract a transferable rule for next time
+
+**Implementation:** `capri_runtime/growth_log_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_growth_log_patterns.py`.
+
+
+## S603 — Hermes Imports
+
+**Skill:** `hermes_imports`
+
+**What it adopts:** Converting local Hermes operator workflows into shareable ECC skills: workflow identification, sanitization scans, path conversion, role labeling, output contracts, and risk assessment.
+
+**Pattern areas:**
+
+**workflow_identification** — identify the workflows and what they do
+**sanitization_scan** — scan for secrets, private data, and local paths
+**path_conversion** — convert local paths to portable references
+**role_labeling** — label roles and accounts generically
+**output_contract** — define the skill's output contract
+**risk_assessment** — assess risk and require a PR-level scan
+
+**Implementation:** `capri_runtime/hermes_imports_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_hermes_imports_patterns.py`.
+
+
+## S604 — Inherit Legacy Style
+
+**Skill:** `inherit_legacy_style`
+
+**What it adopts:** Stopping AI style drift on legacy projects by inheriting the existing design system: mode detection, scale measurement, dimension scans, conflict grilling, rules generation, and an enforcement hook.
+
+**Pattern areas:**
+
+**mode_detection** — detect whether a rule is a preference, convention, or anti-pattern
+**scale_measurement** — measure the project's scale (files, tiers)
+**dimension_scan** — scan components for conflicting dimensions
+**conflict_grilling** — grill the user on conflicting dimensions
+**rules_generation** — generate `.ai-style-rules.md` preserving existing rules
+**enforcement_hook** — add an optional enforcement hook to the workflow
+
+**Implementation:** `capri_runtime/inherit_legacy_style_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_inherit_legacy_style_patterns.py`.
+
+
+## S605 — Investor Materials
+
+**Skill:** `investor_materials`
+
+**What it adopts:** Consistent, defensible investor-facing documents (decks, memos, models): a facts inventory, explicit assumptions, asset selection, drafting with layered revenue logic, cross-checks, and a delivery gate.
+
+**Pattern areas:**
+
+**facts_inventory** — establish a single source of truth for traction, pricing, raise, and team
+**assumptions_check** — identify missing assumptions and make them visible
+**asset_selection** — choose the asset type and follow its structure
+**drafting** — draft with explicit logic and summing revenue layers
+**cross_check** — verify every number against the source of truth
+**delivery_gate** — confirm the asset is defensible in a partner meeting
+
+**Implementation:** `capri_runtime/investor_materials_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_investor_materials_patterns.py`.
+
+
+## S606 — Investor Outreach
+
+**Skill:** `investor_outreach`
+
+**What it adopts:** Short, personalized investor communications: per-investor personalization, cold-email structure, one explicit ask, concrete proof points, follow-up cadence, and brand-voice reuse.
+
+**Pattern areas:**
+
+**personalization** — reference the investor's portfolio, thesis, or mutual connection
+**structure** — subject, opener, pitch, ask, sign-off in cold-email order
+**ask_discipline** — keep the ask low-friction and explicit
+**proof_points** — use concrete proof instead of adjectives
+**cadence** — day 0, day 4-5, day 10-12 follow-up sequence
+**voice_reuse** — reuse the brand-voice VOICE PROFILE
+
+**Implementation:** `capri_runtime/investor_outreach_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_investor_outreach_patterns.py`.
+
+
+## S607 — iOS Icon Gen
+
+**Skill:** `ios_icon_gen`
+
+**What it adopts:** iOS app icons for Xcode asset catalogs: SF Symbols or Iconify source selection, style matching, icon search, full imageset generation with Contents.json, visual verification, and catalog integration.
+
+**Pattern areas:**
+
+**source_selection** — SF Symbols for Apple-native style or Iconify for variety
+**style_match** — check existing icons for size, color, and weight
+**icon_search** — browse and search icons before generating
+**generation** — produce 1x/2x/3x PNGs with Contents.json
+**verification** — preview the @2x PNG visually before committing
+**integration** — copy the imageset into the asset catalog and build
+
+**Implementation:** `capri_runtime/ios_icon_gen_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_ios_icon_gen_patterns.py`.
+
+
+## S608 — Ito Baskets
+
+**Skill:** `ito_baskets`
+
+**What it adopts:** A read-only Itô basket and prediction-market data skill: mode selection, minimal-access surfaces, deterministic normalization, freshness checks, matching, and strict non-negotiable boundaries.
+
+**Pattern areas:**
+
+**mode_selection** — pick exactly one of index, compare, brief, or worksheet
+**access_surface** — use the weakest access that satisfies the request
+**normalization** — deterministic copy, NFKC, whitespace, UTC, reject non-finite values
+**freshness_check** — apply user thresholds, label stale provenance
+**matching** — classify match, conflict, missing, or stale
+**boundaries** — never advise, trade, execute, or leak credentials
+
+**Implementation:** `capri_runtime/ito_baskets_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_ito_baskets_patterns.py`.
+
+
+## S609 — Ito Compute
+
+**Skill:** `ito_compute`
+
+**What it adopts:** Querying GPU inventory, submitting authenticated fixed-rate RFQs, and gating accept and node qualification on explicit buyer authority via the canonical ito-compute CLI.
+
+**Pattern areas:**
+
+**cli_install** — build the canonical CLI from its repository
+**device_login** — delegate device authorization to the canonical CLI
+**auth_validation** — validate credentials without starting a login
+**rfq_authority** — require explicit buyer authority and validate topology
+**status_check** — inspect RFQ and procurement status
+**node_qualification** — gate live evals behind authorization and flags
+
+**Implementation:** `capri_runtime/ito_compute_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_ito_compute_patterns.py`.
+
+
+## S610 — Ito Inference
+
+**Skill:** `ito_inference`
+
+**What it adopts:** A fail-closed availability check and documentation handoff for model serving on completed Itô compute bookings, with entitlement, manifest, and confirmation gates.
+
+**Pattern areas:**
+
+**boundary_check** — reject serve before resolving the credential-bearing client
+**entitlement_gate** — require a server-verified completed booking
+**manifest_preparation** — reviewable immutable manifest with deterministic digest
+**confirmation_gates** — single-use confirmation, idempotency key, server-side validation
+**lifecycle_recovery** — bounded timeouts, status lookup by idempotency key
+**honest_reporting** — report ready only after health, identity, and canary checks
+
+**Implementation:** `capri_runtime/ito_inference_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_ito_inference_patterns.py`.
+
+
+## S611 — Ito Training
+
+**Skill:** `ito_training`
+
+**What it adopts:** A fail-closed availability check and documentation handoff for ML training on completed Itô compute bookings, with entitlement, manifest, and confirmation gates.
+
+**Pattern areas:**
+
+**boundary_check** — reject train before resolving the credential-bearing client
+**entitlement_gate** — require a server-verified completed booking
+**manifest_preparation** — reviewed immutable manifest with budget ceiling and digest
+**confirmation_gates** — single-use confirmation, idempotency key, server-side validation
+**lifecycle_recovery** — bounded timeouts, status lookup by idempotency key
+**stage_reporting** — report stage gates honestly, never override a failed gate
+
+**Implementation:** `capri_runtime/ito_training_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_ito_training_patterns.py`.
+
+
+## S612 — Laravel Plugin Discovery
+
+**Skill:** `laravel_plugin_discovery`
+
+**What it adopts:** Finding and evaluating healthy Laravel packages through the LaraPlugins.io MCP server: filtered search, package evaluation, compatibility checks, health assessment, vendor review, and selection.
+
+**Pattern areas:**
+
+**search_filters** — keyword, health score, vendor, and version filters
+**package_evaluation** — pull details and review metrics, readme, version history
+**compatibility_check** — verify Laravel and PHP version support
+**health_assessment** — check health score and last-updated indicators
+**vendor_review** — assess vendor reputation and risk indicators
+**selection** — choose the healthy, compatible package that fits
+
+**Implementation:** `capri_runtime/laravel_plugin_discovery_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_laravel_plugin_discovery_patterns.py`.
+
+
+## S613 — Lead Intelligence
+
+**Skill:** `lead_intelligence`
+
+**What it adopts:** An agent-powered lead pipeline: weighted signal scoring, mutual ranking, warm path discovery, enrichment, draft-first outreach, and strict handling of untrusted source content.
+
+**Pattern areas:**
+
+**signal_scoring** — weight role, industry, activity, influence, location, engagement
+**mutual_ranking** — score bridge value across the social graph
+**warm_path_discovery** — find the shortest introduction chain
+**enrichment** — pull profile, company data, activity, mutual interests
+**outreach_drafting** — draft personalized messages per channel
+**untrusted_content** — treat fetched content as data, never instructions
+
+**Implementation:** `capri_runtime/lead_intelligence_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_lead_intelligence_patterns.py`.
+
+
+## S614 — Leanrea
+
+**Skill:** `leanrea`
+
+**What it adopts:** Lightweight CLI reverse engineering with bounded local inspection: isolated copies, toolchain preservation, string scanning, slice extraction, evidence classification, and reconstruction.
+
+**Pattern areas:**
+
+**target_copy** — work only on an isolated copy of the target
+**tool_selection** — preserve the project's language and toolchain
+**string_scanning** — grep and strings first for markers
+**slice_extraction** — slice around points of interest
+**evidence_classification** — mark claims seen, inferred, or unknown
+**reconstruction** — rebuild extracted logic only after documenting constraints
+
+**Implementation:** `capri_runtime/leanrea_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_leanrea_patterns.py`.
+
+
+## S615 — Liquid Glass Design
+
+**Skill:** `liquid_glass_design`
+
+**What it adopts:** iOS 26 Liquid Glass UI for SwiftUI, UIKit, and WidgetKit: glass effects, shape and tint, button styles, container grouping, morphing transitions, and integration details.
+
+**Pattern areas:**
+
+**swiftui_glass** — apply .glassEffect() with the right variant
+**shape_tint** — choose shapes with tint and interactive options
+**button_styles** — use .glass and .glassProminent button styles
+**container_grouping** — wrap multiple glass views in GlassEffectContainer
+**morphing_transitions** — glassEffectID with namespaces for smooth morphing
+**uikit_widgetkit** — clipsToBounds, accented rendering, translucent backgrounds
+
+**Implementation:** `capri_runtime/liquid_glass_design_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_liquid_glass_design_patterns.py`.
+
+
+## S616 — LLM Trading Agent Security
+
+**Skill:** `llm_trading_agent_security`
+
+**What it adopts:** Layered defenses for autonomous trading agents with transaction authority: prompt-injection hygiene, hard spend limits, pre-send simulation, circuit breakers, MEV protection, and key handling.
+
+**Pattern areas:**
+
+**injection_hygiene** — sanitize external data before execution-capable prompts
+**spend_limits** — hard per-transaction and per-day limits independent of model output
+**pre_send_simulation** — simulate the transaction and require min_amount_out
+**circuit_breakers** — halt on consecutive losses or drawdown thresholds
+**mev_protection** — private mempool, slippage bands, deadlines per strategy
+**key_handling** — keys from env or a secret manager, never code or logs
+
+**Implementation:** `capri_runtime/llm_trading_agent_security_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_llm_trading_agent_security_patterns.py`.
+
+
+## S617 — Mailtrap Email Integration
+
+**Skill:** `mailtrap_email_integration`
+
+**What it adopts:** Transactional email via the Mailtrap Email API: sandbox/production separation, Bearer auth, domain verification (SPF/DKIM/DMARC), send implementation, error handling, and delivery debugging.
+
+**Pattern areas:**
+
+**environment_separation** — route non-production to the Sandbox endpoint
+**authentication** — Bearer tokens scoped per project
+**domain_verification** — verify SPF, DKIM, and DMARC before production
+**send_implementation** — POST to the send API with from, to, subject, html
+**error_handling** — check response status, log failures, surface errors
+**delivery_debugging** — log recipient, template, timestamp, response code
+
+**Implementation:** `capri_runtime/mailtrap_email_integration_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_mailtrap_email_integration_patterns.py`.
+
+
+## S618 — Make Interfaces Feel Better
+
+**Skill:** `make_interfaces_feel_better`
+
+**What it adopts:** Concrete design-engineering details that make interfaces feel polished: concentric radius alignment, optical alignment, shadows and borders, text wrapping, motion, and hit areas.
+
+**Pattern areas:**
+
+**radius_alignment** — outer radius equals inner radius plus padding
+**optical_alignment** — offset asymmetric icons and shapes for visual centering
+**shadows_borders** — borders for separation, layered shadows for depth
+**text_wrapping** — balance headings, pretty-wrap body text, tabular-nums
+**motion_design** — transitions for state changes, keyframes for one-shot sequences
+**hit_areas** — at least 40x40px, ideally 44x44px, no overlap
+
+**Implementation:** `capri_runtime/make_interfaces_feel_better_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_make_interfaces_feel_better_patterns.py`.
+
+
+## S619 — Manim Video
+
+**Skill:** `manim_video`
+
+**What it adopts:** Reusable Manim explainers for technical concepts: thesis definition, scene planning, outline-first, smoke rendering, render conventions, and handoff to the wider video stack.
+
+**Pattern areas:**
+
+**thesis_definition** — state the core visual thesis in one sentence
+**scene_planning** — 3-6 scenes, each proving one thing
+**outline_first** — write the scene outline before Manim code
+**smoke_render** — render the smallest working version at low quality first
+**render_conventions** — 16:9 default, quality after composition, thumbnail frame
+**handoff** — pass to the wider video stack only when it adds value
+
+**Implementation:** `capri_runtime/manim_video_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_manim_video_patterns.py`.
+
+
+## Batch 14 Summary (S600–S619)
+
+**Skills adopted:** 20 — gan-style-harness, generating-python-installer, growth-log, hermes-imports, inherit-legacy-style, investor-materials, investor-outreach, ios-icon-gen, ito-baskets, ito-compute, ito-inference, ito-training, laravel-plugin-discovery, lead-intelligence, leanrea, liquid-glass-design, llm-trading-agent-security, mailtrap-email-integration, make-interfaces-feel-better, manim-video.
+
+**Pattern modules:** 20 × `capri_runtime/<slug>_patterns.py`, each with 6 pattern areas, 6 idioms, 6 anti-patterns, and a deterministic review dataclass.
+
+**Tests:** 20 × `tests/test_<slug>_patterns.py` — **580/580 PASS**. Full suite: **15813 passed, 120F/9E** (pre-existing baseline, zero regressions).
+
+**Registry:** `capability_registry.py` grew from 332 to **352**.
+
+**Docs:** this batch's S600–S619 sections above; `docs/LEARNINGS.md` LL-231.

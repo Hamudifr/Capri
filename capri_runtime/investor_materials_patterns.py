@@ -1,0 +1,153 @@
+"""Deterministic pattern rules for the investor-materials skill (S605).
+
+Adopts the investor-materials ECC skill: investor-facing documents that
+stay consistent, credible, and easy to defend across pitch decks,
+memos, models, and applications.
+"""
+
+import re
+from dataclasses import dataclass
+from typing import Dict, Tuple
+
+__all__ = [
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "AREA_FACTS", "AREA_ASSUMPTIONS", "AREA_ASSET", "AREA_DRAFT",
+    "AREA_CHECK", "AREA_GATE",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "InvestorMaterialsReview", "review_investor_materials_code",
+    "format_review",
+]
+
+AREA_FACTS = "facts_inventory"
+AREA_ASSUMPTIONS = "assumptions_check"
+AREA_ASSET = "asset_selection"
+AREA_DRAFT = "drafting"
+AREA_CHECK = "cross_check"
+AREA_GATE = "delivery_gate"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_FACTS: "Facts inventory: establish a single source of truth for traction, pricing, raise, and team",
+    AREA_ASSUMPTIONS: "Assumptions: identify missing assumptions and make them visible, not buried",
+    AREA_ASSET: "Asset selection: choose the asset type and follow its recommended structure",
+    AREA_DRAFT: "Drafting: draft the asset with explicit logic and layer-by-layer revenue reasoning",
+    AREA_CHECK: "Cross-check: verify every number against the source of truth before delivery",
+    AREA_GATE: "Delivery gate: confirm the asset is defensible in a partner meeting",
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_FACTS: "Inventory the canonical facts and resolve conflicts before drafting",
+    AREA_ASSUMPTIONS: "Make assumptions explicit and sensitivity-test the decisions that hinge on them",
+    AREA_ASSET: "Pick the asset type and follow its recommended flow",
+    AREA_DRAFT: "Draft with explicit logic and clean, summing revenue layers",
+    AREA_CHECK: "Cross-check every number against the single source of truth",
+    AREA_GATE: "Deliver only assets that hold up in a partner meeting without hype",
+}
+
+
+def _unverifiable_claims(code: str) -> bool:
+    return bool(re.search(r"(?i)(claim|metric|traction)", code)) and bool(
+        re.search(r"(?i)(unverifiable.*claim|claim.*without.*proof|metric.*unverified)", code)
+    ) and not bool(re.search(r"(?i)(claim.*verified|proof.*attached)", code))
+
+
+def _fuzzy_sizing(code: str) -> bool:
+    return bool(re.search(r"(?i)(market|sizing|taom)", code)) and bool(
+        re.search(r"(?i)(fuzzy.*market.*sizing|sizing.*without.*assumptions|top.*down.*guess)", code)
+    ) and not bool(re.search(r"(?i)(assumptions.*stated|sizing.*grounded)", code))
+
+
+def _inconsistent_roles(code: str) -> bool:
+    return bool(re.search(r"(?i)(team|role|title)", code)) and bool(
+        re.search(r"(?i)(inconsistent.*roles|title.*conflict|role.*mismatch)", code)
+    ) and not bool(re.search(r"(?i)(roles.*aligned|titles.*consistent)", code))
+
+
+def _revenue_math_broken(code: str) -> bool:
+    return bool(re.search(r"(?i)(revenue|math|sum)", code)) and bool(
+        re.search(r"(?i)(revenue.*math.*not.*sum|layers.*don.*t.*add|math.*broken)", code)
+    ) and not bool(re.search(r"(?i)(math.*verified|layers.*sum)", code))
+
+
+def _inflated_certainty(code: str) -> bool:
+    return bool(re.search(r"(?i)(certain|assumption|projection)", code)) and bool(
+        re.search(r"(?i)(inflated.*certainty|certainty.*fragile|assumption.*fragile.*certain)", code)
+    ) and not bool(re.search(r"(?i)(certainty.*bounded|assumption.*flagged)", code))
+
+
+def _source_of_truth_missing(code: str) -> bool:
+    return bool(re.search(r"(?i)(source|truth|consistency)", code)) and bool(
+        re.search(r"(?i)(no.*source.*of.*truth|source.*of.*truth.*skipped|conflict.*ignored)", code)
+    ) and not bool(re.search(r"(?i)(source.*of.*truth.*confirmed|single.*source)", code))
+
+
+ANTI_PATTERNS: Dict[str, str] = {
+    "unverifiable_claims": "Claims appear without verifiable proof points",
+    "fuzzy_sizing": "Market sizing is fuzzy and unsupported by explicit assumptions",
+    "inconsistent_roles": "Team roles or titles are inconsistent across assets",
+    "revenue_math_broken": "Revenue math does not sum cleanly across layers",
+    "inflated_certainty": "Certainty is inflated where assumptions are fragile",
+    "source_of_truth_missing": "No single source of truth is established before drafting",
+}
+
+_ANTI_CHECKS = {
+    "unverifiable_claims": _unverifiable_claims,
+    "fuzzy_sizing": _fuzzy_sizing,
+    "inconsistent_roles": _inconsistent_roles,
+    "revenue_math_broken": _revenue_math_broken,
+    "inflated_certainty": _inflated_certainty,
+    "source_of_truth_missing": _source_of_truth_missing,
+}
+
+
+def classify_pattern_area(concern: str) -> str:
+    c = concern.strip().lower().replace("_", " ")
+    signals = {
+        AREA_FACTS: ("fact", "traction", "source of truth", "inventory"),
+        AREA_ASSUMPTIONS: ("assumption", "missing", "sensitivity"),
+        AREA_ASSET: ("asset", "deck", "memo", "model", "application"),
+        AREA_DRAFT: ("draft", "pitch", "revenue logic"),
+        AREA_CHECK: ("cross-check", "verify", "number"),
+        AREA_GATE: ("gate", "deliver", "defensible"),
+    }
+    for area in (AREA_FACTS, AREA_ASSUMPTIONS, AREA_ASSET,
+                 AREA_DRAFT, AREA_CHECK, AREA_GATE):
+        if any(sig in c for sig in signals[area]):
+            return area
+    return AREA_FACTS
+
+
+def select_idiom(area: str) -> str:
+    return IDIOMS.get(area, IDIOMS[AREA_FACTS])
+
+
+def detect_anti_pattern(code: str) -> Tuple[str, ...]:
+    return tuple(
+        name for name, check in _ANTI_CHECKS.items() if check(code)
+    )
+
+
+@dataclass(frozen=True)
+class InvestorMaterialsReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_investor_materials_code(code: str) -> InvestorMaterialsReview:
+    area = classify_pattern_area(code)
+    return InvestorMaterialsReview(
+        area=area,
+        anti_patterns=detect_anti_pattern(code),
+        idiom=select_idiom(area),
+    )
+
+
+def format_review(review: InvestorMaterialsReview) -> str:
+    lines = [
+        "# Investor Materials Review",
+        "",
+        f"- area: {review.area}",
+        f"- idiom: {review.idiom}",
+        f"- anti-patterns: {', '.join(review.anti_patterns) if review.anti_patterns else 'none'}",
+    ]
+    return "\n".join(lines)

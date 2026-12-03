@@ -8002,3 +8002,31 @@ module's actual constant names, and the `frontend_a11y` review title is
 
 Registry 312 -> 332 (all 20 registered). 20 pytest suites, 600 tests PASS.
 Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
+
+## LL-231 — Batch 14 (S600–S619): ECC Skill Adoption — 20 New Pattern Modules
+
+**Date:** 2026-11-26
+**Scope:** Adopted the next 20 unadopted ECC skills as deterministic `capri_runtime` pattern modules with test suites.
+
+**What was done:**
+
+- Recomputed the unadopted set from `/tmp/unadopted.clean.txt` against `capri_runtime/` (the static file lists 97 entries but only 57 remain genuinely unadopted; the file is NOT authoritative).
+- Read all 20 SKILL.md sources and wrote 20 canonical pattern modules (`capri_runtime/<slug>_patterns.py`), each with PATTERN_AREAS / IDIOMS / ANTI_PATTERNS (6/6/6), classify / select / detect / review / format functions, and a frozen review dataclass.
+- Wrote 20 canonical test suites (`tests/test_<slug>_patterns.py`) mirroring the homelab template.
+- Fixed 3 rounds of test-trigger gaps (word-order and negation-clause collisions) — every test trigger string was grepped against its anti-pattern regexes and reworded until positive triggers fire and false-negative triggers stay silent. Never loosened a guard.
+- Registered all 20 in `capability_registry.py`: **332 → 352**.
+
+**Results:**
+
+- Batch tests: **580/580 PASS**.
+- Full suite: **15813 passed, 120F/9E** — identical to the pre-existing baseline, zero regressions.
+- Registry: **352**.
+
+**Lessons:**
+
+1. **Negation-clause collisions are the most common test gap.** A trigger like "use proof and remove vague adjectives" matches the *positive* clause `vague.*adjective` before the negation clause can protect it — the FN test then fails. Craft FN triggers whose affirmative wording is disjoint from every positive clause, not merely the negation.
+2. **Classify ordering matters.** "risk assessment of the workflow" classified to `workflow_identification` (first-match on "workflow") instead of `risk_assessment`. Concerns used as classify fixtures must not contain a signal from an earlier area.
+3. **Context substrings gate detection.** Several anti-patterns require a context regex (e.g. `skill|style|meta`) before the pattern clause fires; a trigger that skips the context word silently returns no match. Include the context word in every trigger.
+4. **The static unadopted list is stale — always recompute** membership against `capri_runtime/` before selecting the next batch.
+
+**Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated.
