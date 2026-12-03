@@ -7748,3 +7748,389 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** `capability_registry.py` grew from 352 to **372**.
 
 **Docs:** this batch's S620–S639 sections above; `docs/LEARNINGS.md` LL-232.
+
+## S640 — Swift Actor Persistence
+
+**Skill:** `swift-actor-persistence`
+
+**What it adopts:** Thread-safe data persistence in Swift using actors: in-memory cache with file-backed atomic storage, synchronous init loading, and minimal public API.
+
+**Pattern areas:**
+
+**actor_repository** — Actor repository: an actor-based repository serializing access with a minimal public API
+
+**in_memory_cache** — In-memory cache: dictionary keyed by ID for O(1) lookups behind the actor
+
+**file_persistence** — File persistence: atomic file-backed storage with synchronous init loading
+
+**async_api** — Async API: every public method is awaitable and callers handle the async context
+
+**observable_viewmodel** — Observable ViewModel: combining with @Observable ViewModels for reactive UI updates
+
+**sendable_boundary** — Sendable boundary: Sendable types for all data crossing actor boundaries
+
+**Implementation:** `capri_runtime/swift_actor_persistence_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_swift_actor_persistence_patterns.py`.
+
+## S641 — Swift 6.2 Concurrency
+
+**Skill:** `swift-concurrency-6-2`
+
+**What it adopts:** Swift 6.2 Approachable Concurrency: single-threaded default, @concurrent explicit offload, @MainActor isolated conformances, and incremental migration.
+
+**Pattern areas:**
+
+**single_threaded_default** — Single-threaded default: code runs on one thread by default and concurrency is opt-in
+
+**async_stays_on_actor** — Async stays on actor: async functions stay on the calling actor without implicit offloading
+
+**isolated_conformance** — Isolated conformances: MainActor types conform to non-isolated protocols safely
+
+**main_actor_globals** — MainActor globals: global and static mutable state is protected with MainActor
+
+**concurrent_offload** — Concurrent offload: @concurrent explicitly offloads CPU-intensive work to the pool
+
+**incremental_migration** — Incremental migration: enabling features one at a time in build settings
+
+**Implementation:** `capri_runtime/swift_concurrency_6_2_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_swift_concurrency_6_2_patterns.py`.
+
+## S642 — Taste
+
+**Skill:** `taste`
+
+**What it adopts:** Creative-direction layer for music videos and short-form edits: named-genre vocabulary, palette and light system, editing grammar, beat math, and the pipeline chain.
+
+**Pattern areas:**
+
+**genre_selection** — Genre selection: pick one primary family and at most one accent before the first generation
+
+**mood_system** — Mood system: the concrete grade distilled from the strongest reference reels
+
+**palette_light** — Palette and light: one accent per shot, gold in dark frames, iridescence in light frames
+
+**editing_grammar** — Editing grammar: beat-locked cuts, hero-on-black macros, bloom reveals, color-pop, speed-ramps
+
+**beat_math** — Beat math: snap every cut to the song's waveform with beat-to-frame constants
+
+**pipeline_chain** — Pipeline chain: taste decides first, then structure, generate, cut, compose, motion, audio, polish, distribute
+
+**Implementation:** `capri_runtime/taste_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_taste_patterns.py`.
+
+## S643 — Taste Application
+
+**Skill:** `taste-application`
+
+**What it adopts:** Generating video against a distilled style pack and cutting it into a finished piece: takes not shots, re-encode cuts, measured grading, and numerical verification.
+
+**Pattern areas:**
+
+**execution_contract** — Execution contract: dry-run defaults, duration is best-effort, manifest retains actual duration
+
+**division_of_labour** — Division of labour: the model supplies content and motion; the pack supplies colour and rhythm
+
+**takes_not_shots** — Takes not shots: roll longer takes and cut inside them instead of one generation per shot
+
+**cutting_rules** — Cutting rules: re-encode never stream-copy, use real shot boundaries, sample the reference distribution
+
+**grading_rules** — Grading rules: direct measurement beats baked LUT, anchor when histograms differ, small batch sizes
+
+**verify_believe** — Verify then believe: check distribution shape, not just moments, before believing a result
+
+**Implementation:** `capri_runtime/taste_application_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_taste_application_patterns.py`.
+
+## S644 — Taste Distillation
+
+**Skill:** `taste-distillation`
+
+**What it adopts:** Measuring reference videos into a reusable style pack: chroma by luminance zone, median + MAD, contrast as std of L*, background share, and interface masking.
+
+**Pattern areas:**
+
+**pack_structure** — Pack structure: a folder of measurements and assets that later stages consume deterministically
+
+**chroma_by_zone** — Chroma by zone: measure chroma inside luminance zones, not as a single global offset
+
+**median_mad** — Median + MAD: robust statistics instead of mean + std for right-skewed chroma
+
+**contrast_measurement** — Contrast measurement: std of L*, not white minus black
+
+**background_share** — Background share: the share of pixels below L*10 as a first-class statistic
+
+**interface_masking** — Interface masking: mask static interface furniture with temporal variance before measuring
+
+**Implementation:** `capri_runtime/taste_distillation_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_taste_distillation_patterns.py`.
+
+## S645 — TasteForge Video
+
+**Skill:** `tasteforge-video`
+
+**What it adopts:** ECC's packaged offline engine and strict evidence contract: interview, validate, apply, export, audit, and fail-closed provider boundaries.
+
+**Pattern areas:**
+
+**interview_distill** — Interview and distill: collect the look axes, then map the profile onto the spec schema offline
+
+**pack_validation** — Pack validation: check the pack against its schemas, reporting errors vs warnings
+
+**apply_plan** — Apply plan: plan shot durations from the pack's measured cadence over local clips
+
+**export_timeline** — Export timeline: write CMX3600 EDL and FCPXML 1.9 with frame-exact events
+
+**provenance_audit** — Provenance audit: report lineage, generation history, and pointer-only provider references
+
+**fail_closed_boundary** — Fail-closed boundary: provider generation requires explicit authorization; offline runs never call it
+
+**Implementation:** `capri_runtime/tasteforge_video_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_tasteforge_video_patterns.py`.
+
+## S646 — Terminal Opener
+
+**Skill:** `terminal-opener`
+
+**What it adopts:** Opening an executable and its argument array in a visible terminal window through a reusable, shell-free launch plan with dry-run, detection, and recovery.
+
+**Pattern areas:**
+
+**launch_plan** — Launch plan: a reusable plan preserving the executable and every argument as separate entries
+
+**shell_free_spawn** — Shell-free spawn: every spawn keeps shell: false and never interpolates a shell command string
+
+**dry_run_json** — Dry-run JSON: inspect the exact executable, argv, cwd, and adapter without opening a window
+
+**capability_detect** — Capability detection: probe terminal availability and follow the returned action
+
+**detached_fallback** — Detached fallback: fall back to a detached start process when the mux is unavailable
+
+**recovery_mode** — Recovery mode: standalone recovery with skip-config when user config or mux state interferes
+
+**Implementation:** `capri_runtime/terminal_opener_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_terminal_opener_patterns.py`.
+
+## S647 — Terminal Ops
+
+**Skill:** `terminal-ops`
+
+**What it adopts:** Evidence-first repo execution workflow: resolve surface, read the failing surface first, narrow fixes, exact status words, verification proof, and guardrails.
+
+**Pattern areas:**
+
+**resolve_surface** — Resolve surface: settle the exact repo path, branch, diff state, and requested mode
+
+**read_failing_first** — Read failing surface: inspect the error, file, test, and git state before changing anything
+
+**narrow_fix** — Narrow fix: solve one dominant failure at a time with the smallest proving command
+
+**exact_status_report** — Exact status: report with exact status words for inspected, changed, verified, committed, pushed
+
+**verification_proof** — Verification proof: rerun the proving command and name it in the response
+
+**destructive_avoidance** — Destructive avoidance: stay read-only for audits and avoid destructive git commands
+
+**Implementation:** `capri_runtime/terminal_ops_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_terminal_ops_patterns.py`.
+
+## S648 — Token Card
+
+**Skill:** `token-card`
+
+**What it adopts:** Rendering a token-usage stat card from local coding-agent session logs and committing it as a file, with a deliberately pinned tool version and dry-run preview.
+
+**Pattern areas:**
+
+**card_render** — Card render: produce an SVG card with tokens, cost, streak, and the per-agent split
+
+**pinned_version** — Pinned version: pin the tool to an exact version and raise the pin knowingly
+
+**configure_step** — Configure step: run init to detect agents and record the config unless this is a dry run
+
+**dry_run_preview** — Dry-run preview: print what would be written and touch nothing on disk
+
+**report_offer** — Report and offer: print the figures and the path, and offer the README snippet
+
+**privacy_boundary** — Privacy boundary: the tool reads local logs locally and transmits nothing to any server
+
+**Implementation:** `capri_runtime/token_card_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_token_card_patterns.py`.
+
+## S649 — UI Canvas
+
+**Skill:** `ui-canvas`
+
+**What it adopts:** Approve-before-you-build loop: one self-contained HTML mockup in a local browser canvas, hand-edited, with the export ported into the production component.
+
+**Pattern areas:**
+
+**mockup_write** — Mockup write: one self-contained HTML file with the project's real tokens, fonts, and states
+
+**open_listen** — Open and listen: open the file with a viewport, then run the await loop in the background
+
+**handle_feedback** — Handle feedback: answer chat requests in the canvas and acknowledge batches by ID
+
+**apply_edits** — Apply edits: write hand edits into the mockup only from edits or finish payloads
+
+**finish_port** — Finish port: diff the export against the mockup and reproduce the look in the real component
+
+**loopback_rules** — Loopback rules: serve local files only, keep the server loopback-only, and never commit previews
+
+**Implementation:** `capri_runtime/ui_canvas_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_ui_canvas_patterns.py`.
+
+## S650 — UI Demo
+
+**Skill:** `ui-demo`
+
+**What it adopts:** Recording a Playwright demo video of a browser-driven walkthrough through Discover, Rehearse, Record, and Export with cursor, subtitles, and pacing.
+
+**Pattern areas:**
+
+**discovery_phase** — Discovery phase: explore the actual UI to learn selectors and the real flow before scripting
+
+**rehearse_phase** — Rehearse phase: run ensureVisible on every selector with a rehearsal flag before recording
+
+**cursor_overlay** — Cursor overlay: inject the SVG cursor before the first action and re-inject after every navigation
+
+**pacing_control** — Pacing control: delays large enough to be visible, key pauses at logins, navigation, and modals
+
+**reveal_scripting** — Reveal scripting: smooth scroll, subtitles at major transitions, and no assumptions about inputs
+
+**export_saving** — Export saving: copy the video to a stable named output path and log any failures
+
+**Implementation:** `capri_runtime/ui_demo_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_ui_demo_patterns.py`.
+
+## S651 — Uncloud
+
+**Skill:** `uncloud`
+
+**What it adopts:** Decentralised private-cloud clusters: the uc CLI for machines, services, images, volumes, ports, compose extensions, and DNS over WireGuard and Caddy.
+
+**Pattern areas:**
+
+**cli_entrypoints** — CLI entrypoints: use the uc CLI for every resource operation instead of direct host manipulation
+
+**machine_lifecycle** — Machine lifecycle: peer, connect, and inventory clusters before deploying services
+
+**service_lifecycle** — Service lifecycle: port and publish services through uc, and manage via service names
+
+**network_exposure** — Network exposure: publish ports via uc with exact [host:]port/proto syntax
+
+**compose_extensions** — Compose extensions: x-ports, x-caddy, and x-machines for a single deployable unit
+
+**dns_provisioning** — DNS provisioning: Caddyfile templates with placeholders, never hand-written Caddy configs
+
+**Implementation:** `capri_runtime/uncloud_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_uncloud_patterns.py`.
+
+## S652 — Unified Memory
+
+**Skill:** `unified-memory`
+
+**What it adopts:** ECC Memory Vault: one place for durable cross-session facts and knowledge with scoped evidence, recall semantics, corrections, and a strict privacy boundary.
+
+**Pattern areas:**
+
+**scope_selection** — Scope selection: pick the project, team, or user scope and confirm the right one before saving
+
+**memory_saving** — Memory saving: save high-signal facts and knowledge with clear titles and evidence metadata
+
+**recall_semantics** — Recall semantics: search and return evidence not certainty, with supersede-over-delete defaults
+
+**correction_history** — Correction history: preserve corrections rather than overwriting them, using supersede entries
+
+**legacy_merge** — Legacy merge: migrate free-form notes into memory while cleaning up old scratch files
+
+**privacy_boundary** — Privacy boundary: never store secrets, tokens, or sensitive personal data in memory
+
+**Implementation:** `capri_runtime/unified_memory_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_unified_memory_patterns.py`.
+
+## S653 — Video Editing
+
+**Skill:** `video-editing`
+
+**What it adopts:** Deterministic 6-layer editing pipeline: capture, organization (EDL), FFmpeg deterministic cuts, Remotion composition, generated assets, and human polish.
+
+**Pattern areas:**
+
+**organization_edl** — Organization layer: EDLs, scene detection, audio waveform, and silence removal before editing
+
+**deterministic_cut** — Deterministic cut: FFmpeg cuts using real scene boundaries — edit, don't generate
+
+**remotion_composition** — Remotion composition: composable compositions and overlay tracks for explainer timelines
+
+**generated_assets** — Generated assets: ElevenLabs and fal.ai for assets that regenerate reliably, never for structural cuts
+
+**human_polish** — Human polish: Descript and CapCut for captions, music, B-roll, and adjustments
+
+**social_reframe** — Social reframe: platform-specific recipes for vertical, square, or multiplex formats
+
+**Implementation:** `capri_runtime/video_editing_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_video_editing_patterns.py`.
+
+## S654 — VideoDB
+
+**Skill:** `videodb`
+
+**What it adopts:** VideoDB video intelligence platform: connect, upload and index, scene-based search, compilation, timeline manipulation, and the Python SDK.
+
+**Pattern areas:**
+
+**client_connect** — Client connect: create a VideoDB client from the API key in the environment
+
+**upload_index** — Upload and index: upload with a collection and wait for scene indexing to complete
+
+**scene_search** — Scene search: search over indexed scenes, extract scene IDs from error messages
+
+**compilation** — Compilation: build or compile videos from scene segments with per-collection sources
+
+**timeline_manipulation** — Timeline manipulation: insert, remove, and trim with validated start, end, and duration
+
+**platform_pipeline** — Platform pipeline: use the Python SDK, API endpoints, and prebuilt UI components
+
+**Implementation:** `capri_runtime/videodb_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_videodb_patterns.py`.
+
+## S655 — Visa Doc Translate
+
+**Skill:** `visa-doc-translate`
+
+**What it adopts:** Translating visa certificate images to bilingual PDFs: HEIC to PNG with EXIF rotation, OCR, translation preserving names and numerals, and embedded fonts.
+
+**Pattern areas:**
+
+**heic_png_conversion** — HEIC/PNG conversion: convert HEIC images to PNG with proper EXIF rotation applied
+
+**ocr_extraction** — OCR extraction: extract text from certificate images using a reliable OCR engine
+
+**bilingual_translation** — Bilingual translation: translate while preserving names, pinyin, and numerical data
+
+**pdf_layout** — PDF layout: clean two-page PDF layout with original image and translated text
+
+**font_embedding** — Font embedding: embed professional fonts and ensure fonts support all characters
+
+**professional_presentation** — Professional presentation: proper page margins, balanced spacing, and correct naming
+
+**Implementation:** `capri_runtime/visa_doc_translate_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_visa_doc_translate_patterns.py`.
+
+## S656 — Yoruba Localization Testing
+
+**Skill:** `yoruba-localization-testing`
+
+**What it adopts:** QA testing Yoruba (yo) localizations: orthography with diacritics, rendering verification, semantic accuracy, English fallback, review, and remediation.
+
+**Pattern areas:**
+
+**yoruba_orthography** — Yoruba orthography: verify diacritics (ẹ, ọ, ṣ) and do not strip tone marks for display
+
+**rendering_verification** — Rendering verification: check pages, fonts, overflow, ligatures, and contrast for every language
+
+**semantic_accuracy** — Semantic accuracy: review meaning for plural markers, idioms, and tone-sensitive forms
+
+**english_fallback** — English fallback: use English for source strings with no reliable translation and handle empty strings
+
+**fluent_speaker_review** — Fluent speaker review: all Yoruba translations are reviewed by a fluent speaker before release
+
+**remediation_process** — Remediation process: use corrected strings, report and fix gaps, rerun visual checks
+
+**Implementation:** `capri_runtime/yoruba_localization_testing_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_yoruba_localization_testing_patterns.py`.
+
+## Batch 16 Summary (S640–S656)
+
+**Skills adopted:** 17 — swift-actor-persistence, swift-concurrency-6-2, taste, taste-application, taste-distillation, tasteforge-video, terminal-opener, terminal-ops, token-card, ui-canvas, ui-demo, uncloud, unified-memory, video-editing, videodb, visa-doc-translate, yoruba-localization-testing.
+
+**Pattern modules:** 17 × `capri_runtime/<slug>_patterns.py`, each with 6 pattern areas, 6 idioms, 6 anti-patterns, and a deterministic review dataclass.
+
+**Tests:** 17 × `tests/test_<slug>_patterns.py` — **238/238 PASS**. Full suite: **16651 passed, 120F/9E** (pre-existing baseline, zero regressions).
+
+**Registry:** `capability_registry.py` grew from 372 to **389**.
+
+**Docs:** this batch's S640–S656 sections above; `docs/LEARNINGS.md` LL-233.

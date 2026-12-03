@@ -8057,3 +8057,30 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 4. **A pre-flight verifier beats iterating on pytest.** The generator's in-process checks (detect-exactly-one, classify-fixture, clean-code, format-title) caught all 30+ gaps in one pass per fix round instead of 20 separate pytest runs.
 
 **Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated.
+
+## LL-233 — Batch 16 (S640–S656): 17 ECC skills adopted
+
+**Date:** 2026-11-26
+**Scope:** Adopted the final 17 unadopted ECC skills as deterministic `capri_runtime` pattern modules with test suites.
+
+**What was done:**
+
+- Recomputed the unadopted set against `capri_runtime/` (17 remained after Batch 15; the static `/tmp/unadopted.clean.txt` is NOT authoritative).
+- Read all 17 SKILL.md sources in `/tmp/ecc/skills/<slug>/SKILL.md` (line counts 55–466) and wrote 17 canonical pattern modules (`capri_runtime/<slug>_patterns.py`), each with PATTERN_AREAS / IDIOMS / ANTI_PATTERNS (6/6/6), classify / select / detect / review / format functions, and a frozen review dataclass.
+- Wrote 17 canonical test suites (`tests/test_<slug>_patterns.py`) via a generator script (`/home/user/gen_batch16_tests.py`, persisted this time) with a pre-flight verifier: every trigger fires exactly its own anti-pattern, every negative trigger fires none, every classify fixture lands in its intended area, and the combined trigger string fires all six.
+- Registered all 17 in `capability_registry.py`: **372 → 389**.
+
+**Results:**
+
+- Batch tests: **238/238 PASS**.
+- Full suite: **16651 passed, 120F/9E** — identical to the pre-existing baseline, zero regressions.
+- Registry: **389**.
+
+**Lessons:**
+
+1. **English word-form mismatches silently kill triggers.** "comparison" does not contain "compare", "resizing" does not contain "resize", "resolves" does not contain "resolved", "interpolates" does not contain "interpolated", "generation" does not contain "generate". Trigger phrasing must use the exact stem the regex expects, not a morphological variant.
+2. **Combined-string guard collisions.** Individually-passing triggers can fail when joined: "callers" (from one trigger) + "await" (from another) trips the `callers.*await` guard; "cuts" + "one" (via the "on" substring) trips `cuts.*on.*the.*beat`; "mockup" + "instead" (from a later trigger) trips `mockup.*instead`. The pre-flight must test the combined affirmative string against all six checks, not just each trigger in isolation.
+3. **Classify fixtures must avoid every earlier area's signal substrings.** "actor" in a viewmodel concern matched the repository area; "accent" matched genre; "shot" matched takes; "luminance" matched chroma; "uc" matched cli; "scene" matched search; "translated" matched translation. Rephrase to a signal unique to the target area.
+4. **Template constant names vs dict keys.** Test templates must reference the `AREA_*` constant names (derived from the module's own attributes), not the lowercase dict keys of `PATTERN_AREAS` — the two share no naming convention.
+
+**Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated.
