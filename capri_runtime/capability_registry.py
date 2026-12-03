@@ -27,7 +27,7 @@ class CapabilityRegistryError(ValueError):
     """Registry input violates the bounded contract."""
 
 
-_MAX_CAPABILITIES = 460
+_MAX_CAPABILITIES = 600
 _MAX_NAME = 128
 _MAX_MODULE = 128
 _MAX_DOMAIN = 32
