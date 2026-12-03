@@ -39,7 +39,7 @@ __all__ = [
     "QUESTION_TYPES",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "classify_provenance", "score_surprise", "question_type_for",
-    "graphify_ladder", "check_integrity",
+    "graphify_ladder", "check_integrity", "detect_cycles", "is_noise_node",
     "GraphifyReview", "review_graphify_code", "format_review",
 ]
 
@@ -302,6 +302,105 @@ def check_integrity(
     if not coverage_complete:
         warnings.append("coverage incomplete - some files were only partly read")
     return warnings
+
+
+# Builtin/library labels that can appear as annotation-derived nodes but are
+# not real project abstractions; excluded from ranking (mirrors Graphify's
+# god_node noise exclusion, #1147).
+_BUILTIN_NOISE_LABELS: frozenset = frozenset({
+    "str", "int", "float", "bool", "bytes", "bytearray", "complex", "object",
+    "true", "false", "path", "any", "optional", "list", "dict", "set",
+    "tuple", "union", "callable", "type", "protocol", "counter",
+    "datetime", "enum", "os", "sys", "re", "json", "io", "abc", "typing",
+    "foundation", "swiftui", "uikit", "appkit", "combine", "string", "int",
+    "double", "float", "bool", "data", "url", "date", "uuid", "nsobject",
+    "nsstring", "nserror", "view", "color", "font",
+})
+
+# JSON key labels that are schema scaffolding, not real concepts.
+_JSON_NOISE_LABELS: frozenset = frozenset({
+    "start", "end", "name", "id", "type", "properties", "value", "key",
+    "data", "items", "title", "description", "version", "dependencies",
+})
+
+
+def detect_cycles(
+    edges: List[Tuple[str, str]],
+    *,
+    max_cycle_length: int = 5,
+    top_n: int = 20,
+) -> List[List[str]]:
+    """Return simple import cycles among file-level edges.
+
+    ``edges`` is a list of ``(source_file, target_file)`` import/re-export
+    pairs. Builds a directed file graph and finds simple cycles up to
+    ``max_cycle_length``. Each cycle starts at its smallest filename (dedup
+    by rotation), and cycles are returned shortest-first then sorted
+    deterministically. Mirrors Graphify's file-level cycle detection
+    (``find_import_cycles``), which excludes deferred and type-only imports
+    at the source.
+    """
+    adj: Dict[str, set] = {}
+    for src, tgt in edges:
+        adj.setdefault(src, set()).add(tgt)
+        adj.setdefault(tgt, set())
+    nodes = sorted(adj)
+    found: List[List[str]] = []
+
+    def _dfs(start: str, node: str, path: List[str], visited: set) -> None:
+        if len(found) >= top_n:
+            return
+        for nxt in sorted(adj.get(node, ())):
+            if nxt == start:
+                if 1 <= len(path) <= max_cycle_length:
+                    found.append(list(path))
+            elif nxt > start and nxt not in visited and len(path) < max_cycle_length:
+                visited.add(nxt)
+                path.append(nxt)
+                _dfs(start, nxt, path, visited)
+                path.pop()
+                visited.discard(nxt)
+
+    for start in nodes:
+        _dfs(start, start, [start], set())
+
+    seen: set = set()
+    unique: List[tuple] = []
+    for cyc in found:
+        mn = min(cyc)
+        rot = tuple(cyc[cyc.index(mn):] + cyc[:cyc.index(mn)])
+        if rot not in seen:
+            seen.add(rot)
+            unique.append(rot)
+    unique.sort()
+    return [list(c) for c in unique[:top_n]]
+
+
+def is_noise_node(label: str, source_file: str) -> bool:
+    """Return True if a node is noise that should be excluded from ranking.
+
+    Mirrors Graphify's god-node noise exclusion: builtin/library labels,
+    file hubs (the label matches the source filename), concept nodes (an
+    empty or extensionless ``source_file``), and JSON key nodes.
+    """
+    label_l = (label or "").strip().lower()
+    src = (source_file or "").strip()
+    if not label_l:
+        return True
+    if label_l in _BUILTIN_NOISE_LABELS:
+        return True
+    if src.lower().endswith(".json") and label_l in _JSON_NOISE_LABELS:
+        return True
+    if not src:
+        return True  # concept node: no source file
+    basename = src.replace("\\", "/").rsplit("/", 1)[-1]
+    basename_l = basename.lower()
+    stem_l = basename_l.rsplit(".", 1)[0] if "." in basename_l else basename_l
+    if label_l == basename_l or label_l == stem_l:
+        return True  # file hub: label matches the source filename
+    if "." not in basename_l:
+        return True  # concept node: source_file has no extension
+    return False
 
 
 @dataclass(frozen=True)

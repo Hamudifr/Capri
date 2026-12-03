@@ -192,3 +192,74 @@ def test_check_integrity_partial():
     warnings = m.check_integrity(dangling=True, coverage_complete=True)
     assert len(warnings) == 1
     assert "dangling" in warnings[0]
+
+
+def test_detect_cycles_finds_simple_cycle():
+    edges = [("a.py", "b.py"), ("b.py", "a.py")]
+    cycles = m.detect_cycles(edges)
+    assert cycles == [["a.py", "b.py"]]
+
+
+def test_detect_cycles_finds_three_cycle():
+    edges = [("a.py", "b.py"), ("b.py", "c.py"), ("c.py", "a.py")]
+    cycles = m.detect_cycles(edges)
+    assert cycles == [["a.py", "b.py", "c.py"]]
+
+
+def test_detect_cycles_no_cycle():
+    edges = [("a.py", "b.py"), ("b.py", "c.py")]
+    assert m.detect_cycles(edges) == []
+
+
+def test_detect_cycles_dedup_by_rotation():
+    # The same 2-cycle expressed with either endpoint first is one cycle.
+    edges = [("a.py", "b.py"), ("b.py", "a.py")]
+    cycles = m.detect_cycles(edges)
+    assert len(cycles) == 1
+
+
+def test_detect_cycles_respects_max_length():
+    edges = [("a.py", "b.py"), ("b.py", "c.py"), ("c.py", "d.py"), ("d.py", "a.py")]
+    # A 4-cycle exists; max_cycle_length=3 should not return it.
+    assert m.detect_cycles(edges, max_cycle_length=3) == []
+    assert m.detect_cycles(edges, max_cycle_length=4) == [["a.py", "b.py", "c.py", "d.py"]]
+
+
+def test_detect_cycles_top_n_bound():
+    # Two disjoint 2-cycles; top_n=1 returns only the first (sorted).
+    edges = [("a.py", "b.py"), ("b.py", "a.py"), ("c.py", "d.py"), ("d.py", "c.py")]
+    cycles = m.detect_cycles(edges, top_n=1)
+    assert len(cycles) == 1
+    assert cycles[0][0] == "a.py"
+
+
+def test_is_noise_node_builtin_label():
+    assert m.is_noise_node("Path", "src/util.py") is True
+    assert m.is_noise_node("str", "src/util.py") is True
+
+
+def test_is_noise_node_real_abstraction():
+    assert m.is_noise_node("AuthModule", "src/auth/session.py") is False
+
+
+def test_is_noise_node_file_hub():
+    # Label matches the source filename -> file hub, excluded.
+    assert m.is_noise_node("session.py", "src/auth/session.py") is True
+    assert m.is_noise_node("session", "src/auth/session.py") is True
+
+
+def test_is_noise_node_concept_node():
+    # Empty source_file -> concept node, excluded.
+    assert m.is_noise_node("Authentication", "") is True
+    # Extensionless source_file -> concept node, excluded.
+    assert m.is_noise_node("Authentication", "concepts/authentication") is True
+
+
+def test_is_noise_node_json_key():
+    assert m.is_noise_node("dependencies", "package.json") is True
+    assert m.is_noise_node("name", "config.json") is True
+
+
+def test_is_noise_node_empty_label():
+    assert m.is_noise_node("", "src/util.py") is True
+    assert m.is_noise_node(None, "src/util.py") is True

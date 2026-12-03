@@ -8317,3 +8317,26 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Encode composite scoring rules as deterministic functions.** Surprise scoring, decision ladders, and integrity gates are naturally executable — encoding them as pure functions makes the discipline queryable and testable, which is strictly more useful than leaving it in prose.
 
 **Status:** Complete — S755 Graphify (6×6 + 5 executable distillations, 32/32 tests) + S754 Ponytail 3-tier provenance (43/43 tests); registry 413, docs (CAPABILITIES.md S755 + Batch 25, LEARNINGS.md LL-242), source preserved in `skills/graphify/`.
+
+## LL-243 — Batch 26 (S755 deepening): Giving Every Area an Executable Distillation
+
+**Date:** 2026-11-26
+**Batch:** 26 — S755 Graphify deepened: `detect_cycles()` + `is_noise_node()`.
+
+**Scope:** After the Graphify adaptation (S755), the NOISE and CYCLES areas carried only conceptual idioms — no executable function. The coherent deepening was to give every area an executable distillation, mirroring how Ponytail's ladder/levels/provenance were encoded. Added `detect_cycles()` (the file-level cycle-detection discipline from `find_import_cycles`) and `is_noise_node()` (the noise-exclusion discipline from `god_nodes`).
+
+### Observations
+
+1. **Completing the executable surface is the natural next step after a new module.** The first S755 pass gave 4 of 6 areas executable functions (provenance, integrity, surprise, questions). The two remaining areas (noise, cycles) had only prose idioms. Adding the missing functions makes the module internally consistent: every area is both classifiable and executable, which is the Capri form's promise.
+
+2. **Cycle detection is a clean, deterministic algorithm worth encoding.** `detect_cycles()` builds a directed file graph from (source, target) pairs and finds simple cycles via DFS with a "visit only nodes greater than start" constraint — this finds each cycle exactly once from its minimum node, and rotation-dedup is belt-and-suspenders. The `max_cycle_length` and `top_n` bounds match Graphify's `find_import_cycles` signature. Pure stdlib, no networkx needed at the pattern-module scale.
+
+3. **Noise exclusion is a rule set, not an algorithm — and that's fine.** `is_noise_node()` encodes Graphify's four noise signals (builtin label, file hub, concept node, JSON key) as deterministic checks. It's intentionally simple: the discipline is "what counts as noise," and encoding the rules makes them testable and reusable without reimplementing the full ranking.
+
+### Lessons
+
+1. **When deepening a new module, audit which areas have executable form and close the gap.** A module where some areas are executable and others are only prose is half-built. The check "does every area have a runnable distillation?" is a good completeness heuristic.
+
+2. **Deterministic algorithms from an engine translate cleanly to stdlib pattern modules.** Cycle detection is the most algorithmic of Graphify's disciplines, yet a bounded DFS over file edges is small, deterministic, and testable — no need to depend on the engine's networkx stack. The pattern-module form strips the engine dependency while keeping the discipline.
+
+**Status:** Complete — S755 deepened: `detect_cycles()` + `is_noise_node()`; all six areas now have executable distillations; 44/44 tests, registry 413, docs (CAPABILITIES.md S755 + Batch 26, LEARNINGS.md LL-243).

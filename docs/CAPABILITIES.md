@@ -8965,7 +8965,7 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 ### Graphify (S755)
 **Module:** `graphify_patterns` — **Domain:** Engineering
-**Description:** graphify_patterns core: Turn any codebase into a queryable knowledge graph with an honest audit trail: three-tier provenance (EXTRACTED/INFERRED/AMBIGUOUS), integrity gates, composite surprise scoring with resolver-pollution suppression, review-question generation, noise exclusion, and cycle detection. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+**Description:** graphify_patterns core: Turn any codebase into a queryable knowledge graph with an honest audit trail: three-tier provenance (EXTRACTED/INFERRED/AMBIGUOUS), integrity gates, composite surprise scoring with resolver-pollution suppression, review-question generation, noise exclusion (is_noise_node), and cycle detection (detect_cycles). classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review. (Extended: every area now has an executable distillation.)
 
 ## Batch 25 Summary (S755 + S754 extension)
 
@@ -8982,3 +8982,15 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/graphify/` — SKILL.md + 7 reference docs + README (verbatim, Apache-2.0). Engine not reproduced.
 
 **Docs:** this batch's S755 section above; `docs/LEARNINGS.md` LL-242.
+
+## Batch 26 Summary (S755 deepening)
+
+**Scope:** completed the Graphify module so every area has an executable distillation. The NOISE and CYCLES areas previously had only conceptual idioms; added `detect_cycles()` (file-level cycle detection, the `find_import_cycles` discipline) and `is_noise_node()` (the `god_node` noise-exclusion discipline), making all six areas executable and testable.
+
+**Modules:** `graphify_patterns.py` extended — new `detect_cycles(edges, max_cycle_length, top_n)` (deterministic simple-cycle finder, dedup by rotation) and `is_noise_node(label, source_file)` (builtin/file-hub/concept/JSON-key noise exclusion). `__all__` updated.
+
+**Tests:** `test_graphify_patterns.py` 32 → **44/44 PASS** (12 new: cycle detection 2/3/none/dedup/max-length/top-n, noise exclusion builtin/real/file-hub/concept/json-key/empty).
+
+**Registry:** unchanged at 413 (same module, same entry).
+
+**Docs:** S755 description refreshed above; `docs/LEARNINGS.md` LL-243.
