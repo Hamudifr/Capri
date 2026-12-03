@@ -7,6 +7,7 @@ from capri_runtime.capability_registry import (
     Capability,
     CapabilityRegistry,
     CapabilityRegistryError,
+    _MAX_CAPABILITIES,
     default_registry,
 )
 
@@ -41,10 +42,10 @@ class RegisterTests(unittest.TestCase):
 
     def test_registry_limit(self) -> None:
         reg = CapabilityRegistry()
-        for i in range(440):
+        for i in range(_MAX_CAPABILITIES):
             reg.register(_cap(f"c{i}"))
         with self.assertRaises(CapabilityRegistryError):
-            reg.register(_cap("c440"))
+            reg.register(_cap(f"c{_MAX_CAPABILITIES}"))
 
 
 class QueryTests(unittest.TestCase):

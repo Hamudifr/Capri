@@ -8994,3 +8994,17 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** unchanged at 413 (same module, same entry).
 
 **Docs:** S755 description refreshed above; `docs/LEARNINGS.md` LL-243.
+
+## Batch 27 Summary (Registry closure: 39 unregistered modules)
+
+**Scope:** Closed a real adoption gap discovered during the continuation. The ECC skills had all been adapted into pattern modules, but an audit revealed **39 complete, tested pattern modules existed on disk without a registry entry** — they were built but never registered as capabilities. These were the "*-patterns" language/framework modules (Django, .NET, Spring Boot, Kubernetes, Docker, Redis, Rust, etc.) that had been generated in earlier batches but never wired into `default_registry()`.
+
+**What was done:** Registered all 39 modules as capabilities, each with a concise description derived from its docstring, an appropriate domain (Backend/Data/Infrastructure/Frontend/Mobile/Engineering/Networking/Healthcare/Game Development/Scientific/DevTools/APIs), and `workspace-verified` maturity.
+
+**Registry:** `capability_registry.py` grew from **413 → 452** (39 new entries). `_MAX_CAPABILITIES` raised from **440 → 460** to accommodate them with headroom; `test_registry_limit` updated to read `_MAX_CAPABILITIES` dynamically instead of hardcoding 440.
+
+**Modules:** No new modules — the 39 were already complete (each with PATTERN_AREAS, classify, anti-pattern detection, review, and 12–40 tests). All 39 test files pass: **1276/1276** for the batch; full pattern suite **9363/9363**.
+
+**Note on the false negative:** An earlier "unadopted slug" check reported `intent-driven-development` as free, but it was already adopted as S692 — the check missed hyphenated registry names ("Intent-Driven Development") and underscore-vs-hyphen module filenames. The corrected audit (disk-module-vs-registry cross-check) found the true gap: 39 modules on disk not in the registry.
+
+**Docs:** this batch's summary above; `docs/LEARNINGS.md` LL-244.

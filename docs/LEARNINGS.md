@@ -8340,3 +8340,28 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 2. **Deterministic algorithms from an engine translate cleanly to stdlib pattern modules.** Cycle detection is the most algorithmic of Graphify's disciplines, yet a bounded DFS over file edges is small, deterministic, and testable — no need to depend on the engine's networkx stack. The pattern-module form strips the engine dependency while keeping the discipline.
 
 **Status:** Complete — S755 deepened: `detect_cycles()` + `is_noise_node()`; all six areas now have executable distillations; 44/44 tests, registry 413, docs (CAPABILITIES.md S755 + Batch 26, LEARNINGS.md LL-243).
+
+## LL-244 — Batch 27 (Registry closure): Closing the 39-module registration gap
+
+**Date:** 2026-11-26
+**Batch:** 27 — Register 39 complete-but-unregistered pattern modules.
+
+**Scope:** During the continuation, an audit of the unadopted ECC pool revealed a real gap: **39 complete, tested pattern modules existed on disk but had no registry entry**. These were the language/framework `*-patterns` modules (Django, .NET, Spring Boot, Kubernetes, Docker, Redis, Rust, Go, Vue, React, etc.) — built in earlier batches but never wired into `default_registry()`.
+
+### Observations
+
+1. **"Adopted" has two halves: a module file and a registry entry.** The ECC adoption work produced 378 pattern modules, but a module only becomes a capability when it's registered. 39 modules were complete (with areas, classify, anti-pattern detection, review, and tests) yet absent from the registry — invisible to anything that queries `default_registry()`. The adoption was 378/378 on disk but only 339/378 in the registry.
+
+2. **A slug-name check produced a false negative.** An earlier "unadopted slug" check reported `intent-driven-development` as free, but it was already adopted as S692. The check missed it because: (a) the registry key is "Intent-Driven Development" (mixed hyphens/spaces), which no name-variant matched; (b) module filenames use underscores (`intent_driven_development_patterns.py`) while slugs use hyphens. The correct check is a **disk-module-vs-registry cross-check**: list all `*_patterns.py` on disk, list all registry module names, diff the two. That found the true gap instantly.
+
+3. **Registry cap raises are proactive and cumulative.** Registering 39 entries on a 413-entry registry (cap 440) would have overflowed at 452. Raised `_MAX_CAPABILITIES` to 460 first, then registered. `test_registry_limit` had hardcoded 440 — updated it to read `_MAX_CAPABILITIES` dynamically so it stays correct across future raises (a lesson reinforced from LL-205).
+
+### Lessons
+
+1. **To find the real adoption gap, cross-check disk against the registry — not slug names against registry names.** Slug-name matching is fragile (hyphens/spaces/underscores, title-casing, display names that differ from slugs). The authoritative check is: every `*_patterns.py` on disk should have a registry entry pointing at it.
+
+2. **"Built" is not the same as "registered."** A pattern module is only a capability when it's in `default_registry()`. After generating modules, always verify the registry count matches the module count — a module without a registry entry is dead weight that no capability query can reach.
+
+3. **Make limit tests read the constant, not a literal.** `test_registry_limit` hardcoded 440 and broke when the cap was raised. A test that reads `_MAX_CAPABILITIES` stays correct across any number of future raises and signals the intended invariant (cap enforced at the constant) rather than a specific number.
+
+**Status:** Complete — 39 modules registered (413 → 452), cap raised 440 → 460, `test_registry_limit` de-hardcoded, all 39 test files 1276/1276, full pattern suite 9363/9363. Registry now matches the 378 on-disk modules (339 + 39 = 378 registered pattern modules; remaining registry entries are non-pattern capabilities).
