@@ -8697,3 +8697,17 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Fallback chains are a recurring, high-value pattern.** `fallback_chain_decision()` encodes the primary/fallbacks/predicates/exhaustion contract — the same "reuse/failure contract" family as AutoGen's termination-reuse (S764) and Letta's revision contract (S765). These sharp edge-case contracts keep proving cheap and high-value.
 
 **Status:** Complete — S770 Pydantic AI (6 areas + 6 distillations, 30/30 tests); registry 459 → 460 (cap raised 460 → 600 in `fb353e3`); source `skills/pydantic_ai/`; docs (CAPABILITIES.md S770 + Batch 43, LEARNINGS.md LL-259). The expanded Capri research programme continues with the remaining repos.
+
+## LL-260 — Batch 44 (S771): Google ADK and Multi-Agent Composition Distillations
+
+**What was done:** Deep-dived **google/adk-python** (Apache-2.0) — the Agent Development Kit — as the second repo of the expanded Capri capability-research programme (Intelligence layer).
+
+**The module:** `google_adk_patterns.py` (S771) — 6 areas (agents, tools, memory, eval, workflow, flows), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `agent_kind()` (llm/sequential/parallel/loop/custom/workflow), `tool_kind()` (function/mcp/agent/long_running/confirmation), `memory_service_decision()` (in_memory/sqlite/vertex_bank/vertex_rag), `retry_policy_decision()` (bounded max_attempts + backoff), `workflow_node_kind()` (function/tool/llm/join/dynamic), `eval_aggregation_decision()` (multi-run). 33/33 tests. Registry 460 → 461.
+
+**Key takeaways:**
+
+1. **Agent-composition taxonomies are a clean, high-value distillation class.** ADK's LlmAgent/Sequential/Parallel/Loop/Workflow split is a "pick the composition primitive for the job" decision — the same shape as AutoGen's group-chat topologies (S760) and LangGraph's graph topology (S759). These taxonomies encode real architectural judgement and are cheap to make executable.
+2. **Memory-service selection mirrors a durability ladder.** `memory_service_decision()` maps a durability requirement to in_memory → sqlite → vertex_bank → vertex_rag. This is the same "match the requirement to the tier" pattern as Letta's `memory_tier()` (S761) and the storage/retry ladders elsewhere — a recurring, testable decision.
+3. **Retry policies recur across frameworks with the same shape.** ADK's `RetryConfig` (max_attempts + backoff_factor) is structurally identical to Pydantic AI's `AgentRetries` (S770) and LangGraph's `retry_policy_decision` (S768). The "bounded attempts + exponential backoff, fail-fast on deterministic failure" contract is a near-universal agent-engineering rule — distilling it once per framework keeps each module self-contained while the discipline stays consistent.
+
+**Status:** Complete — S771 Google ADK (6 areas + 6 distillations, 33/33 tests); registry 460 → 461; source `skills/google_adk/`; docs (CAPABILITIES.md S771 + Batch 44, LEARNINGS.md LL-260). The expanded Capri research programme continues with the Memory layer (Hindsight, Cognee, Graphiti, Mem0).

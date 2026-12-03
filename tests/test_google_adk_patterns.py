@@ -1,0 +1,161 @@
+"""Tests for the Google ADK patterns core (S771)."""
+import capri_runtime.google_adk_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_AGENTS, m.AREA_TOOLS, m.AREA_MEMORY,
+        m.AREA_EVAL, m.AREA_WORKFLOW, m.AREA_FLOWS,
+    }
+
+
+def test_classify_pattern_area_workflow():
+    assert m.classify_pattern_area("compile a workflow graph with retry") == m.AREA_WORKFLOW
+
+
+def test_classify_pattern_area_memory():
+    assert m.classify_pattern_area("choose a memory service for sessions") == m.AREA_MEMORY
+
+
+def test_classify_pattern_area_tools():
+    assert m.classify_pattern_area("a tool confirmation gate") == m.AREA_TOOLS
+
+
+def test_classify_pattern_area_eval():
+    assert m.classify_pattern_area("multi-run eval aggregation") == m.AREA_EVAL
+
+
+def test_classify_pattern_area_agents_default():
+    assert m.classify_pattern_area("a multi-agent delegation") == m.AREA_AGENTS
+    assert m.classify_pattern_area("anything unclassified") == m.AREA_AGENTS
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_WORKFLOW) == m.IDIOMS[m.AREA_WORKFLOW]
+
+
+def test_detect_anti_pattern_retry_unconfigured():
+    hits = m.detect_anti_pattern("a workflow node with no retry policy")
+    assert "retry_unconfigured" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a workflow with a retry policy configured (max_attempts)")
+    assert "retry_unconfigured" not in hits
+
+
+def test_detect_anti_pattern_eval_unaggregated():
+    hits = m.detect_anti_pattern("eval on a single run with no aggregation")
+    assert "eval_unaggregated" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern("a compiled workflow with a retry policy and aggregated eval")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_agent_kind_sequential():
+    assert m.agent_kind("a SequentialAgent runs sub-agents in order") == "sequential"
+
+
+def test_agent_kind_parallel():
+    assert m.agent_kind("ParallelAgent") == "parallel"
+
+
+def test_agent_kind_loop():
+    assert m.agent_kind("LoopAgent repeats") == "loop"
+
+
+def test_agent_kind_workflow():
+    assert m.agent_kind("a WorkflowAgent graph") == "workflow"
+
+
+def test_agent_kind_llm():
+    assert m.agent_kind("an LlmAgent turn") == "llm"
+
+
+def test_tool_kind_confirmation():
+    assert m.tool_kind("a tool with confirmation") == "confirmation"
+
+
+def test_tool_kind_mcp():
+    assert m.tool_kind("an mcp tool") == "mcp"
+
+
+def test_tool_kind_agent():
+    assert m.tool_kind("agent_tool delegation") == "agent"
+
+
+def test_tool_kind_long_running():
+    assert m.tool_kind("a long_running tool") == "long_running"
+
+
+def test_tool_kind_function():
+    assert m.tool_kind("FunctionTool") == "function"
+
+
+def test_memory_service_sqlite():
+    result = m.memory_service_decision("local durable persistence")
+    assert result["service"] == "sqlite"
+
+
+def test_memory_service_rag():
+    result = m.memory_service_decision("retrieval-augmented memory")
+    assert result["service"] == "vertex_rag"
+
+
+def test_memory_service_in_memory():
+    result = m.memory_service_decision("test memory")
+    assert result["service"] == "in_memory"
+
+
+def test_retry_policy_ok():
+    result = m.retry_policy_decision(3, 2.0)
+    assert result["should_retry"] is True
+    assert result["attempts"] == 3
+
+
+def test_retry_policy_none():
+    result = m.retry_policy_decision(None)
+    assert result["should_retry"] is False
+
+
+def test_retry_policy_huge():
+    result = m.retry_policy_decision(50)
+    assert result["should_retry"] is False
+
+
+def test_workflow_node_join():
+    assert m.workflow_node_kind("a join node") == "join"
+
+
+def test_workflow_node_tool():
+    assert m.workflow_node_kind("a tool node") == "tool"
+
+
+def test_workflow_node_dynamic():
+    assert m.workflow_node_kind("a dynamic scheduler node") == "dynamic"
+
+
+def test_eval_aggregation_multi():
+    result = m.eval_aggregation_decision(5)
+    assert result["aggregate"] is True
+
+
+def test_eval_aggregation_single():
+    result = m.eval_aggregation_decision(1)
+    assert result["aggregate"] is False
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_google_adk_code("compile a workflow graph")
+    assert review.area == m.AREA_WORKFLOW
+    text = m.format_review(review)
+    assert "workflow" in text
+    assert "idiom" in text

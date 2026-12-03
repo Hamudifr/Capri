@@ -1,0 +1,336 @@
+"""Google ADK patterns core (S771).
+
+Deterministic, stdlib-only model of google/adk-python — the Agent
+Development Kit: multi-agent systems, workflow execution, task
+delegation and model-independent integrations. The adoptable
+deterministic core is the **classification, idiom selection,
+anti-pattern detection, review, and executable distillation**
+machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (agent_untyped, tool_unconfirmed, memory_unbounded,
+  retry_unconfigured, workflow_uncompiled, eval_unaggregated);
+* ``agent_kind(text)`` -> the agent type (llm / sequential / parallel /
+  loop / custom / workflow);
+* ``tool_kind(text)`` -> the tool kind (function / mcp / agent /
+  long_running / confirmation);
+* ``memory_service_decision(requirement)`` -> the memory-service
+  decision (in_memory / sqlite / vertex_bank / vertex_rag);
+* ``retry_policy_decision(max_attempts, backoff_factor)`` -> the
+  workflow-node retry policy;
+* ``workflow_node_kind(text)`` -> the workflow node kind (function /
+  tool / llm / join / dynamic);
+* ``eval_aggregation_decision(runs)`` -> the eval multi-run aggregation
+  decision;
+* ``GoogleADKReview`` / ``review_google_adk_code(text)`` -> a
+  deterministic review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/google_adk/``): base_agent.py,
+llm_agent.py, sequential/parallel/loop agents, base_tool.py,
+function_tool.py, tool_configs.py, base_memory_service.py,
+in_memory_memory_service.py, memory_entry.py, _workflow.py,
+_retry_config.py. Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
+
+__all__ = [
+    "AREA_AGENTS", "AREA_TOOLS", "AREA_MEMORY", "AREA_EVAL",
+    "AREA_WORKFLOW", "AREA_FLOWS",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "AGENT_KINDS", "TOOL_KINDS", "MEMORY_SERVICES",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "agent_kind", "tool_kind", "memory_service_decision",
+    "retry_policy_decision", "workflow_node_kind", "eval_aggregation_decision",
+    "GoogleADKReview", "review_google_adk_code", "format_review",
+]
+
+AREA_AGENTS = "agents"
+AREA_TOOLS = "tools"
+AREA_MEMORY = "memory"
+AREA_EVAL = "eval"
+AREA_WORKFLOW = "workflow"
+AREA_FLOWS = "flows"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_AGENTS: 'Agents: LlmAgent, SequentialAgent, ParallelAgent, LoopAgent, CustomAgent and WorkflowAgent composition',
+    AREA_TOOLS: 'Tools: FunctionTool, BaseTool/BaseToolset, MCP tools, agent tools, confirmation and long-running tools',
+    AREA_MEMORY: 'Memory: session/artifact memory services (in-memory, SQLite, Vertex memory bank, Vertex RAG)',
+    AREA_EVAL: 'Evaluation: eval cases, evaluators and multi-run aggregation for agent correctness',
+    AREA_WORKFLOW: 'Workflow: graph-compiled workflows with function/tool/llm/join/dynamic nodes and retry config',
+    AREA_FLOWS: 'Flows: event-driven flow control and streaming modes for agent runs',
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_AGENTS: "Pick the agent type that matches the job: LlmAgent for a single model turn, Sequential/Parallel/Loop for structured composition, WorkflowAgent for a compiled graph.",
+    AREA_TOOLS: "Declare tools as typed FunctionTools with explicit confirmation for destructive calls, and group them into toolsets.",
+    AREA_MEMORY: "Choose a memory service to the durability requirement: in-memory for tests, SQLite for local persistence, Vertex for managed long-term memory.",
+    AREA_EVAL: "Author eval cases and aggregate multi-run results so a change is judged against a frozen set, not a single anecdote.",
+    AREA_WORKFLOW: "Compile a workflow graph from typed nodes and set a bounded retry policy on each node.",
+    AREA_FLOWS: "Drive agent runs through flows with an explicit streaming mode so events are observable and resumable.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "agent_untyped": {
+        "description": "An agent with no declared type or model, so its execution behaviour is undefined",
+        "affirm": r"agent with no declared type|untyped agent|agent with no model|agent with no type",
+        "guard": r"agent with a declared type|llmagent|sequentialagent|parallelagent|loopagent|workflowagent",
+    },
+    "tool_unconfirmed": {
+        "description": "A destructive tool call with no confirmation gate, so it runs without user consent",
+        "affirm": r"destructive tool call with no confirmation|tool call without confirmation|unconfirmed destructive tool",
+        "guard": r"tool confirmation|confirmation enabled|toolconfirmation",
+    },
+    "memory_unbounded": {
+        "description": "A memory service chosen without regard to the durability requirement, losing or over-retaining state",
+        "affirm": r"memory service chosen without regard|memory with no durability|unbounded memory without a service",
+        "guard": r"memory service selected|in_memory service|sqlite memory|vertex memory",
+    },
+    "retry_unconfigured": {
+        "description": "A workflow node with no retry policy, so a transient failure fails the whole workflow",
+        "affirm": r"workflow node with no retry|node with no retry policy|retry not configured",
+        "guard": r"retry policy configured|retryconfig|max_attempts",
+    },
+    "workflow_uncompiled": {
+        "description": "A workflow expressed without compiling its graph, so node ordering and triggers are implicit",
+        "affirm": r"workflow without compiling|uncompiled workflow|workflow with implicit node ordering",
+        "guard": r"compiled workflow|workflow graph|workflowagent",
+    },
+    "eval_unaggregated": {
+        "description": "An eval judged on a single run with no multi-run aggregation, so noise is mistaken for signal",
+        "affirm": r"eval on a single run|eval with no aggregation|single-run eval with no aggregation",
+        "guard": r"multi-run aggregation|aggregated eval|multi_run",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+# Concern-keyword sets for classify_pattern_area, most-specific first.
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_WORKFLOW, ("workflow", "workflow graph", "compiled workflow", "workflow node", "workflowagent", "workflow agent")),
+    (AREA_FLOWS, ("flow", "flows", "streaming mode", "event-driven", "flow control")),
+    (AREA_EVAL, ("eval", "evaluation", "eval case", "evaluator", "multi-run", "aggregation")),
+    (AREA_MEMORY, ("memory", "memory service", "session", "artifact", "memory bank", "sqlite memory", "retrieval")),
+    (AREA_TOOLS, ("tool", "tools", "functiontool", "toolset", "mcp tool", "tool confirmation", "long-running tool")),
+    (AREA_AGENTS, ("agent", "agents", "llmagent", "sequentialagent", "parallelagent", "loopagent", "multi-agent", "task delegation")),
+]
+
+AGENT_KINDS = ("llm", "sequential", "parallel", "loop", "custom", "workflow")
+TOOL_KINDS = ("function", "mcp", "agent", "long_running", "confirmation")
+MEMORY_SERVICES = ("in_memory", "sqlite", "vertex_bank", "vertex_rag")
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    """Return True if an anti-pattern fires: affirm matches and guard does not."""
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a Google ADK pattern area.
+
+    Matches the concern against the per-area keyword sets, most-specific
+    first. Defaults to ``agents`` — the foundational area — when no
+    keyword matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_AGENTS
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_AGENTS])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def agent_kind(text: str) -> str:
+    """Return the ADK agent type for an agent declaration.
+
+    Mirrors ADK's agent model: ``LlmAgent`` (single model turn),
+    ``SequentialAgent`` (ordered sub-agents), ``ParallelAgent``
+    (concurrent sub-agents), ``LoopAgent`` (repeat until done),
+    ``CustomAgent`` (hand-written behaviour), or ``WorkflowAgent``
+    (a compiled graph).
+
+    Args:
+        text: the agent declaration text.
+
+    Returns:
+        One of the agent kinds, defaulting to ``llm``.
+    """
+    t = str(text).lower()
+    if "sequential" in t:
+        return "sequential"
+    if "parallel" in t:
+        return "parallel"
+    if "loop" in t:
+        return "loop"
+    if "custom" in t:
+        return "custom"
+    if "workflow" in t:
+        return "workflow"
+    if "llm" in t or "model" in t:
+        return "llm"
+    return "llm"
+
+
+def tool_kind(text: str) -> str:
+    """Return the ADK tool kind for a tool declaration.
+
+    Mirrors ADK's tool model: ``FunctionTool``, an MCP tool, an
+    ``agent_tool`` (delegation to another agent), a long-running tool,
+    or a confirmation-gated tool.
+
+    Args:
+        text: the tool declaration text.
+
+    Returns:
+        One of the tool kinds, defaulting to ``function``.
+    """
+    t = str(text).lower()
+    if "confirmation" in t or "confirm" in t:
+        return "confirmation"
+    if "long_running" in t or "long-running" in t or "long running" in t:
+        return "long_running"
+    if "mcp" in t or "model context protocol" in t:
+        return "mcp"
+    if "agent_tool" in t or "agent tool" in t or "transfer_to_agent" in t:
+        return "agent"
+    return "function"
+
+
+def memory_service_decision(requirement: str) -> Dict[str, object]:
+    """Decide the ADK memory service for a durability requirement.
+
+    Mirrors ADK's memory services: ``in_memory`` for tests/ephemeral,
+    ``sqlite`` for local durable persistence, ``vertex_bank`` for
+    managed long-term memory, and ``vertex_rag`` for retrieval-augmented
+    long-term memory.
+
+    Args:
+        requirement: a description of the memory durability requirement.
+
+    Returns:
+        A dict: ``{"service", "reason"}``.
+    """
+    r = str(requirement or "").strip().lower()
+    if not r or r in ("none", "ephemeral", "test", "temporary", "in-memory only"):
+        return {"service": "in_memory", "reason": "ephemeral/test memory; in-memory service"}
+    if "rag" in r or "retrieval" in r or "vector" in r:
+        return {"service": "vertex_rag", "reason": "retrieval-augmented long-term memory"}
+    if "vertex" in r or "managed" in r or "long-term" in r or "persistent" in r:
+        return {"service": "vertex_bank", "reason": "managed long-term memory bank"}
+    if "sqlite" in r or "local" in r or "durable" in r or "persist" in r:
+        return {"service": "sqlite", "reason": "local durable persistence"}
+    return {"service": "in_memory", "reason": "default ephemeral in-memory service"}
+
+
+def retry_policy_decision(max_attempts: Optional[int] = None, backoff_factor: float = 2.0) -> Dict[str, object]:
+    """Return the workflow-node retry policy decision.
+
+    Mirrors ADK's ``RetryConfig``: a bounded ``max_attempts`` with an
+    exponential ``backoff_factor``. A missing or non-positive
+    ``max_attempts`` means no retry policy (fail fast).
+
+    Args:
+        max_attempts: the maximum retry attempts.
+        backoff_factor: the exponential backoff multiplier.
+
+    Returns:
+        A dict: ``{"should_retry", "attempts", "backoff", "reason"}``.
+    """
+    if max_attempts is None or max_attempts <= 0:
+        return {"should_retry": False, "attempts": 0, "backoff": backoff_factor,
+                "reason": "no retry policy; a transient failure fails the workflow node"}
+    if max_attempts > 10:
+        return {"should_retry": False, "attempts": max_attempts, "backoff": backoff_factor,
+                "reason": "retry budget unreasonably large; cap the attempts"}
+    return {"should_retry": True, "attempts": max_attempts, "backoff": backoff_factor,
+            "reason": f"bounded retry policy: {max_attempts} attempts, backoff x{backoff_factor}"}
+
+
+def workflow_node_kind(text: str) -> str:
+    """Return the ADK workflow node kind for a node declaration.
+
+    Mirrors ADK's workflow graph: ``function_node``, ``tool_node``,
+    ``llm_agent_wrapper``, ``join_node``, or a ``dynamic_node``
+    scheduler.
+
+    Args:
+        text: the node declaration text.
+
+    Returns:
+        One of ``function``, ``tool``, ``llm``, ``join``, ``dynamic``.
+    """
+    t = str(text).lower()
+    if "dynamic" in t or "scheduler" in t:
+        return "dynamic"
+    if "join" in t:
+        return "join"
+    if "tool" in t:
+        return "tool"
+    if "llm" in t or "agent" in t:
+        return "llm"
+    return "function"
+
+
+def eval_aggregation_decision(runs: int) -> Dict[str, object]:
+    """Decide the eval multi-run aggregation for a set of runs.
+
+    Mirrors ADK's eval aggregation: a single run gives no aggregation
+    signal (noise is mistaken for signal); multiple runs are aggregated
+    (mean/majority) so a change is judged against a frozen set.
+
+    Args:
+        runs: the number of eval runs.
+
+    Returns:
+        A dict: ``{"aggregate", "reason"}``.
+    """
+    if runs <= 1:
+        return {"aggregate": False, "reason": "single run; no aggregation signal, noise is mistaken for signal"}
+    return {"aggregate": True, "reason": f"{runs} runs; aggregate (mean/majority) over the frozen eval set"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class GoogleADKReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_google_adk_code(text: str) -> GoogleADKReview:
+    """Review a Google ADK concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return GoogleADKReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: GoogleADKReview) -> str:
+    """Render a GoogleADKReview as a short deterministic report."""
+    lines = [f"Google ADK review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

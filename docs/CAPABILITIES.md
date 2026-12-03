@@ -9223,6 +9223,24 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `pydantic_ai_patterns` — **Domain:** Agents
 **Description:** pydantic_ai_patterns core: Typed agent framework discipline — typed tool interfaces with RunContext dependency access and ModelRetry argument correction, structured output modes (text/tool/native/prompted), per-category retry budgets, model fallback chains with failure predicates, generated function signatures, and durable-execution backends. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 44 Summary (S771: Google ADK — expanded Capri research programme)
+
+**Scope:** Deep-dived **google/adk-python** (Apache-2.0) — the Agent Development Kit — as the second repo of the expanded Capri capability-research programme (Intelligence layer). ADK's reusable substance is a **multi-agent composition discipline**: LlmAgent / SequentialAgent / ParallelAgent / LoopAgent / CustomAgent / WorkflowAgent, typed function tools with confirmation gates, pluggable memory services (in-memory / SQLite / Vertex memory bank / Vertex RAG), eval multi-run aggregation, compiled workflow graphs with per-node retry policies, and event-driven flows. Adapted as S771.
+
+**Module:** `google_adk_patterns.py` (new, S771): 6 areas (agents, tools, memory, eval, workflow, flows), 6 idioms, 6 anti-patterns (agent_untyped, tool_unconfirmed, memory_unbounded, retry_unconfigured, workflow_uncompiled, eval_unaggregated), 6 classify signals, 6 CONCERNS — plus executable distillations: `agent_kind()` (llm/sequential/parallel/loop/custom/workflow), `tool_kind()` (function/mcp/agent/long_running/confirmation), `memory_service_decision()` (in_memory/sqlite/vertex_bank/vertex_rag), `retry_policy_decision()` (bounded max_attempts + backoff), `workflow_node_kind()` (function/tool/llm/join/dynamic), `eval_aggregation_decision()` (multi-run aggregation).
+
+**Tests:** `test_google_adk_patterns.py` **33/33 PASS**.
+
+**Registry:** `capability_registry.py` 460 → **461** (net-new Google ADK entry).
+
+**Source preserved:** `skills/google_adk/` — base_agent.py, llm_agent.py, sequential/parallel/loop agents, base_tool.py, function_tool.py, tool_configs.py, base_memory_service.py, in_memory_memory_service.py, memory_entry.py, _workflow.py, _retry_config.py, README (verbatim, Apache-2.0). Engine not reproduced.
+
+**Docs:** this batch's S771 section above; `docs/LEARNINGS.md` LL-260.
+
+### Google ADK (S771)
+**Module:** `google_adk_patterns` — **Domain:** Agents
+**Description:** google_adk_patterns core: Google Agent Development Kit discipline — multi-agent composition (LlmAgent/Sequential/Parallel/Loop/Workflow), typed function tools with confirmation gates, memory services (in-memory/SQLite/Vertex bank/Vertex RAG), eval multi-run aggregation, compiled workflow graphs with node retry policies, and event-driven flows. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.
