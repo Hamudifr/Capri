@@ -9145,9 +9145,9 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's DSPy section update above; `docs/LEARNINGS.md` LL-255.
 
-### OpenHands (S763)
+### OpenHands (S763, deepened S767)
 **Module:** `openhands_patterns` — **Domain:** Engineering
-**Description:** openhands_patterns core: Control-center orchestration for coding agents: backend/runtime selection, the conversation model, scheduled/event automations, ACP agent selection, sandbox/security, and per-backend agent/model profiles. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+**Description:** openhands_patterns core: Control-center orchestration for coding agents: backend/runtime selection, the conversation model, scheduled/event automations, ACP agent selection, sandbox/security, per-backend agent/model profiles, and trigger/sandbox-trust/repo-ref validation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
 ## Batch 34 Summary (S763: OpenHands deep dive)
 
@@ -9162,6 +9162,20 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/openhands/` — architecture.md, acp-agents.md, repo-notes.md, backend-types.ts, automation-service.ts, conversation-types.ts, README (verbatim, MIT). Engine not reproduced.
 
 **Docs:** this batch's S763 section above; `docs/LEARNINGS.md` LL-251.
+
+## Batch 40 Summary (S767: in-place deepening of S763 OpenHands)
+
+**Scope:** Deepened the OpenHands pillar **in place** (same approach as S756→S692, S764→S760, S765→S761, S766→S762): the automation trigger-spec contract, the sandbox/trust boundary, and the repository-reference format are now computable rather than only prose. Grounded in the preserved source `skills/openhands/automation-service.ts` (`buildImportedTrigger`, `buildCreateAutomationRequest`) and `skills/openhands/architecture.md` (the host-access/sandbox security callout).
+
+**Module:** `openhands_patterns.py` — **unchanged** as a registered module. **3 new distillations:** `trigger_validation()` (event/cron/webhook trigger-spec contract), `sandbox_trust_decision()` (whether a deployment is isolated: cloud = hosted sandbox, local + docker/vm = isolated, local alone = host access), `repo_ref_valid()` (the `://`/`git@` repository-reference format).
+
+**Tests:** `test_openhands_patterns.py` **31 → 46 PASS** (15 new distillation tests).
+
+**Registry:** **unchanged** at 459/460 (in-place deepening, no new entry).
+
+**Source preserved:** `skills/openhands/` (already present; no re-clone).
+
+**Docs:** this batch's OpenHands section update above; `docs/LEARNINGS.md` LL-256.
 
 ## Batch 35 Summary (All six recommended repos — complete)
 

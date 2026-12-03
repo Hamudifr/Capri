@@ -41,6 +41,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "backend_kind", "trigger_kind", "agent_kind", "conversation_status",
     "sandbox_policy", "automation_decision",
+    "trigger_validation", "sandbox_trust_decision", "repo_ref_valid",
     "OpenHandsReview", "review_openhands_code", "format_review",
 ]
 
@@ -292,6 +293,105 @@ def automation_decision(
     if trigger == "cron" and not schedule:
         return {"should_run": False, "reason": "cron trigger requires a schedule", "trigger": trigger, "schedule": schedule}
     return {"should_run": True, "reason": "trigger and schedule are set", "trigger": trigger, "schedule": schedule}
+
+
+# --- S767 deepening: trigger, sandbox-trust & repo-ref distillations -----
+# Deterministic decision functions grounded in OpenHands' automation,
+# sandbox/security, and import source: the trigger-spec contract
+# (automation-service.ts buildImportedTrigger), the sandbox/trust
+# boundary (architecture.md), and the repository-reference format
+# (automation-service.ts buildCreateAutomationRequest).
+
+
+def trigger_validation(trigger_spec):
+    """Validate an automation trigger spec against the OpenHands trigger model.
+
+    Mirrors OpenHands' ``buildImportedTrigger``: an event trigger needs a
+    ``source`` and an ``on`` event; a cron trigger needs a ``schedule``
+    (timezone defaults to UTC); a webhook trigger needs a ``url`` and a
+    ``secret``.
+
+    Args:
+        trigger_spec: a dict describing the trigger, with a ``type`` of
+            ``"event"``, ``"cron"``, or ``"webhook"`` plus its fields.
+
+    Returns:
+        A dict: ``{"valid", "kind", "reason"}``.
+    """
+    spec = trigger_spec or {}
+    kind = str(spec.get("type", "")).lower()
+    if not kind:
+        return {"valid": False, "kind": "", "reason": "trigger type is not specified"}
+    if kind == "event":
+        if not spec.get("source") or not spec.get("on"):
+            return {"valid": False, "kind": kind,
+                    "reason": "event trigger requires a source and an on-event"}
+        return {"valid": True, "kind": kind,
+                "reason": "event trigger has source and on-event"}
+    if kind == "cron":
+        if not spec.get("schedule"):
+            return {"valid": False, "kind": kind,
+                    "reason": "cron trigger requires a schedule"}
+        return {"valid": True, "kind": kind,
+                "reason": "cron trigger has a schedule (timezone defaults to UTC)"}
+    if kind == "webhook":
+        if not spec.get("url") or not spec.get("secret"):
+            return {"valid": False, "kind": kind,
+                    "reason": "webhook trigger requires a url and a secret"}
+        return {"valid": True, "kind": kind,
+                "reason": "webhook trigger has a url and a secret"}
+    return {"valid": False, "kind": kind, "reason": f"unknown trigger type: {kind!r}"}
+
+
+def sandbox_trust_decision(backend_kind, sandbox_mode=None):
+    """Decide whether an agent deployment is sandboxed/isolated.
+
+    Mirrors OpenHands' security boundary (architecture.md): a local backend
+    gives the agent host filesystem access and is only safe in a trusted
+    environment; a cloud backend runs in a hosted sandbox; a local
+    deployment should use Docker sandbox mode for laptop usage.
+
+    Args:
+        backend_kind: the backend kind (``"local"``, ``"cloud"``, ...).
+        sandbox_mode: the sandbox mode in use (``"docker"``, ``"vm"``, ...).
+
+    Returns:
+        A dict: ``{"isolated", "policy", "reason"}``.
+    """
+    backend = str(backend_kind).lower()
+    mode = str(sandbox_mode).lower() if sandbox_mode else ""
+    if backend == "cloud":
+        return {"isolated": True, "policy": "hosted-sandbox",
+                "reason": "cloud backend runs in a hosted sandbox"}
+    if mode in ("docker", "vm", "container"):
+        return {"isolated": True, "policy": mode,
+                "reason": f"local backend isolated via {mode} sandbox mode"}
+    if backend == "local":
+        return {"isolated": False, "policy": "host",
+                "reason": ("local backend gives the agent host filesystem access; "
+                           "use only in a trusted environment")}
+    return {"isolated": False, "policy": "host",
+            "reason": "unclassified backend defaults to host access"}
+
+
+def repo_ref_valid(repo_url):
+    """Validate a repository reference format for automation import.
+
+    Mirrors OpenHands' ``buildCreateAutomationRequest``: a repository
+    reference must be a URL with a ``://`` scheme or a ``git@`` SSH prefix.
+
+    Args:
+        repo_url: the repository reference string.
+
+    Returns:
+        A dict: ``{"valid", "reason"}``.
+    """
+    ref = str(repo_url or "")
+    if not ref:
+        return {"valid": False, "reason": "repository reference is empty"}
+    if "://" in ref or ref.startswith("git@"):
+        return {"valid": True, "reason": "repository reference is a valid URL or SSH ref"}
+    return {"valid": False, "reason": "repository reference lacks a :// scheme or git@ prefix"}
 
 
 @dataclass(frozen=True)

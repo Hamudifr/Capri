@@ -8632,3 +8632,20 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **The in-place deepening pattern is now proven four times (S756→S692, S764→S760, S765→S761, S766→S762).** All four keep the registry unchanged and deepen an existing module with grounded distillations. The pattern is robust and scales to any pillar with untapped disciplines.
 
 **Status:** Complete — S766 deepening of S762 DSPy (6 areas + 9 executable distillations, 33 → 46 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/dspy/metrics.py`, `field.py`, `teleprompt.py`; docs (CAPABILITIES.md DSPy update + Batch 39, LEARNINGS.md LL-255).
+
+## LL-256 — Batch 40 (S767): Deepening OpenHands in Place with Trigger/Trust/Ref Distillations
+
+**What was done:** Deepened the OpenHands pillar **in place** (S763, no new module, no registry entry), adding executable distillations for three disciplines in OpenHands' source that were read but not yet captured as computable decisions.
+
+**The three distillations:**
+1. **`trigger_validation()` — the automation trigger-spec contract.** Mirrors OpenHands' `buildImportedTrigger`: an event trigger needs a source + on-event, a cron trigger needs a schedule (timezone defaults to UTC), a webhook trigger needs a url + secret. The decision function validates a trigger spec dict against this contract.
+2. **`sandbox_trust_decision()` — the sandbox/trust boundary.** Mirrors the architecture.md security callout: a cloud backend runs in a hosted sandbox, a local backend with docker/vm mode is isolated, and a bare local backend gives the agent host filesystem access (trusted environment only). The decision function returns whether a deployment is isolated.
+3. **`repo_ref_valid()` — the repository-reference format.** Mirrors `buildCreateAutomationRequest`: a repo reference must be a URL with `://` or a `git@` SSH prefix.
+
+**Key takeaways:**
+
+1. **A "contract validator" distillation is a clean, high-value shape.** Each of these validates a structured input against a documented contract (trigger fields, repo-ref format). They are deterministic, fully testable, and directly mirror source logic — the same pattern as DSPy's `metric_score()` (S766) and Letta's `discovery_path()` (S765).
+2. **Security boundaries are worth encoding as decisions, not just prose.** The "local backend = host access, use only in a trusted environment" rule is exactly the kind of sharp, failure-prone boundary that a `sandbox_trust_decision()` makes executable and testable. Security rules distilled as decisions are more useful than advice in prose.
+3. **The in-place deepening pattern is now proven five times (S756→S692, S764→S760, S765→S761, S766→S762, S767→S763).** All five keep the registry unchanged. With all six recommended repos now both deep-dived *and* deepened in place (plus the prior pillars), the stack is at a high level of distilled rigor with registry headroom intact.
+
+**Status:** Complete — S767 deepening of S763 OpenHands (6 areas + 9 executable distillations, 31 → 46 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/openhands/automation-service.ts`, `architecture.md`; docs (CAPABILITIES.md OpenHands update + Batch 40, LEARNINGS.md LL-256).

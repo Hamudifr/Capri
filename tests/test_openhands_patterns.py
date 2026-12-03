@@ -182,3 +182,80 @@ def test_format_review_no_anti():
     review = m.OpenHandsReview(area=m.AREA_SANDBOX, anti_patterns=(), idiom=m.IDIOMS[m.AREA_SANDBOX])
     out = m.format_review(review)
     assert "anti-patterns: none" in out
+
+
+# --- S767 deepening: trigger, sandbox-trust & repo-ref distillations ------
+
+def test_trigger_validation_event_ok():
+    result = m.trigger_validation({"type": "event", "source": "github", "on": "push"})
+    assert result["valid"] is True
+    assert result["kind"] == "event"
+
+
+def test_trigger_validation_event_missing():
+    result = m.trigger_validation({"type": "event", "source": "github"})
+    assert result["valid"] is False
+
+
+def test_trigger_validation_cron_ok():
+    result = m.trigger_validation({"type": "cron", "schedule": "0 * * * *"})
+    assert result["valid"] is True
+
+
+def test_trigger_validation_cron_missing():
+    result = m.trigger_validation({"type": "cron"})
+    assert result["valid"] is False
+
+
+def test_trigger_validation_webhook_ok():
+    result = m.trigger_validation({"type": "webhook", "url": "https://x", "secret": "s"})
+    assert result["valid"] is True
+
+
+def test_trigger_validation_webhook_missing():
+    result = m.trigger_validation({"type": "webhook", "url": "https://x"})
+    assert result["valid"] is False
+
+
+def test_trigger_validation_no_type():
+    result = m.trigger_validation({"source": "github"})
+    assert result["valid"] is False
+
+
+def test_trigger_validation_unknown():
+    result = m.trigger_validation({"type": "kafka"})
+    assert result["valid"] is False
+
+
+def test_sandbox_trust_cloud():
+    result = m.sandbox_trust_decision("cloud")
+    assert result["isolated"] is True
+    assert result["policy"] == "hosted-sandbox"
+
+
+def test_sandbox_trust_local_docker():
+    result = m.sandbox_trust_decision("local", "docker")
+    assert result["isolated"] is True
+    assert result["policy"] == "docker"
+
+
+def test_sandbox_trust_local_host():
+    result = m.sandbox_trust_decision("local")
+    assert result["isolated"] is False
+    assert result["policy"] == "host"
+
+
+def test_repo_ref_url():
+    assert m.repo_ref_valid("https://github.com/x/y")["valid"] is True
+
+
+def test_repo_ref_ssh():
+    assert m.repo_ref_valid("git@github.com:x/y")["valid"] is True
+
+
+def test_repo_ref_bad():
+    assert m.repo_ref_valid("github.com/x/y")["valid"] is False
+
+
+def test_repo_ref_empty():
+    assert m.repo_ref_valid("")["valid"] is False
