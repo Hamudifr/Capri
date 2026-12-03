@@ -8753,3 +8753,17 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Provenance is now a three-system pattern.** Graphiti's episode provenance (S774), Cognee's derived-fact provenance (S773), and Hindsight's evidence-backed observations (S772) all encode "every derived fact traces to its source." The distillation shape is identical across all three — a strong sign the discipline is foundational, not framework-specific.
 
 **Status:** Complete — S774 Graphiti (6 areas + 6 distillations, 23/23 tests); registry 463 → 464; source `skills/graphiti/`; docs (CAPABILITIES.md S774 + Batch 47, LEARNINGS.md LL-263). The Memory layer continues with Mem0.
+
+## LL-264 — Batch 48 (S775): Mem0 and the ADD-Only Memory Discipline
+
+**What was done:** Deep-dived **mem0ai/mem0** — the memory layer for personalized AI — as the fourth and final repo of the **Memory** layer of the expanded Capri capability-research programme. The Memory layer (Hindsight S772, Cognee S773, Graphiti S774, Mem0 S775) is now complete.
+
+**The module:** `mem0_patterns.py` (S775) — 6 areas (operations, extraction, entities, retrieval, temporality, levels), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `memory_operation_decision()` (add/search/get/update/delete), `extraction_strategy_decision()` (additive/overwrite), `entity_linking_decision()`, `retrieval_signal_decision()` (semantic/bm25/entity), `temporal_ranking_decision()`, `memory_level_decision()` (user/session/agent/unscoped). 27/27 tests. Registry 464 → 465.
+
+**Key takeaways:**
+
+1. **ADD-only extraction is a deliberate, non-obvious discipline.** Mem0's single-pass ADD-only strategy (memories accumulate, nothing is overwritten) is a design choice that trades storage growth for preservation — the opposite of an update/delete extractor. The `extraction_overwriting` anti-pattern fires on the silent-overwrite failure mode. This shows distillations should capture deliberate design trade-offs, not just the happy path.
+2. **Fused multi-signal retrieval is now a four-system pattern.** Mem0's semantic+BM25+entity fusion joins Hindsight's rank fusion (S772), Graphiti's rrf/mmr (S774), and DSPy's max-over-references (S766). The "score multiple signals in parallel and fuse" discipline is now confirmed across memory and evaluation — a strong foundational pattern.
+3. **Memory-level scoping prevents context leakage.** `memory_level_decision()` (user/session/agent/unscoped) mirrors Letta's memory tiers (S761) and Hindsight's bank scoping (S772). Scoping memory to its level is a recurring guard against cross-context leakage across the memory systems.
+
+**Status:** Complete — S775 Mem0 (6 areas + 6 distillations, 27/27 tests); registry 464 → 465; source `skills/mem0/`; docs (CAPABILITIES.md S775 + Batch 48, LEARNINGS.md LL-264). The Memory layer is complete. The expanded research programme continues with the Evaluation layer (Promptfoo, PyRIT, Garak).

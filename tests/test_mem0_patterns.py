@@ -1,0 +1,132 @@
+"""Tests for the Mem0 patterns core (S775)."""
+import capri_runtime.mem0_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_OPERATIONS, m.AREA_EXTRACTION, m.AREA_ENTITIES,
+        m.AREA_RETRIEVAL, m.AREA_TEMPORALITY, m.AREA_LEVELS,
+    }
+
+
+def test_classify_pattern_area_retrieval():
+    assert m.classify_pattern_area("multi-signal retrieval with bm25") == m.AREA_RETRIEVAL
+
+
+def test_classify_pattern_area_temporality():
+    assert m.classify_pattern_area("time-aware ranking of dated instances") == m.AREA_TEMPORALITY
+
+
+def test_classify_pattern_area_entities():
+    assert m.classify_pattern_area("entity linking across memories") == m.AREA_ENTITIES
+
+
+def test_classify_pattern_area_operations_default():
+    assert m.classify_pattern_area("a memory operation") == m.AREA_OPERATIONS
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_EXTRACTION) == m.IDIOMS[m.AREA_EXTRACTION]
+
+
+def test_detect_anti_pattern_extraction_overwriting():
+    hits = m.detect_anti_pattern("an extraction that overwrites prior memories")
+    assert "extraction_overwriting" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("add-only extraction with memories accumulating")
+    assert "extraction_overwriting" not in hits
+
+
+def test_detect_anti_pattern_level_unscoped():
+    hits = m.detect_anti_pattern("memory stored without a scope")
+    assert "level_unscoped" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern("add-only extraction with linked entities and fused multi-signal retrieval")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_memory_operation_add():
+    assert m.memory_operation_decision("store this memory") == "add"
+
+
+def test_memory_operation_search():
+    assert m.memory_operation_decision("search for the memory") == "search"
+
+
+def test_memory_operation_get():
+    assert m.memory_operation_decision("get by id") == "get"
+
+
+def test_memory_operation_update():
+    assert m.memory_operation_decision("update the memory") == "update"
+
+
+def test_memory_operation_delete():
+    assert m.memory_operation_decision("delete the memory") == "delete"
+
+
+def test_extraction_additive():
+    assert m.extraction_strategy_decision("a new fact") == "additive"
+
+
+def test_extraction_overwrite():
+    assert m.extraction_strategy_decision("overwrite the old memory") == "overwrite"
+
+
+def test_entity_linking():
+    result = m.entity_linking_decision("Alice is a customer")
+    assert result["should_link"] is True
+
+
+def test_retrieval_signals_entity():
+    result = m.retrieval_signal_decision("which user prefers dark mode")
+    assert "entity" in result
+
+
+def test_retrieval_signals_plain():
+    result = m.retrieval_signal_decision("what did we discuss")
+    assert result == ["semantic", "bm25"]
+
+
+def test_temporal_ranking_temporal():
+    result = m.temporal_ranking_decision("what happened last week")
+    assert result["time_aware"] is True
+
+
+def test_temporal_ranking_current():
+    result = m.temporal_ranking_decision("what is the current preference")
+    assert result["time_aware"] is False
+
+
+def test_memory_level_user():
+    assert m.memory_level_decision("user profile") == "user"
+
+
+def test_memory_level_session():
+    assert m.memory_level_decision("this conversation") == "session"
+
+
+def test_memory_level_agent():
+    assert m.memory_level_decision("the assistant runtime") == "agent"
+
+
+def test_memory_level_unscoped():
+    assert m.memory_level_decision("global") == "unscoped"
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_mem0_code("multi-signal retrieval with bm25")
+    assert review.area == m.AREA_RETRIEVAL
+    text = m.format_review(review)
+    assert "retrieval" in text
+    assert "idiom" in text

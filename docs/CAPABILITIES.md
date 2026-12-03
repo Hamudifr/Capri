@@ -9295,6 +9295,24 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `graphiti_patterns` — **Domain:** Knowledge
 **Description:** graphiti_patterns core: Temporal context-graph discipline — Entity/Episodic/Community/Saga nodes, edge facts with valid_at/invalid_at validity windows, episode provenance ground truth, time-aware historical vs current-state queries, hybrid semantic+keyword+graph retrieval with rrf/mmr reranking, and custom Pydantic ontology types. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 48 Summary (S775: Mem0 — Memory layer complete)
+
+**Scope:** Deep-dived **mem0ai/mem0** — the memory layer for personalized AI — as the fourth and final repo of the **Memory** layer of the expanded Capri capability-research programme. Mem0's reusable substance is a **memory-layer discipline**: add/search/get/update/delete operations, single-pass ADD-only extraction that accumulates without overwriting, entity extraction and linking, fused semantic+BM25+entity multi-signal retrieval, time-aware temporal ranking, and user/session/agent memory levels. Adapted as S775. The **Memory layer is now complete** (Hindsight S772, Cognee S773, Graphiti S774, Mem0 S775).
+
+**Module:** `mem0_patterns.py` (new, S775): 6 areas (operations, extraction, entities, retrieval, temporality, levels), 6 idioms, 6 anti-patterns (extraction_overwriting, entity_unlinked, retrieval_single_signal, temporal_ignored, level_unscoped, deletion_unaudited), 6 classify signals, 6 CONCERNS — plus executable distillations: `memory_operation_decision()` (add/search/get/update/delete), `extraction_strategy_decision()` (additive/overwrite), `entity_linking_decision()`, `retrieval_signal_decision()` (semantic/bm25/entity), `temporal_ranking_decision()`, `memory_level_decision()` (user/session/agent/unscoped).
+
+**Tests:** `test_mem0_patterns.py` **27/27 PASS**.
+
+**Registry:** `capability_registry.py` 464 → **465** (net-new Mem0 entry).
+
+**Source preserved:** `skills/mem0/` — base.py, main.py, storage.py, entity_extraction.py, README (verbatim, Apache-2.0). Engine not reproduced.
+
+**Docs:** this batch's S775 section above; `docs/LEARNINGS.md` LL-264.
+
+### Mem0 (S775)
+**Module:** `mem0_patterns` — **Domain:** Knowledge
+**Description:** mem0_patterns core: Memory-layer discipline — add/search/get/update/delete operations, single-pass ADD-only extraction that accumulates without overwriting, entity extraction and linking, fused semantic+BM25+entity multi-signal retrieval, time-aware temporal ranking, and user/session/agent memory levels. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

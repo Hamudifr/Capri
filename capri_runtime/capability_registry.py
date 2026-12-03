@@ -309,6 +309,8 @@ def default_registry() -> CapabilityRegistry:
          "Non-destructive audit reports with hostile-input rejection.", "workspace-verified"),
         ("Memory Retrieval", "memory_retrieval", "Knowledge", "Fast Memory Retrieval",
          "Bounded TF-IDF cosine retrieval over the knowledge foundation.", "workspace-verified"),
+        ("Mem0", "mem0_patterns", "Knowledge", "—",
+         "mem0_patterns core: Memory-layer discipline — add/search/get/update/delete operations, single-pass ADD-only extraction that accumulates without overwriting, entity extraction and linking, fused semantic+BM25+entity multi-signal retrieval, time-aware temporal ranking, and user/session/agent memory levels. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
         ("Forecasting", "forecasting", "Data", "Roadmap: model comparison",
          "Forecasting baselines with model comparison on real data.", "workspace-verified"),
         ("F# Testing Patterns", "fsharp_testing_patterns", "Engineering", "—",
