@@ -9342,6 +9342,24 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `garak_patterns` — **Domain:** Evaluation
 **Description:** garak_patterns core: Evaluation-layer discipline — probe families by weakness (jailbreak/injection/encoding/leakage/hallucination/toxicity), paired detectors, harness wiring of probes+detectors, evaluator failure-rate scoring, probe grouping, and bounded coverage. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 50 Summary (S779: Ragas — Evaluation layer complete)
+
+**Scope:** Deep-dived **explodinggradients/ragas** — the toolkit for evaluating and optimizing LLM applications with objective metrics, intelligent test generation, and data-driven feedback loops — as the fourth and final repo of the **Evaluation / self-correction** layer of the expanded Capri capability-research programme. Its reusable substance is a **evaluation-layer discipline**: objective metrics (faithfulness, answer relevancy, context precision/recall, answer correctness), LLM-based vs traditional engines, single-turn vs multi-turn metrics, ground-truth calibration, eval datasets, and feedback loops. Adapted as S779. **The Evaluation layer is now complete** (Promptfoo S776, PyRIT S777, Garak S778, Ragas S779).
+
+**Module:** `ragas_patterns.py` (new, S779): 6 areas (metrics, engines, turns, groundtruth, datasets, feedback), 6 idioms, 6 anti-patterns (metric_unselected, metric_kind_mismatch, ground_truth_absent, dataset_ungrounded, traditional_for_llm, feedback_loop_unclosed), 6 classify signals, 6 CONCERNS — plus executable distillations: `metric_kind_decision()` (faithfulness/answer_relevancy/context_precision/context_recall/answer_correctness/answer_similarity/bleu/rouge/aspect_critic), `metric_engine_decision()` (llm_based/traditional), `turn_kind_decision()` (single_turn/multi_turn), `ground_truth_decision()`, `dataset_decision()`, `feedback_loop_decision()`.
+
+**Tests:** `test_ragas_patterns.py` **27/27 PASS**.
+
+**Registry:** `capability_registry.py` 468 → **469** (net-new Ragas entry).
+
+**Source preserved:** `skills/ragas/` — README, metrics base, evaluation, dataset_schema (verbatim, Apache-2.0). Engine not reproduced.
+
+**Docs:** this batch's S779 section above; `docs/LEARNINGS.md` LL-268.
+
+### Ragas (S779)
+**Module:** `ragas_patterns` — **Domain:** Evaluation
+**Description:** ragas_patterns core: Evaluation-layer discipline — objective metrics (faithfulness/answer relevancy/context precision/recall/answer correctness/similarity), LLM-based vs traditional engines, single-turn vs multi-turn metrics, ground-truth calibration, eval datasets, and feedback loops. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

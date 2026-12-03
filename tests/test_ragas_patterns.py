@@ -1,0 +1,132 @@
+"""Tests for the Ragas patterns core (S779)."""
+import capri_runtime.ragas_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_METRICS, m.AREA_ENGINES, m.AREA_TURNS, m.AREA_GROUNDTRUTH,
+        m.AREA_DATASETS, m.AREA_FEEDBACK,
+    }
+
+
+def test_classify_pattern_area_engines():
+    assert m.classify_pattern_area("choose an llm-based metric engine") == m.AREA_ENGINES
+
+
+def test_classify_pattern_area_turns():
+    assert m.classify_pattern_area("a single-turn metric") == m.AREA_TURNS
+
+
+def test_classify_pattern_area_metrics_default():
+    assert m.classify_pattern_area("a faithfulness metric") == m.AREA_METRICS
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_FEEDBACK) == m.IDIOMS[m.AREA_FEEDBACK]
+
+
+def test_detect_anti_pattern_metric_unselected():
+    hits = m.detect_anti_pattern("an evaluation with no metric")
+    assert "metric_unselected" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a metric selected for the evaluation")
+    assert "metric_unselected" not in hits
+
+
+def test_detect_anti_pattern_ground_truth_absent():
+    hits = m.detect_anti_pattern("a metric with no ground truth")
+    assert "ground_truth_absent" in hits
+
+
+def test_detect_anti_pattern_feedback_loop_unclosed():
+    hits = m.detect_anti_pattern("evaluation results not used to improve")
+    assert "feedback_loop_unclosed" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "a metric selected with ground truth provided, an eval dataset, and results fed back")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_metric_kind_faithfulness():
+    assert m.metric_kind_decision("measure faithfulness") == "faithfulness"
+
+
+def test_metric_kind_relevancy():
+    assert m.metric_kind_decision("answer relevancy") == "answer_relevancy"
+
+
+def test_metric_kind_precision():
+    assert m.metric_kind_decision("context precision") == "context_precision"
+
+
+def test_metric_kind_recall():
+    assert m.metric_kind_decision("context recall") == "context_recall"
+
+
+def test_metric_kind_correctness():
+    assert m.metric_kind_decision("answer correctness") == "answer_correctness"
+
+
+def test_metric_engine_traditional():
+    assert m.metric_engine_decision("bleu") == "traditional"
+
+
+def test_metric_engine_llm():
+    assert m.metric_engine_decision("faithfulness") == "llm_based"
+
+
+def test_turn_kind_single():
+    assert m.turn_kind_decision(False) == "single_turn"
+
+
+def test_turn_kind_multi():
+    assert m.turn_kind_decision(True) == "multi_turn"
+
+
+def test_ground_truth_missing():
+    result = m.ground_truth_decision(True, False)
+    assert result["calibrated"] is False
+
+
+def test_ground_truth_ok():
+    result = m.ground_truth_decision(True, True)
+    assert result["calibrated"] is True
+
+
+def test_ground_truth_no_need():
+    result = m.ground_truth_decision(False, False)
+    assert result["calibrated"] is True
+
+
+def test_dataset_ready():
+    assert m.dataset_decision(50)["ready"] is True
+
+
+def test_dataset_empty():
+    assert m.dataset_decision(0)["ready"] is False
+
+
+def test_feedback_closed():
+    assert m.feedback_loop_decision(True)["closed"] is True
+
+
+def test_feedback_unclosed():
+    assert m.feedback_loop_decision(False)["closed"] is False
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_ragas_code("choose an llm-based metric engine")
+    assert review.area == m.AREA_ENGINES
+    text = m.format_review(review)
+    assert "engines" in text
+    assert "idiom" in text

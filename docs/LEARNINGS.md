@@ -8809,3 +8809,17 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Coverage is bounded by selection.** `coverage_decision()` and `coverage_unbounded` capture that a scan selects a bounded active probe set rather than running everything — the same "don't run everything, run the right set" discipline as the memory competition.
 
 **Status:** Complete — S778 Garak (6 areas + 6 distillations, 23/23 tests); registry 467 → 468; source `skills/garak/`; docs (CAPABILITIES.md S778 + Batch 49, LEARNINGS.md LL-267). The Evaluation layer is now at three of four repos (Promptfoo, PyRIT, Garak; Ragas remaining).
+
+## LL-268 — Batch 50 (S779): Ragas and the Objective-Metric Discipline
+
+**What was done:** Deep-dived **explodinggradients/ragas** — the toolkit for evaluating and optimizing LLM applications with objective metrics, intelligent test generation, and data-driven feedback loops — as the fourth and final repo of the **Evaluation / self-correction** layer of the expanded Capri capability-research programme. The Evaluation layer (Promptfoo S776, PyRIT S777, Garak S778, Ragas S779) is now complete.
+
+**The module:** `ragas_patterns.py` (S779) — 6 areas (metrics, engines, turns, groundtruth, datasets, feedback), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `metric_kind_decision()` (faithfulness/answer_relevancy/context_precision/context_recall/answer_correctness/answer_similarity/bleu/rouge/aspect_critic), `metric_engine_decision()` (llm_based/traditional), `turn_kind_decision()` (single_turn/multi_turn), `ground_truth_decision()`, `dataset_decision()`, `feedback_loop_decision()`. 27/27 tests. Registry 468 → 469.
+
+**Key takeaways:**
+
+1. **Match the metric to the quality being measured.** Ragas' core is selecting the objective metric that measures the quality under test — faithfulness for hallucination, relevancy for relevance, precision/recall for retrieval. `metric_kind_decision()` captures this as the primary judgment, complementing Promptfoo's assertion-kind decision (S776).
+2. **Engine choice separates judgment from similarity.** `metric_engine_decision()` (LLM-based vs traditional) captures that BLEU/ROUGE/similarity are traditional while faithfulness/relevancy need LLM judgment. The `traditional_for_llm` anti-pattern guards the misuse of a weak engine where a judgment is needed.
+3. **Ground truth calibrates the score.** `ground_truth_decision()` and `ground_truth_absent` capture that a metric needing ground truth is uncalibrated without it. This mirrors DSPy's metric denominator discipline (S766) and the memory-competition guard that published scores must be calibrated to the actual dataset.
+
+**Status:** Complete — S779 Ragas (6 areas + 6 distillations, 27/27 tests); registry 468 → 469; source `skills/ragas/`; docs (CAPABILITIES.md S779 + Batch 50, LEARNINGS.md LL-268). **The Evaluation layer is complete.** The expanded research programme continues with the Interoperability layer (A2A, Playwright MCP/CLI).

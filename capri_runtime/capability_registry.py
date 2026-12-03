@@ -317,6 +317,8 @@ def default_registry() -> CapabilityRegistry:
          "pyrit_patterns core: Evaluation-layer discipline — adversarial prompt converters (encoding/substitution/cipher/image), validated targets, multi-turn attack sequencing, objective scoring, attack bounds, and component registry. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
         ("Garak", "garak_patterns", "Evaluation", "—",
          "garak_patterns core: Evaluation-layer discipline — probe families by weakness (jailbreak/injection/encoding/leakage/hallucination/toxicity), paired detectors, harness wiring of probes+detectors, evaluator failure-rate scoring, probe grouping, and bounded coverage. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Ragas", "ragas_patterns", "Evaluation", "—",
+         "ragas_patterns core: Evaluation-layer discipline — objective metrics (faithfulness/answer relevancy/context precision/recall/answer correctness/similarity), LLM-based vs traditional engines, single-turn vs multi-turn metrics, ground-truth calibration, eval datasets, and feedback loops. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
         ("Forecasting", "forecasting", "Data", "Roadmap: model comparison",
          "Forecasting baselines with model comparison on real data.", "workspace-verified"),
         ("F# Testing Patterns", "fsharp_testing_patterns", "Engineering", "—",
