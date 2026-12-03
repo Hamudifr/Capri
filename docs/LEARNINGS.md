@@ -8725,3 +8725,17 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Multi-strategy retrieval + rank fusion is a reusable pattern.** `retrieval_strategy_decision()` + `recall_fusion_decision()` encode "which strategies apply, then merge by reciprocal rank fusion" — the same principle as DSPy's `metric_score()` max-over-references (S766). Combining multiple signals and fusing them is a recurring, testable discipline across memory and evaluation.
 
 **Status:** Complete — S772 Hindsight (6 areas + 6 distillations, 28/28 tests); registry 461 → 462; source `skills/hindsight/`; docs (CAPABILITIES.md S772 + Batch 45, LEARNINGS.md LL-261). The Memory layer continues with Cognee, Graphiti, Mem0.
+
+## LL-262 — Batch 46 (S773): Cognee and Knowledge-Graph Memory Distillations
+
+**What was done:** Deep-dived **topoteretes/cognee** — the open-source AI memory platform — as the second repo of the **Memory** layer of the expanded Capri capability-research programme.
+
+**The module:** `cognee_patterns.py` (S773) — 6 areas (operations, ingestion, retrieval, extraction, distillation, storage), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `memory_operation_decision()` (remember/cognify/recall/distill), `ingestion_path_decision()` (text/code/session), `retrieval_context_decision()` (graph/vector/code), `extraction_target_decision()` (entities/relationships/chunks), `distillation_decision()` (curated lessons), `provenance_decision()` (derived-fact tracking). 24/24 tests. Registry 462 → 463.
+
+**Key takeaways:**
+
+1. **Ingestion-path routing is a clean decision.** Cognee's text/code/session ingestion paths mirror the same "route the source to its processing path" shape as OpenHands' trigger validation (S767) and DSPy's field classification (S766). Routing decisions are cheap, fully testable, and encode real architectural judgement.
+2. **Provenance is a recurring, high-value guard.** `provenance_decision()` encodes "a derived fact must trace back to its source" — the same principle as Letta's revision contract (S756/S765) and Hindsight's episode provenance (S772). The anti-pattern `provenance_lost` fires on the silent-discard failure mode, which is exactly the kind of sharp edge worth encoding.
+3. **Distillation gating prevents noise accumulation.** `distillation_decision()` distinguishes reusable lessons from raw transcript noise — the same "curate, don't dump" discipline as Letta's memory budget (S761). Gating writes (distillation, consolidation, retention) on quality signals is a recurring pattern across memory systems.
+
+**Status:** Complete — S773 Cognee (6 areas + 6 distillations, 24/24 tests); registry 462 → 463; source `skills/cognee/`; docs (CAPABILITIES.md S773 + Batch 46, LEARNINGS.md LL-262). The Memory layer continues with Graphiti and Mem0.

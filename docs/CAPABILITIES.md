@@ -9259,6 +9259,24 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `hindsight_patterns` — **Domain:** Knowledge
 **Description:** hindsight_patterns core: Agent memory that learns — memory-type classification (world facts, experiences, observations, mental models), the retain/recall/reflect operations, scoped memory banks with missions, parallel semantic/keyword/graph/temporal retrieval merged by reciprocal rank fusion, and evidence-preserving consolidation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 46 Summary (S773: Cognee — Memory layer of the expanded research programme)
+
+**Scope:** Deep-dived **topoteretes/cognee** — the open-source AI memory platform — as the second repo of the **Memory** layer of the expanded Capri capability-research programme. Cognee's reusable substance is a **knowledge-graph memory discipline**: the remember/cognify/recall/distill operations, text/code/session ingestion paths, graph/vector/code retrieval context selection, entity/relationship/chunk extraction, session-distillation curation, and provenance-preserving storage. Adapted as S773.
+
+**Module:** `cognee_patterns.py` (new, S773): 6 areas (operations, ingestion, retrieval, extraction, distillation, storage), 6 idioms, 6 anti-patterns (ingestion_skipped, extraction_missing, retrieval_single_context, distillation_uncurated, provenance_lost, storage_unbounded), 6 classify signals, 6 CONCERNS — plus executable distillations: `memory_operation_decision()` (remember/cognify/recall/distill), `ingestion_path_decision()` (text/code/session), `retrieval_context_decision()` (graph/vector/code), `extraction_target_decision()` (entities/relationships/chunks), `distillation_decision()` (curated lessons), `provenance_decision()` (derived-fact tracking).
+
+**Tests:** `test_cognee_patterns.py` **24/24 PASS**.
+
+**Registry:** `capability_registry.py` 462 → **463** (net-new Cognee entry).
+
+**Source preserved:** `skills/cognee/` — README, tasks/__init__.py, memory/entries.py, low_level.py (verbatim). Engine not reproduced.
+
+**Docs:** this batch's S773 section above; `docs/LEARNINGS.md` LL-262.
+
+### Cognee (S773)
+**Module:** `cognee_patterns` — **Domain:** Knowledge
+**Description:** cognee_patterns core: AI memory platform discipline — the remember/cognify/recall/distill operations, text/code/session ingestion paths into a knowledge graph, graph/vector/code retrieval context selection, entity/relationship/chunk extraction, session-distillation curation, and provenance-preserving storage. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

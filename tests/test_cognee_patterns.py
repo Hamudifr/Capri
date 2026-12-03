@@ -1,0 +1,121 @@
+"""Tests for the Cognee patterns core (S773)."""
+import capri_runtime.cognee_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_OPERATIONS, m.AREA_INGESTION, m.AREA_RETRIEVAL,
+        m.AREA_EXTRACTION, m.AREA_DISTILLATION, m.AREA_STORAGE,
+    }
+
+
+def test_classify_pattern_area_distillation():
+    assert m.classify_pattern_area("distill session lessons into memory") == m.AREA_DISTILLATION
+
+
+def test_classify_pattern_area_ingestion():
+    assert m.classify_pattern_area("ingest documents into the graph") == m.AREA_INGESTION
+
+
+def test_classify_pattern_area_retrieval():
+    assert m.classify_pattern_area("select graph and vector context at query time") == m.AREA_RETRIEVAL
+
+
+def test_classify_pattern_area_operations_default():
+    assert m.classify_pattern_area("a memory operation") == m.AREA_OPERATIONS
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_DISTILLATION) == m.IDIOMS[m.AREA_DISTILLATION]
+
+
+def test_detect_anti_pattern_provenance_lost():
+    hits = m.detect_anti_pattern("a derived fact with no provenance")
+    assert "provenance_lost" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a derived fact with provenance tracked to source")
+    assert "provenance_lost" not in hits
+
+
+def test_detect_anti_pattern_ingestion_skipped():
+    hits = m.detect_anti_pattern("content stored without ingestion")
+    assert "ingestion_skipped" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern("cognified content with extracted entities and tracked provenance")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_memory_operation_remember():
+    assert m.memory_operation_decision("store this content") == "remember"
+
+
+def test_memory_operation_cognify():
+    assert m.memory_operation_decision("ingest into the graph") == "cognify"
+
+
+def test_memory_operation_recall():
+    assert m.memory_operation_decision("search the memory") == "recall"
+
+
+def test_memory_operation_distill():
+    assert m.memory_operation_decision("curate session lessons") == "distill"
+
+
+def test_ingestion_path_text():
+    assert m.ingestion_path_decision("a document") == "text"
+
+
+def test_ingestion_path_code():
+    assert m.ingestion_path_decision("source code repository") == "code"
+
+
+def test_ingestion_path_session():
+    assert m.ingestion_path_decision("a conversation") == "session"
+
+
+def test_retrieval_context_code():
+    result = m.retrieval_context_decision("find the function implementation")
+    assert "code" in result
+
+
+def test_retrieval_context_plain():
+    result = m.retrieval_context_decision("what is the decision")
+    assert result == ["graph", "vector"]
+
+
+def test_extraction_targets_default():
+    result = m.extraction_target_decision("some content")
+    assert set(result) == {"entities", "relationships", "chunks"}
+
+
+def test_distillation_ok():
+    result = m.distillation_decision("learned a fix for the build")
+    assert result["should_distill"] is True
+
+
+def test_distillation_noise():
+    result = m.distillation_decision("raw transcript noise")
+    assert result["should_distill"] is False
+
+
+def test_provenance_derived():
+    result = m.provenance_decision("a derived fact from summarization")
+    assert result["should_track"] is True
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_cognee_code("distill session lessons into memory")
+    assert review.area == m.AREA_DISTILLATION
+    text = m.format_review(review)
+    assert "distillation" in text
+    assert "idiom" in text
