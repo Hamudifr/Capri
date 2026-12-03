@@ -8423,3 +8423,28 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **A plain-string convention can hide a semantic.** Inspect's `headline_metric` string "names the scorer," not the metric — easy to misread. Reading the source/docs carefully (the metrics doc spells it out) caught this; the distillation names the parameter `scorer_name` to make the semantic explicit and prevent the misreading from propagating.
 
 **Status:** Complete — S758 Inspect AI (6×6 + 6 executable distillations, 43/43 tests); registry 453 → 454; source preserved in `skills/inspect-ai/`; docs (CAPABILITIES.md S758 + Batch 29, LEARNINGS.md LL-246).
+
+## LL-247 — Batch 30 (S759): Deep-Diving LangGraph and Adapting the Orchestration Pillar
+
+**Date:** 2026-11-26
+**Batch:** 30 — S759 LangGraph pattern module (new).
+
+**Scope:** The user directed a full sweep of every repo in the ChatGPT recommendation. Inspect AI was done (S758); LangGraph is the first of the remaining five. Deep-dived langchain-ai/langgraph (MIT) — read the core StateGraph/state-schema module, the node-policy module, and the state-channel system. LangGraph's reusable substance is an **orchestration discipline**.
+
+### Observations
+
+1. **LangGraph's reusable substance is the state-channel system and graph discipline, not the Pregel runtime.** The engine (Pregel executor, checkpoint savers, store) is large, but the deterministic disciplines are: the 8 state-channel aggregation types (LastValue, BinaryOperatorAggregate, Delta, Ephemeral, Barrier, Topic, Untracked, AnyValue), graph topology validation, checkpoint/resume, interrupts, node policies, and memory tiers. These are pure decision logic — ideal for the pattern-module shape.
+
+2. **The channel-aggregation decision is the most interesting distillation.** Choosing the wrong channel silently loses state updates (e.g. using LastValue when you need to append, or Ephemeral when you need persistence). `channel_type(semantics)` encodes the 8-type decision as a keyword matcher with a conservative `last_value` default — capturing a subtle discipline that prevents a whole class of state bugs.
+
+3. **Graph topology analysis is naturally executable.** `graph_topology()` computes reachability, cycles, and dead-ends via DFS. The reachability fix (isolated nodes are unreachable, not starts) is a real correctness detail: a node with no edges at all shouldn't be treated as an entry point. This is the kind of edge-case discipline that makes the distillation trustworthy.
+
+### Lessons
+
+1. **Orchestration is a distinct discipline from planning/execution/audit/evaluation.** LangGraph adds the "how do I structure and persist the flow" dimension — state, topology, durability, human gates. It complements the existing pillars without overlapping.
+
+2. **Channel/state-update semantics are a silent-bug class worth encoding.** The choice of aggregation type is a small decision with large consequences (lost updates). Distillations that capture "which type for this update pattern" prevent real bugs that would be hard to debug downstream.
+
+3. **Graph analysis edge cases matter.** Treating isolated nodes as reachable starts is a subtle wrongness; fixing it (starts must have an outgoing edge) makes the topology check actually useful. Deterministic distillations should handle the edge cases, not just the happy path.
+
+**Status:** Complete — S759 LangGraph (6×6 + 6 executable distillations, 41/41 tests); registry 454 → 455; source preserved in `skills/langgraph/`; docs (CAPABILITIES.md S759 + Batch 30, LEARNINGS.md LL-247).

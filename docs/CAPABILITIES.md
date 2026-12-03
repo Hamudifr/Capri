@@ -9044,3 +9044,21 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/inspect-ai/` — tasks, scorers, metrics, scoring-workflow, eval-logs, standard-scorers, scoring-policy docs + README (verbatim, MIT). Engine not reproduced.
 
 **Docs:** this batch's S758 section above; `docs/LEARNINGS.md` LL-246.
+
+### LangGraph (S759)
+**Module:** `langgraph_patterns` — **Domain:** Engineering
+**Description:** langgraph_patterns core: Orchestration discipline for stateful, long-running agents: state channels, graph topology, durable checkpointing, human-in-the-loop interrupts, node policies, and memory tiers. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+## Batch 30 Summary (S759: LangGraph deep dive)
+
+**Scope:** Deep-dived langchain-ai/langgraph (MIT) — the low-level orchestration framework for stateful agents. Read the core `StateGraph`/state-schema module, the node-policy module, and the state-channel system. LangGraph's reusable substance is an **orchestration discipline**: state channels, graph topology, durable checkpointing, human-in-the-loop interrupts, node policies, and memory tiers. Adapted as S759.
+
+**Module:** `langgraph_patterns.py` (new, S759): 6 areas (state, graph, checkpoint, interrupt, policy, memory), 6 idioms, 6 anti-patterns (state_overwritten, graph_unvalidated, checkpoint_skipped, interrupt_missing, policy_unset, memory_confused), 6 classify signals, 6 CONCERNS — plus executable distillations: `channel_type()` (the 8 state-channel aggregation types), `graph_topology()` (reachability/cycles/dead-ends analysis), `checkpoint_resume()`, `interrupt_gate()`, `node_policy()`, `memory_tier()`.
+
+**Tests:** `test_langgraph_patterns.py` **41/41 PASS**.
+
+**Registry:** `capability_registry.py` 454 → **455** (net-new LangGraph entry). `_MAX_CAPABILITIES` unchanged at 460.
+
+**Source preserved:** `skills/langgraph/` — README + state-schema.py + node-policy.py + README (verbatim, MIT). Engine not reproduced.
+
+**Docs:** this batch's S759 section above; `docs/LEARNINGS.md` LL-247.
