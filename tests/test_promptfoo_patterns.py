@@ -232,3 +232,28 @@ def test_agentic_grader():
 
 def test_agentic_grader_off():
     assert m.agentic_grader_decision(False)["agentic"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_contains_comma_decision():
+    assert m.contains_comma_decision(True)["comma"] is True
+
+def test_contains_comma_decision_off():
+    assert m.contains_comma_decision(False)["comma"] is False
+
+def test_contains_case_decision():
+    assert m.contains_case_decision(True)["case_insensitive"] is True
+
+def test_contains_case_decision_off():
+    assert m.contains_case_decision(False)["case_insensitive"] is False
+
+def test_contains_scope_decision():
+    result = m.contains_scope_decision("sample")
+    assert result["scope"] == "sample"
+    assert "reason" in result
+
+def test_contains_scope_decision_default():
+    result = m.contains_scope_decision("unknown_xyz")
+    assert result["scope"] == "unknown_xyz"
+    assert "reason" in result

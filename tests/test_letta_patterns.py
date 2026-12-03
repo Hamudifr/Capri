@@ -371,3 +371,36 @@ def test_commit_message():
 
 def test_commit_message_off():
     assert m.commit_message_decision(False)["committed"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_memory_constraint_decision():
+    result = m.memory_constraint_decision("sample")
+    assert result["constraint"] == "sample"
+    assert "reason" in result
+
+def test_memory_constraint_decision_default():
+    result = m.memory_constraint_decision("unknown_xyz")
+    assert result["constraint"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_memfs_layout_decision():
+    result = m.memfs_layout_decision("sample")
+    assert result["layout"] == "sample"
+    assert "reason" in result
+
+def test_memfs_layout_decision_default():
+    result = m.memfs_layout_decision("unknown_xyz")
+    assert result["layout"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_init_flow_decision():
+    result = m.init_flow_decision("sample")
+    assert result["flow"] == "sample"
+    assert "reason" in result
+
+def test_init_flow_decision_default():
+    result = m.init_flow_decision("unknown_xyz")
+    assert result["flow"] == "unknown_xyz"
+    assert "reason" in result

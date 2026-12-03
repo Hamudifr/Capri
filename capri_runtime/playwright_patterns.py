@@ -47,6 +47,9 @@ __all__ = [
     "cli_output_decision", "skill_check_decision", "update_check_decision",
     "interface_mode_decision", "skill_install_decision", "install_target_decision",
     "PlaywrightReview", "review_playwright_code", "format_review",
+    "update_gate_decision",
+    "json_output_decision",
+    "parse_failure_decision",
 ]
 
 AREA_INTERFACE = "interface"
@@ -509,6 +512,65 @@ def install_target_decision(target: str) -> str:
     """
     t = str(target or "").strip().lower()
     return t if t else "default"
+
+
+def update_gate_decision(gated: bool) -> Dict[str, object]:
+    """Decide the update_gate_decision decision.
+
+Mirrors Playwright's CLI: the update check is gated to the
+workflow-starting commands.
+
+    Args:
+        gated: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if gated:
+        return {"gated": True,
+                "reason": "update check gated to workflow-starting commands"}
+    return {"gated": False,
+            "reason": "update check skipped for non-workflow commands"}
+
+
+
+def json_output_decision(json_mode: bool) -> Dict[str, object]:
+    """Decide the json_output_decision decision.
+
+Mirrors Playwright's CLI: the ``--json`` flag emits machine-readable
+output.
+
+    Args:
+        json_mode: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if json_mode:
+        return {"json_mode": True,
+                "reason": "--json emits machine-readable output"}
+    return {"json_mode": False,
+            "reason": "human-readable output emitted"}
+
+
+
+def parse_failure_decision(failed: bool) -> Dict[str, object]:
+    """Decide the parse_failure_decision decision.
+
+Mirrors Playwright's CLI: a parse failure is reported as an
+``isError`` object in json mode.
+
+    Args:
+        failed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if failed:
+        return {"failed": True,
+                "reason": "parse failure reported as isError in json mode"}
+    return {"failed": False,
+            "reason": "arguments parsed successfully"}
 
 
 # --- review -------------------------------------------------------------

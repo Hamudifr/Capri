@@ -50,6 +50,9 @@ __all__ = [
     "bank_lifecycle_decision", "async_ops_decision", "namespace_decision",
     "bank_create_decision", "embedded_daemon_decision", "memory_strategy_decision",
     "HindsightReview", "review_hindsight_code", "format_review",
+    "api_namespace_decision",
+    "mental_model_update_decision",
+    "client_bootstrap_decision",
 ]
 
 AREA_MEMORY_TYPES = "memory_types"
@@ -539,6 +542,69 @@ def memory_strategy_decision(retain: bool) -> Dict[str, object]:
                 "reason": "retain half used; memories are written into the bank"}
     return {"retain": False,
             "reason": "retain half not used; no memories are written into the bank"}
+
+
+def api_namespace_decision(namespace: str) -> Dict[str, object]:
+    """Decide the api_namespace_decision decision.
+
+Mirrors Hindsight's client wrapper: the client is organized into
+namespaced APIs (banks, mental models, directives, memories).
+
+    Args:
+        namespace: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "bank": "BanksAPI manages memory banks",
+        "mental_model": "MentalModelsAPI manages mental models",
+        "directive": "DirectivesAPI manages directives",
+        "memory": "MemoriesAPI manages memories",
+    }
+    key = namespace.strip().lower()
+    return {"namespace": key,
+            "reason": choices.get(key, "unrecognised namespace; routed to the generic client path")}
+
+
+
+def mental_model_update_decision(updating: bool) -> Dict[str, object]:
+    """Decide the mental_model_update_decision decision.
+
+Mirrors Hindsight's MentalModelsAPI: mental models can be updated in
+place.
+
+    Args:
+        updating: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if updating:
+        return {"updating": True,
+                "reason": "MentalModelsAPI updates an existing mental model in place"}
+    return {"updating": False,
+            "reason": "mental model is read, not updated in place"}
+
+
+
+def client_bootstrap_decision(remote: bool) -> Dict[str, object]:
+    """Decide the client_bootstrap_decision decision.
+
+Mirrors Hindsight's HindsightClient: it can connect to the remote API
+or use the embedded daemon.
+
+    Args:
+        remote: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if remote:
+        return {"remote": True,
+                "reason": "HindsightClient connects to the remote API"}
+    return {"remote": False,
+            "reason": "HindsightClient uses the embedded daemon"}
 
 
 # --- review -------------------------------------------------------------

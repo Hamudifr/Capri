@@ -266,3 +266,24 @@ def test_strict_schema():
 
 def test_strict_schema_off():
     assert m.strict_schema_decision(False)["strict"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_retry_wait_decision():
+    assert m.retry_wait_decision(True)["wait_after"] is True
+
+def test_retry_wait_decision_off():
+    assert m.retry_wait_decision(False)["wait_after"] is False
+
+def test_function_signature_decision():
+    assert m.function_signature_decision(True)["explicit_signature"] is True
+
+def test_function_signature_decision_off():
+    assert m.function_signature_decision(False)["explicit_signature"] is False
+
+def test_fallback_rejection_decision():
+    assert m.fallback_rejection_decision(True)["rejected"] is True
+
+def test_fallback_rejection_decision_off():
+    assert m.fallback_rejection_decision(False)["rejected"] is False

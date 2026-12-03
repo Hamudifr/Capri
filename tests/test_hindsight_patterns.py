@@ -245,3 +245,28 @@ def test_memory_strategy():
 
 def test_memory_strategy_off():
     assert m.memory_strategy_decision(False)["retain"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_api_namespace_decision():
+    result = m.api_namespace_decision("sample")
+    assert result["namespace"] == "sample"
+    assert "reason" in result
+
+def test_api_namespace_decision_default():
+    result = m.api_namespace_decision("unknown_xyz")
+    assert result["namespace"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_mental_model_update_decision():
+    assert m.mental_model_update_decision(True)["updating"] is True
+
+def test_mental_model_update_decision_off():
+    assert m.mental_model_update_decision(False)["updating"] is False
+
+def test_client_bootstrap_decision():
+    assert m.client_bootstrap_decision(True)["remote"] is True
+
+def test_client_bootstrap_decision_off():
+    assert m.client_bootstrap_decision(False)["remote"] is False

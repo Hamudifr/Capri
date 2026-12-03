@@ -194,3 +194,32 @@ def test_agentic_consumer():
 
 def test_agentic_consumer_off():
     assert m.agentic_consumer_decision(False)["consumer"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_integration_scope_decision():
+    result = m.integration_scope_decision("sample")
+    assert result["scope"] == "sample"
+    assert "reason" in result
+
+def test_integration_scope_decision_default():
+    result = m.integration_scope_decision("unknown_xyz")
+    assert result["scope"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_index_structure_decision():
+    result = m.index_structure_decision("sample")
+    assert result["structure"] == "sample"
+    assert "reason" in result
+
+def test_index_structure_decision_default():
+    result = m.index_structure_decision("unknown_xyz")
+    assert result["structure"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_parse_split_decision():
+    assert m.parse_split_decision(True)["split"] is True
+
+def test_parse_split_decision_off():
+    assert m.parse_split_decision(False)["split"] is False

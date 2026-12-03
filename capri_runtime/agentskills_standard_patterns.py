@@ -51,6 +51,9 @@ __all__ = [
     "discovery_stage_decision", "execution_stage_decision", "context_footprint_decision",
     "AgentSkillsStandardReview", "review_agentskills_standard_code",
     "format_review",
+    "client_support_decision",
+    "spec_conformance_decision",
+    "progressive_budget_decision",
 ]
 
 AREA_METADATA = "metadata"
@@ -536,6 +539,68 @@ def context_footprint_decision(small: bool) -> Dict[str, object]:
                 "reason": "context footprint is small; full instructions load only on demand"}
     return {"small_footprint": False,
             "reason": "context footprint is large; full instructions are loaded eagerly"}
+
+
+def client_support_decision(supported: bool) -> Dict[str, object]:
+    """Decide the client_support_decision decision.
+
+Mirrors the Agent Skills standard: the format is supported across many
+agent clients.
+
+    Args:
+        supported: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if supported:
+        return {"supported": True,
+                "reason": "skill format supported across many agent clients"}
+    return {"supported": False,
+            "reason": "skill format not broadly supported by clients"}
+
+
+
+def spec_conformance_decision(conformant: bool) -> Dict[str, object]:
+    """Decide the spec_conformance_decision decision.
+
+Mirrors the Agent Skills standard: a skill conforms to the published
+specification.
+
+    Args:
+        conformant: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if conformant:
+        return {"conformant": True,
+                "reason": "skill conforms to the Agent Skills specification"}
+    return {"conformant": False,
+            "reason": "skill does not conform to the specification"}
+
+
+
+def progressive_budget_decision(budget: str) -> Dict[str, object]:
+    """Decide the progressive_budget_decision decision.
+
+Mirrors the Agent Skills standard's progressive disclosure: each of the
+three stages loads a different amount of context.
+
+    Args:
+        budget: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "discovery": "discovery loads only name and description",
+        "activation": "activation loads the full SKILL.md instructions",
+        "execution": "execution loads bundled code and referenced files",
+    }
+    key = budget.strip().lower()
+    return {"budget": key,
+            "reason": choices.get(key, "unrecognised disclosure stage; discovery default")}
 
 
 # --- review -------------------------------------------------------------

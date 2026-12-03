@@ -47,6 +47,9 @@ __all__ = [
     "agent_server_decision", "automation_backend_decision",
     "conversation_trigger_decision", "execution_status_decision", "plugin_conversation_decision",
     "OpenHandsReview", "review_openhands_code", "format_review",
+    "backend_resolution_decision",
+    "acp_provider_decision",
+    "webhook_trigger_decision",
 ]
 
 AREA_BACKEND = "backend"
@@ -599,6 +602,68 @@ def plugin_conversation_decision(plugin: bool) -> Dict[str, object]:
                 "reason": "conversation started via a plugin; it uses the plugin spec"}
     return {"plugin": False,
             "reason": "conversation not started via a plugin; it uses a standard trigger"}
+
+
+def backend_resolution_decision(resolved: bool) -> Dict[str, object]:
+    """Decide the backend_resolution_decision decision.
+
+Mirrors OpenHands' backend types: ``ResolvedActiveBackend`` resolves the
+active backend selection.
+
+    Args:
+        resolved: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if resolved:
+        return {"resolved": True,
+                "reason": "ResolvedActiveBackend resolves the active backend selection"}
+    return {"resolved": False,
+            "reason": "no active backend resolved; selection is pending"}
+
+
+
+def acp_provider_decision(provider: str) -> Dict[str, object]:
+    """Decide the acp_provider_decision decision.
+
+Mirrors OpenHands' ACP agents: several providers are supported.
+
+    Args:
+        provider: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "claude": "Claude ACP provider",
+        "codex": "Codex ACP provider",
+        "gemini": "Gemini ACP provider",
+    }
+    key = provider.strip().lower()
+    return {"provider": key,
+            "reason": choices.get(key, "unrecognised ACP provider; custom server path")}
+
+
+
+def webhook_trigger_decision(webhook: bool) -> Dict[str, object]:
+    """Decide the webhook_trigger_decision decision.
+
+Mirrors OpenHands' automation service: a CustomWebhook automation is
+created via the automation service.
+
+    Args:
+        webhook: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if webhook:
+        return {"webhook": True,
+                "reason": "CustomWebhook automation created via the automation service"}
+    return {"webhook": False,
+            "reason": "automation uses a prompt, plugin or custom target, not a webhook"}
+
 
 
 @dataclass(frozen=True)

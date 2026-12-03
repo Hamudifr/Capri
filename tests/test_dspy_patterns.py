@@ -330,3 +330,32 @@ def test_demo_off():
 
 def test_teleprompt():
     assert m.teleprompt_decision(True)["teleprompted"] is True
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_field_kind_decision():
+    result = m.field_kind_decision("sample")
+    assert result["kind"] == "sample"
+    assert "reason" in result
+
+def test_field_kind_decision_default():
+    result = m.field_kind_decision("unknown_xyz")
+    assert result["kind"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_metric_function_decision():
+    result = m.metric_function_decision("sample")
+    assert result["metric"] == "sample"
+    assert "reason" in result
+
+def test_metric_function_decision_default():
+    result = m.metric_function_decision("unknown_xyz")
+    assert result["metric"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_type_compat_decision():
+    assert m.type_compat_decision(True)["compatible"] is True
+
+def test_type_compat_decision_off():
+    assert m.type_compat_decision(False)["compatible"] is False

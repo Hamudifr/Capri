@@ -51,6 +51,9 @@ __all__ = [
     "query_mode_decision",
     "entry_type_decision", "remember_decision", "session_pin_decision",
     "CogneeReview", "review_cognee_code", "format_review",
+    "lazy_export_decision",
+    "pipeline_stage_decision",
+    "improve_stage_decision",
 ]
 
 AREA_OPERATIONS = "operations"
@@ -560,6 +563,70 @@ def session_pin_decision(pinned: bool) -> Dict[str, object]:
                 "reason": "node pinned on the session; later entries must match the pin"}
     return {"pinned": False,
             "reason": "node not pinned on the session; the pin is not established"}
+
+
+def lazy_export_decision(lazy: bool) -> Dict[str, object]:
+    """Decide the lazy_export_decision decision.
+
+Mirrors Cognee's low-level module: names resolve lazily through
+``__getattr__``.
+
+    Args:
+        lazy: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if lazy:
+        return {"lazy": True,
+                "reason": "cognee resolves names lazily through low_level __getattr__"}
+    return {"lazy": False,
+            "reason": "names are resolved eagerly at import time"}
+
+
+
+def pipeline_stage_decision(stage: str) -> Dict[str, object]:
+    """Decide the pipeline_stage_decision decision.
+
+Mirrors Cognee's cognify() pipeline: classify -> extract chunks ->
+extract graph -> summarize -> add data points.
+
+    Args:
+        stage: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "classify": "documents.classify_documents classifies input documents",
+        "extract_chunks": "documents.extract_chunks_from_documents splits documents",
+        "extract_graph": "graph.extract_graph_from_data builds the graph",
+        "summarize": "summarization.summarize_text summarises content",
+        "add_data_points": "storage.add_data_points stores the results",
+    }
+    key = stage.strip().lower()
+    return {"stage": key,
+            "reason": choices.get(key, "unrecognised pipeline stage; not part of cognify()")}
+
+
+
+def improve_stage_decision(improving: bool) -> Dict[str, object]:
+    """Decide the improve_stage_decision decision.
+
+Mirrors Cognee's improve() stages: they chain the memify tasks over
+existing data.
+
+    Args:
+        improving: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if improving:
+        return {"improving": True,
+                "reason": "improve() runs the memify-chained tasks over existing data"}
+    return {"improving": False,
+            "reason": "no improve stage; only the cognify pipeline runs"}
 
 
 # --- review -------------------------------------------------------------

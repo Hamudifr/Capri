@@ -185,3 +185,32 @@ def test_playground_replay():
 
 def test_playground_replay_off():
     assert m.playground_replay_decision(False)["replayed"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_span_processor_decision():
+    result = m.span_processor_decision("sample")
+    assert result["processor"] == "sample"
+    assert "reason" in result
+
+def test_span_processor_decision_default():
+    result = m.span_processor_decision("unknown_xyz")
+    assert result["processor"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_vector_store_decision():
+    result = m.vector_store_decision("sample")
+    assert result["store"] == "sample"
+    assert "reason" in result
+
+def test_vector_store_decision_default():
+    result = m.vector_store_decision("unknown_xyz")
+    assert result["store"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_telemetry_decision():
+    assert m.telemetry_decision(True)["enabled"] is True
+
+def test_telemetry_decision_off():
+    assert m.telemetry_decision(False)["enabled"] is False

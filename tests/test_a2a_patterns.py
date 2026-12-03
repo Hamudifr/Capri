@@ -221,3 +221,24 @@ def test_task_failed():
 
 def test_task_failed_off():
     assert m.task_failed_decision(False)["failed"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_auth_status_decision():
+    assert m.auth_status_decision(True)["authenticated"] is True
+
+def test_auth_status_decision_off():
+    assert m.auth_status_decision(False)["authenticated"] is False
+
+def test_user_name_decision():
+    assert m.user_name_decision(True)["named"] is True
+
+def test_user_name_decision_off():
+    assert m.user_name_decision(False)["named"] is False
+
+def test_unauth_user_decision():
+    assert m.unauth_user_decision(True)["fallback"] is True
+
+def test_unauth_user_decision_off():
+    assert m.unauth_user_decision(False)["fallback"] is False

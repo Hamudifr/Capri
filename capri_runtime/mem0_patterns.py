@@ -52,6 +52,9 @@ __all__ = [
     "generic_entity_decision", "add_scope_decision",
     "memory_get_decision", "memory_type_decision", "history_record_decision",
     "Mem0Review", "review_mem0_code", "format_review",
+    "entity_source_decision",
+    "entity_span_decision",
+    "entity_batch_decision",
 ]
 
 AREA_OPERATIONS = "operations"
@@ -552,6 +555,70 @@ def history_record_decision(recorded: bool) -> Dict[str, object]:
                 "reason": "history recorded; memory and message changes are tracked"}
     return {"recorded": False,
             "reason": "history not recorded; memory changes are not tracked"}
+
+
+def entity_source_decision(source: str) -> Dict[str, object]:
+    """Decide the entity_source_decision decision.
+
+Mirrors Mem0's entity extraction: candidates come from NER, technical
+identifiers, proper names, quoted spans and topic phrases.
+
+    Args:
+        source: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "ner": "_add_ner_candidates extracts named entities",
+        "identifier": "_add_technical_identifier_candidates extracts technical identifiers",
+        "proper_name": "_add_proper_name_candidates extracts proper names",
+        "quoted": "_add_quoted_candidates extracts quoted spans",
+        "topic": "_add_topic_phrase_candidates extracts topic phrases",
+    }
+    key = source.strip().lower()
+    return {"source": key,
+            "reason": choices.get(key, "unrecognised entity source; no candidate extractor matched")}
+
+
+
+def entity_span_decision(overlapping: bool) -> Dict[str, object]:
+    """Decide the entity_span_decision decision.
+
+Mirrors Mem0's entity extraction: overlapping candidate spans are
+resolved by ``_resolve_candidates``.
+
+    Args:
+        overlapping: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if overlapping:
+        return {"overlapping": True,
+                "reason": "overlapping entity spans resolved by _resolve_candidates"}
+    return {"overlapping": False,
+            "reason": "entity spans do not overlap; resolution is a pass-through"}
+
+
+
+def entity_batch_decision(batched: bool) -> Dict[str, object]:
+    """Decide the entity_batch_decision decision.
+
+Mirrors Mem0's batch extraction: many texts are processed in fixed
+size batches.
+
+    Args:
+        batched: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if batched:
+        return {"batched": True,
+                "reason": "extract_entities_batch processes many texts in fixed-size batches"}
+    return {"batched": False,
+            "reason": "entities extracted one document at a time"}
 
 
 # --- review -------------------------------------------------------------

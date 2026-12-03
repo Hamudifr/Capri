@@ -191,3 +191,28 @@ def test_picture():
 
 def test_picture_off():
     assert m.picture_decision(False)["picture"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_format_option_decision():
+    result = m.format_option_decision("sample")
+    assert result["format"] == "sample"
+    assert "reason" in result
+
+def test_format_option_decision_default():
+    result = m.format_option_decision("unknown_xyz")
+    assert result["format"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_embedded_picture_decision():
+    assert m.embedded_picture_decision(True)["embedded"] is True
+
+def test_embedded_picture_decision_off():
+    assert m.embedded_picture_decision(False)["embedded"] is False
+
+def test_native_pdf_decision():
+    assert m.native_pdf_decision(True)["native"] is True
+
+def test_native_pdf_decision_off():
+    assert m.native_pdf_decision(False)["native"] is False

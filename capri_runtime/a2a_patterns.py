@@ -50,6 +50,9 @@ __all__ = [
     "auth_user_decision", "task_working_decision", "task_canceled_decision",
     "task_submitted_decision", "task_completed_decision", "task_failed_decision",
     "A2AReview", "review_a2a_code", "format_review",
+    "auth_status_decision",
+    "user_name_decision",
+    "unauth_user_decision",
 ]
 
 AREA_TASKS = "tasks"
@@ -526,6 +529,64 @@ def task_failed_decision(failed: bool) -> Dict[str, object]:
                 "reason": "task in failed state; it finished with an error"}
     return {"failed": False,
             "reason": "task not failed; it did not finish with an error"}
+
+
+def auth_status_decision(authenticated: bool) -> Dict[str, object]:
+    """Decide the auth_status_decision decision.
+
+Mirrors A2A's authenticated user: the User reports whether it is
+authenticated.
+
+    Args:
+        authenticated: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if authenticated:
+        return {"authenticated": True,
+                "reason": "User reports authenticated"}
+    return {"authenticated": False,
+            "reason": "User reports not authenticated"}
+
+
+
+def user_name_decision(named: bool) -> Dict[str, object]:
+    """Decide the user_name_decision decision.
+
+Mirrors A2A's authenticated user: the User exposes a user name.
+
+    Args:
+        named: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if named:
+        return {"named": True,
+                "reason": "User exposes a non-empty user_name"}
+    return {"named": False,
+            "reason": "User exposes an empty user_name"}
+
+
+
+def unauth_user_decision(fallback: bool) -> Dict[str, object]:
+    """Decide the unauth_user_decision decision.
+
+Mirrors A2A's UnauthenticatedUser: used when no user is authenticated
+in the request.
+
+    Args:
+        fallback: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if fallback:
+        return {"fallback": True,
+                "reason": "UnauthenticatedUser used when no user is authenticated"}
+    return {"fallback": False,
+            "reason": "an authenticated User is supplied"}
 
 
 # --- review -------------------------------------------------------------

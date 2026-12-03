@@ -201,3 +201,28 @@ def test_context_footprint():
 
 def test_context_footprint_off():
     assert m.context_footprint_decision(False)["small_footprint"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_client_support_decision():
+    assert m.client_support_decision(True)["supported"] is True
+
+def test_client_support_decision_off():
+    assert m.client_support_decision(False)["supported"] is False
+
+def test_spec_conformance_decision():
+    assert m.spec_conformance_decision(True)["conformant"] is True
+
+def test_spec_conformance_decision_off():
+    assert m.spec_conformance_decision(False)["conformant"] is False
+
+def test_progressive_budget_decision():
+    result = m.progressive_budget_decision("sample")
+    assert result["budget"] == "sample"
+    assert "reason" in result
+
+def test_progressive_budget_decision_default():
+    result = m.progressive_budget_decision("unknown_xyz")
+    assert result["budget"] == "unknown_xyz"
+    assert "reason" in result

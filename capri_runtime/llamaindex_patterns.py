@@ -44,6 +44,9 @@ __all__ = [
     "parse_decision", "benchmark_decision", "rag_application_decision",
     "liteparse_decision", "document_agent_decision", "agentic_consumer_decision",
     "LlamaIndexReview", "review_llamaindex_code", "format_review",
+    "integration_scope_decision",
+    "index_structure_decision",
+    "parse_split_decision",
 ]
 
 AREA_INGESTION = "ingestion"
@@ -501,6 +504,69 @@ def agentic_consumer_decision(consumer: bool) -> Dict[str, object]:
                 "reason": "agent consuming documents; it unlocks context from hard documents"}
     return {"consumer": False,
             "reason": "not an agent consuming documents; documents are processed directly"}
+
+
+def integration_scope_decision(scope: str) -> Dict[str, object]:
+    """Decide the integration_scope_decision decision.
+
+Mirrors LlamaIndex's installs: the starter package bundles core plus
+integrations, or core is customized with selected integrations.
+
+    Args:
+        scope: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "starter": "llama-index starter bundles core plus a selection of integrations",
+        "customized": "llama-index-core plus chosen integration packages",
+    }
+    key = scope.strip().lower()
+    return {"scope": key,
+            "reason": choices.get(key, "unrecognised integration scope; starter default")}
+
+
+
+def index_structure_decision(structure: str) -> Dict[str, object]:
+    """Decide the index_structure_decision decision.
+
+Mirrors LlamaIndex's data structuring: data is structured into
+indices and graphs for retrieval.
+
+    Args:
+        structure: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "index": "data structured into a vector index",
+        "graph": "data structured into a knowledge graph",
+    }
+    key = structure.strip().lower()
+    return {"structure": key,
+            "reason": choices.get(key, "unrecognised structure; index default")}
+
+
+
+def parse_split_decision(split: bool) -> Dict[str, object]:
+    """Decide the parse_split_decision decision.
+
+Mirrors LlamaParse's Split: it divides large documents into
+subcategories.
+
+    Args:
+        split: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if split:
+        return {"split": True,
+                "reason": "LlamaParse Split divides large documents into subcategories"}
+    return {"split": False,
+            "reason": "documents parsed whole, without splitting"}
 
 
 # --- review -------------------------------------------------------------

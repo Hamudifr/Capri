@@ -379,3 +379,36 @@ def test_log_storage():
 
 def test_log_storage_off():
     assert m.log_storage_decision(False)["stored"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_scoring_outcome_decision():
+    result = m.scoring_outcome_decision("sample")
+    assert result["outcome"] == "sample"
+    assert "reason" in result
+
+def test_scoring_outcome_decision_default():
+    result = m.scoring_outcome_decision("unknown_xyz")
+    assert result["outcome"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_metric_reducer_decision():
+    result = m.metric_reducer_decision("sample")
+    assert result["reducer"] == "sample"
+    assert "reason" in result
+
+def test_metric_reducer_decision_default():
+    result = m.metric_reducer_decision("unknown_xyz")
+    assert result["reducer"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_standard_scorer_decision():
+    result = m.standard_scorer_decision("sample")
+    assert result["scorer"] == "sample"
+    assert "reason" in result
+
+def test_standard_scorer_decision_default():
+    result = m.standard_scorer_decision("unknown_xyz")
+    assert result["scorer"] == "unknown_xyz"
+    assert "reason" in result

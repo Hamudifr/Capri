@@ -185,3 +185,28 @@ def test_procedural_knowledge():
 
 def test_procedural_knowledge_off():
     assert m.procedural_knowledge_decision(False)["procedural"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_content_kind_decision():
+    result = m.content_kind_decision("sample")
+    assert result["kind"] == "sample"
+    assert "reason" in result
+
+def test_content_kind_decision_default():
+    result = m.content_kind_decision("unknown_xyz")
+    assert result["kind"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_strong_match_decision():
+    assert m.strong_match_decision(True)["strong"] is True
+
+def test_strong_match_decision_off():
+    assert m.strong_match_decision(False)["strong"] is False
+
+def test_silence_decision():
+    assert m.silence_decision(True)["silent"] is True
+
+def test_silence_decision_off():
+    assert m.silence_decision(False)["silent"] is False

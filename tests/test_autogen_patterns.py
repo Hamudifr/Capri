@@ -376,3 +376,25 @@ def test_agent_event():
 
 def test_agent_event_off():
     assert m.agent_event_decision(False)["event"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_termination_combine_decision():
+    result = m.termination_combine_decision("sample")
+    assert result["op"] == "sample"
+    assert "reason" in result
+
+def test_termination_combine_decision_default():
+    result = m.termination_combine_decision("unknown_xyz")
+    assert result["op"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_max_message_decision():
+    assert m.max_message_decision(3)["max_messages"] == 3
+
+def test_handoff_tool_config_decision():
+    assert m.handoff_tool_config_decision(True)["tool"] is True
+
+def test_handoff_tool_config_decision_off():
+    assert m.handoff_tool_config_decision(False)["tool"] is False

@@ -335,3 +335,32 @@ def test_memory_tier_persistence():
 
 def test_memory_tier_persistence_off():
     assert m.memory_tier_persistence_decision(False)["persistent"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_state_channel_decision():
+    result = m.state_channel_decision("sample")
+    assert result["channel"] == "sample"
+    assert "reason" in result
+
+def test_state_channel_decision_default():
+    result = m.state_channel_decision("unknown_xyz")
+    assert result["channel"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_state_coercion_decision():
+    assert m.state_coercion_decision(True)["coerced"] is True
+
+def test_state_coercion_decision_off():
+    assert m.state_coercion_decision(False)["coerced"] is False
+
+def test_node_input_decision():
+    result = m.node_input_decision("sample")
+    assert result["input_kind"] == "sample"
+    assert "reason" in result
+
+def test_node_input_decision_default():
+    result = m.node_input_decision("unknown_xyz")
+    assert result["input_kind"] == "unknown_xyz"
+    assert "reason" in result

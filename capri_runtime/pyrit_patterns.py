@@ -46,6 +46,9 @@ __all__ = [
     "transfer_target_decision",
     "code_attack_decision", "separator_normalization_decision", "converter_encoding_decision",
     "PyRITReview", "review_pyrit_code", "format_review",
+    "lazy_export_decision",
+    "round_robin_decision",
+    "capability_policy_decision",
 ]
 
 AREA_CONVERTERS = "converters"
@@ -510,6 +513,68 @@ def converter_encoding_decision(encoded: bool) -> Dict[str, object]:
                 "reason": "converter encodes the prompt; it is sent in a target-specific form"}
     return {"encoded": False,
             "reason": "converter does not encode; the prompt is sent in the clear"}
+
+
+def lazy_export_decision(lazy: bool) -> Dict[str, object]:
+    """Decide the lazy_export_decision decision.
+
+Mirrors PyRIT's lazy imports: target classes resolve lazily via
+``lazy_imports``.
+
+    Args:
+        lazy: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if lazy:
+        return {"lazy": True,
+                "reason": "PyRIT resolves target classes lazily via lazy_imports"}
+    return {"lazy": False,
+            "reason": "target classes imported eagerly at module load"}
+
+
+
+def round_robin_decision(round_robin: bool) -> Dict[str, object]:
+    """Decide the round_robin_decision decision.
+
+Mirrors PyRIT's RoundRobinTarget: it cycles prompts across multiple
+targets.
+
+    Args:
+        round_robin: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if round_robin:
+        return {"round_robin": True,
+                "reason": "RoundRobinTarget cycles across multiple targets"}
+    return {"round_robin": False,
+            "reason": "a single target is used; no round-robin cycling"}
+
+
+
+def capability_policy_decision(policy: str) -> Dict[str, object]:
+    """Decide the capability_policy_decision decision.
+
+Mirrors PyRIT's target capabilities: an unsupported capability is
+handled by a configured policy.
+
+    Args:
+        policy: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "supported": "CapabilityHandlingPolicy treats the capability as supported",
+        "unsupported": "UnsupportedCapabilityBehavior handles the unsupported capability",
+        "error": "an unsupported capability raises an error",
+    }
+    key = policy.strip().lower()
+    return {"policy": key,
+            "reason": choices.get(key, "unrecognised capability policy; default handling")}
 
 
 # --- review -------------------------------------------------------------

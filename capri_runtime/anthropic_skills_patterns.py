@@ -48,6 +48,9 @@ __all__ = [
     "frontmatter_metadata_decision", "dynamic_discovery_decision", "procedural_knowledge_decision",
     "AnthropicSkillsReview", "review_anthropic_skills_code",
     "format_review",
+    "content_kind_decision",
+    "strong_match_decision",
+    "silence_decision",
 ]
 
 AREA_KINDS = "kinds"
@@ -501,6 +504,68 @@ def procedural_knowledge_decision(procedural: bool) -> Dict[str, object]:
                 "reason": "skill packages procedural knowledge; it is instructions to follow"}
     return {"procedural": False,
             "reason": "skill does not package procedural knowledge; it is not procedural"}
+
+
+def content_kind_decision(kind: str) -> Dict[str, object]:
+    """Decide the content_kind_decision decision.
+
+Mirrors the Anthropic skill sample: Academy content is courses,
+tutorials or use cases.
+
+    Args:
+        kind: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "course": "Courses are structured multi-lesson learning paths",
+        "tutorial": "Tutorials are short guides to a single feature",
+        "use_case": "Use cases are worked examples with a prompt to try",
+    }
+    key = kind.strip().lower()
+    return {"kind": key,
+            "reason": choices.get(key, "unrecognised content kind; no recommendation")}
+
+
+
+def strong_match_decision(strong: bool) -> Dict[str, object]:
+    """Decide the strong_match_decision decision.
+
+Mirrors the Anthropic skill sample: a recommendation is made only on a
+strong intent match.
+
+    Args:
+        strong: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if strong:
+        return {"strong": True,
+                "reason": "recommend only on a strong intent match"}
+    return {"strong": False,
+            "reason": "weak or tangential match; no recommendation made"}
+
+
+
+def silence_decision(silent: bool) -> Dict[str, object]:
+    """Decide the silence_decision decision.
+
+Mirrors the Anthropic skill sample: silence is better than a weak
+recommendation.
+
+    Args:
+        silent: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if silent:
+        return {"silent": True,
+                "reason": "silence is better than a weak recommendation"}
+    return {"silent": False,
+            "reason": "a grounded recommendation is made instead of silence"}
 
 
 # --- review -------------------------------------------------------------

@@ -319,3 +319,28 @@ def test_execution_status_empty():
 
 def test_plugin_conversation():
     assert m.plugin_conversation_decision(True)["plugin"] is True
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_backend_resolution_decision():
+    assert m.backend_resolution_decision(True)["resolved"] is True
+
+def test_backend_resolution_decision_off():
+    assert m.backend_resolution_decision(False)["resolved"] is False
+
+def test_acp_provider_decision():
+    result = m.acp_provider_decision("sample")
+    assert result["provider"] == "sample"
+    assert "reason" in result
+
+def test_acp_provider_decision_default():
+    result = m.acp_provider_decision("unknown_xyz")
+    assert result["provider"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_webhook_trigger_decision():
+    assert m.webhook_trigger_decision(True)["webhook"] is True
+
+def test_webhook_trigger_decision_off():
+    assert m.webhook_trigger_decision(False)["webhook"] is False

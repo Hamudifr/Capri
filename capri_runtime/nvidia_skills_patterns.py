@@ -46,6 +46,9 @@ __all__ = [
     "plugin_bundle_decision", "physical_ai_decision", "governance_decision",
     "simulation_decision", "cudax_decision", "blueprint_decision",
     "NVIDIASkillsReview", "review_nvidia_skills_code", "format_review",
+    "catalog_sync_decision",
+    "signature_check_decision",
+    "skill_finder_decision",
 ]
 
 AREA_SIGNING = "signing"
@@ -521,6 +524,65 @@ def blueprint_decision(blueprint: bool) -> Dict[str, object]:
                 "reason": "skill targets AI Blueprints; it teaches RAG and blueprint use"}
     return {"blueprint": False,
             "reason": "skill does not target AI Blueprints; it targets another domain"}
+
+
+def catalog_sync_decision(synced: bool) -> Dict[str, object]:
+    """Decide the catalog_sync_decision decision.
+
+Mirrors NVIDIA's skills catalog: skills are mirrored by an automated
+sync pipeline.
+
+    Args:
+        synced: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if synced:
+        return {"synced": True,
+                "reason": "skills mirrored by the automated sync pipeline"}
+    return {"synced": False,
+            "reason": "skills not synced; local copy may be stale"}
+
+
+
+def signature_check_decision(checked: bool) -> Dict[str, object]:
+    """Decide the signature_check_decision decision.
+
+Mirrors NVIDIA's verification: every published skill ships a detached
+OMS signature.
+
+    Args:
+        checked: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if checked:
+        return {"checked": True,
+                "reason": "every published skill ships a detached OMS signature"}
+    return {"checked": False,
+            "reason": "skill missing its OMS signature; not verified"}
+
+
+
+def skill_finder_decision(finder: bool) -> Dict[str, object]:
+    """Decide the skill_finder_decision decision.
+
+Mirrors NVIDIA's Skill Finder: it searches the catalog and installs the
+right skill.
+
+    Args:
+        finder: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if finder:
+        return {"finder": True,
+                "reason": "Skill Finder searches the catalog and installs the right skill"}
+    return {"finder": False,
+            "reason": "skill installed by name, without the finder"}
 
 
 # --- review -------------------------------------------------------------

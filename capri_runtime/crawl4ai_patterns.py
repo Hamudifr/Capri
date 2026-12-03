@@ -44,6 +44,9 @@ __all__ = [
     "cache_mode_decision", "proxy_rotation_decision", "user_agent_decision",
     "extraction_strategy_decision", "chunking_strategy_decision", "deep_crawl_decision",
     "Crawl4AIReview", "review_crawl4ai_code", "format_review",
+    "crawler_strategy_decision",
+    "download_path_decision",
+    "crawl_error_decision",
 ]
 
 AREA_OUTPUT = "output"
@@ -485,6 +488,69 @@ def deep_crawl_decision(deep: bool) -> Dict[str, object]:
                 "reason": "deep-crawl strategy used; the crawl follows links recursively"}
     return {"deep": False,
             "reason": "no deep-crawl strategy; the crawl stays on the starting page"}
+
+
+def crawler_strategy_decision(strategy: str) -> Dict[str, object]:
+    """Decide the crawler_strategy_decision decision.
+
+Mirrors Crawl4AI's crawler strategies: Playwright-backed or pure HTTP.
+
+    Args:
+        strategy: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "playwright": "AsyncPlaywrightCrawlerStrategy drives a real browser",
+        "http": "AsyncHTTPCrawlerStrategy issues HTTP requests",
+    }
+    key = strategy.strip().lower()
+    return {"strategy": key,
+            "reason": choices.get(key, "unrecognised crawler strategy; default strategy used")}
+
+
+
+def download_path_decision(download: bool) -> Dict[str, object]:
+    """Decide the download_path_decision decision.
+
+Mirrors Crawl4AI's download handling: ``_safe_download_filepath``
+resolves a safe download location.
+
+    Args:
+        download: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if download:
+        return {"download": True,
+                "reason": "_safe_download_filepath resolves a safe download location"}
+    return {"download": False,
+            "reason": "no download; content returned in memory"}
+
+
+
+def crawl_error_decision(error_kind: str) -> Dict[str, object]:
+    """Decide the crawl_error_decision decision.
+
+Mirrors Crawl4AI's crawler errors: timeout, HTTP status and generic
+HTTP errors.
+
+    Args:
+        error_kind: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "timeout": "ConnectionTimeoutError on a timed-out connection",
+        "status": "HTTPStatusError on a non-success status",
+        "http": "HTTPCrawlerError base for crawler failures",
+    }
+    key = error_kind.strip().lower()
+    return {"error_kind": key,
+            "reason": choices.get(key, "unrecognised crawl error; generic HTTPCrawlerError")}
 
 
 # --- review -------------------------------------------------------------

@@ -47,6 +47,9 @@ __all__ = [
     "search_limit_decision", "search_method_decision", "min_score_decision",
     "edge_kind_decision", "node_label_decision", "saga_node_decision",
     "GraphitiReview", "review_graphiti_code", "format_review",
+    "search_kind_decision",
+    "episode_add_decision",
+    "saga_scope_decision",
 ]
 
 AREA_NODES = "nodes"
@@ -535,6 +538,69 @@ def saga_node_decision(saga: bool) -> Dict[str, object]:
                 "reason": "saga node; it represents a long-running narrative or event sequence"}
     return {"saga_node": False,
             "reason": "not a saga node; it is a community or episodic node"}
+
+
+def search_kind_decision(method: str) -> Dict[str, object]:
+    """Decide the search_kind_decision decision.
+
+Mirrors Graphiti's search config: edge, node, episode and community
+searches each select a method enum.
+
+    Args:
+        method: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "edge": "EdgeSearchMethod selects the edge search strategy",
+        "node": "NodeSearchMethod selects the node search strategy",
+        "episode": "EpisodeSearchMethod selects the episode search strategy",
+        "community": "CommunitySearchMethod selects the community search strategy",
+    }
+    key = method.strip().lower()
+    return {"method": key,
+            "reason": choices.get(key, "unrecognised search method; no enum matched")}
+
+
+
+def episode_add_decision(bulk: bool) -> Dict[str, object]:
+    """Decide the episode_add_decision decision.
+
+Mirrors Graphiti's episode ingestion: single add_episode, bulk
+add_bulk_episodes, or add_triplets for explicit facts.
+
+    Args:
+        bulk: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if bulk:
+        return {"bulk": True,
+                "reason": "add_bulk_episodes ingests many episodes at once"}
+    return {"bulk": False,
+            "reason": "add_episode ingests a single episode; add_triplets adds explicit facts"}
+
+
+
+def saga_scope_decision(scoped: bool) -> Dict[str, object]:
+    """Decide the saga_scope_decision decision.
+
+Mirrors Graphiti's saga validation: the saga scope is validated before
+episodes are added.
+
+    Args:
+        scoped: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if scoped:
+        return {"scoped": True,
+                "reason": "saga scope validated before episodes are added"}
+    return {"scoped": False,
+            "reason": "saga scope not validated; episodes may be added outside it"}
 
 
 # --- review -------------------------------------------------------------

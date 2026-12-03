@@ -46,6 +46,9 @@ __all__ = [
     "plan_atomicity_decision", "build_incremental_decision", "review_merge_decision",
     "AddyOsmaniSkillsReview", "review_addyosmani_skills_code",
     "format_review",
+    "agent_target_decision",
+    "install_scope_decision",
+    "marketplace_decision",
 ]
 
 AREA_PHASES = "phases"
@@ -505,6 +508,70 @@ def review_merge_decision(reviewed: bool) -> Dict[str, object]:
                 "reason": "code reviewed before merge; code health is improved"}
     return {"reviewed": False,
             "reason": "code not reviewed before merge; code health is not gated"}
+
+
+def agent_target_decision(target: str) -> Dict[str, object]:
+    """Decide the agent_target_decision decision.
+
+Mirrors Addy Osmani's skills: the skills CLI installs into many agent
+targets.
+
+    Args:
+        target: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "claude-code": "installs into Claude Code",
+        "cursor": "installs into Cursor",
+        "codex": "installs into Codex",
+        "copilot": "installs into Copilot",
+    }
+    key = target.strip().lower()
+    return {"target": key,
+            "reason": choices.get(key, "unrecognised agent target; CLI prompts for one")}
+
+
+
+def install_scope_decision(scope: str) -> Dict[str, object]:
+    """Decide the install_scope_decision decision.
+
+Mirrors Addy Osmani's skills: install all skills or a single one.
+
+    Args:
+        scope: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "all": "installs all skills in the collection",
+        "single": "installs a single named skill",
+    }
+    key = scope.strip().lower()
+    return {"scope": key,
+            "reason": choices.get(key, "unrecognised install scope; single-skill default")}
+
+
+
+def marketplace_decision(marketplace: bool) -> Dict[str, object]:
+    """Decide the marketplace_decision decision.
+
+Mirrors Addy Osmani's skills: a marketplace plugin install path is
+available.
+
+    Args:
+        marketplace: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if marketplace:
+        return {"marketplace": True,
+                "reason": "plugin marketplace install path used"}
+    return {"marketplace": False,
+            "reason": "skills installed via the skills CLI, not a marketplace"}
 
 
 # --- review -------------------------------------------------------------

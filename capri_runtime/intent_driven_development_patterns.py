@@ -30,6 +30,9 @@ __all__ = [
     "revision_increment_decision", "blocker_wait_decision", "handoff_artifact_decision",
     "ceremony_guard_decision", "unverifiable_guard_decision", "over_asking_guard_decision",
     "IntentDrivenDevelopmentReview", "review_intent_driven_development_code", "format_review",
+    "skip_context_guard_decision",
+    "risk_review_guard_decision",
+    "stale_handoff_guard_decision",
 ]
 
 AREA_INSPECT = "context_inspection"
@@ -575,6 +578,66 @@ def over_asking_guard_decision(guarded: bool) -> Dict[str, object]:
                 "reason": "over-asking guard enforced; only material, non-inferable questions are asked"}
     return {"guarded": False,
             "reason": "over-asking guard not enforced; unnecessary questions are asked"}
+
+
+def skip_context_guard_decision(guarded: bool) -> Dict[str, object]:
+    """Decide the skip_context_guard_decision decision.
+
+Mirrors intent-driven-development's anti-skip-context guard: context is
+inspected before any question is asked.
+
+    Args:
+        guarded: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if guarded:
+        return {"guarded": True,
+                "reason": "anti-skip-context guard enforced; context inspected before asking"}
+    return {"guarded": False,
+            "reason": "anti-skip-context guard not enforced; questions may precede inspection"}
+
+
+
+def risk_review_guard_decision(guarded: bool) -> Dict[str, object]:
+    """Decide the risk_review_guard_decision decision.
+
+Mirrors intent-driven-development's anti-no-risk-review guard: high-
+impact changes get a risk review.
+
+    Args:
+        guarded: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if guarded:
+        return {"guarded": True,
+                "reason": "anti-no-risk-review guard enforced; high-impact changes get a risk review"}
+    return {"guarded": False,
+            "reason": "anti-no-risk-review guard not enforced; risk review may be skipped"}
+
+
+
+def stale_handoff_guard_decision(guarded: bool) -> Dict[str, object]:
+    """Decide the stale_handoff_guard_decision decision.
+
+Mirrors intent-driven-development's anti-stale-handoff guard: handoffs
+reconcile the current state and evidence.
+
+    Args:
+        guarded: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if guarded:
+        return {"guarded": True,
+                "reason": "anti-stale-handoff guard enforced; handoffs reconcile current state"}
+    return {"guarded": False,
+            "reason": "anti-stale-handoff guard not enforced; handoffs may be stale"}
+
 
 
 @dataclass(frozen=True)

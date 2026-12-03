@@ -45,6 +45,9 @@ __all__ = [
     "troubleshooting_decision", "ax_decision", "experimentation_decision",
     "tracing_decision", "retrieval_eval_decision", "playground_replay_decision",
     "ArizePhoenixReview", "review_arize_phoenix_code", "format_review",
+    "span_processor_decision",
+    "vector_store_decision",
+    "telemetry_decision",
 ]
 
 AREA_TRACING = "tracing"
@@ -496,6 +499,70 @@ def playground_replay_decision(replayed: bool) -> Dict[str, object]:
                 "reason": "traced calls replayed in the playground; prompts and models are iterated"}
     return {"replayed": False,
             "reason": "traced calls not replayed; the playground is not iterating on them"}
+
+
+def span_processor_decision(processor: str) -> Dict[str, object]:
+    """Decide the span_processor_decision decision.
+
+Mirrors Arize Phoenix's tracing: span processors shape how spans are
+collected and exported.
+
+    Args:
+        processor: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "otel": "OpenTelemetry span processor collects spans",
+        "custom": "a custom span processor is configured",
+    }
+    key = processor.strip().lower()
+    return {"processor": key,
+            "reason": choices.get(key, "unrecognised span processor; default processor used")}
+
+
+
+def vector_store_decision(store: str) -> Dict[str, object]:
+    """Decide the vector_store_decision decision.
+
+Mirrors Arize Phoenix's vector databases: many vector stores are
+supported for embeddings and retrieval.
+
+    Args:
+        store: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "pgvector": "Postgres pgvector store",
+        "chroma": "Chroma vector store",
+        "qdrant": "Qdrant vector store",
+    }
+    key = store.strip().lower()
+    return {"store": key,
+            "reason": choices.get(key, "unrecognised vector store; default store used")}
+
+
+
+def telemetry_decision(enabled: bool) -> Dict[str, object]:
+    """Decide the telemetry_decision decision.
+
+Mirrors Arize Phoenix's security and privacy: telemetry collection is
+opt-in.
+
+    Args:
+        enabled: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if enabled:
+        return {"enabled": True,
+                "reason": "Phoenix privacy telemetry enabled"}
+    return {"enabled": False,
+            "reason": "Phoenix privacy telemetry disabled"}
 
 
 # --- review -------------------------------------------------------------

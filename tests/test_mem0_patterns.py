@@ -243,3 +243,28 @@ def test_history_record():
 
 def test_history_record_off():
     assert m.history_record_decision(False)["recorded"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_entity_source_decision():
+    result = m.entity_source_decision("sample")
+    assert result["source"] == "sample"
+    assert "reason" in result
+
+def test_entity_source_decision_default():
+    result = m.entity_source_decision("unknown_xyz")
+    assert result["source"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_entity_span_decision():
+    assert m.entity_span_decision(True)["overlapping"] is True
+
+def test_entity_span_decision_off():
+    assert m.entity_span_decision(False)["overlapping"] is False
+
+def test_entity_batch_decision():
+    assert m.entity_batch_decision(True)["batched"] is True
+
+def test_entity_batch_decision_off():
+    assert m.entity_batch_decision(False)["batched"] is False

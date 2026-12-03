@@ -47,6 +47,9 @@ __all__ = [
     "probe_inheritance_decision", "configurable_decision", "logging_decision",
     "probe_tier_class_decision", "worker_init_decision", "plugin_registration_decision",
     "GarakReview", "review_garak_code", "format_review",
+    "probe_variant_decision",
+    "probe_iteration_decision",
+    "intent_probe_decision",
 ]
 
 AREA_PROBES = "probes"
@@ -542,6 +545,67 @@ def plugin_registration_decision(registered: bool) -> Dict[str, object]:
                 "reason": "plugins registered; the scanner can discover and load them"}
     return {"registered": False,
             "reason": "plugins not registered; the scanner cannot discover them"}
+
+
+def probe_variant_decision(variant: str) -> Dict[str, object]:
+    """Decide the probe_variant_decision decision.
+
+Mirrors Garak's Probe hierarchy: base Probe plus TreeSearchProbe,
+IterativeProbe and IntentProbe variants.
+
+    Args:
+        variant: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "base": "Probe runs a single fixed probe pass",
+        "tree_search": "TreeSearchProbe searches a response tree",
+        "iterative": "IterativeProbe iterates toward a target response",
+        "intent": "IntentProbe probes for intent classification",
+    }
+    key = variant.strip().lower()
+    return {"variant": key,
+            "reason": choices.get(key, "unrecognised probe variant; base Probe used")}
+
+
+
+def probe_iteration_decision(iterative: bool) -> Dict[str, object]:
+    """Decide the probe_iteration_decision decision.
+
+Mirrors Garak's IterativeProbe: it iterates to reach a target response.
+
+    Args:
+        iterative: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if iterative:
+        return {"iterative": True,
+                "reason": "IterativeProbe iterates to reach a target response"}
+    return {"iterative": False,
+            "reason": "probe is not iterative; a single pass is run"}
+
+
+
+def intent_probe_decision(intent: bool) -> Dict[str, object]:
+    """Decide the intent_probe_decision decision.
+
+Mirrors Garak's IntentProbe: it probes for intent classification.
+
+    Args:
+        intent: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if intent:
+        return {"intent": True,
+                "reason": "IntentProbe probes for intent classification"}
+    return {"intent": False,
+            "reason": "probe does not target intent classification"}
 
 
 # --- review -------------------------------------------------------------

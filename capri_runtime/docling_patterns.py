@@ -43,6 +43,9 @@ __all__ = [
     "section_decision", "page_decision", "archive_decision",
     "backend_kind_decision", "doc_item_label_decision", "picture_decision",
     "DoclingReview", "review_docling_code", "format_review",
+    "format_option_decision",
+    "embedded_picture_decision",
+    "native_pdf_decision",
 ]
 
 AREA_FORMATS = "formats"
@@ -485,6 +488,71 @@ def picture_decision(picture: bool) -> Dict[str, object]:
                 "reason": "picture item; it holds an image and its metadata"}
     return {"picture": False,
             "reason": "not a picture item; it is text, table, or another item"}
+
+
+def format_option_decision(fmt: str) -> Dict[str, object]:
+    """Decide the format_option_decision decision.
+
+Mirrors Docling's document converter: each input format maps to a
+``FormatOption`` subclass.
+
+    Args:
+        fmt: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "pdf": "PdfFormatOption configures the PDF backend",
+        "word": "WordFormatOption configures DOCX",
+        "pptx": "PowerpointFormatOption configures PPTX",
+        "html": "HTMLFormatOption configures HTML",
+        "markdown": "MarkdownFormatOption configures Markdown",
+        "image": "ImageFormatOption configures images",
+    }
+    key = fmt.strip().lower()
+    return {"format": key,
+            "reason": choices.get(key, "unrecognised format; default FormatOption used")}
+
+
+
+def embedded_picture_decision(embedded: bool) -> Dict[str, object]:
+    """Decide the embedded_picture_decision decision.
+
+Mirrors Docling's PdfFormatOption: it configures embedded picture
+images.
+
+    Args:
+        embedded: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if embedded:
+        return {"embedded": True,
+                "reason": "PdfFormatOption configures embedded picture images"}
+    return {"embedded": False,
+            "reason": "embedded pictures not configured for the PDF"}
+
+
+
+def native_pdf_decision(native: bool) -> Dict[str, object]:
+    """Decide the native_pdf_decision decision.
+
+Mirrors Docling's NativePdfFormatOption: it uses the platform PDF
+backend.
+
+    Args:
+        native: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if native:
+        return {"native": True,
+                "reason": "NativePdfFormatOption uses the platform PDF backend"}
+    return {"native": False,
+            "reason": "the standard PDF backend is used, not the native one"}
 
 
 # --- review -------------------------------------------------------------

@@ -9759,3 +9759,40 @@ The uniform bar is the point: the 22 modules adapted in S770–S791 had been dee
 **Source:** preserved `skills/` across all 29 repos — this round grounded the distillations in the deeper source files listed above.
 
 **Docs:** this batch's Batch 63 Summary + `docs/LEARNINGS.md` LL-290.
+
+## Batch 64 Summary (S802: Anvil standard round 5 — a 5th batch of +3 distillations per module)
+
+A fifth deepening pass under the Anvil standard, grounded in *structural*
+source angles rounds 1–4 did not tap: the retry/signature/fallback internals of
+Pydantic AI, the agent-flow and memory-service internals of Google ADK, the
+client-wrapper namespaces of Hindsight, the search-config and ingestion-result
+types of Graphiti, the entity-extraction extractors of Mem0, the contains
+helpers of Promptfoo, the lazy-export and target-policy internals of PyRIT,
+the Probe variants of Garak, the evaluation/dataset internals of Ragas, the
+authenticated-user model of A2A, the CLI internals of Playwright, the Topics /
+prompt-cache / gateway-key features of Langfuse, the span-processor /
+vector-store / telemetry surface of Arize Phoenix, the FormatOption and
+embedded-picture machinery of Docling, the crawler-strategy and error types of
+Crawl4AI, the install/structure/split surface of LlamaIndex, the disclosure
+budget and conformance of the Agent Skills standard, the content-kind /
+strong-match / silence rules of the Anthropic skill sample, the rule-category /
+audit-sequence / content-type surface of Vercel skills, the agent-target /
+install-scope / marketplace surface of Addy Osmani skills, the sync /
+signature / finder surface of NVIDIA skills, the scoring-outcome / reducer /
+standard-scorer surface of Inspect AI, the state-channel / coercion / node-input
+internals of LangGraph, the field / metric / type-check internals of DSPy, the
+backend-resolution / ACP-provider / webhook surface of OpenHands, the
+termination-combine / max-message / handoff-tool internals of AutoGen, the
+memory-constraint / memfs-layout / init-flow surface of Letta, and the three
+remaining anti-pattern guards of Intent-Driven Development.
+
+**Distillations added (29 modules × 3, 87 total):**
+- **Intelligence:** Pydantic AI — `retry_wait_decision`, `function_signature_decision`, `fallback_rejection_decision`; Google ADK — `sequential_flow_decision`, `loop_flow_decision`, `model_cache_decision`.
+- **Memory:** Hindsight — `api_namespace_decision`, `mental_model_update_decision`, `client_bootstrap_decision`; Cognee — `lazy_export_decision`, `pipeline_stage_decision`, `improve_stage_decision`; Graphiti — `search_kind_decision`, `episode_add_decision`, `saga_scope_decision`; Mem0 — `entity_source_decision`, `entity_span_decision`, `entity_batch_decision`.
+- **Evaluation:** Promptfoo — `contains_comma_decision`, `contains_case_decision`, `contains_scope_decision`; PyRIT — `lazy_export_decision`, `round_robin_decision`, `capability_policy_decision`; Garak — `probe_variant_decision`, `probe_iteration_decision`, `intent_probe_decision`; Ragas — `evaluation_mode_decision`, `dataset_schema_decision`, `metric_weight_decision`.
+- **Interop:** A2A — `auth_status_decision`, `user_name_decision`, `unauth_user_decision`; Playwright — `update_gate_decision`, `json_output_decision`, `parse_failure_decision`.
+- **Exec/Obs:** Langfuse — `topic_dimension_decision`, `prompt_cache_decision`, `gateway_key_decision`; Arize Phoenix — `span_processor_decision`, `vector_store_decision`, `telemetry_decision`; Docling — `format_option_decision`, `embedded_picture_decision`, `native_pdf_decision`; Crawl4AI — `crawler_strategy_decision`, `download_path_decision`, `crawl_error_decision`; LlamaIndex — `integration_scope_decision`, `index_structure_decision`, `parse_split_decision`.
+- **Skill repos:** Agent Skills Standard — `client_support_decision`, `spec_conformance_decision`, `progressive_budget_decision`; Anthropic Skills — `content_kind_decision`, `strong_match_decision`, `silence_decision`; Vercel Skills — `rule_category_decision`, `audit_sequence_decision`, `content_type_decision`; Addy Osmani Skills — `agent_target_decision`, `install_scope_decision`, `marketplace_decision`; NVIDIA Skills — `catalog_sync_decision`, `signature_check_decision`, `skill_finder_decision`.
+- **Originals:** Inspect AI — `scoring_outcome_decision`, `metric_reducer_decision`, `standard_scorer_decision`; LangGraph — `state_channel_decision`, `state_coercion_decision`, `node_input_decision`; DSPy — `field_kind_decision`, `metric_function_decision`, `type_compat_decision`; OpenHands — `backend_resolution_decision`, `acp_provider_decision`, `webhook_trigger_decision`; AutoGen — `termination_combine_decision`, `max_message_decision`, `handoff_tool_config_decision`; Letta — `memory_constraint_decision`, `memfs_layout_decision`, `init_flow_decision`; Intent-Driven Development — `skip_context_guard_decision`, `risk_review_guard_decision`, `stale_handoff_guard_decision`.
+
+One name collision caught and renamed (`search_method_decision` → `search_kind_decision`, Graphiti). Registry-neutral (unchanged 481/600). Full pattern-module regression **1448 → 1621 PASS** (+173 tests). Every module now carries 15–22 distillation functions, deepening five rounds deep under the Anvil standard.

@@ -189,3 +189,28 @@ def test_topic_cluster():
 
 def test_topic_cluster_off():
     assert m.topic_cluster_decision(False)["clustered"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_topic_dimension_decision():
+    result = m.topic_dimension_decision("sample")
+    assert result["dimension"] == "sample"
+    assert "reason" in result
+
+def test_topic_dimension_decision_default():
+    result = m.topic_dimension_decision("unknown_xyz")
+    assert result["dimension"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_prompt_cache_decision():
+    assert m.prompt_cache_decision(True)["cached"] is True
+
+def test_prompt_cache_decision_off():
+    assert m.prompt_cache_decision(False)["cached"] is False
+
+def test_gateway_key_decision():
+    assert m.gateway_key_decision(True)["keyed"] is True
+
+def test_gateway_key_decision_off():
+    assert m.gateway_key_decision(False)["keyed"] is False

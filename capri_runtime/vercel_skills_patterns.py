@@ -46,6 +46,9 @@ __all__ = [
     "packaged_format_decision", "optimization_focus_decision", "audit_focus_decision",
     "cost_audit_decision", "route_investigation_decision", "reliability_audit_decision",
     "VercelSkillsReview", "review_vercel_skills_code", "format_review",
+    "rule_category_decision",
+    "audit_sequence_decision",
+    "content_type_decision",
 ]
 
 AREA_DOMAINS = "domains"
@@ -479,6 +482,73 @@ def reliability_audit_decision(reliability_focused: bool) -> Dict[str, object]:
                 "reason": "audit is reliability-focused; reliability is covered"}
     return {"reliability_focused": False,
             "reason": "audit is not reliability-focused; reliability is not covered"}
+
+
+def rule_category_decision(category: str) -> Dict[str, object]:
+    """Decide the rule_category_decision decision.
+
+Mirrors Vercel's skills: each skill's rules are grouped into
+prioritized categories.
+
+    Args:
+        category: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "waterfalls": "Eliminating waterfalls is a critical category",
+        "bundle": "Bundle size optimization is a critical category",
+        "accessibility": "Accessibility is a core web-design category",
+        "typography": "Typography is a writing-guidelines category",
+    }
+    key = category.strip().lower()
+    return {"category": key,
+            "reason": choices.get(key, "unrecognised rule category; general review used")}
+
+
+
+def audit_sequence_decision(sequenced: bool) -> Dict[str, object]:
+    """Decide the audit_sequence_decision decision.
+
+Mirrors Vercel's optimize skill: it collects metrics first, then
+investigates only the routes the metrics point to.
+
+    Args:
+        sequenced: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if sequenced:
+        return {"sequenced": True,
+                "reason": "audit collects metrics first, then investigates pointed routes"}
+    return {"sequenced": False,
+            "reason": "audit investigates without a metrics-first sequence"}
+
+
+
+def content_type_decision(ctype: str) -> Dict[str, object]:
+    """Decide the content_type_decision decision.
+
+Mirrors Vercel's writing guidelines: content is typed as tutorial,
+how-to, reference or conceptual.
+
+    Args:
+        ctype: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "tutorial": "tutorial content type",
+        "how_to": "how-to content type",
+        "reference": "reference content type",
+        "conceptual": "conceptual content type",
+    }
+    key = ctype.strip().lower()
+    return {"content_type": key,
+            "reason": choices.get(key, "unrecognised content type; general prose review")}
 
 
 # --- review -------------------------------------------------------------

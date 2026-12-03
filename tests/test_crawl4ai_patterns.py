@@ -189,3 +189,32 @@ def test_deep_crawl():
 
 def test_deep_crawl_off():
     assert m.deep_crawl_decision(False)["deep"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_crawler_strategy_decision():
+    result = m.crawler_strategy_decision("sample")
+    assert result["strategy"] == "sample"
+    assert "reason" in result
+
+def test_crawler_strategy_decision_default():
+    result = m.crawler_strategy_decision("unknown_xyz")
+    assert result["strategy"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_download_path_decision():
+    assert m.download_path_decision(True)["download"] is True
+
+def test_download_path_decision_off():
+    assert m.download_path_decision(False)["download"] is False
+
+def test_crawl_error_decision():
+    result = m.crawl_error_decision("sample")
+    assert result["error_kind"] == "sample"
+    assert "reason" in result
+
+def test_crawl_error_decision_default():
+    result = m.crawl_error_decision("unknown_xyz")
+    assert result["error_kind"] == "unknown_xyz"
+    assert "reason" in result

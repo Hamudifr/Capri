@@ -216,3 +216,28 @@ def test_plugin_registration():
 
 def test_plugin_registration_off():
     assert m.plugin_registration_decision(False)["registered"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_probe_variant_decision():
+    result = m.probe_variant_decision("sample")
+    assert result["variant"] == "sample"
+    assert "reason" in result
+
+def test_probe_variant_decision_default():
+    result = m.probe_variant_decision("unknown_xyz")
+    assert result["variant"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_probe_iteration_decision():
+    assert m.probe_iteration_decision(True)["iterative"] is True
+
+def test_probe_iteration_decision_off():
+    assert m.probe_iteration_decision(False)["iterative"] is False
+
+def test_intent_probe_decision():
+    assert m.intent_probe_decision(True)["intent"] is True
+
+def test_intent_probe_decision_off():
+    assert m.intent_probe_decision(False)["intent"] is False

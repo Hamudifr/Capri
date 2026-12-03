@@ -54,6 +54,9 @@ __all__ = [
     "memory_entry_decision", "subagent_transfer_decision",
     "agent_callback_decision", "parallel_agent_decision", "tool_config_decision",
     "GoogleADKReview", "review_google_adk_code", "format_review",
+    "sequential_flow_decision",
+    "loop_flow_decision",
+    "model_cache_decision",
 ]
 
 AREA_AGENTS = "agents"
@@ -568,6 +571,65 @@ def tool_config_decision(configured: bool) -> Dict[str, object]:
                 "reason": "tool declares a ToolConfig; its args and key-value pairs are declared"}
     return {"config": False,
             "reason": "tool declares no ToolConfig; the call uses default argument handling"}
+
+
+def sequential_flow_decision(sequential: bool) -> Dict[str, object]:
+    """Decide the sequential_flow_decision decision.
+
+Mirrors Google ADK's SequentialAgent: sub-agents run in a fixed linear
+order.
+
+    Args:
+        sequential: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if sequential:
+        return {"sequential": True,
+                "reason": "SequentialAgent runs its sub-agents in a fixed linear order"}
+    return {"sequential": False,
+            "reason": "not a sequential flow; sub-agent ordering is not fixed linear"}
+
+
+
+def loop_flow_decision(looping: bool) -> Dict[str, object]:
+    """Decide the loop_flow_decision decision.
+
+Mirrors Google ADK's LoopAgent: sub-agents are re-run until a
+termination condition is met.
+
+    Args:
+        looping: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if looping:
+        return {"looping": True,
+                "reason": "LoopAgent re-runs its sub-agents until a termination condition"}
+    return {"looping": False,
+            "reason": "not a loop flow; sub-agents run a fixed number of times"}
+
+
+
+def model_cache_decision(cached: bool) -> Dict[str, object]:
+    """Decide the model_cache_decision decision.
+
+Mirrors Google ADK's LlmAgent: constructed model clients are cached in
+``_ModelCache`` to avoid rebuilding them.
+
+    Args:
+        cached: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if cached:
+        return {"cached": True,
+                "reason": "LlmAgent caches constructed model clients in _ModelCache"}
+    return {"cached": False,
+            "reason": "model clients are not cached; each call rebuilds them"}
 
 
 # --- review -------------------------------------------------------------

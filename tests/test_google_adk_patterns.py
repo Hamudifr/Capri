@@ -269,3 +269,24 @@ def test_tool_config():
 
 def test_tool_config_off():
     assert m.tool_config_decision(False)["config"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_sequential_flow_decision():
+    assert m.sequential_flow_decision(True)["sequential"] is True
+
+def test_sequential_flow_decision_off():
+    assert m.sequential_flow_decision(False)["sequential"] is False
+
+def test_loop_flow_decision():
+    assert m.loop_flow_decision(True)["looping"] is True
+
+def test_loop_flow_decision_off():
+    assert m.loop_flow_decision(False)["looping"] is False
+
+def test_model_cache_decision():
+    assert m.model_cache_decision(True)["cached"] is True
+
+def test_model_cache_decision_off():
+    assert m.model_cache_decision(False)["cached"] is False

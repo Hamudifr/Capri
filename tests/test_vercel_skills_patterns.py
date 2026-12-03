@@ -181,3 +181,32 @@ def test_reliability_audit():
 
 def test_reliability_audit_off():
     assert m.reliability_audit_decision(False)["reliability_focused"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_rule_category_decision():
+    result = m.rule_category_decision("sample")
+    assert result["category"] == "sample"
+    assert "reason" in result
+
+def test_rule_category_decision_default():
+    result = m.rule_category_decision("unknown_xyz")
+    assert result["category"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_audit_sequence_decision():
+    assert m.audit_sequence_decision(True)["sequenced"] is True
+
+def test_audit_sequence_decision_off():
+    assert m.audit_sequence_decision(False)["sequenced"] is False
+
+def test_content_type_decision():
+    result = m.content_type_decision("sample")
+    assert result["content_type"] == "sample"
+    assert "reason" in result
+
+def test_content_type_decision_default():
+    result = m.content_type_decision("unknown_xyz")
+    assert result["content_type"] == "unknown_xyz"
+    assert "reason" in result

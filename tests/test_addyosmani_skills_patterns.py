@@ -190,3 +190,32 @@ def test_review_merge():
 
 def test_review_merge_off():
     assert m.review_merge_decision(False)["reviewed"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_agent_target_decision():
+    result = m.agent_target_decision("sample")
+    assert result["target"] == "sample"
+    assert "reason" in result
+
+def test_agent_target_decision_default():
+    result = m.agent_target_decision("unknown_xyz")
+    assert result["target"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_install_scope_decision():
+    result = m.install_scope_decision("sample")
+    assert result["scope"] == "sample"
+    assert "reason" in result
+
+def test_install_scope_decision_default():
+    result = m.install_scope_decision("unknown_xyz")
+    assert result["scope"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_marketplace_decision():
+    assert m.marketplace_decision(True)["marketplace"] is True
+
+def test_marketplace_decision_off():
+    assert m.marketplace_decision(False)["marketplace"] is False

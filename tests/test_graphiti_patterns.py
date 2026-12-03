@@ -220,3 +220,28 @@ def test_node_label_empty():
 
 def test_saga_node():
     assert m.saga_node_decision(True)["saga_node"] is True
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_search_kind_decision():
+    result = m.search_kind_decision("sample")
+    assert result["method"] == "sample"
+    assert "reason" in result
+
+def test_search_kind_decision_default():
+    result = m.search_kind_decision("unknown_xyz")
+    assert result["method"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_episode_add_decision():
+    assert m.episode_add_decision(True)["bulk"] is True
+
+def test_episode_add_decision_off():
+    assert m.episode_add_decision(False)["bulk"] is False
+
+def test_saga_scope_decision():
+    assert m.saga_scope_decision(True)["scoped"] is True
+
+def test_saga_scope_decision_off():
+    assert m.saga_scope_decision(False)["scoped"] is False

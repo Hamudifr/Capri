@@ -44,6 +44,9 @@ __all__ = [
     "manual_label_decision", "dataset_experiment_decision", "sdk_decision",
     "ai_gateway_decision", "skill_versioning_decision", "topic_cluster_decision",
     "LangfuseReview", "review_langfuse_code", "format_review",
+    "topic_dimension_decision",
+    "prompt_cache_decision",
+    "gateway_key_decision",
 ]
 
 AREA_TRACING = "tracing"
@@ -504,6 +507,69 @@ def topic_cluster_decision(clustered: bool) -> Dict[str, object]:
                 "reason": "traces clustered into topics; intent/sentiment/outcome/issues are surfaced"}
     return {"clustered": False,
             "reason": "traces not clustered; topics are not surfaced"}
+
+
+def topic_dimension_decision(dimension: str) -> Dict[str, object]:
+    """Decide the topic_dimension_decision decision.
+
+Mirrors Langfuse's Topics: production traces cluster into named topics
+across intent, sentiment, outcome and issues dimensions.
+
+    Args:
+        dimension: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "intent": "topic clustered on Intent",
+        "sentiment": "topic clustered on Sentiment",
+        "outcome": "topic clustered on Outcome",
+        "issues": "topic clustered on Issues",
+    }
+    key = dimension.strip().lower()
+    return {"dimension": key,
+            "reason": choices.get(key, "unrecognised topic dimension; no clustering field")}
+
+
+
+def prompt_cache_decision(cached: bool) -> Dict[str, object]:
+    """Decide the prompt_cache_decision decision.
+
+Mirrors Langfuse's prompt management: strong server and client side
+caching keeps prompt iteration latency-free.
+
+    Args:
+        cached: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if cached:
+        return {"cached": True,
+                "reason": "prompt management uses strong server and client side caching"}
+    return {"cached": False,
+            "reason": "prompts resolved without caching"}
+
+
+
+def gateway_key_decision(keyed: bool) -> Dict[str, object]:
+    """Decide the gateway_key_decision decision.
+
+Mirrors Langfuse's AI Gateway: it issues per-user or service-account
+gateway keys.
+
+    Args:
+        keyed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if keyed:
+        return {"keyed": True,
+                "reason": "AI Gateway issues per-user or service-account keys"}
+    return {"keyed": False,
+            "reason": "AI Gateway not used; provider credentials used directly"}
 
 
 # --- review -------------------------------------------------------------

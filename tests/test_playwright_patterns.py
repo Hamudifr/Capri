@@ -234,3 +234,24 @@ def test_install_target():
 
 def test_install_target_default():
     assert m.install_target_decision("") == "default"
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_update_gate_decision():
+    assert m.update_gate_decision(True)["gated"] is True
+
+def test_update_gate_decision_off():
+    assert m.update_gate_decision(False)["gated"] is False
+
+def test_json_output_decision():
+    assert m.json_output_decision(True)["json_mode"] is True
+
+def test_json_output_decision_off():
+    assert m.json_output_decision(False)["json_mode"] is False
+
+def test_parse_failure_decision():
+    assert m.parse_failure_decision(True)["failed"] is True
+
+def test_parse_failure_decision_off():
+    assert m.parse_failure_decision(False)["failed"] is False

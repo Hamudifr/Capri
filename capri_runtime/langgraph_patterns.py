@@ -45,6 +45,9 @@ __all__ = [
     "checkpoint_saver_decision", "subgraph_decision", "stream_mode_decision",
     "durable_execution_decision", "human_in_the_loop_decision", "memory_tier_persistence_decision",
     "LangGraphReview", "review_langgraph_code", "format_review",
+    "state_channel_decision",
+    "state_coercion_decision",
+    "node_input_decision",
 ]
 
 AREA_STATE = "state"
@@ -656,6 +659,72 @@ def memory_tier_persistence_decision(persistent: bool) -> Dict[str, object]:
                 "reason": "memory tier persisted; memory survives across runs"}
     return {"persistent": False,
             "reason": "memory tier not persisted; memory is ephemeral"}
+
+
+def state_channel_decision(channel: str) -> Dict[str, object]:
+    """Decide the state_channel_decision decision.
+
+Mirrors LangGraph's state schema: state fields map to channel types.
+
+    Args:
+        channel: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "last_value": "LastValue channel keeps the last written value",
+        "binary_operator": "BinaryOperatorAggregate merges writes with an operator",
+        "managed_value": "ManagedValueSpec manages the field externally",
+    }
+    key = channel.strip().lower()
+    return {"channel": key,
+            "reason": choices.get(key, "unrecognised channel; LastValue default")}
+
+
+
+def state_coercion_decision(coerced: bool) -> Dict[str, object]:
+    """Decide the state_coercion_decision decision.
+
+Mirrors LangGraph's state schema: ``_coerce_state`` maps raw input into
+the state schema.
+
+    Args:
+        coerced: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if coerced:
+        return {"coerced": True,
+                "reason": "_coerce_state maps raw input into the state schema"}
+    return {"coerced": False,
+            "reason": "input used as-is without state coercion"}
+
+
+
+def node_input_decision(input_kind: str) -> Dict[str, object]:
+    """Decide the node_input_decision decision.
+
+Mirrors LangGraph's node policies: nodes receive config, writer and
+store inputs depending on their capabilities.
+
+    Args:
+        input_kind: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "node": "plain node receives only state",
+        "config": "node receives state and config",
+        "writer": "node receives state and a stream writer",
+        "store": "node receives state and a store",
+    }
+    key = input_kind.strip().lower()
+    return {"input_kind": key,
+            "reason": choices.get(key, "unrecognised node input kind; plain node default")}
+
 
 
 @dataclass(frozen=True)

@@ -50,6 +50,9 @@ __all__ = [
     "evaluate_parallel_decision",
     "signature_string_decision", "demo_decision", "teleprompt_decision",
     "DSPyReview", "review_dspy_code", "format_review",
+    "field_kind_decision",
+    "metric_function_decision",
+    "type_compat_decision",
 ]
 
 AREA_SIGNATURE = "signature"
@@ -724,6 +727,71 @@ def teleprompt_decision(teleprompted: bool) -> Dict[str, object]:
                 "reason": "teleprompter used; prompts and demos are tuned against a metric"}
     return {"teleprompted": False,
             "reason": "no teleprompter; prompts and demos are not tuned"}
+
+
+def field_kind_decision(kind: str) -> Dict[str, object]:
+    """Decide the field_kind_decision decision.
+
+Mirrors DSPy's fields: an InputField or OutputField declares a
+signature field.
+
+    Args:
+        kind: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "input": "InputField declares an input field",
+        "output": "OutputField declares an output field",
+    }
+    key = kind.strip().lower()
+    return {"kind": key,
+            "reason": choices.get(key, "unrecognised field kind; no field declared")}
+
+
+
+def metric_function_decision(metric: str) -> Dict[str, object]:
+    """Decide the metric_function_decision decision.
+
+Mirrors DSPy's metrics: EM, F1, HotPotF1 and precision are provided.
+
+    Args:
+        metric: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "em": "EM exact-match metric",
+        "f1": "F1 metric",
+        "hotpot_f1": "HotPotF1 metric",
+        "precision": "precision metric",
+    }
+    key = metric.strip().lower()
+    return {"metric": key,
+            "reason": choices.get(key, "unrecognised metric; no built-in matched")}
+
+
+
+def type_compat_decision(compatible: bool) -> Dict[str, object]:
+    """Decide the type_compat_decision decision.
+
+Mirrors DSPy's Predict: ``_check_type`` validates a value against the
+annotated type.
+
+    Args:
+        compatible: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if compatible:
+        return {"compatible": True,
+                "reason": "_check_type validates the value against the annotated type"}
+    return {"compatible": False,
+            "reason": "value incompatible with the annotated type"}
+
 
 
 @dataclass(frozen=True)

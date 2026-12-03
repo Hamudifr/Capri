@@ -231,3 +231,28 @@ def test_session_pin():
 
 def test_session_pin_off():
     assert m.session_pin_decision(False)["pinned"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_lazy_export_decision():
+    assert m.lazy_export_decision(True)["lazy"] is True
+
+def test_lazy_export_decision_off():
+    assert m.lazy_export_decision(False)["lazy"] is False
+
+def test_pipeline_stage_decision():
+    result = m.pipeline_stage_decision("sample")
+    assert result["stage"] == "sample"
+    assert "reason" in result
+
+def test_pipeline_stage_decision_default():
+    result = m.pipeline_stage_decision("unknown_xyz")
+    assert result["stage"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_improve_stage_decision():
+    assert m.improve_stage_decision(True)["improving"] is True
+
+def test_improve_stage_decision_off():
+    assert m.improve_stage_decision(False)["improving"] is False

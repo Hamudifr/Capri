@@ -52,6 +52,9 @@ __all__ = [
     "group_chat_termination_decision", "handoff_tool_decision",
     "team_runtime_decision", "group_chat_state_decision", "agent_event_decision",
     "AutoGenReview", "review_autogen_code", "format_review",
+    "termination_combine_decision",
+    "max_message_decision",
+    "handoff_tool_config_decision",
 ]
 
 AREA_TERMINATION = "termination"
@@ -719,6 +722,68 @@ def agent_event_decision(event: bool) -> Dict[str, object]:
                 "reason": "agent emits an agent event; an intermediate event is produced"}
     return {"event": False,
             "reason": "agent emits no agent event; only the final message is produced"}
+
+
+def termination_combine_decision(op: str) -> Dict[str, object]:
+    """Decide the termination_combine_decision decision.
+
+Mirrors AutoGen's termination conditions: two conditions combine with
+AND or OR.
+
+    Args:
+        op: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "and": "conditions combined with AND; both must fire",
+        "or": "conditions combined with OR; either may fire",
+    }
+    key = op.strip().lower()
+    return {"op": key,
+            "reason": choices.get(key, "unrecognised combine operator; OR default")}
+
+
+
+def max_message_decision(count: int) -> Dict[str, object]:
+    """Decide the max_message_decision decision.
+
+Mirrors AutoGen's MaxMessageTermination: it terminates after a maximum
+number of messages.
+
+    Args:
+        count: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if count <= 0:
+        return {"max_messages": count,
+                "reason": "non-positive message cap; no termination by count"}
+    return {"max_messages": count,
+            "reason": "MaxMessageTermination terminates after " + str(count) + " messages"}
+
+
+
+def handoff_tool_config_decision(tool: bool) -> Dict[str, object]:
+    """Decide the handoff_tool_config_decision decision.
+
+Mirrors AutoGen's Handoff: it exposes a handoff tool for the target
+agent.
+
+    Args:
+        tool: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if tool:
+        return {"tool": True,
+                "reason": "Handoff exposes a handoff_tool for the target agent"}
+    return {"tool": False,
+            "reason": "Handoff configured without an exposed handoff tool"}
+
 
 
 @dataclass(frozen=True)

@@ -45,6 +45,9 @@ __all__ = [
     "allowed_values_decision", "metric_output_decision",
     "metric_type_decision", "sample_turn_decision", "context_field_decision",
     "RagasReview", "review_ragas_code", "format_review",
+    "evaluation_mode_decision",
+    "dataset_schema_decision",
+    "metric_weight_decision",
 ]
 
 AREA_METRICS = "metrics"
@@ -539,6 +542,63 @@ def context_field_decision(field: str) -> str:
     if "retriev" in f:
         return "retrieved"
     return "other"
+
+
+def evaluation_mode_decision(async_mode: bool) -> Dict[str, object]:
+    """Decide the evaluation_mode_decision decision.
+
+Mirrors Ragas' evaluation: it runs synchronously via ``evaluate`` or
+asynchronously via ``aevaluate``.
+
+    Args:
+        async_mode: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if async_mode:
+        return {"async_mode": True,
+                "reason": "aevaluate runs the evaluation asynchronously"}
+    return {"async_mode": False,
+            "reason": "evaluate runs the evaluation synchronously"}
+
+
+
+def dataset_schema_decision(multi_turn: bool) -> Dict[str, object]:
+    """Decide the dataset_schema_decision decision.
+
+Mirrors Ragas' dataset schema: single-turn or multi-turn samples.
+
+    Args:
+        multi_turn: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if multi_turn:
+        return {"multi_turn": True,
+                "reason": "MultiTurnSample used for multi-turn datasets"}
+    return {"multi_turn": False,
+            "reason": "SingleTurnSample used for single-turn datasets"}
+
+
+
+def metric_weight_decision(weighted: bool) -> Dict[str, object]:
+    """Decide the metric_weight_decision decision.
+
+Mirrors Ragas' evaluation: metrics can be composed with weights.
+
+    Args:
+        weighted: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if weighted:
+        return {"weighted": True,
+                "reason": "metrics composed with weights in the evaluation"}
+    return {"weighted": False,
+            "reason": "metrics evaluated with equal weight"}
 
 
 # --- review -------------------------------------------------------------

@@ -48,6 +48,9 @@ __all__ = [
     "output_check_kind_decision",
     "grader_plugin_decision", "classifier_assertion_decision", "agentic_grader_decision",
     "PromptfooReview", "review_promptfoo_code", "format_review",
+    "contains_comma_decision",
+    "contains_case_decision",
+    "contains_scope_decision",
 ]
 
 AREA_TESTCASES = "testcases"
@@ -544,6 +547,68 @@ def agentic_grader_decision(agentic: bool) -> Dict[str, object]:
                 "reason": "agentic grader; it evaluates an agent's behavior"}
     return {"agentic": False,
             "reason": "not an agentic grader; it evaluates a single output"}
+
+
+def contains_comma_decision(comma: bool) -> Dict[str, object]:
+    """Decide the contains_comma_decision decision.
+
+Mirrors Promptfoo's contains assertion: a comma value is split into a
+list via ``parseCommaSeparatedValues``.
+
+    Args:
+        comma: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if comma:
+        return {"comma": True,
+                "reason": "contains value split into a list via parseCommaSeparatedValues"}
+    return {"comma": False,
+            "reason": "contains value is a single literal, not a comma list"}
+
+
+
+def contains_case_decision(case_insensitive: bool) -> Dict[str, object]:
+    """Decide the contains_case_decision decision.
+
+Mirrors Promptfoo's contains assertion: the i-prefixed variants ignore
+case.
+
+    Args:
+        case_insensitive: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if case_insensitive:
+        return {"case_insensitive": True,
+                "reason": "i-prefixed contains assertion ignores case"}
+    return {"case_insensitive": False,
+            "reason": "contains assertion is case-sensitive"}
+
+
+
+def contains_scope_decision(scope: str) -> Dict[str, object]:
+    """Decide the contains_scope_decision decision.
+
+Mirrors Promptfoo's contains assertion: single, any and all scopes
+select how many matches are required.
+
+    Args:
+        scope: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "single": "handleContains requires one contained value",
+        "any": "handleContainsAny requires any one of the values",
+        "all": "handleContainsAll requires all of the values",
+    }
+    key = scope.strip().lower()
+    return {"scope": key,
+            "reason": choices.get(key, "unrecognised contains scope; single-match default")}
 
 
 # --- review -------------------------------------------------------------

@@ -266,3 +266,24 @@ def test_over_asking_guard():
 
 def test_over_asking_guard_off():
     assert m.over_asking_guard_decision(False)["guarded"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_skip_context_guard_decision():
+    assert m.skip_context_guard_decision(True)["guarded"] is True
+
+def test_skip_context_guard_decision_off():
+    assert m.skip_context_guard_decision(False)["guarded"] is False
+
+def test_risk_review_guard_decision():
+    assert m.risk_review_guard_decision(True)["guarded"] is True
+
+def test_risk_review_guard_decision_off():
+    assert m.risk_review_guard_decision(False)["guarded"] is False
+
+def test_stale_handoff_guard_decision():
+    assert m.stale_handoff_guard_decision(True)["guarded"] is True
+
+def test_stale_handoff_guard_decision_off():
+    assert m.stale_handoff_guard_decision(False)["guarded"] is False

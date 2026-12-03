@@ -190,3 +190,24 @@ def test_blueprint():
 
 def test_blueprint_off():
     assert m.blueprint_decision(False)["blueprint"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_catalog_sync_decision():
+    assert m.catalog_sync_decision(True)["synced"] is True
+
+def test_catalog_sync_decision_off():
+    assert m.catalog_sync_decision(False)["synced"] is False
+
+def test_signature_check_decision():
+    assert m.signature_check_decision(True)["checked"] is True
+
+def test_signature_check_decision_off():
+    assert m.signature_check_decision(False)["checked"] is False
+
+def test_skill_finder_decision():
+    assert m.skill_finder_decision(True)["finder"] is True
+
+def test_skill_finder_decision_off():
+    assert m.skill_finder_decision(False)["finder"] is False

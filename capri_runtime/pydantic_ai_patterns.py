@@ -51,6 +51,9 @@ __all__ = [
     "attempt_log_decision", "result_model_decision",
     "tool_namespace_decision", "output_stream_decision", "strict_schema_decision",
     "PydanticAIReview", "review_pydantic_ai_code", "format_review",
+    "retry_wait_decision",
+    "function_signature_decision",
+    "fallback_rejection_decision",
 ]
 
 AREA_TOOLS = "tools"
@@ -582,6 +585,65 @@ def strict_schema_decision(strict: bool) -> Dict[str, object]:
                 "reason": "output schema validated strictly; the output must conform"}
     return {"strict": False,
             "reason": "output schema not strict; the output is accepted more loosely"}
+
+
+def retry_wait_decision(wait_after: bool) -> Dict[str, object]:
+    """Decide the retry_wait_decision decision.
+
+Mirrors Pydantic AI's retry wait policy: the RetryConfig honours the
+response ``Retry-After`` header and waits before the next attempt.
+
+    Args:
+        wait_after: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if wait_after:
+        return {"wait_after": True,
+                "reason": "retry wait honours the response Retry-After header before the next attempt"}
+    return {"wait_after": False,
+            "reason": "retry does not wait; the next attempt proceeds without a Retry-After wait"}
+
+
+
+def function_signature_decision(explicit: bool) -> Dict[str, object]:
+    """Decide the function_signature_decision decision.
+
+Mirrors Pydantic AI's function signature machinery: tools can carry an
+explicit ``FunctionSignature`` built from a JSON schema.
+
+    Args:
+        explicit: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if explicit:
+        return {"explicit_signature": True,
+                "reason": "explicit FunctionSignature built from the tool JSON schema"}
+    return {"explicit_signature": False,
+            "reason": "signature inferred from the Python callable annotations"}
+
+
+
+def fallback_rejection_decision(rejected: bool) -> Dict[str, object]:
+    """Decide the fallback_rejection_decision decision.
+
+Mirrors Pydantic AI's fallback chain: a rejected response raises
+``ResponseRejected`` and advances to the next model in the chain.
+
+    Args:
+        rejected: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if rejected:
+        return {"rejected": True,
+                "reason": "ResponseRejected raised; the fallback chain advances to the next model"}
+    return {"rejected": False,
+            "reason": "response accepted; the fallback chain does not advance"}
 
 
 # --- review -------------------------------------------------------------

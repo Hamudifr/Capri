@@ -48,6 +48,9 @@ __all__ = [
     "perplexity_decision",
     "task_reuse_decision", "solver_strategy_decision", "log_storage_decision",
     "InspectAIReview", "review_inspect_ai_code", "format_review",
+    "scoring_outcome_decision",
+    "metric_reducer_decision",
+    "standard_scorer_decision",
 ]
 
 AREA_TASK = "task"
@@ -684,6 +687,75 @@ def log_storage_decision(stored: bool) -> Dict[str, object]:
                 "reason": "eval log written; it is stored for debugging and analysis"}
     return {"stored": False,
             "reason": "eval log not written; there is no stored run record"}
+
+
+def scoring_outcome_decision(outcome: str) -> Dict[str, object]:
+    """Decide the scoring_outcome_decision decision.
+
+Mirrors Inspect AI's scoring policy: each sample resolves to one of
+three outcomes.
+
+    Args:
+        outcome: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "correct": "sample scored correct",
+        "incorrect": "sample scored incorrect",
+        "error": "sample ended in an error and is unscoreable",
+    }
+    key = outcome.strip().lower()
+    return {"outcome": key,
+            "reason": choices.get(key, "unrecognised outcome; treated as an error")}
+
+
+
+def metric_reducer_decision(reducer: str) -> Dict[str, object]:
+    """Decide the metric_reducer_decision decision.
+
+Mirrors Inspect AI's metrics: epoch results are reduced by a built-in
+reducer.
+
+    Args:
+        reducer: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "mean": "mean reducer averages epoch scores",
+        "max": "max reducer takes the best epoch score",
+        "last": "last reducer takes the final epoch score",
+    }
+    key = reducer.strip().lower()
+    return {"reducer": key,
+            "reason": choices.get(key, "unrecognised reducer; mean default")}
+
+
+
+def standard_scorer_decision(scorer: str) -> Dict[str, object]:
+    """Decide the standard_scorer_decision decision.
+
+Mirrors Inspect AI's standard scorers: built-in scorers such as exact
+match are provided.
+
+    Args:
+        scorer: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "exact_match": "exact_match standard scorer",
+        "contains": "contains standard scorer",
+        "regex": "regex standard scorer",
+    }
+    key = scorer.strip().lower()
+    return {"scorer": key,
+            "reason": choices.get(key, "unrecognised standard scorer; custom scorer used")}
+
 
 
 @dataclass(frozen=True)

@@ -241,3 +241,24 @@ def test_context_field_reference():
 
 def test_context_field_retrieved():
     assert m.context_field_decision("retrieved") == "retrieved"
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_evaluation_mode_decision():
+    assert m.evaluation_mode_decision(True)["async_mode"] is True
+
+def test_evaluation_mode_decision_off():
+    assert m.evaluation_mode_decision(False)["async_mode"] is False
+
+def test_dataset_schema_decision():
+    assert m.dataset_schema_decision(True)["multi_turn"] is True
+
+def test_dataset_schema_decision_off():
+    assert m.dataset_schema_decision(False)["multi_turn"] is False
+
+def test_metric_weight_decision():
+    assert m.metric_weight_decision(True)["weighted"] is True
+
+def test_metric_weight_decision_off():
+    assert m.metric_weight_decision(False)["weighted"] is False

@@ -47,6 +47,9 @@ __all__ = [
     "memory_identity_decision", "generalize_decision", "memory_frontmatter_decision",
     "deferred_knowledge_decision", "shared_memory_decision", "commit_message_decision",
     "LettaReview", "review_letta_code", "format_review",
+    "memory_constraint_decision",
+    "memfs_layout_decision",
+    "init_flow_decision",
 ]
 
 AREA_CORE = "core"
@@ -714,6 +717,73 @@ def commit_message_decision(committed: bool) -> Dict[str, object]:
                 "reason": "memory changes committed with a message; reasons and sources are recorded"}
     return {"committed": False,
             "reason": "memory changes not committed; reasons and sources are not recorded"}
+
+
+def memory_constraint_decision(constraint: str) -> Dict[str, object]:
+    """Decide the memory_constraint_decision decision.
+
+Mirrors Letta's memory constraints: file and core memory limits are
+enforced.
+
+    Args:
+        constraint: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "file_limit": "memory file limit enforced",
+        "core_limit": "core memory block limit enforced",
+    }
+    key = constraint.strip().lower()
+    return {"constraint": key,
+            "reason": choices.get(key, "unrecognised memory constraint; no limit applied")}
+
+
+
+def memfs_layout_decision(layout: str) -> Dict[str, object]:
+    """Decide the memfs_layout_decision decision.
+
+Mirrors Letta's memfs architecture: memory is laid out across core and
+deferred stores.
+
+    Args:
+        layout: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "core": "core memory layout for always-on facts",
+        "deferred": "deferred memory layout for progressive disclosure",
+    }
+    key = layout.strip().lower()
+    return {"layout": key,
+            "reason": choices.get(key, "unrecognised memfs layout; core default")}
+
+
+
+def init_flow_decision(flow: str) -> Dict[str, object]:
+    """Decide the init_flow_decision decision.
+
+Mirrors Letta's memory initialization: inspect, cohort and curate the
+approved history.
+
+    Args:
+        flow: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "inspect": "inspect existing memory and session data",
+        "cohort": "export and cohort the approved history",
+        "curate": "curate the results into memory",
+    }
+    key = flow.strip().lower()
+    return {"flow": key,
+            "reason": choices.get(key, "unrecognised init step; inspect first")}
+
 
 
 @dataclass(frozen=True)

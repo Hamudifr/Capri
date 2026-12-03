@@ -219,3 +219,28 @@ def test_converter_encoding():
 
 def test_converter_encoding_off():
     assert m.converter_encoding_decision(False)["encoded"] is False
+
+
+# --- Anvil standard round 5 (S802) -------------------
+
+def test_lazy_export_decision():
+    assert m.lazy_export_decision(True)["lazy"] is True
+
+def test_lazy_export_decision_off():
+    assert m.lazy_export_decision(False)["lazy"] is False
+
+def test_round_robin_decision():
+    assert m.round_robin_decision(True)["round_robin"] is True
+
+def test_round_robin_decision_off():
+    assert m.round_robin_decision(False)["round_robin"] is False
+
+def test_capability_policy_decision():
+    result = m.capability_policy_decision("sample")
+    assert result["policy"] == "sample"
+    assert "reason" in result
+
+def test_capability_policy_decision_default():
+    result = m.capability_policy_decision("unknown_xyz")
+    assert result["policy"] == "unknown_xyz"
+    assert "reason" in result
