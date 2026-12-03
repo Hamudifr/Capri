@@ -1,0 +1,282 @@
+"""Crawl4AI patterns core (S785).
+
+Deterministic, stdlib-only model of unclecode/crawl4ai — the
+Apache-2.0 crawler that turns web pages into clean Markdown for RAG,
+extracts structured JSON, searches the live web, and manages browsers
+and proxies. The adoptable deterministic core is the **classification,
+idiom selection, anti-pattern detection, review, and executable
+distillation** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (output_uncleaned, extraction_unstructured, search_unused,
+  browser_unmanaged, proxy_unmanaged, schema_unspecified);
+* ``output_kind_decision(goal)`` -> the crawl output kind (markdown/json);
+* ``extraction_decision(structured)`` -> the extraction decision;
+* ``search_decision(searched)`` -> the search decision;
+* ``browser_decision(managed)`` -> the browser-management decision;
+* ``proxy_decision(managed)`` -> the proxy-management decision;
+* ``schema_decision(schema)`` -> the schema decision;
+* ``Crawl4AIReview`` / ``review_crawl4ai_code(text)`` -> a deterministic
+  review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/crawl4ai/``): README,
+async_crawler_strategy, async_configs. Deterministic, offline,
+stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+    "AREA_OUTPUT", "AREA_EXTRACTION", "AREA_SEARCH", "AREA_BROWSER",
+    "AREA_PROXY", "AREA_SCHEMA",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "OUTPUT_KINDS",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "output_kind_decision", "extraction_decision", "search_decision",
+    "browser_decision", "proxy_decision", "schema_decision",
+    "Crawl4AIReview", "review_crawl4ai_code", "format_review",
+]
+
+AREA_OUTPUT = "output"
+AREA_EXTRACTION = "extraction"
+AREA_SEARCH = "search"
+AREA_BROWSER = "browser"
+AREA_PROXY = "proxy"
+AREA_SCHEMA = "schema"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_OUTPUT: "Output: turning crawled pages into clean Markdown for RAG or other LLM-ready output",
+    AREA_EXTRACTION: "Extraction: pulling structured JSON out of crawled pages",
+    AREA_SEARCH: "Search: searching the live web for URLs and content",
+    AREA_BROWSER: "Browser: managing the browser instances that fetch pages",
+    AREA_PROXY: "Proxy: managing proxies to route crawl requests",
+    AREA_SCHEMA: "Schema: specifying the structured extraction schema",
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_OUTPUT: "Crawl pages into clean, LLM-ready Markdown rather than raw HTML.",
+    AREA_EXTRACTION: "Extract structured JSON against a schema rather than free-form text.",
+    AREA_SEARCH: "Search the live web to discover URLs before crawling them.",
+    AREA_BROWSER: "Manage the browser instances that fetch and render pages.",
+    AREA_PROXY: "Manage proxies so crawl requests are routed and not blocked.",
+    AREA_SCHEMA: "Specify the extraction schema so structured output is well-defined.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "output_uncleaned": {
+        "description": "Crawled output that is raw HTML, not clean LLM-ready Markdown",
+        "affirm": r"crawled output as raw html|raw html output|output not cleaned to markdown",
+        "guard": r"clean markdown output|llm-ready markdown|cleaned markdown",
+    },
+    "extraction_unstructured": {
+        "description": "Extraction that returns free-form text instead of structured JSON",
+        "affirm": r"extraction as free-form text|unstructured extraction|extraction without structure",
+        "guard": r"structured json extraction|structured extraction|json extraction",
+    },
+    "search_unused": {
+        "description": "A crawl that does not search the web first, so URLs are not discovered",
+        "affirm": r"crawl with no search|search not used|urls not discovered by search",
+        "guard": r"search used|urls discovered by search|search-first crawl",
+    },
+    "browser_unmanaged": {
+        "description": "A crawl with no browser management, so pages are not rendered reliably",
+        "affirm": r"crawl with no browser management|browser not managed|unmanaged browser",
+        "guard": r"browser managed|browser instances managed|managed browser",
+    },
+    "proxy_unmanaged": {
+        "description": "A crawl with no proxy management, so requests are easily blocked",
+        "affirm": r"crawl with no proxy management|proxy not managed|unmanaged proxy",
+        "guard": r"proxy managed|proxies managed|managed proxy",
+    },
+    "schema_unspecified": {
+        "description": "Structured extraction with no schema, so the output shape is undefined",
+        "affirm": r"extraction with no schema|schema not specified|undefined extraction shape",
+        "guard": r"schema specified|extraction schema defined|schema-defined extraction",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+OUTPUT_KINDS = ("markdown", "json", "html")
+
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_SCHEMA, ("schema", "extraction schema", "structured shape", "json schema")),
+    (AREA_PROXY, ("proxy", "proxies", "proxy management", "proxy routing")),
+    (AREA_BROWSER, ("browser", "browsers", "browser management", "render pages")),
+    (AREA_SEARCH, ("search", "searching", "search the web", "discover urls", "live web")),
+    (AREA_EXTRACTION, ("extract", "extraction", "structured json", "structured data", "pull json")),
+    (AREA_OUTPUT, ("output", "markdown", "clean markdown", "llm-ready", "crawl output", "rag")),
+]
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a Crawl4AI pattern area, most-specific first.
+
+    Defaults to ``output`` — the central crawl activity — when no
+    keyword matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_OUTPUT
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_OUTPUT])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def output_kind_decision(goal: str) -> str:
+    """Decide the Crawl4AI output kind.
+
+    Mirrors Crawl4AI's output: markdown for RAG, json for structured
+    data.
+
+    Args:
+        goal: the crawl goal.
+
+    Returns:
+        One of the output kinds, defaulting to ``markdown``.
+    """
+    g = str(goal or "").strip().lower()
+    if "json" in g or "structured" in g:
+        return "json"
+    if "html" in g or "raw" in g:
+        return "html"
+    return "markdown"
+
+
+def extraction_decision(structured: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI extraction decision.
+
+    Mirrors Crawl4AI's extraction: pull structured JSON against a schema.
+
+    Args:
+        structured: whether structured extraction is used.
+
+    Returns:
+        A dict: ``{"structured", "reason"}``.
+    """
+    if structured:
+        return {"structured": True,
+                "reason": "structured JSON extracted against a schema"}
+    return {"structured": False,
+            "reason": "extraction is free-form text; output is unstructured"}
+
+
+def search_decision(searched: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI search decision.
+
+    Mirrors Crawl4AI's search: search the live web to discover URLs
+    before crawling.
+
+    Args:
+        searched: whether search is used first.
+
+    Returns:
+        A dict: ``{"searched", "reason"}``.
+    """
+    if searched:
+        return {"searched": True, "reason": "live web searched to discover URLs before crawling"}
+    return {"searched": False, "reason": "search not used; URLs are not discovered"}
+
+
+def browser_decision(managed: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI browser decision.
+
+    Mirrors Crawl4AI's browser management: browsers fetch and render
+    pages.
+
+    Args:
+        managed: whether the browser is managed.
+
+    Returns:
+        A dict: ``{"managed", "reason"}``.
+    """
+    if managed:
+        return {"managed": True, "reason": "browser instances managed for reliable fetching and rendering"}
+    return {"managed": False, "reason": "browser not managed; pages are not rendered reliably"}
+
+
+def proxy_decision(managed: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI proxy decision.
+
+    Mirrors Crawl4AI's proxy management: proxies route crawl requests.
+
+    Args:
+        managed: whether proxies are managed.
+
+    Returns:
+        A dict: ``{"managed", "reason"}``.
+    """
+    if managed:
+        return {"managed": True, "reason": "proxies managed so crawl requests are routed and not blocked"}
+    return {"managed": False, "reason": "proxy not managed; requests are easily blocked"}
+
+
+def schema_decision(schema: str) -> Dict[str, object]:
+    """Decide the Crawl4AI schema decision.
+
+    Mirrors Crawl4AI's extraction schema: the schema defines the
+    structured output shape.
+
+    Args:
+        schema: the schema name or definition.
+
+    Returns:
+        A dict: ``{"specified", "reason"}``.
+    """
+    s = str(schema or "").strip()
+    if not s:
+        return {"specified": False,
+                "reason": "no schema specified; the structured output shape is undefined"}
+    return {"specified": True,
+            "reason": f"schema {schema!r} specified; the structured output shape is defined"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Crawl4AIReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_crawl4ai_code(text: str) -> Crawl4AIReview:
+    """Review a Crawl4AI concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return Crawl4AIReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: Crawl4AIReview) -> str:
+    """Render a Crawl4AIReview as a short deterministic report."""
+    lines = [f"Crawl4AI review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

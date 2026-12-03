@@ -1,0 +1,93 @@
+"""Tests for the Docling patterns core (S784)."""
+import capri_runtime.docling_patterns as m
+
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_FORMATS, m.AREA_PDF, m.AREA_ORDER, m.AREA_REPRESENTATION,
+        m.AREA_EXPORTS, m.AREA_SECURITY,
+    }
+
+
+def test_classify_pattern_area_security():
+    assert m.classify_pattern_area("run parsing locally for sensitive data") == m.AREA_SECURITY
+
+
+def test_classify_pattern_area_pdf():
+    assert m.classify_pattern_area("pdf layout and table structure") == m.AREA_PDF
+
+
+def test_classify_pattern_area_formats_default():
+    assert m.classify_pattern_area("parse the document format") == m.AREA_FORMATS
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_EXPORTS) == m.IDIOMS[m.AREA_EXPORTS]
+
+
+def test_detect_anti_pattern_reading_order_lost():
+    hits = m.detect_anti_pattern("a document with lost reading order")
+    assert "reading_order_lost" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("reading order preserved")
+    assert "reading_order_lost" not in hits
+
+
+def test_detect_anti_pattern_pdf_layout_ignored():
+    hits = m.detect_anti_pattern("pdf parsed without layout")
+    assert "pdf_layout_ignored" in hits
+
+
+def test_detect_anti_pattern_sensitive_data_leaked():
+    hits = m.detect_anti_pattern("sensitive parsing that runs non-locally")
+    assert "sensitive_data_leaked" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "a normalized doclingdocument with preserved reading order and a markdown export")
+    assert hits == []
+
+
+def test_doc_format_supported():
+    result = m.doc_format_decision("pdf")
+    assert result["supported"] is True
+
+
+def test_doc_format_unsupported():
+    result = m.doc_format_decision("xyz")
+    assert result["supported"] is False
+
+
+def test_pdf_structure_decision():
+    assert m.pdf_structure_decision(True)["layout_aware"] is True
+
+
+def test_reading_order_decision():
+    assert m.reading_order_decision(False)["ordered"] is False
+
+
+def test_export_format_supported():
+    assert m.export_format_decision("markdown")["supported"] is True
+
+
+def test_export_format_unsupported():
+    assert m.export_format_decision("pdf")["supported"] is False
+
+
+def test_local_execution_decision():
+    assert m.local_execution_decision(True)["local"] is True
+
+
+def test_ocr_decision():
+    assert m.ocr_decision(True)["ocr"] is True
+
+
+def test_review_and_format():
+    review = m.review_docling_code("run parsing locally for sensitive data")
+    assert review.area == m.AREA_SECURITY
+    text = m.format_review(review)
+    assert "security" in text
+    assert "idiom" in text

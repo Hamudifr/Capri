@@ -1,0 +1,91 @@
+"""Tests for the Arize Phoenix patterns core (S783)."""
+import capri_runtime.arize_phoenix_patterns as m
+
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_TRACING, m.AREA_EVALS, m.AREA_DATASETS, m.AREA_EXPERIMENTS,
+        m.AREA_PROMPTS, m.AREA_PLAYGROUND,
+    }
+
+
+def test_classify_pattern_area_datasets():
+    assert m.classify_pattern_area("build versioned datasets of examples") == m.AREA_DATASETS
+
+
+def test_classify_pattern_area_playground():
+    assert m.classify_pattern_area("replay traced calls in the playground") == m.AREA_PLAYGROUND
+
+
+def test_classify_pattern_area_tracing_default():
+    assert m.classify_pattern_area("trace the runtime") == m.AREA_TRACING
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_EXPERIMENTS) == m.IDIOMS[m.AREA_EXPERIMENTS]
+
+
+def test_detect_anti_pattern_dataset_unversioned():
+    hits = m.detect_anti_pattern("an unversioned dataset")
+    assert "dataset_unversioned" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a versioned dataset")
+    assert "dataset_unversioned" not in hits
+
+
+def test_detect_anti_pattern_experiment_untracked():
+    hits = m.detect_anti_pattern("a change with no experiment tracking")
+    assert "experiment_untracked" in hits
+
+
+def test_detect_anti_pattern_trace_uninstrumented():
+    hits = m.detect_anti_pattern("runtime not traced")
+    assert "trace_uninstrumented" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "a traced runtime with a benchmarked eval, a versioned dataset and a tracked experiment")
+    assert hits == []
+
+
+def test_trace_kind_retrieval():
+    assert m.trace_kind_decision("retrieval") == "retrieval"
+
+
+def test_trace_kind_llm():
+    assert m.trace_kind_decision("llm") == "llm_call"
+
+
+def test_eval_kind_retrieval():
+    assert m.eval_kind_decision("retrieval eval") == "retrieval"
+
+
+def test_eval_kind_response():
+    assert m.eval_kind_decision("response eval") == "response"
+
+
+def test_dataset_version_decision():
+    assert m.dataset_version_decision(True)["versioned"] is True
+
+
+def test_experiment_decision():
+    assert m.experiment_decision(False)["tracked"] is False
+
+
+def test_prompt_version_decision():
+    assert m.prompt_version_decision(False)["versioned"] is False
+
+
+def test_playground_decision():
+    assert m.playground_decision(True)["used"] is True
+
+
+def test_review_and_format():
+    review = m.review_arize_phoenix_code("replay traced calls in the playground")
+    assert review.area == m.AREA_PLAYGROUND
+    text = m.format_review(review)
+    assert "playground" in text
+    assert "idiom" in text

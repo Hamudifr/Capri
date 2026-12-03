@@ -9384,6 +9384,45 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `playwright_patterns` — **Domain:** Interoperability
 **Description:** playwright_patterns core: Interoperability-layer discipline — MCP vs CLI+SKILLS interface choice, deterministic browser actions (navigate/click/fill/evaluate/snapshot), accessibility-snapshot over screenshots, host allowlists, origin allow/block lists (not a security boundary), and CLI skill install. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 52 Summary (S782–S786: Langfuse, Arize Phoenix, Docling, Crawl4AI, LlamaIndex — Execution/Observability layer complete)
+
+**Scope:** Deep-dived the final five repos of the expanded Capri capability-research programme — the **Execution / Observability** layer: **langfuse/langfuse** (AI observability & evals), **Arize-ai/phoenix** (AI observability), **docling-project/docling** (document processing), **unclecode/crawl4ai** (web crawling), and **run-llama/llama_index** (RAG/agent framework). Their reusable substance is a **execution/observability-layer discipline**: OpenTelemetry tracing and evaluation (Langfuse, Phoenix), document parsing with a unified representation and local execution (Docling), web crawling into LLM-ready output with browser/proxy management (Crawl4AI), and the ingestion→index→retrieval→synthesis RAG pipeline with tool-using agents (LlamaIndex). Adapted as S782–S786. **The Execution/Observability layer is complete, and the entire five-layer research programme (Intelligence, Memory, Evaluation, Interoperability, Execution/Observability) plus the skill repos is now adapted.**
+
+**Modules:**
+- **S782 Langfuse** — `langfuse_patterns.py` (new): 6 areas (tracing, evals, prompts, costs, alerts, gateway), 6 idioms, 6 anti-patterns (trace_uninstrumented, eval_unscored, prompt_unversioned, cost_untracked, alert_unconfigured, gateway_unguarded), distillations `trace_kind_decision()` (llm_call/retrieval/embedding/agent_action/tool_call), `eval_method_decision()` (llm_judge/code/user_feedback/manual_label), `prompt_version_decision()`, `cost_decision()`, `alert_decision()`, `gateway_decision()`.
+- **S783 Arize Phoenix** — `arize_phoenix_patterns.py` (new): 6 areas (tracing, evals, datasets, experiments, prompts, playground), 6 idioms, 6 anti-patterns (trace_uninstrumented, eval_unscored, dataset_unversioned, experiment_untracked, prompt_unversioned, playground_unused), distillations `trace_kind_decision()`, `eval_kind_decision()` (response/retrieval), `dataset_version_decision()`, `experiment_decision()`, `prompt_version_decision()`, `playground_decision()`.
+- **S784 Docling** — `docling_patterns.py` (new): 6 areas (formats, pdf, order, representation, exports, security), 6 idioms, 6 anti-patterns (format_unhandled, pdf_layout_ignored, reading_order_lost, document_unrepresented, export_unmapped, sensitive_data_leaked), distillations `doc_format_decision()`, `pdf_structure_decision()`, `reading_order_decision()`, `export_format_decision()`, `local_execution_decision()`, `ocr_decision()`.
+- **S785 Crawl4AI** — `crawl4ai_patterns.py` (new): 6 areas (output, extraction, search, browser, proxy, schema), 6 idioms, 6 anti-patterns (output_uncleaned, extraction_unstructured, search_unused, browser_unmanaged, proxy_unmanaged, schema_unspecified), distillations `output_kind_decision()` (markdown/json/html), `extraction_decision()`, `search_decision()`, `browser_decision()`, `proxy_decision()`, `schema_decision()`.
+- **S786 LlamaIndex** — `llamaindex_patterns.py` (new): 6 areas (ingestion, chunking, indexing, retrieval, synthesis, agents), 6 idioms, 6 anti-patterns (chunk_unsized, index_unbuilt, retrieval_ungrounded, synthesis_unreferenced, agent_toolless, integration_unpinned), distillations `ingestion_step_decision()` (load/parse/transform/chunk/index), `chunk_strategy_decision()` (size/structure/sentence/recursive/semantic), `index_decision()`, `retrieval_decision()`, `synthesis_decision()`, `agent_tool_decision()`.
+
+**Tests:** 20/20 Langfuse, 19/19 Arize Phoenix, 19/19 Docling, 19/19 Crawl4AI, 21/21 LlamaIndex — all PASS.
+
+**Registry:** `capability_registry.py` 471 → **476** (net-new Langfuse, Arize Phoenix, Docling, Crawl4AI, LlamaIndex entries).
+
+**Source preserved:** `skills/langfuse/`, `skills/arize-phoenix/`, `skills/docling/`, `skills/crawl4ai/`, `skills/llamaindex/`. Verbatim. Engines not reproduced.
+
+**Docs:** this batch's S782–S786 sections above; `docs/LEARNINGS.md` LL-271–LL-275.
+
+### Langfuse (S782)
+**Module:** `langfuse_patterns` — **Domain:** Observability
+**Description:** langfuse_patterns core: Execution/Observability-layer discipline — OpenTelemetry traces (llm_call/retrieval/embedding/agent_action), evaluation methods (llm_judge/code/user_feedback/manual_label), versioned prompt management, cost tracking, alerts, and an AI gateway that centralizes credentials. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Arize Phoenix (S783)
+**Module:** `arize_phoenix_patterns` — **Domain:** Observability
+**Description:** arize_phoenix_patterns core: Execution/Observability-layer discipline — OpenTelemetry tracing, response/retrieval LLM evals, versioned datasets, experiment tracking, prompt version control, and a playground for replaying traced calls. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Docling (S784)
+**Module:** `docling_patterns` — **Domain:** Execution
+**Description:** docling_patterns core: Execution/Observability-layer discipline — format parsing (PDF/DOCX/PPTX/XLSX/HTML/EPUB/image/audio), advanced PDF layout/table/formula understanding, reading-order preservation, the unified DoclingDocument representation, export formats (Markdown/HTML/JSON/DocTags), OCR, and local execution for sensitive data. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Crawl4AI (S785)
+**Module:** `crawl4ai_patterns` — **Domain:** Execution
+**Description:** crawl4ai_patterns core: Execution/Observability-layer discipline — clean Markdown output for RAG, structured JSON extraction against a schema, live-web search, browser management, proxy management, and output-kind selection. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### LlamaIndex (S786)
+**Module:** `llamaindex_patterns` — **Domain:** Execution
+**Description:** llamaindex_patterns core: Execution/Observability-layer discipline — the ingestion pipeline (load/parse/transform/chunk/index), chunk strategies (size/structure/sentence/recursive/semantic), index building, grounded retrieval, referenced synthesis, and tool-using agents. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

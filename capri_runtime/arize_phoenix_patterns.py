@@ -1,0 +1,291 @@
+"""Arize Phoenix patterns core (S783).
+
+Deterministic, stdlib-only model of Arize-ai/phoenix — the open-source
+AI observability platform for experimentation, evaluation, and
+troubleshooting: OpenTelemetry-based tracing, LLM evaluations, versioned
+datasets, experiments, a prompt playground, and prompt management. The
+adoptable deterministic core is the **classification, idiom selection,
+anti-pattern detection, review, and executable distillation**
+machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (trace_uninstrumented, eval_unscored, dataset_unversioned,
+  experiment_untracked, prompt_unversioned, playground_unused);
+* ``trace_kind_decision(op)`` -> the Phoenix trace operation kind;
+* ``eval_kind_decision(kind)`` -> the Phoenix eval kind (response/retrieval);
+* ``dataset_version_decision(versioned)`` -> the dataset decision;
+* ``experiment_decision(tracked)`` -> the experiment decision;
+* ``prompt_version_decision(versioned)`` -> the prompt decision;
+* ``playground_decision(used)`` -> the playground decision;
+* ``ArizePhoenixReview`` / ``review_arize_phoenix_code(text)`` -> a
+  deterministic review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/arize-phoenix/``): README.
+Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+    "AREA_TRACING", "AREA_EVALS", "AREA_DATASETS", "AREA_EXPERIMENTS",
+    "AREA_PROMPTS", "AREA_PLAYGROUND",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "TRACE_OPS", "EVAL_KINDS",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "trace_kind_decision", "eval_kind_decision", "dataset_version_decision",
+    "experiment_decision", "prompt_version_decision", "playground_decision",
+    "ArizePhoenixReview", "review_arize_phoenix_code", "format_review",
+]
+
+AREA_TRACING = "tracing"
+AREA_EVALS = "evals"
+AREA_DATASETS = "datasets"
+AREA_EXPERIMENTS = "experiments"
+AREA_PROMPTS = "prompts"
+AREA_PLAYGROUND = "playground"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_TRACING: "Tracing: OpenTelemetry-based instrumentation that traces the LLM application runtime",
+    AREA_EVALS: "Evals: LLM-based response and retrieval evaluations that benchmark application performance",
+    AREA_DATASETS: "Datasets: versioned datasets of examples for experimentation, evaluation and fine-tuning",
+    AREA_EXPERIMENTS: "Experiments: tracking and evaluating changes to prompts, LLMs and retrieval",
+    AREA_PROMPTS: "Prompts: version-controlled, tagged prompt management",
+    AREA_PLAYGROUND: "Playground: optimizing prompts, comparing models, adjusting parameters and replaying traced calls",
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_TRACING: "Instrument the application with OpenTelemetry traces so the runtime is traceable.",
+    AREA_EVALS: "Benchmark performance with response and retrieval LLM evals.",
+    AREA_DATASETS: "Build versioned datasets of examples to drive experimentation and evaluation.",
+    AREA_EXPERIMENTS: "Track each change to prompts, LLMs and retrieval as an experiment.",
+    AREA_PROMPTS: "Manage prompts under version control with tagging so changes are systematic.",
+    AREA_PLAYGROUND: "Iterate on prompts and models in the playground and replay traced calls to debug.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "trace_uninstrumented": {
+        "description": "An application with no OpenTelemetry tracing, so the runtime is not observable",
+        "affirm": r"application with no tracing|uninstrumented application|runtime not traced|no opentelemetry tracing",
+        "guard": r"application traced|opentelemetry instrumentation|runtime traced",
+    },
+    "eval_unscored": {
+        "description": "A traced call with no evaluation, so performance is not benchmarked",
+        "affirm": r"call with no evaluation|trace not benchmarked|unscored call|no eval on the call",
+        "guard": r"call evaluated|call benchmarked|eval on the call",
+    },
+    "dataset_unversioned": {
+        "description": "A dataset with no versioning, so example changes are not tracked",
+        "affirm": r"dataset with no version|unversioned dataset|dataset not versioned",
+        "guard": r"dataset is versioned|dataset version-controlled|versioned dataset present",
+    },
+    "experiment_untracked": {
+        "description": "A change to prompts or models with no experiment tracking, so it is not compared",
+        "affirm": r"change with no experiment tracking|experiment not tracked|untracked change",
+        "guard": r"experiment tracked|change tracked as an experiment",
+    },
+    "prompt_unversioned": {
+        "description": "A prompt with no version control, so prompt changes are not systematic",
+        "affirm": r"prompt with no version control|unversioned prompt|prompt not under version control",
+        "guard": r"prompt versioned|version-controlled prompt|prompt under version control",
+    },
+    "playground_unused": {
+        "description": "Traced calls that are not replayed in the playground, so they are not debugged",
+        "affirm": r"traced calls not replayed|playground not used|calls not debugged in the playground",
+        "guard": r"calls replayed in the playground|playground used|calls debugged in the playground",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+TRACE_OPS = ("llm_call", "retrieval", "embedding", "agent_action", "tool_call")
+EVAL_KINDS = ("response", "retrieval")
+
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_PLAYGROUND, ("playground", "replay", "compare models", "adjust parameters")),
+    (AREA_DATASETS, ("dataset", "datasets", "versioned examples", "fine-tuning examples")),
+    (AREA_EXPERIMENTS, ("experiment", "experiments", "track changes", "compare prompt changes")),
+    (AREA_PROMPTS, ("prompt management", "prompt", "prompts", "version control", "tagging")),
+    (AREA_EVALS, ("eval", "evals", "evaluation", "benchmark", "response eval", "retrieval eval")),
+    (AREA_TRACING, ("trace", "traces", "tracing", "opentelemetry", "instrument", "runtime")),
+]
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a Phoenix pattern area, most-specific first.
+
+    Defaults to ``tracing`` — the foundational observability activity —
+    when no keyword matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_TRACING
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_TRACING])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def trace_kind_decision(op: str) -> str:
+    """Decide the Phoenix trace operation kind.
+
+    Mirrors Phoenix's OpenTelemetry traces: llm_call, retrieval,
+    embedding, agent_action, tool_call.
+
+    Args:
+        op: the operation to trace.
+
+    Returns:
+        One of the trace ops, defaulting to ``llm_call``.
+    """
+    o = str(op or "").strip().lower()
+    if "retriev" in o:
+        return "retrieval"
+    if "embed" in o:
+        return "embedding"
+    if "agent" in o:
+        return "agent_action"
+    if "tool" in o:
+        return "tool_call"
+    return "llm_call"
+
+
+def eval_kind_decision(kind: str) -> str:
+    """Decide the Phoenix eval kind.
+
+    Mirrors Phoenix's LLM evals: response evals and retrieval evals.
+
+    Args:
+        kind: the eval kind description.
+
+    Returns:
+        ``"response"`` or ``"retrieval"``.
+    """
+    k = str(kind or "").strip().lower()
+    if "retriev" in k:
+        return "retrieval"
+    return "response"
+
+
+def dataset_version_decision(versioned: bool) -> Dict[str, object]:
+    """Decide the Phoenix dataset decision.
+
+    Mirrors Phoenix's datasets: versioned datasets of examples.
+
+    Args:
+        versioned: whether the dataset is versioned.
+
+    Returns:
+        A dict: ``{"versioned", "reason"}``.
+    """
+    if versioned:
+        return {"versioned": True,
+                "reason": "dataset is versioned; example changes are tracked"}
+    return {"versioned": False,
+            "reason": "dataset is not versioned; example changes are not tracked"}
+
+
+def experiment_decision(tracked: bool) -> Dict[str, object]:
+    """Decide the Phoenix experiment decision.
+
+    Mirrors Phoenix's experiments: changes to prompts, LLMs and
+    retrieval are tracked as experiments.
+
+    Args:
+        tracked: whether the change is tracked as an experiment.
+
+    Returns:
+        A dict: ``{"tracked", "reason"}``.
+    """
+    if tracked:
+        return {"tracked": True,
+                "reason": "change tracked as an experiment for comparison"}
+    return {"tracked": False,
+            "reason": "change not tracked; it is not compared against a baseline"}
+
+
+def prompt_version_decision(versioned: bool) -> Dict[str, object]:
+    """Decide the Phoenix prompt decision.
+
+    Mirrors Phoenix's prompt management: prompts are version-controlled
+    with tagging.
+
+    Args:
+        versioned: whether the prompt is version-controlled.
+
+    Returns:
+        A dict: ``{"versioned", "reason"}``.
+    """
+    if versioned:
+        return {"versioned": True,
+                "reason": "prompt is version-controlled with tagging; changes are systematic"}
+    return {"versioned": False,
+            "reason": "prompt is not version-controlled; changes are not systematic"}
+
+
+def playground_decision(used: bool) -> Dict[str, object]:
+    """Decide the Phoenix playground decision.
+
+    Mirrors Phoenix's playground: traced calls are replayed to debug,
+    prompts optimized, models compared.
+
+    Args:
+        used: whether the playground is used.
+
+    Returns:
+        A dict: ``{"used", "reason"}``.
+    """
+    if used:
+        return {"used": True,
+                "reason": "playground used to optimize prompts, compare models and replay traced calls"}
+    return {"used": False,
+            "reason": "playground not used; traced calls are not replayed or debugged"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ArizePhoenixReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_arize_phoenix_code(text: str) -> ArizePhoenixReview:
+    """Review a Phoenix concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return ArizePhoenixReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: ArizePhoenixReview) -> str:
+    """Render an ArizePhoenixReview as a short deterministic report."""
+    lines = [f"Arize Phoenix review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

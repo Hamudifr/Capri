@@ -1,0 +1,95 @@
+"""Tests for the Crawl4AI patterns core (S785)."""
+import capri_runtime.crawl4ai_patterns as m
+
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_OUTPUT, m.AREA_EXTRACTION, m.AREA_SEARCH, m.AREA_BROWSER,
+        m.AREA_PROXY, m.AREA_SCHEMA,
+    }
+
+
+def test_classify_pattern_area_proxy():
+    assert m.classify_pattern_area("manage proxies for the crawl") == m.AREA_PROXY
+
+
+def test_classify_pattern_area_schema():
+    assert m.classify_pattern_area("specify the extraction schema") == m.AREA_SCHEMA
+
+
+def test_classify_pattern_area_output_default():
+    assert m.classify_pattern_area("crawl output to markdown") == m.AREA_OUTPUT
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_BROWSER) == m.IDIOMS[m.AREA_BROWSER]
+
+
+def test_detect_anti_pattern_output_uncleaned():
+    hits = m.detect_anti_pattern("crawled output as raw html")
+    assert "output_uncleaned" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("clean markdown output")
+    assert "output_uncleaned" not in hits
+
+
+def test_detect_anti_pattern_proxy_unmanaged():
+    hits = m.detect_anti_pattern("crawl with no proxy management")
+    assert "proxy_unmanaged" in hits
+
+
+def test_detect_anti_pattern_schema_unspecified():
+    hits = m.detect_anti_pattern("extraction with no schema")
+    assert "schema_unspecified" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "clean markdown output with a specified schema, managed browser and managed proxy")
+    assert hits == []
+
+
+def test_output_kind_markdown():
+    assert m.output_kind_decision("markdown for rag") == "markdown"
+
+
+def test_output_kind_json():
+    assert m.output_kind_decision("structured json") == "json"
+
+
+def test_output_kind_html():
+    assert m.output_kind_decision("raw html") == "html"
+
+
+def test_extraction_decision():
+    assert m.extraction_decision(True)["structured"] is True
+
+
+def test_search_decision():
+    assert m.search_decision(False)["searched"] is False
+
+
+def test_browser_decision():
+    assert m.browser_decision(True)["managed"] is True
+
+
+def test_proxy_decision():
+    assert m.proxy_decision(False)["managed"] is False
+
+
+def test_schema_decision_empty():
+    assert m.schema_decision("")["specified"] is False
+
+
+def test_schema_decision_specified():
+    assert m.schema_decision("product")["specified"] is True
+
+
+def test_review_and_format():
+    review = m.review_crawl4ai_code("manage proxies for the crawl")
+    assert review.area == m.AREA_PROXY
+    text = m.format_review(review)
+    assert "proxy" in text
+    assert "idiom" in text

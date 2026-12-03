@@ -1,0 +1,292 @@
+"""LlamaIndex patterns core (S786).
+
+Deterministic, stdlib-only model of run-llama/llama_index — the
+open-source framework for building agentic applications and RAG: an
+ingestion pipeline (parsing, chunking, transformation, indexing), a
+query engine (retrieval, synthesis), agents, and a plugin ecosystem.
+The adoptable deterministic core is the **classification, idiom
+selection, anti-pattern detection, review, and executable distillation**
+machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (chunk_unsized, index_unbuilt, retrieval_ungrounded,
+  synthesis_unreferenced, agent_toolless, integration_unpinned);
+* ``ingestion_step_decision(step)`` -> the ingestion pipeline step;
+* ``chunk_strategy_decision(strategy)`` -> the chunking strategy;
+* ``index_decision(indexed)`` -> the index decision;
+* ``retrieval_decision(grounded)`` -> the retrieval decision;
+* ``synthesis_decision(referenced)`` -> the synthesis decision;
+* ``agent_tool_decision(tooled)`` -> the agent-tool decision;
+* ``LlamaIndexReview`` / ``review_llamaindex_code(text)`` -> a
+  deterministic review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/llamaindex/``): README.
+Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+    "AREA_INGESTION", "AREA_CHUNKING", "AREA_INDEXING", "AREA_RETRIEVAL",
+    "AREA_SYNTHESIS", "AREA_AGENTS",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "INGESTION_STEPS", "CHUNK_STRATEGIES",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "ingestion_step_decision", "chunk_strategy_decision", "index_decision",
+    "retrieval_decision", "synthesis_decision", "agent_tool_decision",
+    "LlamaIndexReview", "review_llamaindex_code", "format_review",
+]
+
+AREA_INGESTION = "ingestion"
+AREA_CHUNKING = "chunking"
+AREA_INDEXING = "indexing"
+AREA_RETRIEVAL = "retrieval"
+AREA_SYNTHESIS = "synthesis"
+AREA_AGENTS = "agents"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_INGESTION: "Ingestion: the pipeline that loads documents (parsing) into the index",
+    AREA_CHUNKING: "Chunking: splitting documents into indexable chunks with a strategy",
+    AREA_INDEXING: "Indexing: building the vector/structured index over the chunks",
+    AREA_RETRIEVAL: "Retrieval: fetching the relevant chunks for a query",
+    AREA_SYNTHESIS: "Synthesis: composing the retrieved chunks into a grounded answer",
+    AREA_AGENTS: "Agents: tool-using agents built on the index and query engine",
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_INGESTION: "Parse documents through the ingestion pipeline before indexing.",
+    AREA_CHUNKING: "Chunk documents with a strategy (size, structure) that fits the retrieval.",
+    AREA_INDEXING: "Build the index over the chunks so retrieval has something to fetch.",
+    AREA_RETRIEVAL: "Retrieve the relevant chunks so synthesis is grounded in context.",
+    AREA_SYNTHESIS: "Synthesize the answer from the retrieved chunks, referencing them.",
+    AREA_AGENTS: "Give agents tools over the index and query engine so they can act.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "chunk_unsized": {
+        "description": "Documents chunked with no strategy, so chunks are ill-suited for retrieval",
+        "affirm": r"documents chunked with no strategy|chunking without a strategy|unsized chunks",
+        "guard": r"chunking with a strategy|chunk strategy defined|sized chunks",
+    },
+    "index_unbuilt": {
+        "description": "Chunks that are not indexed, so retrieval has nothing to fetch",
+        "affirm": r"chunks not indexed|index not built|no index over the chunks",
+        "guard": r"chunks indexed|index built|index over the chunks",
+    },
+    "retrieval_ungrounded": {
+        "description": "A query answered without retrieving chunks, so the answer is ungrounded",
+        "affirm": r"query answered without retrieval|no retrieval for the query|answer not grounded in retrieval",
+        "guard": r"query with retrieval|retrieval grounds the answer|grounded in retrieved chunks",
+    },
+    "synthesis_unreferenced": {
+        "description": "A synthesized answer with no reference to the retrieved chunks, so it is untraceable",
+        "affirm": r"answer with no reference to chunks|synthesis not referenced|unreferenced synthesis",
+        "guard": r"answer references the chunks|synthesis referenced|grounded synthesis",
+    },
+    "agent_toolless": {
+        "description": "An agent with no tools over the index, so it cannot act on the data",
+        "affirm": r"agent with no tools|agent without tools|toolless agent",
+        "guard": r"agent with tools|tools over the index|agent tooled",
+    },
+    "integration_unpinned": {
+        "description": "An integration or plugin with no pinned version, so the pipeline is not reproducible",
+        "affirm": r"integration with no pinned version|unpinned integration|plugin not pinned",
+        "guard": r"pinned integration|version-pinned plugin|integration pinned",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+INGESTION_STEPS = ("load", "parse", "transform", "chunk", "index")
+CHUNK_STRATEGIES = ("size", "structure", "sentence", "recursive", "semantic")
+
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_AGENTS, ("agent", "agents", "tool", "tools", "act on the data")),
+    (AREA_SYNTHESIS, ("synthesis", "synthesize", "compose", "answer", "reference the chunks")),
+    (AREA_RETRIEVAL, ("retrieve", "retrieval", "fetch chunks", "relevant chunks", "grounded in context")),
+    (AREA_INDEXING, ("index", "indexing", "build the index", "vector index", "index over chunks")),
+    (AREA_CHUNKING, ("chunk", "chunking", "chunk strategy", "split documents", "chunk size")),
+    (AREA_INGESTION, ("ingest", "ingestion", "parse", "parsing", "load documents", "pipeline")),
+]
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a LlamaIndex pattern area, most-specific first.
+
+    Defaults to ``ingestion`` — the foundational pipeline activity —
+    when no keyword matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_INGESTION
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_INGESTION])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def ingestion_step_decision(step: str) -> str:
+    """Decide the LlamaIndex ingestion step.
+
+    Mirrors LlamaIndex's ingestion pipeline: load, parse, transform,
+    chunk, index.
+
+    Args:
+        step: the ingestion step description.
+
+    Returns:
+        One of the ingestion steps, defaulting to ``parse``.
+    """
+    s = str(step or "").strip().lower()
+    if "load" in s:
+        return "load"
+    if "parse" in s:
+        return "parse"
+    if "transform" in s or "clean" in s or "normalize" in s:
+        return "transform"
+    if "index" in s:
+        return "index"
+    if "chunk" in s or "split" in s:
+        return "chunk"
+    return "parse"
+
+
+def chunk_strategy_decision(strategy: str) -> str:
+    """Decide the LlamaIndex chunk strategy.
+
+    Mirrors LlamaIndex's chunking: size, structure, sentence, recursive,
+    semantic.
+
+    Args:
+        strategy: the chunking strategy description.
+
+    Returns:
+        One of the chunk strategies, defaulting to ``size``.
+    """
+    s = str(strategy or "").strip().lower()
+    if "structure" in s or "structure-aware" in s:
+        return "structure"
+    if "sentence" in s:
+        return "sentence"
+    if "recursive" in s:
+        return "recursive"
+    if "semantic" in s:
+        return "semantic"
+    return "size"
+
+
+def index_decision(indexed: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex index decision.
+
+    Mirrors LlamaIndex's indexing: the index is built over the chunks.
+
+    Args:
+        indexed: whether the index is built.
+
+    Returns:
+        A dict: ``{"indexed", "reason"}``.
+    """
+    if indexed:
+        return {"indexed": True, "reason": "index built over the chunks; retrieval has something to fetch"}
+    return {"indexed": False, "reason": "index not built; retrieval has nothing to fetch"}
+
+
+def retrieval_decision(grounded: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex retrieval decision.
+
+    Mirrors LlamaIndex's retrieval: the query is answered from retrieved
+    chunks.
+
+    Args:
+        grounded: whether retrieval grounds the answer.
+
+    Returns:
+        A dict: ``{"grounded", "reason"}``.
+    """
+    if grounded:
+        return {"grounded": True, "reason": "query answered from retrieved chunks; grounded in context"}
+    return {"grounded": False, "reason": "query answered without retrieval; the answer is ungrounded"}
+
+
+def synthesis_decision(referenced: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex synthesis decision.
+
+    Mirrors LlamaIndex's synthesis: the answer is composed from the
+    retrieved chunks and references them.
+
+    Args:
+        referenced: whether the synthesis references the chunks.
+
+    Returns:
+        A dict: ``{"referenced", "reason"}``.
+    """
+    if referenced:
+        return {"referenced": True, "reason": "answer synthesized from the chunks, referencing them"}
+    return {"referenced": False, "reason": "answer synthesized with no reference to the chunks; untraceable"}
+
+
+def agent_tool_decision(tooled: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex agent-tool decision.
+
+    Mirrors LlamaIndex's agents: agents are given tools over the index
+    and query engine.
+
+    Args:
+        tooled: whether the agent is given tools.
+
+    Returns:
+        A dict: ``{"tooled", "reason"}``.
+    """
+    if tooled:
+        return {"tooled": True, "reason": "agent given tools over the index and query engine"}
+    return {"tooled": False, "reason": "agent has no tools; it cannot act on the data"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class LlamaIndexReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_llamaindex_code(text: str) -> LlamaIndexReview:
+    """Review a LlamaIndex concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return LlamaIndexReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: LlamaIndexReview) -> str:
+    """Render a LlamaIndexReview as a short deterministic report."""
+    lines = [f"LlamaIndex review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

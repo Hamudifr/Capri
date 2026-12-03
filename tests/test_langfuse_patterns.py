@@ -1,0 +1,95 @@
+"""Tests for the Langfuse patterns core (S782)."""
+import capri_runtime.langfuse_patterns as m
+
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_TRACING, m.AREA_EVALS, m.AREA_PROMPTS, m.AREA_COSTS,
+        m.AREA_ALERTS, m.AREA_GATEWAY,
+    }
+
+
+def test_classify_pattern_area_alerts():
+    assert m.classify_pattern_area("configure alerts over latency") == m.AREA_ALERTS
+
+
+def test_classify_pattern_area_tracing_default():
+    assert m.classify_pattern_area("a trace of the llm call") == m.AREA_TRACING
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_GATEWAY) == m.IDIOMS[m.AREA_GATEWAY]
+
+
+def test_detect_anti_pattern_trace_uninstrumented():
+    hits = m.detect_anti_pattern("an ai call with no trace")
+    assert "trace_uninstrumented" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a traced call")
+    assert "trace_uninstrumented" not in hits
+
+
+def test_detect_anti_pattern_cost_untracked():
+    hits = m.detect_anti_pattern("ai spend with no cost tracking")
+    assert "cost_untracked" in hits
+
+
+def test_detect_anti_pattern_gateway_unguarded():
+    hits = m.detect_anti_pattern("model calls bypassing the gateway")
+    assert "gateway_unguarded" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "a traced call with a scored eval, a versioned prompt, tracked cost and alerts")
+    assert hits == []
+
+
+def test_trace_kind_retrieval():
+    assert m.trace_kind_decision("retrieval step") == "retrieval"
+
+
+def test_trace_kind_llm():
+    assert m.trace_kind_decision("llm model call") == "llm_call"
+
+
+def test_trace_kind_agent():
+    assert m.trace_kind_decision("agent action") == "agent_action"
+
+
+def test_eval_method_judge():
+    assert m.eval_method_decision("llm judge") == "llm_judge"
+
+
+def test_eval_method_code():
+    assert m.eval_method_decision("code check") == "code"
+
+
+def test_eval_method_user_feedback():
+    assert m.eval_method_decision("user feedback") == "user_feedback"
+
+
+def test_prompt_version_decision():
+    assert m.prompt_version_decision(True)["versioned"] is True
+
+
+def test_cost_decision():
+    assert m.cost_decision(False)["tracked"] is False
+
+
+def test_alert_decision():
+    assert m.alert_decision(True)["alerted"] is True
+
+
+def test_gateway_decision():
+    assert m.gateway_decision(False)["guarded"] is False
+
+
+def test_review_and_format():
+    review = m.review_langfuse_code("configure alerts over latency")
+    assert review.area == m.AREA_ALERTS
+    text = m.format_review(review)
+    assert "alerts" in text
+    assert "idiom" in text

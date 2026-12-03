@@ -8851,3 +8851,73 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Origin lists are not security boundaries.** `origin_boundary_decision()` and `origin_as_boundary` capture Playwright's explicit caveat: origin allow/block lists do **not** serve as a security boundary and do not affect redirects. `host_allow_decision()` handles the host allowlist, which is the real restriction. This is the same "do not trust the boundary" discipline as A2A's host-enforced trust (S780).
 
 **Status:** Complete — S781 Playwright (6 areas + 6 distillations, 26/26 tests); registry 470 → 471; source `skills/playwright/`; docs (CAPABILITIES.md S781 + Batch 51, LEARNINGS.md LL-270). The Interoperability layer is at two of three repos (A2A, Playwright; the MCP/CLI distinction is covered; the layer's remaining repos are part of the broader MCP tooling discussion).
+
+## LL-271 — Batch 52 (S782): Langfuse and the Full-Lifecycle Observability Discipline
+
+**What was done:** Deep-dived **langfuse/langfuse** — the open-source AI engineering platform for agent evals and observability — as the first repo of the **Execution/Observability** layer of the expanded Capri capability-research programme.
+
+**The module:** `langfuse_patterns.py` (S782) — 6 areas (tracing, evals, prompts, costs, alerts, gateway), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `trace_kind_decision()` (llm_call/retrieval/embedding/agent_action/tool_call), `eval_method_decision()` (llm_judge/code/user_feedback/manual_label), `prompt_version_decision()`, `cost_decision()`, `alert_decision()`, `gateway_decision()`. 20/20 tests. Registry 471 → 472.
+
+**Key takeaways:**
+
+1. **Observability is a full lifecycle, not just tracing.** Langfuse's discipline spans tracing → evaluation → prompt management → cost → alerts → gateway. The module captures that tracing alone is insufficient; the value is realized when traces are scored, prompts versioned, costs tracked, and regressions alerted.
+2. **The gateway centralizes the trust boundary.** `gateway_decision()` and `gateway_unguarded` capture that routing model calls through one endpoint centralizes credentials and approvals — the same "centralize the boundary" discipline as the registry cap and the host-enforced trust in A2A (S780).
+3. **Evaluation methods are reusable across the observability layer.** `eval_method_decision()` (llm_judge/code/user_feedback/manual_label) complements Promptfoo's assertion kinds (S776) and Ragas' metric engines (S779) — a shared evaluation vocabulary across the stack.
+
+**Status:** Complete — S782 Langfuse (6 areas + 6 distillations, 20/20 tests); registry 471 → 472; source `skills/langfuse/`; docs (CAPABILITIES.md S782 + Batch 52, LEARNINGS.md LL-271).
+
+## LL-272 — Batch 52 (S783): Arize Phoenix and the Experiment-Tracking Discipline
+
+**What was done:** Deep-dived **Arize-ai/phoenix** — the open-source AI observability platform for experimentation, evaluation, and troubleshooting — as the second repo of the **Execution/Observability** layer.
+
+**The module:** `arize_phoenix_patterns.py` (S783) — 6 areas (tracing, evals, datasets, experiments, prompts, playground), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `trace_kind_decision()`, `eval_kind_decision()` (response/retrieval), `dataset_version_decision()`, `experiment_decision()`, `prompt_version_decision()`, `playground_decision()`. 19/19 tests. Registry 472 → 473.
+
+**Key takeaways:**
+
+1. **Experiment tracking is the comparison discipline.** `experiment_decision()` and `experiment_untracked` capture that each change to prompts, LLMs or retrieval must be tracked as an experiment against a baseline — the same comparison discipline as the memory competition (S772–S775) and DSPy's validation split (S766).
+2. **Datasets and experiments are a paired contract.** `dataset_version_decision()` (versioned datasets) feeds `experiment_decision()` — a versioned dataset is the baseline for experiments. This mirrors the probe/detector pairing in Garak (S778).
+3. **The playground closes the loop.** `playground_decision()` and `playground_unused` capture that traced calls must be replayed in the playground to debug — the same "close the loop" discipline as Ragas' feedback loop (S779) and Langfuse's evals (S782).
+
+**Status:** Complete — S783 Arize Phoenix (6 areas + 6 distillations, 19/19 tests); registry 472 → 473; source `skills/arize-phoenix/`; docs (CAPABILITIES.md S783 + Batch 52, LEARNINGS.md LL-272).
+
+## LL-273 — Batch 52 (S784): Docling and the Unified-Representation Discipline
+
+**What was done:** Deep-dived **docling-project/docling** — the document-processing toolkit that parses diverse formats with advanced PDF understanding and a unified DoclingDocument representation — as the third repo of the **Execution/Observability** layer.
+
+**The module:** `docling_patterns.py` (S784) — 6 areas (formats, pdf, order, representation, exports, security), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `doc_format_decision()`, `pdf_structure_decision()`, `reading_order_decision()`, `export_format_decision()`, `local_execution_decision()`, `ocr_decision()`. 19/19 tests. Registry 473 → 474.
+
+**Key takeaways:**
+
+1. **The unified representation is the key abstraction.** `document_unrepresented` and the DoclingDocument concept capture that parsing diverse formats is only useful when normalized into one representation — the same "normalize to a canonical form" discipline as Cognee's distillation (S773) and Mem0's entity linking (S775).
+2. **Structure matters more than text.** `pdf_structure_decision()` and `pdf_layout_ignored` capture that advanced PDF understanding (layout, tables, formulas) is the differentiator — a document's structure carries meaning that raw text extraction loses.
+3. **Local execution is the sensitive-data boundary.** `local_execution_decision()` and `sensitive_data_leaked` encode that sensitive documents must be parsed locally/air-gapped — the same "don't send sensitive data externally" discipline as the MCP-Scan constraint and A2A's host-enforced trust (S780).
+
+**Status:** Complete — S784 Docling (6 areas + 6 distillations, 19/19 tests); registry 473 → 474; source `skills/docling/`; docs (CAPABILITIES.md S784 + Batch 52, LEARNINGS.md LL-273).
+
+## LL-274 — Batch 52 (S785): Crawl4AI and the LLM-Ready-Output Discipline
+
+**What was done:** Deep-dived **unclecode/crawl4ai** — the Apache-2.0 crawler that turns web pages into clean Markdown for RAG, extracts structured JSON, and manages browsers and proxies — as the fourth repo of the **Execution/Observability** layer.
+
+**The module:** `crawl4ai_patterns.py` (S785) — 6 areas (output, extraction, search, browser, proxy, schema), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `output_kind_decision()` (markdown/json/html), `extraction_decision()`, `search_decision()`, `browser_decision()`, `proxy_decision()`, `schema_decision()`. 19/19 tests. Registry 474 → 475.
+
+**Key takeaways:**
+
+1. **The output must be LLM-ready, not raw HTML.** `output_uncleaned` and `output_kind_decision()` capture that crawling's purpose is clean Markdown for RAG — the same "prepare the input for the model" discipline as Docling's parsing (S784).
+2. **Structured extraction needs a schema.** `schema_decision()` and `schema_unspecified` capture that structured JSON extraction is only well-defined against a schema — mirroring the schema-first discipline of the pattern modules and Pydantic AI's typed signatures (S770).
+3. **Browser and proxy management are the reliability boundary.** `browser_decision()` and `proxy_decision()` capture that crawling is only reliable with managed browsers and proxies — the same "manage the execution boundary" discipline as Playwright's host allowlists (S781).
+
+**Status:** Complete — S785 Crawl4AI (6 areas + 6 distillations, 19/19 tests); registry 474 → 475; source `skills/crawl4ai/`; docs (CAPABILITIES.md S785 + Batch 52, LEARNINGS.md LL-274).
+
+## LL-275 — Batch 52 (S786): LlamaIndex and the Ingestion-to-Synthesis Pipeline
+
+**What was done:** Deep-dived **run-llama/llama_index** — the open-source framework for building agentic applications and RAG — as the fifth and final repo of the **Execution/Observability** layer, completing the expanded Capri capability-research programme.
+
+**The module:** `llamaindex_patterns.py` (S786) — 6 areas (ingestion, chunking, indexing, retrieval, synthesis, agents), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `ingestion_step_decision()` (load/parse/transform/chunk/index), `chunk_strategy_decision()` (size/structure/sentence/recursive/semantic), `index_decision()`, `retrieval_decision()`, `synthesis_decision()`, `agent_tool_decision()`. 21/21 tests. Registry 475 → 476.
+
+**Key takeaways:**
+
+1. **The RAG pipeline is a strict sequence with a grounding contract.** `index_decision()`, `retrieval_decision()`, and `synthesis_decision()` capture the ingestion→index→retrieval→synthesis chain, with `retrieval_ungrounded` and `synthesis_unreferenced` guarding the two failure modes: answering without retrieval, and synthesizing without referencing the chunks. This is the canonical RAG discipline.
+2. **Chunking strategy is a first-class decision.** `chunk_strategy_decision()` (size/structure/sentence/recursive/semantic) captures that the chunking strategy shapes retrieval quality — the same "prepare the unit for retrieval" discipline as Cognee's extraction targets (S773) and Mem0's entity linking (S775).
+3. **Agents need tools over the index.** `agent_tool_decision()` and `agent_toolless` capture that a RAG agent is only useful when given tools over the index and query engine — the same "give the agent the right capabilities" discipline as A2A's capability declarations (S780) and Google ADK's tools (S771).
+
+**Status:** Complete — S786 LlamaIndex (6 areas + 6 distillations, 21/21 tests); registry 475 → 476; source `skills/llamaindex/`; docs (CAPABILITIES.md S786 + Batch 52, LEARNINGS.md LL-275). **The Execution/Observability layer is complete, and the entire five-layer Capri capability-research programme (Intelligence, Memory, Evaluation, Interoperability, Execution/Observability) plus the skill repos is now adapted at the Ponytail bar.**

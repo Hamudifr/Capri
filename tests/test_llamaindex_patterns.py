@@ -1,0 +1,99 @@
+"""Tests for the LlamaIndex patterns core (S786)."""
+import capri_runtime.llamaindex_patterns as m
+
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_INGESTION, m.AREA_CHUNKING, m.AREA_INDEXING, m.AREA_RETRIEVAL,
+        m.AREA_SYNTHESIS, m.AREA_AGENTS,
+    }
+
+
+def test_classify_pattern_area_agents():
+    assert m.classify_pattern_area("give agents tools over the index") == m.AREA_AGENTS
+
+
+def test_classify_pattern_area_synthesis():
+    assert m.classify_pattern_area("synthesize the answer from the chunks") == m.AREA_SYNTHESIS
+
+
+def test_classify_pattern_area_ingestion_default():
+    assert m.classify_pattern_area("parse the documents in the pipeline") == m.AREA_INGESTION
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_RETRIEVAL) == m.IDIOMS[m.AREA_RETRIEVAL]
+
+
+def test_detect_anti_pattern_index_unbuilt():
+    hits = m.detect_anti_pattern("chunks not indexed")
+    assert "index_unbuilt" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("chunks indexed")
+    assert "index_unbuilt" not in hits
+
+
+def test_detect_anti_pattern_retrieval_ungrounded():
+    hits = m.detect_anti_pattern("query answered without retrieval")
+    assert "retrieval_ungrounded" in hits
+
+
+def test_detect_anti_pattern_agent_toolless():
+    hits = m.detect_anti_pattern("an agent with no tools")
+    assert "agent_toolless" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "chunks indexed with a chunk strategy, a grounded retrieval and a referenced synthesis")
+    assert hits == []
+
+
+def test_ingestion_step_parse():
+    assert m.ingestion_step_decision("parse the documents") == "parse"
+
+
+def test_ingestion_step_chunk():
+    assert m.ingestion_step_decision("chunk the docs") == "chunk"
+
+
+def test_ingestion_step_index():
+    assert m.ingestion_step_decision("index the chunks") == "index"
+
+
+def test_chunk_strategy_structure():
+    assert m.chunk_strategy_decision("structure aware") == "structure"
+
+
+def test_chunk_strategy_recursive():
+    assert m.chunk_strategy_decision("recursive") == "recursive"
+
+
+def test_chunk_strategy_size():
+    assert m.chunk_strategy_decision("size based") == "size"
+
+
+def test_index_decision():
+    assert m.index_decision(True)["indexed"] is True
+
+
+def test_retrieval_decision():
+    assert m.retrieval_decision(False)["grounded"] is False
+
+
+def test_synthesis_decision():
+    assert m.synthesis_decision(True)["referenced"] is True
+
+
+def test_agent_tool_decision():
+    assert m.agent_tool_decision(False)["tooled"] is False
+
+
+def test_review_and_format():
+    review = m.review_llamaindex_code("give agents tools over the index")
+    assert review.area == m.AREA_AGENTS
+    text = m.format_review(review)
+    assert "agents" in text
+    assert "idiom" in text

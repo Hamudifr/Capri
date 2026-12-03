@@ -1,0 +1,294 @@
+"""Langfuse patterns core (S782).
+
+Deterministic, stdlib-only model of langfuse/langfuse — the open-source
+AI engineering platform for agent evals and observability: one platform
+to trace and evaluate every AI call, track usage and costs, manage
+prompts, and use production data to ship better AI. The adoptable
+deterministic core is the **classification, idiom selection,
+anti-pattern detection, review, and executable distillation**
+machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (trace_uninstrumented, eval_unscored, prompt_unversioned,
+  cost_untracked, alert_unconfigured, gateway_unguarded);
+* ``trace_kind_decision(op)`` -> the trace operation kind;
+* ``eval_method_decision(method)`` -> the evaluation method;
+* ``prompt_version_decision(versioned)`` -> the prompt-version decision;
+* ``cost_decision(tracked)`` -> the cost-tracking decision;
+* ``alert_decision(alerted)`` -> the alert decision;
+* ``gateway_decision(guarded)`` -> the AI-gateway decision;
+* ``LangfuseReview`` / ``review_langfuse_code(text)`` -> a deterministic
+  review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/langfuse/``): README.
+Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+    "AREA_TRACING", "AREA_EVALS", "AREA_PROMPTS", "AREA_COSTS",
+    "AREA_ALERTS", "AREA_GATEWAY",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "TRACE_OPS", "EVAL_METHODS",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "trace_kind_decision", "eval_method_decision", "prompt_version_decision",
+    "cost_decision", "alert_decision", "gateway_decision",
+    "LangfuseReview", "review_langfuse_code", "format_review",
+]
+
+AREA_TRACING = "tracing"
+AREA_EVALS = "evals"
+AREA_PROMPTS = "prompts"
+AREA_COSTS = "costs"
+AREA_ALERTS = "alerts"
+AREA_GATEWAY = "gateway"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_TRACING: "Tracing: ingesting traces (LLM calls, retrieval, embedding, agent actions) via OpenTelemetry to debug sessions",
+    AREA_EVALS: "Evals: LLM-as-a-judge, code evaluators, user feedback, and datasets/experiments for agent evaluation",
+    AREA_PROMPTS: "Prompts: centrally version-controlled, collaborative prompt management with an LLM playground",
+    AREA_COSTS: "Costs: tracking usage and AI spend across any dimension",
+    AREA_ALERTS: "Alerts: monitoring latency, cost, and quality with alerts",
+    AREA_GATEWAY: "Gateway: one endpoint for model calls, centralizing credentials and approvals",
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_TRACING: "Instrument the app with OpenTelemetry traces so every LLM call, retrieval and agent action is captured and debuggable.",
+    AREA_EVALS: "Score traces with an evaluation method (LLM-as-a-judge, code, user feedback) and build datasets and experiments.",
+    AREA_PROMPTS: "Version and manage prompts centrally, iterating in the playground without adding application latency.",
+    AREA_COSTS: "Track usage and AI spend per user, key, and model so costs are observable.",
+    AREA_ALERTS: "Configure alerts over latency, cost and quality so regressions are caught.",
+    AREA_GATEWAY: "Route model calls through a gateway that centralizes credentials and approvals and records every call as a trace.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "trace_uninstrumented": {
+        "description": "An AI call with no trace instrumentation, so it is not observable",
+        "affirm": r"ai call with no trace|uninstrumented call|call not traced|no tracing on the call",
+        "guard": r"call traced|trace instrumentation|traced call",
+    },
+    "eval_unscored": {
+        "description": "A trace with no evaluation, so its quality is not scored",
+        "affirm": r"trace with no evaluation|trace not scored|unscored trace|no eval on the trace",
+        "guard": r"trace evaluated|trace scored|eval on the trace",
+    },
+    "prompt_unversioned": {
+        "description": "A prompt with no version control, so changes are not tracked",
+        "affirm": r"prompt with no version control|unversioned prompt|prompt not versioned",
+        "guard": r"prompt versioned|version-controlled prompt|prompt under version control",
+    },
+    "cost_untracked": {
+        "description": "AI spend with no cost tracking, so spend is not observable",
+        "affirm": r"ai spend with no cost tracking|cost not tracked|untracked cost|no cost tracking",
+        "guard": r"cost tracked|cost tracking enabled|spend tracked",
+    },
+    "alert_unconfigured": {
+        "description": "A latency or quality regression with no alert, so it is not caught",
+        "affirm": r"regression with no alert|alert not configured|no alert on the regression",
+        "guard": r"alert configured|alert on the regression|alert enabled",
+    },
+    "gateway_unguarded": {
+        "description": "Model calls that bypass the gateway, so credentials and approvals are not centralized",
+        "affirm": r"model calls bypassing the gateway|calls that bypass the gateway|gateway not guarding the calls",
+        "guard": r"calls routed through the gateway|gateway guarding the calls|gateway routes calls",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+TRACE_OPS = ("llm_call", "retrieval", "embedding", "agent_action", "tool_call")
+EVAL_METHODS = ("llm_judge", "code", "user_feedback", "manual_label")
+
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_GATEWAY, ("gateway", "centralize credentials", "approve models", "ai gateway")),
+    (AREA_ALERTS, ("alert", "alerts", "monitor latency", "regression caught")),
+    (AREA_COSTS, ("cost", "costs", "usage tracking", "ai spend", "spend")),
+    (AREA_PROMPTS, ("prompt", "prompts", "version control", "playground", "prompt management")),
+    (AREA_EVALS, ("eval", "evals", "evaluation", "llm-as-a-judge", "dataset", "experiment", "benchmark")),
+    (AREA_TRACING, ("trace", "traces", "tracing", "opentelemetry", "instrument", "debug session")),
+]
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a Langfuse pattern area, most-specific first.
+
+    Defaults to ``tracing`` — the foundational observability activity —
+    when no keyword matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_TRACING
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_TRACING])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def trace_kind_decision(op: str) -> str:
+    """Decide the Langfuse trace operation kind.
+
+    Mirrors Langfuse's traces: llm_call, retrieval, embedding,
+    agent_action, tool_call.
+
+    Args:
+        op: the operation to trace.
+
+    Returns:
+        One of the trace ops, defaulting to ``llm_call``.
+    """
+    o = str(op or "").strip().lower()
+    if "retriev" in o:
+        return "retrieval"
+    if "embed" in o:
+        return "embedding"
+    if "agent" in o:
+        return "agent_action"
+    if "tool" in o:
+        return "tool_call"
+    if "llm" in o or "model" in o:
+        return "llm_call"
+    return "llm_call"
+
+
+def eval_method_decision(method: str) -> str:
+    """Decide the Langfuse evaluation method.
+
+    Mirrors Langfuse's evaluations: llm_judge, code, user_feedback,
+    manual_label.
+
+    Args:
+        method: the evaluation method description.
+
+    Returns:
+        One of the eval methods, defaulting to ``llm_judge``.
+    """
+    m = str(method or "").strip().lower()
+    if "code" in m:
+        return "code"
+    if "user" in m or "feedback" in m:
+        return "user_feedback"
+    if "manual" in m or "label" in m:
+        return "manual_label"
+    return "llm_judge"
+
+
+def prompt_version_decision(versioned: bool) -> Dict[str, object]:
+    """Decide the Langfuse prompt-version decision.
+
+    Mirrors Langfuse's prompt management: prompts are centrally
+    version-controlled.
+
+    Args:
+        versioned: whether the prompt is version-controlled.
+
+    Returns:
+        A dict: ``{"versioned", "reason"}``.
+    """
+    if versioned:
+        return {"versioned": True,
+                "reason": "prompt is centrally version-controlled; changes are tracked"}
+    return {"versioned": False,
+            "reason": "prompt is not version-controlled; changes are not tracked"}
+
+
+def cost_decision(tracked: bool) -> Dict[str, object]:
+    """Decide the Langfuse cost-tracking decision.
+
+    Mirrors Langfuse's cost tracking: usage and AI spend are tracked.
+
+    Args:
+        tracked: whether cost is tracked.
+
+    Returns:
+        A dict: ``{"tracked", "reason"}``.
+    """
+    if tracked:
+        return {"tracked": True, "reason": "usage and AI spend are tracked"}
+    return {"tracked": False, "reason": "cost is not tracked; spend is not observable"}
+
+
+def alert_decision(alerted: bool) -> Dict[str, object]:
+    """Decide the Langfuse alert decision.
+
+    Mirrors Langfuse's alerts: latency, cost, and quality regressions are
+    alerted.
+
+    Args:
+        alerted: whether alerts are configured.
+
+    Returns:
+        A dict: ``{"alerted", "reason"}``.
+    """
+    if alerted:
+        return {"alerted": True, "reason": "alerts configured over latency, cost and quality"}
+    return {"alerted": False, "reason": "no alert configured; regressions are not caught"}
+
+
+def gateway_decision(guarded: bool) -> Dict[str, object]:
+    """Decide the Langfuse AI-gateway decision.
+
+    Mirrors Langfuse's AI Gateway: model calls are routed through one
+    endpoint that centralizes credentials and approvals.
+
+    Args:
+        guarded: whether calls are routed through the gateway.
+
+    Returns:
+        A dict: ``{"guarded", "reason"}``.
+    """
+    if guarded:
+        return {"guarded": True,
+                "reason": "model calls routed through the gateway; credentials and approvals centralized"}
+    return {"guarded": False,
+            "reason": "model calls bypass the gateway; credentials and approvals are not centralized"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class LangfuseReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_langfuse_code(text: str) -> LangfuseReview:
+    """Review a Langfuse concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return LangfuseReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: LangfuseReview) -> str:
+    """Render a LangfuseReview as a short deterministic report."""
+    lines = [f"Langfuse review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

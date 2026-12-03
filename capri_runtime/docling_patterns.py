@@ -1,0 +1,285 @@
+"""Docling patterns core (S784).
+
+Deterministic, stdlib-only model of docling-project/docling — the
+document-processing toolkit that parses diverse formats (including
+advanced PDF understanding) and provides a unified DoclingDocument
+representation with export formats. The adoptable deterministic core is
+the **classification, idiom selection, anti-pattern detection, review,
+and executable distillation** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (format_unhandled, pdf_layout_ignored, reading_order_lost,
+  document_unrepresented, export_unmapped, sensitive_data_leaked);
+* ``doc_format_decision(format)`` -> the document format decision;
+* ``pdf_structure_decision(needs_layout)`` -> the PDF structure decision;
+* ``reading_order_decision(ordered)`` -> the reading-order decision;
+* ``export_format_decision(export)`` -> the export decision;
+* ``local_execution_decision(local)`` -> the local-execution decision;
+* ``ocr_decision(needs_ocr)`` -> the OCR decision;
+* ``DoclingReview`` / ``review_docling_code(text)`` -> a deterministic
+  review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/docling/``): README,
+document_converter, datamodel. Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+    "AREA_FORMATS", "AREA_PDF", "AREA_ORDER", "AREA_REPRESENTATION",
+    "AREA_EXPORTS", "AREA_SECURITY",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "DOC_FORMATS", "EXPORT_FORMATS",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "doc_format_decision", "pdf_structure_decision", "reading_order_decision",
+    "export_format_decision", "local_execution_decision", "ocr_decision",
+    "DoclingReview", "review_docling_code", "format_review",
+]
+
+AREA_FORMATS = "formats"
+AREA_PDF = "pdf"
+AREA_ORDER = "order"
+AREA_REPRESENTATION = "representation"
+AREA_EXPORTS = "exports"
+AREA_SECURITY = "security"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_FORMATS: "Formats: parsing diverse document formats (PDF, DOCX, PPTX, XLSX, HTML, EPUB, images, audio, ...)",
+    AREA_PDF: "PDF: advanced PDF understanding — page layout, tables, code, formulas, image classification",
+    AREA_ORDER: "Order: preserving the correct reading order across the parsed document",
+    AREA_REPRESENTATION: "Representation: the unified DoclingDocument representation format",
+    AREA_EXPORTS: "Exports: export formats and options (Markdown, HTML, JSON, DocTags)",
+    AREA_SECURITY: "Security: local execution for sensitive data and air-gapped environments",
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_FORMATS: "Parse the document in its native format with a format-appropriate parser.",
+    AREA_PDF: "Apply advanced PDF understanding — layout, tables, code, formulas — not just text extraction.",
+    AREA_ORDER: "Preserve the correct reading order so the parsed document flows correctly.",
+    AREA_REPRESENTATION: "Normalize the parsed content into the unified DoclingDocument representation.",
+    AREA_EXPORTS: "Export to the target format (Markdown, HTML, JSON, DocTags) with the right options.",
+    AREA_SECURITY: "Run parsing locally for sensitive data and air-gapped environments.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "format_unhandled": {
+        "description": "A document format with no parser, so it cannot be processed",
+        "affirm": r"document format with no parser|format not handled|unparseable format",
+        "guard": r"format parsed|format handler|parser for the format",
+    },
+    "pdf_layout_ignored": {
+        "description": "A PDF parsed without layout understanding, so structure is lost",
+        "affirm": r"pdf parsed without layout|layout ignored|pdf without layout understanding",
+        "guard": r"pdf with layout understanding|layout-aware pdf parsing|pdf layout analyzed",
+    },
+    "reading_order_lost": {
+        "description": "A parsed document with lost reading order, so it does not flow correctly",
+        "affirm": r"document with lost reading order|reading order lost|reading order not preserved",
+        "guard": r"reading order preserved|correct reading order",
+    },
+    "document_unrepresented": {
+        "description": "Parsed content that is not normalized into the DoclingDocument representation",
+        "affirm": r"content not in the doclingdocument|document not represented|unnormalized content",
+        "guard": r"normalized into doclingdocument|doclingdocument representation|unified representation",
+    },
+    "export_unmapped": {
+        "description": "A target export format with no export mapping, so the output cannot be produced",
+        "affirm": r"export format with no mapping|export not mapped|no export for the format",
+        "guard": r"export mapped|export format supported|export mapping configured",
+    },
+    "sensitive_data_leaked": {
+        "description": "Sensitive document parsing that runs non-locally, leaking data",
+        "affirm": r"sensitive parsing that runs non-locally|sensitive data sent for parsing|parsing not local for sensitive data",
+        "guard": r"parsing local for sensitive data|local execution for sensitive data|air-gapped parsing",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+DOC_FORMATS = ("pdf", "docx", "pptx", "xlsx", "html", "epub", "image", "audio", "text")
+EXPORT_FORMATS = ("markdown", "html", "json", "doctags", "vtt")
+
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_SECURITY, ("sensitive data", "air-gapped", "local execution", "local parsing", "air gap")),
+    (AREA_EXPORTS, ("export", "exports", "markdown", "doctags", "html output", "json output")),
+    (AREA_REPRESENTATION, ("doclingdocument", "unified representation", "normalize", "normalization")),
+    (AREA_ORDER, ("reading order", "order preserved", "flow correctly")),
+    (AREA_PDF, ("pdf", "layout", "table structure", "formula", "ocr", "page layout")),
+    (AREA_FORMATS, ("format", "formats", "parse", "parsing", "document format", "docx", "pptx")),
+]
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a Docling pattern area, most-specific first.
+
+    Defaults to ``formats`` — the foundational parsing activity — when no
+    keyword matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_FORMATS
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_FORMATS])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def doc_format_decision(format_name: str) -> Dict[str, object]:
+    """Decide the Docling document-format decision.
+
+    Mirrors Docling's format parsing: a format must have a parser.
+
+    Args:
+        format_name: the document format.
+
+    Returns:
+        A dict: ``{"format", "supported", "reason"}``.
+    """
+    f = str(format_name or "").strip().lower()
+    if f in DOC_FORMATS:
+        return {"format": f, "supported": True,
+                "reason": f"format {f!r} has a parser; it can be processed"}
+    return {"format": f, "supported": False,
+            "reason": f"format {f!r} has no parser; it cannot be processed"}
+
+
+def pdf_structure_decision(needs_layout: bool) -> Dict[str, object]:
+    """Decide the Docling PDF-structure decision.
+
+    Mirrors Docling's advanced PDF understanding: layout, tables, code,
+    formulas.
+
+    Args:
+        needs_layout: whether layout understanding is needed.
+
+    Returns:
+        A dict: ``{"layout_aware", "reason"}``.
+    """
+    if needs_layout:
+        return {"layout_aware": True,
+                "reason": "PDF parsed with layout, tables, code and formula understanding"}
+    return {"layout_aware": False,
+            "reason": "PDF parsed without layout understanding; structure may be lost"}
+
+
+def reading_order_decision(ordered: bool) -> Dict[str, object]:
+    """Decide the Docling reading-order decision.
+
+    Mirrors Docling's reading-order preservation.
+
+    Args:
+        ordered: whether the reading order is preserved.
+
+    Returns:
+        A dict: ``{"ordered", "reason"}``.
+    """
+    if ordered:
+        return {"ordered": True, "reason": "reading order preserved; the document flows correctly"}
+    return {"ordered": False, "reason": "reading order lost; the document does not flow correctly"}
+
+
+def export_format_decision(export: str) -> Dict[str, object]:
+    """Decide the Docling export-format decision.
+
+    Mirrors Docling's export formats: markdown, html, json, doctags,
+    vtt.
+
+    Args:
+        export: the export format.
+
+    Returns:
+        A dict: ``{"export", "supported", "reason"}``.
+    """
+    e = str(export or "").strip().lower()
+    if e in EXPORT_FORMATS:
+        return {"export": e, "supported": True,
+                "reason": f"export to {e!r} is supported"}
+    return {"export": e, "supported": False,
+            "reason": f"export to {e!r} has no mapping; it cannot be produced"}
+
+
+def local_execution_decision(local: bool) -> Dict[str, object]:
+    """Decide the Docling local-execution decision.
+
+    Mirrors Docling's local execution for sensitive data and air-gapped
+    environments.
+
+    Args:
+        local: whether parsing runs locally.
+
+    Returns:
+        A dict: ``{"local", "reason"}``.
+    """
+    if local:
+        return {"local": True,
+                "reason": "parsing runs locally; sensitive data stays in-environment"}
+    return {"local": False,
+            "reason": "parsing is not local; sensitive data may be leaked"}
+
+
+def ocr_decision(needs_ocr: bool) -> Dict[str, object]:
+    """Decide the Docling OCR decision.
+
+    Mirrors Docling's OCR support for scanned PDFs and images.
+
+    Args:
+        needs_ocr: whether OCR is needed.
+
+    Returns:
+        A dict: ``{"ocr", "reason"}``.
+    """
+    if needs_ocr:
+        return {"ocr": True,
+                "reason": "OCR applied for the scanned PDF or image"}
+    return {"ocr": False,
+            "reason": "no OCR needed; the document has a text layer"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class DoclingReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_docling_code(text: str) -> DoclingReview:
+    """Review a Docling concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return DoclingReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: DoclingReview) -> str:
+    """Render a DoclingReview as a short deterministic report."""
+    lines = [f"Docling review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)
