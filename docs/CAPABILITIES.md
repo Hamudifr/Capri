@@ -6600,3 +6600,205 @@ run integrity.
 - **`review_nodejs_keccak256_code(code)`** -> frozen `NodejsKeccak256Review`; **`format_review(review)`** renders it.
 
 - Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 588 tests total for this batch; full suite 14023, 120F/9E, zero regressions from these modules. Committed `790a0ee`.
+## S560 - Accessibility (capri_runtime/accessibility_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> accessibility area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (div_button, color_only_meaning, uncontained_modal_focus, redundant_alt_text, missing_target_size, skipped_focus_check).
+
+- **`review_accessibility_code(code)`** -> frozen `AccessibilityReview`; **`format_review(review)`** renders it.
+
+## S561 - Angular Developer (capri_runtime/angular_developer_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> angular area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no_version_analysis, no_build_check, non_cli_scaffold, version_pinned_without_prompt, css_inlined_without_styles, signal_forms_old_version).
+
+- **`review_angular_developer_code(code)`** -> frozen `AngularDeveloperReview`; **`format_review(review)`** renders it.
+
+## S562 - Article Writing (capri_runtime/article_writing_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> article area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (explanation_before_example, adjectives_over_proof, banned_hype_phrases, fake_vulnerability_arc, engagement_juice_question, bio_padding, throat_clearing).
+
+- **`review_article_writing_code(code)`** -> frozen `ArticleWritingReview`; **`format_review(review)`** renders it.
+
+## S563 - Bengali NLP (capri_runtime/bengali_nlp_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> bengali area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (ascii_transliteration, code_point_counting, isdigit_ascii, zwnj_stripped, no_nfc, latin_storage).
+
+- **`review_bengali_nlp_code(code)`** -> frozen `BengaliNlpReview`; **`format_review(review)`** renders it.
+
+## S564 - Blender Motion State Inspection (capri_runtime/blender_motion_state_inspection_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> blender area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (screenshot_only_judgment, baseline_baked_away, proportions_modified, helper_deleted, single_camera_proof, axes_assumed).
+
+- **`review_blender_motion_state_inspection_code(code)`** -> frozen `BlenderMotionStateInspectionReview`; **`format_review(review)`** renders it.
+
+## S565 - Blueprint (capri_runtime/blueprint_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> blueprint area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (single_pr_scope, no_context_brief, no_review_gate, no_dependency_graph, no_rollback_plan, no_mutation_protocol).
+
+- **`review_blueprint_code(code)`** -> frozen `BlueprintReview`; **`format_review(review)`** renders it.
+
+## S566 - Brand Discovery (capri_runtime/brand_discovery_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> brand discovery area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (question_list, silent_topic_switch, no_laddering, no_five_whys, thin_answer_accepted, no_checkpoint, synthesis_skipped).
+
+- **`review_brand_discovery_code(code)`** -> frozen `BrandDiscoveryReview`; **`format_review(review)`** renders it.
+
+## S567 - Brand Voice (capri_runtime/brand_voice_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> brand voice area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (generic_exemplars, profile_not_reused, banned_tropes_kept, profile_too_long, voice_rederived, repo_fingerprint).
+
+- **`review_brand_voice_code(code)`** -> frozen `BrandVoiceReview`; **`format_review(review)`** renders it.
+
+## S568 - Brownfield Retrospective (capri_runtime/brownfield_retrospective_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> brownfield area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (whole_repo_onboarding, fixes_during_baseline, decisions_backfilled_silently, gaps_without_evidence, wontfix_without_reason, register_not_updated).
+
+- **`review_brownfield_retrospective_code(code)`** -> frozen `BrownfieldRetrospectiveReview`; **`format_review(review)`** renders it.
+
+## S569 - Browser QA (capri_runtime/browser_qa_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> browser qa area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (mutating_on_prod, real_credentials, no_baseline_silent_pass, axe_only_claim, vitals_skipped, no_verdict).
+
+- **`review_browser_qa_code(code)`** -> frozen `BrowserQaReview`; **`format_review(review)`** renders it.
+
+## S570 - Bun Runtime (capri_runtime/bun_runtime_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> bun area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no_version_check, npm_scripts_instead, lockfile_not_committed, node_command_kept, native_addon_assumed, audit_fix_blind).
+
+- **`review_bun_runtime_code(code)`** -> frozen `BunRuntimeReview`; **`format_review(review)`** renders it.
+
+## S571 - Carrier Relationship Management (capri_runtime/carrier_relationship_management_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> carrier area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (unverified_insurance, unrated_accepted, no_service_history, trial_skipped, exit_criteria_ignored, double_brokering_accepted).
+
+- **`review_carrier_relationship_management_code(code)`** -> frozen `CarrierRelationshipManagementReview`; **`format_review(review)`** renders it.
+
+## S572 - ck (capri_runtime/ck_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> ck area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (hand_edited_context, echo_instead_of_heredoc, save_without_confirmation, no_approval_before_forget, direct_file_writes, malformed_state_ignored).
+
+- **`review_ck_code(code)`** -> frozen `CkReview`; **`format_review(review)`** renders it.
+
+## S573 - ClickHouse IO (capri_runtime/clickhouse_io_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> clickhouse area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (select_star, final_used, small_frequent_inserts, wrong_partition_key, no_ordering_key, too_many_joins).
+
+- **`review_clickhouse_io_code(code)`** -> frozen `ClickhouseIoReview`; **`format_review(review)`** renders it.
+
+## S574 - Competitive Platform Analysis (capri_runtime/competitive_platform_analysis_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> competitive platform area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no_positioning_brief, exhaustive_census, niche_buckets, single_source_profiling, tier_weights_ignored, no_pruning).
+
+- **`review_competitive_platform_analysis_code(code)`** -> frozen `CompetitivePlatformAnalysisReview`; **`format_review(review)`** renders it.
+
+## S575 - Competitive Report Structure (capri_runtime/competitive_report_structure_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> competitive report area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no_executive_summary, blended_total_column, single_map_missing, balance_unchecked, whitespace_asserted, no_methodology).
+
+- **`review_competitive_report_structure_code(code)`** -> frozen `CompetitiveReportStructureReview`; **`format_review(review)`** renders it.
+
+## S576 - Content-Hash Cache Pattern (capri_runtime/content_hash_cache_pattern_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> content-hash cache area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (path_based_key, whole_file_hash, no_chunking, no_corruption_handling, no_service_layer, no_cache_flag).
+
+- **`review_content_hash_cache_pattern_code(code)`** -> frozen `ContentHashCachePatternReview`; **`format_review(review)`** renders it.
+
+## S577 - Counterparty Channel Discipline (capri_runtime/counterparty_channel_discipline_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> counterparty area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (trusted_display_name, unsolicited_reply, internal_context_leaked, raw_error_interpolated, attachments_authorize, autonomy_without_consent).
+
+- **`review_counterparty_channel_discipline_code(code)`** -> frozen `CounterpartyChannelDisciplineReview`; **`format_review(review)`** renders it.
+
+## S578 - Crosspost (capri_runtime/crosspost_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> crosspost area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (identical_copy, source_as_instructions, fake_cta_invented, banned_pattern_kept, one_post_many_things, source_chooses_platforms).
+
+- **`review_crosspost_code(code)`** -> frozen `CrosspostReview`; **`format_review(review)`** renders it.
+
+## S579 - Customer Billing Ops (capri_runtime/customer_billing_ops_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> billing area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (blind_refund, issue_not_classified, pii_exposed, portal_skipped_custom, product_gap_not_called_out, followup_omitted).
+
+- **`review_customer_billing_ops_code(code)`** -> frozen `CustomerBillingOpsReview`; **`format_review(review)`** renders it.
+
+
+- Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 610 tests total for this batch; full suite 14633, 120F/9E, zero regressions from these modules. Committed `9a42164`.

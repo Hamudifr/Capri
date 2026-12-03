@@ -7862,3 +7862,50 @@ Test triggers were aligned to each module's actual detection regexes (e.g.
 "prefix unstable" for the unstable-prefix anti-pattern). 20 pytest suites, 588 tests PASS.
 Registry 272 -> 292. Full suite 14023 passed, 120F/9E baseline, zero regressions from these
 modules. Committed `790a0ee`.
+## LL-229 - Batch 12: accessibility/brand/blueprint/carrier/billing ECC skills (S560-S579)
+
+Adopted 20 more ECC skills as deterministic `capri_runtime/*_patterns.py` modules
+(standard core format: `PATTERN_AREAS`/`classify_pattern_area`, `IDIOMS`/
+`select_idiom`, `ANTI_PATTERNS`/`detect_anti_pattern` with per-anti-pattern
+`_ANTI_CHECKS`, frozen review dataclass + `review_*_code`/`format_review`).
+S560-S579: accessibility, angular-developer, article-writing, bengali-nlp,
+blender-motion-state-inspection, blueprint, brand-discovery, brand-voice,
+brownfield-retrospective, browser-qa, bun-runtime, carrier-relationship-
+management, ck, clickhouse-io, competitive-platform-analysis,
+competitive-report-structure, content-hash-cache-pattern,
+counterparty-channel-discipline, crosspost, customer-billing-ops. Sources were
+read from a shallow clone of the canonical ECC repo `affaan-m/everything-
+claude-code` (`skills/<slug>/SKILL.md`), after confirming the repo via web search.
+
+Batch 12 hit the same two failure classes as Batch 11 and both were fixed by
+regex adjustment: (1) guard self-matching — several `and not` guards matched
+their own trigger's negation (e.g. `css_inlined_without_styles` guard
+`component.*styles` matched "no component styles"; `no_checkpoint` guard
+`state.*written` matched "state written" in the negative trigger; `whole_repo_
+onboarding`'s first signal lacked the trigger words, so the whole-signal was
+widened to include `onboarding|repo`). Each guard was narrowed to a
+performed/affirmative construction ("used", "saved to state", "checked and
+confirmed"). (2) first-signal gaps — `bun_runtime` `no_version_check` needed
+`no.*version.*check` (not just `no.*bun.*version.*check`) and `node_command_
+kept` needed an explicit `node.*command.*kept.*in.*bun.*project` alternative;
+`ck` `no_approval_before_forget` needed `forget.*without.*confirmation`;
+`clickhouse_io` `no_ordering_key` guard was narrowed; `competitive_platform_
+analysis` `no_pruning` and `content_hash_cache_pattern` `no_service_layer`
+first signals were widened to match their triggers' vocabulary.
+
+`classify_pattern_area` ordering bugs were fixed: `brownfield`'s `backward
+reconstruction decision inventory` matched `present_state_audit` via the `recon`
+signal, so `recon` was removed from the audit signals (reconstruction still
+hits `backward_reconstruction`); `clickhouse_io`'s `monitor table stats and
+merges` matched `materialized_views` via `merge`, so `merge` moved to a
+`merges` signal on the monitor area; `competitive_report_structure`'s
+`benchmarking matrix heatmap` matched `landscape_map` via `map`, so the bare
+`map` signal was removed from the map area.
+
+The `angular_developer` test suite initially imported `AREA_CLI_TOOLING`; the
+module constant is `AREA_TOOLING` — test imports must mirror the module's
+actual constant names.
+
+Registry 292 -> 312 (all 20 registered). 20 pytest suites, 610 tests PASS.
+Full suite 14633 passed, 120F/9E baseline, zero regressions from these modules.
+Committed `9a42164`, pushed `3e76ca6..9a42164` to `arena/0fc404eb-capri`.
