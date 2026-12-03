@@ -8365,3 +8365,32 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Make limit tests read the constant, not a literal.** `test_registry_limit` hardcoded 440 and broke when the cap was raised. A test that reads `_MAX_CAPABILITIES` stays correct across any number of future raises and signals the intended invariant (cap enforced at the constant) rather than a specific number.
 
 **Status:** Complete — 39 modules registered (413 → 452), cap raised 440 → 460, `test_registry_limit` de-hardcoded, all 39 test files 1276/1276, full pattern suite 9363/9363. Registry now matches the 378 on-disk modules (339 + 39 = 378 registered pattern modules; remaining registry entries are non-pattern capabilities).
+
+## LL-245 — Batch 28 (S757): Deep-Diving Spec Kit and Adapting the Spec-First Discipline
+
+**Date:** 2026-11-26
+**Batch:** 28 — S757 Spec Kit pattern module (new).
+
+**Scope:** The ECC pool was closed, so the continuation turned to a fresh external repo in the Ponytail/Graphify family. Chose **github/spec-kit** (MIT) — the specification-driven development (SDD) toolkit. Read the full methodology (`spec-driven.md`), the concrete constitution (nine articles), and all five core templates. Spec Kit's reusable substance is a **spec-first decision discipline** that complements Ponytail (execution) and Graphify (audit) as a third pillar.
+
+### Observations
+
+1. **Spec Kit's reusable substance is a discipline, not the engine.** Like Graphify, spec-kit is a large executable CLI (~300k LOC of Python scaffolding). The reusable substance is the SDD methodology: the power inversion (specs as source of truth), the specify→plan→tasks→implement workflow, the constitutional gates, the [NEEDS CLARIFICATION] uncertainty discipline, the checklist-as-unit-test, and the task-parallelization/MVP-ordering rules. These decompose cleanly into the 6×6 shape.
+
+2. **The three-pillar family is now coherent.** Ponytail = execution discipline (smallest change, reuse ladder). Graphify = audit discipline (provenance, integrity, surprise). Spec Kit = planning/spec discipline (spec-first, clarification, gates, traceability). Together they cover the decision lifecycle: plan it (Spec Kit), execute it minimally (Ponytail), audit it honestly (Graphify).
+
+3. **The [NEEDS CLARIFICATION] discipline is Spec Kit's AMBIGUOUS tier in another form.** Graphify flags uncertain edges as AMBIGUOUS; Spec Kit marks unspecified details as [NEEDS CLARIFICATION: question]. Both refuse to guess. `mark_clarification()` captures this as an extractable, testable function — the same honesty principle, expressed for the spec domain.
+
+4. **Constitutional gates are naturally executable with complexity-tracking justification.** `constitution_gate(article, checks)` returns pass/fail plus a `justification_required` flag when the gate fails — mirroring Spec Kit's "Complexity Tracking" section where a failed gate must be justified rather than silently bypassed. A gate with no checks evaluated is treated as not-passed (you can't claim a gate passed by not evaluating it).
+
+5. **The SDD ladder is a clean prerequisite-gated workflow.** `sdd_ladder(stage, prerequisites_met)` encodes specify→plan→tasks→implement with each stage's prerequisites. This is the planning-domain analog of Graphify's query→grep→build ladder and Ponytail's reuse ladder — all three are "when-to-use" decision ladders, one per pillar.
+
+### Lessons
+
+1. **When the ECC pool is closed, pick a fresh external repo that completes a pillar.** The Ponytail/Graphify family had execution and audit; spec-driven planning was the missing third pillar. Choosing a repo that fills a conceptual gap (rather than another audit tool) keeps the pattern library coherent rather than redundant.
+
+2. **A methodology repo's reusable substance lives in its templates and constitution, not its code.** Spec Kit's ~300k LOC engine is scaffolding; the disciplines are in `spec-driven.md`, the constitution, and the templates. Read those deeply and the engine becomes irrelevant to the adaptation.
+
+3. **Cross-pillar concepts reinforce each other.** The [NEEDS CLARIFICATION] discipline is Spec Kit's AMBIGUOUS tier; the constitutional gate is Graphify's integrity gate in the planning domain; the SDD ladder is the third decision ladder. Adapting a new pillar strengthens the whole family by revealing these shared structures.
+
+**Status:** Complete — S757 Spec Kit (6×6 + 6 executable distillations, 40/40 tests); registry 452 → 453; source preserved in `skills/spec-kit/`; docs (CAPABILITIES.md S757 + Batch 28, LEARNINGS.md LL-245).

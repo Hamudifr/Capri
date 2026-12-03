@@ -9008,3 +9008,21 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Note on the false negative:** An earlier "unadopted slug" check reported `intent-driven-development` as free, but it was already adopted as S692 — the check missed hyphenated registry names ("Intent-Driven Development") and underscore-vs-hyphen module filenames. The corrected audit (disk-module-vs-registry cross-check) found the true gap: 39 modules on disk not in the registry.
 
 **Docs:** this batch's summary above; `docs/LEARNINGS.md` LL-244.
+
+### Spec Kit (S757)
+**Module:** `spec_kit_patterns` — **Domain:** Engineering
+**Description:** spec_kit_patterns core: Specification-driven development (SDD): invert the code/spec relationship so specifications are the source of truth and code is the generated output. classifies a concern into a pattern area (spec-first, clarification, constitution, checklist, tasks, traceability), selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+## Batch 28 Summary (S757: Spec Kit deep dive)
+
+**Scope:** Deep-dived github/spec-kit (MIT, GitHub) — the specification-driven development (SDD) toolkit. Read the full methodology (`spec-driven.md`), the concrete constitution (nine articles), and all five core templates (spec, plan, tasks, constitution, checklist). Spec Kit's reusable substance is a **spec-first decision discipline** that complements the existing pillars: Ponytail (S754, execution) and Graphify (S755, audit). Adapted as a new S757 module.
+
+**Module:** `spec_kit_patterns.py` (new, S757): 6 areas (spec_first, clarification, constitution, checklist, tasks, traceability), 6 idioms, 6 anti-patterns (code_first, guessed_assumption, gate_skipped, checklist_skipped, task_serialized, traceability_broken), 6 classify signals, 6 CONCERNS — plus executable distillations: `sdd_ladder()` (specify→plan→tasks→implement with prerequisite gating), `mark_clarification()` ([NEEDS CLARIFICATION] extraction), `constitution_gate()` (the nine-article gate evaluation with complexity-tracking justification), `checklist_review()` (checklist-as-unit-test), `task_parallelizable()` (the [P] determination), `story_order()` (MVP-first priority ordering).
+
+**Tests:** `test_spec_kit_patterns.py` **40/40 PASS**.
+
+**Registry:** `capability_registry.py` 452 → **453** (net-new Spec Kit entry). `_MAX_CAPABILITIES` unchanged at 460.
+
+**Source preserved:** `skills/spec-kit/` — SDD-METHODOLOGY.md + CONSTITUTION.md + 5 templates + README (verbatim, MIT). Engine not reproduced.
+
+**Docs:** this batch's S757 section above; `docs/LEARNINGS.md` LL-245.
