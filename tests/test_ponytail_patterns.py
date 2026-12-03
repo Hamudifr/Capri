@@ -8,7 +8,7 @@ from capri_runtime import ponytail_patterns as m
 def test_pattern_areas_shape():
     assert len(m.PATTERN_AREAS) == 6
     assert len(m.IDIOMS) == 6
-    assert len(m.ANTI_PATTERNS) == 6
+    assert len(m.ANTI_PATTERNS) == 12
     for area in (
         m.AREA_SCOPE, m.AREA_LADDER, m.AREA_REUSE,
         m.AREA_MINIMALISM, m.AREA_CORRECTNESS, m.AREA_SAFEGUARDS,
@@ -51,6 +51,12 @@ def test_select_idiom_by_area():
         (('unrequested abstraction wrapper or boilerplate added for later use', ['bloat_added'])),
         (('bug fixed at the call site instead of once in the shared code', ['root_cause_ignored'])),
         (('trust-boundary validation or security cut to keep the code small', ['safeguard_cut'])),
+        (('dependency added for a few lines of code', ['dependency_for_few_lines'])),
+        (('one-liner that needs decoding', ['one_liner_needs_decode'])),
+        (('new non-trivial logic left without a check', ['check_omitted'])),
+        (('comment explains what the code does instead of the why', ['comment_what_not_why'])),
+        (('values kept in a different form than the platform provides', ['value_reformed'])),
+        (('code structure diverged from the codebase existing layers', ['structure_diverged'])),
     ],
 )
 def test_detect_anti_pattern(code, expected):
@@ -80,6 +86,51 @@ def test_format_review_renders_deterministically():
 
 
 def test_review_reports_every_detected_anti_pattern():
-    code = " ".join(['change written without listing every place it must reach', 'new code written before checking the codebase or standard library', 'new helper or component written when one already exists in the codebase', 'unrequested abstraction wrapper or boilerplate added for later use', 'bug fixed at the call site instead of once in the shared code', 'trust-boundary validation or security cut to keep the code small'])
+    code = " ".join(['change written without listing every place it must reach', 'new code written before checking the codebase or standard library', 'new helper or component written when one already exists in the codebase', 'unrequested abstraction wrapper or boilerplate added for later use', 'bug fixed at the call site instead of once in the shared code', 'trust-boundary validation or security cut to keep the code small', 'dependency added for a few lines of code', 'one-liner that needs decoding', 'new non-trivial logic left without a check', 'comment explains what the code does instead of the why', 'values kept in a different form than the platform provides', 'code structure diverged from the codebase existing layers'])
     review = m.review_ponytail_code(code)
-    assert set(review.anti_patterns) == {'scope_skipped', 'ladder_bypassed', 'root_cause_ignored', 'safeguard_cut', 'bloat_added', 'reuse_missed'}
+    assert set(review.anti_patterns) == {'scope_skipped', 'ladder_bypassed', 'root_cause_ignored', 'safeguard_cut', 'bloat_added', 'reuse_missed', 'dependency_for_few_lines', 'one_liner_needs_decode', 'check_omitted', 'comment_what_not_why', 'value_reformed', 'structure_diverged'}
+
+
+def test_ladder_rungs_shape():
+    assert len(m.LADDER_RUNGS) == 6
+    keys = [r[0] for r in m.LADDER_RUNGS]
+    assert keys == ['need_to_exist', 'already_in_codebase', 'stdlib_platform', 'installed_dep', 'one_line', 'minimum_code']
+    for key, description in m.LADDER_RUNGS:
+        assert isinstance(key, str) and isinstance(description, str) and description
+
+
+def test_walk_ladder_skips_when_not_needed():
+    assert m.walk_ladder(needed=False) == 'need_to_exist'
+    # Even when every cheaper option is available, an unneeded feature skips.
+    assert m.walk_ladder(needed=False, in_codebase=True, stdlib_platform=True) == 'need_to_exist'
+
+
+def test_walk_ladder_takes_first_available_rung():
+    assert m.walk_ladder(needed=True, in_codebase=True) == 'already_in_codebase'
+    assert m.walk_ladder(needed=True, stdlib_platform=True) == 'stdlib_platform'
+    assert m.walk_ladder(needed=True, installed_dep=True) == 'installed_dep'
+    assert m.walk_ladder(needed=True, one_line=True) == 'one_line'
+    assert m.walk_ladder(needed=True) == 'minimum_code'
+
+
+def test_walk_ladder_respects_rung_priority():
+    # in_codebase beats a later stdlib/one_line rung even when both are available.
+    assert m.walk_ladder(needed=True, in_codebase=True, stdlib_platform=True, one_line=True) == 'already_in_codebase'
+
+
+def test_levels_shape():
+    assert set(m.LEVELS) == {'lite', 'full', 'ultra'}
+    assert m.DEFAULT_LEVEL == 'full'
+    for level, behavior in m.LEVELS.items():
+        assert isinstance(level, str) and isinstance(behavior, str) and behavior
+
+
+def test_level_behavior_by_level():
+    assert m.level_behavior('lite') == m.LEVELS['lite']
+    assert m.level_behavior('full') == m.LEVELS['full']
+    assert m.level_behavior('ultra') == m.LEVELS['ultra']
+
+
+def test_level_behavior_defaults_to_full():
+    assert m.level_behavior('nonsense') == m.LEVELS['full']
+    assert m.level_behavior('') == m.LEVELS['full']

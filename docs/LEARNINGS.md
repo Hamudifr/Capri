@@ -8238,3 +8238,28 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 2. **Make patch scripts idempotent.** Guard the SPEC-dict insert with a presence check (`if '"slug": dict(' not in src`) before inserting, so re-runs don't stack duplicates. The Batch 21 and Batch 22 errors share one root cause: a patch that consumes the last entry's closing `    ),` and assumes a single run.
 
 **Status:** Complete — 1 module, 14/14 tests, registry 412, docs (CAPABILITIES.md S754 + this entry), original source preserved in `skills/ponytail/`. **First post-ECC adaptation delivered.**
+
+## LL-240 — Batch 23 (S754 extension): Deepening Ponytail Beyond the 6×6 Shape
+
+**Date:** 2026-11-26
+**Batch:** 23 — extension of S754 Ponytail: richer decision-ladder encoding + levels + expanded anti-patterns.
+
+**Scope:** The user asked to extend/refine the Ponytail module. The baseline 6×6 distillation (6 areas / 6 idioms / 6 anti-patterns) captured the classify/review core but left the source's decision ladder, levels, and several explicit rules unmodeled. This batch deepened S754 in place.
+
+### Observations
+
+1. **Keep the classify core stable when extending.** The 6 areas / 6 idioms / 6 classify signals / CONCERNS were left untouched. The classify machinery is the part most sensitive to signal collisions (LL-238/LL-239), and extending it would risk regressions for no benefit. The extension added *parallel* machinery (ladder, levels, anti-patterns) that doesn't feed `classify_pattern_area`, so the tested core stayed green.
+
+2. **The decision ladder is best modeled as ordered data + an executable selector.** `LADDER_RUNGS` as a tuple of (key, description) pairs keeps the ladder inspectable, while `walk_ladder(*, needed, in_codebase, ...)` makes the "take the first rung that fully works" rule executable and testable. Rung 1 is special: `needed=False` resolves to `need_to_exist` (a skip) regardless of later availability — that asymmetry is the source's intent and is captured explicitly.
+
+3. **Expanding anti-patterns 6 → 12 required new affirm/guard pairs with no collisions.** Six new anti-patterns were derived from the source's explicit rules (dependency-for-few-lines, one-liner-needs-decode, check-omitted, comment-what-not-why, value-reformed, structure-diverged). Each needed a positive guard clause so clean code stays clean — e.g. `_check_check_omitted` affirms "new non-trivial logic left without a check" and guards on "new non-trivial logic leaves a small test". The existing `test_detect_anti_pattern_clean_code` assertion still passes, confirming no guard regressions.
+
+4. **Levels are a small, self-contained dimension.** `LEVELS` (lite/full/ultra) + `level_behavior(level)` with `full` as the default is enough — no need to thread level through the review, since the level is a session-mode knob, not a per-code classification.
+
+### Lessons
+
+1. **When deepening a pattern module, add parallel machinery rather than mutating the classify core.** The classify/CONCERNS layer is collision-sensitive; the ladder/levels/anti-pattern layers are not. Extending in parallel keeps the tested invariant intact.
+
+2. **Encode domain rules as ordered data + an executable selector.** A ladder is more useful as inspectable `LADDER_RUNGS` plus a deterministic `walk_ladder()` than as prose. The data is the source of truth; the selector is the rule.
+
+**Status:** Complete — S754 deepened: 12 anti-patterns, decision-ladder encoding, levels; 27/27 tests, registry 412, docs (CAPABILITIES.md S754 + Batch 23, LEARNINGS.md LL-240).

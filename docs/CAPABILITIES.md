@@ -8925,7 +8925,7 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 ### Ponytail (S754)
 **Module:** `ponytail_patterns` — **Domain:** Engineering
-**Description:** ponytail_patterns core: Lazy senior dev mode: the smallest complete change that fully solves the task, walking the reuse ladder and never cutting validation, security, or accessibility. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+**Description:** ponytail_patterns core: Lazy senior dev mode: the smallest complete change that fully solves the task, walking the reuse ladder and never cutting validation, security, or accessibility. classifies a concern into a pattern area, selects the recommended technique, detects 12 documented anti-patterns, walks the 6-rung decision ladder, resolves the lite/full/ultra level, and renders a deterministic review. (Extended: 6→12 anti-patterns, decision-ladder encoding, levels.)
 
 ## Batch 22 Summary (S754)
 
@@ -8938,3 +8938,15 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** `capability_registry.py` grew from 411 to **412** (1 net-new Ponytail entry). `_MAX_CAPABILITIES` unchanged at 440 (headroom retained).
 
 **Docs:** this batch's S754 section above; `docs/LEARNINGS.md` LL-239. Original Ponytail prompt source preserved verbatim in `skills/ponytail/` (SKILL.md + AGENTS.md + README).
+
+## Batch 23 Summary (S754 extension)
+
+**Scope:** extended the Ponytail module (S754) beyond the baseline 6×6 shape into a richer decision-ladder encoding, per the post-ECC adaptation's substance. The Ponytail source carries more than the baseline distillation captures.
+
+**Modules:** `ponytail_patterns.py` deepened in place — 6 areas / 6 idioms unchanged (classify core kept stable); anti-patterns 6 → 12; added `LADDER_RUNGS` (the 6 rungs as ordered data) + `walk_ladder()` (executable first-rung-that-fully-works selection); added `LEVELS` (lite/full/ultra) + `level_behavior()`.
+
+**Tests:** `tests/test_ponytail_patterns.py` expanded 14 → **27/27 PASS** (new: ladder shape, walk_ladder skip/priority/fall-through, levels shape, level_behavior, plus 6 new anti-pattern parametrize cases).
+
+**Registry:** unchanged at 412 (same module, same entry).
+
+**Docs:** this batch's S754 description refreshed above; `docs/LEARNINGS.md` LL-240.
