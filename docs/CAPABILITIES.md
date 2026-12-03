@@ -9062,3 +9062,21 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/langgraph/` — README + state-schema.py + node-policy.py + README (verbatim, MIT). Engine not reproduced.
 
 **Docs:** this batch's S759 section above; `docs/LEARNINGS.md` LL-247.
+
+### AutoGen (S760)
+**Module:** `autogen_patterns` — **Domain:** Engineering
+**Description:** autogen_patterns core: Multi-agent orchestration discipline: composable termination conditions, group-chat topologies, handoff delegation, speaker selection, the stateful Team abstraction, and model-context management. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+## Batch 31 Summary (S760: AutoGen deep dive)
+
+**Scope:** Deep-dived microsoft/autogen (CC-BY-4.0 code / MIT code license; project now archived) — the multi-agent AI application framework. Read the `TerminationCondition` base and its 10 concrete conditions, the `Handoff` config, the Swarm group chat, the `DiGraph` execution-graph module, and the Team abstraction. AutoGen's reusable substance is a **multi-agent orchestration discipline**: composable/resetable termination conditions, group-chat topologies, handoff-based delegation, speaker selection, the stateful Team, and model-context management. Adapted as S760.
+
+**Module:** `autogen_patterns.py` (new, S760): 6 areas (termination, topology, handoff, speaker, team, context), 6 idioms, 6 anti-patterns (termination_missing, termination_not_reset, handoff_unvalidated, speaker_starved, topology_unvalidated, context_unbounded), 6 classify signals, 6 CONCERNS — plus executable distillations: `termination_type()` (the 10 termination conditions), `compose_termination()` (AND/OR composition with reset requirement), `speaker_strategy()` (the 5 group-chat topologies), `handoff_target()` (resolve + validate a handoff target), `team_topology()` (DiGraph entry/final/cycle analysis), `message_type()`, `context_policy()` (unbounded vs buffered).
+
+**Tests:** `test_autogen_patterns.py` **39/39 PASS**.
+
+**Registry:** `capability_registry.py` 455 → **456** (net-new AutoGen entry). `_MAX_CAPABILITIES` unchanged at 460.
+
+**Source preserved:** `skills/autogen/` — termination-base.py, terminations.py, handoff.py, swarm-group-chat.py, digraph-group-chat.py, README (verbatim, MIT code). Engine not reproduced.
+
+**Docs:** this batch's S760 section above; `docs/LEARNINGS.md` LL-248.

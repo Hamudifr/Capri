@@ -8448,3 +8448,28 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Graph analysis edge cases matter.** Treating isolated nodes as reachable starts is a subtle wrongness; fixing it (starts must have an outgoing edge) makes the topology check actually useful. Deterministic distillations should handle the edge cases, not just the happy path.
 
 **Status:** Complete — S759 LangGraph (6×6 + 6 executable distillations, 41/41 tests); registry 454 → 455; source preserved in `skills/langgraph/`; docs (CAPABILITIES.md S759 + Batch 30, LEARNINGS.md LL-247).
+
+## LL-248 — Batch 31 (S760): Deep-Diving AutoGen and Adapting the Multi-Agent Pillar
+
+**Date:** 2026-11-26
+**Batch:** 31 — S760 AutoGen pattern module (new).
+
+**Scope:** The user's "learn every repo" sweep continues. AutoGen is the second of the remaining five. Deep-dived microsoft/autogen (CC-BY-4.0 content / MIT code; the project is now archived, succeeded by Microsoft Agent Framework). Read the `TerminationCondition` base, all 10 concrete termination conditions, the `Handoff` config, the Swarm group chat, the `DiGraph` execution-graph module, and the Team abstraction. AutoGen's reusable substance is a **multi-agent orchestration discipline**.
+
+### Observations
+
+1. **Termination conditions are the cleanest reusable abstraction.** AutoGen makes "when does the conversation stop" a first-class, composable, resetable object: `MaxMessage`, `TextMention`, `TokenUsage`, `Handoff`, `Timeout`, `External`, `SourceMatch`, `FunctionCall`, etc., combined with `&`/`|`. The `reset()` requirement (a condition must be reset before reuse) is a real discipline that prevents stale-state bugs. This is pure decision logic — ideal for the pattern-module shape.
+
+2. **Group-chat topologies are the coordination surface.** RoundRobin, Selector (model picks the next speaker), Swarm (handoff-driven), DiGraph (conditional-edge routing), and Magentic-One (orchestrator with plan/facts) are five distinct ways to choose "who speaks next." `speaker_strategy()` encodes which topology a coordination pattern implies.
+
+3. **Handoff and DiGraph validation are the subtle correctness points.** The Swarm requires the handoff target be a valid participant; the DiGraph requires any cycle contain a conditional edge (else the loop never breaks). `handoff_target()` and `team_topology()` encode both — the kind of edge-case discipline that makes the distillations trustworthy.
+
+### Lessons
+
+1. **Multi-agent orchestration is a distinct pillar from single-agent orchestration (LangGraph).** AutoGen's essence is *who-speaks-next and when-to-stop* across a team of agents, complementing LangGraph's *how-to-structure-and-persist-a-flow*. They compose: a LangGraph graph can host an AutoGen-style team.
+
+2. **Composable + resetable stateful conditions are a pattern worth generalizing.** The "stateful, resetable, AND/OR-composable predicate" shape (termination conditions, gates, quotas) recurs across frameworks. Encoding the reset requirement explicitly prevents a whole class of reuse bugs.
+
+3. **Validation of delegation targets and cycles prevents silent infinite loops.** Handoffs to unknown agents and unconditional cycles are the failure modes that produce runaway multi-agent loops. Making the validation executable (not just documented) turns a design rule into a guard.
+
+**Status:** Complete — S760 AutoGen (6×6 + 7 executable distillations, 39/39 tests); registry 455 → 456; source preserved in `skills/autogen/`; docs (CAPABILITIES.md S760 + Batch 31, LEARNINGS.md LL-248).
