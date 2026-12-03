@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['files scanned on a live context request', 'a static estimate presented as exact live usage', 'the static installation audit run without explicit opt-in', 'full skill and rule bodies added to the session baseline', 'a selected record diagnostic run on an unbounded growing file', 'estimated savings claimed as realized context savings'])
     review = m.review_context_budget_code(code)
-    assert set(review.anti_patterns) == {'scan_on_live_request', 'claim_realized_savings', 'body_in_baseline', 'unbounded_file_read', 'audit_without_optin', 'estimate_as_exact'}
+    assert set(review.anti_patterns) == {'unbounded_file_read', 'claim_realized_savings', 'audit_without_optin', 'body_in_baseline', 'scan_on_live_request', 'estimate_as_exact'}

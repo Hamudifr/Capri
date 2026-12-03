@@ -27,7 +27,7 @@ class CapabilityRegistryError(ValueError):
     """Registry input violates the bounded contract."""
 
 
-_MAX_CAPABILITIES = 400
+_MAX_CAPABILITIES = 420
 _MAX_NAME = 128
 _MAX_MODULE = 128
 _MAX_DOMAIN = 32
@@ -961,6 +961,46 @@ def default_registry() -> CapabilityRegistry:
          "delivery_gate_patterns core: A deterministic delivery gate on a Stop hook that checks rationalizations, learning freshness, disk space, and bounds blocks. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
         ("Deployment Patterns", "deployment_patterns_patterns", "Operations", "—",
          "deployment_patterns_patterns core: Production deployment patterns covering strategy choice, multi-stage Dockerfiles, health checks, environment config, rollback, and readiness. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Django Patterns", "django_patterns_patterns", "Backend", "—",
+         "django_patterns_patterns core: Django architecture patterns for project structure, ORM best practices, DRF serializers, service layer, caching, and production-grade apps. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Docker Patterns", "docker_patterns_patterns", "Infrastructure", "—",
+         "docker_patterns_patterns core: Docker and Docker Compose patterns for image builds, compose orchestration, volume management, container security, networking, and multi-stage builds. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        (".NET Patterns", "dotnet_patterns_patterns", "Backend", "—",
+         "dotnet_patterns_patterns core: Idiomatic C# and .NET patterns for async/await, dependency injection, object design, error handling, concurrency, and testing. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Error Handling", "error_handling_patterns", "Engineering", "—",
+         "error_handling_patterns core: Patterns for robust error handling across TypeScript, Python, and Go covering typed errors, error boundaries, retries, circuit breakers, and user-facing messages. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("EVM Token Decimals", "evm_token_decimals_patterns", "Blockchain", "—",
+         "evm_token_decimals_patterns core: Preventing silent decimal mismatch bugs across EVM chains through runtime decimal lookup, chain-aware caching, bridged-token precision, and safe normalization. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("FastAPI Patterns", "fastapi_patterns_patterns", "Backend", "—",
+         "fastapi_patterns_patterns core: FastAPI best practices for project structure, Pydantic v2 schemas, dependency injection, async handlers, service layers, and testing. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Frontend Patterns", "frontend_patterns_patterns", "Frontend", "—",
+         "frontend_patterns_patterns core: Frontend development patterns for React, Next.js, state management, performance optimization, forms, and accessibility. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("GateGuard", "gateguard_patterns", "Workflow", "—",
+         "gateguard_patterns core: A pre-tool-use fact-forcing gate that denies the first edit or write attempt until the agent presents concrete facts, then allows retry. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Git Workflow", "git_workflow_patterns", "Workflow", "—",
+         "git_workflow_patterns core: Git workflow patterns for branching strategies, commit conventions, history cleanup, merge vs rebase, conflict resolution, and collaborative flow. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Godot Patterns", "godot_patterns_patterns", "Game Development", "—",
+         "godot_patterns_patterns core: Idiomatic Godot 4 GDScript patterns for static typing, scene and node design, signals, resources, autoloads, and input mapping. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Go Patterns", "golang_patterns_patterns", "Backend", "—",
+         "golang_patterns_patterns core: Idiomatic Go patterns and conventions for error handling, structure, concurrency, interfaces, testing, and performance. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Healthcare CDSS Patterns", "healthcare_cdss_patterns_patterns", "Healthcare", "—",
+         "healthcare_cdss_patterns_patterns core: Clinical Decision Support System patterns for drug interaction checking, dose validation, clinical scoring, alert severity, and EMR integration. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Healthcare EMR Patterns", "healthcare_emr_patterns_patterns", "Healthcare", "—",
+         "healthcare_emr_patterns_patterns core: EMR/EHR development patterns for clinical safety, encounter workflows, prescription generation, CDSS integration, and accessible data entry. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Hookify Rules", "hookify_rules_patterns", "Workflow", "—",
+         "hookify_rules_patterns core: Creating and configuring hookify rules as markdown files with YAML frontmatter that match events by regex and show warn or block messages. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("i18n Sync", "i18n_sync_patterns", "Localization", "—",
+         "i18n_sync_patterns core: Translating and synchronizing application JSON locale files using source-key usage, project terminology, and focused validation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Intent-Driven Development", "intent_driven_development_patterns", "Workflow", "—",
+         "intent_driven_development_patterns core: Turning ambiguous or high-impact changes into scoped, verifiable acceptance criteria before or alongside implementation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Inventory Demand Planning", "inventory_demand_planning_patterns", "Supply Chain", "—",
+         "inventory_demand_planning_patterns core: Demand planning expertise for multi-location retailers covering forecasting methods, ABC/XYZ segmentation, safety stock, reorder logic, promotions, and seasonal transitions. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Iterative Retrieval", "iterative_retrieval_patterns", "Engineering", "—",
+         "iterative_retrieval_patterns core: A pattern for progressively refining context retrieval to solve the subagent context problem across multiple passes. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Jira Integration", "jira_integration_patterns", "Workflow", "—",
+         "jira_integration_patterns core: Retrieving Jira tickets, analyzing requirements, updating status, adding comments, and transitioning issues via MCP or REST API. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("JPA Patterns", "jpa_patterns_patterns", "Backend", "—",
+         "jpa_patterns_patterns core: JPA and Hibernate patterns for entity design, relationships, query optimization, transactions, auditing, and connection pooling in Spring Boot. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(

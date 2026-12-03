@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['call relationships guessed from directory names', 'the impact report becomes a drifting requirements document', 'a high-risk change delivered without rollback steps', 'consumers declared unverified after implementation', 'scope drift between planned and actual diff ignored', 'destructive actions taken without explicit approval'])
     review = m.review_change_impact_code(code)
-    assert set(review.anti_patterns) == {'destructive_without_approval', 'scope_drift_ignored', 'high_risk_no_rollback', 'unverified_consumers', 'impact_report_drift', 'guess_dependencies'}
+    assert set(review.anti_patterns) == {'destructive_without_approval', 'unverified_consumers', 'impact_report_drift', 'high_risk_no_rollback', 'guess_dependencies', 'scope_drift_ignored'}

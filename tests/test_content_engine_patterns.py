@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['content built from generic post formulas instead of source material', 'the author voice flattened into platform stereotype slop', 'generic hype language left in the final drafts', 'engagement bait added without explicit user request', 'the same copy reused across platforms without adaptation', 'a call to action included without being earned and approved'])
     review = m.review_content_engine_code(code)
-    assert set(review.anti_patterns) == {'unearned_cta', 'engagement_bait', 'generic_formula', 'platform_slop', 'duplicate_copy', 'hype_language'}
+    assert set(review.anti_patterns) == {'unearned_cta', 'duplicate_copy', 'hype_language', 'generic_formula', 'platform_slop', 'engagement_bait'}

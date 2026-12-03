@@ -8567,3 +8567,95 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** `capability_registry.py` grew from 389 to **399** (10 new entries; 10 upgraded from agent-capability names to pattern-module entries).
 
 **Docs:** this batch's S657–S676 sections above; `docs/LEARNINGS.md` LL-234.
+### Django Patterns (S677)
+**Module:** `django_patterns_patterns` — **Domain:** Backend
+**Description:** django_patterns_patterns core: Django architecture patterns for project structure, ORM best practices, DRF serializers, service layer, caching, and production-grade apps. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Docker Patterns (S678)
+**Module:** `docker_patterns_patterns` — **Domain:** Infrastructure
+**Description:** docker_patterns_patterns core: Docker and Docker Compose patterns for image builds, compose orchestration, volume management, container security, networking, and multi-stage builds. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### .NET Patterns (S679)
+**Module:** `dotnet_patterns_patterns` — **Domain:** Backend
+**Description:** dotnet_patterns_patterns core: Idiomatic C# and .NET patterns for async/await, dependency injection, object design, error handling, concurrency, and testing. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Error Handling (S680)
+**Module:** `error_handling_patterns` — **Domain:** Engineering
+**Description:** error_handling_patterns core: Patterns for robust error handling across TypeScript, Python, and Go covering typed errors, error boundaries, retries, circuit breakers, and user-facing messages. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### EVM Token Decimals (S681)
+**Module:** `evm_token_decimals_patterns` — **Domain:** Blockchain
+**Description:** evm_token_decimals_patterns core: Preventing silent decimal mismatch bugs across EVM chains through runtime decimal lookup, chain-aware caching, bridged-token precision, and safe normalization. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### FastAPI Patterns (S682)
+**Module:** `fastapi_patterns_patterns` — **Domain:** Backend
+**Description:** fastapi_patterns_patterns core: FastAPI best practices for project structure, Pydantic v2 schemas, dependency injection, async handlers, service layers, and testing. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Frontend Patterns (S683)
+**Module:** `frontend_patterns_patterns` — **Domain:** Frontend
+**Description:** frontend_patterns_patterns core: Frontend development patterns for React, Next.js, state management, performance optimization, forms, and accessibility. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### GateGuard (S684)
+**Module:** `gateguard_patterns` — **Domain:** Workflow
+**Description:** gateguard_patterns core: A pre-tool-use fact-forcing gate that denies the first edit or write attempt until the agent presents concrete facts, then allows retry. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Git Workflow (S685)
+**Module:** `git_workflow_patterns` — **Domain:** Workflow
+**Description:** git_workflow_patterns core: Git workflow patterns for branching strategies, commit conventions, history cleanup, merge vs rebase, conflict resolution, and collaborative flow. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Godot Patterns (S686)
+**Module:** `godot_patterns_patterns` — **Domain:** Game Development
+**Description:** godot_patterns_patterns core: Idiomatic Godot 4 GDScript patterns for static typing, scene and node design, signals, resources, autoloads, and input mapping. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Go Patterns (S687)
+**Module:** `golang_patterns_patterns` — **Domain:** Backend
+**Description:** golang_patterns_patterns core: Idiomatic Go patterns and conventions for error handling, structure, concurrency, interfaces, testing, and performance. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Healthcare CDSS Patterns (S688)
+**Module:** `healthcare_cdss_patterns_patterns` — **Domain:** Healthcare
+**Description:** healthcare_cdss_patterns_patterns core: Clinical Decision Support System patterns for drug interaction checking, dose validation, clinical scoring, alert severity, and EMR integration. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Healthcare EMR Patterns (S689)
+**Module:** `healthcare_emr_patterns_patterns` — **Domain:** Healthcare
+**Description:** healthcare_emr_patterns_patterns core: EMR/EHR development patterns for clinical safety, encounter workflows, prescription generation, CDSS integration, and accessible data entry. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Hookify Rules (S690)
+**Module:** `hookify_rules_patterns` — **Domain:** Workflow
+**Description:** hookify_rules_patterns core: Creating and configuring hookify rules as markdown files with YAML frontmatter that match events by regex and show warn or block messages. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### i18n Sync (S691)
+**Module:** `i18n_sync_patterns` — **Domain:** Localization
+**Description:** i18n_sync_patterns core: Translating and synchronizing application JSON locale files using source-key usage, project terminology, and focused validation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Intent-Driven Development (S692)
+**Module:** `intent_driven_development_patterns` — **Domain:** Workflow
+**Description:** intent_driven_development_patterns core: Turning ambiguous or high-impact changes into scoped, verifiable acceptance criteria before or alongside implementation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Inventory Demand Planning (S693)
+**Module:** `inventory_demand_planning_patterns` — **Domain:** Supply Chain
+**Description:** inventory_demand_planning_patterns core: Demand planning expertise for multi-location retailers covering forecasting methods, ABC/XYZ segmentation, safety stock, reorder logic, promotions, and seasonal transitions. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Iterative Retrieval (S694)
+**Module:** `iterative_retrieval_patterns` — **Domain:** Engineering
+**Description:** iterative_retrieval_patterns core: A pattern for progressively refining context retrieval to solve the subagent context problem across multiple passes. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Jira Integration (S695)
+**Module:** `jira_integration_patterns` — **Domain:** Workflow
+**Description:** jira_integration_patterns core: Retrieving Jira tickets, analyzing requirements, updating status, adding comments, and transitioning issues via MCP or REST API. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### JPA Patterns (S696)
+**Module:** `jpa_patterns_patterns` — **Domain:** Backend
+**Description:** jpa_patterns_patterns core: JPA and Hibernate patterns for entity design, relationships, query optimization, transactions, auditing, and connection pooling in Spring Boot. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+
+## Batch 18 Summary (S677–S696)
+
+**Scope:** 20 ECC skills: django-patterns, docker-patterns, dotnet-patterns, error-handling, evm-token-decimals, fastapi-patterns, frontend-patterns, gateguard, git-workflow, godot-patterns, golang-patterns, healthcare-cdss-patterns, healthcare-emr-patterns, hookify-rules, i18n-sync, intent-driven-development, inventory-demand-planning, iterative-retrieval, jira-integration, jpa-patterns.
+
+**Modules:** 20 new pattern modules in `capri_runtime/`.
+
+**Tests:** 20 × `tests/test_<slug>_patterns.py` — **280/280 PASS**. Full suite: **17211 passed, 120F/9E** (pre-existing baseline, zero regressions).
+
+**Registry:** `capability_registry.py` grew from 399 to **404** (5 new entries; 15 upgraded from agent-capability names to pattern-module entries). `_MAX_CAPABILITIES` raised from 400 to 420.
+
+**Docs:** this batch's S677–S696 sections above; `docs/LEARNINGS.md` LL-235.

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['latest image tags used instead of pinned versions', 'containers running as root in the production image', 'the healthcheck instruction omitted from the dockerfile', 'secrets stored inside the container image', 'a release deployed without a rollback plan', 'blue-green traffic switched without verification'])
     review = m.review_deployment_patterns_code(code)
-    assert set(review.anti_patterns) == {'no_healthcheck', 'secrets_in_image', 'root_container', 'no_rollback_plan', 'latest_tags', 'blue_green_no_verify'}
+    assert set(review.anti_patterns) == {'root_container', 'secrets_in_image', 'latest_tags', 'no_healthcheck', 'blue_green_no_verify', 'no_rollback_plan'}

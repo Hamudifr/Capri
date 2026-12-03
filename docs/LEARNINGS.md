@@ -8120,3 +8120,27 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 4. **Registry name collisions are expected when upgrading agent capabilities to pattern modules.** 10 of the 20 Batch 17 names already existed as agent-capability entries. The pattern-module entries correctly replace them (same name, richer implementation). Net registry growth reflects genuinely new names, not the full skill count.
 
 **Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated.
+
+## LL-235 — Batch 18: Data-Driven Generation of 20 More ECC Pattern Modules (S677–S696)
+
+**What:** Extended the Batch 17 data-driven generator to produce 20 more ECC pattern modules (django-patterns, docker-patterns, dotnet-patterns, error-handling, evm-token-decimals, fastapi-patterns, frontend-patterns, gateguard, git-workflow, godot-patterns, golang-patterns, healthcare-cdss-patterns, healthcare-emr-patterns, hookify-rules, i18n-sync, intent-driven-development, inventory-demand-planning, iterative-retrieval, jira-integration, jpa-patterns) with full test suites and registry entries.
+
+### Key Improvements
+
+1. **Classify signal collisions are the primary pre-flight failure mode.** The first area's classify signals frequently matched concern text belonging to later areas. 5 collisions remained after initial generation: `chain aware caching` vs `Chain-aware caching` (hyphen mismatch), `concrete facts` too broad, `rebase` too broad, `severity` too broad, `refinement` in two areas. Fixed by making signals more specific (`chain-aware caching`, `present concrete facts`, `rebase and squash`, removed standalone `severity`, `explicit gap identification`).
+
+2. **CONCERNS and TRIGGERS dicts share the same `"slug": [` format — fix scripts can cross-contaminate.** The CONCERNS fix script accidentally overwrote TRIGGERS entries because both dicts use identical formatting. This required a two-pass fix: rebuild TRIGGERS from SPEC antis data, then re-apply CONCERNS targeting only the CONCERNS section boundaries.
+
+3. **`.NET` title produces invalid Python class name.** `dotnet_patterns` with title `.NET Patterns` generates `class .NETPatternsReview:` which is a SyntaxError. Fixed by sanitizing the title with `re.sub(r'[^a-zA-Z0-9_]', '', title)` before constructing the review class name.
+
+4. **Registry limit needs proactive raising.** `_MAX_CAPABILITIES` was 400; Batch 18 added 20 entries to a 399-entry registry, triggering the "registry reached the capability limit" error. Raised to 420. The corresponding `test_registry_limit` test was updated to register 420 caps instead of 200.
+
+### Lessons
+
+1. **Hyphen-vs-space mismatches in classify signals are subtle and hard to spot.** The signal `chain aware caching` (spaces) doesn't match the concern text `Chain-aware caching` (hyphens). Always verify that classify signals appear verbatim in the corresponding concern text.
+
+2. **When two dicts share formatting, fix scripts must target section boundaries.** A global regex replace can overwrite entries in the wrong dict. Use section-aware parsing (find the dict start and closing brace) to isolate the target.
+
+3. **Title sanitization for class names must handle dots, hyphens, and leading digits.** Python class names cannot contain dots or start with digits. `re.sub(r'[^a-zA-Z0-9_]', '', title)` plus a leading-digit guard is the robust solution.
+
+**Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated.

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['the database shape leaked directly to consumers', 'the payload shape maintained in multiple independent copies', 'compile-time types used as the only proof of compatibility', 'a private field renamed without changing the contract', 'the contract generated only after both sides finish', 'contract refs resolved from untrusted origins'])
     review = m.review_contract_first_code(code)
-    assert set(review.anti_patterns) == {'unsafe_ref_resolution', 'private_field_change', 'types_as_only_proof', 'duplicate_truth', 'provider_guesswork', 'contract_after_impl'}
+    assert set(review.anti_patterns) == {'types_as_only_proof', 'provider_guesswork', 'duplicate_truth', 'unsafe_ref_resolution', 'private_field_change', 'contract_after_impl'}

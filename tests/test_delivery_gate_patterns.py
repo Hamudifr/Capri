@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['a rationalization pattern treated as a blocking condition', 'stale learning libraries ignored on a complex task', 'the disk space check skipped on a stop hook', 'the hook blocking a stop without a bound on repeated blocks', 'growth-log updates skipped while other libraries are touched', 'ai inference used inside the mechanical gate checks'])
     review = m.review_delivery_gate_code(code)
-    assert set(review.anti_patterns) == {'inference_in_gate', 'growth_log_skipped', 'disk_check_skipped', 'stale_libs_ignored', 'no_stop_bound', 'rationalization_block'}
+    assert set(review.anti_patterns) == {'disk_check_skipped', 'growth_log_skipped', 'inference_in_gate', 'rationalization_block', 'stale_libs_ignored', 'no_stop_bound'}
