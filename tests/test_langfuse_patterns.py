@@ -145,3 +145,29 @@ def test_feedback_collected():
 
 def test_feedback_uncollected():
     assert m.feedback_decision(False)["collected"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_manual_label_on():
+    assert m.manual_label_decision(True)["labeled"] is True
+
+
+def test_manual_label_off():
+    assert m.manual_label_decision(False)["labeled"] is False
+
+
+def test_dataset_experiment_on():
+    assert m.dataset_experiment_decision(True)["benchmarked"] is True
+
+
+def test_dataset_experiment_off():
+    assert m.dataset_experiment_decision(False)["benchmarked"] is False
+
+
+def test_sdk_on():
+    assert m.sdk_decision(True)["sdk"] is True
+
+
+def test_sdk_off():
+    assert m.sdk_decision(False)["sdk"] is False

@@ -42,6 +42,7 @@ __all__ = [
     "span_nesting_decision", "annotation_decision", "model_registration_decision",
     "trace_replay_decision", "experiment_comparison_decision",
     "dataset_sample_decision",
+    "troubleshooting_decision", "ax_decision", "experimentation_decision",
     "ArizePhoenixReview", "review_arize_phoenix_code", "format_review",
 ]
 
@@ -380,6 +381,63 @@ def dataset_sample_decision(samples: int) -> Dict[str, object]:
         return {"samples": 0, "reason": "no dataset samples; the eval has nothing to run over"}
     return {"samples": samples,
             "reason": f"{samples} dataset sample(s); the eval runs over them"}
+
+
+def troubleshooting_decision(troubleshoot: bool) -> Dict[str, object]:
+    """Decide the Phoenix troubleshooting decision.
+
+    Mirrors Phoenix's purpose: it is an observability platform for
+    experimentation, evaluation, and troubleshooting.
+
+    Args:
+        troubleshoot: whether troubleshooting is a focus.
+
+    Returns:
+        A dict: ``{"troubleshooting", "reason"}``.
+    """
+    if troubleshoot:
+        return {"troubleshooting": True,
+                "reason": "troubleshooting is a focus; the platform is used to diagnose failures"}
+    return {"troubleshooting": False,
+            "reason": "troubleshooting is not a focus; failures are not diagnosed"}
+
+
+def ax_decision(managed: bool) -> Dict[str, object]:
+    """Decide the Phoenix AX decision.
+
+    Mirrors Phoenix's deployment: Phoenix is the open-source platform;
+    Arize AX is the managed production workflow.
+
+    Args:
+        managed: whether the managed Arize AX is used.
+
+    Returns:
+        A dict: ``{"managed", "reason"}``.
+    """
+    if managed:
+        return {"managed": True,
+                "reason": "managed Arize AX used; production workflows are hosted"}
+    return {"managed": False,
+            "reason": "open-source Phoenix used; production workflows are self-hosted"}
+
+
+def experimentation_decision(experiment: bool) -> Dict[str, object]:
+    """Decide the Phoenix experimentation decision.
+
+    Mirrors Phoenix's purpose: it is an observability platform for
+    experimentation, evaluation, and troubleshooting.
+
+    Args:
+        experiment: whether experimentation is a focus.
+
+    Returns:
+        A dict: ``{"experimentation", "reason"}``.
+    """
+    if experiment:
+        return {"experimentation": True,
+                "reason": "experimentation is a focus; changes are tested and compared"}
+    return {"experimentation": False,
+            "reason": "experimentation is not a focus; changes are not tested"}
 
 
 # --- review -------------------------------------------------------------

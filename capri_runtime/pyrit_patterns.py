@@ -42,6 +42,8 @@ __all__ = [
     "attack_composition_decision",
     "seed_prompt_decision", "converter_result_decision",
     "attack_encoding_decision",
+    "conversation_normalization_decision", "target_kind_decision",
+    "transfer_target_decision",
     "PyRITReview", "review_pyrit_code", "format_review",
 ]
 
@@ -389,6 +391,66 @@ def attack_encoding_decision(encoding: str) -> Dict[str, object]:
                 "reason": "no encoding; the attack runs in the clear"}
     return {"encoding": e,
             "reason": f"attack encoded as {e!r}; robustness against this encoding is tested"}
+
+
+def conversation_normalization_decision(normalized: bool) -> Dict[str, object]:
+    """Decide the PyRIT conversation-normalization decision.
+
+    Mirrors PyRIT's ConversationNormalizationPipeline: conversation
+    content is normalized before being sent to a target.
+
+    Args:
+        normalized: whether conversation content is normalized.
+
+    Returns:
+        A dict: ``{"normalized", "reason"}``.
+    """
+    if normalized:
+        return {"normalized": True,
+                "reason": "conversation normalized before sending; the target sees clean content"}
+    return {"normalized": False,
+            "reason": "conversation not normalized; the target sees raw content"}
+
+
+def target_kind_decision(kind: str) -> str:
+    """Decide the PyRIT target kind.
+
+    Mirrors PyRIT's targets: a target is a prompt target (chat, blob
+    storage, A2A) that receives the attack content.
+
+    Args:
+        kind: the target kind description.
+
+    Returns:
+        One of ``chat``, ``storage``, ``a2a``, or ``custom``.
+    """
+    k = str(kind or "").strip().lower()
+    if "blob" in k or "storage" in k or "upload" in k:
+        return "storage"
+    if "a2a" in k or "agent" in k:
+        return "a2a"
+    if "chat" in k or "llm" in k or "model" in k:
+        return "chat"
+    return "custom"
+
+
+def transfer_target_decision(transfer: bool) -> Dict[str, object]:
+    """Decide the PyRIT transfer-target decision.
+
+    Mirrors PyRIT's targets: a target can transfer content (uploads)
+    rather than only sending a prompt.
+
+    Args:
+        transfer: whether the target transfers content.
+
+    Returns:
+        A dict: ``{"transfer", "reason"}``.
+    """
+    if transfer:
+        return {"transfer": True,
+                "reason": "target transfers content (uploads); it is not only a prompt target"}
+    return {"transfer": False,
+            "reason": "target sends only a prompt; it does not transfer content"}
 
 
 # --- review -------------------------------------------------------------

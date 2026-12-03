@@ -48,6 +48,8 @@ __all__ = [
     "update_strategy_decision", "search_filter_decision",
     "memory_pruning_decision",
     "vector_store_decision", "history_decision", "entity_extraction_decision",
+    "entity_type_decision", "batch_extraction_decision",
+    "generic_entity_decision",
     "Mem0Review", "review_mem0_code", "format_review",
 ]
 
@@ -417,6 +419,64 @@ def entity_extraction_decision(extracted: bool) -> Dict[str, object]:
                 "reason": "entities extracted and linked; retrieval can traverse the entity graph"}
     return {"extracted": False,
             "reason": "entities not extracted; retrieval cannot traverse an entity graph"}
+
+
+def entity_type_decision(entity_type: str) -> Dict[str, object]:
+    """Decide the Mem0 entity-type decision.
+
+    Mirrors Mem0's entity extraction: each extracted entity carries a
+    type (a spaCy label) classifying what kind of entity it is.
+
+    Args:
+        entity_type: the entity type description.
+
+    Returns:
+        A dict: ``{"typed", "reason"}``.
+    """
+    t = str(entity_type or "").strip()
+    if not t:
+        return {"typed": False, "entity_type": None,
+                "reason": "no entity type; the entity is unclassified"}
+    return {"typed": True, "entity_type": t,
+            "reason": f"entity typed {t!r}; the entity is classified"}
+
+
+def batch_extraction_decision(batched: bool) -> Dict[str, object]:
+    """Decide the Mem0 batch-extraction decision.
+
+    Mirrors Mem0's entity extraction: extraction can be batched via
+    ``nlp.pipe`` for throughput over many documents.
+
+    Args:
+        batched: whether extraction is batched.
+
+    Returns:
+        A dict: ``{"batched", "reason"}``.
+    """
+    if batched:
+        return {"batched": True,
+                "reason": "extraction batched via nlp.pipe; throughput over many documents"}
+    return {"batched": False,
+            "reason": "extraction runs one document at a time; throughput is lower"}
+
+
+def generic_entity_decision(generic: bool) -> Dict[str, object]:
+    """Decide the Mem0 generic-entity decision.
+
+    Mirrors Mem0's entity extraction: generic terms are filtered out
+    so only useful named entities are kept in the entity graph.
+
+    Args:
+        generic: whether the entity is a generic term.
+
+    Returns:
+        A dict: ``{"generic", "reason"}``.
+    """
+    if generic:
+        return {"generic": True,
+                "reason": "entity is a generic term; it is filtered out of the entity graph"}
+    return {"generic": False,
+            "reason": "entity is a useful named entity; it is kept in the entity graph"}
 
 
 # --- review -------------------------------------------------------------

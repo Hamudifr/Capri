@@ -177,3 +177,29 @@ def test_auth_required_on():
 
 def test_auth_required_off():
     assert m.auth_required_decision(False)["auth_required"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_auth_user_authenticated():
+    assert m.auth_user_decision(True)["authenticated"] is True
+
+
+def test_auth_user_unauthenticated():
+    assert m.auth_user_decision(False)["authenticated"] is False
+
+
+def test_task_working_on():
+    assert m.task_working_decision(True)["working"] is True
+
+
+def test_task_working_off():
+    assert m.task_working_decision(False)["working"] is False
+
+
+def test_task_canceled_on():
+    assert m.task_canceled_decision(True)["canceled"] is True
+
+
+def test_task_canceled_off():
+    assert m.task_canceled_decision(False)["canceled"] is False

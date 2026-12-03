@@ -146,3 +146,29 @@ def test_quality_signal_set():
 
 def test_quality_signal_none():
     assert m.quality_signal_decision("")["signal"] == "none"
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_spec_first_on():
+    assert m.spec_first_decision(True)["spec_first"] is True
+
+
+def test_spec_first_off():
+    assert m.spec_first_decision(False)["spec_first"] is False
+
+
+def test_slash_command_on():
+    assert m.slash_command_decision(True)["commands"] is True
+
+
+def test_slash_command_off():
+    assert m.slash_command_decision(False)["commands"] is False
+
+
+def test_gate_check_on():
+    assert m.gate_check_decision(True)["checked"] is True
+
+
+def test_gate_check_off():
+    assert m.gate_check_decision(False)["checked"] is False

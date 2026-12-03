@@ -47,6 +47,7 @@ __all__ = [
     "consolidation_decision", "mental_model_decision",
     "reflection_depth_decision", "token_budget_decision",
     "bank_mission_decision", "directive_decision", "entity_link_decision",
+    "bank_lifecycle_decision", "async_ops_decision", "namespace_decision",
     "HindsightReview", "review_hindsight_code", "format_review",
 ]
 
@@ -422,6 +423,63 @@ def entity_link_decision(linked: bool) -> Dict[str, object]:
                 "reason": "memories entity-linked; recall can traverse the entity graph"}
     return {"linked": False,
             "reason": "memories not entity-linked; recall cannot traverse the entity graph"}
+
+
+def bank_lifecycle_decision(managed: bool) -> Dict[str, object]:
+    """Decide the Hindsight bank-lifecycle decision.
+
+    Mirrors Hindsight's BanksAPI: banks are created, deleted, and
+    managed as named memory scopes.
+
+    Args:
+        managed: whether banks are managed through their lifecycle.
+
+    Returns:
+        A dict: ``{"managed", "reason"}``.
+    """
+    if managed:
+        return {"managed": True,
+                "reason": "banks managed through create/delete lifecycle; memory scopes are explicit"}
+    return {"managed": False,
+            "reason": "banks not managed through a lifecycle; memory scopes are implicit"}
+
+
+def async_ops_decision(async_ops: bool) -> Dict[str, object]:
+    """Decide the Hindsight async-ops decision.
+
+    Mirrors Hindsight's client: every operation has an async variant
+    (aretain, arecall, areflect) for concurrent memory use.
+
+    Args:
+        async_ops: whether async operation variants are used.
+
+    Returns:
+        A dict: ``{"async", "reason"}``.
+    """
+    if async_ops:
+        return {"async": True,
+                "reason": "async operation variants used; memory ops run concurrently"}
+    return {"async": False,
+            "reason": "sync operation variants used; memory ops run one at a time"}
+
+
+def namespace_decision(namespaced: bool) -> Dict[str, object]:
+    """Decide the Hindsight namespace decision.
+
+    Mirrors Hindsight's client wrapper: operations are organized into
+    namespaces (banks, mental_models, directives) for clear access.
+
+    Args:
+        namespaced: whether operations are organized into namespaces.
+
+    Returns:
+        A dict: ``{"namespaced", "reason"}``.
+    """
+    if namespaced:
+        return {"namespaced": True,
+                "reason": "operations organized into namespaces; access is clear and grouped"}
+    return {"namespaced": False,
+            "reason": "operations not namespaced; access is flat and ungrouped"}
 
 
 # --- review -------------------------------------------------------------

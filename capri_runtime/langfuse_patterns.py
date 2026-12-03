@@ -41,6 +41,7 @@ __all__ = [
     "cost_decision", "alert_decision", "gateway_decision",
     "topic_decision", "skill_version_decision", "session_decision",
     "self_host_decision", "playground_decision", "feedback_decision",
+    "manual_label_decision", "dataset_experiment_decision", "sdk_decision",
     "LangfuseReview", "review_langfuse_code", "format_review",
 ]
 
@@ -384,6 +385,64 @@ def feedback_decision(collected: bool) -> Dict[str, object]:
                 "reason": "user feedback collected; it feeds the evaluation loop"}
     return {"collected": False,
             "reason": "user feedback not collected; the evaluation lacks user signals"}
+
+
+def manual_label_decision(labeled: bool) -> Dict[str, object]:
+    """Decide the Langfuse manual-label decision.
+
+    Mirrors Langfuse's evaluations: manual labeling is one of the
+    supported evaluation methods, feeding human-labeled scores.
+
+    Args:
+        labeled: whether manual labeling is used.
+
+    Returns:
+        A dict: ``{"labeled", "reason"}``.
+    """
+    if labeled:
+        return {"labeled": True,
+                "reason": "manual labeling used; human-labeled scores feed the evaluation"}
+    return {"labeled": False,
+            "reason": "no manual labeling; the evaluation lacks human-labeled scores"}
+
+
+def dataset_experiment_decision(benchmarked: bool) -> Dict[str, object]:
+    """Decide the Langfuse dataset-experiment decision.
+
+    Mirrors Langfuse's datasets and experiments: test sets and
+    benchmarks are built for pre-deployment testing and continuous
+    improvement.
+
+    Args:
+        benchmarked: whether datasets and experiments are used.
+
+    Returns:
+        A dict: ``{"benchmarked", "reason"}``.
+    """
+    if benchmarked:
+        return {"benchmarked": True,
+                "reason": "datasets and experiments built; pre-deployment testing is benchmarked"}
+    return {"benchmarked": False,
+            "reason": "no datasets or experiments; there is no pre-deployment benchmark"}
+
+
+def sdk_decision(sdk: bool) -> Dict[str, object]:
+    """Decide the Langfuse SDK decision.
+
+    Mirrors Langfuse's access: the platform is reachable via the SDK,
+    API, MCP, and CLI.
+
+    Args:
+        sdk: whether the SDK/API is used to access Langfuse.
+
+    Returns:
+        A dict: ``{"sdk", "reason"}``.
+    """
+    if sdk:
+        return {"sdk": True,
+                "reason": "SDK/API used; Langfuse is accessed programmatically"}
+    return {"sdk": False,
+            "reason": "no SDK/API; Langfuse is not accessed programmatically"}
 
 
 # --- review -------------------------------------------------------------

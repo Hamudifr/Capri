@@ -213,3 +213,31 @@ def test_tool_context_on():
 
 def test_tool_context_off():
     assert m.tool_context_decision(False)["contexted"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_workflow_node_set():
+    result = m.workflow_node_decision("start")
+    assert result["node"] == "start"
+
+
+def test_workflow_node_unspecified():
+    assert m.workflow_node_decision("")["node"] == "unspecified"
+
+
+def test_loop_iteration_bounded():
+    result = m.loop_iteration_decision(5)
+    assert result["bounded"] is True and result["iterations"] == 5
+
+
+def test_loop_iteration_unbounded():
+    assert m.loop_iteration_decision(0)["bounded"] is False
+
+
+def test_memory_entry_present():
+    assert m.memory_entry_decision(True)["entry"] is True
+
+
+def test_memory_entry_absent():
+    assert m.memory_entry_decision(False)["entry"] is False

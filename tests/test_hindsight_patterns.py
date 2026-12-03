@@ -197,3 +197,29 @@ def test_entity_link_on():
 
 def test_entity_link_off():
     assert m.entity_link_decision(False)["linked"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_bank_lifecycle_managed():
+    assert m.bank_lifecycle_decision(True)["managed"] is True
+
+
+def test_bank_lifecycle_unmanaged():
+    assert m.bank_lifecycle_decision(False)["managed"] is False
+
+
+def test_async_ops_on():
+    assert m.async_ops_decision(True)["async"] is True
+
+
+def test_async_ops_off():
+    assert m.async_ops_decision(False)["async"] is False
+
+
+def test_namespace_on():
+    assert m.namespace_decision(True)["namespaced"] is True
+
+
+def test_namespace_off():
+    assert m.namespace_decision(False)["namespaced"] is False

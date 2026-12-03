@@ -43,6 +43,7 @@ __all__ = [
     "trust_decision", "ship_decision", "verification_gate_decision",
     "verification_complete_decision", "portable_skill_decision",
     "product_scope_decision",
+    "plugin_bundle_decision", "physical_ai_decision", "governance_decision",
     "NVIDIASkillsReview", "review_nvidia_skills_code", "format_review",
 ]
 
@@ -401,6 +402,66 @@ def product_scope_decision(scope: str) -> Dict[str, object]:
                 "reason": "no product scope; the skill's product area is undefined"}
     return {"scope": s,
             "reason": f"skill scoped to the {s!r} product area; it targets that domain"}
+
+
+def plugin_bundle_decision(bundled: bool) -> Dict[str, object]:
+    """Decide the NVIDIA Skills plugin-bundle decision.
+
+    Mirrors NVIDIA's plugins: a plugin bundles a product's skills, plus
+    a local MCP server where the product needs one, into a single
+    install for agents.
+
+    Args:
+        bundled: whether the product is bundled as a plugin.
+
+    Returns:
+        A dict: ``{"bundled", "reason"}``.
+    """
+    if bundled:
+        return {"bundled": True,
+                "reason": "product bundled as a plugin; skills and any MCP server install together"}
+    return {"bundled": False,
+            "reason": "product not bundled as a plugin; skills are installed separately"}
+
+
+def physical_ai_decision(physical_ai: bool) -> Dict[str, object]:
+    """Decide the NVIDIA Skills physical-AI decision.
+
+    Mirrors NVIDIA's skill domains: skills teach agents how to use
+    NVIDIA software optimally for physical AI and robotics workflows,
+    simulation, CUDA-X libraries, RAG, and AI Blueprints.
+
+    Args:
+        physical_ai: whether the skill targets physical AI / robotics.
+
+    Returns:
+        A dict: ``{"physical_ai", "reason"}``.
+    """
+    if physical_ai:
+        return {"physical_ai": True,
+                "reason": "skill targets physical AI and robotics workflows; it teaches optimal use"}
+    return {"physical_ai": False,
+            "reason": "skill does not target physical AI; it targets a different NVIDIA domain"}
+
+
+def governance_decision(governed: bool) -> Dict[str, object]:
+    """Decide the NVIDIA Skills governance decision.
+
+    Mirrors NVIDIA's verified skills: they provide capability governance
+    for AI agents via signing, scanning, evaluation, provenance, and a
+    catalog.
+
+    Args:
+        governed: whether the skill is governed by the verification pipeline.
+
+    Returns:
+        A dict: ``{"governed", "reason"}``.
+    """
+    if governed:
+        return {"governed": True,
+                "reason": "skill governed; it is signed, scanned, and cataloged before shipping"}
+    return {"governed": False,
+            "reason": "skill not governed; it is not signed, scanned, or cataloged"}
 
 
 # --- review -------------------------------------------------------------

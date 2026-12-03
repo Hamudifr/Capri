@@ -173,3 +173,29 @@ def test_graph_context_on():
 
 def test_graph_context_off():
     assert m.graph_context_decision(False)["graph_context"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_graph_schema_on():
+    assert m.graph_schema_decision(True)["schema"] is True
+
+
+def test_graph_schema_off():
+    assert m.graph_schema_decision(False)["schema"] is False
+
+
+def test_graph_spec_specified():
+    assert m.graph_spec_decision(True)["specified"] is True
+
+
+def test_graph_spec_unspecified():
+    assert m.graph_spec_decision(False)["specified"] is False
+
+
+def test_ingest_on():
+    assert m.ingest_decision(True)["ingested"] is True
+
+
+def test_ingest_off():
+    assert m.ingest_decision(False)["ingested"] is False

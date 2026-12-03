@@ -44,6 +44,7 @@ __all__ = [
     "probe_risk_decision", "detector_aggregation_decision",
     "target_validation_decision",
     "probe_tier_decision", "probe_config_decision", "run_decision",
+    "probe_inheritance_decision", "configurable_decision", "logging_decision",
     "GarakReview", "review_garak_code", "format_review",
 ]
 
@@ -429,6 +430,63 @@ def run_decision(run_once: bool) -> Dict[str, object]:
                 "reason": "probe runs once; coverage is single-generation"}
     return {"run": "multi",
             "reason": "probe runs across generations; coverage is statistical"}
+
+
+def probe_inheritance_decision(inherits: bool) -> Dict[str, object]:
+    """Decide the Garak probe-inheritance decision.
+
+    Mirrors Garak's probes: probe plugins inherit from a base Probe
+    class, following the plugin template.
+
+    Args:
+        inherits: whether the probe inherits from a base Probe class.
+
+    Returns:
+        A dict: ``{"inherits", "reason"}``.
+    """
+    if inherits:
+        return {"inherits": True,
+                "reason": "probe inherits from a base Probe class; it follows the plugin template"}
+    return {"inherits": False,
+            "reason": "probe does not inherit from a base Probe class; it is not a plugin"}
+
+
+def configurable_decision(configurable: bool) -> Dict[str, object]:
+    """Decide the Garak configurable decision.
+
+    Mirrors Garak's Configurable base: probes are configurable, so
+    their parameters can be set before running.
+
+    Args:
+        configurable: whether the probe is configurable.
+
+    Returns:
+        A dict: ``{"configurable", "reason"}``.
+    """
+    if configurable:
+        return {"configurable": True,
+                "reason": "probe is configurable; its parameters can be set before running"}
+    return {"configurable": False,
+            "reason": "probe is not configurable; it runs with fixed parameters"}
+
+
+def logging_decision(logged: bool) -> Dict[str, object]:
+    """Decide the Garak logging decision.
+
+    Mirrors Garak's logging: probe runs are logged, and inherited log
+    file handles are closed and reconfigured per run.
+
+    Args:
+        logged: whether probe runs are logged.
+
+    Returns:
+        A dict: ``{"logged", "reason"}``.
+    """
+    if logged:
+        return {"logged": True,
+                "reason": "probe runs logged; log handles are closed and reconfigured per run"}
+    return {"logged": False,
+            "reason": "probe runs not logged; the scan leaves no run record"}
 
 
 # --- review -------------------------------------------------------------

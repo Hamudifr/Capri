@@ -41,6 +41,7 @@ __all__ = [
     "browser_decision", "proxy_decision", "schema_decision",
     "cache_decision", "markdown_decision", "javascript_decision",
     "async_decision", "delay_decision", "js_execute_decision",
+    "cache_mode_decision", "proxy_rotation_decision", "user_agent_decision",
     "Crawl4AIReview", "review_crawl4ai_code", "format_review",
 ]
 
@@ -371,6 +372,64 @@ def js_execute_decision(js_executed: bool) -> Dict[str, object]:
                 "reason": "JavaScript executed during the crawl; the page is interacted with or extracted"}
     return {"executed": False,
             "reason": "JavaScript not executed during the crawl; no page interaction"}
+
+
+def cache_mode_decision(mode: str) -> str:
+    """Decide the Crawl4AI cache mode.
+
+    Mirrors Crawl4AI's CacheMode: the cache can be enabled, disabled,
+    or set to a specific mode for the crawl.
+
+    Args:
+        mode: the cache mode description.
+
+    Returns:
+        One of ``enabled``, ``disabled``, or ``default``.
+    """
+    m = str(mode or "").strip().lower()
+    if "disable" in m or "off" in m or "none" in m:
+        return "disabled"
+    if "enable" in m or "on" in m or "full" in m:
+        return "enabled"
+    return "default"
+
+
+def proxy_rotation_decision(rotated: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI proxy-rotation decision.
+
+    Mirrors Crawl4AI's ProxyRotationStrategy: proxies are rotated so
+    requests are spread across a pool and not blocked.
+
+    Args:
+        rotated: whether proxies are rotated.
+
+    Returns:
+        A dict: ``{"rotated", "reason"}``.
+    """
+    if rotated:
+        return {"rotated": True,
+                "reason": "proxies rotated; requests are spread across a pool"}
+    return {"rotated": False,
+            "reason": "proxies not rotated; requests use a single proxy"}
+
+
+def user_agent_decision(ua_generated: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI user-agent decision.
+
+    Mirrors Crawl4AI's user-agent generation: a valid user agent is
+    generated for the crawl so requests look legitimate.
+
+    Args:
+        ua_generated: whether a user agent is generated.
+
+    Returns:
+        A dict: ``{"generated", "reason"}``.
+    """
+    if ua_generated:
+        return {"generated": True,
+                "reason": "user agent generated; requests look legitimate"}
+    return {"generated": False,
+            "reason": "no user agent generated; requests use the default"}
 
 
 # --- review -------------------------------------------------------------

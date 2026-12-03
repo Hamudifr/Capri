@@ -43,6 +43,7 @@ __all__ = [
     "format_compliance_decision",
     "script_decision", "route_decision", "actionable_decision",
     "metrics_decision", "optimization_decision", "deployment_decision",
+    "packaged_format_decision", "optimization_focus_decision", "audit_focus_decision",
     "VercelSkillsReview", "review_vercel_skills_code", "format_review",
 ]
 
@@ -363,6 +364,63 @@ def deployment_decision(deployment: bool) -> Dict[str, object]:
                 "reason": "skill is deployment-focused; it covers shipping and operating the app"}
     return {"deployment": False,
             "reason": "skill is not deployment-focused; it targets a different domain"}
+
+
+def packaged_format_decision(packaged: bool) -> Dict[str, object]:
+    """Decide the Vercel Skills packaged-format decision.
+
+    Mirrors Vercel Agent Skills: they are packaged instructions and
+    scripts that follow the Agent Skills format.
+
+    Args:
+        packaged: whether the skill is packaged in the Agent Skills format.
+
+    Returns:
+        A dict: ``{"packaged", "reason"}``.
+    """
+    if packaged:
+        return {"packaged": True,
+                "reason": "skill packaged as instructions and scripts in the Agent Skills format"}
+    return {"packaged": False,
+            "reason": "skill is not packaged in the Agent Skills format"}
+
+
+def optimization_focus_decision(optimization_focused: bool) -> Dict[str, object]:
+    """Decide the Vercel Skills optimization-focus decision.
+
+    Mirrors Vercel's ``vercel-optimize`` skill: it focuses on
+    performance optimization and improvements.
+
+    Args:
+        optimization_focused: whether the skill is optimization-focused.
+
+    Returns:
+        A dict: ``{"focus", "reason"}``.
+    """
+    if optimization_focused:
+        return {"focus": "optimization",
+                "reason": "skill is optimization-focused; it targets performance improvements"}
+    return {"focus": "general",
+            "reason": "skill is not optimization-focused; it targets a general domain"}
+
+
+def audit_focus_decision(audit_focused: bool) -> Dict[str, object]:
+    """Decide the Vercel Skills audit-focus decision.
+
+    Mirrors Vercel's audit skills: a metrics-first audit inspects the
+    app and produces a prioritized list of improvements.
+
+    Args:
+        audit_focused: whether the skill is audit-focused.
+
+    Returns:
+        A dict: ``{"focus", "reason"}``.
+    """
+    if audit_focused:
+        return {"focus": "audit",
+                "reason": "skill is audit-focused; it inspects the app and produces prioritized improvements"}
+    return {"focus": "general",
+            "reason": "skill is not audit-focused; it targets a general domain"}
 
 
 # --- review -------------------------------------------------------------

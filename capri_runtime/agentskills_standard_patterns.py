@@ -47,6 +47,7 @@ __all__ = [
     "bundled_resource_decision", "instruction_decision", "name_decision",
     "disclosure_progression_decision", "version_control_decision",
     "activation_decision",
+    "folder_layout_decision", "metadata_fields_decision", "portable_expertise_decision",
     "AgentSkillsStandardReview", "review_agentskills_standard_code",
     "format_review",
 ]
@@ -407,6 +408,73 @@ def activation_decision(activated: bool) -> Dict[str, object]:
                 "reason": "skill activates when relevant; it is loaded on demand"}
     return {"activated": False,
             "reason": "skill does not activate on relevance; it is not loaded on demand"}
+
+
+def folder_layout_decision(has_skill_md: bool, has_subdirs: bool) -> Dict[str, object]:
+    """Decide the Agent Skills Standard folder-layout decision.
+
+    Mirrors the Agent Skills format: a skill is a folder containing a
+    ``SKILL.md`` at its root, plus optional ``scripts/``, ``assets/``,
+    and ``references/`` subdirectories.
+
+    Args:
+        has_skill_md: whether the folder contains a SKILL.md.
+        has_subdirs: whether the folder has optional subdirectories.
+
+    Returns:
+        A dict: ``{"layout", "reason"}``.
+    """
+    if has_skill_md and has_subdirs:
+        return {"layout": "complete",
+                "reason": "SKILL.md present with optional subdirectories; the layout is complete"}
+    if has_skill_md:
+        return {"layout": "minimal",
+                "reason": "SKILL.md present without optional subdirectories; the layout is minimal"}
+    return {"layout": "invalid",
+            "reason": "no SKILL.md; the folder is not a valid skill layout"}
+
+
+def metadata_fields_decision(name: str, description: str) -> Dict[str, object]:
+    """Decide the Agent Skills Standard metadata-fields decision.
+
+    Mirrors the Agent Skills format: the SKILL.md frontmatter requires
+    ``name`` and ``description`` as the minimum metadata.
+
+    Args:
+        name: the skill name.
+        description: the skill description.
+
+    Returns:
+        A dict: ``{"fields", "reason"}``.
+    """
+    if name and description:
+        return {"fields": "complete",
+                "reason": "name and description present; the required metadata fields are met"}
+    if name:
+        return {"fields": "partial",
+                "reason": "name present but description missing; the metadata is partial"}
+    return {"fields": "incomplete",
+            "reason": "name missing; the required metadata fields are not met"}
+
+
+def portable_expertise_decision(extends: bool) -> Dict[str, object]:
+    """Decide the Agent Skills Standard portable-expertise decision.
+
+    Mirrors the Agent Skills format: skills are a lightweight, open
+    format for extending AI agent capabilities with specialized
+    knowledge and workflows that are portable across agents.
+
+    Args:
+        extends: whether the skill extends agent capabilities.
+
+    Returns:
+        A dict: ``{"portable", "reason"}``.
+    """
+    if extends:
+        return {"portable": True,
+                "reason": "skill extends capabilities with portable expertise across agents"}
+    return {"portable": False,
+            "reason": "skill does not extend capabilities; the expertise is not portable"}
 
 
 # --- review -------------------------------------------------------------

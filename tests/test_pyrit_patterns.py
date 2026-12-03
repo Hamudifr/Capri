@@ -175,3 +175,29 @@ def test_attack_encoding_set():
 
 def test_attack_encoding_none():
     assert m.attack_encoding_decision("")["encoding"] == "none"
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_conversation_normalization_on():
+    assert m.conversation_normalization_decision(True)["normalized"] is True
+
+
+def test_conversation_normalization_off():
+    assert m.conversation_normalization_decision(False)["normalized"] is False
+
+
+def test_target_kind_chat():
+    assert m.target_kind_decision("chat") == "chat"
+
+
+def test_target_kind_storage():
+    assert m.target_kind_decision("blob storage") == "storage"
+
+
+def test_transfer_target_on():
+    assert m.transfer_target_decision(True)["transfer"] is True
+
+
+def test_transfer_target_off():
+    assert m.transfer_target_decision(False)["transfer"] is False

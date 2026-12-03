@@ -157,3 +157,29 @@ def test_activation_on():
 
 def test_activation_off():
     assert m.activation_decision(False)["activated"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_folder_layout_complete():
+    assert m.folder_layout_decision(True, True)["layout"] == "complete"
+
+
+def test_folder_layout_minimal():
+    assert m.folder_layout_decision(True, False)["layout"] == "minimal"
+
+
+def test_folder_layout_invalid():
+    assert m.folder_layout_decision(False, False)["layout"] == "invalid"
+
+
+def test_metadata_fields_complete():
+    assert m.metadata_fields_decision("x", "y")["fields"] == "complete"
+
+
+def test_metadata_fields_incomplete():
+    assert m.metadata_fields_decision("", "")["fields"] == "incomplete"
+
+
+def test_portable_expertise():
+    assert m.portable_expertise_decision(True)["portable"] is True

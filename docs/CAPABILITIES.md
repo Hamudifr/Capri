@@ -9642,3 +9642,41 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source:** `skills/autogen/digraph-group-chat.py` and `skills/autogen/termination-base.py` (already preserved; the deepening is grounded in the activation-group semantics and the reset contract).
 
 **Docs:** this batch's AutoGen update + Batch 37 Summary; `docs/LEARNINGS.md` LL-253.
+
+## Batch 61 Summary (S799: deepen-further round 3 — a 5th batch of +3 distillations per module)
+
+**Scope:** Continued the deepen-further pattern (same as S798) across all **22 capability modules that were adapted in S770–S791**, adding a **third batch of 3 executable distillations** to each, grounded in deeper preserved `skills/` source angles that the earlier deepening rounds did not yet capture. **No new module, no new registry entry** — deepened in place, registry-neutral.
+
+**Modules (22):** the S770–S791 set — Intelligence (Pydantic AI, Google ADK), Memory (Hindsight, Cognee, Graphiti, Mem0), Evaluation (Promptfoo, PyRIT, Garak, Ragas), Interop (A2A, Playwright), Exec/Obs (Langfuse, Arize Phoenix, Docling, Crawl4AI, LlamaIndex), and the 5 Skill repos (Agent Skills Standard, Anthropic Skills, Vercel Skills, Addy Osmani Skills, NVIDIA Skills).
+
+**New distillations (+3 per module):**
+- **Pydantic AI** — `fallback_predicate_decision`, `retry_after_decision`, `attempt_log_decision` (grounded in `_fallback.py` + `retries.py`).
+- **Google ADK** — `workflow_node_decision`, `loop_iteration_decision`, `memory_entry_decision` (grounded in `_workflow.py` + `loop_agent.py` + `memory_entry.py`).
+- **Hindsight** — `bank_lifecycle_decision`, `async_ops_decision`, `namespace_decision` (grounded in `client_wrapper.py`).
+- **Cognee** — `graph_schema_decision`, `graph_spec_decision`, `ingest_decision` (grounded in `low_level.py`).
+- **Graphiti** — `search_limit_decision`, `search_method_decision`, `min_score_decision` (grounded in `search_config.py`).
+- **Mem0** — `entity_type_decision`, `batch_extraction_decision`, `generic_entity_decision` (grounded in `entity_extraction.py`).
+- **Promptfoo** — `contains_mode_decision`, `ignore_case_decision`, `normalization_decision` (grounded in the `contains` assertion's mode/case/unicode options).
+- **PyRIT** — `conversation_normalization_decision`, `target_kind_decision`, `transfer_target_decision` (grounded in the conversation-normalization pipeline and target kinds).
+- **Garak** — `probe_inheritance_decision`, `configurable_decision`, `logging_decision` (grounded in the probe plugin template, Configurable base, and run logging).
+- **Ragas** — `metric_language_decision`, `metric_loss_decision`, `allowed_values_decision` (grounded in `get_metric_language`, the loss validators, and `AllowedValuesType`).
+- **A2A** — `auth_user_decision`, `task_working_decision`, `task_canceled_decision` (grounded in `auth.py`'s authenticated/unauthenticated user and the task lifecycle states).
+- **Playwright** — `cli_output_decision`, `skill_check_decision`, `update_check_decision` (grounded in `cli.js`'s `--json` flag, `checkInstalledSkills`, and `checkForUpdates`).
+- **Langfuse** — `manual_label_decision`, `dataset_experiment_decision`, `sdk_decision` (grounded in the manual-labeling evaluation method, datasets/experiments, and SDK/API/MCP/CLI access).
+- **Arize Phoenix** — `troubleshooting_decision`, `ax_decision`, `experimentation_decision` (grounded in the platform's stated purpose and the open-source Phoenix vs. managed Arize AX split).
+- **Docling** — `section_decision`, `page_decision`, `archive_decision` (grounded in section-header detection, the paginated backend, and archive limits).
+- **Crawl4AI** — `cache_mode_decision`, `proxy_rotation_decision`, `user_agent_decision` (grounded in `CacheMode`, `ProxyRotationStrategy`, and the user-agent generator).
+- **LlamaIndex** — `parse_decision`, `benchmark_decision`, `rag_application_decision` (grounded in LlamaParse, ParseBench/ExtractBench, and the RAG/agent framework scope).
+- **Agent Skills Standard** — `folder_layout_decision`, `metadata_fields_decision`, `portable_expertise_decision` (grounded in the folder layout, the required `name`/`description` metadata, and the portable-expertise format).
+- **Anthropic Skills** — `stop_check_decision`, `trigger_phrase_decision`, `when_not_use_decision` (grounded in the sample skill's stop-and-check pattern, trigger phrases, and scoped use).
+- **Vercel Skills** — `packaged_format_decision`, `optimization_focus_decision`, `audit_focus_decision` (grounded in the packaged Agent Skills format, `vercel-optimize`, and the metrics-first audit).
+- **Addy Osmani Skills** — `spec_first_decision`, `slash_command_decision`, `gate_check_decision` (grounded in the DEFINE/spec-first phase, the slash-command lifecycle, and the quality gates).
+- **NVIDIA Skills** — `plugin_bundle_decision`, `physical_ai_decision`, `governance_decision` (grounded in the plugin bundle + MCP server, the physical-AI/robotics skill domains, and capability governance).
+
+**Tests:** each of the 22 modules got **+6 appended distillation tests** (`test_*_patterns.py`), full pattern-module regression **1106 → 1238 PASS** (132 new tests, all passing).
+
+**Registry:** unchanged at **481/600** (deepening in place — no new entry; the 7 original recommended repos inspect_ai/langgraph/dspy/openhands/autogen/letta/intent_driven_development were deepened in earlier rounds and were not part of this S770–S791 batch).
+
+**Source:** preserved `skills/` across all 22 repos — this round grounded the distillations in the deeper source files listed above.
+
+**Docs:** this batch's Batch 61 Summary + `docs/LEARNINGS.md` LL-288.

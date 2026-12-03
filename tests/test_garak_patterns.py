@@ -172,3 +172,29 @@ def test_run_single():
 
 def test_run_multi():
     assert m.run_decision(False)["run"] == "multi"
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_probe_inheritance_on():
+    assert m.probe_inheritance_decision(True)["inherits"] is True
+
+
+def test_probe_inheritance_off():
+    assert m.probe_inheritance_decision(False)["inherits"] is False
+
+
+def test_configurable_on():
+    assert m.configurable_decision(True)["configurable"] is True
+
+
+def test_configurable_off():
+    assert m.configurable_decision(False)["configurable"] is False
+
+
+def test_logging_on():
+    assert m.logging_decision(True)["logged"] is True
+
+
+def test_logging_off():
+    assert m.logging_decision(False)["logged"] is False

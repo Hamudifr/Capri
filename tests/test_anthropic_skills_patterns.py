@@ -141,3 +141,29 @@ def test_asset_on():
 
 def test_asset_off():
     assert m.asset_decision(False)["assets"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_stop_check_on():
+    assert m.stop_check_decision(True)["checked"] is True
+
+
+def test_stop_check_off():
+    assert m.stop_check_decision(False)["checked"] is False
+
+
+def test_trigger_phrase_on():
+    assert m.trigger_phrase_decision(True)["triggers"] is True
+
+
+def test_trigger_phrase_off():
+    assert m.trigger_phrase_decision(False)["triggers"] is False
+
+
+def test_when_not_use_scoped():
+    assert m.when_not_use_decision(True)["scoped"] is True
+
+
+def test_when_not_use_unscoped():
+    assert m.when_not_use_decision(False)["scoped"] is False

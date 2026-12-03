@@ -184,3 +184,30 @@ def test_entity_extraction_on():
 
 def test_entity_extraction_off():
     assert m.entity_extraction_decision(False)["extracted"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_entity_type_set():
+    result = m.entity_type_decision("PERSON")
+    assert result["typed"] is True and result["entity_type"] == "PERSON"
+
+
+def test_entity_type_missing():
+    assert m.entity_type_decision("")["typed"] is False
+
+
+def test_batch_extraction_on():
+    assert m.batch_extraction_decision(True)["batched"] is True
+
+
+def test_batch_extraction_off():
+    assert m.batch_extraction_decision(False)["batched"] is False
+
+
+def test_generic_entity_filtered():
+    assert m.generic_entity_decision(True)["generic"] is True
+
+
+def test_generic_entity_kept():
+    assert m.generic_entity_decision(False)["generic"] is False

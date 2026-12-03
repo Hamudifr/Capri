@@ -47,6 +47,7 @@ __all__ = [
     "cognify_target_decision", "symbol_graph_decision",
     "vector_index_decision",
     "distillation_scope_decision", "chunk_decision", "graph_context_decision",
+    "graph_schema_decision", "graph_spec_decision", "ingest_decision",
     "CogneeReview", "review_cognee_code", "format_review",
 ]
 
@@ -423,6 +424,63 @@ def graph_context_decision(graph_context: bool) -> Dict[str, object]:
                 "reason": "graph context returned; retrieval is grounded in the graph"}
     return {"graph_context": False,
             "reason": "no graph context; retrieval is not grounded in the graph"}
+
+
+def graph_schema_decision(has_schema: bool) -> Dict[str, object]:
+    """Decide the Cognee graph-schema decision.
+
+    Mirrors Cognee's graph models: a GraphSchemaSpec declares the
+    graph schema so the graph model is well-typed.
+
+    Args:
+        has_schema: whether a graph schema is declared.
+
+    Returns:
+        A dict: ``{"schema", "reason"}``.
+    """
+    if has_schema:
+        return {"schema": True,
+                "reason": "graph schema declared; the graph model is well-typed"}
+    return {"schema": False,
+            "reason": "no graph schema; the graph model is untyped"}
+
+
+def graph_spec_decision(specified: bool) -> Dict[str, object]:
+    """Decide the Cognee graph-spec decision.
+
+    Mirrors Cognee's graph spec: the graph spec is converted to a JSON
+    schema so the graph model can be serialized and validated.
+
+    Args:
+        specified: whether the graph spec is specified.
+
+    Returns:
+        A dict: ``{"specified", "reason"}``.
+    """
+    if specified:
+        return {"specified": True,
+                "reason": "graph spec specified; it is converted to a JSON schema for the model"}
+    return {"specified": False,
+            "reason": "graph spec not specified; the graph model has no serialized schema"}
+
+
+def ingest_decision(ingested: bool) -> Dict[str, object]:
+    """Decide the Cognee ingestion decision.
+
+    Mirrors Cognee's ingestion: source content flows through the
+    add+cognify ingestion path before it reaches the graph and index.
+
+    Args:
+        ingested: whether the content is ingested.
+
+    Returns:
+        A dict: ``{"ingested", "reason"}``.
+    """
+    if ingested:
+        return {"ingested": True,
+                "reason": "content ingested through the add+cognify path into the graph and index"}
+    return {"ingested": False,
+            "reason": "content not ingested; it never reaches the graph or index"}
 
 
 # --- review -------------------------------------------------------------

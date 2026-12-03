@@ -143,3 +143,29 @@ def test_pipeline_configured():
 
 def test_pipeline_unconfigured():
     assert m.pipeline_decision(False)["configured"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_section_on():
+    assert m.section_decision(True)["sections"] is True
+
+
+def test_section_off():
+    assert m.section_decision(False)["sections"] is False
+
+
+def test_page_paginated():
+    assert m.page_decision(True)["paginated"] is True
+
+
+def test_page_unpaginated():
+    assert m.page_decision(False)["paginated"] is False
+
+
+def test_archive_on():
+    assert m.archive_decision(True)["archived"] is True
+
+
+def test_archive_off():
+    assert m.archive_decision(False)["archived"] is False

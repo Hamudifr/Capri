@@ -169,3 +169,32 @@ def test_temporal_validity_on():
 
 def test_temporal_validity_off():
     assert m.temporal_validity_decision(False)["temporal"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_search_limit_bounded():
+    result = m.search_limit_decision(5)
+    assert result["bounded"] is True and result["limit"] == 5
+
+
+def test_search_limit_default():
+    result = m.search_limit_decision(0)
+    assert result["bounded"] is True and result["limit"] == 10
+
+
+def test_search_method_bfs():
+    assert m.search_method_decision("bfs") == "bfs"
+
+
+def test_search_method_cosine():
+    assert m.search_method_decision("cosine similarity") == "cosine_similarity"
+
+
+def test_min_score_filtered():
+    result = m.min_score_decision(0.3)
+    assert result["filtered"] is True and result["min_score"] == 0.3
+
+
+def test_min_score_unfiltered():
+    assert m.min_score_decision(0.0)["filtered"] is False

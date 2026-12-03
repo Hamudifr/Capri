@@ -174,3 +174,29 @@ def test_regression_detected():
 
 def test_regression_clean():
     assert m.regression_decision(False)["regressed"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_contains_mode_multi():
+    assert m.contains_mode_decision("multi") == "multi"
+
+
+def test_contains_mode_single():
+    assert m.contains_mode_decision("single") == "single"
+
+
+def test_ignore_case_on():
+    assert m.ignore_case_decision(True)["ignore_case"] is True
+
+
+def test_ignore_case_off():
+    assert m.ignore_case_decision(False)["ignore_case"] is False
+
+
+def test_normalization_on():
+    assert m.normalization_decision(True)["normalized"] is True
+
+
+def test_normalization_off():
+    assert m.normalization_decision(False)["normalized"] is False

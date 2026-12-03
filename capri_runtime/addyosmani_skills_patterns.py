@@ -42,6 +42,7 @@ __all__ = [
     "practice_decision", "review_axis_decision", "tdd_decision",
     "lifecycle_decision", "consistency_decision", "senior_practice_decision",
     "phase_gate_decision", "workflow_encoded_decision", "quality_signal_decision",
+    "spec_first_decision", "slash_command_decision", "gate_check_decision",
     "AddyOsmaniSkillsReview", "review_addyosmani_skills_code",
     "format_review",
 ]
@@ -389,6 +390,63 @@ def quality_signal_decision(signal: str) -> Dict[str, object]:
                 "reason": "no quality signal; the gate cannot be checked"}
     return {"signal": s,
             "reason": f"quality signal {s!r} backs the gate; the gate is checkable"}
+
+
+def spec_first_decision(spec_first: bool) -> Dict[str, object]:
+    """Decide the Addy Osmani Skills spec-first decision.
+
+    Mirrors Addy Osmani's DEFINE phase: a spec is written before code
+    (``/spec``) so the work is defined before it is built.
+
+    Args:
+        spec_first: whether the workflow is spec-first.
+
+    Returns:
+        A dict: ``{"spec_first", "reason"}``.
+    """
+    if spec_first:
+        return {"spec_first": True,
+                "reason": "workflow is spec-first; a spec is written before code"}
+    return {"spec_first": False,
+            "reason": "workflow is not spec-first; the work is not defined before code"}
+
+
+def slash_command_decision(has_commands: bool) -> Dict[str, object]:
+    """Decide the Addy Osmani Skills slash-command decision.
+
+    Mirrors Addy Osmani's skills: slash commands map to the development
+    lifecycle, with each command activating the right skills.
+
+    Args:
+        has_commands: whether the workflow has slash commands.
+
+    Returns:
+        A dict: ``{"commands", "reason"}``.
+    """
+    if has_commands:
+        return {"commands": True,
+                "reason": "workflow has slash commands; each activates the right skills"}
+    return {"commands": False,
+            "reason": "workflow has no slash commands; skills are not command-activated"}
+
+
+def gate_check_decision(checked: bool) -> Dict[str, object]:
+    """Decide the Addy Osmani Skills gate-check decision.
+
+    Mirrors Addy Osmani's quality gates: each lifecycle phase has a
+    quality gate that the work must pass before proceeding.
+
+    Args:
+        checked: whether the quality gate is checked.
+
+    Returns:
+        A dict: ``{"checked", "reason"}``.
+    """
+    if checked:
+        return {"checked": True,
+                "reason": "quality gate checked; the work passes the gate before proceeding"}
+    return {"checked": False,
+            "reason": "quality gate not checked; the work proceeds without a gate"}
 
 
 # --- review -------------------------------------------------------------

@@ -146,3 +146,29 @@ def test_product_scope_set():
 
 def test_product_scope_unspecified():
     assert m.product_scope_decision("")["scope"] == "unspecified"
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_plugin_bundle_on():
+    assert m.plugin_bundle_decision(True)["bundled"] is True
+
+
+def test_plugin_bundle_off():
+    assert m.plugin_bundle_decision(False)["bundled"] is False
+
+
+def test_physical_ai_on():
+    assert m.physical_ai_decision(True)["physical_ai"] is True
+
+
+def test_physical_ai_off():
+    assert m.physical_ai_decision(False)["physical_ai"] is False
+
+
+def test_governance_on():
+    assert m.governance_decision(True)["governed"] is True
+
+
+def test_governance_off():
+    assert m.governance_decision(False)["governed"] is False

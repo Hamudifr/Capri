@@ -47,6 +47,7 @@ __all__ = [
     "capability_decision", "security_scheme_decision", "trust_decision",
     "artifact_decision", "streaming_mode_decision", "opacity_decision",
     "input_required_decision", "discovery_decision", "auth_required_decision",
+    "auth_user_decision", "task_working_decision", "task_canceled_decision",
     "A2AReview", "review_a2a_code", "format_review",
 ]
 
@@ -410,6 +411,63 @@ def auth_required_decision(auth_required: bool) -> Dict[str, object]:
                 "reason": "task in auth_required state; the client must authenticate first"}
     return {"auth_required": False,
             "reason": "task does not require authentication; it can proceed"}
+
+
+def auth_user_decision(authenticated: bool) -> Dict[str, object]:
+    """Decide the A2A auth-user decision.
+
+    Mirrors A2A's auth: the request carries an authenticated user (or
+    an UnauthenticatedUser) whose identity gates the request.
+
+    Args:
+        authenticated: whether the request user is authenticated.
+
+    Returns:
+        A dict: ``{"authenticated", "reason"}``.
+    """
+    if authenticated:
+        return {"authenticated": True,
+                "reason": "request user authenticated; the request identity is known"}
+    return {"authenticated": False,
+            "reason": "request user unauthenticated; the request identity is unknown"}
+
+
+def task_working_decision(working: bool) -> Dict[str, object]:
+    """Decide the A2A task-working decision.
+
+    Mirrors A2A's task lifecycle: a task in the WORKING state is
+    actively being processed by the agent.
+
+    Args:
+        working: whether the task is in the working state.
+
+    Returns:
+        A dict: ``{"working", "reason"}``.
+    """
+    if working:
+        return {"working": True,
+                "reason": "task in working state; the agent is actively processing it"}
+    return {"working": False,
+            "reason": "task not in working state; it is not actively being processed"}
+
+
+def task_canceled_decision(canceled: bool) -> Dict[str, object]:
+    """Decide the A2A task-canceled decision.
+
+    Mirrors A2A's task lifecycle: a task in a terminal canceled or
+    rejected state is closed and will not proceed.
+
+    Args:
+        canceled: whether the task is canceled or rejected.
+
+    Returns:
+        A dict: ``{"canceled", "reason"}``.
+    """
+    if canceled:
+        return {"canceled": True,
+                "reason": "task in a terminal canceled/rejected state; it is closed"}
+    return {"canceled": False,
+            "reason": "task not canceled; it is still open and can proceed"}
 
 
 # --- review -------------------------------------------------------------

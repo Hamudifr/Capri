@@ -141,3 +141,29 @@ def test_dataset_samples_present():
 
 def test_dataset_samples_none():
     assert m.dataset_sample_decision(0)["samples"] == 0
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_troubleshooting_on():
+    assert m.troubleshooting_decision(True)["troubleshooting"] is True
+
+
+def test_troubleshooting_off():
+    assert m.troubleshooting_decision(False)["troubleshooting"] is False
+
+
+def test_ax_managed():
+    assert m.ax_decision(True)["managed"] is True
+
+
+def test_ax_oss():
+    assert m.ax_decision(False)["managed"] is False
+
+
+def test_experimentation_on():
+    assert m.experimentation_decision(True)["experimentation"] is True
+
+
+def test_experimentation_off():
+    assert m.experimentation_decision(False)["experimentation"] is False

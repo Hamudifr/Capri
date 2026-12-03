@@ -44,6 +44,7 @@ __all__ = [
     "episode_decision", "saga_decision", "mmr_diversity_decision",
     "community_node_decision", "episodic_edge_decision",
     "temporal_validity_decision",
+    "search_limit_decision", "search_method_decision", "min_score_decision",
     "GraphitiReview", "review_graphiti_code", "format_review",
 ]
 
@@ -407,6 +408,68 @@ def temporal_validity_decision(temporal: bool) -> Dict[str, object]:
                 "reason": "facts carry valid_at/invalid_at; the graph is temporally valid"}
     return {"temporal": False,
             "reason": "facts lack temporal validity; stale facts cannot be retired"}
+
+
+def search_limit_decision(limit: int, default: int = 10) -> Dict[str, object]:
+    """Decide the Graphiti search-limit decision.
+
+    Mirrors Graphiti's search config: the search limit bounds how many
+    results are returned (DEFAULT_SEARCH_LIMIT).
+
+    Args:
+        limit: the configured search limit.
+        default: the default search limit.
+
+    Returns:
+        A dict: ``{"bounded", "limit", "reason"}``.
+    """
+    l = limit if limit and limit > 0 else default
+    if l <= 0:
+        return {"bounded": False, "limit": l,
+                "reason": "no search limit; the search returns unbounded results"}
+    return {"bounded": True, "limit": l,
+            "reason": f"search limited to {l} results; the result set is bounded"}
+
+
+def search_method_decision(method: str) -> str:
+    """Decide the Graphiti search-method.
+
+    Mirrors Graphiti's EdgeSearchMethod: edges are searched by
+    cosine_similarity or breadth_first_search (bfs).
+
+    Args:
+        method: the search method description.
+
+    Returns:
+        One of ``cosine_similarity``, ``bfs``, or ``default``.
+    """
+    m = str(method or "").strip().lower()
+    if "bfs" in m or "breadth" in m:
+        return "bfs"
+    if "cosine" in m or "similarity" in m:
+        return "cosine_similarity"
+    return "default"
+
+
+def min_score_decision(min_score: float, default: float = 0.0) -> Dict[str, object]:
+    """Decide the Graphiti min-score decision.
+
+    Mirrors Graphiti's search config: DEFAULT_MIN_SCORE filters out
+    results below a minimum relevance score.
+
+    Args:
+        min_score: the configured minimum score.
+        default: the default minimum score.
+
+    Returns:
+        A dict: ``{"filtered", "min_score", "reason"}``.
+    """
+    s = min_score if min_score and min_score > 0 else default
+    if s <= 0:
+        return {"filtered": False, "min_score": s,
+                "reason": "no minimum score; all results pass the relevance filter"}
+    return {"filtered": True, "min_score": s,
+            "reason": f"results below {s} filtered out; only relevant results pass"}
 
 
 # --- review -------------------------------------------------------------

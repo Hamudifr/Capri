@@ -50,6 +50,8 @@ __all__ = [
     "transfer_decision", "subagent_decision", "streaming_mode_decision",
     "agent_composition_decision", "branch_isolation_decision",
     "tool_context_decision",
+    "workflow_node_decision", "loop_iteration_decision",
+    "memory_entry_decision",
     "GoogleADKReview", "review_google_adk_code", "format_review",
 ]
 
@@ -431,6 +433,64 @@ def tool_context_decision(has_context: bool) -> Dict[str, object]:
                 "reason": "tool receives a ToolContext; it can access invocation and shared state"}
     return {"contexted": False,
             "reason": "tool receives only its arguments; no invocation context is available"}
+
+
+def workflow_node_decision(node: str) -> Dict[str, object]:
+    """Decide the ADK workflow-node decision.
+
+    Mirrors ADK's Workflow: the workflow is a graph of nodes
+    (BaseNode) orchestrated by a run loop, with START and transitions.
+
+    Args:
+        node: the workflow node description.
+
+    Returns:
+        A dict: ``{"node", "reason"}``.
+    """
+    n = str(node or "").strip().lower()
+    if not n:
+        return {"node": "unspecified",
+                "reason": "no workflow node specified; the graph has no orchestration unit"}
+    return {"node": n,
+            "reason": f"workflow node {n!r} is a graph orchestration unit in the run loop"}
+
+
+def loop_iteration_decision(iterations: int) -> Dict[str, object]:
+    """Decide the ADK loop-iteration decision.
+
+    Mirrors ADK's LoopAgent: the agent loops until a condition or a
+    maximum iteration count is reached.
+
+    Args:
+        iterations: the configured maximum iterations.
+
+    Returns:
+        A dict: ``{"bounded", "iterations", "reason"}``.
+    """
+    if iterations <= 0:
+        return {"bounded": False, "iterations": iterations,
+                "reason": "no iteration bound; the loop could run unbounded"}
+    return {"bounded": True, "iterations": iterations,
+            "reason": f"loop bounded to {iterations} iteration(s); the run terminates"}
+
+
+def memory_entry_decision(has_entry: bool) -> Dict[str, object]:
+    """Decide the ADK memory-entry decision.
+
+    Mirrors ADK's MemoryEntry: a memory entry carries content, a role,
+    and a timestamp, forming the memory the agent reasons over.
+
+    Args:
+        has_entry: whether a memory entry is present.
+
+    Returns:
+        A dict: ``{"entry", "reason"}``.
+    """
+    if has_entry:
+        return {"entry": True,
+                "reason": "memory entry present; it carries content, role and timestamp"}
+    return {"entry": False,
+            "reason": "no memory entry; the agent has no memory to reason over"}
 
 
 # --- review -------------------------------------------------------------

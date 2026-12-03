@@ -150,3 +150,29 @@ def test_query_engine_set():
 
 def test_query_engine_default():
     assert m.query_engine_decision("")["engine"] == "default"
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_parse_on():
+    assert m.parse_decision(True)["parsed"] is True
+
+
+def test_parse_off():
+    assert m.parse_decision(False)["parsed"] is False
+
+
+def test_benchmark_on():
+    assert m.benchmark_decision(True)["benchmarked"] is True
+
+
+def test_benchmark_off():
+    assert m.benchmark_decision(False)["benchmarked"] is False
+
+
+def test_rag_application_on():
+    assert m.rag_application_decision(True)["application"] is True
+
+
+def test_rag_application_off():
+    assert m.rag_application_decision(False)["application"] is False

@@ -44,6 +44,7 @@ __all__ = [
     "instruction_decision", "resource_decision", "purpose_decision",
     "trigger_decision", "loading_decision", "repeatable_step_decision",
     "task_alignment_decision", "guidance_decision", "asset_decision",
+    "stop_check_decision", "trigger_phrase_decision", "when_not_use_decision",
     "AnthropicSkillsReview", "review_anthropic_skills_code",
     "format_review",
 ]
@@ -382,6 +383,66 @@ def asset_decision(has_assets: bool) -> Dict[str, object]:
                 "reason": "skill bundles its supporting assets; it is self-contained"}
     return {"assets": False,
             "reason": "skill bundles no supporting assets; it depends on external files"}
+
+
+def stop_check_decision(checks: bool) -> Dict[str, object]:
+    """Decide the Anthropic Skills stop-check decision.
+
+    Mirrors Anthropic Skills' pattern: a skill recommends stopping and
+    checking before finishing a reply, so the skill is consulted before
+    the response is finalized.
+
+    Args:
+        checks: whether the skill recommends stopping and checking.
+
+    Returns:
+        A dict: ``{"checked", "reason"}``.
+    """
+    if checks:
+        return {"checked": True,
+                "reason": "skill recommends stopping and checking; it is consulted before finishing"}
+    return {"checked": False,
+            "reason": "skill does not recommend stopping and checking; it is not consulted first"}
+
+
+def trigger_phrase_decision(has_triggers: bool) -> Dict[str, object]:
+    """Decide the Anthropic Skills trigger-phrase decision.
+
+    Mirrors Anthropic Skills' sample skills: a skill lists explicit
+    trigger phrases (for example "how do I", "getting started with")
+    that activate it.
+
+    Args:
+        has_triggers: whether the skill has explicit trigger phrases.
+
+    Returns:
+        A dict: ``{"triggers", "reason"}``.
+    """
+    if has_triggers:
+        return {"triggers": True,
+                "reason": "skill has explicit trigger phrases; it activates on matching input"}
+    return {"triggers": False,
+            "reason": "skill has no explicit trigger phrases; activation is implicit"}
+
+
+def when_not_use_decision(scoped: bool) -> Dict[str, object]:
+    """Decide the Anthropic Skills when-not-use decision.
+
+    Mirrors Anthropic Skills' sample skills: a skill scopes its use,
+    specifying when to use it and when not to (for example, use it when
+    the user is learning a feature, not otherwise).
+
+    Args:
+        scoped: whether the skill scopes when to use and not to use it.
+
+    Returns:
+        A dict: ``{"scoped", "reason"}``.
+    """
+    if scoped:
+        return {"scoped": True,
+                "reason": "skill scopes when to use and not to use it; its applicability is bounded"}
+    return {"scoped": False,
+            "reason": "skill does not scope when to use it; its applicability is unbounded"}
 
 
 # --- review -------------------------------------------------------------

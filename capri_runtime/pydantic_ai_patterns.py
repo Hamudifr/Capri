@@ -47,6 +47,8 @@ __all__ = [
     "dependency_decision", "retry_strategy_decision",
     "tool_schema_decision", "deferred_tool_decision",
     "output_validation_decision",
+    "fallback_predicate_decision", "retry_after_decision",
+    "attempt_log_decision",
     "PydanticAIReview", "review_pydantic_ai_code", "format_review",
 ]
 
@@ -439,6 +441,68 @@ def output_validation_decision(validated: bool) -> Dict[str, object]:
                 "reason": "model output validated against the output schema before return"}
     return {"validated": False,
             "reason": "model output not validated; malformed output can pass through"}
+
+
+def fallback_predicate_decision(predicate: str) -> str:
+    """Decide the Pydantic AI fallback predicate.
+
+    Mirrors Pydantic AI's fallback predicates: what counts as a
+    failure that triggers falling back to the next model in the chain.
+
+    Args:
+        predicate: the failure predicate description.
+
+    Returns:
+        One of ``exception``, ``output``, ``latency``, or ``none``.
+    """
+    p = str(predicate or "").strip().lower()
+    if "output" in p or "schema" in p or "validation" in p:
+        return "output"
+    if "latency" in p or "timeout" in p or "slow" in p:
+        return "latency"
+    if "exception" in p or "error" in p or "raise" in p:
+        return "exception"
+    if "none" in p:
+        return "none"
+    return "exception"
+
+
+def retry_after_decision(retry_after: bool) -> Dict[str, object]:
+    """Decide the Pydantic AI retry-after decision.
+
+    Mirrors Pydantic AI's retry wait strategies: ``wait_retry_after``
+    respects the HTTP Retry-After header instead of a fixed wait.
+
+    Args:
+        retry_after: whether the Retry-After header is respected.
+
+    Returns:
+        A dict: ``{"respected", "reason"}``.
+    """
+    if retry_after:
+        return {"respected": True,
+                "reason": "Retry-After header respected; the wait honours the server's hint"}
+    return {"respected": False,
+            "reason": "Retry-After not respected; the wait uses a fixed or exponential schedule"}
+
+
+def attempt_log_decision(logged: bool) -> Dict[str, object]:
+    """Decide the Pydantic AI attempt-log decision.
+
+    Mirrors Pydantic AI's AttemptLog: the records and spans of failed
+    attempts are kept so a fallback or retry can inspect why it fired.
+
+    Args:
+        logged: whether failed attempts are logged.
+
+    Returns:
+        A dict: ``{"logged", "reason"}``.
+    """
+    if logged:
+        return {"logged": True,
+                "reason": "failed attempts logged; the fallback/retry can inspect why it fired"}
+    return {"logged": False,
+            "reason": "failed attempts not logged; the fallback/retry has no failure record"}
 
 
 # --- review -------------------------------------------------------------

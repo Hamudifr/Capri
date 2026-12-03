@@ -41,6 +41,7 @@ __all__ = [
     "retrieval_decision", "synthesis_decision", "agent_tool_decision",
     "node_parser_decision", "query_pipeline_decision", "vector_store_decision",
     "chunk_size_decision", "retriever_decision", "query_engine_decision",
+    "parse_decision", "benchmark_decision", "rag_application_decision",
     "LlamaIndexReview", "review_llamaindex_code", "format_review",
 ]
 
@@ -384,6 +385,63 @@ def query_engine_decision(engine: str) -> Dict[str, object]:
                 "reason": "no engine specified; the default query engine is used"}
     return {"engine": e,
             "reason": f"query engine {e!r} selected; it shapes how the query is answered"}
+
+
+def parse_decision(parsed_agentically: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex parse decision.
+
+    Mirrors LlamaIndex's LlamaParse: agentic OCR, parsing, and
+    extraction turn documents into indexable content.
+
+    Args:
+        parsed_agentically: whether documents are parsed agentic-ally.
+
+    Returns:
+        A dict: ``{"parsed", "reason"}``.
+    """
+    if parsed_agentically:
+        return {"parsed": True,
+                "reason": "documents parsed agentic-ally; content is extracted for indexing"}
+    return {"parsed": False,
+            "reason": "documents not parsed agentic-ally; content is not extracted for indexing"}
+
+
+def benchmark_decision(benchmarked: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex benchmark decision.
+
+    Mirrors LlamaIndex's ParseBench and ExtractBench: parsing and
+    extraction are openly benchmarked for quality.
+
+    Args:
+        benchmarked: whether parsing/extraction is benchmarked.
+
+    Returns:
+        A dict: ``{"benchmarked", "reason"}``.
+    """
+    if benchmarked:
+        return {"benchmarked": True,
+                "reason": "parsing and extraction benchmarked; quality is measured openly"}
+    return {"benchmarked": False,
+            "reason": "parsing and extraction not benchmarked; quality is not measured"}
+
+
+def rag_application_decision(rag_app: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex RAG-application decision.
+
+    Mirrors LlamaIndex's framework: it is a broad set of orchestration
+    tools for building RAG and agent applications.
+
+    Args:
+        rag_app: whether the use is a RAG or agent application.
+
+    Returns:
+        A dict: ``{"application", "reason"}``.
+    """
+    if rag_app:
+        return {"application": True,
+                "reason": "a RAG or agent application; the framework orchestrates it"}
+    return {"application": False,
+            "reason": "not a RAG or agent application; the framework is not orchestrating it"}
 
 
 # --- review -------------------------------------------------------------

@@ -44,6 +44,7 @@ __all__ = [
     "threshold_decision", "model_comparison_decision",
     "vulnerability_report_decision",
     "grader_kind_decision", "baseline_decision", "regression_decision",
+    "contains_mode_decision", "ignore_case_decision", "normalization_decision",
     "PromptfooReview", "review_promptfoo_code", "format_review",
 ]
 
@@ -411,6 +412,62 @@ def regression_decision(regressed: bool) -> Dict[str, object]:
                 "reason": "result below baseline; a regression has occurred"}
     return {"regressed": False,
             "reason": "result at or above baseline; no regression"}
+
+
+def contains_mode_decision(mode: str) -> str:
+    """Decide the Promptfoo contains-assertion mode.
+
+    Mirrors Promptfoo's ``contains`` assertion: the match can be
+    ``single`` (one substring) or ``multi`` (multiple substrings).
+
+    Args:
+        mode: the contains mode description.
+
+    Returns:
+        ``"single"`` or ``"multi"``.
+    """
+    m = str(mode or "").strip().lower()
+    if "multi" in m or "multiple" in m:
+        return "multi"
+    return "single"
+
+
+def ignore_case_decision(ignore_case: bool) -> Dict[str, object]:
+    """Decide the Promptfoo ignore-case decision.
+
+    Mirrors Promptfoo's ``contains`` assertion: the ``ignoreCase``
+    option makes the match case-insensitive.
+
+    Args:
+        ignore_case: whether the match ignores case.
+
+    Returns:
+        A dict: ``{"ignore_case", "reason"}``.
+    """
+    if ignore_case:
+        return {"ignore_case": True,
+                "reason": "match is case-insensitive; case differences do not fail the check"}
+    return {"ignore_case": False,
+            "reason": "match is case-sensitive; case differences fail the check"}
+
+
+def normalization_decision(normalized: bool) -> Dict[str, object]:
+    """Decide the Promptfoo normalization decision.
+
+    Mirrors Promptfoo's ``normalizeUnicode``: the output is normalized
+    for comparison so unicode differences do not fail the check.
+
+    Args:
+        normalized: whether unicode normalization is applied.
+
+    Returns:
+        A dict: ``{"normalized", "reason"}``.
+    """
+    if normalized:
+        return {"normalized": True,
+                "reason": "unicode normalization applied; unicode differences do not fail the check"}
+    return {"normalized": False,
+            "reason": "no unicode normalization; unicode differences can fail the check"}
 
 
 # --- review -------------------------------------------------------------

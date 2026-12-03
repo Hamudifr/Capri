@@ -182,3 +182,30 @@ def test_evaluation_result_on():
 
 def test_evaluation_result_off():
     assert m.evaluation_result_decision(False)["computed"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_metric_language_set():
+    result = m.metric_language_decision("english")
+    assert result["language"] == "english"
+
+
+def test_metric_language_default():
+    assert m.metric_language_decision("")["language"] == "default"
+
+
+def test_metric_loss_binary():
+    assert m.metric_loss_decision("binary") == "binary"
+
+
+def test_metric_loss_mse():
+    assert m.metric_loss_decision("mse") == "mse"
+
+
+def test_allowed_values_on():
+    assert m.allowed_values_decision(True)["allowed"] is True
+
+
+def test_allowed_values_off():
+    assert m.allowed_values_decision(False)["allowed"] is False

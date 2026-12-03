@@ -44,6 +44,7 @@ __all__ = [
     "host_allow_decision", "origin_boundary_decision", "skill_decision",
     "headless_decision", "isolation_decision", "permission_decision",
     "file_access_decision", "timeout_decision", "storage_decision",
+    "cli_output_decision", "skill_check_decision", "update_check_decision",
     "PlaywrightReview", "review_playwright_code", "format_review",
 ]
 
@@ -397,6 +398,63 @@ def storage_decision(storage_state: bool) -> Dict[str, object]:
                 "reason": "storage-state file used; the session is seeded with persisted state"}
     return {"seeded": False,
             "reason": "no storage-state file; the session starts with no persisted state"}
+
+
+def cli_output_decision(json_output: bool) -> Dict[str, object]:
+    """Decide the Playwright CLI output decision.
+
+    Mirrors Playwright CLI's ``--json`` flag: the CLI can emit machine-
+    readable JSON output instead of human-readable text.
+
+    Args:
+        json_output: whether JSON output is enabled.
+
+    Returns:
+        A dict: ``{"json", "reason"}``.
+    """
+    if json_output:
+        return {"json": True,
+                "reason": "JSON output enabled; the CLI emits machine-readable results"}
+    return {"json": False,
+            "reason": "JSON output disabled; the CLI emits human-readable text"}
+
+
+def skill_check_decision(checked: bool) -> Dict[str, object]:
+    """Decide the Playwright skill-check decision.
+
+    Mirrors Playwright CLI's checkInstalledSkills: the CLI checks that
+    the required skills are installed before running.
+
+    Args:
+        checked: whether installed skills are checked.
+
+    Returns:
+        A dict: ``{"checked", "reason"}``.
+    """
+    if checked:
+        return {"checked": True,
+                "reason": "installed skills checked; the CLI verifies them before running"}
+    return {"checked": False,
+            "reason": "installed skills not checked; the CLI runs without verifying them"}
+
+
+def update_check_decision(checked: bool) -> Dict[str, object]:
+    """Decide the Playwright update-check decision.
+
+    Mirrors Playwright CLI's checkForUpdates: the CLI checks for
+    updates before running the update-related commands.
+
+    Args:
+        checked: whether updates are checked.
+
+    Returns:
+        A dict: ``{"checked", "reason"}``.
+    """
+    if checked:
+        return {"checked": True,
+                "reason": "updates checked; the CLI verifies for a newer version"}
+    return {"checked": False,
+            "reason": "updates not checked; the CLI runs without checking for updates"}
 
 
 # --- review -------------------------------------------------------------

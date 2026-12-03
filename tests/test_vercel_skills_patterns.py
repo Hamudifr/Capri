@@ -137,3 +137,29 @@ def test_deployment_on():
 
 def test_deployment_off():
     assert m.deployment_decision(False)["deployment"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_packaged_format_on():
+    assert m.packaged_format_decision(True)["packaged"] is True
+
+
+def test_packaged_format_off():
+    assert m.packaged_format_decision(False)["packaged"] is False
+
+
+def test_optimization_focus():
+    assert m.optimization_focus_decision(True)["focus"] == "optimization"
+
+
+def test_optimization_general():
+    assert m.optimization_focus_decision(False)["focus"] == "general"
+
+
+def test_audit_focus():
+    assert m.audit_focus_decision(True)["focus"] == "audit"
+
+
+def test_audit_general():
+    assert m.audit_focus_decision(False)["focus"] == "general"

@@ -40,6 +40,7 @@ __all__ = [
     "export_format_decision", "local_execution_decision", "ocr_decision",
     "table_structure_decision", "formula_decision", "doclang_decision",
     "image_decision", "code_decision", "pipeline_decision",
+    "section_decision", "page_decision", "archive_decision",
     "DoclingReview", "review_docling_code", "format_review",
 ]
 
@@ -375,6 +376,63 @@ def pipeline_decision(configured: bool) -> Dict[str, object]:
                 "reason": "conversion pipeline configured; parsing and conversion are tuned"}
     return {"configured": False,
             "reason": "conversion pipeline not configured; parsing and conversion use defaults"}
+
+
+def section_decision(has_sections: bool) -> Dict[str, object]:
+    """Decide the Docling section decision.
+
+    Mirrors Docling's PDF understanding: section headers are detected
+    and structured in the document representation.
+
+    Args:
+        has_sections: whether the document has section headers.
+
+    Returns:
+        A dict: ``{"sections", "reason"}``.
+    """
+    if has_sections:
+        return {"sections": True,
+                "reason": "section headers detected and structured in the representation"}
+    return {"sections": False,
+            "reason": "no section headers detected; the document has no section structure"}
+
+
+def page_decision(paginated: bool) -> Dict[str, object]:
+    """Decide the Docling page decision.
+
+    Mirrors Docling's backends: a paginated backend preserves page
+    structure so the document can be navigated page by page.
+
+    Args:
+        paginated: whether the backend is paginated.
+
+    Returns:
+        A dict: ``{"paginated", "reason"}``.
+    """
+    if paginated:
+        return {"paginated": True,
+                "reason": "paginated backend; page structure is preserved for navigation"}
+    return {"paginated": False,
+            "reason": "non-paginated backend; page structure is not preserved"}
+
+
+def archive_decision(archived: bool) -> Dict[str, object]:
+    """Decide the Docling archive decision.
+
+    Mirrors Docling's backends: archive inputs (tar.gz) are read with
+    archive limits so untrusted archives are bounded.
+
+    Args:
+        archived: whether the input is an archive.
+
+    Returns:
+        A dict: ``{"archived", "reason"}``.
+    """
+    if archived:
+        return {"archived": True,
+                "reason": "archive input read with limits; the untrusted archive is bounded"}
+    return {"archived": False,
+            "reason": "non-archive input; no archive limits are applied"}
 
 
 # --- review -------------------------------------------------------------

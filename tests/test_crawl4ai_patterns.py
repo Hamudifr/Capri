@@ -145,3 +145,29 @@ def test_js_execute_on():
 
 def test_js_execute_off():
     assert m.js_execute_decision(False)["executed"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_cache_mode_enabled():
+    assert m.cache_mode_decision("enabled") == "enabled"
+
+
+def test_cache_mode_disabled():
+    assert m.cache_mode_decision("disabled") == "disabled"
+
+
+def test_proxy_rotation_on():
+    assert m.proxy_rotation_decision(True)["rotated"] is True
+
+
+def test_proxy_rotation_off():
+    assert m.proxy_rotation_decision(False)["rotated"] is False
+
+
+def test_user_agent_generated():
+    assert m.user_agent_decision(True)["generated"] is True
+
+
+def test_user_agent_default():
+    assert m.user_agent_decision(False)["generated"] is False

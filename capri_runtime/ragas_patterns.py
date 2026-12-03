@@ -41,6 +41,8 @@ __all__ = [
     "metric_threshold_decision", "llm_evaluator_decision",
     "sample_coverage_decision",
     "sample_kind_decision", "embedding_decision", "evaluation_result_decision",
+    "metric_language_decision", "metric_loss_decision",
+    "allowed_values_decision",
     "RagasReview", "review_ragas_code", "format_review",
 ]
 
@@ -403,6 +405,67 @@ def evaluation_result_decision(computed: bool) -> Dict[str, object]:
                 "reason": "evaluation result computed; per-metric scores are held"}
     return {"computed": False,
             "reason": "evaluation result not computed; there are no per-metric scores"}
+
+
+def metric_language_decision(language: str) -> Dict[str, object]:
+    """Decide the Ragas metric-language decision.
+
+    Mirrors Ragas' metrics: each metric has a language it evaluates in,
+    resolved via get_metric_language so the metric matches the content.
+
+    Args:
+        language: the metric language description.
+
+    Returns:
+        A dict: ``{"language", "reason"}``.
+    """
+    l = str(language or "").strip().lower()
+    if not l:
+        return {"language": "default",
+                "reason": "no metric language; the metric uses its default language"}
+    return {"language": l,
+            "reason": f"metric language {l!r}; the metric is matched to the content's language"}
+
+
+def metric_loss_decision(loss: str) -> str:
+    """Decide the Ragas metric-loss decision.
+
+    Mirrors Ragas' losses: a metric loss (BinaryMetricLoss, MSELoss)
+    trains the metric, either binary or continuous.
+
+    Args:
+        loss: the metric loss description.
+
+    Returns:
+        One of ``binary``, ``mse``, or ``none``.
+    """
+    l = str(loss or "").strip().lower()
+    if "binary" in l:
+        return "binary"
+    if "mse" in l or "mean" in l or "squared" in l:
+        return "mse"
+    if "none" in l:
+        return "none"
+    return "binary"
+
+
+def allowed_values_decision(allowed: bool) -> Dict[str, object]:
+    """Decide the Ragas allowed-values decision.
+
+    Mirrors Ragas' metric validators: AllowedValuesType restricts a
+    metric's output to an allowed set of values.
+
+    Args:
+        allowed: whether allowed values are enforced.
+
+    Returns:
+        A dict: ``{"allowed", "reason"}``.
+    """
+    if allowed:
+        return {"allowed": True,
+                "reason": "allowed values enforced; the metric output is restricted to the set"}
+    return {"allowed": False,
+            "reason": "allowed values not enforced; the metric output is unrestricted"}
 
 
 # --- review -------------------------------------------------------------

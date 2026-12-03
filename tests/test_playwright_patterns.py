@@ -186,3 +186,29 @@ def test_storage_seeded():
 
 def test_storage_unseeded():
     assert m.storage_decision(False)["seeded"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_cli_output_json():
+    assert m.cli_output_decision(True)["json"] is True
+
+
+def test_cli_output_text():
+    assert m.cli_output_decision(False)["json"] is False
+
+
+def test_skill_check_on():
+    assert m.skill_check_decision(True)["checked"] is True
+
+
+def test_skill_check_off():
+    assert m.skill_check_decision(False)["checked"] is False
+
+
+def test_update_check_on():
+    assert m.update_check_decision(True)["checked"] is True
+
+
+def test_update_check_off():
+    assert m.update_check_decision(False)["checked"] is False

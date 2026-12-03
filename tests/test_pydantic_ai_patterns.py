@@ -212,3 +212,29 @@ def test_output_validation_on():
 
 def test_output_validation_off():
     assert m.output_validation_decision(False)["validated"] is False
+
+
+# --- deepened-further round 2 distillations (S799) -----------------
+
+def test_fallback_predicate_output():
+    assert m.fallback_predicate_decision("output validation") == "output"
+
+
+def test_fallback_predicate_exception():
+    assert m.fallback_predicate_decision("exception") == "exception"
+
+
+def test_retry_after_respected():
+    assert m.retry_after_decision(True)["respected"] is True
+
+
+def test_retry_after_ignored():
+    assert m.retry_after_decision(False)["respected"] is False
+
+
+def test_attempt_log_on():
+    assert m.attempt_log_decision(True)["logged"] is True
+
+
+def test_attempt_log_off():
+    assert m.attempt_log_decision(False)["logged"] is False
