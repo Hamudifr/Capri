@@ -9098,3 +9098,21 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/letta/` — memfs-architecture.md, memory-constraints.ts, maintaining-core-memory.md, maintaining-deferred-memory.md, managing-shared-memory.md, initializing-memory.md, README (verbatim, Apache-2.0). Engine not reproduced.
 
 **Docs:** this batch's S761 section above; `docs/LEARNINGS.md` LL-249.
+
+### DSPy (S762)
+**Module:** `dspy_patterns` — **Domain:** Engineering
+**Description:** dspy_patterns core: Declarative LLM programming discipline: typed signatures, composable predictor modules, metric-guided teleprompt optimization, metric selection, typed task examples, and program composition. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+## Batch 33 Summary (S762: DSPy deep dive)
+
+**Scope:** Deep-dived stanfordnlp/dspy (MIT) — the framework for *programming—rather than prompting—language models*. Read the `Signature`/`InputField`/`OutputField` interface contract, the `Predict` module, the `Evaluate` loop and its metrics (EM, F1, HotPotF1), and the `Teleprompter` optimizer base. DSPy's reusable substance is **declarative LLM programming + optimization**: signatures declare the typed input/output interface, predictors are composable modules, teleprompters optimize a student program against a metric, and evaluate closes the loop. Adapted as S762.
+
+**Module:** `dspy_patterns.py` (new, S762): 6 areas (signature, predict, teleprompt, metric, example, program), 6 idioms, 6 anti-patterns (signature_untyped, prompt_hardcoded, metric_mismatched, program_uncompiled, demos_missing, field_ambiguous), 6 classify signals, 6 CONCERNS — plus executable distillations: `predictor_kind()` (the 7 predictor modules), `optimizer_kind()` (the 6 teleprompters), `signature_fields()` (parse a signature string), `field_direction()` (input/output resolution), `metric_kind()` (the metrics), `optimize_decision()` (the compile decision).
+
+**Tests:** `test_dspy_patterns.py` **33/33 PASS**.
+
+**Registry:** `capability_registry.py` 457 → **458** (net-new DSPy entry). `_MAX_CAPABILITIES` unchanged at 460.
+
+**Source preserved:** `skills/dspy/` — signature.py, field.py, predict.py, evaluate.py, metrics.py, teleprompt.py, README (verbatim, MIT). Engine not reproduced.
+
+**Docs:** this batch's S762 section above; `docs/LEARNINGS.md` LL-250.

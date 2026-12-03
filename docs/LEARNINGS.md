@@ -8498,3 +8498,28 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Self-editing context needs hard validation.** Because an agent rewrites its own memory, the constraints (size ceilings, depth limits, read-only files) are the guardrails that keep self-editing from degrading. Making the validation executable turns a design rule into a guard — the same principle as the graph/handoff validations in the other pillars.
 
 **Status:** Complete — S761 Letta (6×6 + 7 anti-patterns + 7 executable distillations, 40/40 tests); registry 456 → 457; source preserved in `skills/letta/`; docs (CAPABILITIES.md S761 + Batch 32, LEARNINGS.md LL-249).
+
+## LL-250 — Batch 33 (S762): Deep-Diving DSPy and Adapting the Declarative-Programming Pillar
+
+**Date:** 2026-11-26
+**Batch:** 33 — S762 DSPy pattern module (new).
+
+**Scope:** The user's "learn every repo" sweep continues. DSPy is the fourth of the remaining five. Deep-dived stanfordnlp/dspy (MIT) — the framework for *programming—rather than prompting—language models*. Read the `Signature`/`InputField`/`OutputField` interface contract, the `Predict` module, the `Evaluate` loop and its metrics (EM, F1, HotPotF1), and the `Teleprompter` optimizer base. DSPy's reusable substance is **declarative LLM programming + optimization**.
+
+### Observations
+
+1. **The signature is the interface contract, and typed fields are the discipline.** DSPy replaces hand-written prompts with a declared `Signature("question, context -> answer")` where each field is a typed `InputField`/`OutputField`. The type and description drive the prompt compilation. This makes the interface explicit and optimizable — `signature_fields()` and `field_direction()` encode the parsing and the input/output resolution.
+
+2. **Predictors are composable modules chosen by reasoning shape.** Predict, ChainOfThought, ReAct, Refine, BestOfN, MultiChainComparison, and Parallel are distinct reasoning strategies. `predictor_kind()` maps a reasoning-shape description to the right module — the decision that determines the program's structure.
+
+3. **The teleprompter closes the loop: program → metric → optimized program.** `Teleprompter.compile(student, trainset, metric)` optimizes a student against a metric (Bootstrap, MIPRO, GEPA, etc.). The `optimize_decision()` distillation captures the preconditions (student, trainset, metric must all be present) that make compilation possible.
+
+### Lessons
+
+1. **Declarative programming is a pillar distinct from orchestration and memory.** DSPy answers *how do I declare what the model should do and optimize it*, complementing *how the flow is structured* (LangGraph), *who speaks and when to stop* (AutoGen), and *what the agent remembers* (Letta). It is the "compile and self-improve" layer.
+
+2. **The signature-first discipline prevents prompt drift.** Declaring typed input/output fields makes the interface explicit and the prompt derivable, so the model's contract is testable and optimizable rather than a brittle hand-written string. `signature_untyped` and `prompt_hardcoded` capture the failure modes.
+
+3. **Optimization needs all three: student, data, metric.** The compile decision is only valid when a student program, a training set, and a metric are all present. Making that precondition explicit (`optimize_decision`) turns a design rule into a guard — the same principle as the validations in the other pillars.
+
+**Status:** Complete — S762 DSPy (6×6 + 6 executable distillations, 33/33 tests); registry 457 → 458; source preserved in `skills/dspy/`; docs (CAPABILITIES.md S762 + Batch 33, LEARNINGS.md LL-250).

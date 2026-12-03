@@ -1,0 +1,369 @@
+"""DSPy patterns core (S762).
+
+Deterministic, stdlib-only model of stanfordnlp/dspy's declarative LLM
+programming discipline: signatures declare the input/output interface,
+predictors are composable modules, teleprompters optimize a student program
+against a metric, and evaluate closes the loop. The adoptable deterministic
+core is the **classification, idiom selection, anti-pattern detection,
+review, and executable distillation** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (signature_untyped, prompt_hardcoded, metric_mismatched,
+  program_uncompiled, demos_missing, field_ambiguous);
+* ``PREDICTORS`` / ``predictor_kind(semantics)`` -> the predictor module a
+  pattern implies (predict, chain_of_thought, react, refine, best_of_n,
+  multi_chain_comparison, parallel);
+* ``OPTIMIZERS`` / ``optimizer_kind(semantics)`` -> the teleprompter a
+  strategy implies (bootstrap, mipro, gepa, random_search, ensemble,
+  vanilla);
+* ``signature_fields(text)`` -> parse the input/output fields from a
+  signature string;
+* ``field_direction(name, signature)`` -> whether a field is an input or
+  an output;
+* ``metric_kind(semantics)`` -> the metric a scoring need implies (EM, F1,
+  HotPotF1, exact_match, passage_match);
+* ``optimize_decision(student, trainset, metric)`` -> the compile decision;
+* ``DSPyReview`` / ``review_dspy_code(text)`` -> a deterministic review;
+  ``format_review(review)`` renders it.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
+
+__all__ = [
+    "AREA_SIGNATURE", "AREA_PREDICT", "AREA_TELEPROMPT", "AREA_METRIC",
+    "AREA_EXAMPLE", "AREA_PROGRAM",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "PREDICTORS", "OPTIMIZERS",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "predictor_kind", "optimizer_kind", "signature_fields",
+    "field_direction", "metric_kind", "optimize_decision",
+    "DSPyReview", "review_dspy_code", "format_review",
+]
+
+AREA_SIGNATURE = "signature"
+AREA_PREDICT = "predict"
+AREA_TELEPROMPT = "teleprompt"
+AREA_METRIC = "metric"
+AREA_EXAMPLE = "example"
+AREA_PROGRAM = "program"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_SIGNATURE: 'Signature: declare the typed input/output interface and instructions for a task',
+    AREA_PREDICT: 'Predict: choose the composable predictor module that maps inputs to outputs',
+    AREA_TELEPROMPT: 'Teleprompt: optimize a student program against a metric to compile better prompts',
+    AREA_METRIC: 'Metric: pick the metric that measures whether the output is correct',
+    AREA_EXAMPLE: 'Example: define typed task examples with inputs and reference outputs',
+    AREA_PROGRAM: 'Program: compose predictors into a module and run it over a dataset',
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_SIGNATURE: 'Declare typed input/output fields with a signature, not a hand-written prompt',
+    AREA_PREDICT: 'Pick the predictor module that matches the reasoning shape (predict, cot, react, refine)',
+    AREA_TELEPROMPT: 'Compile the student against a metric with a teleprompter instead of hand-tuning',
+    AREA_METRIC: 'Score with the metric that matches the output (EM for exact, F1 for partial)',
+    AREA_EXAMPLE: 'Build examples with explicit inputs and reference outputs for the metric',
+    AREA_PROGRAM: 'Compose predictors into a program and evaluate it over a devset',
+}
+
+PREDICTORS: Dict[str, str] = {
+    "predict": 'The basic Predict module: map inputs to outputs via the signature',
+    "chain_of_thought": 'ChainOfThought: reason step-by-step before producing the output',
+    "react": 'ReAct: interleave reasoning and tool/action steps to reach the answer',
+    "refine": 'Refine: iteratively improve an output by refining a draft',
+    "best_of_n": 'BestOfN: sample n candidates and keep the best by a scorer',
+    "multi_chain_comparison": 'MultiChainComparison: compare multiple reasoning chains',
+    "parallel": 'Parallel: run several predictors and aggregate their outputs',
+}
+
+OPTIMIZERS: Dict[str, str] = {
+    "bootstrap": 'BootstrapOptimizer: generate labeled traces to teach the student (few-shot demos)',
+    "mipro": 'MIPRO: metric-guided instruction/demo optimization with a search over prompts',
+    "gepa": 'GEPA: reflective prompt evolution that improves instructions from feedback',
+    "random_search": 'RandomSearch: search over a space of candidate instructions/demos',
+    "ensemble": 'Ensemble: combine multiple compiled programs for robustness',
+    "vanilla": 'Vanilla: no optimization, use the program as-is (baseline)',
+}
+
+# The anti-patterns: name -> (affirmation that fires it, guard that suppresses it).
+_ANTI_DEFS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
+    "signature_untyped": (
+        ("a signature with untyped or ambiguous fields",
+         "signature without typed fields",
+         "untyped signature",
+         "fields without types"),
+        ("typed input/output fields",
+         "signature declares typed fields",
+         "fields with explicit types"),
+    ),
+    "prompt_hardcoded": (
+        ("hardcoding a brittle prompt instead of a signature",
+         "a hand-written brittle prompt",
+         "prompting instead of programming",
+         "hardcoded prompt text"),
+        ("a declared signature",
+         "programming with a signature",
+         "signature-based interface"),
+    ),
+    "metric_mismatched": (
+        ("scoring with a metric that does not match the output",
+         "a metric that does not measure the output",
+         "wrong metric for the task",
+         "metric mismatched to the output"),
+        ("the metric matches the output",
+         "metric chosen for the output",
+         "correct metric for the task"),
+    ),
+    "program_uncompiled": (
+        ("shipping a program without compiling it against a metric",
+         "running a program without optimization",
+         "no teleprompt compilation step",
+         "uncompiled program"),
+        ("the program is compiled",
+         "compiled against a metric",
+         "optimized with a teleprompter"),
+    ),
+    "demos_missing": (
+        ("a predictor with no demonstrations",
+         "no few-shot demos provided",
+         "missing demonstrations",
+         "predictor without demos"),
+        ("demonstrations provided",
+         "few-shot demos included",
+         "demos supplied to the predictor"),
+    ),
+    "field_ambiguous": (
+        ("a field whose direction is ambiguous",
+         "a field that is neither clearly input nor output",
+         "ambiguous field direction",
+         "unclear whether a field is input or output"),
+        ("field direction is explicit",
+         "input and output fields are distinct",
+         "clear field direction"),
+    ),
+}
+
+ANTI_PATTERNS: Dict[str, str] = {
+    "signature_untyped": 'A signature with untyped or ambiguous fields instead of explicit types',
+    "prompt_hardcoded": 'Hardcoding a brittle prompt instead of declaring a signature',
+    "metric_mismatched": 'Scoring with a metric that does not match the output being produced',
+    "program_uncompiled": 'Shipping a program without compiling it against a metric',
+    "demos_missing": 'A predictor with no demonstrations to guide the model',
+    "field_ambiguous": 'A field whose input/output direction is ambiguous',
+}
+
+
+def classify_pattern_area(text: str) -> str:
+    """Classify a concern into one of the six DSPy disciplines."""
+    t = text.lower()
+    if any(k in t for k in ("signature", "input field", "output field", "declare the interface", "typed interface")):
+        return AREA_SIGNATURE
+    # Check program before predict: "compose predictors into a program" is a
+    # program concern even though it mentions "predictors".
+    if any(k in t for k in ("program", "compose predictors", "module composition", "run the program", "evaluate it")):
+        return AREA_PROGRAM
+    if any(k in t for k in ("predictor", "chain of thought", "chain-of-thought", "react", "refine", "best of n", "predictor module")):
+        return AREA_PREDICT
+    if any(k in t for k in ("teleprompt", "optimize the student", "compile the program", "optimizer", "bootstrap", "mipro", "gepa")):
+        return AREA_TELEPROMPT
+    if any(k in t for k in ("metric", "scoring", "em score", "f1 score", "measure the output")):
+        return AREA_METRIC
+    if any(k in t for k in ("example", "task example", "devset", "dataset example", "reference output")):
+        return AREA_EXAMPLE
+    return AREA_PROGRAM
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique idiom for an area."""
+    return IDIOMS.get(area, IDIOMS[AREA_PROGRAM])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the anti-patterns affirmed by text (empty when none or guarded)."""
+    t = text.lower()
+    found: List[str] = []
+    for name, (fires, guards) in _ANTI_DEFS.items():
+        fires_l = [f.lower() for f in fires]
+        guards_l = [g.lower() for g in guards]
+        if any(f in t for f in fires_l) and not any(g in t for g in guards_l):
+            found.append(name)
+    return found
+
+
+def predictor_kind(semantics: str) -> str:
+    """Return the predictor module a reasoning-shape description implies."""
+    t = semantics.lower()
+    if any(k in t for k in ("chain of thought", "chain-of-thought", "reason step by step", "think step by step", "reasoning before")):
+        return "chain_of_thought"
+    if any(k in t for k in ("react", "reason and act", "interleave reasoning and action", "interleave reasoning and tool", "tool use with reasoning", "thought and action", "tool actions")):
+        return "react"
+    if any(k in t for k in ("refine", "iteratively improve", "revise a draft", "refine a draft")):
+        return "refine"
+    if any(k in t for k in ("best of n", "best-of-n", "sample n candidates", "sample multiple and keep best")):
+        return "best_of_n"
+    if any(k in t for k in ("compare multiple chains", "multiple reasoning chains", "compare chains")):
+        return "multi_chain_comparison"
+    if any(k in t for k in ("parallel", "run several predictors", "aggregate multiple outputs")):
+        return "parallel"
+    return "predict"
+
+
+def optimizer_kind(semantics: str) -> str:
+    """Return the teleprompter an optimization strategy implies."""
+    t = semantics.lower()
+    if any(k in t for k in ("bootstrap", "generate labeled traces", "teach with traces", "few-shot demos from traces")):
+        return "bootstrap"
+    if any(k in t for k in ("mipro", "metric-guided instruction", "search over prompts", "instruction and demo optimization")):
+        return "mipro"
+    if any(k in t for k in ("gepa", "reflective prompt evolution", "reflective evolution", "prompt evolution")):
+        return "gepa"
+    if any(k in t for k in ("random search", "search a space of candidates", "search a space of candidate", "random candidate search")):
+        return "random_search"
+    if any(k in t for k in ("ensemble", "combine multiple programs", "combine compiled programs", "combine multiple compiled")):
+        return "ensemble"
+    if any(k in t for k in ("no optimization", "baseline", "as-is", "without compiling")):
+        return "vanilla"
+    return "bootstrap"
+
+
+def signature_fields(text: str) -> Dict[str, object]:
+    """Parse the input/output fields from a signature string.
+
+    Mirrors DSPy's ``Signature("a, b -> c, d")``: the fields left of ``->``
+    are inputs, the fields right of ``->`` are outputs.
+
+    Args:
+        text: the signature string, e.g. ``"question, context -> answer"``.
+
+    Returns:
+        A dict: ``{"inputs", "outputs", "instructions"}`` where inputs and
+        outputs are lists of field names and instructions is the parsed
+        instruction (if a quoted instruction was supplied).
+    """
+    t = text.strip()
+    instructions = ""
+    # An optional quoted instruction after the arrow or at the end.
+    m_instr = re.search(r'"([^"]*)"', t)
+    if m_instr:
+        instructions = m_instr.group(1)
+        t = t.replace(m_instr.group(0), "")
+    # Split on the arrow; support "->" and "→".
+    parts = re.split(r"->|→", t)
+    if len(parts) == 1:
+        # No arrow: treat everything as inputs.
+        return {"inputs": _split_fields(parts[0]), "outputs": [], "instructions": instructions}
+    inputs = _split_fields(parts[0])
+    outputs = _split_fields(parts[1])
+    return {"inputs": inputs, "outputs": outputs, "instructions": instructions}
+
+
+def _split_fields(segment: str) -> List[str]:
+    """Split a signature segment into field names, stripping commas/spaces."""
+    seg = segment.strip()
+    if not seg:
+        return []
+    # Handle a trailing comma and split on commas.
+    seg = seg.rstrip(",")
+    fields = [f.strip() for f in seg.split(",") if f.strip()]
+    # Each field may carry a type annotation "name: Type" — keep the name.
+    return [f.split(":", 1)[0].strip() for f in fields]
+
+
+def field_direction(name: str, signature: str) -> str:
+    """Return whether a field is an input or an output in a signature.
+
+    Args:
+        name: the field name.
+        signature: the signature string, e.g. ``"question, context -> answer"``.
+
+    Returns:
+        ``"input"``, ``"output"``, or ``"unknown"``.
+    """
+    parsed = signature_fields(signature)
+    inputs = set(parsed["inputs"])
+    outputs = set(parsed["outputs"])
+    if name in inputs:
+        return "input"
+    if name in outputs:
+        return "output"
+    return "unknown"
+
+
+def metric_kind(semantics: str) -> str:
+    """Return the metric a scoring need implies."""
+    t = semantics.lower()
+    if any(k in t for k in ("hotpot", "hotpotqa")):
+        return "HotPotF1"
+    if any(k in t for k in ("exact match", "exact-match", "exact equality", "string exact")):
+        return "EM"
+    if any(k in t for k in ("f1", "token-level", "partial match", "overlap")):
+        return "F1"
+    if any(k in t for k in ("answer exact", "answer passage", "passage match")):
+        return "answer_match"
+    return "EM"
+
+
+def optimize_decision(
+    student: bool,
+    trainset: bool,
+    metric: bool,
+) -> Dict[str, object]:
+    """Return the compile decision for optimizing a student program.
+
+    Mirrors DSPy's ``Teleprompter.compile(student, trainset, metric)``:
+    optimization needs a student, a training set, and a metric.
+
+    Args:
+        student: whether a student program is present.
+        trainset: whether a training set is present.
+        metric: whether a metric is present.
+
+    Returns:
+        A dict: ``{"should_compile", "missing", "decision"}``.
+    """
+    missing: List[str] = []
+    if not student:
+        missing.append("student")
+    if not trainset:
+        missing.append("trainset")
+    if not metric:
+        missing.append("metric")
+    if missing:
+        decision = f"cannot compile: missing {', '.join(missing)}"
+        return {"should_compile": False, "missing": missing, "decision": decision}
+    return {"should_compile": True, "missing": [], "decision": "compile the student against the metric"}
+
+
+@dataclass(frozen=True)
+class DSPyReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_dspy_code(text: str) -> DSPyReview:
+    """Produce a deterministic review of a DSPy concern."""
+    return DSPyReview(
+        area=classify_pattern_area(text),
+        anti_patterns=tuple(detect_anti_pattern(text)),
+        idiom=select_idiom(classify_pattern_area(text)),
+    )
+
+
+def format_review(review: DSPyReview) -> str:
+    """Render a DSPy review as a human-readable string."""
+    lines = [
+        "DSPy Review",
+        f"  area: {review.area}",
+        f"  idiom: {review.idiom}",
+    ]
+    if review.anti_patterns:
+        lines.append(f"  anti-patterns: {', '.join(review.anti_patterns)}")
+    else:
+        lines.append("  anti-patterns: none")
+    return "\n".join(lines)
