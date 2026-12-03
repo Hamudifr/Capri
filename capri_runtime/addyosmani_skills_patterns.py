@@ -1,0 +1,296 @@
+"""Addy Osmani Agent Skills patterns core (S790).
+
+Deterministic, stdlib-only model of addyosmani/agent-skills —
+production-grade engineering skills for AI coding agents that encode the
+workflows, quality gates, and best practices senior engineers use,
+packaged so agents follow them consistently across every phase of
+development. Skills auto-activate by task and map to slash commands and
+the development lifecycle. The adoptable deterministic core is the
+**classification, idiom selection, anti-pattern detection, review, and
+executable distillation** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (gate_skipped, lifecycle_unmapped, activation_manual,
+  practice_unencoded, review_single_axis, tdd_not_enforced);
+* ``skill_phase_decision(phase)`` -> the development-lifecycle phase;
+* ``quality_gate_decision(gated)`` -> the quality-gate decision;
+* ``activation_decision(auto)`` -> the activation decision;
+* ``practice_decision(encoded)`` -> the best-practice decision;
+* ``review_axis_decision(axes)`` -> the review-axis decision;
+* ``tdd_decision(enforced)`` -> the TDD decision;
+* ``AddyOsmaniSkillsReview`` / ``review_addyosmani_skills_code(text)``
+  -> a deterministic review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/addyosmani-skills/``):
+README. Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+    "AREA_PHASES", "AREA_GATES", "AREA_ACTIVATION", "AREA_PRACTICES",
+    "AREA_REVIEW", "AREA_TDD",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "LIFECYCLE_PHASES", "REVIEW_AXES",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "skill_phase_decision", "quality_gate_decision", "activation_decision",
+    "practice_decision", "review_axis_decision", "tdd_decision",
+    "AddyOsmaniSkillsReview", "review_addyosmani_skills_code",
+    "format_review",
+]
+
+AREA_PHASES = "phases"
+AREA_GATES = "gates"
+AREA_ACTIVATION = "activation"
+AREA_PRACTICES = "practices"
+AREA_REVIEW = "review"
+AREA_TDD = "tdd"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_PHASES: "Phases: mapping skills to the development lifecycle phases (design, build, test, review, ship)",
+    AREA_GATES: "Gates: the quality gates that must pass before advancing a phase",
+    AREA_ACTIVATION: "Activation: auto-activation of the right skill based on what the agent is doing",
+    AREA_PRACTICES: "Practices: the encoded senior-engineer best practices the skills enforce",
+    AREA_REVIEW: "Review: the multi-axis code review before merge",
+    AREA_TDD: "TDD: the enforced red-green-refactor test-driven development cycle",
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_PHASES: "Map each skill to the development-lifecycle phase it belongs to.",
+    AREA_GATES: "Enforce a quality gate that must pass before advancing a phase.",
+    AREA_ACTIVATION: "Auto-activate the right skill based on what the agent is doing.",
+    AREA_PRACTICES: "Encode senior-engineer best practices into the skill so agents follow them.",
+    AREA_REVIEW: "Run a multi-axis code review before merge, not a single-axis check.",
+    AREA_TDD: "Enforce red-green-refactor test-driven development.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "gate_skipped": {
+        "description": "A phase that advances without passing its quality gate",
+        "affirm": r"phase advances without a quality gate|quality gate skipped|phase with no gate",
+        "guard": r"quality gate passed|gate enforced|phase gated",
+    },
+    "lifecycle_unmapped": {
+        "description": "A skill not mapped to a development-lifecycle phase, so it is not placed",
+        "affirm": r"skill not mapped to a phase|lifecycle unmapped|skill with no phase",
+        "guard": r"skill mapped to a phase|phase mapped|lifecycle mapped",
+    },
+    "activation_manual": {
+        "description": "A skill that requires manual activation instead of auto-activating by task",
+        "affirm": r"skill that requires manual activation|activation not automatic|manual activation only",
+        "guard": r"skill auto-activates|automatic activation|auto-activated by task",
+    },
+    "practice_unencoded": {
+        "description": "A skill that does not encode a best practice, so it adds no discipline",
+        "affirm": r"skill with no encoded practice|practice not encoded|skill without a best practice",
+        "guard": r"practice encoded|best practice encoded|encoded discipline",
+    },
+    "review_single_axis": {
+        "description": "A code review that checks only one axis, so it misses other dimensions",
+        "affirm": r"review that checks only one axis|single-axis review|review with one axis",
+        "guard": r"multi-axis review|review across axes|review with multiple axes",
+    },
+    "tdd_not_enforced": {
+        "description": "Development that does not enforce red-green-refactor, so tests lag the code",
+        "affirm": r"development that does not enforce tdd|tdd not enforced|tests not written first",
+        "guard": r"tdd enforced|red-green-refactor enforced|tests written first",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+LIFECYCLE_PHASES = ("design", "build", "test", "review", "ship")
+REVIEW_AXES = ("correctness", "quality", "security", "performance", "maintainability")
+
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_TDD, ("tdd", "test-driven", "red-green-refactor", "tests first", "enforce tdd")),
+    (AREA_REVIEW, ("review", "code review", "multi-axis", "before merge", "review axis")),
+    (AREA_PRACTICES, ("practice", "best practice", "encode", "discipline", "senior engineer")),
+    (AREA_ACTIVATION, ("activation", "auto-activate", "automatic activation", "by task", "what you are doing")),
+    (AREA_GATES, ("quality gate", "gate", "gated", "pass before", "must pass")),
+    (AREA_PHASES, ("phase", "lifecycle", "development lifecycle", "map to a phase", "slash command")),
+]
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into an Addy Osmani Skills area, most-specific first.
+
+    Defaults to ``phases`` — the lifecycle mapping — when no keyword
+    matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_PHASES
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_PHASES])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def skill_phase_decision(phase: str) -> str:
+    """Decide the development-lifecycle phase.
+
+    Mirrors Addy Osmani's lifecycle mapping: design, build, test,
+    review, ship.
+
+    Args:
+        phase: the phase description.
+
+    Returns:
+        One of the lifecycle phases, defaulting to ``build``.
+    """
+    p = str(phase or "").strip().lower()
+    if "design" in p or "plan" in p or "requirement" in p or "interview" in p:
+        return "design"
+    if "test" in p or "tdd" in p:
+        return "test"
+    if "review" in p or "quality" in p:
+        return "review"
+    if "ship" in p or "deploy" in p or "release" in p or "ci" in p or "cd" in p:
+        return "ship"
+    return "build"
+
+
+def quality_gate_decision(gated: bool) -> Dict[str, object]:
+    """Decide the quality-gate decision.
+
+    Mirrors Addy Osmani's quality gates: a phase must pass its gate
+    before advancing.
+
+    Args:
+        gated: whether the phase has a quality gate.
+
+    Returns:
+        A dict: ``{"gated", "reason"}``.
+    """
+    if gated:
+        return {"gated": True,
+                "reason": "quality gate enforced; the phase cannot advance without passing"}
+    return {"gated": False,
+            "reason": "no quality gate; the phase advances without a check"}
+
+
+def activation_decision(auto: bool) -> Dict[str, object]:
+    """Decide the activation decision.
+
+    Mirrors Addy Osmani's auto-activation: the right skill activates
+    based on what the agent is doing.
+
+    Args:
+        auto: whether the skill auto-activates.
+
+    Returns:
+        A dict: ``{"auto", "reason"}``.
+    """
+    if auto:
+        return {"auto": True,
+                "reason": "skill auto-activates based on what the agent is doing"}
+    return {"auto": False,
+            "reason": "skill requires manual activation; it does not auto-activate"}
+
+
+def practice_decision(encoded: bool) -> Dict[str, object]:
+    """Decide the best-practice decision.
+
+    Mirrors Addy Osmani's encoded best practices.
+
+    Args:
+        encoded: whether a best practice is encoded in the skill.
+
+    Returns:
+        A dict: ``{"encoded", "reason"}``.
+    """
+    if encoded:
+        return {"encoded": True,
+                "reason": "a senior-engineer best practice is encoded in the skill"}
+    return {"encoded": False,
+            "reason": "no best practice is encoded; the skill adds no discipline"}
+
+
+def review_axis_decision(axes: int) -> Dict[str, object]:
+    """Decide the review-axis decision.
+
+    Mirrors Addy Osmani's multi-axis code review before merge.
+
+    Args:
+        axes: the number of review axes.
+
+    Returns:
+        A dict: ``{"multi_axis", "reason"}``.
+    """
+    if axes >= 3:
+        return {"multi_axis": True,
+                "reason": f"review across {axes} axes; not a single-axis check"}
+    if axes == 1:
+        return {"multi_axis": False,
+                "reason": "review checks only one axis; other dimensions are missed"}
+    return {"multi_axis": False,
+            "reason": f"review across {axes} axes is too thin; a multi-axis review is needed"}
+
+
+def tdd_decision(enforced: bool) -> Dict[str, object]:
+    """Decide the TDD decision.
+
+    Mirrors Addy Osmani's enforced red-green-refactor TDD.
+
+    Args:
+        enforced: whether TDD is enforced.
+
+    Returns:
+        A dict: ``{"enforced", "reason"}``.
+    """
+    if enforced:
+        return {"enforced": True,
+                "reason": "red-green-refactor TDD enforced; tests are written first"}
+    return {"enforced": False,
+            "reason": "TDD not enforced; tests lag the code"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class AddyOsmaniSkillsReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_addyosmani_skills_code(text: str) -> AddyOsmaniSkillsReview:
+    """Review an Addy Osmani Skills concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return AddyOsmaniSkillsReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: AddyOsmaniSkillsReview) -> str:
+    """Render an AddyOsmaniSkillsReview as a short deterministic report."""
+    lines = [f"Addy Osmani Skills review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

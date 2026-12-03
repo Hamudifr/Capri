@@ -9423,6 +9423,45 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `llamaindex_patterns` — **Domain:** Execution
 **Description:** llamaindex_patterns core: Execution/Observability-layer discipline — the ingestion pipeline (load/parse/transform/chunk/index), chunk strategies (size/structure/sentence/recursive/semantic), index building, grounded retrieval, referenced synthesis, and tool-using agents. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 53 Summary (S787–S791: the 5 Skill repos — skill-repo layer complete)
+
+**Scope:** Deep-dived the **5 Skill repos** of the expanded Capri capability-research programme: the **Agent Skills Standard** (agentskills/agentskills — the open SKILL.md / progressive-disclosure standard), **Anthropic Skills** (anthropics/skills), **Vercel Agent Skills** (vercel-labs/agent-skills), **Addy Osmani Agent Skills** (addyosmani/agent-skills — 26 production-grade engineering skills), and **NVIDIA Skills** (NVIDIA/skills — signed/scanned/evaluated verified skills). Their reusable substance is a **skill-repo discipline**: SKILL.md metadata and frontmatter, the three-stage progressive disclosure, self-contained composable skill folders, metrics-first audits with prioritized rules, lifecycle-mapped quality-gated engineering skills, and capability governance (signing/scanning/evaluation). Adapted as S787–S791. **This completes the entire expanded research programme: all 5 layers (Intelligence, Memory, Evaluation, Interoperability, Execution/Observability) plus the 5 Skill repos.**
+
+**Modules:**
+- **S787 Agent Skills Standard** — `agentskills_standard_patterns.py` (new): 6 areas (metadata, disclosure, structure, frontmatter, resources, portability), 6 idioms, 6 anti-patterns (metadata_missing, description_vague, frontmatter_invalid, disclosure_violated, resources_unbundled, portability_broken), distillations `skill_structure_decision()`, `disclosure_stage_decision()` (discovery/activation/application), `metadata_decision()`, `description_quality_decision()`, `frontmatter_decision()`, `portability_decision()`.
+- **S788 Anthropic Skills** — `anthropic_skills_patterns.py` (new): 6 areas (kinds, self_contained, composition, instructions, resources, purpose), 6 idioms, 6 anti-patterns (skill_not_self_contained, instructions_vague, composition_ignored, resource_missing, trigger_unspecified, purpose_unclear), distillations `skill_kind_decision()` (creative/technical/workflow/document/learning), `self_contained_decision()`, `composition_decision()`, `instruction_decision()`, `resource_decision()`, `purpose_decision()`.
+- **S789 Vercel Agent Skills** — `vercel_skills_patterns.py` (new): 6 areas (domains, audit, investigation, rules, format, script), 6 idioms, 6 anti-patterns (metrics_skipped, investigation_unscoped, rules_unprioritized, format_noncompliant, script_missing, audit_untargeted), distillations `skill_domain_decision()` (optimization/react/design/writing/deployment), `audit_approach_decision()`, `investigation_scope_decision()`, `rule_priority_decision()`, `format_compliance_decision()`.
+- **S790 Addy Osmani Agent Skills** — `addyosmani_skills_patterns.py` (new): 6 areas (phases, gates, activation, practices, review, tdd), 6 idioms, 6 anti-patterns (gate_skipped, lifecycle_unmapped, activation_manual, practice_unencoded, review_single_axis, tdd_not_enforced), distillations `skill_phase_decision()` (design/build/test/review/ship), `quality_gate_decision()`, `activation_decision()`, `practice_decision()`, `review_axis_decision()`, `tdd_decision()`.
+- **S791 NVIDIA Skills** — `nvidia_skills_patterns.py` (new): 6 areas (signing, scanning, evaluation, plugins, provenance, catalog), 6 idioms, 6 anti-patterns (signing_skipped, scanning_skipped, evaluation_skipped, plugin_unbundled, provenance_unverified, catalog_stale), distillations `verification_step_decision()` (signing/scanning/evaluation), `signing_decision()`, `scanning_decision()`, `evaluation_decision()`, `plugin_decision()`, `provenance_decision()`, `catalog_decision()`.
+
+**Tests:** 21/21 Agent Skills Standard, 18/18 Anthropic Skills, 18/18 Vercel Skills, 19/19 Addy Osmani Skills, 18/18 NVIDIA Skills — all PASS (100 across the five).
+
+**Registry:** `capability_registry.py` 476 → **481** (net-new entries for the five skill repos).
+
+**Source preserved:** `skills/agentskills-standard/`, `skills/anthropic-skills/` (README, spec, sample SKILL.md), `skills/vercel-skills/`, `skills/addyosmani-skills/`, `skills/nvidia-skills/`. Verbatim.
+
+**Docs:** this batch's S787–S791 sections above; `docs/LEARNINGS.md` LL-276–LL-280.
+
+### Agent Skills Standard (S787)
+**Module:** `agentskills_standard_patterns` — **Domain:** Skills
+**Description:** agentskills_standard_patterns core: Skill-repo discipline — SKILL.md metadata (name/description), valid YAML frontmatter, the three-stage progressive disclosure (discovery/activation/application), the skill folder structure, bundled resources, and cross-agent portability. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Anthropic Skills (S788)
+**Module:** `anthropic_skills_patterns` — **Domain:** Skills
+**Description:** anthropic_skills_patterns core: Skill-repo discipline — skill kinds (creative/technical/workflow/document/learning), self-contained skill folders, composable skills, repeatable step-by-step instructions, bundled resources, and a clear purpose with trigger. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Vercel Agent Skills (S789)
+**Module:** `vercel_skills_patterns` — **Domain:** Skills
+**Description:** vercel_skills_patterns core: Skill-repo discipline — skill domains (optimization/react/design/writing/deployment), metrics-first audits, scoped investigation of pointed-to routes, prioritized rule sets, Agent Skills format compliance, and bundled scripts. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Addy Osmani Agent Skills (S790)
+**Module:** `addyosmani_skills_patterns` — **Domain:** Skills
+**Description:** addyosmani_skills_patterns core: Skill-repo discipline — development-lifecycle phases (design/build/test/review/ship), enforced quality gates, auto-activation by task, encoded best practices, multi-axis code review, and enforced red-green-refactor TDD. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### NVIDIA Skills (S791)
+**Module:** `nvidia_skills_patterns` — **Domain:** Skills
+**Description:** nvidia_skills_patterns core: Skill-repo discipline — capability governance where every skill and plugin is signed, scanned, and evaluated before shipping, plugin bundling of skills+MCP server, verified provenance, and a synced catalog. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

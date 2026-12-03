@@ -1,0 +1,95 @@
+"""Tests for the NVIDIA Skills patterns core (S791)."""
+import capri_runtime.nvidia_skills_patterns as m
+
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_SIGNING, m.AREA_SCANNING, m.AREA_EVALUATION,
+        m.AREA_PLUGINS, m.AREA_PROVENANCE, m.AREA_CATALOG,
+    }
+
+
+def test_classify_pattern_area_catalog():
+    assert m.classify_pattern_area("keep the catalog synced from the repos") == m.AREA_CATALOG
+
+
+def test_classify_pattern_area_provenance():
+    assert m.classify_pattern_area("verified provenance and trust") == m.AREA_PROVENANCE
+
+
+def test_classify_pattern_area_signing_default():
+    assert m.classify_pattern_area("sign the skill before shipping") == m.AREA_SIGNING
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_PLUGINS) == m.IDIOMS[m.AREA_PLUGINS]
+
+
+def test_detect_anti_pattern_signing_skipped():
+    hits = m.detect_anti_pattern("a skill or plugin that ships unsigned")
+    assert "signing_skipped" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a signed skill")
+    assert "signing_skipped" not in hits
+
+
+def test_detect_anti_pattern_scanning_skipped():
+    hits = m.detect_anti_pattern("a skill or plugin that ships unscanned")
+    assert "scanning_skipped" in hits
+
+
+def test_detect_anti_pattern_evaluation_skipped():
+    hits = m.detect_anti_pattern("a skill or plugin that ships unevaluated")
+    assert "evaluation_skipped" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "a signed, scanned, evaluated plugin with verified provenance and a synced catalog")
+    assert hits == []
+
+
+def test_verification_step_signing():
+    assert m.verification_step_decision("signing") == "signing"
+
+
+def test_verification_step_scanning():
+    assert m.verification_step_decision("scanning") == "scanning"
+
+
+def test_verification_step_evaluation():
+    assert m.verification_step_decision("evaluation") == "evaluation"
+
+
+def test_signing_decision():
+    assert m.signing_decision(True)["signed"] is True
+
+
+def test_scanning_decision():
+    assert m.scanning_decision(False)["scanned"] is False
+
+
+def test_evaluation_decision():
+    assert m.evaluation_decision(True)["evaluated"] is True
+
+
+def test_plugin_decision():
+    assert m.plugin_decision(False)["bundled"] is False
+
+
+def test_provenance_decision():
+    assert m.provenance_decision(True)["verified"] is True
+
+
+def test_catalog_decision():
+    assert m.catalog_decision(False)["synced"] is False
+
+
+def test_review_and_format():
+    review = m.review_nvidia_skills_code("keep the catalog synced from the repos")
+    assert review.area == m.AREA_CATALOG
+    text = m.format_review(review)
+    assert "catalog" in text
+    assert "idiom" in text

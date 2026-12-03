@@ -1,0 +1,87 @@
+"""Tests for the Vercel Agent Skills patterns core (S789)."""
+import capri_runtime.vercel_skills_patterns as m
+
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_DOMAINS, m.AREA_AUDIT, m.AREA_INVESTIGATION,
+        m.AREA_RULES, m.AREA_FORMAT, m.AREA_SCRIPT,
+    }
+
+
+def test_classify_pattern_area_rules():
+    assert m.classify_pattern_area("apply a prioritized rule set ordered by impact") == m.AREA_RULES
+
+
+def test_classify_pattern_area_audit():
+    assert m.classify_pattern_area("collect metrics first before investigating") == m.AREA_AUDIT
+
+
+def test_classify_pattern_area_domains_default():
+    assert m.classify_pattern_area("the skill domain for optimization") == m.AREA_DOMAINS
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_INVESTIGATION) == m.IDIOMS[m.AREA_INVESTIGATION]
+
+
+def test_detect_anti_pattern_metrics_skipped():
+    hits = m.detect_anti_pattern("an audit that investigates before collecting metrics")
+    assert "metrics_skipped" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("metrics collected first")
+    assert "metrics_skipped" not in hits
+
+
+def test_detect_anti_pattern_investigation_unscoped():
+    hits = m.detect_anti_pattern("investigation that scans everything")
+    assert "investigation_unscoped" in hits
+
+
+def test_detect_anti_pattern_rules_unprioritized():
+    hits = m.detect_anti_pattern("a rule set not prioritized")
+    assert "rules_unprioritized" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "metrics collected first, scoped investigation, prioritized rules, format-compliant")
+    assert hits == []
+
+
+def test_skill_domain_react():
+    assert m.skill_domain_decision("react next.js") == "react"
+
+
+def test_skill_domain_optimization():
+    assert m.skill_domain_decision("cost optimization") == "optimization"
+
+
+def test_skill_domain_design():
+    assert m.skill_domain_decision("design ui") == "design"
+
+
+def test_audit_approach_decision():
+    assert m.audit_approach_decision(True)["metrics_first"] is True
+
+
+def test_investigation_scope_decision():
+    assert m.investigation_scope_decision(False)["scoped"] is False
+
+
+def test_rule_priority_decision():
+    assert m.rule_priority_decision(True)["prioritized"] is True
+
+
+def test_format_compliance_decision():
+    assert m.format_compliance_decision(False)["compliant"] is False
+
+
+def test_review_and_format():
+    review = m.review_vercel_skills_code("apply a prioritized rule set ordered by impact")
+    assert review.area == m.AREA_RULES
+    text = m.format_review(review)
+    assert "rules" in text
+    assert "idiom" in text

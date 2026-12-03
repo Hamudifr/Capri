@@ -1,0 +1,274 @@
+"""Vercel Agent Skills patterns core (S789).
+
+Deterministic, stdlib-only model of vercel-labs/agent-skills — a
+collection of skills for AI coding agents: packaged instructions and
+scripts that extend agent capabilities, following the Agent Skills
+format. The skills are audit/optimization skills that collect metrics
+first, then investigate only what the metrics point to, and apply
+prioritized rules. The adoptable deterministic core is the
+**classification, idiom selection, anti-pattern detection, review, and
+executable distillation** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (metrics_skipped, investigation_unscoped, rules_unprioritized,
+  format_noncompliant, script_missing, audit_untargeted);
+* ``skill_domain_decision(domain)`` -> the Vercel skill domain;
+* ``audit_approach_decision(metrics_first)`` -> the audit approach;
+* ``investigation_scope_decision(scoped)`` -> the investigation-scope
+  decision;
+* ``rule_priority_decision(prioritized)`` -> the rule-priority decision;
+* ``format_compliance_decision(compliant)`` -> the format decision;
+* ``VercelSkillsReview`` / ``review_vercel_skills_code(text)`` -> a
+  deterministic review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/vercel-skills/``): README.
+Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+    "AREA_DOMAINS", "AREA_AUDIT", "AREA_INVESTIGATION", "AREA_RULES",
+    "AREA_FORMAT", "AREA_SCRIPT",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "SKILL_DOMAINS",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "skill_domain_decision", "audit_approach_decision",
+    "investigation_scope_decision", "rule_priority_decision",
+    "format_compliance_decision",
+    "VercelSkillsReview", "review_vercel_skills_code", "format_review",
+]
+
+AREA_DOMAINS = "domains"
+AREA_AUDIT = "audit"
+AREA_INVESTIGATION = "investigation"
+AREA_RULES = "rules"
+AREA_FORMAT = "format"
+AREA_SCRIPT = "script"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_DOMAINS: "Domains: the skill domains — cost/performance optimization, React practices, design, writing",
+    AREA_AUDIT: "Audit: the metrics-first audit approach that collects data before investigating",
+    AREA_INVESTIGATION: "Investigation: scoping the investigation to only what the metrics point to",
+    AREA_RULES: "Rules: the prioritized rule sets applied by the skills",
+    AREA_FORMAT: "Format: compliance with the Agent Skills format",
+    AREA_SCRIPT: "Script: the bundled script that performs the skill's collection or checks",
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_DOMAINS: "Place the skill in its domain (optimization, React, design, writing).",
+    AREA_AUDIT: "Collect metrics first, then investigate — data before diagnosis.",
+    AREA_INVESTIGATION: "Scope the investigation to only the routes and files the metrics point to.",
+    AREA_RULES: "Apply a prioritized rule set ordered by impact.",
+    AREA_FORMAT: "Keep the skill compliant with the Agent Skills format.",
+    AREA_SCRIPT: "Bundle the script that performs the skill's collection and checks.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "metrics_skipped": {
+        "description": "An audit that investigates before collecting metrics, so it is ungrounded",
+        "affirm": r"audit that investigates before collecting metrics|metrics skipped|investigates without metrics",
+        "guard": r"metrics collected first|collects metrics before investigating|data before diagnosis",
+    },
+    "investigation_unscoped": {
+        "description": "An investigation that scans everything, not just what the metrics point to",
+        "affirm": r"investigation that scans everything|investigation not scoped|investigates all routes blindly",
+        "guard": r"investigation scoped to the metrics|scoped investigation|investigates only pointed-to routes",
+    },
+    "rules_unprioritized": {
+        "description": "A rule set that is not prioritized by impact, so effort is misdirected",
+        "affirm": r"rule set not prioritized|rules not ordered by impact|unprioritized rules",
+        "guard": r"rules prioritized by impact|prioritized rule set|rules ordered by impact",
+    },
+    "format_noncompliant": {
+        "description": "A skill that is not compliant with the Agent Skills format, so it cannot be loaded",
+        "affirm": r"skill not compliant with the format|format noncompliant|skill off the agent skills format",
+        "guard": r"skill compliant with the format|format-compliant skill|follows the agent skills format",
+    },
+    "script_missing": {
+        "description": "A skill missing the script that performs its collection or checks",
+        "affirm": r"skill missing the script|script not bundled|no script for the skill",
+        "guard": r"script bundled|script present|script for the skill",
+    },
+    "audit_untargeted": {
+        "description": "An audit with no clear target, so it does not know what it is optimizing",
+        "affirm": r"audit with no clear target|audit target unclear|audit with no objective",
+        "guard": r"audit with a clear target|targeted audit|audit objective defined",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+SKILL_DOMAINS = ("optimization", "react", "design", "writing", "deployment")
+
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_SCRIPT, ("script", "scripts", "bundled script", "collection script", "checks script")),
+    (AREA_FORMAT, ("format", "agent skills format", "compliant", "format compliance")),
+    (AREA_RULES, ("rule", "rules", "rule set", "prioritized", "ordered by impact")),
+    (AREA_INVESTIGATION, ("investigation", "investigate", "scope the investigation", "pointed-to routes", "scan everything")),
+    (AREA_AUDIT, ("audit", "auditing", "metrics first", "collect metrics", "optimize")),
+    (AREA_DOMAINS, ("domain", "optimization", "react", "design", "writing", "deployment", "skill domain")),
+]
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a Vercel Skills area, most-specific first.
+
+    Defaults to ``domains`` — the skill placement — when no keyword
+    matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_DOMAINS
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_DOMAINS])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def skill_domain_decision(domain: str) -> str:
+    """Decide the Vercel skill domain.
+
+    Mirrors Vercel's skill domains: optimization, react, design,
+    writing, deployment.
+
+    Args:
+        domain: the skill domain description.
+
+    Returns:
+        One of the skill domains, defaulting to ``optimization``.
+    """
+    d = str(domain or "").strip().lower()
+    if "react" in d or "next" in d or "frontend" in d:
+        return "react"
+    if "design" in d or "ui" in d or "ux" in d:
+        return "design"
+    if "writing" in d or "docs" in d or "prose" in d:
+        return "writing"
+    if "deploy" in d or "deployment" in d or "cli" in d:
+        return "deployment"
+    return "optimization"
+
+
+def audit_approach_decision(metrics_first: bool) -> Dict[str, object]:
+    """Decide the audit-approach decision.
+
+    Mirrors Vercel's metrics-first audit: collect metrics before
+    investigating.
+
+    Args:
+        metrics_first: whether metrics are collected first.
+
+    Returns:
+        A dict: ``{"metrics_first", "reason"}``.
+    """
+    if metrics_first:
+        return {"metrics_first": True,
+                "reason": "metrics collected first; diagnosis is data-grounded"}
+    return {"metrics_first": False,
+            "reason": "metrics not collected first; the audit is ungrounded"}
+
+
+def investigation_scope_decision(scoped: bool) -> Dict[str, object]:
+    """Decide the investigation-scope decision.
+
+    Mirrors Vercel's scoped investigation: investigate only what the
+    metrics point to.
+
+    Args:
+        scoped: whether the investigation is scoped to the metrics.
+
+    Returns:
+        A dict: ``{"scoped", "reason"}``.
+    """
+    if scoped:
+        return {"scoped": True,
+                "reason": "investigation scoped to the routes and files the metrics point to"}
+    return {"scoped": False,
+            "reason": "investigation scans everything; not scoped to the metrics"}
+
+
+def rule_priority_decision(prioritized: bool) -> Dict[str, object]:
+    """Decide the rule-priority decision.
+
+    Mirrors Vercel's prioritized rule sets ordered by impact.
+
+    Args:
+        prioritized: whether the rules are prioritized by impact.
+
+    Returns:
+        A dict: ``{"prioritized", "reason"}``.
+    """
+    if prioritized:
+        return {"prioritized": True,
+                "reason": "rules prioritized by impact; effort is directed to the highest-impact items"}
+    return {"prioritized": False,
+            "reason": "rules not prioritized; effort is misdirected"}
+
+
+def format_compliance_decision(compliant: bool) -> Dict[str, object]:
+    """Decide the format-compliance decision.
+
+    Mirrors Vercel's Agent Skills format compliance.
+
+    Args:
+        compliant: whether the skill is format-compliant.
+
+    Returns:
+        A dict: ``{"compliant", "reason"}``.
+    """
+    if compliant:
+        return {"compliant": True,
+                "reason": "skill complies with the Agent Skills format; it can be loaded"}
+    return {"compliant": False,
+            "reason": "skill is not format-compliant; it cannot be loaded"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class VercelSkillsReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_vercel_skills_code(text: str) -> VercelSkillsReview:
+    """Review a Vercel Skills concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return VercelSkillsReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: VercelSkillsReview) -> str:
+    """Render a VercelSkillsReview as a short deterministic report."""
+    lines = [f"Vercel Skills review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

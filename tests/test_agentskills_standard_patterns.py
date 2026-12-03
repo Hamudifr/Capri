@@ -1,0 +1,107 @@
+"""Tests for the Agent Skills Standard patterns core (S787)."""
+import capri_runtime.agentskills_standard_patterns as m
+
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_METADATA, m.AREA_DISCLOSURE, m.AREA_STRUCTURE,
+        m.AREA_FRONTMATTER, m.AREA_RESOURCES, m.AREA_PORTABILITY,
+    }
+
+
+def test_classify_pattern_area_disclosure():
+    assert m.classify_pattern_area("progressive disclosure stages") == m.AREA_DISCLOSURE
+
+
+def test_classify_pattern_area_metadata_default():
+    assert m.classify_pattern_area("what metadata a skill needs") == m.AREA_METADATA
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_PORTABILITY) == m.IDIOMS[m.AREA_PORTABILITY]
+
+
+def test_detect_anti_pattern_metadata_missing():
+    hits = m.detect_anti_pattern("a skill with no metadata")
+    assert "metadata_missing" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a skill with name and description")
+    assert "metadata_missing" not in hits
+
+
+def test_detect_anti_pattern_disclosure_violated():
+    hits = m.detect_anti_pattern("a skill that loads full instructions at discovery")
+    assert "disclosure_violated" in hits
+
+
+def test_detect_anti_pattern_frontmatter_invalid():
+    hits = m.detect_anti_pattern("skill.md with invalid frontmatter")
+    assert "frontmatter_invalid" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "a skill with name and description, progressive disclosure, and valid frontmatter")
+    assert hits == []
+
+
+def test_skill_structure_valid():
+    assert m.skill_structure_decision(True, True)["valid"] is True
+
+
+def test_skill_structure_no_skill_md():
+    assert m.skill_structure_decision(False, True)["valid"] is False
+
+
+def test_skill_structure_no_metadata():
+    assert m.skill_structure_decision(True, False)["valid"] is False
+
+
+def test_disclosure_stage_discovery():
+    assert m.disclosure_stage_decision("discovery")["stage"] == "discovery"
+
+
+def test_disclosure_stage_activation():
+    assert m.disclosure_stage_decision("full instructions")["stage"] == "activation"
+
+
+def test_disclosure_stage_application():
+    assert m.disclosure_stage_decision("resource in use")["stage"] == "application"
+
+
+def test_metadata_decision_incomplete():
+    assert m.metadata_decision("x", "")["complete"] is False
+
+
+def test_metadata_decision_complete():
+    assert m.metadata_decision("my-skill", "does things")["complete"] is True
+
+
+def test_description_quality_short():
+    assert m.description_quality_decision("short")["triggers"] is False
+
+
+def test_description_quality_detailed():
+    assert m.description_quality_decision("a detailed description that explains when to use this skill for tasks")["triggers"] is True
+
+
+def test_frontmatter_valid():
+    assert m.frontmatter_decision("---\nname: x\n---\nbody")["valid"] is True
+
+
+def test_frontmatter_invalid():
+    assert m.frontmatter_decision("no frontmatter")["valid"] is False
+
+
+def test_portability_decision():
+    assert m.portability_decision(True)["portable"] is True
+
+
+def test_review_and_format():
+    review = m.review_agentskills_standard_code("progressive disclosure stages")
+    assert review.area == m.AREA_DISCLOSURE
+    text = m.format_review(review)
+    assert "disclosure" in text
+    assert "idiom" in text

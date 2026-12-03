@@ -1,0 +1,95 @@
+"""Tests for the Addy Osmani Agent Skills patterns core (S790)."""
+import capri_runtime.addyosmani_skills_patterns as m
+
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_PHASES, m.AREA_GATES, m.AREA_ACTIVATION,
+        m.AREA_PRACTICES, m.AREA_REVIEW, m.AREA_TDD,
+    }
+
+
+def test_classify_pattern_area_tdd():
+    assert m.classify_pattern_area("enforce red-green-refactor tdd") == m.AREA_TDD
+
+
+def test_classify_pattern_area_review():
+    assert m.classify_pattern_area("a multi-axis code review before merge") == m.AREA_REVIEW
+
+
+def test_classify_pattern_area_phases_default():
+    assert m.classify_pattern_area("map the skill to a lifecycle phase") == m.AREA_PHASES
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_GATES) == m.IDIOMS[m.AREA_GATES]
+
+
+def test_detect_anti_pattern_review_single_axis():
+    hits = m.detect_anti_pattern("a review that checks only one axis")
+    assert "review_single_axis" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a multi-axis review")
+    assert "review_single_axis" not in hits
+
+
+def test_detect_anti_pattern_gate_skipped():
+    hits = m.detect_anti_pattern("a phase advances without a quality gate")
+    assert "gate_skipped" in hits
+
+
+def test_detect_anti_pattern_tdd_not_enforced():
+    hits = m.detect_anti_pattern("development that does not enforce tdd")
+    assert "tdd_not_enforced" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "a multi-axis review with an enforced quality gate, auto-activation, and enforced tdd")
+    assert hits == []
+
+
+def test_skill_phase_design():
+    assert m.skill_phase_decision("design and requirements") == "design"
+
+
+def test_skill_phase_build():
+    assert m.skill_phase_decision("build code") == "build"
+
+
+def test_skill_phase_ship():
+    assert m.skill_phase_decision("ship release") == "ship"
+
+
+def test_quality_gate_decision():
+    assert m.quality_gate_decision(True)["gated"] is True
+
+
+def test_activation_decision():
+    assert m.activation_decision(False)["auto"] is False
+
+
+def test_practice_decision():
+    assert m.practice_decision(True)["encoded"] is True
+
+
+def test_review_axis_multi():
+    assert m.review_axis_decision(5)["multi_axis"] is True
+
+
+def test_review_axis_single():
+    assert m.review_axis_decision(1)["multi_axis"] is False
+
+
+def test_tdd_decision():
+    assert m.tdd_decision(False)["enforced"] is False
+
+
+def test_review_and_format():
+    review = m.review_addyosmani_skills_code("enforce red-green-refactor tdd")
+    assert review.area == m.AREA_TDD
+    text = m.format_review(review)
+    assert "tdd" in text
+    assert "idiom" in text

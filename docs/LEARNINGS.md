@@ -8921,3 +8921,73 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Agents need tools over the index.** `agent_tool_decision()` and `agent_toolless` capture that a RAG agent is only useful when given tools over the index and query engine — the same "give the agent the right capabilities" discipline as A2A's capability declarations (S780) and Google ADK's tools (S771).
 
 **Status:** Complete — S786 LlamaIndex (6 areas + 6 distillations, 21/21 tests); registry 475 → 476; source `skills/llamaindex/`; docs (CAPABILITIES.md S786 + Batch 52, LEARNINGS.md LL-275). **The Execution/Observability layer is complete, and the entire five-layer Capri capability-research programme (Intelligence, Memory, Evaluation, Interoperability, Execution/Observability) plus the skill repos is now adapted at the Ponytail bar.**
+
+## LL-276 — Batch 53 (S787): Agent Skills Standard and the Progressive-Disclosure Discipline
+
+**What was done:** Deep-dived **agentskills/agentskills** — the open Agent Skills standard (SKILL.md, progressive disclosure) — as the first of the **5 Skill repos** of the expanded Capri capability-research programme.
+
+**The module:** `agentskills_standard_patterns.py` (S787) — 6 areas (metadata, disclosure, structure, frontmatter, resources, portability), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `skill_structure_decision()`, `disclosure_stage_decision()` (discovery/activation/application), `metadata_decision()`, `description_quality_decision()`, `frontmatter_decision()`, `portability_decision()`. 21/21 tests. Registry 476 → 477.
+
+**Key takeaways:**
+
+1. **Progressive disclosure is the core mechanism.** The three-stage model (discovery loads only name+description, activation loads full instructions, application loads resources) is the standard's defining discipline. `disclosure_stage_decision()` and `disclosure_violated` capture that loading everything at discovery breaks the model — the same "load only what's needed" discipline as the distillation modules and Playwright's token-efficient CLI (S781).
+2. **Metadata is the discovery contract.** `metadata_decision()` and `description_quality_decision()` capture that a skill is only discoverable with a name and a clear, trigger-worthy description — mirroring the registry-entry discipline and Promptfoo's assertion selection (S776).
+3. **The SKILL.md frontmatter is the parseable envelope.** `frontmatter_decision()` and `frontmatter_invalid` capture that the YAML metadata block is the machine-readable contract. This is the structural discipline that all five skill repos share.
+
+**Status:** Complete — S787 Agent Skills Standard (6 areas + 6 distillations, 21/21 tests); registry 476 → 477; source `skills/agentskills-standard/`; docs (CAPABILITIES.md S787 + Batch 53, LEARNINGS.md LL-276).
+
+## LL-277 — Batch 53 (S788): Anthropic Skills and the Self-Contained Composable Discipline
+
+**What was done:** Deep-dived **anthropics/skills** — Anthropic's implementation of skills for Claude: folders of instructions, scripts, and resources that Claude loads dynamically — as the second of the **5 Skill repos**.
+
+**The module:** `anthropic_skills_patterns.py` (S788) — 6 areas (kinds, self_contained, composition, instructions, resources, purpose), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `skill_kind_decision()` (creative/technical/workflow/document/learning), `self_contained_decision()`, `composition_decision()`, `instruction_decision()`, `resource_decision()`, `purpose_decision()`. 18/18 tests. Registry 477 → 478.
+
+**Key takeaways:**
+
+1. **Self-containment is the portability unit.** `self_contained_decision()` and `skill_not_self_contained` capture that a skill works standalone in its own folder — the same "self-contained, version-controlled unit" discipline as the Agent Skills Standard (S787) and the pattern modules.
+2. **Composability extends the skill.** `composition_decision()` and `composition_ignored` capture that skills can compose with others, building on their outputs — the same composition discipline as Google ADK's agent/workflow composition (S771) and LangGraph's graph composition (S759).
+3. **Repeatable instructions are the value.** `instruction_decision()` and `instructions_vague` capture that a skill's worth is its repeatable, step-by-step instructions — the same "deterministic over heuristic" discipline across the stack.
+
+**Status:** Complete — S788 Anthropic Skills (6 areas + 6 distillations, 18/18 tests); registry 477 → 478; source `skills/anthropic-skills/`; docs (CAPABILITIES.md S788 + Batch 53, LEARNINGS.md LL-277).
+
+## LL-278 — Batch 53 (S789): Vercel Agent Skills and the Metrics-First Audit Discipline
+
+**What was done:** Deep-dived **vercel-labs/agent-skills** — a collection of skills for AI coding agents that extend capabilities, following the Agent Skills format — as the third of the **5 Skill repos**.
+
+**The module:** `vercel_skills_patterns.py` (S789) — 6 areas (domains, audit, investigation, rules, format, script), 6 idioms, 6 anti-patterns (affirm/guard), 5 distillations: `skill_domain_decision()` (optimization/react/design/writing/deployment), `audit_approach_decision()`, `investigation_scope_decision()`, `rule_priority_decision()`, `format_compliance_decision()`. 18/18 tests. Registry 478 → 479.
+
+**Key takeaways:**
+
+1. **Metrics-first is the audit discipline.** `audit_approach_decision()` and `metrics_skipped` capture that diagnosis must be data-grounded — collect metrics before investigating. This mirrors the memory-competition guard (run on identical datasets) and Promptfoo's provider pinning (S776).
+2. **Scoped investigation prevents blind scanning.** `investigation_scope_decision()` and `investigation_unscoped` capture that the investigation should target only what the metrics point to — the same "don't scan everything" discipline as Garak's bounded coverage (S778) and Crawl4AI's output targeting (S785).
+3. **Prioritized rules direct effort.** `rule_priority_decision()` and `rules_unprioritized` capture that rule sets must be ordered by impact — the same prioritization discipline as Addy Osmani's quality gates (S790) and Langfuse's alerting (S782).
+
+**Status:** Complete — S789 Vercel Agent Skills (6 areas + 5 distillations, 18/18 tests); registry 478 → 479; source `skills/vercel-skills/`; docs (CAPABILITIES.md S789 + Batch 53, LEARNINGS.md LL-278).
+
+## LL-279 — Batch 53 (S790): Addy Osmani Agent Skills and the Lifecycle-Quality-Gate Discipline
+
+**What was done:** Deep-dived **addyosmani/agent-skills** — production-grade engineering skills for AI coding agents that encode workflows, quality gates, and best practices across the development lifecycle (26 skills) — as the fourth of the **5 Skill repos**.
+
+**The module:** `addyosmani_skills_patterns.py` (S790) — 6 areas (phases, gates, activation, practices, review, tdd), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `skill_phase_decision()` (design/build/test/review/ship), `quality_gate_decision()`, `activation_decision()`, `practice_decision()`, `review_axis_decision()`, `tdd_decision()`. 19/19 tests. Registry 479 → 480.
+
+**Key takeaways:**
+
+1. **Lifecycle mapping places the skill.** `skill_phase_decision()` and `lifecycle_unmapped` capture that each skill belongs to a development-lifecycle phase — the same phase/lifecycle discipline as Letta's revisions (S761) and A2A's task states (S780).
+2. **Quality gates enforce the phase transition.** `quality_gate_decision()` and `gate_skipped` capture that a phase cannot advance without passing its gate — the same gating discipline as Promptfoo's CI gate (S776) and NVIDIA's evaluation gate (S791).
+3. **Multi-axis review and enforced TDD are the engineering disciplines.** `review_axis_decision()` (multi-axis, not single-axis) and `tdd_decision()` (enforced red-green-refactor) capture the senior-engineer practices the skills encode — the same "cover multiple dimensions" discipline as Garak's paired detectors (S778) and the multi-signal retrieval systems.
+
+**Status:** Complete — S790 Addy Osmani Agent Skills (6 areas + 6 distillations, 19/19 tests); registry 479 → 480; source `skills/addyosmani-skills/`; docs (CAPABILITIES.md S790 + Batch 53, LEARNINGS.md LL-279).
+
+## LL-280 — Batch 53 (S791): NVIDIA Skills and the Capability-Governance Discipline
+
+**What was done:** Deep-dived **NVIDIA/skills** — official, NVIDIA-verified Agent Skills and Plugins where every skill and plugin is signed, scanned, and evaluated before it ships — as the fifth and final of the **5 Skill repos**, completing the entire expanded Capri capability-research programme.
+
+**The module:** `nvidia_skills_patterns.py` (S791) — 6 areas (signing, scanning, evaluation, plugins, provenance, catalog), 6 idioms, 6 anti-patterns (affirm/guard), 7 distillations: `verification_step_decision()` (signing/scanning/evaluation), `signing_decision()`, `scanning_decision()`, `evaluation_decision()`, `plugin_decision()`, `provenance_decision()`, `catalog_decision()`. 18/18 tests. Registry 480 → 481.
+
+**Key takeaways:**
+
+1. **Capability governance is the trust pipeline.** `signing_decision()`, `scanning_decision()`, and `evaluation_decision()` capture that every skill/plugin must pass all three verification steps before shipping — the same "verify before trust" discipline as A2A's host-enforced trust (S780), Playwright's host allowlists (S781), and the MCP-Scan local-only constraint.
+2. **Provenance is the trust record.** `provenance_decision()` and `provenance_unverified` capture that the verified origin of each skill is the trust record — mirroring Graphiti's episode provenance (S774), Cognee's provenance tracing (S773), and Mem0's audited deletion (S775).
+3. **Plugins bundle for one-install simplicity.** `plugin_decision()` and `plugin_unbundled` capture that a plugin bundles a product's skills and MCP server into one install — the same composition/bundling discipline as Anthropic's composable skills (S788) and Google ADK's plugins (S771).
+
+**Status:** Complete — S791 NVIDIA Skills (6 areas + 7 distillations, 18/18 tests); registry 480 → 481; source `skills/nvidia-skills/`; docs (CAPABILITIES.md S791 + Batch 53, LEARNINGS.md LL-280). **The entire expanded Capri capability-research programme is now complete: all 5 layers (Intelligence, Memory, Evaluation, Interoperability, Execution/Observability) plus the 5 Skill repos, 23 new repos adapted at the Ponytail bar, registry 481/600.**
