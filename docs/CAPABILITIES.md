@@ -6802,3 +6802,206 @@ run integrity.
 
 
 - Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 610 tests total for this batch; full suite 14633, 120F/9E, zero regressions from these modules. Committed `9a42164`.
+
+## S580 - Customs Trade Compliance (capri_runtime/customs_trade_compliance_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> customs area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (guessing_classification, skipping_documentation, wrong_incoterm, unclaimed_fta, unscreened_party, no_prior_disclosure).
+
+- **`review_customs_trade_compliance_code(code)`** -> frozen `CustomsTradeComplianceReview`; **`format_review(review)`** renders it.
+
+## S581 - Data Throughput Accelerator (capri_runtime/data_throughput_accelerator_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> throughput area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no_bottleneck_isolation, missing_accounting, destructive_speed, silent_file_skip, mixed_tail_backfill, no_codify).
+
+- **`review_data_throughput_accelerator_code(code)`** -> frozen `DataThroughputAcceleratorReview`; **`format_review(review)`** renders it.
+
+## S582 - Deepseek Harness Setup (capri_runtime/deepseek_harness_setup_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> harness setup area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (manual_conversion, hook_bypass, silent_drop_accept, stale_hook_path, stale_link, wrong_root_priority).
+
+- **`review_deepseek_harness_setup_code(code)`** -> frozen `DeepseekHarnessSetupReview`; **`format_review(review)`** renders it.
+
+## S583 - DeFi AMM Security (capri_runtime/defi_amm_security_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> AMM security area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (cei_violation, raw_balanceof_math, spot_oracle, no_slippage_guard, naive_reserve_math, uncontrolled_admin).
+
+- **`review_defi_amm_security_code(code)`** -> frozen `DefiAmmSecurityReview`; **`format_review(review)`** renders it.
+
+## S584 - Design System (capri_runtime/design_system_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> design system area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (random_hex, skipped_audit, slop_defaults, no_preview, tokenless_css, unexplained_tokens).
+
+- **`review_design_system_code(code)`** -> frozen `DesignSystemReview`; **`format_review(review)`** renders it.
+
+## S585 - Django Celery (capri_runtime/django_celery_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> celery area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (orm_object_passed, sync_call_in_view, non_idempotent_task, missing_on_commit, overlap_schedule, no_time_limit).
+
+- **`review_django_celery_code(code)`** -> frozen `DjangoCeleryReview`; **`format_review(review)`** renders it.
+
+## S586 - dmux Workflows (capri_runtime/dmux_workflows_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> pane workflow area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (dependent_parallel, no_worktree, blind_merge, too_many_panes, unclear_boundaries, stale_pane).
+
+- **`review_dmux_workflows_code(code)`** -> frozen `DmuxWorkflowsReview`; **`format_review(review)`** renders it.
+
+## S587 - Email Ops (capri_runtime/email_ops_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> email area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (unverified_send, thread_ignored, instruction_followed, account_switched, uncertain_delete, send_without_approval).
+
+- **`review_email_ops_code(code)`** -> frozen `EmailOpsReview`; **`format_review(review)`** renders it.
+
+## S588 - Energy Procurement (capri_runtime/energy_procurement_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> procurement area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (single_rate_bundle, unhedged_index, ratchet_ignored, ppa_without_basis, no_demand_mitigation, layering_skipped).
+
+- **`review_energy_procurement_code(code)`** -> frozen `EnergyProcurementReview`; **`format_review(review)`** renders it.
+
+## S589 - Enterprise Agent Ops (capri_runtime/enterprise_agent_ops_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> agent ops area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (mutable_artifact, overprivileged_credentials, no_timeout_budget, no_audit_log, no_rollback, no_failure_freeze).
+
+- **`review_enterprise_agent_ops_code(code)`** -> frozen `EnterpriseAgentOpsReview`; **`format_review(review)`** renders it.
+
+## S590 - Esign Field Placement (capri_runtime/esign_field_placement_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> esign area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (unverified_origin, degenerate_calibration, drag_positioning, field_wrong_owner, evidence_missing, draft_skipped).
+
+- **`review_esign_field_placement_code(code)`** -> frozen `EsignFieldPlacementReview`; **`format_review(review)`** renders it.
+
+## S591 - Exa Search (capri_runtime/exa_search_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> search area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (instruction_followed, unreviewed_code, result_chooses_action, stale_tool_surface, no_key_check, irrelevant_followup).
+
+- **`review_exa_search_code(code)`** -> frozen `ExaSearchReview`; **`format_review(review)`** renders it.
+
+## S592 - Fal AI Media (capri_runtime/fal_ai_media_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> media generation area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no_cost_check, stale_model_id, no_seed, missing_upload, aspect_mismatch, drift_unchecked).
+
+- **`review_fal_ai_media_code(code)`** -> frozen `FalAiMediaReview`; **`format_review(review)`** renders it.
+
+## S593 - Finance Billing Ops (capri_runtime/finance_billing_ops_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> billing ops area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (stale_snapshot, failed_as_revenue, marketing_truth, no_code_truth, refund_before_classify, conflated_impact).
+
+- **`review_finance_billing_ops_code(code)`** -> frozen `FinanceBillingOpsReview`; **`format_review(review)`** renders it.
+
+## S594 - Flox Environments (capri_runtime/flox_environments_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> environment area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (absolute_paths, exit_in_hook, secrets_in_manifest, slow_hook, user_cmd_in_hook, env_not_committed).
+
+- **`review_flox_environments_code(code)`** -> frozen `FloxEnvironmentsReview`; **`format_review(review)`** renders it.
+
+## S595 - Flutter Dart Code Review (capri_runtime/flutter_dart_code_review_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> review area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (build_logic, boolean_flags, root_setstate, no_dispose, unkeyed_list, unsafe_storage).
+
+- **`review_flutter_dart_code_review_code(code)`** -> frozen `FlutterDartCodeReviewReview`; **`format_review(review)`** renders it.
+
+## S596 - Foundation Models On Device (capri_runtime/foundation_models_on_device_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> on-device model area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no_availability_check, context_overflow, concurrent_session, wrong_output_access, raw_string_parse, giant_prompt).
+
+- **`review_foundation_models_on_device_code(code)`** -> frozen `FoundationModelsOnDeviceReview`; **`format_review(review)`** renders it.
+
+## S597 - Frontend Accessibility (capri_runtime/frontend_a11y_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> a11y area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (disconnected_label, visual_only_error, div_onclick, aria_on_div, placeholder_label, no_reduced_motion).
+
+- **`review_frontend_a11y_code(code)`** -> frozen `FrontendA11yReview`; **`format_review(review)`** renders it.
+
+## S598 - Frontend Design Direction (capri_runtime/frontend_design_direction_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> design direction area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (purple_gradient_default, card_in_card, single_style_everywhere, product_hidden, dependency_flourish, features_described).
+
+- **`review_frontend_design_direction_code(code)`** -> frozen `FrontendDesignDirectionReview`; **`format_review(review)`** renders it.
+
+## S599 - Frontend Slides (capri_runtime/frontend_slides_patterns.py)
+
+- **`classify_pattern_area(concern)`** -> slides area.
+
+- **`select_idiom(area)`** -> recommended technique.
+
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (scroll_in_slide, generic_gradient, density_overflow, code_scroll, fixed_height_boxes, no_validate).
+
+- **`review_frontend_slides_code(code)`** -> frozen `FrontendSlidesReview`; **`format_review(review)`** renders it.
+
+
+Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 600 tests total for this batch; full suite 15233, 120F/9E, zero regressions from these modules.

@@ -7909,3 +7909,96 @@ actual constant names.
 Registry 292 -> 312 (all 20 registered). 20 pytest suites, 610 tests PASS.
 Full suite 14633 passed, 120F/9E baseline, zero regressions from these modules.
 Committed `9a42164`, pushed `3e76ca6..9a42164` to `arena/0fc404eb-capri`.
+
+## LL-230 - Batch 13 (S580-S599): 20 ECC skills adopted as capri_runtime pattern modules
+
+Batch 13 adopted customs-trade-compliance, data-throughput-accelerator,
+deepseek-harness-setup, defi-amm-security, design-system, django-celery,
+dmux-workflows, email-ops, energy-procurement, enterprise-agent-ops,
+esign-field-placement, exa-search, fal-ai-media, finance-billing-ops,
+flox-environments, flutter-dart-code-review, foundation-models-on-device,
+frontend-a11y, frontend-design-direction, frontend-slides from the ECC
+(`affaan-m/everything-claude-code`) skill set as 20 standard core-format
+`capri_runtime/*_patterns.py` modules, each with a `tests/test_*_patterns.py`
+suite (600 tests, all passing).
+
+New classify-ordering bugs of the recurring kind: (1) `energy_procurement`'s
+`choose fixed index or block strategy` routed to `tariff_analysis` because the
+bare `rate` signal is a substring of "st**rate**gy" — the signal was narrowed
+to `rate ` (with trailing space) so only real rate phrasings match;
+(2) `esign_field_placement`'s `solve coordinate scale and origin` routed to
+`trusted_target_gate` because both areas claimed `origin`, and
+`save as draft by default with operator approval gate` routed to the target
+gate because both claimed `gate` — `origin` and `gate` were removed from the
+target-gate signals (it keeps `trusted`/`target`/`identity`);
+(3) `finance_billing_ops`'s `normalize the sales snapshot` routed to
+`evidence_freshness` because the evidence area claimed `snapshot` — removed
+from the evidence signals; (4) `dmux_workflows`'s merge trigger matched
+`worktree_isolation` via `branch`, so the test trigger was reworded to
+`combine the finished work into main`; (5) `frontend_slides`'s `validate
+overflow and scroll` routed to `viewport_fit` via `overflow`, and `export the
+final slide deck` matched no signal at all (defaulted to `mode_detection`) —
+triggers reworded to `validate the deck at 1920` / `deliver the final slide
+deck`; (6) `frontend_design_direction`'s `build the page from the token
+contract` routed to `evidence_contract` via `contract` — trigger reworded to
+`build the page from the token palette`; (7) `flutter_dart_code_review`'s
+`performance with listview.builder and cache` routed to `widget_practices`
+via the `build` substring of "builder" — `build` was removed from the widget
+signals.
+
+Anti-pattern regex gaps found by find-each tests (all fixed by widening the
+performed/affirmative constructions, never by loosening the guards): triggers
+whose word order differed from the regex needed explicit alternates —
+`energy_procurement` `single_rate_bundle` (`bundle components into a single
+rate`), `ppa_without_basis` (`accept PPA without basis data`), `layering_skipped`
+(`lock all volume at once`); `esign_field_placement` `unverified_origin`
+(`mutate composer without trusted origin gate`), `evidence_missing`
+(`send decision without screenshot`); `fal_ai_media` `no_cost_check`
+(`run expensive generation without cost check`), `no_seed` (`iterate prompts
+with no seed`); `finance_billing_ops` `failed_as_revenue` (`count failed
+checkout as revenue`), `marketing_truth` (`infer team billing from marketing
+language` — `inferred` did not cover `infer`), `no_code_truth` (`claim behavior
+without code inspection` — reversed word order); `django_celery`
+`overlap_schedule` (`periodic schedule overlap without lease`); `email_ops`
+`account_switched` (`switch sender account casually`);
+`enterprise_agent_ops` `mutable_artifact` (`deploy mutable artifact in place`);
+`flutter_dart_code_review` `build_logic` (`put build logic in the widget
+body`), `boolean_flags` (`boolean flags with multiple meanings`),
+`root_setstate` (`setstate called from the root widget`), `no_dispose`
+(`timer never disposed in dispose`), `unsafe_storage` (`secrets stored in plain
+text shared prefs` — `plaintext` did not cover `plain text`);
+`foundation_models_on_device` `no_availability_check`
+(`run without checking model availability`), `context_overflow`
+(`context window exceeded`), `concurrent_session` (`multiple sessions sharing
+one context`), `wrong_output_access` (`access the wrong output stream`),
+`raw_string_parse` (`raw string parse of tool output` — `parsed` did not cover
+`parse`); `frontend_a11y` `disconnected_label` (`label detached`),
+`visual_only_error` (`error only styled visually`), `div_onclick`
+(`div onclick handler`), `aria_on_div` (`div aria label attribute`),
+`no_reduced_motion` (`ignore reduced motion preference`);
+`frontend_design_direction` `single_style_everywhere`
+(`single style applied everywhere`), `product_hidden`
+(`direction excludes real product`), `dependency_flourish`
+(`sections depend on flourish library`), `features_described`
+(`features described not built`); `frontend_slides` `scroll_in_slide`
+(`scroll within a slide`), `generic_gradient` (`generic purple gradient
+default`), `density_overflow` (`density overflow clipping the text`),
+`code_scroll` (`code scroll inside slide`), `fixed_height_boxes`
+(`fixed height boxes overflow`), `no_validate` (`skip validation of
+overflow`).
+
+Two subtleties worth remembering: (1) substring matching bites — `validate`
+does not occur inside `validation`, and `plaintext` does not cover `plain
+text`, so first-signal and trigger regexes must use the stem (`validat`,
+`plain.?text`) or both spellings; (2) classify signal words that are
+substrings of unrelated words (`rate` inside `strategy`, `build` inside
+`builder`, `branch` inside a merge phrase, `contract` inside a build phrase)
+must be narrowed or the trigger reworded, whichever keeps the skill's own
+wording accurate. Also, five modules use area constants whose names differ
+from the pattern-area slugs (`AREA_WIDGETS`, `AREA_STREAMING`, `AREA_FORMS`,
+`AREA_ANTI`, `AREA_VALIDATE`/`AREA_DELIVER`) — test imports must mirror the
+module's actual constant names, and the `frontend_a11y` review title is
+"Frontend Accessibility Review" (not "Frontend A11y Review").
+
+Registry 312 -> 332 (all 20 registered). 20 pytest suites, 600 tests PASS.
+Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
