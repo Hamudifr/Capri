@@ -7826,3 +7826,39 @@ needed `row|snapshot|session` (not just `cost|jsonl`); `_title_only_analysis` ne
 Probe 0/0 (classify self-consistency + anti-pattern smoke). 20 pytest suites, 724 tests PASS.
 Registry 252 -> 272. Full suite 13435 passed, 122F/9E baseline, zero regressions from these
 modules. Committed `76b0243`.
+
+## LL-228 - Batch 11: homelab/scientific/security/prompt-tooling ECC skills (S540-S559)
+
+20 ECC skills adopted as deterministic `capri_runtime/*_patterns.py` modules: the homelab
+cluster (network readiness, network setup, Pi-hole DNS, VLAN segmentation, WireGuard VPN),
+the scientific cluster (OpenAlex, PubMed, USPTO databases; literature review, scholar
+evaluation), deep research, the OWASP 2025 web-perimeter audit, security bounty hunter,
+prompt caching strategy, prompt optimizer, search-first, API connector builder, data
+scraper agent, Netmiko SSH automation, and Node.js Keccak256.
+
+The 5 homelab modules were written in an earlier pass of this batch; their area/anti-pattern
+vocabulary differed from the 15 modules written in this pass, so their test suites were
+rewritten against the modules' actual exports (inventory/change_sequence/vlan_trust_zones/
+dns_filtering/remote_access/review_checklist areas, and the segment-before-mapping,
+double-nat, pi-hole-in-IoT-vlan, shared-keypair style anti-patterns) rather than the
+generic six-area template.
+
+Detection-guard self-matching struck again: seven predicates had guards whose wording was a
+substring of the positive trigger (e.g. `secondary.*labeled` guard vs any
+`secondary.*unlabeled` trigger; `severity.*rating` guard vs `no.*severity.*rating`;
+`bounds.*set` guard vs `no.*bounds`; `padding.*aware` guard vs
+`keccak.*without.*padding.*aware`; `change.*flag` guard vs `change.*without.*flag`;
+`measure.*cache` vs `cache.*without.*measurement`; `budget.*guidance` vs
+`budget.*guidance.*omitted`). Each guard was narrowed to an affirmative/performed
+construction (`label.*secondary|secondary.*labeled` kept, trigger moved to
+`secondary.*not.*tagged`; `severity.*rating.*included`; `bounds.*defined`;
+`padding.*aware.*before`; `flag.*checked|explicit.*flag`; `measure.*the.*cache`;
+`budget.*guidance.*provided`). When a find-each test fails, first check whether the
+module's own guard self-matches the trigger before rewording the trigger.
+
+Test triggers were aligned to each module's actual detection regexes (e.g.
+"point all dhcp to pi-hole before test" for the pi-hole-before-fallback anti-pattern,
+"rank by cited_by with no check" for the OpenAlex citation-rank anti-pattern,
+"prefix unstable" for the unstable-prefix anti-pattern). 20 pytest suites, 588 tests PASS.
+Registry 272 -> 292. Full suite 14023 passed, 120F/9E baseline, zero regressions from these
+modules. Committed `790a0ee`.

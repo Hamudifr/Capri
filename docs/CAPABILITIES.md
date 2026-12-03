@@ -6478,3 +6478,125 @@ run integrity.
 - **`review_platform_factory_code(code)`** -> frozen `PlatformFactoryReview`; **`format_review(review)`** renders it.
 
 - Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 724 tests total for this batch; full suite 13435, 122F/9E, zero regressions from these modules. Committed `76b0243`.
+
+## S540 - Homelab Network Readiness (capri_runtime/homelab_network_readiness_patterns.py)
+- **`classify_pattern_area(concern)`** -> readiness area (inventory, change_sequence, vlan_trust_zones, dns_filtering, remote_access, review_checklist).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (segment before mapping, admin off mgmt, dhcp pihole before fallback, mgmt to internet, vpn full lan, allow all firewall, copy vendor commands).
+- **`review_homelab_network_readiness_code(code)`** -> frozen `HomelabNetworkReadinessReview`; **`format_review(review)`** renders it.
+
+## S541 - Homelab Network Setup (capri_runtime/homelab_network_setup_patterns.py)
+- **`classify_pattern_area(concern)`** -> setup area (device_roles, ip_plan, dhcp_dns, cabling_wifi, vlan_ready, troubleshooting).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (double nat, default subnet vpn, dynamic service hosts, consumer router ap, flat network).
+- **`review_homelab_network_setup_code(code)`** -> frozen `HomelabNetworkSetupReview`; **`format_review(review)`** renders it.
+
+## S542 - Homelab Pi-hole DNS (capri_runtime/homelab_pihole_dns_patterns.py)
+- **`classify_pattern_area(concern)`** -> pihole area (installation, dhcp_integration, blocklist_management, doh_upstream, local_dns_records, troubleshooting).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (single pihole no recovery, install no static, dhcp without disable, never update gravity).
+- **`review_homelab_pihole_dns_code(code)`** -> frozen `HomelabPiholeDnsReview`; **`format_review(review)`** renders it.
+
+## S543 - Homelab VLAN Segmentation (capri_runtime/homelab_vlan_segmentation_patterns.py)
+- **`classify_pattern_area(concern)`** -> segmentation area (vlan_design, unifi_config, pfsense_config, mikrotik_config, trunk_access_ports, firewall_rules).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (vlans no firewall, pihole in iot, native vlan mgmt, same wifi password).
+- **`review_homelab_vlan_segmentation_code(code)`** -> frozen `HomelabVlanSegmentationReview`; **`format_review(review)`** renders it.
+
+## S544 - Homelab WireGuard VPN (capri_runtime/homelab_wireguard_vpn_patterns.py)
+- **`classify_pattern_area(concern)`** -> vpn area (server_setup, client_config, tunnel_routing, key_peer_management, ddns, troubleshooting).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (keys in vcs, full tunnel mobile, no keepalive, port no forwarding, shared keypair, broad forward accept).
+- **`review_homelab_wireguard_vpn_code(code)`** -> frozen `HomelabWireguardVpnReview`; **`format_review(review)`** renders it.
+
+## S545 - Scientific DB OpenAlex (capri_runtime/scientific_db_openalex_database_patterns.py)
+- **`classify_pattern_area(concern)`** -> openalex area (access, searching_works, looking_up_work, abstracts, output_discipline, review_checklist).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (rank cited no check, quote inverted raw, missing doi missing work, hardcode api key).
+- **`review_scientific_db_openalex_database_code(code)`** -> frozen `ScientificDbOpenalexDatabaseReview`; **`format_review(review)`** renders it.
+
+## S546 - Scientific DB PubMed (capri_runtime/scientific_db_pubmed_database_patterns.py)
+- **`classify_pattern_area(concern)`** -> pubmed area (query_construction, mesh_and_subheadings, filters, e_utilities_workflow, output_discipline, review_checklist).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (mesh only new, invalid field tags, no date range, no raise for status, no rate limit, key in files).
+- **`review_scientific_db_pubmed_database_code(code)`** -> frozen `ScientificDbPubmedDatabaseReview`; **`format_review(review)`** renders it.
+
+## S547 - Scientific DB USPTO (capri_runtime/scientific_db_uspto_database_patterns.py)
+- **`classify_pattern_area(concern)`** -> uspto area (source_selection, patentsearch_workflow, tsdr_workflow, file_wrapper, assignment_workflow, reproducible_output).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (secondary first, stale endpoint, key in files, no log date, no rate limit, legal conclusions, unlabeled secondary).
+- **`review_scientific_db_uspto_database_code(code)`** -> frozen `ScientificDbUsptoDatabaseReview`; **`format_review(review)`** renders it.
+
+## S548 - Scientific Thinking Literature Review (capri_runtime/scientific_thinking_literature_review_patterns.py)
+- **`classify_pattern_area(concern)`** -> review area (review_type, define_question, plan_search, screen_sources, synthesize, verify_citations).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (snippets as evidence, unlabeled mixed, omitted negative, fake systematic, single db broad).
+- **`review_scientific_thinking_literature_review_code(code)`** -> frozen `ScientificThinkingLiteratureReviewReview`; **`format_review(review)`** renders it.
+
+## S549 - Scientific Thinking Scholar Evaluation (capri_runtime/scientific_thinking_scholar_evaluation_patterns.py)
+- **`classify_pattern_area(concern)`** -> evaluation area (evaluation_scope, rubric, dimensions, review_process, output_template, pitfalls).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (score without feedback, out of scope penalty, citation count quality, unsupported abstract claims).
+- **`review_scientific_thinking_scholar_evaluation_code(code)`** -> frozen `ScientificThinkingScholarEvaluationReview`; **`format_review(review)`** renders it.
+
+## S550 - Deep Research (capri_runtime/deep_research_patterns.py)
+- **`classify_pattern_area(concern)`** -> research area (goal_and_scope, tool_preflight, research_plan, source_handling, synthesis, report_structure).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (first search answer, unverified in synthesis, structure no preflight, no citation, stale synthesis, untrusted execution).
+- **`review_deep_research_code(code)`** -> frozen `DeepResearchReview`; **`format_review(review)`** renders it.
+
+## S551 - Web Perimeter OWASP 2025 Audit (capri_runtime/web_perimeter_owasp_2025_audit_patterns.py)
+- **`classify_pattern_area(concern)`** -> audit area (configuration_verification, endpoint_enumeration, anonymous_access_findings, response_analysis, audit_output, probe_safety).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no auth claim no verify, config check no method, cache probe no boundary, unbounded crawl, destructive probes, exploit no authz).
+- **`review_web_perimeter_owasp_2025_audit_code(code)`** -> frozen `WebPerimeterOwasp2025AuditReview`; **`format_review(review)`** renders it.
+
+## S552 - Security Bounty Hunter (capri_runtime/security_bounty_hunter_patterns.py)
+- **`classify_pattern_area(concern)`** -> bounty area (program_scope, surface_discovery, attack_classes, triage, report_writing, responsible_disclosure).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (skip list ignored, no program scope, semgrep skipped, direct exfiltration report, no severity, no reproduction).
+- **`review_security_bounty_hunter_code(code)`** -> frozen `SecurityBountyHunterReview`; **`format_review(review)`** renders it.
+
+## S553 - Prompt Caching Strategy (capri_runtime/prompt_caching_strategy_patterns.py)
+- **`classify_pattern_area(concern)`** -> caching area (stable_prefix, provider_limits, cost_impact_measurement, cache_invalidation, budget_guidance, thinking_and_cache_order).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (dynamic prefix, unstable prefix, ignore provider limits, cache no measurement, static thinking, no budget guidance).
+- **`review_prompt_caching_strategy_code(code)`** -> frozen `PromptCachingStrategyReview`; **`format_review(review)`** renders it.
+
+## S554 - Prompt Optimizer (capri_runtime/prompt_optimizer_patterns.py)
+- **`classify_pattern_area(concern)`** -> optimizer area (analyze, constraints_check, techniques, draft_and_score, validate_regression, report_output).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (skip analyze, auto apply destructive, constraint dropped, no scoring, no regression check, one shot only).
+- **`review_prompt_optimizer_code(code)`** -> frozen `PromptOptimizerReview`; **`format_review(review)`** renders it.
+
+## S555 - Search First (capri_runtime/search_first_patterns.py)
+- **`classify_pattern_area(concern)`** -> search area (tool_preflight, guidance_selection, domain_search, tool_verification, search_history, guidance_cases).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (code before search, stale memory, skip preflight, no tool verification, guidance undocumented, package from memory).
+- **`review_search_first_code(code)`** -> frozen `SearchFirstReview`; **`format_review(review)`** renders it.
+
+## S556 - API Connector Builder (capri_runtime/api_connector_builder_patterns.py)
+- **`classify_pattern_area(concern)`** -> connector area (pattern_analysis, house_style, capability_parity, authentication, parameter_mapping, quality_gates).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no pattern study, no house style, parity gaps, no guardrails, error mapping skipped, no tests).
+- **`review_api_connector_builder_code(code)`** -> frozen `ApiConnectorBuilderReview`; **`format_review(review)`** renders it.
+
+## S557 - Data Scraper Agent (capri_runtime/data_scraper_agent_patterns.py)
+- **`classify_pattern_area(concern)`** -> scraper area (collect_layer, enrich_layer, store_layer, model_extraction, batch_strategy, safety_handling).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (untrusted as trusted, enrich skipped, no batch grouping, no fallback, no bounds, unlabeled model output).
+- **`review_data_scraper_agent_code(code)`** -> frozen `DataScraperAgentReview`; **`format_review(review)`** renders it.
+
+## S558 - Netmiko SSH Automation (capri_runtime/netmiko_ssh_automation_patterns.py)
+- **`classify_pattern_area(concern)`** -> netmiko area (connection_pattern, connection_security, command_parsing, change_execution, verification, multi_device_patterns).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (default credentials, no read only default, change no flag, no verification, secret in repo, single device assumption, no textfsm fallback).
+- **`review_netmiko_ssh_automation_code(code)`** -> frozen `NetmikoSshAutomationReview`; **`format_review(review)`** renders it.
+
+## S559 - Node.js Keccak256 (capri_runtime/nodejs_keccak256_patterns.py)
+- **`classify_pattern_area(concern)`** -> keccak area (keccak_hashing, address_derivation, message_signing, storage_slots, library_selection, input_validation).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (sha3 instead, wrong library, hardcoded secret, unverified pubkey, pubkey no validation, no selector check, keccak no padding).
+- **`review_nodejs_keccak256_code(code)`** -> frozen `NodejsKeccak256Review`; **`format_review(review)`** renders it.
+
+- Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 588 tests total for this batch; full suite 14023, 120F/9E, zero regressions from these modules. Committed `790a0ee`.
