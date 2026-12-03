@@ -8615,3 +8615,20 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **The in-place deepening pattern is now proven three times (S756→S692, S764→S760, S765→S761).** All three keep the registry unchanged and deepen an existing module with grounded distillations. The pattern scales: deepen the most-relevant pillar, preserve the source, update docs, no registry pressure.
 
 **Status:** Complete — S765 deepening of S761 Letta (6 areas + 10 executable distillations, 40 → 51 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/letta/maintaining-deferred-memory.md`; docs (CAPABILITIES.md Letta update + Batch 38, LEARNINGS.md LL-254).
+
+## LL-255 — Batch 39 (S766): Deepening DSPy in Place with Scoring/Field/Validation Distillations
+
+**What was done:** Deepened the DSPy pillar **in place** (S762, no new module, no registry entry), adding executable distillations for three disciplines in DSPy's source that were read but not yet captured as computable decisions.
+
+**The three distillations:**
+1. **`metric_score()` — the EM/F1 scoring discipline.** Faithfully mirrors DSPy's `metrics.py`: text normalization (Unicode NFD, lowercasing, punctuation/article removal, whitespace collapse) then boolean EM or token-level F1, taking the max over all reference answers. Cross-checked against the source's own `EM`/`F1` on exact, partial, no-overlap, and multi-reference cases — all match.
+2. **`field_kind()` — the InputField/OutputField contract.** DSPy's `field.py` classifies fields as input/output and deprecates `prefix`/`format`/`parser`; the distillation classifies a declaration and flags deprecated args.
+3. **`validation_split_decision()` — the compile-time split decision.** Mirrors `Teleprompter.compile(trainset, valset)`: a valset is required when the optimizer selects on validation performance and one is not supplied.
+
+**Key takeaways:**
+
+1. **A faithful scoring distillation is the strongest kind — it is verifiable against the source.** Unlike a heuristic decision, `metric_score()` reproduces DSPy's exact algorithm, so it can be cross-checked against `metrics.py` and proven equivalent. When the source has a deterministic algorithm, distilling it verbatim (not as a heuristic) gives the highest-confidence executable pattern.
+2. **Deprecation disciplines are a recurring, cheap distillation class.** DSPy's deprecated field args, Letta's revision contract (S765), AutoGen's reuse-safety (S764) — all are "flag the bad shape" rules with a sharp failure mode. The in-place deepening pattern captures them across modules cheaply.
+3. **The in-place deepening pattern is now proven four times (S756→S692, S764→S760, S765→S761, S766→S762).** All four keep the registry unchanged and deepen an existing module with grounded distillations. The pattern is robust and scales to any pillar with untapped disciplines.
+
+**Status:** Complete — S766 deepening of S762 DSPy (6 areas + 9 executable distillations, 33 → 46 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/dspy/metrics.py`, `field.py`, `teleprompt.py`; docs (CAPABILITIES.md DSPy update + Batch 39, LEARNINGS.md LL-255).

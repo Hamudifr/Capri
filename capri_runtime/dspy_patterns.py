@@ -43,6 +43,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "predictor_kind", "optimizer_kind", "signature_fields",
     "field_direction", "metric_kind", "optimize_decision",
+    "metric_score", "field_kind", "validation_split_decision",
     "DSPyReview", "review_dspy_code", "format_review",
 ]
 
@@ -337,6 +338,135 @@ def optimize_decision(
         decision = f"cannot compile: missing {', '.join(missing)}"
         return {"should_compile": False, "missing": missing, "decision": decision}
     return {"should_compile": True, "missing": [], "decision": "compile the student against the metric"}
+
+
+# --- S766 deepening: scoring, field & validation-split distillations ------
+# Deterministic decision functions grounded in DSPy's metric/field/optimizer
+# source: the EM/F1 scoring discipline (metrics.py), the InputField/
+# OutputField declaration contract (field.py), and the compile-time
+# validation-split decision (teleprompt.py compile(trainset, valset)).
+
+
+def metric_score(metric, prediction, answers):
+    """Compute a DSPy metric score between a prediction and reference answers.
+
+    Mirrors DSPy's ``metrics.py``: text is normalized (Unicode NFD,
+    lowercasing, punctuation and article removal, whitespace collapse) and
+    ``EM`` returns a boolean exact match while ``F1`` returns token-level
+    F1. As in DSPy, the score is the maximum over all provided references.
+
+    Args:
+        metric: ``"EM"`` or ``"F1"`` (case-insensitive).
+        prediction: the predicted answer string.
+        answers: a list of reference answer strings.
+
+    Returns:
+        A float score in [0.0, 1.0] (EM is cast to 0.0/1.0).
+
+    Raises:
+        ValueError: if the metric is not ``EM`` or ``F1``.
+    """
+    import re as _re
+    import string as _string
+    import unicodedata as _unicodedata
+    from collections import Counter as _Counter
+
+    def _normalize(s):
+        s = _unicodedata.normalize("NFD", str(s))
+        def remove_articles(text):
+            return _re.sub(r"\b(a|an|the)\b", " ", text)
+        def white_space_fix(text):
+            return " ".join(text.split())
+        def remove_punc(text):
+            exclude = set(_string.punctuation)
+            return "".join(ch for ch in text if ch not in exclude)
+        def lower(text):
+            return text.lower()
+        return white_space_fix(remove_articles(remove_punc(lower(s))))
+
+    def _em(pred, ref):
+        return _normalize(pred) == _normalize(ref)
+
+    def _f1(pred, ref):
+        pt = _normalize(pred).split()
+        gt = _normalize(ref).split()
+        common = _Counter(pt) & _Counter(gt)
+        num_same = sum(common.values())
+        if num_same == 0:
+            return 0.0
+        precision = 1.0 * num_same / len(pt)
+        recall = 1.0 * num_same / len(gt)
+        return (2 * precision * recall) / (precision + recall)
+
+    kind = str(metric).strip().upper()
+    if kind not in ("EM", "F1"):
+        raise ValueError(f"unknown metric: {metric!r}")
+    answers = list(answers)
+    if kind == "EM":
+        return float(any(_em(prediction, a) for a in answers))
+    return max(_f1(prediction, a) for a in answers)
+
+
+def field_kind(text):
+    """Classify a DSPy field declaration and flag deprecated arguments.
+
+    Mirrors DSPy's ``field.py``: fields are ``InputField`` or ``OutputField``
+    and carry a ``__dspy_field_type`` marker; the ``prefix``, ``format`` and
+    ``parser`` arguments are deprecated and have no effect.
+
+    Args:
+        text: the field declaration text.
+
+    Returns:
+        A dict: ``{"kind", "deprecated", "reason"}`` where ``kind`` is
+        ``"input"``/``"output"``/``"unknown"`` and ``deprecated`` lists the
+        deprecated argument names present.
+    """
+    t = str(text)
+    deprecated: List[str] = []
+    for arg in ("prefix", "format", "parser"):
+        if re.search(r"\b" + arg + r"\b", t):
+            deprecated.append(arg)
+    lowered = t.lower()
+    if "inputfield" in lowered or "__dspy_field_type\"input\"" in t or "input" in lowered and "output" not in lowered:
+        kind = "input"
+    elif "outputfield" in lowered or "__dspy_field_type\"output\"" in t or "output" in lowered:
+        kind = "output"
+    else:
+        kind = "unknown"
+    if deprecated:
+        reason = "deprecated field args present: " + ", ".join(deprecated)
+    else:
+        reason = f"{kind} field declaration" if kind != "unknown" else "field declaration not classified"
+    return {"kind": kind, "deprecated": deprecated, "reason": reason}
+
+
+def validation_split_decision(trainset_size, has_valset, selects_on_validation):
+    """Decide whether a validation split is required at compile time.
+
+    Mirrors DSPy's ``Teleprompter.compile(student, trainset, valset)``: a
+    validation set is required when the optimizer selects the best program on
+    validation performance (model selection / early stopping) and a
+    validation set is not already supplied.
+
+    Args:
+        trainset_size: number of training examples available.
+        has_valset: whether a validation set is already supplied.
+        selects_on_validation: whether the optimizer selects on validation
+            performance.
+
+    Returns:
+        A dict: ``{"needs_valset", "reason"}``.
+    """
+    if has_valset:
+        return {"needs_valset": False,
+                "reason": "a validation set is already supplied"}
+    if selects_on_validation:
+        return {"needs_valset": True,
+                "reason": ("optimizer selects on validation performance but no valset is "
+                           "supplied; reserve a split before compiling")}
+    return {"needs_valset": False,
+            "reason": ("optimizer does not select on validation performance; no valset required")}
 
 
 @dataclass(frozen=True)

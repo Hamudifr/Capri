@@ -200,3 +200,69 @@ def test_format_review_no_anti():
     review = m.DSPyReview(area=m.AREA_METRIC, anti_patterns=(), idiom=m.IDIOMS[m.AREA_METRIC])
     out = m.format_review(review)
     assert "anti-patterns: none" in out
+
+
+# --- S766 deepening: scoring, field & validation-split distillations -------
+
+def test_metric_score_em_exact():
+    assert m.metric_score("EM", "Paris", ["paris"]) == 1.0
+
+
+def test_metric_score_em_no_match():
+    assert m.metric_score("EM", "Paris", ["Rome"]) == 0.0
+
+
+def test_metric_score_em_max_over_refs():
+    assert m.metric_score("EM", "the Eiffel Tower", ["Eiffel Tower", "Louvre"]) == 1.0
+
+
+def test_metric_score_f1_full():
+    assert m.metric_score("F1", "the Eiffel Tower", ["Eiffel Tower"]) == 1.0
+
+
+def test_metric_score_f1_partial():
+    assert abs(m.metric_score("F1", "the Eiffel Tower and Louvre", ["Eiffel Tower"]) - 0.6667) < 0.01
+
+
+def test_metric_score_f1_no_overlap():
+    assert m.metric_score("F1", "Paris", ["Rome"]) == 0.0
+
+
+def test_metric_score_invalid_metric():
+    try:
+        m.metric_score("BLEU", "x", ["y"])
+        assert False, "expected ValueError"
+    except ValueError:
+        pass
+
+
+def test_field_kind_input():
+    result = m.field_kind("InputField[name: str]")
+    assert result["kind"] == "input"
+    assert result["deprecated"] == []
+
+
+def test_field_kind_output_deprecated():
+    result = m.field_kind("OutputField(desc=.., prefix=..)")
+    assert result["kind"] == "output"
+    assert "prefix" in result["deprecated"]
+
+
+def test_field_kind_unknown():
+    result = m.field_kind("some random text")
+    assert result["kind"] == "unknown"
+
+
+def test_validation_split_needed():
+    result = m.validation_split_decision(100, has_valset=False, selects_on_validation=True)
+    assert result["needs_valset"] is True
+
+
+def test_validation_split_supplied():
+    result = m.validation_split_decision(100, has_valset=True, selects_on_validation=True)
+    assert result["needs_valset"] is False
+
+
+def test_validation_split_not_needed():
+    result = m.validation_split_decision(100, has_valset=False, selects_on_validation=False)
+    assert result["needs_valset"] is False

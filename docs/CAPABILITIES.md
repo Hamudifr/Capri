@@ -9113,9 +9113,9 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's Letta section update above; `docs/LEARNINGS.md` LL-254.
 
-### DSPy (S762)
+### DSPy (S762, deepened S766)
 **Module:** `dspy_patterns` — **Domain:** Engineering
-**Description:** dspy_patterns core: Declarative LLM programming discipline: typed signatures, composable predictor modules, metric-guided teleprompt optimization, metric selection, typed task examples, and program composition. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+**Description:** dspy_patterns core: Declarative LLM programming discipline: typed signatures, composable predictor modules, metric-guided teleprompt optimization, metric selection, typed task examples, program composition, and executable EM/F1 metric scoring with field and validation-split disciplines. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
 ## Batch 33 Summary (S762: DSPy deep dive)
 
@@ -9130,6 +9130,20 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/dspy/` — signature.py, field.py, predict.py, evaluate.py, metrics.py, teleprompt.py, README (verbatim, MIT). Engine not reproduced.
 
 **Docs:** this batch's S762 section above; `docs/LEARNINGS.md` LL-250.
+
+## Batch 39 Summary (S766: in-place deepening of S762 DSPy)
+
+**Scope:** Deepened the DSPy pillar **in place** (same approach as S756→S692, S764→S760, S765→S761): the metric scoring discipline, the field-declaration contract, and the compile-time validation-split decision are now computable rather than only prose. Grounded in the preserved source `skills/dspy/metrics.py` (normalize/EM/F1), `skills/dspy/field.py` (InputField/OutputField + deprecated args), and `skills/dspy/teleprompt.py` (`compile(trainset, valset)`).
+
+**Module:** `dspy_patterns.py` — **unchanged** as a registered module. **3 new distillations:** `metric_score()` (EM/F1 scoring, faithfully mirroring DSPy's normalization + max-over-references, cross-checked against the source), `field_kind()` (input/output classification + deprecated-arg flag), `validation_split_decision()` (whether a valset is required at compile time).
+
+**Tests:** `test_dspy_patterns.py` **33 → 46 PASS** (13 new distillation tests).
+
+**Registry:** **unchanged** at 459/460 (in-place deepening, no new entry).
+
+**Source preserved:** `skills/dspy/` (already present; no re-clone).
+
+**Docs:** this batch's DSPy section update above; `docs/LEARNINGS.md` LL-255.
 
 ### OpenHands (S763)
 **Module:** `openhands_patterns` — **Domain:** Engineering
