@@ -1115,6 +1115,8 @@ def default_registry() -> CapabilityRegistry:
          "workspace_surface_audit_patterns core: Read-only workspace surface audit that inventories the available surface, benchmarks against official and installed tools, and recommends ECC-native skills, hooks, agents, and MCP servers. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
         ("X API", "x_api_patterns", "Engineering", "—",
          "x_api_patterns core: X API integration patterns for OAuth authentication, posting and threads, reading timelines and search, rate limits, security, and untrusted content handling. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Ponytail", "ponytail_patterns", "Engineering", "—",
+         "ponytail_patterns core: Lazy senior dev mode: the smallest complete change that fully solves the task, walking the reuse ladder and never cutting validation, security, or accessibility. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(

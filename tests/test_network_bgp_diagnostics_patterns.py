@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['active neighbor state assumed to mean the remote side is down', 'vrf and address family differences ignored in diagnostics', 'broad as-path regex used without token boundaries', 'peer hard-reset before reading reset reason and logs', 'missing received-routes output treated as proof no routes arrived', 'evidence collected in a way that disrupts the network'])
     review = m.review_network_bgp_diagnostics_code(code)
-    assert set(review.anti_patterns) == {'broad_aspath', 'active_assumed_down', 'missing_routes_proof', 'ignoring_vrf', 'disruptive_evidence', 'hard_reset'}
+    assert set(review.anti_patterns) == {'hard_reset', 'broad_aspath', 'missing_routes_proof', 'active_assumed_down', 'ignoring_vrf', 'disruptive_evidence'}

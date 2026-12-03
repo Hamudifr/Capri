@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['envPrefix set to empty string exposing all env vars to the client', 'build assumed to type-check when it only transpiles', 'legacy plugin shipped by default bloating the bundle', 'hand-rolled alias entries duplicating tsconfig.json paths', 'peer dependencies not externalized in library mode build', 'import.meta.hot.data reassigned instead of mutated'])
     review = m.review_vite_patterns_code(code)
-    assert set(review.anti_patterns) == {'alias_duplication', 'env_exposed', 'hot_data_reassign', 'legacy_bloat', 'build_no_typecheck', 'unexternalized_peers'}
+    assert set(review.anti_patterns) == {'legacy_bloat', 'unexternalized_peers', 'env_exposed', 'hot_data_reassign', 'build_no_typecheck', 'alias_duplication'}

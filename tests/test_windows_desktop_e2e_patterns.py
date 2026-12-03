@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['interactive controls without a stable AutomationId before testing', 'tests relying on fragile text matching instead of AutomationId', 'locators scattered across tests without a page object', 'Qt accessibility left disabled with manual object names', 'desktop suite run only on a local machine without CI', 'flaky tests retried without diagnosing the root cause'])
     review = m.review_windows_desktop_e2e_code(code)
-    assert set(review.anti_patterns) == {'qt_accessibility_off', 'no_automationid', 'no_page_object', 'text_matching', 'no_ci', 'no_diagnosis'}
+    assert set(review.anti_patterns) == {'no_page_object', 'no_ci', 'qt_accessibility_off', 'no_diagnosis', 'no_automationid', 'text_matching'}

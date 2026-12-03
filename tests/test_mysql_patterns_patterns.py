@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['select star used in hot path queries causing over-fetching', 'deep offset pagination causing linear scans and slow pages', 'foreign-key join columns without indexes causing slow joins', 'long transactions causing lock waits and large undo history', 'replica reads performed after writes causing stale state', 'pool recycle configured above wait_timeout causing stale connections'])
     review = m.review_mysql_patterns_code(code)
-    assert set(review.anti_patterns) == {'select_star', 'missing_fk_index', 'pool_stale', 'replica_stale', 'deep_offset', 'long_transactions'}
+    assert set(review.anti_patterns) == {'pool_stale', 'deep_offset', 'missing_fk_index', 'replica_stale', 'long_transactions', 'select_star'}

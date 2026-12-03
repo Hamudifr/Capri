@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['compaction triggered in the middle of implementation work', 'compact suggestion issued without context-size or tool-count signals', 'compaction relies on the todo list surviving as the durable record', 'compact guidance offered with no PreToolUse hook installed', 'full skill content loaded at session start instead of lazily', 'compaction run without saving the plan or context to a file'])
     review = m.review_strategic_compact_code(code)
-    assert set(review.anti_patterns) == {'no_signal', 'hook_missing', 'eager_load', 'assume_todo_survives', 'mid_implementation', 'compact_without_save'}
+    assert set(review.anti_patterns) == {'eager_load', 'assume_todo_survives', 'no_signal', 'hook_missing', 'compact_without_save', 'mid_implementation'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['classify components by gut feel and intuition', 'daily and library buckets are merged into one loading decision', 'library items are deleted outright', 'hooks and rules installed that the repo stack cannot use', 'a second install system introduced alongside the existing one', 'the install plan drifts from the actual repo stack'])
     review = m.review_agent_sort_code(code)
-    assert set(review.anti_patterns) == {'daily_library_confused', 'stale_stack_drift', 'off_stack_install', 'second_install_system', 'guess_without_evidence', 'delete_library'}
+    assert set(review.anti_patterns) == {'guess_without_evidence', 'stale_stack_drift', 'delete_library', 'second_install_system', 'daily_library_confused', 'off_stack_install'}

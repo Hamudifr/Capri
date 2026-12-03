@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['principle found in a single skill promoted to rules', 'principle promoted without actionable behavior change', 'candidate promoted without a clear violation risk statement', 'candidate added that duplicates existing rules content', 'rules text pre-filtered with grep instead of full context', 'batch candidates merged without deduplication across batches'])
     review = m.review_rules_distill_code(code)
-    assert set(review.anti_patterns) == {'duplicate_rules', 'vague_principle', 'no_batch_merge', 'prefiltered_read', 'no_risk_statement', 'single_skill_principle'}
+    assert set(review.anti_patterns) == {'prefiltered_read', 'duplicate_rules', 'single_skill_principle', 'no_risk_statement', 'vague_principle', 'no_batch_merge'}

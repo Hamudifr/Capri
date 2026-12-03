@@ -8215,3 +8215,26 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Anchor patch markers on the current last entry, not a fixed slug.** The Batch 21 patch script initially anchored on `perl-patterns` (the Batch 17-era last entry), but Batch 20 had already inserted 20 entries after it. Re-anchoring on `safety-guard` (the current last entry in each dict) made the patch idempotent. Future batches should read the actual last entry before writing markers.
 
 **Status:** Complete — 17 modules, 238/238 tests, registry 411, docs (CAPABILITIES.md S737–S753 + this entry), commit and Notion ledger updated. **All 78 ECC skills adopted.**
+
+## LL-239 — Batch 22 (S754): First Post-ECC Adaptation — Ponytail
+
+**Date:** 2026-11-26
+**Batch:** 22 — 1 adapted pattern: ponytail (S754), distilled from DietrichGebert/ponytail (MIT).
+
+**Scope:** The first adaptation of an external repo into a Capri pattern module, after completing all 78 ECC skills. Ponytail's core is a single prompt delivering a "lazy senior dev" philosophy: a 6-rung reuse decision ladder plus never-cut safeguards. This was distilled into a 6-area / 6-idiom / 6-anti-pattern / 6-signal SPEC and generated as a structured pattern module with a 14-test suite.
+
+### Observations
+
+1. **Distillation is reusable across repos, not just within ECC.** The ECC batches read each `SKILL.md` and decomposed it into the same 6-area / 6-idiom / 6-anti-pattern shape. Ponytail's prompt mapped cleanly onto that shape: its 6-rung ladder became the decision_ladder area, its never-cut list became the safeguards area, and its reuse rules became the reuse_first and minimalism areas. The SPEC generator (`gen_modules.py`) and test generator (`gen_tests.py`) needed zero changes beyond adding the SPEC entry and the six-dict test data — the pipeline is repo-agnostic.
+
+2. **The patch script ran twice and left a duplicate entry.** `patch_ponytail.py` was executed, then re-run after a first-pass concern-collision fix, but the gen_modules.py patcher was not idempotent: it inserted the ponytail SPEC before the last entry's closing `    ),`, and the second run stacked a second copy on top, producing `SyntaxError: positional argument follows keyword argument`. The fix mirrors the Batch 21 pattern: insert a missing `    ),` before the new block and remove the duplicate before `def build_module`. **Lesson: patch scripts must be made idempotent or guarded with a `if "slug" not in src` check before inserting.**
+
+3. **CONCERNS sentence collisions persist as the top failure mode.** The reuse_first concern sentence contained "before writing", which is also a scope area signal; classify matched scope first. The fix is the established one: rewrite the sentence (change "before writing new" to "before adding new code"), never the signal. The CONCERNS-sentence convention from LL-238 holds.
+
+### Lessons
+
+1. **The ECC pipeline is now a general-purpose pattern-module pipeline.** Any external prompt/skill source can be adapted with the same generator + pre-flight + pytest flow, as long as it can be decomposed into areas / idioms / anti-patterns / signals. This is the reusable asset from the ECC adoption.
+
+2. **Make patch scripts idempotent.** Guard the SPEC-dict insert with a presence check (`if '"slug": dict(' not in src`) before inserting, so re-runs don't stack duplicates. The Batch 21 and Batch 22 errors share one root cause: a patch that consumes the last entry's closing `    ),` and assumes a single run.
+
+**Status:** Complete — 1 module, 14/14 tests, registry 412, docs (CAPABILITIES.md S754 + this entry), original source preserved in `skills/ponytail/`. **First post-ECC adaptation delivered.**

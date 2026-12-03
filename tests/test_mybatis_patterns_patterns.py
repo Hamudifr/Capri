@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['dollar-sign substitution used in sql causing injection risk', 'nested selects executed for every parent row causing n plus one', 'transaction annotation placed on every mapper method', 'select star used in api queries causing over-fetching', 'deep unbounded offset pagination causing increasing scan', 'giant foreach batch exceeding parameter or memory limits'])
     review = m.review_mybatis_patterns_code(code)
-    assert set(review.anti_patterns) == {'select_star', 'n_plus_one', 'sql_injection', 'mapper_transactions', 'deep_offset', 'giant_foreach'}
+    assert set(review.anti_patterns) == {'sql_injection', 'deep_offset', 'giant_foreach', 'mapper_transactions', 'n_plus_one', 'select_star'}

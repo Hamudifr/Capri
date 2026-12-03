@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic written inside controller actions', 'service classes named by suffix instead of domain namespace', 'service methods returning booleans instead of result objects', 'activerecord queries written inline in controllers and views', 'background jobs receiving records instead of ids', 'deep conditional logic left in partials instead of viewcomponents'])
     review = m.review_rails_patterns_code(code)
-    assert set(review.anti_patterns) == {'suffix_services', 'boolean_results', 'fat_controller', 'record_passing_jobs', 'partial_debt', 'inline_queries'}
+    assert set(review.anti_patterns) == {'boolean_results', 'suffix_services', 'record_passing_jobs', 'inline_queries', 'partial_debt', 'fat_controller'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['compliance measured without an auto-generated expected behavioral sequence', 'compliance tested at only one strictness level', 'compliance run without reporting a score per scenario', 'tool trace captured without LLM classification labels', 'compliance assumed only when the prompt explicitly supports the rule', 'low-compliance step with no hook promotion recommendation'])
     review = m.review_skill_comply_code(code)
-    assert set(review.anti_patterns) == {'prompt_dependent', 'promotion_missed', 'single_scenario', 'trace_missing', 'no_spec', 'score_omitted'}
+    assert set(review.anti_patterns) == {'no_spec', 'single_scenario', 'prompt_dependent', 'score_omitted', 'trace_missing', 'promotion_missed'}

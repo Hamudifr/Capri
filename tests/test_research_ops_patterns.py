@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['current questions answered from stale memory instead of fresh search', 'inference mixed into sourced facts without labeling', 'user provided evidence ignored during the research pass', 'heavy research lane used for a question local context can answer', 'freshness sensitive claims given without dates', 'recurring research question answered as a one off without monitor'])
     review = m.review_research_ops_code(code)
-    assert set(review.anti_patterns) == {'undated_claims', 'heavy_lane_default', 'ignored_context', 'stale_memory_answer', 'mixed_labels', 'one_off_forever'}
+    assert set(review.anti_patterns) == {'mixed_labels', 'undated_claims', 'one_off_forever', 'heavy_lane_default', 'stale_memory_answer', 'ignored_context'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['mutable default arguments used in function signatures', 'type comparison with type equality instead of isinstance', 'value compared to none with equality operator', 'star imports from modules instead of explicit imports', 'bare except clauses swallowing errors silently', 'string concatenation built in loops instead of join'])
     review = m.review_python_patterns_code(code)
-    assert set(review.anti_patterns) == {'type_equality', 'mutable_default', 'star_imports', 'string_concat_loop', 'none_equality', 'bare_except'}
+    assert set(review.anti_patterns) == {'mutable_default', 'none_equality', 'type_equality', 'star_imports', 'bare_except', 'string_concat_loop'}

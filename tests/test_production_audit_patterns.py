@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['unpinned remote scanner or package run as the default audit path', 'repository data uploaded to external services without explicit approval', 'score produced without naming the evidence checked', 'green ci treated as production readiness without risk review', 'audit ending with a generic let me know closing', 'webhook payload parsed without signature verification'])
     review = m.review_production_audit_code(code)
-    assert set(review.anti_patterns) == {'unverified_webhook', 'score_without_evidence', 'generic_ending', 'green_ci_assumed', 'remote_scanner_default', 'data_upload'}
+    assert set(review.anti_patterns) == {'remote_scanner_default', 'green_ci_assumed', 'unverified_webhook', 'score_without_evidence', 'generic_ending', 'data_upload'}

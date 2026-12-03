@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['web dom patterns like div and url state used in react native', 'route params used without validation', 'server data duplicated into client state stores', 'data fetching performed inside use effect instead of a cache library', 'large arrays mapped inside a scrollview instead of virtualized', 'inline style objects built in jsx on hot paths'])
     review = m.review_react_native_patterns_code(code)
-    assert set(review.anti_patterns) == {'inline_style_objects', 'effect_fetching', 'map_in_scrollview', 'web_patterns_in_rn', 'unvalidated_params', 'duplicated_server_state'}
+    assert set(review.anti_patterns) == {'unvalidated_params', 'effect_fetching', 'map_in_scrollview', 'web_patterns_in_rn', 'inline_style_objects', 'duplicated_server_state'}

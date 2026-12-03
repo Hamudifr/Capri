@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['hardcoded secret written directly in a config file', 'overly permissive wildcard allow list without deny rules', 'hook command built by interpolating untrusted input', 'agent definition granting unrestricted tool access', 'hook silently suppressing errors without logging', 'scan produces a report with no auto-fixable findings flagged'])
     review = m.review_security_scan_code(code)
-    assert set(review.anti_patterns) == {'wildcard_allow', 'agent_overreach', 'no_autofix_audit', 'hook_injection', 'silent_suppression', 'secret_hardcoded'}
+    assert set(review.anti_patterns) == {'wildcard_allow', 'agent_overreach', 'secret_hardcoded', 'hook_injection', 'no_autofix_audit', 'silent_suppression'}

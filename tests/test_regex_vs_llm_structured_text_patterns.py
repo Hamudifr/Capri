@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['llm used for the majority of extractions instead of regex', 'regex applied to free-form variable text without pattern', 'extraction performed without text cleaning of markers and artifacts', 'extractions emitted without confidence scoring', 'all items sent to the llm validator instead of only edge cases', 'low confidence flags ignored and items emitted as is'])
     review = m.review_regex_vs_llm_structured_text_code(code)
-    assert set(review.anti_patterns) == {'no_cleaning', 'all_to_llm', 'llm_for_majority', 'regex_for_freeform', 'ignored_flags', 'no_confidence'}
+    assert set(review.anti_patterns) == {'no_confidence', 'all_to_llm', 'ignored_flags', 'regex_for_freeform', 'no_cleaning', 'llm_for_majority'}

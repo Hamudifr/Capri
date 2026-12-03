@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['props destructured losing reactivity on the component', 'component mutating its props directly', 'v-html rendered with unsanitized user content', 'mixins used in new Vue 3 components', 'reactive used for state that gets replaced entirely', 'watcher set up without cleanup causing leaks'])
     review = m.review_vue_patterns_code(code)
-    assert set(review.anti_patterns) == {'watcher_leak', 'reactive_replace', 'vhtml_unsafe', 'destructured_props', 'mutating_props', 'mixins'}
+    assert set(review.anti_patterns) == {'watcher_leak', 'destructured_props', 'reactive_replace', 'vhtml_unsafe', 'mutating_props', 'mixins'}

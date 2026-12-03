@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['output reviewed by a single reviewer instead of two independent reviewers', 'verdict declared nice with only one reviewer passing', 'only some of the flagged issues fixed before re-review', 'rubric lacks domain-specific extensions for the task', 'reviewers share context or prior conclusions with each other', 'fix loop continues without a maximum iteration count'])
     review = m.review_santa_method_code(code)
-    assert set(review.anti_patterns) == {'unbounded_loop', 'partial_fix', 'shared_context', 'rubric_gap', 'single_reviewer', 'verdict_bypass'}
+    assert set(review.anti_patterns) == {'shared_context', 'partial_fix', 'rubric_gap', 'single_reviewer', 'unbounded_loop', 'verdict_bypass'}

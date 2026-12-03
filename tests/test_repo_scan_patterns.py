@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['repo scanned within a single ecosystem instead of cross stack', 'files left without project third-party or artifact classification', 'embedded third-party libraries missed during detection', 'modules scored without a four level verdict', 'audit delivered as summary only without the html report', 'full depth scan used as the default for every audit'])
     review = m.review_repo_scan_code(code)
-    assert set(review.anti_patterns) == {'no_verdicts', 'unclassified_files', 'missed_libraries', 'single_ecosystem', 'full_depth_default', 'summary_only'}
+    assert set(review.anti_patterns) == {'full_depth_default', 'single_ecosystem', 'unclassified_files', 'missed_libraries', 'summary_only', 'no_verdicts'}

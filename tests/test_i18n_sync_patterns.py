@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['unused keys left in locale files without cleanup', 'keys present in source but missing translations', 'same term translated inconsistently across locales', 'locale files synced manually instead of through tooling', 'keys added without validating the source string', 'stale translations left in locale files'])
     review = m.review_i18n_sync_code(code)
-    assert set(review.anti_patterns) == {'unvalidated_source', 'manual_sync', 'missing_translation', 'stale_keys', 'orphan_keys', 'inconsistent_terminology'}
+    assert set(review.anti_patterns) == {'stale_keys', 'manual_sync', 'inconsistent_terminology', 'missing_translation', 'orphan_keys', 'unvalidated_source'}

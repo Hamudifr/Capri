@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['jira updates batched all at once at the end instead of as you go', 'overly verbose comments on jira tickets', 'content copied into jira instead of linked to external resources', 'input needed from others without using @mentions', 'linked issues not checked before starting work', 'code written with vague acceptance criteria without clarification'])
     review = m.review_jira_integration_code(code)
-    assert set(review.anti_patterns) == {'skip_linked', 'vague_ac_code', 'verbose_comments', 'copy_instead_link', 'batch_update', 'no_mention'}
+    assert set(review.anti_patterns) == {'verbose_comments', 'vague_ac_code', 'batch_update', 'skip_linked', 'no_mention', 'copy_instead_link'}

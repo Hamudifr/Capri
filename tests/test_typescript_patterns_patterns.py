@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['any used as a speed hack to silence the compiler', 'cast that bypasses a validation check that was never performed', 'async fan-out with no concurrency bound', 'catch block that silently swallows the error', 'single interface modeling several unrelated shapes', 'option object where every field is optional'])
     review = m.review_typescript_patterns_code(code)
-    assert set(review.anti_patterns) == {'god_type', 'silent_catch', 'lying_cast', 'unbounded_concurrency', 'all_optional', 'any_speed'}
+    assert set(review.anti_patterns) == {'all_optional', 'lying_cast', 'god_type', 'any_speed', 'unbounded_concurrency', 'silent_catch'}

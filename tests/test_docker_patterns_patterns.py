@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['docker compose used in production without proper orchestration', 'data stored in containers without persistent volumes', 'containers running as root user', 'latest base image tags used instead of pinned versions', 'healthcheck instruction omitted from the dockerfile', 'host networking mode used in container configuration'])
     review = m.review_docker_patterns_code(code)
-    assert set(review.anti_patterns) == {'compose_in_prod', 'latest_tag', 'root_container', 'host_network', 'missing_healthcheck', 'ephemeral_data'}
+    assert set(review.anti_patterns) == {'ephemeral_data', 'compose_in_prod', 'latest_tag', 'root_container', 'missing_healthcheck', 'host_network'}

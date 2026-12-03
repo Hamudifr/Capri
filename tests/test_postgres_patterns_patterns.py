@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['foreign key columns without an index', 'pagination using offset for large result sets', 'money stored as float instead of numeric', 'row level security disabled or bypassed on sensitive tables', 'connection pool sized without limits for available memory', 'schema changes applied without versioned migration files'])
     review = m.review_postgres_patterns_code(code)
-    assert set(review.anti_patterns) == {'rls_bypass', 'pool_overload', 'offset_pagination', 'wrong_data_type', 'missing_index', 'unversioned_migration'}
+    assert set(review.anti_patterns) == {'wrong_data_type', 'missing_index', 'pool_overload', 'unversioned_migration', 'rls_bypass', 'offset_pagination'}

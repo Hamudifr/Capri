@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic placed directly in the controller', 'lazy loading in a loop causing N+1 queries', 'transaction boundary covering unrelated service calls', 'cache configured without eviction or time-to-live', 'internal exception detail returned directly to the client', 'forwarded header trusted without reverse proxy configuration'])
     review = m.review_springboot_patterns_code(code)
-    assert set(review.anti_patterns) == {'thick_controller', 'jpa_n_plus_one', 'exception_leak', 'untrusted_forwarded', 'tx_wide', 'cache_unbounded'}
+    assert set(review.anti_patterns) == {'cache_unbounded', 'thick_controller', 'jpa_n_plus_one', 'untrusted_forwarded', 'tx_wide', 'exception_leak'}

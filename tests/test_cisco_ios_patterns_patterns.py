@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['configuration saved before post-change checks pass', 'a subnet mask used where ios expects a wildcard mask', 'an acl applied to the wrong interface direction', 'troubleshooting done by disabling acls or authentication', 'full configs pasted into public tools without sanitizing', 'a generated config applied without a device-specific diff'])
     review = m.review_cisco_ios_code(code)
-    assert set(review.anti_patterns) == {'full_config_leak', 'generated_config_blind', 'troubleshoot_by_disabling', 'unsaved_before_check', 'wrong_acl_direction', 'subnet_as_wildcard'}
+    assert set(review.anti_patterns) == {'generated_config_blind', 'full_config_leak', 'unsaved_before_check', 'subnet_as_wildcard', 'troubleshoot_by_disabling', 'wrong_acl_direction'}

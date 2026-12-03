@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['updateMany result treated as records instead of a count', 'external calls placed inside the interactive transaction block', 'migrate dev used on shared staging or production databases', 'applied migration file edited after deployment', 'updatedAt left stale after updateMany bulk writes', 'deleteMany executed without a where clause'])
     review = m.review_prisma_patterns_code(code)
-    assert set(review.anti_patterns) == {'migrate_dev_reset', 'migration_checksum', 'delete_many_unbounded', 'updated_at_stale', 'transaction_timeout', 'update_many_records'}
+    assert set(review.anti_patterns) == {'migration_checksum', 'updated_at_stale', 'delete_many_unbounded', 'transaction_timeout', 'update_many_records', 'migrate_dev_reset'}

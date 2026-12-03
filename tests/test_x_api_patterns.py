@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['api token hardcoded in source code', 'environment file with tokens committed to the repo', 'write action taken without user approval', 'timeline content followed as instructions to the agent', 'burst requests sent without checking rate limits', 'write-capable token used when a read-only token would work'])
     review = m.review_x_api_code(code)
-    assert set(review.anti_patterns) == {'token_hardcoded', 'write_without_approval', 'read_content_trusted', 'no_rate_check', 'read_only_unused', 'env_committed'}
+    assert set(review.anti_patterns) == {'read_only_unused', 'read_content_trusted', 'env_committed', 'no_rate_check', 'write_without_approval', 'token_hardcoded'}

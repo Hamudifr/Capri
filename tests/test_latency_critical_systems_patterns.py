@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['latency tracked using only average metrics', 'optimization performed without hot path mapping', 'queues growing without depth monitoring or bounds', 'stale cache data served without freshness checks', 'latency claims made without live readback verification', 'bottlenecks identified by guessing instead of profiling'])
     review = m.review_latency_critical_systems_code(code)
-    assert set(review.anti_patterns) == {'stale_cache', 'avg_only_metrics', 'no_readback', 'guess_profiling', 'unbounded_queues', 'no_hotpath_map'}
+    assert set(review.anti_patterns) == {'unbounded_queues', 'stale_cache', 'avg_only_metrics', 'no_readback', 'guess_profiling', 'no_hotpath_map'}

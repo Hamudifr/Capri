@@ -8922,3 +8922,19 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** `capability_registry.py` grew from 410 to **411** (1 new entry — Santa Method; 16 upgraded from agent-capability names to pattern-module entries). `_MAX_CAPABILITIES` unchanged at 440 (headroom retained).
 
 **Docs:** this batch's S737–S753 sections above; `docs/LEARNINGS.md` LL-238. This completes the ECC skill adoption: all 78 skills across Batches 1–21 are now structured pattern modules with test suites.
+
+### Ponytail (S754)
+**Module:** `ponytail_patterns` — **Domain:** Engineering
+**Description:** ponytail_patterns core: Lazy senior dev mode: the smallest complete change that fully solves the task, walking the reuse ladder and never cutting validation, security, or accessibility. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+## Batch 22 Summary (S754)
+
+**Scope:** the first post-ECC adaptation: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT). Assessed and adopted as a structured pattern module. The reusable substance is a single prompt — a 6-rung reuse decision ladder (need-to-exist → already-in-codebase → stdlib/platform → installed dep → one line → minimum) plus never-cut safeguards. The 20-harness plugin scaffolding, npm distribution, and the Claude-Code "band" UI were rejected as noise.
+
+**Modules:** 1 new pattern module in `capri_runtime/`: `ponytail_patterns.py` (6 areas, 6 idioms, 6 anti-patterns with affirm/guard, 6 classify signals, 6 CONCERNS sentences).
+
+**Tests:** `tests/test_ponytail_patterns.py` — **14/14 PASS**.
+
+**Registry:** `capability_registry.py` grew from 411 to **412** (1 net-new Ponytail entry). `_MAX_CAPABILITIES` unchanged at 440 (headroom retained).
+
+**Docs:** this batch's S754 section above; `docs/LEARNINGS.md` LL-239. Original Ponytail prompt source preserved verbatim in `skills/ponytail/` (SKILL.md + AGENTS.md + README).

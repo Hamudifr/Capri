@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic placed inside view functions instead of a service layer', 'queries run in a loop instead of using select_related or prefetch_related', 'serializer fields mutable without read_only protection', 'raw sql queries in views instead of using the orm', 'database writes performed without transaction atomic protection', 'user-specific data cached without validation or key separation'])
     review = m.review_django_patterns_code(code)
-    assert set(review.anti_patterns) == {'missing_transaction', 'cache_poisoning', 'n_plus_one_queries', 'missing_read_only', 'fat_views', 'raw_sql_in_views'}
+    assert set(review.anti_patterns) == {'raw_sql_in_views', 'cache_poisoning', 'fat_views', 'missing_read_only', 'missing_transaction', 'n_plus_one_queries'}

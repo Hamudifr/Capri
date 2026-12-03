@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic placed inside controllers instead of a service layer', 'n plus one queries executed in eloquent relationships', 'queue jobs processed synchronously in production', 'cache entries stored without invalidation tags', 'models accessed directly in views without controller mediation', 'logic coupled without event dispatching'])
     review = m.review_laravel_patterns_code(code)
-    assert set(review.anti_patterns) == {'direct_model_access', 'missing_cache_tags', 'sync_queue_processing', 'fat_controllers', 'n_plus_one_queries', 'missing_events'}
+    assert set(review.anti_patterns) == {'sync_queue_processing', 'direct_model_access', 'fat_controllers', 'missing_events', 'missing_cache_tags', 'n_plus_one_queries'}

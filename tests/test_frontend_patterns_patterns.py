@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['props drilled through many component levels instead of context', 'components rerendering without memoization or dependency optimization', 'data fetched on the client when server components would work', 'forms without schema validation or controlled inputs', 'accessibility attributes missing from interactive components', 'inline styles used instead of css modules or styled components'])
     review = m.review_frontend_patterns_code(code)
-    assert set(review.anti_patterns) == {'unnecessary_rerender', 'prop_drilling', 'client_fetch_heavy', 'a11y_missing', 'inline_styles', 'unvalidated_forms'}
+    assert set(review.anti_patterns) == {'unvalidated_forms', 'unnecessary_rerender', 'inline_styles', 'prop_drilling', 'client_fetch_heavy', 'a11y_missing'}

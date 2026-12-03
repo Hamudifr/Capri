@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['hand-written launcher script instead of the generated bin/dispatcher', 'action annotated on a private method that cannot be registered', 'com.google.gson or jackson used for JSON handling', 'working directory or ancestors exposed as a static directory root', 'no log file written because FileHandler is not configured', 'two methods on the same path with no explicit mode disambiguation'])
     review = m.review_tinystruct_patterns_code(code)
-    assert set(review.anti_patterns) == {'cwd_exposed', 'external_json', 'no_log_file', 'private_action', 'hand_launcher', 'mode_ambiguous'}
+    assert set(review.anti_patterns) == {'no_log_file', 'cwd_exposed', 'hand_launcher', 'private_action', 'mode_ambiguous', 'external_json'}

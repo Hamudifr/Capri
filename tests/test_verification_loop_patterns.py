@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['build run without pipefail so the exit status is masked', 'type errors found but not reported before continuing', 'linter allowed to fail on SIGPIPE from a truncated pipe', 'test suite run without coverage and a pass fail report', 'source scanned for neither secrets nor console.log', 'verification run without a final PASS-FAIL report'])
     review = m.review_verification_loop_code(code)
-    assert set(review.anti_patterns) == {'lint_truncated', 'coverage_skipped', 'pipefail_missing', 'secret_unscanned', 'type_ignored', 'report_omitted'}
+    assert set(review.anti_patterns) == {'coverage_skipped', 'lint_truncated', 'pipefail_missing', 'type_ignored', 'secret_unscanned', 'report_omitted'}

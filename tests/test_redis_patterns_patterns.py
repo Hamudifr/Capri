@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['wrong data structure chosen for the use case', 'cache entries set without ttl expiry', 'cache invalidation performed without tag grouping', 'session keys stored without expiry ttl', 'rate limit counters updated without pipeline atomicity', 'pub sub used for durable events instead of streams'])
     review = m.review_redis_patterns_code(code)
-    assert set(review.anti_patterns) == {'no_ttl', 'ungrouped_invalidation', 'wrong_structure', 'pubsub_for_durable', 'race_condition_limit', 'session_no_ttl'}
+    assert set(review.anti_patterns) == {'pubsub_for_durable', 'race_condition_limit', 'session_no_ttl', 'wrong_structure', 'no_ttl', 'ungrouped_invalidation'}

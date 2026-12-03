@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['an adr is recorded for a trivial formatting decision', 'an adr recorded without listing alternatives', 'a past decision backfilled without marking the original date', 'a superseded adr left without linking its replacement', 'the adr file written before user approval', 'an adr written as a long essay'])
     review = m.review_architecture_decision_records_code(code)
-    assert set(review.anti_patterns) == {'no_alternatives', 'essay_adr', 'write_without_approval', 'trivial_adr', 'backfill_unmarked', 'stale_superseded'}
+    assert set(review.anti_patterns) == {'stale_superseded', 'essay_adr', 'backfill_unmarked', 'write_without_approval', 'trivial_adr', 'no_alternatives'}

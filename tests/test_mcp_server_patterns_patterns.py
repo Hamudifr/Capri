@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['tools defined without input schemas or parameter documentation', 'raw stack traces returned in tool error responses', 'tool inputs validated without zod schemas', 'non-idempotent tools that cause problems on retry', 'transport selected without considering stdio or streamable http', 'rate limits and costs not documented in tool descriptions'])
     review = m.review_mcp_server_patterns_code(code)
-    assert set(review.anti_patterns) == {'no_validation', 'non_idempotent', 'no_rate_docs', 'raw_errors', 'wrong_transport', 'no_schema'}
+    assert set(review.anti_patterns) == {'wrong_transport', 'no_rate_docs', 'no_validation', 'non_idempotent', 'no_schema', 'raw_errors'}

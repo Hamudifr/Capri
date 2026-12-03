@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['derived state synced in use effect instead of derived during render', 'hooks called conditionally inside branches or loops', 'memoization added prematurely without profiler proof', 'client component importing a server component directly', 'suspense boundary placed at the route root instead of near the data', 'form state managed outside react form actions'])
     review = m.review_react_patterns_code(code)
-    assert set(review.anti_patterns) == {'conditional_hooks', 'client_import_server', 'root_suspense', 'uncontrolled_form_state', 'premature_memoization', 'derived_state_effect'}
+    assert set(review.anti_patterns) == {'uncontrolled_form_state', 'derived_state_effect', 'conditional_hooks', 'premature_memoization', 'root_suspense', 'client_import_server'}

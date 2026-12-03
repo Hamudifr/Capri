@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['buy sell hold or size recommendations included in the output', 'venue restrictions or rate limits bypassed', 'public and private data sources mixed without labels', 'private keys or api keys stored or logged in plaintext', 'excessive portfolio and financial data retained without minimization', 'execution capability added without circuit breakers or approval'])
     review = m.review_prediction_market_risk_review_code(code)
-    assert set(review.anti_patterns) == {'venue_bypass', 'mixed_sources', 'data_minimization', 'key_exposure', 'execution_without_approval', 'advice_leak'}
+    assert set(review.anti_patterns) == {'key_exposure', 'mixed_sources', 'execution_without_approval', 'data_minimization', 'venue_bypass', 'advice_leak'}

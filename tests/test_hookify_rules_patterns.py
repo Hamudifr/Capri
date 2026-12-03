@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['hookify rules written without yaml frontmatter', 'regex patterns matching too broadly and catching unintended events', 'block actions without a clear explanatory message', 'warn used when blocking is the appropriate action', 'sensitive paths exempted from hookify rules', 'hookify rules without an explicit event type'])
     review = m.review_hookify_rules_code(code)
-    assert set(review.anti_patterns) == {'block_without_message', 'no_frontmatter', 'no_event_type', 'match_too_broad', 'warn_when_block', 'exempt_sensitive'}
+    assert set(review.anti_patterns) == {'exempt_sensitive', 'warn_when_block', 'block_without_message', 'no_event_type', 'no_frontmatter', 'match_too_broad'}

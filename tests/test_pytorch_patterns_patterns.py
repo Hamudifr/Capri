@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['model or data moved to cuda with hardcoded device calls', 'training run without seed or reproducibility setup', 'validation executed in train mode without eval mode', 'in-place operations applied that break the autograd graph', 'item called on the loss before the backward pass', 'entire model saved instead of the state dict'])
     review = m.review_pytorch_patterns_code(code)
-    assert set(review.anti_patterns) == {'full_model_save', 'no_seed_control', 'item_before_backward', 'eval_mode_missing', 'inplace_autograd', 'hardcoded_device'}
+    assert set(review.anti_patterns) == {'eval_mode_missing', 'no_seed_control', 'item_before_backward', 'hardcoded_device', 'inplace_autograd', 'full_model_save'}

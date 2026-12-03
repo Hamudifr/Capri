@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['blocking calls used in routing handlers', 'dtos serialized without kotlinx.serialization or typed config', 'excessive plugins registered without clear purpose', 'routes accessible without authentication enforcement', 'dependency injection scopes leaking across requests', 'routing tested without testApplication setup'])
     review = m.review_kotlin_ktor_patterns_code(code)
-    assert set(review.anti_patterns) == {'missing_serialization', 'blocking_in_routing', 'auth_bypass', 'di_leaks', 'plugin_bloat', 'missing_test_app'}
+    assert set(review.anti_patterns) == {'auth_bypass', 'missing_serialization', 'plugin_bloat', 'di_leaks', 'missing_test_app', 'blocking_in_routing'}

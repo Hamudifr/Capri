@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['implementation written before any test exists', 'test asserting on internal state or implementation details', 'test using brittle selectors that break on layout changes', 'tests that depend on each other and share state', 'plan kept only in conversation without writing it to a file', 'work completes without verifying the coverage threshold'])
     review = m.review_tdd_workflow_code(code)
-    assert set(review.anti_patterns) == {'coverage_skipped', 'no_isolation', 'brittle_selector', 'test_impl_details', 'implementation_first', 'plan_unwritten'}
+    assert set(review.anti_patterns) == {'coverage_skipped', 'brittle_selector', 'test_impl_details', 'no_isolation', 'implementation_first', 'plan_unwritten'}

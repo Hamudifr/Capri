@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['dependencies injected via fields instead of constructor injection', 'writes to the database performed without transactional boundaries', 'events created with null or blank payloads', 'log context scope left open across unrelated operations', 'async message publishing performed without event tracking', 'configuration values hardcoded instead of profile-driven yaml'])
     review = m.review_quarkus_patterns_code(code)
-    assert set(review.anti_patterns) == {'missing_transaction', 'async_fire_and_forget', 'log_context_leak', 'event_payload_null', 'field_injection', 'config_hardcoded'}
+    assert set(review.anti_patterns) == {'config_hardcoded', 'field_injection', 'log_context_leak', 'missing_transaction', 'async_fire_and_forget', 'event_payload_null'}

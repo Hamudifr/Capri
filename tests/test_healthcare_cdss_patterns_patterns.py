@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['cdss checks made optional without a documented reason', 'interaction checks implemented as toast notifications', 'any types used for drug or clinical data structures', 'interaction pairs hardcoded instead of in a data structure', 'errors silently caught in the cdss engine', 'weight-based validation skipped when weight is unavailable'])
     review = m.review_healthcare_cdss_patterns_code(code)
-    assert set(review.anti_patterns) == {'any_types', 'toast_alerts', 'optional_checks', 'silent_catch', 'hardcoded_pairs', 'skip_weight_validation'}
+    assert set(review.anti_patterns) == {'optional_checks', 'any_types', 'silent_catch', 'skip_weight_validation', 'toast_alerts', 'hardcoded_pairs'}

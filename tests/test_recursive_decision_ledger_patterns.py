@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['rollouts executed without an append-only decision ledger', 'recursive loop claimed to prove certainty or auto-approve', 'candidates promoted without decision marks recorded', 'prior winner kept without replay or freshness checks', 'live action auto-promoted by recursive confidence alone', 'summary leading with drama instead of the decision and next gate'])
     review = m.review_recursive_decision_ledger_code(code)
-    assert set(review.anti_patterns) == {'drama_summary', 'stale_prior', 'certainty_claim', 'unmarked_candidates', 'no_ledger', 'live_auto_promote'}
+    assert set(review.anti_patterns) == {'unmarked_candidates', 'certainty_claim', 'drama_summary', 'live_auto_promote', 'no_ledger', 'stale_prior'}

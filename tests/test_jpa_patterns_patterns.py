@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['n plus one queries executed instead of batch fetching', 'lazy loaded entities accessed outside the session context', 'database operations without transaction boundaries', 'entity changes not audited or tracked', 'unbounded queries executed without pagination limits', 'connection pool misconfigured with incorrect sizing'])
     review = m.review_jpa_patterns_code(code)
-    assert set(review.anti_patterns) == {'missing_transaction', 'lazy_outside_session', 'unbounded_query', 'n_plus_one', 'no_audit', 'pool_misconfiguration'}
+    assert set(review.anti_patterns) == {'no_audit', 'lazy_outside_session', 'unbounded_query', 'missing_transaction', 'pool_misconfiguration', 'n_plus_one'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['tests assert only on golden outputs', 'snapshots updated blindly when behavior changes', 'flaky tests tolerated instead of fixed', 'tests assert outcomes without any path assertion', 'model version drift ignored in regression fixtures', 'coverage claimed without running the regression suite'])
     review = m.review_ai_regression_testing_code(code)
-    assert set(review.anti_patterns) == {'snapshot_brittleness', 'model_drift_ignored', 'coverage_overclaim', 'golden_only_tests', 'flaky_tolerated', 'no_path_assertions'}
+    assert set(review.anti_patterns) == {'model_drift_ignored', 'snapshot_brittleness', 'flaky_tolerated', 'coverage_overclaim', 'no_path_assertions', 'golden_only_tests'}

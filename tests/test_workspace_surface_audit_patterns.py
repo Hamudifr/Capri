@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['audit run without inventorying the harness targets and tools', 'benchmark that lists surface names without answering what they do', 'gaps listed without a parity, primitive, or missing classification', 'recommendation that ignores the preferred ECC shape for the gap', 'audit report with no prioritized top next moves', 'company-specific connector recommended without availability'])
     review = m.review_workspace_surface_audit_code(code)
-    assert set(review.anti_patterns) == {'wrong_shape', 'gap_unclassified', 'inventory_missing', 'invented_connector', 'unordered_output', 'name_only_benchmark'}
+    assert set(review.anti_patterns) == {'wrong_shape', 'unordered_output', 'inventory_missing', 'gap_unclassified', 'name_only_benchmark', 'invented_connector'}

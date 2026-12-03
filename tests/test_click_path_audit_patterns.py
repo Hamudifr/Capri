@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['a later handler call undoes an earlier state change', 'async race conditions between sequential calls ignored', 'stale closures in handlers causing wrong increments', 'a button label promises a transition the handler never performs', 'a conditional branch that is never reached left in the handler', 'a useeffect interference resetting handler state ignored'])
     review = m.review_click_path_audit_code(code)
-    assert set(review.anti_patterns) == {'async_race_ignored', 'sequential_undo', 'missing_transition', 'stale_closure', 'dead_path', 'effect_interference'}
+    assert set(review.anti_patterns) == {'async_race_ignored', 'dead_path', 'sequential_undo', 'missing_transition', 'effect_interference', 'stale_closure'}

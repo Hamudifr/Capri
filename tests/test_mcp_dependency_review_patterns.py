@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['every mutable reference called a vulnerability without impact assessment', 'mutable selector replaced with current registry version and called fixed', 'discovered mcp servers executed during static review', 'uncertainty not recorded when reviewed version evidence unavailable', 'repo-scoped mcp config confused with global configuration', 'mcp dependency review not integrated into ci pipelines'])
     review = m.review_mcp_dependency_review_code(code)
-    assert set(review.anti_patterns) == {'pin_latest', 'no_uncertainty_record', 'missing_ci', 'execute_servers', 'scope_confusion', 'overclaim_vulnerability'}
+    assert set(review.anti_patterns) == {'no_uncertainty_record', 'scope_confusion', 'pin_latest', 'execute_servers', 'missing_ci', 'overclaim_vulnerability'}

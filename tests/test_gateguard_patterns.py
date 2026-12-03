@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['self-evaluation used instead of fact-forcing the gate', 'data schema verification skipped before editing', 'every single bash command gated without cadence balance', 'gate questions pre-answered instead of investigating first', 'git or broad metadata globs exempted from the gate', 'gate blocks without allowing retry after facts are presented'])
     review = m.review_gateguard_code(code)
-    assert set(review.anti_patterns) == {'gate_every_bash', 'skip_schema_check', 'no_retry', 'self_evaluation', 'wrong_exempt_glob', 'pre_answer'}
+    assert set(review.anti_patterns) == {'skip_schema_check', 'gate_every_bash', 'wrong_exempt_glob', 'self_evaluation', 'pre_answer', 'no_retry'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['depth options presented without an input token estimate', 'only one depth level offered instead of the four choices', 'response longer than the chosen depth level promises', 'depth question asked even though the user signaled a level', 'heuristic estimate given with no accuracy or variance disclaimer', 'advisor activates on a question that is not a token-budget request'])
     review = m.review_token_budget_advisor_code(code)
-    assert set(review.anti_patterns) == {'no_estimate', 'disclaimer_omitted', 'one_option', 'question_repeated', 'false_trigger', 'depth_ignored'}
+    assert set(review.anti_patterns) == {'question_repeated', 'no_estimate', 'depth_ignored', 'one_option', 'false_trigger', 'disclaimer_omitted'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['counters cleared before saving a baseline', 'link analyzed looking at only one side', 'all historical crcs assumed to be active problems without time window', 'auto-negotiation mixed with fixed speed or duplex on one side', 'output drops treated as a cable problem before checking congestion', 'counter trends analyzed without baseline counters'])
     review = m.review_network_interface_health_code(code)
-    assert set(review.anti_patterns) == {'clear_counters', 'no_baseline', 'all_crcs_active', 'drops_as_cable', 'one_side_only', 'duplex_mismatch'}
+    assert set(review.anti_patterns) == {'duplex_mismatch', 'drops_as_cable', 'clear_counters', 'all_crcs_active', 'one_side_only', 'no_baseline'}

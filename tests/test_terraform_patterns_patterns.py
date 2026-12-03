@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['apply run directly without a saved and reviewed plan', 'auto-approve used in a workflow that needs human approval', 'local state used for shared infrastructure without locking', 'secret value defined directly in Terraform code or tfvars', 'count used for a list of named things causing index shifts', 'state edited manually without a backup'])
     review = m.review_terraform_patterns_code(code)
-    assert set(review.anti_patterns) == {'secret_in_code', 'hand_edit_state', 'count_over_each', 'auto_approve', 'local_state', 'apply_no_plan'}
+    assert set(review.anti_patterns) == {'apply_no_plan', 'secret_in_code', 'count_over_each', 'hand_edit_state', 'auto_approve', 'local_state'}

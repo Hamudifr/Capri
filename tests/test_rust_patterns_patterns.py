@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['unnecessary cloning used to appease the borrow checker', 'unwrap called in production code paths', 'panics used instead of result based error handling', 'non exhaustive pattern matching leaving variants unhandled', 'shared mutable state used without arc or mutex protection', 'public api exposed beyond the minimal domain surface'])
     review = m.review_rust_patterns_code(code)
-    assert set(review.anti_patterns) == {'non_exhaustive_match', 'unnecessary_clone', 'panic_errors', 'leaky_pub_surface', 'unwrap_in_production', 'shared_mutex_abuse'}
+    assert set(review.anti_patterns) == {'non_exhaustive_match', 'unnecessary_clone', 'shared_mutex_abuse', 'unwrap_in_production', 'panic_errors', 'leaky_pub_surface'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['two-arg open used with insecure file operations', 'indirect object syntax used with ambiguous parsing', 'excessive reliance on underscore default variable', 'errors not checked with die warn or eval', 'modules designed with poor package or export structure', 'legacy syntax used instead of modern perl 5.36 features'])
     review = m.review_perl_patterns_code(code)
-    assert set(review.anti_patterns) == {'two_arg_open', 'legacy_syntax', 'bad_module_design', 'excessive_underscore', 'indirect_syntax', 'no_error_check'}
+    assert set(review.anti_patterns) == {'bad_module_design', 'excessive_underscore', 'no_error_check', 'legacy_syntax', 'two_arg_open', 'indirect_syntax'}

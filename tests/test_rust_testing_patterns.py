@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['implementation written before any failing test', 'tests placed outside cfg test modules', 'tests run without meaningful assertions', 'unit tests run against real dependencies without mocking', 'validation covered by example only tests without property tests', 'no coverage target enforced on the test suite'])
     review = m.review_rust_testing_code(code)
-    assert set(review.anti_patterns) == {'weak_assertions', 'impl_first', 'no_mocking', 'no_coverage_check', 'example_only_tests', 'no_cfg_test'}
+    assert set(review.anti_patterns) == {'example_only_tests', 'weak_assertions', 'impl_first', 'no_coverage_check', 'no_mocking', 'no_cfg_test'}

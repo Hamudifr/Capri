@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['root cause analysis stopping at symptoms like operator error', 'corrective action limited to retraining the operator alone', 'capa closed at verification without validation of effectiveness', 'process adjusted for common cause variation causing tampering', 'certificates of conformance relied on without audit verification', 'skip lot inspection applied without formal qualification criteria'])
     review = m.review_quality_nonconformance_code(code)
-    assert set(review.anti_patterns) == {'capa_verification_only', 'coc_reliance', 'skip_lot_unqualified', 'common_cause_adjustment', 'retrain_only', 'symptom_rca'}
+    assert set(review.anti_patterns) == {'retrain_only', 'capa_verification_only', 'coc_reliance', 'common_cause_adjustment', 'symptom_rca', 'skip_lot_unqualified'}

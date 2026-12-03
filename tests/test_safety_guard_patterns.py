@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['destructive command run without confirmation in careful mode', 'edits written outside the frozen directory tree', 'guard mode active with writes allowed anywhere', 'destructive pattern left out of the watched pattern list', 'advisory guard rules assumed to be enforced blocking', 'guard applied with no way to stop applying the rules'])
     review = m.review_safety_guard_code(code)
-    assert set(review.anti_patterns) == {'pattern_gap', 'unconfirmed_destructive', 'no_unlock_path', 'freeze_ignored', 'guard_write_anywhere', 'blocking_assumed'}
+    assert set(review.anti_patterns) == {'guard_write_anywhere', 'pattern_gap', 'blocking_assumed', 'no_unlock_path', 'freeze_ignored', 'unconfirmed_destructive'}

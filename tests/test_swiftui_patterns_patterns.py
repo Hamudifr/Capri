@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['new code using ObservableObject with @Published', 'async work placed directly in body or init', 'AnyView used to erase view types', 'list keyed by index instead of a stable identifier', 'expensive computation performed directly inside body', 'view model held as state inside a child view that does not own the data'])
     review = m.review_swiftui_patterns_code(code)
-    assert set(review.anti_patterns) == {'expensive_body', 'async_in_body', 'old_wrappers', 'any_view', 'state_in_child', 'index_keys'}
+    assert set(review.anti_patterns) == {'any_view', 'state_in_child', 'index_keys', 'old_wrappers', 'async_in_body', 'expensive_body'}

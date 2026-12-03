@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['the most expensive model used for every request', 'retries attempted on all errors including permanent ones', 'cost tracking state mutated across calls', 'model names hardcoded throughout the codebase', 'repetitive system prompts sent uncached on every call', 'batch processing run without an explicit budget limit'])
     review = m.review_cost_aware_llm_pipeline_code(code)
-    assert set(review.anti_patterns) == {'mutating_tracker', 'retry_all_errors', 'no_budget_limit', 'expensive_for_all', 'no_prompt_caching', 'hardcoded_models'}
+    assert set(review.anti_patterns) == {'retry_all_errors', 'expensive_for_all', 'hardcoded_models', 'mutating_tracker', 'no_prompt_caching', 'no_budget_limit'}

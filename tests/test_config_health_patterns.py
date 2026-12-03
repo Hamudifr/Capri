@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['unaudited hook paths hidden without reporting', 'per-tool monitoring wired as the default instead of opt-in', 'hook commands with unclosed quotes ignored', 'unresolvable placeholders silently skipped without count', 'a malformed settings file treated as healthy', 'the monitor blocking instead of warning on config drift'])
     review = m.review_config_health_code(code)
-    assert set(review.anti_patterns) == {'blind_spot_hidden', 'unclosed_quote_ignored', 'placeholder_silent', 'pretool_default', 'settings_unreadable', 'block_on_monitor'}
+    assert set(review.anti_patterns) == {'placeholder_silent', 'settings_unreadable', 'pretool_default', 'block_on_monitor', 'blind_spot_hidden', 'unclosed_quote_ignored'}
