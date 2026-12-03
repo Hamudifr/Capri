@@ -9045,9 +9045,9 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's S758 section above; `docs/LEARNINGS.md` LL-246.
 
-### LangGraph (S759)
+### LangGraph (S759, deepened S768)
 **Module:** `langgraph_patterns` — **Domain:** Engineering
-**Description:** langgraph_patterns core: Orchestration discipline for stateful, long-running agents: state channels, graph topology, durable checkpointing, human-in-the-loop interrupts, node policies, and memory tiers. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+**Description:** langgraph_patterns core: Orchestration discipline for stateful, long-running agents: state channels, graph topology, durable checkpointing, human-in-the-loop interrupts, node policies, memory tiers, state-schema validation, and reducer/retry-policy decisions. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
 ## Batch 30 Summary (S759: LangGraph deep dive)
 
@@ -9062,6 +9062,20 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/langgraph/` — README + state-schema.py + node-policy.py + README (verbatim, MIT). Engine not reproduced.
 
 **Docs:** this batch's S759 section above; `docs/LEARNINGS.md` LL-247.
+
+## Batch 41 Summary (S768: in-place deepening of S759 LangGraph)
+
+**Scope:** Deepened the LangGraph pillar **in place** (same approach as S756→S692, S764→S760, S765→S761, S766→S762, S767→S763): the state-schema validity contract, the channel/reducer merge decision, and the node retry-policy decision are now computable rather than only prose. Grounded in the preserved source `skills/langgraph/state-schema.py` (`_warn_invalid_state_schema`, the LastValue/BinaryOperatorAggregate channel model) and `skills/langgraph/node-policy.py` (`StateNodeSpec.retry_policy`).
+
+**Module:** `langgraph_patterns.py` — **unchanged** as a registered module. **3 new distillations:** `state_schema_valid()` (the Annotated[type, reducer] contract), `reducer_decision()` (LastValue overwrite vs BinaryOperatorAggregate merge given multiple writers), `retry_policy_decision()` (transient → retry with attempts/backoff; deterministic → fail fast).
+
+**Tests:** `test_langgraph_patterns.py` **41 → 49 PASS** (8 new distillation tests).
+
+**Registry:** **unchanged** at 459/460 (in-place deepening, no new entry).
+
+**Source preserved:** `skills/langgraph/` (already present; no re-clone).
+
+**Docs:** this batch's LangGraph section update above; `docs/LEARNINGS.md` LL-257.
 
 ### AutoGen (S760, deepened S764)
 **Module:** `autogen_patterns` — **Domain:** Engineering

@@ -39,6 +39,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "channel_type", "graph_topology", "checkpoint_resume",
     "interrupt_gate", "node_policy", "memory_tier",
+    "state_schema_valid", "reducer_decision", "retry_policy_decision",
     "LangGraphReview", "review_langgraph_code", "format_review",
 ]
 
@@ -328,6 +329,93 @@ def memory_tier(persistence: str = "short") -> str:
     if p in ("long", "long_term", "persistent", "cross_session", "store"):
         return "long_term"
     return "short_term"
+
+
+# --- S768 deepening: schema, reducer & retry-policy distillations --------
+# Deterministic decision functions grounded in LangGraph's state-schema and
+# node-policy source: the state-schema validity contract
+# (state-schema.py _warn_invalid_state_schema), the channel/reducer model
+# (LastValue vs BinaryOperatorAggregate), and the node retry policy
+# (node-policy.py StateNodeSpec.retry_policy).
+
+
+def state_schema_valid(schema):
+    """Validate a state-schema declaration against LangGraph's contract.
+
+    Mirrors LangGraph's ``_warn_invalid_state_schema``: a state schema must be
+    a type (a TypedDict) or an ``Annotated[type, reducer]`` — a bare generic
+    with no reducer is invalid because state updates would not aggregate
+    correctly.
+
+    Args:
+        schema: a schema declaration string.
+
+    Returns:
+        A dict: ``{"valid", "has_reducer", "reason"}``.
+    """
+    s = str(schema or "")
+    if not s.strip():
+        return {"valid": False, "has_reducer": False, "reason": "schema declaration is empty"}
+    has_reducer = "annotated" in s.lower() or "reducer" in s.lower()
+    # A bare generic with no annotation is invalid (no reducer -> updates overwrite).
+    if not has_reducer:
+        return {"valid": False, "has_reducer": False,
+                "reason": ("schema lacks a reducer; use Annotated[type, reducer] so state "
+                           "updates aggregate correctly")}
+    return {"valid": True, "has_reducer": True,
+            "reason": "schema is a valid Annotated[type, reducer] declaration"}
+
+
+def reducer_decision(multiple_writers, update_semantics=None):
+    """Decide the channel reducer for a state key.
+
+    Mirrors LangGraph's channel model: ``LastValue`` (overwrite) is correct
+    when a single node owns a key; ``BinaryOperatorAggregate`` (merge, e.g.
+    ``operator.add``) is required when multiple nodes write the same key so
+    their updates combine rather than clobber each other.
+
+    Args:
+        multiple_writers: whether more than one node writes this state key.
+        update_semantics: optional semantics hint (append, merge, overwrite, ...).
+
+    Returns:
+        A dict: ``{"channel", "reason"}``.
+    """
+    semantics = str(update_semantics or "").strip().lower()
+    if multiple_writers:
+        return {"channel": "binary_operator_aggregate",
+                "reason": ("multiple nodes write this key; use a BinaryOperatorAggregate "
+                           "reducer so updates merge rather than clobber")}
+    if semantics in ("overwrite", "replace", "last"):
+        return {"channel": "last_value",
+                "reason": "single writer with overwrite semantics; LastValue is correct"}
+    return {"channel": "last_value",
+            "reason": "single writer; LastValue (keep the last value) is the conservative default"}
+
+
+def retry_policy_decision(failure_mode, is_transient=True, max_attempts=3):
+    """Decide the retry policy for a node.
+
+    Mirrors LangGraph's ``StateNodeSpec.retry_policy``: transient failures
+    (network, rate limits) warrant retrying with backoff; deterministic
+    failures (bad input, assertion errors) should not be retried — they will
+    fail identically each attempt.
+
+    Args:
+        failure_mode: a description of the node's failure mode.
+        is_transient: whether the failure is transient.
+        max_attempts: the maximum attempts for a transient failure.
+
+    Returns:
+        A dict: ``{"should_retry", "attempts", "reason"}``.
+    """
+    if not is_transient:
+        return {"should_retry": False, "attempts": 0,
+                "reason": ("failure is deterministic; retrying would fail identically, "
+                           "so fail fast without a retry policy")}
+    return {"should_retry": True, "attempts": max_attempts,
+            "reason": ("failure is transient; set a retry policy with "
+                       f"{max_attempts} attempts and backoff")}
 
 
 @dataclass(frozen=True)

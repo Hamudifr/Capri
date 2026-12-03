@@ -225,3 +225,49 @@ def test_format_review_no_anti():
     review = m.LangGraphReview(area=m.AREA_POLICY, anti_patterns=(), idiom=m.IDIOMS[m.AREA_POLICY])
     out = m.format_review(review)
     assert "anti-patterns: none" in out
+
+
+# --- S768 deepening: schema, reducer & retry-policy distillations ----------
+
+def test_state_schema_valid_annotated():
+    result = m.state_schema_valid("Annotated[list, operator.add]")
+    assert result["valid"] is True
+    assert result["has_reducer"] is True
+
+
+def test_state_schema_valid_bare():
+    result = m.state_schema_valid("list")
+    assert result["valid"] is False
+    assert result["has_reducer"] is False
+
+
+def test_state_schema_valid_empty():
+    result = m.state_schema_valid("")
+    assert result["valid"] is False
+
+
+def test_reducer_decision_multiple_writers():
+    result = m.reducer_decision(multiple_writers=True)
+    assert result["channel"] == "binary_operator_aggregate"
+
+
+def test_reducer_decision_overwrite():
+    result = m.reducer_decision(multiple_writers=False, update_semantics="overwrite")
+    assert result["channel"] == "last_value"
+
+
+def test_reducer_decision_default():
+    result = m.reducer_decision(multiple_writers=False)
+    assert result["channel"] == "last_value"
+
+
+def test_retry_policy_transient():
+    result = m.retry_policy_decision("rate limit", is_transient=True, max_attempts=3)
+    assert result["should_retry"] is True
+    assert result["attempts"] == 3
+
+
+def test_retry_policy_deterministic():
+    result = m.retry_policy_decision("bad input", is_transient=False)
+    assert result["should_retry"] is False
+    assert result["attempts"] == 0

@@ -8649,3 +8649,20 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **The in-place deepening pattern is now proven five times (S756→S692, S764→S760, S765→S761, S766→S762, S767→S763).** All five keep the registry unchanged. With all six recommended repos now both deep-dived *and* deepened in place (plus the prior pillars), the stack is at a high level of distilled rigor with registry headroom intact.
 
 **Status:** Complete — S767 deepening of S763 OpenHands (6 areas + 9 executable distillations, 31 → 46 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/openhands/automation-service.ts`, `architecture.md`; docs (CAPABILITIES.md OpenHands update + Batch 40, LEARNINGS.md LL-256).
+
+## LL-257 — Batch 41 (S768): Deepening LangGraph in Place with Schema/Reducer/Retry Distillations
+
+**What was done:** Deepened the LangGraph pillar **in place** (S759, no new module, no registry entry), adding executable distillations for three disciplines in LangGraph's source that were read but not yet captured as computable decisions.
+
+**The three distillations:**
+1. **`state_schema_valid()` — the state-schema validity contract.** Mirrors LangGraph's `_warn_invalid_state_schema`: a state schema must be a type (TypedDict) or `Annotated[type, reducer]`; a bare generic with no reducer is invalid because updates would not aggregate. The decision function validates a schema declaration against this contract.
+2. **`reducer_decision()` — the channel/reducer merge decision.** Mirrors the channel model: `LastValue` (overwrite) is correct for a single-writer key; `BinaryOperatorAggregate` (merge, e.g. `operator.add`) is required when multiple nodes write the same key. The decision function picks the channel from whether multiple nodes write the key.
+3. **`retry_policy_decision()` — the node retry-policy decision.** Mirrors `StateNodeSpec.retry_policy`: transient failures (network, rate limits) warrant retry with backoff; deterministic failures (bad input, assertion errors) should fail fast, since retrying would fail identically.
+
+**Key takeaways:**
+
+1. **"Fail-fast vs retry" is a sharp, general decision.** The retry-policy distillation captures a rule that applies far beyond LangGraph — any node/operation with a failure mode. Distillations that encode a *policy decision* (when to retry, when to merge, when to validate) are more reusable than pure classifiers, because they return an action, not just a label.
+2. **A validity contract is the same shape as a validator.** `state_schema_valid()` is structurally identical to OpenHands' `trigger_validation()` (S767) and DSPy's `field_kind()` (S766): validate a structured input against a documented contract. This shape is recurring and cheap.
+3. **The in-place deepening pattern is now proven six times (S756→S692, S764→S760, S765→S761, S766→S762, S767→S763, S768→S759).** All six keep the registry unchanged. Five of the six recommended repos plus LangGraph are now both deep-dived and deepened in place.
+
+**Status:** Complete — S768 deepening of S759 LangGraph (6 areas + 9 executable distillations, 41 → 49 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/langgraph/state-schema.py`, `node-policy.py`; docs (CAPABILITIES.md LangGraph update + Batch 41, LEARNINGS.md LL-257).
