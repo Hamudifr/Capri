@@ -8394,3 +8394,32 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Cross-pillar concepts reinforce each other.** The [NEEDS CLARIFICATION] discipline is Spec Kit's AMBIGUOUS tier; the constitutional gate is Graphify's integrity gate in the planning domain; the SDD ladder is the third decision ladder. Adapting a new pillar strengthens the whole family by revealing these shared structures.
 
 **Status:** Complete — S757 Spec Kit (6×6 + 6 executable distillations, 40/40 tests); registry 452 → 453; source preserved in `skills/spec-kit/`; docs (CAPABILITIES.md S757 + Batch 28, LEARNINGS.md LL-245).
+
+## LL-246 — Batch 29 (S758): Deep-Diving Inspect AI and Adapting the Evaluation Pillar
+
+**Date:** 2026-11-26
+**Batch:** 29 — S758 Inspect AI pattern module (new, fourth pillar).
+
+**Scope:** Following the ChatGPT recommendation to investigate repos for making an AI agent more reliable, the continuation turned to **UKGovernmentBEIS/inspect_ai** (MIT, UK AI Security Institute) — the LLM evaluation framework. Read the full evaluation methodology: tasks, scorers, metrics, scoring workflow, eval-logs, standard scorers, and scoring policy. Inspect AI's reusable substance is a **measurement discipline** that completes the decision lifecycle as a fourth pillar: *plan it (Spec Kit) → execute it (Ponytail) → audit it (Graphify) → evaluate it (Inspect AI)*.
+
+### Observations
+
+1. **Inspect AI's reusable substance is deterministic measurement, not the runtime.** The engine is a full evaluation runtime (model providers, solvers, log viewer, 200+ evals). The reusable disciplines are: task definition (dataset + solver + scorer), the four scorer forms, the metric system (accuracy/mean/stderr/ci_wilson/frequency/krippendorff), the scoring workflow (defer/re-score/append-vs-overwrite), eval-log reproducibility, and sample checks. These are highly deterministic — a perfect fit for the pattern-module shape.
+
+2. **The four-pillar lifecycle is now complete and coherent.** Spec Kit (plan) + Ponytail (execute) + Graphify (audit) + Inspect AI (evaluate) cover the full decision lifecycle. Each pillar is a distinct decision/discipline, and together they form a complete "define → do → check → measure" loop. This is the value of picking repos that fill conceptual gaps rather than overlap.
+
+3. **The metric system is the most directly executable distillation.** `compute_metric()` implements accuracy, mean, stderr, ci_wilson (Wilson score interval), and frequency as pure deterministic functions. The Wilson interval is particularly valuable — it's the statistically correct confidence interval for binary proportions (stays in [0,1], well-calibrated for small samples), which Inspect AI documents as preferable to a naive mean±stderr for binary scores. Encoding it deterministically captures real statistical discipline.
+
+4. **Headline-metric selection is a subtle discipline worth encoding.** Inspect's default (first metric of the first score) is "usually right, but not when a cheap sanity scorer runs first." `headline_metric(scorer_name=...)` lets you explicitly nominate which scorer's metric is the headline — a small but real decision that prevents misleading single-number summaries.
+
+5. **The scoring workflow's append-vs-overwrite is a preservation discipline.** Inspect defaults to append (keep prior scores alongside new ones) because re-scoring with a different scorer shouldn't destroy the original result. `scoring_action(preserve)` encodes this as a one-line decision with a safe default.
+
+### Lessons
+
+1. **Evaluation is the natural fourth pillar.** The ChatGPT recommendation's priority list had "reliability and self-correction" and "adaptive learning and evaluation" near the top. Inspect AI fills the evaluation gap, and its determinism makes it the cleanest fit of the recommended repos — memory repos (Letta) are infrastructure-heavy and harder to distill, while Inspect's measurement discipline is pure decision logic.
+
+2. **Statistical correctness matters in the distillations.** Choosing ci_wilson over a naive interval for binary scores is a real, defensible statistical decision that Inspect documents. Encoding the *correct* method (not just any interval) is what "be better than them" means at the detail level — the distillation should preserve the rationale, not just the shape.
+
+3. **A plain-string convention can hide a semantic.** Inspect's `headline_metric` string "names the scorer," not the metric — easy to misread. Reading the source/docs carefully (the metrics doc spells it out) caught this; the distillation names the parameter `scorer_name` to make the semantic explicit and prevent the misreading from propagating.
+
+**Status:** Complete — S758 Inspect AI (6×6 + 6 executable distillations, 43/43 tests); registry 453 → 454; source preserved in `skills/inspect-ai/`; docs (CAPABILITIES.md S758 + Batch 29, LEARNINGS.md LL-246).

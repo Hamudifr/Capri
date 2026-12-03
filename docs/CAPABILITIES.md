@@ -9026,3 +9026,21 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/spec-kit/` — SDD-METHODOLOGY.md + CONSTITUTION.md + 5 templates + README (verbatim, MIT). Engine not reproduced.
 
 **Docs:** this batch's S757 section above; `docs/LEARNINGS.md` LL-245.
+
+### Inspect AI (S758)
+**Module:** `inspect_ai_patterns` — **Domain:** Engineering
+**Description:** inspect_ai_patterns core: Evaluation discipline for measuring whether an agent does what it claims: task definition, scorer selection, metric aggregation, scoring workflow, eval-log reproducibility, and sample checks. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+## Batch 29 Summary (S758: Inspect AI deep dive)
+
+**Scope:** Deep-dived UKGovernmentBEIS/inspect_ai (MIT, UK AI Security Institute) — the LLM evaluation framework. Read the full evaluation methodology: tasks, scorers, metrics, scoring workflow, eval-logs, standard scorers, and scoring policy. Inspect AI's reusable substance is a **measurement discipline** that completes the decision lifecycle: *plan it (Spec Kit) → execute it (Ponytail) → audit it (Graphify) → evaluate it (Inspect AI)*. Adapted as a new S758 module — the fourth pillar.
+
+**Module:** `inspect_ai_patterns.py` (new, S758): 6 areas (task, scorer, metric, workflow, log, check), 6 idioms, 6 anti-patterns (unmeasured_claim, scorer_mismatch, metric_misuse, log_unreproducible, score_overwritten_silently, check_skipped), 6 classify signals, 6 CONCERNS — plus executable distillations: `select_scorer()` (the four scorer forms), `compute_metric()` (deterministic accuracy/mean/stderr/ci_wilson/frequency), `headline_metric()` (scorer-name selection), `scoring_action()` (append-vs-overwrite), `check_sample()` (value-vs-target comparison modes), `eval_log_identity()` (reproducibility validation).
+
+**Tests:** `test_inspect_ai_patterns.py` **43/43 PASS**.
+
+**Registry:** `capability_registry.py` 453 → **454** (net-new Inspect AI entry). `_MAX_CAPABILITIES` unchanged at 460.
+
+**Source preserved:** `skills/inspect-ai/` — tasks, scorers, metrics, scoring-workflow, eval-logs, standard-scorers, scoring-policy docs + README (verbatim, MIT). Engine not reproduced.
+
+**Docs:** this batch's S758 section above; `docs/LEARNINGS.md` LL-246.
