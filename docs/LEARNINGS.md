@@ -8473,3 +8473,28 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Validation of delegation targets and cycles prevents silent infinite loops.** Handoffs to unknown agents and unconditional cycles are the failure modes that produce runaway multi-agent loops. Making the validation executable (not just documented) turns a design rule into a guard.
 
 **Status:** Complete — S760 AutoGen (6×6 + 7 executable distillations, 39/39 tests); registry 455 → 456; source preserved in `skills/autogen/`; docs (CAPABILITIES.md S760 + Batch 31, LEARNINGS.md LL-248).
+
+## LL-249 — Batch 32 (S761): Deep-Diving Letta and Adapting the Memory Pillar
+
+**Date:** 2026-11-26
+**Batch:** 32 — S761 Letta pattern module (new).
+
+**Scope:** The user's "learn every repo" sweep continues. Letta is the third of the remaining five. Deep-dived Letta (Apache-2.0; f.k.a. MemGPT), whose active source now lives in `letta-ai/letta-code`. Read the MemFS v2 root-first design prompt, the memory-constraints validator, and the core/deferred/shared/initializing-memory skills. Letta's reusable substance is a **memory architecture**.
+
+### Observations
+
+1. **Memory is tiered by retrieval cost, and the tier is the decision.** Letta splits context into core (in-context, compiled every turn), deferred (on-demand, indexed), recall (searchable history), shared (cross-agent git), and skills (procedural). The tier an item belongs to is a real design decision: putting a derivable fact in core wastes the most expensive real estate. `memory_tier()` encodes the mapping from a memory item's semantics to its tier.
+
+2. **Progressive disclosure + a live index chain is the discovery mechanism.** Deferred memory is found only through the `MEMORY.md` index chain — a directory is memory only when it has its own `MEMORY.md`, and the root index must name what each subdirectory holds. A stale index makes a topic effectively lost. `memory_index_valid()` and `progressive_disclosure()` encode both the structural validation and the load-depth decision.
+
+3. **Constraints are enforced, not advisory.** The pre-commit hook validates `maxDepth`, `maxFileCharacters`, and `maxCoreMemoryCharacters` over the tree. `constraint_check()` reproduces this as a deterministic validator, so the discipline is executable rather than just documented.
+
+### Lessons
+
+1. **Memory is a pillar distinct from orchestration (LangGraph/AutoGen).** Letta answers *what does the agent remember and how is it retrieved*, complementing *how the flow is structured* (LangGraph) and *who speaks and when to stop* (AutoGen). Together they form a complete agent stack.
+
+2. **The "analysis, not logs" rule is a deep discipline.** Deferred memory should hold the agent's synthesis, not dated event entries — recall already holds what happened. This prevents memory bloat and duplication, and `log_not_analysis` captures it as a detectable anti-pattern.
+
+3. **Self-editing context needs hard validation.** Because an agent rewrites its own memory, the constraints (size ceilings, depth limits, read-only files) are the guardrails that keep self-editing from degrading. Making the validation executable turns a design rule into a guard — the same principle as the graph/handoff validations in the other pillars.
+
+**Status:** Complete — S761 Letta (6×6 + 7 anti-patterns + 7 executable distillations, 40/40 tests); registry 456 → 457; source preserved in `skills/letta/`; docs (CAPABILITIES.md S761 + Batch 32, LEARNINGS.md LL-249).

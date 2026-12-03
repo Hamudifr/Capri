@@ -9080,3 +9080,21 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/autogen/` — termination-base.py, terminations.py, handoff.py, swarm-group-chat.py, digraph-group-chat.py, README (verbatim, MIT code). Engine not reproduced.
 
 **Docs:** this batch's S760 section above; `docs/LEARNINGS.md` LL-248.
+
+### Letta (S761)
+**Module:** `letta_patterns` — **Domain:** Engineering
+**Description:** letta_patterns core: Memory architecture for stateful agents: core memory, deferred memory with progressive disclosure, recall memory, shared memory, skills, and constraint validation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+## Batch 32 Summary (S761: Letta deep dive)
+
+**Scope:** Deep-dived Letta (Apache-2.0; f.k.a. MemGPT) — the stateful-agent memory framework. The active source now lives in `letta-ai/letta-code`; read the MemFS v2 root-first design prompt, the memory-constraints validator, and the core/deferred/shared/initializing-memory skills. Letta's reusable substance is a **memory architecture**: a tiered, self-editing context store (core memory in-context, deferred memory via progressive disclosure, recall memory as searchable history, shared memory as cross-agent git repos, skills as procedural memory) backed by git with hard constraint validation. Adapted as S761.
+
+**Module:** `letta_patterns.py` (new, S761): 6 areas (core, deferred, recall, shared, skills, constraints), 6 idioms, 7 anti-patterns (core_bloated, index_stale, log_not_analysis, secret_stored, duplicate_context, depth_overflow, constraint_unvalidated), 6 classify signals, 6 CONCERNS — plus executable distillations: `memory_tier()` (the 5 memory tiers), `progressive_disclosure()` (the load-depth decision), `memory_index_valid()` (MEMORY.md index-chain validation), `memory_budget()` (core-budget check), `constraint_check()` (maxDepth/maxFileCharacters/maxCoreMemoryCharacters), `memory_commit()` (provenance-bearing commit message), `frontmatter_valid()` (frontmatter contract).
+
+**Tests:** `test_letta_patterns.py` **40/40 PASS**.
+
+**Registry:** `capability_registry.py` 456 → **457** (net-new Letta entry). `_MAX_CAPABILITIES` unchanged at 460.
+
+**Source preserved:** `skills/letta/` — memfs-architecture.md, memory-constraints.ts, maintaining-core-memory.md, maintaining-deferred-memory.md, managing-shared-memory.md, initializing-memory.md, README (verbatim, Apache-2.0). Engine not reproduced.
+
+**Docs:** this batch's S761 section above; `docs/LEARNINGS.md` LL-249.
