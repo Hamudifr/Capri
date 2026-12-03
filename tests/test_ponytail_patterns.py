@@ -140,7 +140,9 @@ def test_level_behavior_defaults_to_full():
 def test_provenance_constants():
     assert m.EXTRACTED == "EXTRACTED"
     assert m.INFERRED == "INFERRED"
-    assert m.EXTRACTED != m.INFERRED
+    assert m.AMBIGUOUS == "AMBIGUOUS"
+    assert m.PROVENANCE_TIERS == (m.EXTRACTED, m.INFERRED, m.AMBIGUOUS)
+    assert len(m.PROVENANCE_TIERS) == 3
 
 
 def test_extracted_tagged_when_exact_affirmative_present():
@@ -168,6 +170,38 @@ def test_inferred_tagged_for_safeguard_cut_paraphrase():
 def test_inferred_tagged_for_check_omitted_paraphrase():
     hits = m.detect_anti_patterns_with_provenance('new logic added with no test or self-check')
     assert hits == [('check_omitted', m.INFERRED)]
+
+
+def test_ambiguous_tagged_when_only_uncertainty_marker_present():
+    # Only the weak uncertainty marker fires; no exact affirmative, no
+    # inferred paraphrase -> AMBIGUOUS (flag for review, never omit).
+    hits = m.detect_anti_patterns_with_provenance('the change made without clear scope')
+    assert hits == [('scope_skipped', m.AMBIGUOUS)]
+
+
+def test_ambiguous_tagged_for_safeguard_cut_uncertainty():
+    hits = m.detect_anti_patterns_with_provenance('validation possibly trimmed for brevity')
+    assert hits == [('safeguard_cut', m.AMBIGUOUS)]
+
+
+def test_ambiguous_tagged_for_check_omitted_uncertainty():
+    hits = m.detect_anti_patterns_with_provenance('new logic possibly untested')
+    assert hits == [('check_omitted', m.AMBIGUOUS)]
+
+
+def test_extracted_and_inferred_outrank_ambiguous():
+    # When the exact affirmative is present, EXTRACTED wins even if an
+    # ambiguous marker is also present.
+    code = 'change written without listing every place it must reach, change made without clear scope'
+    hits = m.detect_anti_patterns_with_provenance(code)
+    assert hits == [('scope_skipped', m.EXTRACTED)]
+
+
+def test_guard_suppresses_ambiguous_hit():
+    # The uncertainty marker is present, but the guard (positive restatement)
+    # is also present -> suppressed, no hit at all.
+    code = 'the change made without clear scope, change written after listing every place it must reach'
+    assert m.detect_anti_patterns_with_provenance(code) == []
 
 
 def test_guard_suppresses_inferred_hit():

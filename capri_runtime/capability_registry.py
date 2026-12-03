@@ -1117,6 +1117,8 @@ def default_registry() -> CapabilityRegistry:
          "x_api_patterns core: X API integration patterns for OAuth authentication, posting and threads, reading timelines and search, rate limits, security, and untrusted content handling. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
         ("Ponytail", "ponytail_patterns", "Engineering", "—",
          "ponytail_patterns core: Lazy senior dev mode: the smallest complete change that fully solves the task, walking the reuse ladder and never cutting validation, security, or accessibility. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Graphify", "graphify_patterns", "Engineering", "—",
+         "graphify_patterns core: Turn any codebase into a queryable knowledge graph with an honest audit trail: three-tier provenance (EXTRACTED/INFERRED/AMBIGUOUS), integrity gates, composite surprise scoring with resolver-pollution suppression, review-question generation, noise exclusion, and cycle detection. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(

@@ -8288,3 +8288,32 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 2. **Two-tier affirmative detection gives every finding a confidence signal.** EXTRACTED = high confidence (exact evidence), INFERRED = lower confidence (inferred from paraphrase). This is a general improvement to the review output: it tells the consumer what was directly observed vs. derived, the same way Graphify tags its graph edges.
 
 **Status:** Complete — S754 provenance tagging: 12 anti-patterns each EXTRACTED/INFERRED-tagged, 38/38 tests, registry 412, docs (CAPABILITIES.md S754 + Batch 24, LEARNINGS.md LL-241).
+
+## LL-242 — Batch 25 (S755): Deep-Diving Graphify and Adapting Its Audit Disciplines
+
+**Date:** 2026-11-26
+**Batch:** 25 — S755 Graphify pattern module (new) + S754 Ponytail 3-tier provenance extension.
+
+**Scope:** The user asked to deep-dive Graphify-Labs/graphify "same ponytail, read everything and evolve and be better than them." Read the full SKILL.md, all 8 reference docs, ARCHITECTURE.md (41KB), and the core engine (`analyze.py`, `validate.py`) via a shallow clone. Graphify is a large executable tool (110 Python files, ~118k lines: tree-sitter AST extraction + LLM semantic extraction → NetworkX graph → Leiden communities → analysis/report/export). Its reusable substance is not the engine but a set of **audit/review disciplines** that fit Capri's pattern-module shape.
+
+### Observations
+
+1. **Graphify's reusable substance is disciplines, not the engine.** The deep dive confirmed the surface verdict (it's an executable engine, not a review heuristic) but revealed a rich set of audit disciplines: three-tier provenance (EXTRACTED/INFERRED/AMBIGUOUS), Honesty Rules, integrity gates (empty-graph guard, shrink-guard, dangling-edge health check, coverage verification), composite surprise scoring with resolver-pollution suppression, five-type question generation, noise exclusion in god-node ranking, file-level cycle detection, a query→grep→build decision ladder, and a self-improving memory loop. These decompose cleanly into the 6-area/6-idiom/6-anti-pattern shape.
+
+2. **The three-tier provenance is more complete than the two-tier I had adopted.** My earlier Ponytail extension used EXTRACTED/INFERRED only. Graphify's AMBIGUOUS tier — "uncertain, flag for review, never omit" — is the key addition: when evidence is weak, the honest move is to flag rather than assert or silently drop. Extended Ponytail to match, adding a weak uncertainty marker per anti-pattern as the third detection tier.
+
+3. **Composite surprise scoring is the most interesting executable distillation.** Graphify's `_surprise_score` combines confidence weight (AMBIGUOUS>INFERRED>EXTRACTED) with structural bonuses (cross-file-type, cross-community, peripheral→hub, semantic-similarity multiplier) and, crucially, **suppresses all structural bonuses for resolver pollution** (cross-language INFERRED calls, code→doc calls). Encoding this as a deterministic `score_surprise()` function captures the discipline in a form far more reusable than the engine's prose.
+
+4. **The decision ladder and integrity gates are cleanly executable.** `graphify_ladder(graph_exists, many_questions, structural, one_lookup)` encodes the query→grep→build choice; `check_integrity(empty, dangling, shrink_risk, coverage_complete)` encodes the honest-audit gates. Both are deterministic and testable — the Capri form, which is cleaner and more reusable than Graphify's prompt+engine.
+
+5. **CONCERNS-sentence collision discipline held again.** Six new areas needed signals derived from CONCERNS with no cross-area substring collisions (LL-238/LL-239). The signals 'confidence tier', 'bridge node', 'review question', etc. are distinctive enough that no later concern contains an earlier area's signal.
+
+### Lessons
+
+1. **When a tool is large, deep-dive the prompt + architecture before judging fit.** The surface read said "executable engine, wrong shape." The deep dive found the audit disciplines *inside* the prompt and engine that DO fit. Read the SKILL.md and reference docs fully — the reusable substance often lives in the prompt, not the code.
+
+2. **Adopt the most complete form of a discipline, then generalize.** Graphify's three-tier provenance is more complete than my two-tier; adopting the full three-tier (and extending Ponytail to match) is better than a partial adoption. When harvesting a discipline, take it whole.
+
+3. **Encode composite scoring rules as deterministic functions.** Surprise scoring, decision ladders, and integrity gates are naturally executable — encoding them as pure functions makes the discipline queryable and testable, which is strictly more useful than leaving it in prose.
+
+**Status:** Complete — S755 Graphify (6×6 + 5 executable distillations, 32/32 tests) + S754 Ponytail 3-tier provenance (43/43 tests); registry 413, docs (CAPABILITIES.md S755 + Batch 25, LEARNINGS.md LL-242), source preserved in `skills/graphify/`.

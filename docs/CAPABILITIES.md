@@ -8962,3 +8962,23 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** unchanged at 412 (same module, same entry).
 
 **Docs:** this batch's S754 description refreshed above; `docs/LEARNINGS.md` LL-241.
+
+### Graphify (S755)
+**Module:** `graphify_patterns` — **Domain:** Engineering
+**Description:** graphify_patterns core: Turn any codebase into a queryable knowledge graph with an honest audit trail: three-tier provenance (EXTRACTED/INFERRED/AMBIGUOUS), integrity gates, composite surprise scoring with resolver-pollution suppression, review-question generation, noise exclusion, and cycle detection. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+## Batch 25 Summary (S755 + S754 extension)
+
+**Scope:** deep-dived Graphify-Labs/graphify (Apache-2.0) — read the full SKILL.md, all 8 reference docs, ARCHITECTURE.md, and the core engine (`analyze.py`, `validate.py`). Graphify is a 110-file executable engine (tree-sitter AST + LLM semantic extraction → NetworkX graph → Leiden communities), but its reusable substance is a set of **audit/review disciplines** that map onto Capri's pattern-module shape. Adapted as S755, and extended Ponytail (S754) to match Graphify's full three-tier provenance.
+
+**Modules:**
+- `graphify_patterns.py` (new, S755): 6 areas (provenance, integrity, surprise, questions, noise, cycles), 6 idioms, 6 anti-patterns, 6 classify signals, 6 CONCERNS — plus executable distillations: `classify_provenance()` (3-tier), `score_surprise()` (composite with resolver-pollution suppression), `question_type_for()`, `graphify_ladder()` (query→grep→build), `check_integrity()`.
+- `ponytail_patterns.py` (extended, S754): provenance 2-tier → 3-tier (added AMBIGUOUS "flag for review, never omit"), with a weak uncertainty marker per anti-pattern.
+
+**Tests:** `test_graphify_patterns.py` 32/32 PASS; `test_ponytail_patterns.py` 38 → 43/43 PASS (5 new AMBIGUOUS-tier tests).
+
+**Registry:** `capability_registry.py` 412 → **413** (net-new Graphify entry). `_MAX_CAPABILITIES` unchanged at 440.
+
+**Source preserved:** `skills/graphify/` — SKILL.md + 7 reference docs + README (verbatim, Apache-2.0). Engine not reproduced.
+
+**Docs:** this batch's S755 section above; `docs/LEARNINGS.md` LL-242.
