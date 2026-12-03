@@ -1,0 +1,85 @@
+"""Tests for strategic_compact_patterns."""
+
+import pytest
+
+from capri_runtime import strategic_compact_patterns as m
+
+
+def test_pattern_areas_shape():
+    assert len(m.PATTERN_AREAS) == 6
+    assert len(m.IDIOMS) == 6
+    assert len(m.ANTI_PATTERNS) == 6
+    for area in (
+        m.AREA_TIMING, m.AREA_SIGNALS, m.AREA_SURVIVES,
+        m.AREA_HOOKS, m.AREA_TOKEN, m.AREA_WRITE,
+    ):
+        assert area in m.PATTERN_AREAS
+
+
+def test_area_constants_are_frozen_strings():
+    for name in (
+        "AREA_TIMING", "AREA_SIGNALS", "AREA_SURVIVES",
+        "AREA_HOOKS", "AREA_TOKEN", "AREA_WRITE",
+    ):
+        assert isinstance(getattr(m, name), str)
+
+
+def test_classify_pattern_area():
+    assert m.classify_pattern_area('Compaction timing decides which phase transitions are safe for compacting.') == m.AREA_TIMING
+    assert m.classify_pattern_area('Trigger signals use context size and tool count to prompt a compact suggestion.') == m.AREA_SIGNALS
+    assert m.classify_pattern_area('What survives lists CLAUDE.md, files, memory, and git state after compaction.') == m.AREA_SURVIVES
+    assert m.classify_pattern_area('Hook setup installs the PreToolUse suggest-compact hook to signal automatically.') == m.AREA_HOOKS
+    assert m.classify_pattern_area('Token optimization reduces baseline context with trigger-table lazy loading.') == m.AREA_TOKEN
+    assert m.classify_pattern_area('Write before compacting saves the plan to a file so it persists.') == m.AREA_WRITE
+
+
+def test_select_idiom_by_area():
+    assert m.select_idiom(m.AREA_TIMING) == m.IDIOMS[m.AREA_TIMING]
+    assert m.select_idiom(m.AREA_SIGNALS) == m.IDIOMS[m.AREA_SIGNALS]
+    assert m.select_idiom(m.AREA_SURVIVES) == m.IDIOMS[m.AREA_SURVIVES]
+    assert m.select_idiom(m.AREA_HOOKS) == m.IDIOMS[m.AREA_HOOKS]
+    assert m.select_idiom(m.AREA_TOKEN) == m.IDIOMS[m.AREA_TOKEN]
+    assert m.select_idiom(m.AREA_WRITE) == m.IDIOMS[m.AREA_WRITE]
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        (('compaction triggered in the middle of implementation work', ['mid_implementation'])),
+        (('compact suggestion issued without context-size or tool-count signals', ['no_signal'])),
+        (('compaction relies on the todo list surviving as the durable record', ['assume_todo_survives'])),
+        (('compact guidance offered with no PreToolUse hook installed', ['hook_missing'])),
+        (('full skill content loaded at session start instead of lazily', ['eager_load'])),
+        (('compaction run without saving the plan or context to a file', ['compact_without_save'])),
+    ],
+)
+def test_detect_anti_pattern(code, expected):
+    assert m.detect_anti_pattern(code) == list(expected)
+
+
+def test_detect_anti_pattern_clean_code():
+    assert m.detect_anti_pattern('Compact after planning or debugging, never mid-implementation; Let the hook signal compacting from context size and tool-count signals; Remember that CLAUDE.md, files, memory, and git state survive compaction; Install the PreToolUse suggest-compact.js hook to suggest compaction automatically; Reduce baseline context with trigger-table lazy loading and duplicate detection; Write the plan to a file before compacting so it persists') == []
+
+
+def test_review_is_frozen_dataclass():
+    review = m.review_strategic_compact_code('Compact after planning or debugging, never mid-implementation; Let the hook signal compacting from context size and tool-count signals; Remember that CLAUDE.md, files, memory, and git state survive compaction; Install the PreToolUse suggest-compact.js hook to suggest compaction automatically; Reduce baseline context with trigger-table lazy loading and duplicate detection; Write the plan to a file before compacting so it persists')
+    assert review.area == m.classify_pattern_area('Compact after planning or debugging, never mid-implementation; Let the hook signal compacting from context size and tool-count signals; Remember that CLAUDE.md, files, memory, and git state survive compaction; Install the PreToolUse suggest-compact.js hook to suggest compaction automatically; Reduce baseline context with trigger-table lazy loading and duplicate detection; Write the plan to a file before compacting so it persists')
+    assert review.anti_patterns == ()
+    assert review.idiom == m.select_idiom(review.area)
+    assert review.area in m.PATTERN_AREAS
+    with pytest.raises(Exception):
+        review.area = "nope"
+
+
+def test_format_review_renders_deterministically():
+    review = m.review_strategic_compact_code('Compact after planning or debugging, never mid-implementation; Let the hook signal compacting from context size and tool-count signals; Remember that CLAUDE.md, files, memory, and git state survive compaction; Install the PreToolUse suggest-compact.js hook to suggest compaction automatically; Reduce baseline context with trigger-table lazy loading and duplicate detection; Write the plan to a file before compacting so it persists')
+    out = m.format_review(review)
+    assert "# Strategic Compact Review" in out
+    assert review.area in out
+    assert "anti-patterns: none" in out
+
+
+def test_review_reports_every_detected_anti_pattern():
+    code = " ".join(['compaction triggered in the middle of implementation work', 'compact suggestion issued without context-size or tool-count signals', 'compaction relies on the todo list surviving as the durable record', 'compact guidance offered with no PreToolUse hook installed', 'full skill content loaded at session start instead of lazily', 'compaction run without saving the plan or context to a file'])
+    review = m.review_strategic_compact_code(code)
+    assert set(review.anti_patterns) == {'no_signal', 'hook_missing', 'eager_load', 'assume_todo_survives', 'mid_implementation', 'compact_without_save'}

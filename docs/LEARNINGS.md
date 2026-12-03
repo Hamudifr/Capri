@@ -8188,3 +8188,30 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Double-suffix module names are the established convention.** Slugs ending in `-patterns` produce `<slug>_patterns_patterns.py` modules (e.g. `postgres_patterns_patterns`). This matches Batch 19's `perl_patterns_patterns` and keeps the generator's SLUG_TO_MODULE logic unchanged.
 
 **Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated. 17 skills remain unadopted (final batch).
+
+## LL-238 — Batch 21 (S737–S753): Final ECC Skill Adoption
+
+**Date:** 2026-11-26
+**Batch:** 21 (final) — 17 skills: santa-method, security-scan, skill-comply, springboot-patterns, strategic-compact, swiftui-patterns, tdd-workflow, terraform-patterns, tinystruct-patterns, token-budget-advisor, typescript-patterns, verification-loop, vite-patterns, vue-patterns, windows-desktop-e2e, workspace-surface-audit, x-api.
+
+**Scope:** The final 17 ECC skills, verified by direct enumeration of `/tmp/unadopted_all.json` against the adopted slug set. Each skill was read from `/tmp/ecc/skills/<slug>/SKILL.md`, decomposed into a 6-area / 6-idiom / 6-anti-pattern / 6-signal SPEC, and generated as a structured pattern module with a 14-test suite.
+
+### Observations
+
+1. **The CONCERNS-sentence convention held cleanly.** Batch 21 wrote CONCERNS as descriptive sentences first and derived classify signals from those sentences. The pre-flight passed at 0 failures on the first regeneration after the patch — no `fix_batch20.py`-style repair pass was needed. This confirms the convention established in Batch 20 is the correct default for all future batches.
+
+2. **Classify signal collisions are the main remaining failure mode.** Three of the five pre-flight failures were signal collisions: a concern sentence contained a word that was also an earlier area's signal (e.g. "two reviewers" matched the dual_review area before reviewer_independence; "scenario" matched scenario_prompts before compliance_scores). The `classify_diagnose` function in `gen_tests.py` pinpoints the offending signal, so the fix is a one-line concern rewrite. The lesson from LL-237 stands: hand-verify each concern sentence against all earlier areas' signal sets before generating.
+
+3. **Regex metacharacters in affirmative/guard clauses need escaping.** The springboot `jpa_n_plus_one` anti-pattern used the literal text "N+1" in both its affirmative and guard regex. The unescaped `+` is a regex quantifier, so the guard regex matched the affirmative trigger and suppressed the anti-pattern. Escaping as `N\+1` in both clauses fixed it. Future antis containing `+`, `.`, `(`, `)`, `[`, `]`, `{`, `}`, `^`, or `$` should be escaped — the `fix_batch18_regex.py` script handles spaces and word-boundaries but not arithmetic/meta characters.
+
+4. **The final batch closed the ECC adoption cleanly.** All 78 skills (Batches 1–21) are now structured pattern modules with test suites. The registry reached 411 entries (16 name-replacements + 1 net-new), well within the 440 limit. No `_MAX_CAPABILITIES` raise was needed.
+
+### Lessons
+
+1. **Write CONCERNS sentences, derive signals, verify against earlier areas.** The Batch 20 lesson is now the operating procedure. Batch 21's only classify failures came from sentences that reused an earlier area's signal word; rewriting the sentence (not the signal) is the correct fix.
+
+2. **Escape regex metacharacters in anti-pattern clauses at the source.** `fix_batch18_regex.py` is a safety net for spaces and word boundaries, but arithmetic operators like `+` must be escaped in the SPEC data itself. A one-character escape (`N\+1`) prevents a silent guard-mismatch failure.
+
+3. **Anchor patch markers on the current last entry, not a fixed slug.** The Batch 21 patch script initially anchored on `perl-patterns` (the Batch 17-era last entry), but Batch 20 had already inserted 20 entries after it. Re-anchoring on `safety-guard` (the current last entry in each dict) made the patch idempotent. Future batches should read the actual last entry before writing markers.
+
+**Status:** Complete — 17 modules, 238/238 tests, registry 411, docs (CAPABILITIES.md S737–S753 + this entry), commit and Notion ledger updated. **All 78 ECC skills adopted.**

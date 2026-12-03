@@ -8843,3 +8843,82 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** `capability_registry.py` grew from 408 to **410** (2 new entries; 18 upgraded from agent-capability names to pattern-module entries). `_MAX_CAPABILITIES` unchanged at 440 (headroom retained).
 
 **Docs:** this batch's S717–S736 sections above; `docs/LEARNINGS.md` LL-237.
+### Santa Method (S737)
+**Module:** `santa_method_patterns` — **Domain:** Engineering
+**Description:** santa_method_patterns core: Dual independent reviewer method with a naughty-or-nice verdict gate and a fix-until-nice convergence loop for generated output. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Security Scan (S738)
+**Module:** `security_scan_patterns` — **Domain:** Security
+**Description:** security_scan_patterns core: AgentShield security audit of the Claude config surface scanning CLAUDE.md, settings, MCP, hooks, and agents for secrets and permission risks. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Skill Comply (S739)
+**Module:** `skill_comply_patterns` — **Domain:** Agents
+**Description:** skill_comply_patterns core: Automated compliance measurement that classifies tool-call traces against skill, rule, and agent expectations using prompt-independent scenarios. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Spring Boot Patterns (S740)
+**Module:** `springboot_patterns_patterns` — **Domain:** Engineering
+**Description:** springboot_patterns_patterns core: Spring Boot patterns for REST structure, Spring Data JPA repositories, transaction boundaries, caching, exception handling, and service reliability. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Strategic Compact (S741)
+**Module:** `strategic_compact_patterns` — **Domain:** Agents
+**Description:** strategic_compact_patterns core: Strategic compaction guidance with a PreToolUse suggest-compact hook that signals when context size and tool count suggest compacting safely. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### SwiftUI Patterns (S742)
+**Module:** `swiftui_patterns_patterns` — **Domain:** Engineering
+**Description:** swiftui_patterns_patterns core: SwiftUI patterns for @Observable view models, type-safe navigation, view composition, performance, previews, and environment injection. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### TDD Workflow (S743)
+**Module:** `tdd_workflow_patterns` — **Domain:** Engineering
+**Description:** tdd_workflow_patterns core: Test-driven development workflow with red-green-refactor phases, a plan-file handoff, coverage verification, and test organization. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Terraform Patterns (S744)
+**Module:** `terraform_patterns_patterns` — **Domain:** Infrastructure
+**Description:** terraform_patterns_patterns core: Terraform patterns for project layout, remote state, module versioning, secrets handling, safe workflow with plan approval, and refactoring without destroys. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Tinystruct Patterns (S745)
+**Module:** `tinystruct_patterns_patterns` — **Domain:** Engineering
+**Description:** tinystruct_patterns_patterns core: tinystruct patterns for bin/dispatcher dual-mode entry points, @Action registration, native JSON handling, configuration, static files, and logging. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Token Budget Advisor (S746)
+**Module:** `token_budget_advisor_patterns` — **Domain:** Agents
+**Description:** token_budget_advisor_patterns core: Token budget advisor that estimates input tokens, presents 25/50/75/100 percent depth options, and responds at the chosen depth level. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### TypeScript Patterns (S747)
+**Module:** `typescript_patterns_patterns` — **Domain:** Engineering
+**Description:** typescript_patterns_patterns core: TypeScript patterns for strict mode, unknown narrowing, type design, async concurrency, error handling, and type-level testing. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Verification Loop (S748)
+**Module:** `verification_loop_patterns` — **Domain:** Engineering
+**Description:** verification_loop_patterns core: Six-phase verification loop running build, type check, lint, test suite, security scan, and diff review into a PASS-FAIL verification report. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Vite Patterns (S749)
+**Module:** `vite_patterns_patterns` — **Domain:** Engineering
+**Description:** vite_patterns_patterns core: Vite build tool patterns for config structure, plugins, environment variables, proxy setup, build optimization, and dependency pre-bundling. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Vue Patterns (S750)
+**Module:** `vue_patterns_patterns` — **Domain:** Engineering
+**Description:** vue_patterns_patterns core: Vue 3 Composition API patterns for project structure, component architecture, composables, Pinia state, Vue Router, and reactivity. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Windows Desktop E2E (S751)
+**Module:** `windows_desktop_e2e_patterns` — **Domain:** Engineering
+**Description:** windows_desktop_e2e_patterns core: End-to-end testing for Windows native desktop apps with pywinauto and UI Automation covering WPF, WinForms, Win32, and Qt frameworks. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Workspace Surface Audit (S752)
+**Module:** `workspace_surface_audit_patterns` — **Domain:** Agents
+**Description:** workspace_surface_audit_patterns core: Read-only workspace surface audit that inventories the available surface, benchmarks against official and installed tools, and recommends ECC-native skills, hooks, agents, and MCP servers. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### X API (S753)
+**Module:** `x_api_patterns` — **Domain:** Engineering
+**Description:** x_api_patterns core: X API integration patterns for OAuth authentication, posting and threads, reading timelines and search, rate limits, security, and untrusted content handling. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+## Batch 21 Summary (S737–S753)
+
+**Scope:** the final 17 ECC skills: santa-method, security-scan, skill-comply, springboot-patterns, strategic-compact, swiftui-patterns, tdd-workflow, terraform-patterns, tinystruct-patterns, token-budget-advisor, typescript-patterns, verification-loop, vite-patterns, vue-patterns, windows-desktop-e2e, workspace-surface-audit, x-api.
+
+**Modules:** 17 new pattern modules in `capri_runtime/`.
+
+**Tests:** 17 × `tests/test_<slug>_patterns.py` — **238/238 PASS** (17 × 14). Full suite: **18010 passed, 119F/9E** (pre-existing baseline in host_runtime/sqlite/durable_worker; zero regressions in pattern modules).
+
+**Registry:** `capability_registry.py` grew from 410 to **411** (1 new entry — Santa Method; 16 upgraded from agent-capability names to pattern-module entries). `_MAX_CAPABILITIES` unchanged at 440 (headroom retained).
+
+**Docs:** this batch's S737–S753 sections above; `docs/LEARNINGS.md` LL-238. This completes the ECC skill adoption: all 78 skills across Batches 1–21 are now structured pattern modules with test suites.
