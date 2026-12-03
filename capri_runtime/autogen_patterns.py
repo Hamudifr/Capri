@@ -46,6 +46,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "termination_type", "compose_termination", "speaker_strategy",
     "handoff_target", "team_topology", "message_type", "context_policy",
+    "activation_group_decision", "selector_fallback", "termination_reuse_safe",
     "AutoGenReview", "review_autogen_code", "format_review",
 ]
 
@@ -414,6 +415,94 @@ def context_policy(buffer_size: Optional[int] = None) -> Dict[str, object]:
     if buffer_size is not None and buffer_size > 0:
         return {"policy": "buffered", "buffer_size": buffer_size, "bounded": True}
     return {"policy": "unbounded", "buffer_size": None, "bounded": False}
+
+
+# --- S764 deepening: routing & reuse distillations -------------------------
+# Deterministic decision functions grounded in AutoGen's DiGraph activation
+# groups, the selector fallback, and the stateful termination-condition reset
+# contract. These make the routing and reuse disciplines executable guards.
+
+
+def activation_group_decision(satisfied_edges, activation_condition="all"):
+    """Decide whether a target node can execute from its activation group.
+
+    Mirrors AutoGen's DiGraph: when multiple conditional edges point to the
+    same target, they form an activation group evaluated with ``activation_condition``
+    - ``"all"`` (every edge must be satisfied) or ``"any"`` (any one edge
+    suffices). This controls how a node is activated in cyclic graphs where
+    multiple paths lead to the same target.
+
+    Args:
+        satisfied_edges: list of booleans, whether each edge in the group is
+            currently satisfied.
+        activation_condition: ``"all"`` or ``"any"``.
+
+    Returns:
+        A dict: ``{"can_execute", "reason", "activation_condition"}``.
+    """
+    if activation_condition not in ("all", "any"):
+        raise ValueError(f"activation_condition must be 'all' or 'any', got {activation_condition!r}")
+    if not satisfied_edges:
+        return {"can_execute": False, "reason": "no edges in the activation group",
+                "activation_condition": activation_condition}
+    if activation_condition == "all":
+        can = all(satisfied_edges)
+        reason = "all edges satisfied" if can else "not all edges satisfied"
+    else:
+        can = any(satisfied_edges)
+        reason = "at least one edge satisfied" if can else "no edge satisfied"
+    return {"can_execute": can, "reason": reason, "activation_condition": activation_condition}
+
+
+def selector_fallback(attempts, max_attempts=3, previous_speaker=None, participants=None):
+    """Decide the speaker-selection fallback when the model fails to pick.
+
+    Mirrors AutoGen's SelectorGroupChat: if the model fails to select a valid
+    speaker after ``max_attempts``, it falls back to the previous speaker if
+    available, otherwise the first participant.
+
+    Args:
+        attempts: the number of selector attempts already made.
+        max_attempts: the maximum attempts before falling back (default 3).
+        previous_speaker: the last valid speaker, if any.
+        participants: the participant names (for the first-participant fallback).
+
+    Returns:
+        A dict: ``{"fallback", "reason"}`` where fallback is the speaker name
+        or None.
+    """
+    participants = list(participants or [])
+    if attempts < max_attempts:
+        return {"fallback": None, "reason": "still within max selector attempts"}
+    if previous_speaker is not None:
+        return {"fallback": previous_speaker,
+                "reason": "model failed after max attempts; using previous speaker"}
+    if participants:
+        return {"fallback": participants[0],
+                "reason": "model failed after max attempts with no previous speaker; using first participant"}
+    return {"fallback": None, "reason": "model failed after max attempts with no fallback available"}
+
+
+def termination_reuse_safe(terminated, reset=False):
+    """Decide whether a stateful termination condition can be safely reused.
+
+    Mirrors AutoGen's TerminationCondition contract: a condition that has
+    already been reached must be reset before it can be used again, otherwise
+    calling it raises TerminatedException.
+
+    Args:
+        terminated: whether the condition has already been reached.
+        reset: whether the condition has been reset since.
+
+    Returns:
+        A dict: ``{"safe", "reason"}``.
+    """
+    if terminated and not reset:
+        return {"safe": False,
+                "reason": "condition already reached and not reset; raises TerminatedException"}
+    if terminated and reset:
+        return {"safe": True, "reason": "condition reached but reset; safe to reuse"}
+    return {"safe": True, "reason": "condition not yet reached; safe to reuse"}
 
 
 @dataclass(frozen=True)

@@ -9063,9 +9063,9 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's S759 section above; `docs/LEARNINGS.md` LL-247.
 
-### AutoGen (S760)
+### AutoGen (S760, deepened S764)
 **Module:** `autogen_patterns` — **Domain:** Engineering
-**Description:** autogen_patterns core: Multi-agent orchestration discipline: composable termination conditions, group-chat topologies, handoff delegation, speaker selection, the stateful Team abstraction, and model-context management. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+**Description:** autogen_patterns core: Multi-agent orchestration discipline: composable termination conditions, group-chat topologies, handoff delegation, speaker selection, the stateful Team abstraction, and model-context management. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review. **S764 deepening added 3 routing/reuse distillations** (activation_group_decision, selector_fallback, termination_reuse_safe) grounded in AutoGen's DiGraph activation groups, the selector fallback, and the termination-condition reset contract.
 
 ## Batch 31 Summary (S760: AutoGen deep dive)
 
@@ -9165,3 +9165,20 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source:** `skills/ecc/intent-driven-development/SKILL.md` (already preserved; the deepening is grounded in its operating rules and Pass/Fail rubric).
 
 **Docs:** this batch's S692 update + Batch 36 Summary; `docs/LEARNINGS.md` LL-252.
+
+## Batch 37 Summary (S764: in-place deepening of S760 AutoGen)
+
+**Scope:** Continued the in-place deepening pattern (same as S756 for S692) on the **AutoGen pillar (S760)**, adding executable distillations for the routing and reuse disciplines in AutoGen's DiGraph and selector that were read but not yet captured as computable decisions. **No new module, no new registry entry** — deepened in place.
+
+**Module:** `autogen_patterns.py` (S760, deepened): the existing 6 areas / 6 idioms / 6 anti-patterns / 7 distillations are unchanged; **3 new distillations** added:
+- `activation_group_decision(satisfied_edges, activation_condition)` — the `all`/`any` routing decision for cyclic DiGraphs where multiple conditional edges point to the same target.
+- `selector_fallback(attempts, max_attempts, previous_speaker, participants)` — the speaker-selection fallback (previous speaker, then first participant) when the model fails to pick after max attempts.
+- `termination_reuse_safe(terminated, reset)` — whether a stateful termination condition can be reused without raising TerminatedException.
+
+**Tests:** `test_autogen_patterns.py` **39 → 52 PASS** (13 new distillation tests).
+
+**Registry:** unchanged at **459/460** (deepening in place — no new entry).
+
+**Source:** `skills/autogen/digraph-group-chat.py` and `skills/autogen/termination-base.py` (already preserved; the deepening is grounded in the activation-group semantics and the reset contract).
+
+**Docs:** this batch's AutoGen update + Batch 37 Summary; `docs/LEARNINGS.md` LL-253.

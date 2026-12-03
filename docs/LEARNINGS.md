@@ -8573,3 +8573,28 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Word-boundary matching prevents false positives in keyword validators.** Naive substring matching flags "security" as the vague "secure"; word-boundary regex keeps the validator precise. Deterministic distillations must handle the near-miss cases, not just the happy path.
 
 **Status:** Complete — S756 deepening of S692 (6×6 + 7 executable distillations, 14 → 32 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/ecc/intent-driven-development/SKILL.md`; docs (CAPABILITIES.md S692 update + Batch 36, LEARNINGS.md LL-252).
+
+## LL-253 — Batch 37 (S764): Deepening AutoGen in Place with Routing & Reuse Distillations
+
+**Date:** 2026-11-26
+**Batch:** 37 — S764 in-place deepening of S760 (AutoGen).
+
+**Scope:** With the six-repo sweep complete and the repo verified consistent, the continuation is the proven in-place deepening pattern (S756 for S692) applied to a pillar. AutoGen's DiGraph and selector source had precise, computable routing and reuse disciplines that were read but not yet captured as executable decisions. This batch adds them in place, grounded in the preserved source.
+
+### Observations
+
+1. **Activation groups are a precise, computable routing decision.** AutoGen's DiGraph lets multiple conditional edges point to the same target, grouped into an activation group evaluated with `all` (every edge satisfied) or `any` (any one suffices). This controls how a node activates in cyclic graphs with multiple paths to the same target. `activation_group_decision()` transcribes the `all`/`any` boolean reduction into a runnable guard — the discipline that prevents a node from executing on the wrong path in a cycle.
+
+2. **The selector fallback is a deterministic cascade.** When the model fails to pick a valid speaker after `max_attempts`, AutoGen falls back to the previous speaker, then the first participant. `selector_fallback()` encodes this cascade as a decision function — turning an implicit retry/fallback rule into an explicit, testable one.
+
+3. **The termination reset contract is a reuse guard.** A stateful termination condition that has already been reached must be reset before reuse, else it raises TerminatedException. `termination_reuse_safe()` makes this a one-line check — the kind of guard that prevents a whole class of "condition already fired" bugs when conditions are reused across runs.
+
+### Lessons
+
+1. **Deepening in place scales the proven pattern.** S756 showed deepening S692 in place works; S764 shows the same applies to a pillar module. The value is in the distillations, not a new registry slot — the registry stays clean and the module grows more capable without fragmentation.
+
+2. **Cyclic-graph routing is a silent-bug class worth encoding.** The `all`/`any` activation-group decision is subtle: a wrong choice makes a node execute too early (any) or never (all) in a cycle. Making it executable turns a design rule into a guard, the same principle as the graph/handoff validations.
+
+3. **Reuse contracts are cheap, high-value distillations.** "Must reset before reuse" is a tiny rule with a sharp failure mode (an exception on reuse). Encoding reuse-safety checks is low-cost and prevents real bugs — distillations should capture the sharp edge cases, not just the happy path.
+
+**Status:** Complete — S764 deepening of S760 AutoGen (6×6 + 10 executable distillations, 39 → 52 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/autogen/digraph-group-chat.py` + `termination-base.py`; docs (CAPABILITIES.md AutoGen update + Batch 37, LEARNINGS.md LL-253).

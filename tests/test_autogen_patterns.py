@@ -246,3 +246,77 @@ def test_format_review_no_anti():
     review = m.AutoGenReview(area=m.AREA_CONTEXT, anti_patterns=(), idiom=m.IDIOMS[m.AREA_CONTEXT])
     out = m.format_review(review)
     assert "anti-patterns: none" in out
+
+
+# --- S764 deepening: routing & reuse distillations -------------------------
+
+def test_activation_group_decision_all():
+    result = m.activation_group_decision([True, True, False], activation_condition="all")
+    assert result["can_execute"] is False
+    assert result["activation_condition"] == "all"
+    assert "not all" in result["reason"]
+
+
+def test_activation_group_decision_all_satisfied():
+    result = m.activation_group_decision([True, True], activation_condition="all")
+    assert result["can_execute"] is True
+
+
+def test_activation_group_decision_any():
+    result = m.activation_group_decision([True, False, False], activation_condition="any")
+    assert result["can_execute"] is True
+    assert "at least one" in result["reason"]
+
+
+def test_activation_group_decision_any_none():
+    result = m.activation_group_decision([False, False], activation_condition="any")
+    assert result["can_execute"] is False
+
+
+def test_activation_group_decision_empty():
+    result = m.activation_group_decision([], activation_condition="all")
+    assert result["can_execute"] is False
+    assert "no edges" in result["reason"]
+
+
+def test_activation_group_decision_invalid_condition():
+    with pytest.raises(ValueError):
+        m.activation_group_decision([True], activation_condition="xor")
+
+
+def test_selector_fallback_within_attempts():
+    result = m.selector_fallback(1, max_attempts=3)
+    assert result["fallback"] is None
+    assert "within" in result["reason"]
+
+
+def test_selector_fallback_previous_speaker():
+    result = m.selector_fallback(3, max_attempts=3, previous_speaker="Alice", participants=["Alice", "Bob"])
+    assert result["fallback"] == "Alice"
+
+
+def test_selector_fallback_first_participant():
+    result = m.selector_fallback(3, max_attempts=3, previous_speaker=None, participants=["Alice", "Bob"])
+    assert result["fallback"] == "Alice"
+
+
+def test_selector_fallback_no_participants():
+    result = m.selector_fallback(3, max_attempts=3, previous_speaker=None, participants=[])
+    assert result["fallback"] is None
+    assert "no fallback" in result["reason"]
+
+
+def test_termination_reuse_unsafe():
+    result = m.termination_reuse_safe(terminated=True, reset=False)
+    assert result["safe"] is False
+    assert "TerminatedException" in result["reason"]
+
+
+def test_termination_reuse_safe_after_reset():
+    result = m.termination_reuse_safe(terminated=True, reset=True)
+    assert result["safe"] is True
+
+
+def test_termination_reuse_not_reached():
+    result = m.termination_reuse_safe(terminated=False, reset=False)
+    assert result["safe"] is True
