@@ -45,6 +45,7 @@ __all__ = [
     "trigger_decision", "loading_decision", "repeatable_step_decision",
     "task_alignment_decision", "guidance_decision", "asset_decision",
     "stop_check_decision", "trigger_phrase_decision", "when_not_use_decision",
+    "frontmatter_metadata_decision", "dynamic_discovery_decision", "procedural_knowledge_decision",
     "AnthropicSkillsReview", "review_anthropic_skills_code",
     "format_review",
 ]
@@ -443,6 +444,63 @@ def when_not_use_decision(scoped: bool) -> Dict[str, object]:
                 "reason": "skill scopes when to use and not to use it; its applicability is bounded"}
     return {"scoped": False,
             "reason": "skill does not scope when to use it; its applicability is unbounded"}
+
+
+def frontmatter_metadata_decision(has_frontmatter: bool) -> Dict[str, object]:
+    """Decide the Anthropic Skills frontmatter-metadata decision.
+
+    Mirrors Anthropic Skills' spec: a skill's SKILL.md frontmatter
+    carries its name and description, the metadata that gates loading.
+
+    Args:
+        has_frontmatter: whether the skill has frontmatter metadata.
+
+    Returns:
+        A dict: ``{"frontmatter", "reason"}``.
+    """
+    if has_frontmatter:
+        return {"frontmatter": True,
+                "reason": "frontmatter metadata present; name and description gate loading"}
+    return {"frontmatter": False,
+            "reason": "no frontmatter metadata; the skill's loading metadata is missing"}
+
+
+def dynamic_discovery_decision(dynamic: bool) -> Dict[str, object]:
+    """Decide the Anthropic Skills dynamic-discovery decision.
+
+    Mirrors Anthropic Skills' dynamic loading: skills are discovered
+    and loaded dynamically rather than being baked into the agent.
+
+    Args:
+        dynamic: whether skills are discovered and loaded dynamically.
+
+    Returns:
+        A dict: ``{"dynamic", "reason"}``.
+    """
+    if dynamic:
+        return {"dynamic": True,
+                "reason": "skills discovered and loaded dynamically; they are not baked in"}
+    return {"dynamic": False,
+            "reason": "skills not loaded dynamically; they are fixed in the agent"}
+
+
+def procedural_knowledge_decision(procedural: bool) -> Dict[str, object]:
+    """Decide the Anthropic Skills procedural-knowledge decision.
+
+    Mirrors Anthropic Skills' purpose: a skill packages procedural
+    knowledge and context into instructions an agent follows.
+
+    Args:
+        procedural: whether the skill packages procedural knowledge.
+
+    Returns:
+        A dict: ``{"procedural", "reason"}``.
+    """
+    if procedural:
+        return {"procedural": True,
+                "reason": "skill packages procedural knowledge; it is instructions to follow"}
+    return {"procedural": False,
+            "reason": "skill does not package procedural knowledge; it is not procedural"}
 
 
 # --- review -------------------------------------------------------------

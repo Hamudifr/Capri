@@ -43,6 +43,7 @@ __all__ = [
     "sample_kind_decision", "embedding_decision", "evaluation_result_decision",
     "metric_language_decision", "metric_loss_decision",
     "allowed_values_decision", "metric_output_decision",
+    "metric_type_decision", "sample_turn_decision", "context_field_decision",
     "RagasReview", "review_ragas_code", "format_review",
 ]
 
@@ -484,6 +485,60 @@ def metric_output_decision(output: str) -> str:
     if "bool" in o or "verdict" in o or "true" in o or "false" in o:
         return "verdict"
     return "score"
+
+
+def metric_type_decision(metric_type: str) -> str:
+    """Decide the Ragas metric-type decision.
+
+    Mirrors Ragas' MetricType enum: a metric has a type (for example
+    LLM-based, rule-based, or embedding-based).
+
+    Args:
+        metric_type: the metric type description.
+
+    Returns:
+        The lowercased metric type, or ``general`` if unspecified.
+    """
+    t = str(metric_type or "").strip().lower()
+    return t if t else "general"
+
+
+def sample_turn_decision(turn: str) -> str:
+    """Decide the Ragas sample-turn decision.
+
+    Mirrors Ragas' dataset schema: a sample is single-turn or
+    multi-turn, shaping how the question and answer are structured.
+
+    Args:
+        turn: the sample turn description.
+
+    Returns:
+        ``"single"`` or ``"multi"``.
+    """
+    t = str(turn or "").strip().lower()
+    if "multi" in t or "multiple" in t:
+        return "multi"
+    return "single"
+
+
+def context_field_decision(field: str) -> str:
+    """Decide the Ragas context-field decision.
+
+    Mirrors Ragas' samples: context fields are retrieved contexts or
+    reference contexts, the context the metric scores against.
+
+    Args:
+        field: the context field description.
+
+    Returns:
+        One of ``retrieved``, ``reference``, or ``other``.
+    """
+    f = str(field or "").strip().lower()
+    if "reference" in f:
+        return "reference"
+    if "retriev" in f:
+        return "retrieved"
+    return "other"
 
 
 # --- review -------------------------------------------------------------

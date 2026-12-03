@@ -44,6 +44,7 @@ __all__ = [
     "verification_complete_decision", "portable_skill_decision",
     "product_scope_decision",
     "plugin_bundle_decision", "physical_ai_decision", "governance_decision",
+    "simulation_decision", "cudax_decision", "blueprint_decision",
     "NVIDIASkillsReview", "review_nvidia_skills_code", "format_review",
 ]
 
@@ -462,6 +463,64 @@ def governance_decision(governed: bool) -> Dict[str, object]:
                 "reason": "skill governed; it is signed, scanned, and cataloged before shipping"}
     return {"governed": False,
             "reason": "skill not governed; it is not signed, scanned, or cataloged"}
+
+
+def simulation_decision(simulated: bool) -> Dict[str, object]:
+    """Decide the NVIDIA Skills simulation decision.
+
+    Mirrors NVIDIA's skill domains: skills teach agents how to use
+    NVIDIA software for physical AI, robotics workflows, and
+    simulation.
+
+    Args:
+        simulated: whether the skill targets simulation.
+
+    Returns:
+        A dict: ``{"simulated", "reason"}``.
+    """
+    if simulated:
+        return {"simulated": True,
+                "reason": "skill targets simulation; it teaches simulation workflows"}
+    return {"simulated": False,
+            "reason": "skill does not target simulation; it targets another domain"}
+
+
+def cudax_decision(cudax: bool) -> Dict[str, object]:
+    """Decide the NVIDIA Skills CUDA-X decision.
+
+    Mirrors NVIDIA's skill domains: skills teach agents how to use
+    NVIDIA CUDA-X libraries optimally.
+
+    Args:
+        cudax: whether the skill targets CUDA-X libraries.
+
+    Returns:
+        A dict: ``{"cudax", "reason"}``.
+    """
+    if cudax:
+        return {"cudax": True,
+                "reason": "skill targets CUDA-X libraries; it teaches optimal use"}
+    return {"cudax": False,
+            "reason": "skill does not target CUDA-X; it targets another domain"}
+
+
+def blueprint_decision(blueprint: bool) -> Dict[str, object]:
+    """Decide the NVIDIA Skills AI-Blueprint decision.
+
+    Mirrors NVIDIA's skill domains: skills teach agents how to use
+    NVIDIA RAG and AI Blueprints.
+
+    Args:
+        blueprint: whether the skill targets AI Blueprints.
+
+    Returns:
+        A dict: ``{"blueprint", "reason"}``.
+    """
+    if blueprint:
+        return {"blueprint": True,
+                "reason": "skill targets AI Blueprints; it teaches RAG and blueprint use"}
+    return {"blueprint": False,
+            "reason": "skill does not target AI Blueprints; it targets another domain"}
 
 
 # --- review -------------------------------------------------------------

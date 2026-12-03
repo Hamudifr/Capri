@@ -172,3 +172,21 @@ def test_governance_on():
 
 def test_governance_off():
     assert m.governance_decision(False)["governed"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_simulation():
+    assert m.simulation_decision(True)["simulated"] is True
+
+
+def test_cudax():
+    assert m.cudax_decision(True)["cudax"] is True
+
+
+def test_blueprint():
+    assert m.blueprint_decision(True)["blueprint"] is True
+
+
+def test_blueprint_off():
+    assert m.blueprint_decision(False)["blueprint"] is False

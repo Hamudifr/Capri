@@ -357,3 +357,25 @@ def test_model_graded():
 
 def test_perplexity():
     assert m.perplexity_decision(True)["perplexity"] is True
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_task_reuse():
+    assert m.task_reuse_decision(True)["reused"] is True
+
+
+def test_solver_strategy():
+    assert m.solver_strategy_decision("chain") == "chain"
+
+
+def test_solver_strategy_default():
+    assert m.solver_strategy_decision("") == "default"
+
+
+def test_log_storage():
+    assert m.log_storage_decision(True)["stored"] is True
+
+
+def test_log_storage_off():
+    assert m.log_storage_decision(False)["stored"] is False

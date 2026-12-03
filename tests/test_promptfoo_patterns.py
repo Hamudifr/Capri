@@ -214,3 +214,21 @@ def test_output_check_kind_regex():
 
 def test_output_check_kind_text():
     assert m.output_check_kind_decision("text") == "text"
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_grader_plugin():
+    assert m.grader_plugin_decision("bias") == "bias"
+
+
+def test_classifier_assertion():
+    assert m.classifier_assertion_decision(True)["classified"] is True
+
+
+def test_agentic_grader():
+    assert m.agentic_grader_decision(True)["agentic"] is True
+
+
+def test_agentic_grader_off():
+    assert m.agentic_grader_decision(False)["agentic"] is False

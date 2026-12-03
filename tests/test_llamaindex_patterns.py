@@ -176,3 +176,21 @@ def test_rag_application_on():
 
 def test_rag_application_off():
     assert m.rag_application_decision(False)["application"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_liteparse():
+    assert m.liteparse_decision(True)["liteparse"] is True
+
+
+def test_document_agent():
+    assert m.document_agent_decision(True)["document_agent"] is True
+
+
+def test_agentic_consumer():
+    assert m.agentic_consumer_decision(True)["consumer"] is True
+
+
+def test_agentic_consumer_off():
+    assert m.agentic_consumer_decision(False)["consumer"] is False

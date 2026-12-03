@@ -44,6 +44,7 @@ __all__ = [
     "script_decision", "route_decision", "actionable_decision",
     "metrics_decision", "optimization_decision", "deployment_decision",
     "packaged_format_decision", "optimization_focus_decision", "audit_focus_decision",
+    "cost_audit_decision", "route_investigation_decision", "reliability_audit_decision",
     "VercelSkillsReview", "review_vercel_skills_code", "format_review",
 ]
 
@@ -421,6 +422,63 @@ def audit_focus_decision(audit_focused: bool) -> Dict[str, object]:
                 "reason": "skill is audit-focused; it inspects the app and produces prioritized improvements"}
     return {"focus": "general",
             "reason": "skill is not audit-focused; it targets a general domain"}
+
+
+def cost_audit_decision(cost_focused: bool) -> Dict[str, object]:
+    """Decide the Vercel Skills cost-audit decision.
+
+    Mirrors Vercel's vercel-optimize: the audit covers cost, including
+    billing opportunities and function usage, alongside performance.
+
+    Args:
+        cost_focused: whether the audit is cost-focused.
+
+    Returns:
+        A dict: ``{"cost_focused", "reason"}``.
+    """
+    if cost_focused:
+        return {"cost_focused": True,
+                "reason": "audit is cost-focused; billing and function usage are covered"}
+    return {"cost_focused": False,
+            "reason": "audit is not cost-focused; cost and billing are not covered"}
+
+
+def route_investigation_decision(route_focused: bool) -> Dict[str, object]:
+    """Decide the Vercel Skills route-investigation decision.
+
+    Mirrors Vercel's vercel-optimize: after collecting metrics, the
+    audit investigates only the routes and files those metrics point to.
+
+    Args:
+        route_focused: whether the investigation is route-focused.
+
+    Returns:
+        A dict: ``{"route_focused", "reason"}``.
+    """
+    if route_focused:
+        return {"route_focused": True,
+                "reason": "investigation is route-focused; only metric-pointed routes are inspected"}
+    return {"route_focused": False,
+            "reason": "investigation is not route-focused; it inspects broadly"}
+
+
+def reliability_audit_decision(reliability_focused: bool) -> Dict[str, object]:
+    """Decide the Vercel Skills reliability-audit decision.
+
+    Mirrors Vercel's vercel-optimize: the audit covers reliability
+    alongside cost, performance, caching, and function usage.
+
+    Args:
+        reliability_focused: whether the audit is reliability-focused.
+
+    Returns:
+        A dict: ``{"reliability_focused", "reason"}``.
+    """
+    if reliability_focused:
+        return {"reliability_focused": True,
+                "reason": "audit is reliability-focused; reliability is covered"}
+    return {"reliability_focused": False,
+            "reason": "audit is not reliability-focused; reliability is not covered"}
 
 
 # --- review -------------------------------------------------------------

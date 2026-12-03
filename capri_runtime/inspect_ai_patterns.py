@@ -46,6 +46,7 @@ __all__ = [
     "retry_on_error_decision", "fail_on_error_decision", "metric_override_decision",
     "epoch_reduction_decision", "multiple_scorers_decision", "model_graded_decision",
     "perplexity_decision",
+    "task_reuse_decision", "solver_strategy_decision", "log_storage_decision",
     "InspectAIReview", "review_inspect_ai_code", "format_review",
 ]
 
@@ -628,6 +629,61 @@ def perplexity_decision(perplexity: bool) -> Dict[str, object]:
                 "reason": "perplexity scorer; text is scored via prompt log probabilities"}
     return {"perplexity": False,
             "reason": "perplexity scorer not used; text is scored by other means"}
+
+
+def task_reuse_decision(reused: bool) -> Dict[str, object]:
+    """Decide the Inspect AI task-reuse decision.
+
+    Mirrors Inspect's tasks: a task can be flexibly derived and reused
+    from an existing task definition instead of being rebuilt.
+
+    Args:
+        reused: whether the task is derived and reused.
+
+    Returns:
+        A dict: ``{"reused", "reason"}``.
+    """
+    if reused:
+        return {"reused": True,
+                "reason": "task derived and reused; it builds on an existing task definition"}
+    return {"reused": False,
+            "reason": "task not reused; it is defined from scratch"}
+
+
+def solver_strategy_decision(strategy: str) -> str:
+    """Decide the Inspect AI solver-strategy decision.
+
+    Mirrors Inspect's solvers: a task can be paired with many solvers,
+    each a strategy for producing the model's answer.
+
+    Args:
+        strategy: the solver strategy description.
+
+    Returns:
+        The lowercased strategy, or ``default`` if unspecified.
+    """
+    s = str(strategy or "").strip().lower()
+    return s if s else "default"
+
+
+def log_storage_decision(stored: bool) -> Dict[str, object]:
+    """Decide the Inspect AI log-storage decision.
+
+    Mirrors Inspect's eval logs: every eval writes a log (by default to
+    the ``./logs`` sub-directory) for developing, debugging, and
+    analyzing evaluations.
+
+    Args:
+        stored: whether the eval log is written to storage.
+
+    Returns:
+        A dict: ``{"stored", "reason"}``.
+    """
+    if stored:
+        return {"stored": True,
+                "reason": "eval log written; it is stored for debugging and analysis"}
+    return {"stored": False,
+            "reason": "eval log not written; there is no stored run record"}
 
 
 @dataclass(frozen=True)

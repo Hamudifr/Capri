@@ -171,3 +171,21 @@ def test_user_agent_generated():
 
 def test_user_agent_default():
     assert m.user_agent_decision(False)["generated"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_extraction_strategy():
+    assert m.extraction_strategy_decision("llm") == "llm"
+
+
+def test_chunking_strategy():
+    assert m.chunking_strategy_decision(True)["chunked"] is True
+
+
+def test_deep_crawl():
+    assert m.deep_crawl_decision(True)["deep"] is True
+
+
+def test_deep_crawl_off():
+    assert m.deep_crawl_decision(False)["deep"] is False

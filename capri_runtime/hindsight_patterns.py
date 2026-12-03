@@ -48,6 +48,7 @@ __all__ = [
     "reflection_depth_decision", "token_budget_decision",
     "bank_mission_decision", "directive_decision", "entity_link_decision",
     "bank_lifecycle_decision", "async_ops_decision", "namespace_decision",
+    "bank_create_decision", "embedded_daemon_decision", "memory_strategy_decision",
     "HindsightReview", "review_hindsight_code", "format_review",
 ]
 
@@ -480,6 +481,64 @@ def namespace_decision(namespaced: bool) -> Dict[str, object]:
                 "reason": "operations organized into namespaces; access is clear and grouped"}
     return {"namespaced": False,
             "reason": "operations not namespaced; access is flat and ungrouped"}
+
+
+def bank_create_decision(created: bool) -> Dict[str, object]:
+    """Decide the Hindsight bank-create decision.
+
+    Mirrors Hindsight's BanksAPI: a bank is created to hold a unit of
+    memory before memories are written into it.
+
+    Args:
+        created: whether a bank is created.
+
+    Returns:
+        A dict: ``{"created", "reason"}``.
+    """
+    if created:
+        return {"created": True,
+                "reason": "bank created; it holds a unit of memory for writes"}
+    return {"created": False,
+            "reason": "no bank created; there is no unit to hold memories"}
+
+
+def embedded_daemon_decision(embedded: bool) -> Dict[str, object]:
+    """Decide the Hindsight embedded-daemon decision.
+
+    Mirrors Hindsight's HindsightEmbedded: the embedded client starts
+    a daemon automatically on first use and manages its lifecycle.
+
+    Args:
+        embedded: whether the embedded client (auto-started daemon) is used.
+
+    Returns:
+        A dict: ``{"embedded", "reason"}``.
+    """
+    if embedded:
+        return {"embedded": True,
+                "reason": "embedded client used; the daemon auto-starts on first use"}
+    return {"embedded": False,
+            "reason": "embedded client not used; the daemon is not auto-started"}
+
+
+def memory_strategy_decision(retain: bool) -> Dict[str, object]:
+    """Decide the Hindsight memory-strategy decision.
+
+    Mirrors Hindsight's model: memories are retained into a bank and
+    recalled on demand, so retain and recall are the two halves of the
+    strategy.
+
+    Args:
+        retain: whether the retain half of the strategy is used.
+
+    Returns:
+        A dict: ``{"retain", "reason"}``.
+    """
+    if retain:
+        return {"retain": True,
+                "reason": "retain half used; memories are written into the bank"}
+    return {"retain": False,
+            "reason": "retain half not used; no memories are written into the bank"}
 
 
 # --- review -------------------------------------------------------------

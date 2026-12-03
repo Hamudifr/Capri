@@ -45,6 +45,7 @@ __all__ = [
     "backend_kind_decision", "backend_auth_decision", "backend_selection_decision",
     "sandbox_status_decision", "message_role_decision", "message_content_decision",
     "agent_server_decision", "automation_backend_decision",
+    "conversation_trigger_decision", "execution_status_decision", "plugin_conversation_decision",
     "OpenHandsReview", "review_openhands_code", "format_review",
 ]
 
@@ -543,6 +544,61 @@ def automation_backend_decision(automation: bool) -> Dict[str, object]:
                 "reason": "automation backend configured; scheduled/event automations can run"}
     return {"automation": False,
             "reason": "no automation backend; scheduled/event automations cannot run"}
+
+
+def conversation_trigger_decision(trigger: str) -> str:
+    """Decide the OpenHands conversation-trigger decision.
+
+    Mirrors OpenHands' ConversationTrigger: a conversation is started
+    by a trigger, which selects the initial state and context.
+
+    Args:
+        trigger: the conversation trigger description.
+
+    Returns:
+        The lowercased trigger, or ``default`` if unspecified.
+    """
+    t = str(trigger or "").strip().lower()
+    return t if t else "default"
+
+
+def execution_status_decision(status: str) -> Dict[str, object]:
+    """Decide the OpenHands execution-status decision.
+
+    Mirrors OpenHands' ExecutionStatus: a conversation's execution has
+    a status reflecting whether it is running, idle, or done.
+
+    Args:
+        status: the execution status description.
+
+    Returns:
+        A dict: ``{"status", "reason"}``.
+    """
+    s = str(status or "").strip().lower()
+    if not s:
+        return {"status": "unknown",
+                "reason": "no execution status; the conversation's state is not reported"}
+    return {"status": s,
+            "reason": f"execution status {s!r}; the conversation is in this state"}
+
+
+def plugin_conversation_decision(plugin: bool) -> Dict[str, object]:
+    """Decide the OpenHands plugin-conversation decision.
+
+    Mirrors OpenHands' plugin spec: plugins can start conversations via
+    a plugin-specific conversation-start specification.
+
+    Args:
+        plugin: whether the conversation is started via a plugin.
+
+    Returns:
+        A dict: ``{"plugin", "reason"}``.
+    """
+    if plugin:
+        return {"plugin": True,
+                "reason": "conversation started via a plugin; it uses the plugin spec"}
+    return {"plugin": False,
+            "reason": "conversation not started via a plugin; it uses a standard trigger"}
 
 
 @dataclass(frozen=True)

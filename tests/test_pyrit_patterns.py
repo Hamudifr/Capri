@@ -201,3 +201,21 @@ def test_transfer_target_on():
 
 def test_transfer_target_off():
     assert m.transfer_target_decision(False)["transfer"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_code_attack():
+    assert m.code_attack_decision(True)["code_attack"] is True
+
+
+def test_separator_normalization():
+    assert m.separator_normalization_decision(True)["normalized"] is True
+
+
+def test_converter_encoding():
+    assert m.converter_encoding_decision(True)["encoded"] is True
+
+
+def test_converter_encoding_off():
+    assert m.converter_encoding_decision(False)["encoded"] is False

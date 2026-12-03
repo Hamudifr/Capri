@@ -52,6 +52,7 @@ __all__ = [
     "tool_context_decision",
     "workflow_node_decision", "loop_iteration_decision",
     "memory_entry_decision", "subagent_transfer_decision",
+    "agent_callback_decision", "parallel_agent_decision", "tool_config_decision",
     "GoogleADKReview", "review_google_adk_code", "format_review",
 ]
 
@@ -510,6 +511,63 @@ def subagent_transfer_decision(transferred: bool) -> Dict[str, object]:
                 "reason": "agent transfers control to a sub-agent; the task is handed off"}
     return {"transferred": False,
             "reason": "agent does not transfer; it completes the task itself"}
+
+
+def agent_callback_decision(has_callback: bool) -> Dict[str, object]:
+    """Decide the Google ADK agent-callback decision.
+
+    Mirrors Google ADK's BaseAgent: an agent can register a
+    before-agent callback that runs before the agent starts processing.
+
+    Args:
+        has_callback: whether a before-agent callback is registered.
+
+    Returns:
+        A dict: ``{"callback", "reason"}``.
+    """
+    if has_callback:
+        return {"callback": True,
+                "reason": "before-agent callback registered; it runs before processing"}
+    return {"callback": False,
+            "reason": "no before-agent callback; the agent processes without a pre-hook"}
+
+
+def parallel_agent_decision(parallel: bool) -> Dict[str, object]:
+    """Decide the Google ADK parallel-agent decision.
+
+    Mirrors Google ADK's ParallelAgent: an agent can run its
+    sub-agents in parallel and aggregate their responses.
+
+    Args:
+        parallel: whether the agent runs sub-agents in parallel.
+
+    Returns:
+        A dict: ``{"parallel", "reason"}``.
+    """
+    if parallel:
+        return {"parallel": True,
+                "reason": "agent runs sub-agents in parallel; responses are aggregated"}
+    return {"parallel": False,
+            "reason": "agent runs sub-agents sequentially; responses are combined in order"}
+
+
+def tool_config_decision(configured: bool) -> Dict[str, object]:
+    """Decide the Google ADK tool-config decision.
+
+    Mirrors Google ADK's tool_configs: a tool carries a ToolConfig that
+    declares its args and free key-value pairs for the call.
+
+    Args:
+        configured: whether the tool declares a ToolConfig.
+
+    Returns:
+        A dict: ``{"config", "reason"}``.
+    """
+    if configured:
+        return {"config": True,
+                "reason": "tool declares a ToolConfig; its args and key-value pairs are declared"}
+    return {"config": False,
+            "reason": "tool declares no ToolConfig; the call uses default argument handling"}
 
 
 # --- review -------------------------------------------------------------

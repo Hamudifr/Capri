@@ -48,6 +48,7 @@ __all__ = [
     "artifact_decision", "streaming_mode_decision", "opacity_decision",
     "input_required_decision", "discovery_decision", "auth_required_decision",
     "auth_user_decision", "task_working_decision", "task_canceled_decision",
+    "task_submitted_decision", "task_completed_decision", "task_failed_decision",
     "A2AReview", "review_a2a_code", "format_review",
 ]
 
@@ -468,6 +469,63 @@ def task_canceled_decision(canceled: bool) -> Dict[str, object]:
                 "reason": "task in a terminal canceled/rejected state; it is closed"}
     return {"canceled": False,
             "reason": "task not canceled; it is still open and can proceed"}
+
+
+def task_submitted_decision(submitted: bool) -> Dict[str, object]:
+    """Decide the A2A task-submitted decision.
+
+    Mirrors A2A's task lifecycle: a task in the SUBMITTED state has
+    just been received and is queued for processing.
+
+    Args:
+        submitted: whether the task is in the submitted state.
+
+    Returns:
+        A dict: ``{"submitted", "reason"}``.
+    """
+    if submitted:
+        return {"submitted": True,
+                "reason": "task in submitted state; it is received and queued for processing"}
+    return {"submitted": False,
+            "reason": "task not in submitted state; it is not freshly received"}
+
+
+def task_completed_decision(completed: bool) -> Dict[str, object]:
+    """Decide the A2A task-completed decision.
+
+    Mirrors A2A's task lifecycle: a task in the COMPLETED state has
+    finished successfully with its result ready.
+
+    Args:
+        completed: whether the task is in the completed state.
+
+    Returns:
+        A dict: ``{"completed", "reason"}``.
+    """
+    if completed:
+        return {"completed": True,
+                "reason": "task in completed state; it finished successfully with its result"}
+    return {"completed": False,
+            "reason": "task not completed; its result is not ready"}
+
+
+def task_failed_decision(failed: bool) -> Dict[str, object]:
+    """Decide the A2A task-failed decision.
+
+    Mirrors A2A's task lifecycle: a task in the FAILED state finished
+    with an error and its result is not available.
+
+    Args:
+        failed: whether the task is in the failed state.
+
+    Returns:
+        A dict: ``{"failed", "reason"}``.
+    """
+    if failed:
+        return {"failed": True,
+                "reason": "task in failed state; it finished with an error"}
+    return {"failed": False,
+            "reason": "task not failed; it did not finish with an error"}
 
 
 # --- review -------------------------------------------------------------

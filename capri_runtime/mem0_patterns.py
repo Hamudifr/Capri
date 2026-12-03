@@ -50,6 +50,7 @@ __all__ = [
     "vector_store_decision", "history_decision", "entity_extraction_decision",
     "entity_type_decision", "batch_extraction_decision",
     "generic_entity_decision", "add_scope_decision",
+    "memory_get_decision", "memory_type_decision", "history_record_decision",
     "Mem0Review", "review_mem0_code", "format_review",
 ]
 
@@ -497,6 +498,60 @@ def add_scope_decision(scope: str) -> str:
     if "user" in s:
         return "user"
     return "global"
+
+
+def memory_get_decision(retrieved: bool) -> Dict[str, object]:
+    """Decide the Mem0 memory-get decision.
+
+    Mirrors Mem0's MemoryBase: a memory can be retrieved by ID, or all
+    memories retrieved via get_all.
+
+    Args:
+        retrieved: whether a memory is retrieved by ID.
+
+    Returns:
+        A dict: ``{"retrieved", "reason"}``.
+    """
+    if retrieved:
+        return {"retrieved": True,
+                "reason": "memory retrieved by ID; the specific memory is loaded"}
+    return {"retrieved": False,
+            "reason": "memory not retrieved by ID; get_all is used instead"}
+
+
+def memory_type_decision(memory_type: str) -> str:
+    """Decide the Mem0 memory-type decision.
+
+    Mirrors Mem0's MemoryType: a memory has a type enum that classifies
+    its content (for example user, session, or entity memory).
+
+    Args:
+        memory_type: the memory type description.
+
+    Returns:
+        The lowercased memory type, or ``general`` if unspecified.
+    """
+    t = str(memory_type or "").strip().lower()
+    return t if t else "general"
+
+
+def history_record_decision(recorded: bool) -> Dict[str, object]:
+    """Decide the Mem0 history-record decision.
+
+    Mirrors Mem0's storage: memory history and messages are recorded in
+    SQLite tables so changes are tracked over time.
+
+    Args:
+        recorded: whether history is recorded.
+
+    Returns:
+        A dict: ``{"recorded", "reason"}``.
+    """
+    if recorded:
+        return {"recorded": True,
+                "reason": "history recorded; memory and message changes are tracked"}
+    return {"recorded": False,
+            "reason": "history not recorded; memory changes are not tracked"}
 
 
 # --- review -------------------------------------------------------------

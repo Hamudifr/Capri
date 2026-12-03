@@ -50,6 +50,7 @@ __all__ = [
     "stop_message_termination_decision", "handoff_target_decision", "handoff_description_decision",
     "handoff_message_decision", "swarm_speaker_decision", "message_type_decision",
     "group_chat_termination_decision", "handoff_tool_decision",
+    "team_runtime_decision", "group_chat_state_decision", "agent_event_decision",
     "AutoGenReview", "review_autogen_code", "format_review",
 ]
 
@@ -661,6 +662,63 @@ def handoff_tool_decision(tool: bool) -> Dict[str, object]:
                 "reason": "handoff exposed as a tool; its result is the message to the target"}
     return {"tool": False,
             "reason": "handoff not exposed as a tool; control is transferred without a tool call"}
+
+
+def team_runtime_decision(runtime: bool) -> Dict[str, object]:
+    """Decide the AutoGen team-runtime decision.
+
+    Mirrors AutoGen's teams: a team runs on an AgentRuntime that
+    dispatches messages and manages agent lifecycles.
+
+    Args:
+        runtime: whether the team runs on an AgentRuntime.
+
+    Returns:
+        A dict: ``{"runtime", "reason"}``.
+    """
+    if runtime:
+        return {"runtime": True,
+                "reason": "team runs on an AgentRuntime; it dispatches messages and lifecycles"}
+    return {"runtime": False,
+            "reason": "team does not run on an AgentRuntime; dispatch is not managed"}
+
+
+def group_chat_state_decision(stateful: bool) -> Dict[str, object]:
+    """Decide the AutoGen group-chat-state decision.
+
+    Mirrors AutoGen's group chat: the manager persists a
+    BaseGroupChatManagerState so a group chat can resume.
+
+    Args:
+        stateful: whether the group chat persists manager state.
+
+    Returns:
+        A dict: ``{"stateful", "reason"}``.
+    """
+    if stateful:
+        return {"stateful": True,
+                "reason": "group chat persists manager state; it can resume"}
+    return {"stateful": False,
+            "reason": "group chat does not persist state; it cannot resume"}
+
+
+def agent_event_decision(event: bool) -> Dict[str, object]:
+    """Decide the AutoGen agent-event decision.
+
+    Mirrors AutoGen's messages: an agent emits a BaseAgentEvent (an
+    intermediate event) alongside its final chat message.
+
+    Args:
+        event: whether the agent emits an agent event.
+
+    Returns:
+        A dict: ``{"event", "reason"}``.
+    """
+    if event:
+        return {"event": True,
+                "reason": "agent emits an agent event; an intermediate event is produced"}
+    return {"event": False,
+            "reason": "agent emits no agent event; only the final message is produced"}
 
 
 @dataclass(frozen=True)

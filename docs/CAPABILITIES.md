@@ -9714,3 +9714,48 @@ The uniform bar is the point: the 22 modules adapted in S770–S791 had been dee
 **Source:** preserved `skills/` across all 29 repos — this batch grounded the distillations in the deeper source files listed above.
 
 **Docs:** the Anvil standard definition above + this Batch 62 Summary; `docs/LEARNINGS.md` LL-289.
+
+## Batch 63 Summary (S801: Anvil standard round 4 — a 4th batch of +3 distillations per module)
+
+**Scope:** Continued the Anvil standard deepening pattern (same as S798–S800) across **all 29 capability modules**, adding a **fourth batch of 3 executable distillations** to each, grounded in deeper preserved `skills/` source angles not yet tapped by the earlier rounds. **No new module, no new registry entry** — deepened in place, registry-neutral.
+
+**Modules (29):** the 22 S770–S791 modules plus the 7 original recommended repos (Inspect AI, LangGraph, DSPy, OpenHands, AutoGen, Letta, Intent-Driven Development).
+
+**New distillations (+3 per module, 87 total):**
+- **Pydantic AI** — `tool_namespace_decision`, `output_stream_decision`, `strict_schema_decision` (grounded in `tools.py`, `output.py`).
+- **Google ADK** — `agent_callback_decision`, `parallel_agent_decision`, `tool_config_decision` (grounded in `base_agent.py`, `parallel_agent.py`, `tool_configs.py`).
+- **Hindsight** — `bank_create_decision`, `embedded_daemon_decision`, `memory_strategy_decision` (grounded in `api_namespaces.py`, `embedded.py`).
+- **Cognee** — `entry_type_decision`, `remember_decision`, `session_pin_decision` (grounded in `entries.py`).
+- **Graphiti** — `edge_kind_decision`, `node_label_decision`, `saga_node_decision` (grounded in `edges.py`, `nodes.py`).
+- **Mem0** — `memory_get_decision`, `memory_type_decision`, `history_record_decision` (grounded in `base.py`, `main.py`, `storage.py`).
+- **Promptfoo** — `grader_plugin_decision`, `classifier_assertion_decision`, `agentic_grader_decision` (grounded in `graders.ts`, `classifier.ts`).
+- **PyRIT** — `code_attack_decision`, `separator_normalization_decision`, `converter_encoding_decision` (grounded in `code_attack_converter.py`).
+- **Garak** — `probe_tier_class_decision`, `worker_init_decision`, `plugin_registration_decision` (grounded in `base.py`'s Tier, worker logging, plugin registration).
+- **Ragas** — `metric_type_decision`, `sample_turn_decision`, `context_field_decision` (grounded in `base.py`'s MetricType, `dataset_schema.py`'s single/multi-turn samples).
+- **A2A** — `task_submitted_decision`, `task_completed_decision`, `task_failed_decision` (grounded in the `TaskState` enum in `types.pyi`).
+- **Playwright** — `interface_mode_decision`, `skill_install_decision`, `install_target_decision` (grounded in `README-CLI.md`'s CLI-vs-MCP, `install --skills`).
+- **Langfuse** — `ai_gateway_decision`, `skill_versioning_decision`, `topic_cluster_decision` (grounded in the AI Gateway, Skill Management, and Topics features).
+- **Arize Phoenix** — `tracing_decision`, `retrieval_eval_decision`, `playground_replay_decision` (grounded in the README's tracing, retrieval evals, and playground).
+- **Docling** — `backend_kind_decision`, `doc_item_label_decision`, `picture_decision` (grounded in `document_converter.py`'s backends and `document.py`'s DocItemLabel/PictureItem).
+- **Crawl4AI** — `extraction_strategy_decision`, `chunking_strategy_decision`, `deep_crawl_decision` (grounded in `async_configs.py`'s Extraction/Chunking/DeepCrawl strategies).
+- **LlamaIndex** — `liteparse_decision`, `document_agent_decision`, `agentic_consumer_decision` (grounded in the README's LiteParse, LlamaParse document-agent platform, and agents-as-consumers).
+- **Agent Skills Standard** — `discovery_stage_decision`, `execution_stage_decision`, `context_footprint_decision` (grounded in the three progressive-disclosure stages).
+- **Anthropic Skills** — `frontmatter_metadata_decision`, `dynamic_discovery_decision`, `procedural_knowledge_decision` (grounded in the spec's frontmatter, dynamic loading, and procedural knowledge).
+- **Vercel Skills** — `cost_audit_decision`, `route_investigation_decision`, `reliability_audit_decision` (grounded in vercel-optimize's cost/reliability coverage and route-focused investigation).
+- **Addy Osmani Skills** — `plan_atomicity_decision`, `build_incremental_decision`, `review_merge_decision` (grounded in the /plan, /build, /review phases).
+- **NVIDIA Skills** — `simulation_decision`, `cudax_decision`, `blueprint_decision` (grounded in the simulation, CUDA-X, and AI Blueprint skill domains).
+- **Inspect AI** — `task_reuse_decision`, `solver_strategy_decision`, `log_storage_decision` (grounded in `tasks.qmd`'s task reuse and solvers, `eval-logs.qmd`).
+- **LangGraph** — `durable_execution_decision`, `human_in_the_loop_decision`, `memory_tier_persistence_decision` (grounded in the README's durable execution, human-in-the-loop, memory tiers).
+- **DSPy** — `signature_string_decision`, `demo_decision`, `teleprompt_decision` (grounded in `signature.py`'s string form, Predict demos, teleprompters).
+- **OpenHands** — `conversation_trigger_decision`, `execution_status_decision`, `plugin_conversation_decision` (grounded in `conversation-types.ts`'s ConversationTrigger, ExecutionStatus, plugin spec).
+- **AutoGen** — `team_runtime_decision`, `group_chat_state_decision`, `agent_event_decision` (grounded in `digraph-group-chat.py`'s AgentRuntime, BaseGroupChatManagerState, BaseAgentEvent).
+- **Letta** — `deferred_knowledge_decision`, `shared_memory_decision`, `commit_message_decision` (grounded in `maintaining-deferred-memory.md`, `managing-shared-memory.md`).
+- **Intent-Driven Development** — `ceremony_guard_decision`, `unverifiable_guard_decision`, `over_asking_guard_decision` (grounded in the SKILL.md's anti-ceremony, unverifiable-AC, and over-asking guards).
+
+**Tests:** +126 new distillation tests appended across all 29 modules; full pattern-module regression **1322 → 1448 PASS** (all green).
+
+**Registry:** unchanged at **481/600** (deepening in place — no new entry).
+
+**Source:** preserved `skills/` across all 29 repos — this round grounded the distillations in the deeper source files listed above.
+
+**Docs:** this batch's Batch 63 Summary + `docs/LEARNINGS.md` LL-290.

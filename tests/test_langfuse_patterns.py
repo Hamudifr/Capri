@@ -171,3 +171,21 @@ def test_sdk_on():
 
 def test_sdk_off():
     assert m.sdk_decision(False)["sdk"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_ai_gateway():
+    assert m.ai_gateway_decision(True)["gateway"] is True
+
+
+def test_skill_versioning():
+    assert m.skill_versioning_decision(True)["versioned"] is True
+
+
+def test_topic_cluster():
+    assert m.topic_cluster_decision(True)["clustered"] is True
+
+
+def test_topic_cluster_off():
+    assert m.topic_cluster_decision(False)["clustered"] is False

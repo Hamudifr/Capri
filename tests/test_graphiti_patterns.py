@@ -198,3 +198,25 @@ def test_min_score_filtered():
 
 def test_min_score_unfiltered():
     assert m.min_score_decision(0.0)["filtered"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_edge_kind_community():
+    assert m.edge_kind_decision("community") == "community"
+
+
+def test_edge_kind_next():
+    assert m.edge_kind_decision("next_episode") == "next_episode"
+
+
+def test_node_label_valid():
+    assert m.node_label_decision("entity")["valid"] is True
+
+
+def test_node_label_empty():
+    assert m.node_label_decision("")["valid"] is False
+
+
+def test_saga_node():
+    assert m.saga_node_decision(True)["saga_node"] is True

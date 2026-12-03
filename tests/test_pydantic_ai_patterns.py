@@ -244,3 +244,25 @@ def test_attempt_log_off():
 
 def test_result_model():
     assert m.result_model_decision(True)["validated"] is True
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_tool_namespace():
+    assert m.tool_namespace_decision(True)["namespaced"] is True
+
+
+def test_tool_namespace_off():
+    assert m.tool_namespace_decision(False)["namespaced"] is False
+
+
+def test_output_stream():
+    assert m.output_stream_decision(True)["streamed"] is True
+
+
+def test_strict_schema():
+    assert m.strict_schema_decision(True)["strict"] is True
+
+
+def test_strict_schema_off():
+    assert m.strict_schema_decision(False)["strict"] is False

@@ -28,6 +28,7 @@ __all__ = [
     "context_first_decision", "observable_ac_decision", "verification_method_decision",
     "in_scope_decision", "assumption_decision", "revision_marker_decision",
     "revision_increment_decision", "blocker_wait_decision", "handoff_artifact_decision",
+    "ceremony_guard_decision", "unverifiable_guard_decision", "over_asking_guard_decision",
     "IntentDrivenDevelopmentReview", "review_intent_driven_development_code", "format_review",
 ]
 
@@ -515,6 +516,65 @@ def handoff_artifact_decision(handoff: bool) -> Dict[str, object]:
                 "reason": "brief prepared as a handoff artifact for another agent or team"}
     return {"handoff": False,
             "reason": "brief not prepared as a handoff; it is used in-place"}
+
+
+def ceremony_guard_decision(guarded: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development ceremony-guard decision.
+
+    Mirrors intent-driven-development's anti-ceremony guard: useful
+    acceptance criteria are produced without turning specification into
+    ceremony.
+
+    Args:
+        guarded: whether the anti-ceremony guard is enforced.
+
+    Returns:
+        A dict: ``{"guarded", "reason"}``.
+    """
+    if guarded:
+        return {"guarded": True,
+                "reason": "anti-ceremony guard enforced; criteria are produced without ceremony"}
+    return {"guarded": False,
+            "reason": "anti-ceremony guard not enforced; specification risks turning into ceremony"}
+
+
+def unverifiable_guard_decision(guarded: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development unverifiable-guard decision.
+
+    Mirrors intent-driven-development's guard: unverifiable requirements
+    (vague words without evidence) are rejected.
+
+    Args:
+        guarded: whether the unverifiable-requirement guard is enforced.
+
+    Returns:
+        A dict: ``{"guarded", "reason"}``.
+    """
+    if guarded:
+        return {"guarded": True,
+                "reason": "unverifiable-requirement guard enforced; vague criteria are rejected"}
+    return {"guarded": False,
+            "reason": "unverifiable-requirement guard not enforced; vague criteria are accepted"}
+
+
+def over_asking_guard_decision(guarded: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development over-asking-guard decision.
+
+    Mirrors intent-driven-development's guard: only questions that
+    cannot be inferred and materially change scope are asked, avoiding
+    over-asking.
+
+    Args:
+        guarded: whether the over-asking guard is enforced.
+
+    Returns:
+        A dict: ``{"guarded", "reason"}``.
+    """
+    if guarded:
+        return {"guarded": True,
+                "reason": "over-asking guard enforced; only material, non-inferable questions are asked"}
+    return {"guarded": False,
+            "reason": "over-asking guard not enforced; unnecessary questions are asked"}
 
 
 @dataclass(frozen=True)

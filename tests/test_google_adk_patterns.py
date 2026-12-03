@@ -247,3 +247,25 @@ def test_memory_entry_absent():
 
 def test_subagent_transfer():
     assert m.subagent_transfer_decision(True)["transferred"] is True
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_agent_callback():
+    assert m.agent_callback_decision(True)["callback"] is True
+
+
+def test_parallel_agent():
+    assert m.parallel_agent_decision(True)["parallel"] is True
+
+
+def test_parallel_agent_off():
+    assert m.parallel_agent_decision(False)["parallel"] is False
+
+
+def test_tool_config():
+    assert m.tool_config_decision(True)["config"] is True
+
+
+def test_tool_config_off():
+    assert m.tool_config_decision(False)["config"] is False

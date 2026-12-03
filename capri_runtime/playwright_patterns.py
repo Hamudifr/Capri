@@ -45,6 +45,7 @@ __all__ = [
     "headless_decision", "isolation_decision", "permission_decision",
     "file_access_decision", "timeout_decision", "storage_decision",
     "cli_output_decision", "skill_check_decision", "update_check_decision",
+    "interface_mode_decision", "skill_install_decision", "install_target_decision",
     "PlaywrightReview", "review_playwright_code", "format_review",
 ]
 
@@ -455,6 +456,59 @@ def update_check_decision(checked: bool) -> Dict[str, object]:
                 "reason": "updates checked; the CLI verifies for a newer version"}
     return {"checked": False,
             "reason": "updates not checked; the CLI runs without checking for updates"}
+
+
+def interface_mode_decision(mode: str) -> str:
+    """Decide the Playwright interface mode.
+
+    Mirrors Playwright's two interfaces: the CLI (token-efficient,
+    SKILL-driven) or MCP (persistent state, rich introspection).
+
+    Args:
+        mode: the interface mode description.
+
+    Returns:
+        ``"cli"`` or ``"mcp"``.
+    """
+    m = str(mode or "").strip().lower()
+    if "mcp" in m:
+        return "mcp"
+    return "cli"
+
+
+def skill_install_decision(installed: bool) -> Dict[str, object]:
+    """Decide the Playwright skill-install decision.
+
+    Mirrors Playwright CLI's ``install --skills``: the CLI installs the
+    locally usable skills for agents such as Claude Code or Copilot.
+
+    Args:
+        installed: whether skills are installed.
+
+    Returns:
+        A dict: ``{"installed", "reason"}``.
+    """
+    if installed:
+        return {"installed": True,
+                "reason": "skills installed; agents can use the locally installed skills"}
+    return {"installed": False,
+            "reason": "skills not installed; agents have no local skills"}
+
+
+def install_target_decision(target: str) -> str:
+    """Decide the Playwright install-target decision.
+
+    Mirrors Playwright CLI's ``--skills=agents``: skills can be installed
+    into the default location or a specific target like ``.agents/skills``.
+
+    Args:
+        target: the install target description.
+
+    Returns:
+        The lowercased target, or ``default`` if unspecified.
+    """
+    t = str(target or "").strip().lower()
+    return t if t else "default"
 
 
 # --- review -------------------------------------------------------------

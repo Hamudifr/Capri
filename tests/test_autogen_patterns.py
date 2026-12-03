@@ -358,3 +358,21 @@ def test_group_chat_termination():
 
 def test_handoff_tool():
     assert m.handoff_tool_decision(True)["tool"] is True
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_team_runtime():
+    assert m.team_runtime_decision(True)["runtime"] is True
+
+
+def test_group_chat_state():
+    assert m.group_chat_state_decision(True)["stateful"] is True
+
+
+def test_agent_event():
+    assert m.agent_event_decision(True)["event"] is True
+
+
+def test_agent_event_off():
+    assert m.agent_event_decision(False)["event"] is False

@@ -42,6 +42,7 @@ __all__ = [
     "node_parser_decision", "query_pipeline_decision", "vector_store_decision",
     "chunk_size_decision", "retriever_decision", "query_engine_decision",
     "parse_decision", "benchmark_decision", "rag_application_decision",
+    "liteparse_decision", "document_agent_decision", "agentic_consumer_decision",
     "LlamaIndexReview", "review_llamaindex_code", "format_review",
 ]
 
@@ -442,6 +443,64 @@ def rag_application_decision(rag_app: bool) -> Dict[str, object]:
                 "reason": "a RAG or agent application; the framework orchestrates it"}
     return {"application": False,
             "reason": "not a RAG or agent application; the framework is not orchestrating it"}
+
+
+def liteparse_decision(liteparse: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex liteparse decision.
+
+    Mirrors LlamaIndex's LiteParse: a free, fast, cheap text parser for
+    document parsing and extraction.
+
+    Args:
+        liteparse: whether LiteParse is used.
+
+    Returns:
+        A dict: ``{"liteparse", "reason"}``.
+    """
+    if liteparse:
+        return {"liteparse": True,
+                "reason": "LiteParse used; parsing is free, fast, and cheap"}
+    return {"liteparse": False,
+            "reason": "LiteParse not used; parsing uses another parser"}
+
+
+def document_agent_decision(document_agent: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex document-agent decision.
+
+    Mirrors LlamaIndex's LlamaParse: an enterprise document-agent
+    platform for agentic OCR, parsing, extraction, and indexing.
+
+    Args:
+        document_agent: whether the document-agent platform is used.
+
+    Returns:
+        A dict: ``{"document_agent", "reason"}``.
+    """
+    if document_agent:
+        return {"document_agent": True,
+                "reason": "document-agent platform used; agentic OCR, parsing, and indexing"}
+    return {"document_agent": False,
+            "reason": "document-agent platform not used; the OSS framework is used directly"}
+
+
+def agentic_consumer_decision(consumer: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex agentic-consumer decision.
+
+    Mirrors LlamaIndex's belief: agents are the new consumers of
+    documents, needing the right tools to unlock context from hard
+    documents.
+
+    Args:
+        consumer: whether the use is an agent consuming documents.
+
+    Returns:
+        A dict: ``{"consumer", "reason"}``.
+    """
+    if consumer:
+        return {"consumer": True,
+                "reason": "agent consuming documents; it unlocks context from hard documents"}
+    return {"consumer": False,
+            "reason": "not an agent consuming documents; documents are processed directly"}
 
 
 # --- review -------------------------------------------------------------

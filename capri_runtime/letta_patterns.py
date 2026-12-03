@@ -45,6 +45,7 @@ __all__ = [
     "core_memory_role_decision", "memory_block_order_decision", "deferred_memory_decision",
     "memory_file_limit_decision", "core_memory_limit_decision", "duplicate_context_decision",
     "memory_identity_decision", "generalize_decision", "memory_frontmatter_decision",
+    "deferred_knowledge_decision", "shared_memory_decision", "commit_message_decision",
     "LettaReview", "review_letta_code", "format_review",
 ]
 
@@ -653,6 +654,66 @@ def memory_frontmatter_decision(has_frontmatter: bool) -> Dict[str, object]:
                 "reason": "MEMORY.md has YAML frontmatter; this violates the memory rule"}
     return {"frontmatter": False,
             "reason": "MEMORY.md has no frontmatter; this follows the memory rule"}
+
+
+def deferred_knowledge_decision(knowledge: bool) -> Dict[str, object]:
+    """Decide the Letta deferred-knowledge decision.
+
+    Mirrors Letta's deferred memory: it stores accumulated knowledge,
+    analysis, and observations made over time, for when a subject
+    comes up.
+
+    Args:
+        knowledge: whether deferred memory stores derived knowledge.
+
+    Returns:
+        A dict: ``{"knowledge", "reason"}``.
+    """
+    if knowledge:
+        return {"knowledge": True,
+                "reason": "deferred memory stores derived knowledge; it is loaded when relevant"}
+    return {"knowledge": False,
+            "reason": "deferred memory stores no derived knowledge; it is empty"}
+
+
+def shared_memory_decision(shared: bool) -> Dict[str, object]:
+    """Decide the Letta shared-memory decision.
+
+    Mirrors Letta's shared memory: a git-tracked repository hosted on
+    Letta Cloud, attached to one or more agents and projected into
+    their filesystems.
+
+    Args:
+        shared: whether shared memory is attached.
+
+    Returns:
+        A dict: ``{"shared", "reason"}``.
+    """
+    if shared:
+        return {"shared": True,
+                "reason": "shared memory attached; a git repo is projected into the agent's filesystem"}
+    return {"shared": False,
+            "reason": "no shared memory; the agent uses only its own MemFS"}
+
+
+def commit_message_decision(committed: bool) -> Dict[str, object]:
+    """Decide the Letta commit-message decision.
+
+    Mirrors Letta's memory guidance: justifications, reasons, and
+    sources for memory updates belong in the commit message, not the
+    memory file itself.
+
+    Args:
+        committed: whether memory changes are committed with a message.
+
+    Returns:
+        A dict: ``{"committed", "reason"}``.
+    """
+    if committed:
+        return {"committed": True,
+                "reason": "memory changes committed with a message; reasons and sources are recorded"}
+    return {"committed": False,
+            "reason": "memory changes not committed; reasons and sources are not recorded"}
 
 
 @dataclass(frozen=True)

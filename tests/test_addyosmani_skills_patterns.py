@@ -172,3 +172,21 @@ def test_gate_check_on():
 
 def test_gate_check_off():
     assert m.gate_check_decision(False)["checked"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_plan_atomicity():
+    assert m.plan_atomicity_decision(True)["atomic"] is True
+
+
+def test_build_incremental():
+    assert m.build_incremental_decision(True)["incremental"] is True
+
+
+def test_review_merge():
+    assert m.review_merge_decision(True)["reviewed"] is True
+
+
+def test_review_merge_off():
+    assert m.review_merge_decision(False)["reviewed"] is False

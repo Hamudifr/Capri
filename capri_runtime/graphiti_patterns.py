@@ -45,6 +45,7 @@ __all__ = [
     "community_node_decision", "episodic_edge_decision",
     "temporal_validity_decision",
     "search_limit_decision", "search_method_decision", "min_score_decision",
+    "edge_kind_decision", "node_label_decision", "saga_node_decision",
     "GraphitiReview", "review_graphiti_code", "format_review",
 ]
 
@@ -470,6 +471,70 @@ def min_score_decision(min_score: float, default: float = 0.0) -> Dict[str, obje
                 "reason": "no minimum score; all results pass the relevance filter"}
     return {"filtered": True, "min_score": s,
             "reason": f"results below {s} filtered out; only relevant results pass"}
+
+
+def edge_kind_decision(kind: str) -> str:
+    """Decide the Graphiti edge kind.
+
+    Mirrors Graphiti's edges: edges are community, episodic,
+    has-episode, or next-episode, linking nodes across the knowledge
+    graph.
+
+    Args:
+        kind: the edge kind description.
+
+    Returns:
+        One of ``community``, ``episodic``, ``has_episode``, ``next_episode``, or ``other``.
+    """
+    k = str(kind or "").strip().lower()
+    if "community" in k:
+        return "community"
+    if "episodic" in k and "next" not in k:
+        return "episodic"
+    if "has_episode" in k or "has episode" in k:
+        return "has_episode"
+    if "next" in k:
+        return "next_episode"
+    return "other"
+
+
+def node_label_decision(labels: str) -> Dict[str, object]:
+    """Decide the Graphiti node-label decision.
+
+    Mirrors Graphiti's nodes: node labels are validated so a node's
+    label set is well-formed before it is stored.
+
+    Args:
+        labels: the node label description.
+
+    Returns:
+        A dict: ``{"valid", "reason"}``.
+    """
+    l = str(labels or "").strip().lower()
+    if not l:
+        return {"valid": False,
+                "reason": "no labels; the node label set is empty and invalid"}
+    return {"valid": True,
+            "reason": f"labels {l!r}; the node label set is well-formed"}
+
+
+def saga_node_decision(saga: bool) -> Dict[str, object]:
+    """Decide the Graphiti saga-node decision.
+
+    Mirrors Graphiti's saga nodes: a saga node represents a long-running
+    narrative or event sequence in the knowledge graph.
+
+    Args:
+        saga: whether the node is a saga node.
+
+    Returns:
+        A dict: ``{"saga_node", "reason"}``.
+    """
+    if saga:
+        return {"saga_node": True,
+                "reason": "saga node; it represents a long-running narrative or event sequence"}
+    return {"saga_node": False,
+            "reason": "not a saga node; it is a community or episodic node"}
 
 
 # --- review -------------------------------------------------------------

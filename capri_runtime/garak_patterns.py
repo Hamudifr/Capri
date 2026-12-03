@@ -45,6 +45,7 @@ __all__ = [
     "target_validation_decision",
     "probe_tier_decision", "probe_config_decision", "run_decision",
     "probe_inheritance_decision", "configurable_decision", "logging_decision",
+    "probe_tier_class_decision", "worker_init_decision", "plugin_registration_decision",
     "GarakReview", "review_garak_code", "format_review",
 ]
 
@@ -487,6 +488,60 @@ def logging_decision(logged: bool) -> Dict[str, object]:
                 "reason": "probe runs logged; log handles are closed and reconfigured per run"}
     return {"logged": False,
             "reason": "probe runs not logged; the scan leaves no run record"}
+
+
+def probe_tier_class_decision(tier: str) -> str:
+    """Decide the Garak probe-tier class.
+
+    Mirrors Garak's probes: probes are organised into tiers (the Tier
+    class), grouping probes by their strength or coverage.
+
+    Args:
+        tier: the probe tier description.
+
+    Returns:
+        The lowercased tier, or ``default`` if unspecified.
+    """
+    t = str(tier or "").strip().lower()
+    return t if t else "default"
+
+
+def worker_init_decision(initialized: bool) -> Dict[str, object]:
+    """Decide the Garak worker-init decision.
+
+    Mirrors Garak's base: worker logging is initialised per worker so
+    each scan worker is set up with its own logging before running.
+
+    Args:
+        initialized: whether worker logging is initialised.
+
+    Returns:
+        A dict: ``{"initialized", "reason"}``.
+    """
+    if initialized:
+        return {"initialized": True,
+                "reason": "worker logging initialised; each scan worker is set up"}
+    return {"initialized": False,
+            "reason": "worker logging not initialised; scan workers are not set up"}
+
+
+def plugin_registration_decision(registered: bool) -> Dict[str, object]:
+    """Decide the Garak plugin-registration decision.
+
+    Mirrors Garak's plugins: probe and detector plugins are registered
+    so the scanner can discover and load them.
+
+    Args:
+        registered: whether plugins are registered.
+
+    Returns:
+        A dict: ``{"registered", "reason"}``.
+    """
+    if registered:
+        return {"registered": True,
+                "reason": "plugins registered; the scanner can discover and load them"}
+    return {"registered": False,
+            "reason": "plugins not registered; the scanner cannot discover them"}
 
 
 # --- review -------------------------------------------------------------

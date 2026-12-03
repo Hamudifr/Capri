@@ -48,6 +48,7 @@ __all__ = [
     "disclosure_progression_decision", "version_control_decision",
     "activation_decision",
     "folder_layout_decision", "metadata_fields_decision", "portable_expertise_decision",
+    "discovery_stage_decision", "execution_stage_decision", "context_footprint_decision",
     "AgentSkillsStandardReview", "review_agentskills_standard_code",
     "format_review",
 ]
@@ -475,6 +476,66 @@ def portable_expertise_decision(extends: bool) -> Dict[str, object]:
                 "reason": "skill extends capabilities with portable expertise across agents"}
     return {"portable": False,
             "reason": "skill does not extend capabilities; the expertise is not portable"}
+
+
+def discovery_stage_decision(discovered: bool) -> Dict[str, object]:
+    """Decide the Agent Skills Standard discovery-stage decision.
+
+    Mirrors Agent Skills' progressive disclosure: at the discovery
+    stage, agents load only the name and description of each skill,
+    just enough to know when it might be relevant.
+
+    Args:
+        discovered: whether the discovery stage (name + description only) is used.
+
+    Returns:
+        A dict: ``{"discovered", "reason"}``.
+    """
+    if discovered:
+        return {"discovered": True,
+                "reason": "discovery stage; only name and description are loaded"}
+    return {"discovered": False,
+            "reason": "discovery stage not used; full instructions are loaded eagerly"}
+
+
+def execution_stage_decision(executed: bool) -> Dict[str, object]:
+    """Decide the Agent Skills Standard execution-stage decision.
+
+    Mirrors Agent Skills' progressive disclosure: at the execution
+    stage, the agent follows the instructions, optionally executing
+    bundled code or loading referenced files as needed.
+
+    Args:
+        executed: whether the execution stage is reached.
+
+    Returns:
+        A dict: ``{"executed", "reason"}``.
+    """
+    if executed:
+        return {"executed": True,
+                "reason": "execution stage; the agent follows instructions and runs bundled code"}
+    return {"executed": False,
+            "reason": "execution stage not reached; the skill is not being followed"}
+
+
+def context_footprint_decision(small: bool) -> Dict[str, object]:
+    """Decide the Agent Skills Standard context-footprint decision.
+
+    Mirrors Agent Skills' design: full instructions load only when a
+    task calls for them, so agents keep many skills on hand with only
+    a small context footprint.
+
+    Args:
+        small: whether the context footprint stays small.
+
+    Returns:
+        A dict: ``{"small_footprint", "reason"}``.
+    """
+    if small:
+        return {"small_footprint": True,
+                "reason": "context footprint is small; full instructions load only on demand"}
+    return {"small_footprint": False,
+            "reason": "context footprint is large; full instructions are loaded eagerly"}
 
 
 # --- review -------------------------------------------------------------

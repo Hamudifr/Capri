@@ -219,3 +219,25 @@ def test_metric_output_verdict():
 
 def test_metric_output_score():
     assert m.metric_output_decision("float score") == "score"
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_metric_type():
+    assert m.metric_type_decision("llm") == "llm"
+
+
+def test_sample_turn_multi():
+    assert m.sample_turn_decision("multi") == "multi"
+
+
+def test_sample_turn_single():
+    assert m.sample_turn_decision("single") == "single"
+
+
+def test_context_field_reference():
+    assert m.context_field_decision("reference") == "reference"
+
+
+def test_context_field_retrieved():
+    assert m.context_field_decision("retrieved") == "retrieved"

@@ -301,3 +301,21 @@ def test_agent_server():
 
 def test_automation_backend():
     assert m.automation_backend_decision(True)["automation"] is True
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_conversation_trigger():
+    assert m.conversation_trigger_decision("schedule") == "schedule"
+
+
+def test_execution_status():
+    assert m.execution_status_decision("running")["status"] == "running"
+
+
+def test_execution_status_empty():
+    assert m.execution_status_decision("")["status"] == "unknown"
+
+
+def test_plugin_conversation():
+    assert m.plugin_conversation_decision(True)["plugin"] is True

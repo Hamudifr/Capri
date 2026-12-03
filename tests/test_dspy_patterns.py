@@ -312,3 +312,21 @@ def test_predict_caching():
 
 def test_evaluate_parallel():
     assert m.evaluate_parallel_decision(True)["parallel"] is True
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_signature_string():
+    assert m.signature_string_decision(True)["string_form"] is True
+
+
+def test_demo():
+    assert m.demo_decision(True)["demos"] is True
+
+
+def test_demo_off():
+    assert m.demo_decision(False)["demos"] is False
+
+
+def test_teleprompt():
+    assert m.teleprompt_decision(True)["teleprompted"] is True

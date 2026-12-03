@@ -209,3 +209,25 @@ def test_query_mode_hybrid():
 
 def test_query_mode_graph():
     assert m.query_mode_decision("graph") == "graph"
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_entry_type():
+    assert m.entry_type_decision("session") == "session"
+
+
+def test_entry_type_default():
+    assert m.entry_type_decision("") == "generic"
+
+
+def test_remember():
+    assert m.remember_decision(True)["remember"] is True
+
+
+def test_session_pin():
+    assert m.session_pin_decision(True)["pinned"] is True
+
+
+def test_session_pin_off():
+    assert m.session_pin_decision(False)["pinned"] is False

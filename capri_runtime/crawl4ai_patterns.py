@@ -42,6 +42,7 @@ __all__ = [
     "cache_decision", "markdown_decision", "javascript_decision",
     "async_decision", "delay_decision", "js_execute_decision",
     "cache_mode_decision", "proxy_rotation_decision", "user_agent_decision",
+    "extraction_strategy_decision", "chunking_strategy_decision", "deep_crawl_decision",
     "Crawl4AIReview", "review_crawl4ai_code", "format_review",
 ]
 
@@ -430,6 +431,60 @@ def user_agent_decision(ua_generated: bool) -> Dict[str, object]:
                 "reason": "user agent generated; requests look legitimate"}
     return {"generated": False,
             "reason": "no user agent generated; requests use the default"}
+
+
+def extraction_strategy_decision(strategy: str) -> str:
+    """Decide the Crawl4AI extraction-strategy decision.
+
+    Mirrors Crawl4AI's ExtractionStrategy: content is extracted via an
+    extraction strategy, including an LLM-based extraction strategy.
+
+    Args:
+        strategy: the extraction strategy description.
+
+    Returns:
+        The lowercased strategy, or ``default`` if unspecified.
+    """
+    s = str(strategy or "").strip().lower()
+    return s if s else "default"
+
+
+def chunking_strategy_decision(chunked: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI chunking-strategy decision.
+
+    Mirrors Crawl4AI's ChunkingStrategy: extracted content can be
+    chunked (for example with regex chunking) before it is returned.
+
+    Args:
+        chunked: whether a chunking strategy is applied.
+
+    Returns:
+        A dict: ``{"chunked", "reason"}``.
+    """
+    if chunked:
+        return {"chunked": True,
+                "reason": "chunking strategy applied; extracted content is split into chunks"}
+    return {"chunked": False,
+            "reason": "no chunking strategy; extracted content is returned whole"}
+
+
+def deep_crawl_decision(deep: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI deep-crawl decision.
+
+    Mirrors Crawl4AI's DeepCrawlStrategy: a crawl can follow links
+    recursively to crawl a site deeply beyond the starting page.
+
+    Args:
+        deep: whether a deep-crawl strategy is used.
+
+    Returns:
+        A dict: ``{"deep", "reason"}``.
+    """
+    if deep:
+        return {"deep": True,
+                "reason": "deep-crawl strategy used; the crawl follows links recursively"}
+    return {"deep": False,
+            "reason": "no deep-crawl strategy; the crawl stays on the starting page"}
 
 
 # --- review -------------------------------------------------------------

@@ -42,6 +42,7 @@ __all__ = [
     "topic_decision", "skill_version_decision", "session_decision",
     "self_host_decision", "playground_decision", "feedback_decision",
     "manual_label_decision", "dataset_experiment_decision", "sdk_decision",
+    "ai_gateway_decision", "skill_versioning_decision", "topic_cluster_decision",
     "LangfuseReview", "review_langfuse_code", "format_review",
 ]
 
@@ -443,6 +444,66 @@ def sdk_decision(sdk: bool) -> Dict[str, object]:
                 "reason": "SDK/API used; Langfuse is accessed programmatically"}
     return {"sdk": False,
             "reason": "no SDK/API; Langfuse is not accessed programmatically"}
+
+
+def ai_gateway_decision(gateway: bool) -> Dict[str, object]:
+    """Decide the Langfuse AI-gateway decision.
+
+    Mirrors Langfuse's AI Gateway: one endpoint for model calls, with
+    central credential management, per-user/service keys, and spend
+    tracking per user, key, and model.
+
+    Args:
+        gateway: whether the AI Gateway is used.
+
+    Returns:
+        A dict: ``{"gateway", "reason"}``.
+    """
+    if gateway:
+        return {"gateway": True,
+                "reason": "AI Gateway used; one endpoint with central credentials and spend tracking"}
+    return {"gateway": False,
+            "reason": "AI Gateway not used; model calls go directly to providers"}
+
+
+def skill_versioning_decision(versioned: bool) -> Dict[str, object]:
+    """Decide the Langfuse skill-versioning decision.
+
+    Mirrors Langfuse's Skill Management: skills carry versioning and
+    labels, so versions can be promoted or rolled back without code
+    changes and linked to the traces they produced.
+
+    Args:
+        versioned: whether skill versioning is used.
+
+    Returns:
+        A dict: ``{"versioned", "reason"}``.
+    """
+    if versioned:
+        return {"versioned": True,
+                "reason": "skill versioning used; versions are promoted/rolled back and trace-linked"}
+    return {"versioned": False,
+            "reason": "skill versioning not used; skills are not version-tracked"}
+
+
+def topic_cluster_decision(clustered: bool) -> Dict[str, object]:
+    """Decide the Langfuse topic-cluster decision.
+
+    Mirrors Langfuse's Topics: production traces are continuously
+    clustered into named topics across Intent, Sentiment, Outcome, and
+    Issues.
+
+    Args:
+        clustered: whether traces are clustered into topics.
+
+    Returns:
+        A dict: ``{"clustered", "reason"}``.
+    """
+    if clustered:
+        return {"clustered": True,
+                "reason": "traces clustered into topics; intent/sentiment/outcome/issues are surfaced"}
+    return {"clustered": False,
+            "reason": "traces not clustered; topics are not surfaced"}
 
 
 # --- review -------------------------------------------------------------

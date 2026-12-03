@@ -163,3 +163,21 @@ def test_audit_focus():
 
 def test_audit_general():
     assert m.audit_focus_decision(False)["focus"] == "general"
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_cost_audit():
+    assert m.cost_audit_decision(True)["cost_focused"] is True
+
+
+def test_route_investigation():
+    assert m.route_investigation_decision(True)["route_focused"] is True
+
+
+def test_reliability_audit():
+    assert m.reliability_audit_decision(True)["reliability_focused"] is True
+
+
+def test_reliability_audit_off():
+    assert m.reliability_audit_decision(False)["reliability_focused"] is False

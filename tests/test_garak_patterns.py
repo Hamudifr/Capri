@@ -198,3 +198,21 @@ def test_logging_on():
 
 def test_logging_off():
     assert m.logging_decision(False)["logged"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_probe_tier_class():
+    assert m.probe_tier_class_decision("tier1") == "tier1"
+
+
+def test_worker_init():
+    assert m.worker_init_decision(True)["initialized"] is True
+
+
+def test_plugin_registration():
+    assert m.plugin_registration_decision(True)["registered"] is True
+
+
+def test_plugin_registration_off():
+    assert m.plugin_registration_decision(False)["registered"] is False

@@ -49,6 +49,7 @@ __all__ = [
     "distillation_scope_decision", "chunk_decision", "graph_context_decision",
     "graph_schema_decision", "graph_spec_decision", "ingest_decision",
     "query_mode_decision",
+    "entry_type_decision", "remember_decision", "session_pin_decision",
     "CogneeReview", "review_cognee_code", "format_review",
 ]
 
@@ -504,6 +505,61 @@ def query_mode_decision(mode: str) -> str:
     if "hybrid" in m or "both" in m:
         return "hybrid"
     return "default"
+
+
+def entry_type_decision(entry_type: str) -> str:
+    """Decide the Cognee entry-type decision.
+
+    Mirrors Cognee's entries: each memory entry carries a literal
+    ``type`` discriminator so remember() can route rich structured
+    payloads.
+
+    Args:
+        entry_type: the entry type description.
+
+    Returns:
+        The lowercased entry type, or ``generic`` if unspecified.
+    """
+    t = str(entry_type or "").strip().lower()
+    return t if t else "generic"
+
+
+def remember_decision(remember: bool) -> Dict[str, object]:
+    """Decide the Cognee remember decision.
+
+    Mirrors Cognee's remember/recall model: content is remembered into
+    the graph/index and recalled on demand.
+
+    Args:
+        remember: whether the remember half is used.
+
+    Returns:
+        A dict: ``{"remember", "reason"}``.
+    """
+    if remember:
+        return {"remember": True,
+                "reason": "remember half used; content is written into the graph/index"}
+    return {"remember": False,
+            "reason": "remember half not used; content is not written into the graph/index"}
+
+
+def session_pin_decision(pinned: bool) -> Dict[str, object]:
+    """Decide the Cognee session-pin decision.
+
+    Mirrors Cognee's SessionNodeSetEntry: the first entry that pins a
+    node on the session sets the pin; later entries must match it.
+
+    Args:
+        pinned: whether a node is pinned on the session.
+
+    Returns:
+        A dict: ``{"pinned", "reason"}``.
+    """
+    if pinned:
+        return {"pinned": True,
+                "reason": "node pinned on the session; later entries must match the pin"}
+    return {"pinned": False,
+            "reason": "node not pinned on the session; the pin is not established"}
 
 
 # --- review -------------------------------------------------------------

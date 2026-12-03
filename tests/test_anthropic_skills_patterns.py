@@ -167,3 +167,21 @@ def test_when_not_use_scoped():
 
 def test_when_not_use_unscoped():
     assert m.when_not_use_decision(False)["scoped"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_frontmatter_metadata():
+    assert m.frontmatter_metadata_decision(True)["frontmatter"] is True
+
+
+def test_dynamic_discovery():
+    assert m.dynamic_discovery_decision(True)["dynamic"] is True
+
+
+def test_procedural_knowledge():
+    assert m.procedural_knowledge_decision(True)["procedural"] is True
+
+
+def test_procedural_knowledge_off():
+    assert m.procedural_knowledge_decision(False)["procedural"] is False

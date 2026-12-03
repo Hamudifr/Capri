@@ -48,6 +48,7 @@ __all__ = [
     "input_field_decision", "output_field_decision", "lm_state_sanitize_decision",
     "adapter_resolve_decision", "compile_optimizer_decision", "predict_caching_decision",
     "evaluate_parallel_decision",
+    "signature_string_decision", "demo_decision", "teleprompt_decision",
     "DSPyReview", "review_dspy_code", "format_review",
 ]
 
@@ -666,6 +667,63 @@ def evaluate_parallel_decision(parallel: bool) -> Dict[str, object]:
                 "reason": "evaluation runs in parallel; the devset is scored concurrently"}
     return {"parallel": False,
             "reason": "evaluation runs serially; the devset is scored one example at a time"}
+
+
+def signature_string_decision(string_form: bool) -> Dict[str, object]:
+    """Decide the DSPy signature-string decision.
+
+    Mirrors DSPy's Signature: a signature can be created from a string
+    (``Signature(\"input -> output\")``) as well as by subclassing.
+
+    Args:
+        string_form: whether the signature uses the string form.
+
+    Returns:
+        A dict: ``{"string_form", "reason"}``.
+    """
+    if string_form:
+        return {"string_form": True,
+                "reason": "signature uses the string form; it is created from a signature string"}
+    return {"string_form": False,
+            "reason": "signature is not in string form; it is subclassed"}
+
+
+def demo_decision(has_demos: bool) -> Dict[str, object]:
+    """Decide the DSPy demo decision.
+
+    Mirrors DSPy's Predict: a program carries demos (few-shot examples)
+    that guide the LM's output format and quality.
+
+    Args:
+        has_demos: whether the program carries demos.
+
+    Returns:
+        A dict: ``{"demos", "reason"}``.
+    """
+    if has_demos:
+        return {"demos": True,
+                "reason": "program carries demos; they guide the LM's output"}
+    return {"demos": False,
+            "reason": "program carries no demos; the LM has no few-shot guidance"}
+
+
+def teleprompt_decision(teleprompted: bool) -> Dict[str, object]:
+    """Decide the DSPy teleprompt decision.
+
+    Mirrors DSPy's teleprompters: a teleprompter (optimizer) compiles
+    a program by tuning its prompts and demos against a metric.
+
+    Args:
+        teleprompted: whether a teleprompter compiles the program.
+
+    Returns:
+        A dict: ``{"teleprompted", "reason"}``.
+    """
+    if teleprompted:
+        return {"teleprompted": True,
+                "reason": "teleprompter used; prompts and demos are tuned against a metric"}
+    return {"teleprompted": False,
+            "reason": "no teleprompter; prompts and demos are not tuned"}
 
 
 @dataclass(frozen=True)

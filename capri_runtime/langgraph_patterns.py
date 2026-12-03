@@ -43,6 +43,7 @@ __all__ = [
     "node_cache_policy_decision", "node_timeout_policy_decision", "node_trace_policy_decision",
     "node_error_handling_decision", "stream_writer_decision", "node_store_decision",
     "checkpoint_saver_decision", "subgraph_decision", "stream_mode_decision",
+    "durable_execution_decision", "human_in_the_loop_decision", "memory_tier_persistence_decision",
     "LangGraphReview", "review_langgraph_code", "format_review",
 ]
 
@@ -598,6 +599,63 @@ def stream_mode_decision(mode: str) -> str:
     if "value" in m:
         return "values"
     return "values"
+
+
+def durable_execution_decision(durable: bool) -> Dict[str, object]:
+    """Decide the LangGraph durable-execution decision.
+
+    Mirrors LangGraph's core concept: durable execution lets a graph's
+    state survive interruption and resume cleanly.
+
+    Args:
+        durable: whether the graph uses durable execution.
+
+    Returns:
+        A dict: ``{"durable", "reason"}``.
+    """
+    if durable:
+        return {"durable": True,
+                "reason": "durable execution; the graph state survives interruption and resumes"}
+    return {"durable": False,
+            "reason": "not durable; the graph state does not survive interruption"}
+
+
+def human_in_the_loop_decision(hitl: bool) -> Dict[str, object]:
+    """Decide the LangGraph human-in-the-loop decision.
+
+    Mirrors LangGraph's core concept: human-in-the-loop lets a graph
+    interrupt to wait for human input before continuing.
+
+    Args:
+        hitl: whether human-in-the-loop is used.
+
+    Returns:
+        A dict: ``{"hitl", "reason"}``.
+    """
+    if hitl:
+        return {"hitl": True,
+                "reason": "human-in-the-loop; the graph interrupts to wait for human input"}
+    return {"hitl": False,
+            "reason": "no human-in-the-loop; the graph runs without human input"}
+
+
+def memory_tier_persistence_decision(persistent: bool) -> Dict[str, object]:
+    """Decide the LangGraph memory-tier-persistence decision.
+
+    Mirrors LangGraph's memory tiers: memory can be persisted across
+    runs in different tiers (short, long, store).
+
+    Args:
+        persistent: whether the memory tier is persisted.
+
+    Returns:
+        A dict: ``{"persistent", "reason"}``.
+    """
+    if persistent:
+        return {"persistent": True,
+                "reason": "memory tier persisted; memory survives across runs"}
+    return {"persistent": False,
+            "reason": "memory tier not persisted; memory is ephemeral"}
 
 
 @dataclass(frozen=True)

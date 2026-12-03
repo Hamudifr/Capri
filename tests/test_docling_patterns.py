@@ -169,3 +169,25 @@ def test_archive_on():
 
 def test_archive_off():
     assert m.archive_decision(False)["archived"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_backend_kind():
+    assert m.backend_kind_decision("csv") == "csv"
+
+
+def test_backend_kind_default():
+    assert m.backend_kind_decision("") == "default"
+
+
+def test_doc_item_label():
+    assert m.doc_item_label_decision("table") == "table"
+
+
+def test_picture():
+    assert m.picture_decision(True)["picture"] is True
+
+
+def test_picture_off():
+    assert m.picture_decision(False)["picture"] is False

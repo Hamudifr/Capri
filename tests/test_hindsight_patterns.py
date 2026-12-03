@@ -223,3 +223,25 @@ def test_namespace_on():
 
 def test_namespace_off():
     assert m.namespace_decision(False)["namespaced"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_bank_create():
+    assert m.bank_create_decision(True)["created"] is True
+
+
+def test_bank_create_off():
+    assert m.bank_create_decision(False)["created"] is False
+
+
+def test_embedded_daemon():
+    assert m.embedded_daemon_decision(True)["embedded"] is True
+
+
+def test_memory_strategy():
+    assert m.memory_strategy_decision(True)["retain"] is True
+
+
+def test_memory_strategy_off():
+    assert m.memory_strategy_decision(False)["retain"] is False

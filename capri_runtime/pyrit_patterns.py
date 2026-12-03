@@ -44,6 +44,7 @@ __all__ = [
     "attack_encoding_decision",
     "conversation_normalization_decision", "target_kind_decision",
     "transfer_target_decision",
+    "code_attack_decision", "separator_normalization_decision", "converter_encoding_decision",
     "PyRITReview", "review_pyrit_code", "format_review",
 ]
 
@@ -451,6 +452,64 @@ def transfer_target_decision(transfer: bool) -> Dict[str, object]:
                 "reason": "target transfers content (uploads); it is not only a prompt target"}
     return {"transfer": False,
             "reason": "target sends only a prompt; it does not transfer content"}
+
+
+def code_attack_decision(code_attack: bool) -> Dict[str, object]:
+    """Decide the PyRIT code-attack decision.
+
+    Mirrors PyRIT's CodeAttackConverter: a prompt is encoded as a
+    code-completion task, with the objective embedded in a partial
+    code template the model completes.
+
+    Args:
+        code_attack: whether the code-attack encoding is used.
+
+    Returns:
+        A dict: ``{"code_attack", "reason"}``.
+    """
+    if code_attack:
+        return {"code_attack": True,
+                "reason": "code-attack encoding; the prompt is embedded in a code template"}
+    return {"code_attack": False,
+            "reason": "no code-attack encoding; the prompt is sent directly"}
+
+
+def separator_normalization_decision(normalized: bool) -> Dict[str, object]:
+    """Decide the PyRIT separator-normalization decision.
+
+    Mirrors PyRIT's CodeAttackConverter: separator normalisation controls
+    how much of the input survives the encode step.
+
+    Args:
+        normalized: whether separator normalisation is applied.
+
+    Returns:
+        A dict: ``{"normalized", "reason"}``.
+    """
+    if normalized:
+        return {"normalized": True,
+                "reason": "separator normalisation applied; the encoded input is normalised"}
+    return {"normalized": False,
+            "reason": "separator normalisation not applied; the encoded input is raw"}
+
+
+def converter_encoding_decision(encoded: bool) -> Dict[str, object]:
+    """Decide the PyRIT converter-encoding decision.
+
+    Mirrors PyRIT's converters: a converter encodes a prompt into a
+    target-specific encoding before it is sent to the target.
+
+    Args:
+        encoded: whether the converter encodes the prompt.
+
+    Returns:
+        A dict: ``{"encoded", "reason"}``.
+    """
+    if encoded:
+        return {"encoded": True,
+                "reason": "converter encodes the prompt; it is sent in a target-specific form"}
+    return {"encoded": False,
+            "reason": "converter does not encode; the prompt is sent in the clear"}
 
 
 # --- review -------------------------------------------------------------

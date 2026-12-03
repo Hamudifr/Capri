@@ -167,3 +167,21 @@ def test_experimentation_on():
 
 def test_experimentation_off():
     assert m.experimentation_decision(False)["experimentation"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_tracing():
+    assert m.tracing_decision(True)["traced"] is True
+
+
+def test_retrieval_eval():
+    assert m.retrieval_eval_decision(True)["retrieval"] is True
+
+
+def test_playground_replay():
+    assert m.playground_replay_decision(True)["replayed"] is True
+
+
+def test_playground_replay_off():
+    assert m.playground_replay_decision(False)["replayed"] is False

@@ -49,6 +49,7 @@ __all__ = [
     "output_validation_decision",
     "fallback_predicate_decision", "retry_after_decision",
     "attempt_log_decision", "result_model_decision",
+    "tool_namespace_decision", "output_stream_decision", "strict_schema_decision",
     "PydanticAIReview", "review_pydantic_ai_code", "format_review",
 ]
 
@@ -523,6 +524,64 @@ def result_model_decision(validated: bool) -> Dict[str, object]:
                 "reason": "result validated against a result model; the output is typed and checked"}
     return {"validated": False,
             "reason": "result not validated; the output is returned without type checking"}
+
+
+def tool_namespace_decision(namespaced: bool) -> Dict[str, object]:
+    """Decide the Pydantic AI tool-namespace decision.
+
+    Mirrors Pydantic AI's tools: tools can be grouped into namespaces so
+    a model can select among many tools without a single overloaded
+    schema.
+
+    Args:
+        namespaced: whether tools are grouped into namespaces.
+
+    Returns:
+        A dict: ``{"namespaced", "reason"}``.
+    """
+    if namespaced:
+        return {"namespaced": True,
+                "reason": "tools grouped into namespaces; the schema is split across groups"}
+    return {"namespaced": False,
+            "reason": "tools not namespaced; all tools share one schema"}
+
+
+def output_stream_decision(streamed: bool) -> Dict[str, object]:
+    """Decide the Pydantic AI output-stream decision.
+
+    Mirrors Pydantic AI's output: the agent's output can be streamed,
+    with the output tool part emitted incrementally as it is produced.
+
+    Args:
+        streamed: whether the output is streamed.
+
+    Returns:
+        A dict: ``{"streamed", "reason"}``.
+    """
+    if streamed:
+        return {"streamed": True,
+                "reason": "output streamed; the output tool part is emitted incrementally"}
+    return {"streamed": False,
+            "reason": "output not streamed; the full output is produced at once"}
+
+
+def strict_schema_decision(strict: bool) -> Dict[str, object]:
+    """Decide the Pydantic AI strict-schema decision.
+
+    Mirrors Pydantic AI's output: the output schema can be validated
+    strictly, so the model's output must conform to the JSON schema.
+
+    Args:
+        strict: whether the output schema is validated strictly.
+
+    Returns:
+        A dict: ``{"strict", "reason"}``.
+    """
+    if strict:
+        return {"strict": True,
+                "reason": "output schema validated strictly; the output must conform"}
+    return {"strict": False,
+            "reason": "output schema not strict; the output is accepted more loosely"}
 
 
 # --- review -------------------------------------------------------------

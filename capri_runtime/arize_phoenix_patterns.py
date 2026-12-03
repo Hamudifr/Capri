@@ -43,6 +43,7 @@ __all__ = [
     "trace_replay_decision", "experiment_comparison_decision",
     "dataset_sample_decision",
     "troubleshooting_decision", "ax_decision", "experimentation_decision",
+    "tracing_decision", "retrieval_eval_decision", "playground_replay_decision",
     "ArizePhoenixReview", "review_arize_phoenix_code", "format_review",
 ]
 
@@ -438,6 +439,63 @@ def experimentation_decision(experiment: bool) -> Dict[str, object]:
                 "reason": "experimentation is a focus; changes are tested and compared"}
     return {"experimentation": False,
             "reason": "experimentation is not a focus; changes are not tested"}
+
+
+def tracing_decision(traced: bool) -> Dict[str, object]:
+    """Decide the Phoenix tracing decision.
+
+    Mirrors Phoenix's tracing: LLM application runtime is traced using
+    OpenTelemetry-based instrumentation, recording spans and traces.
+
+    Args:
+        traced: whether OpenTelemetry tracing is used.
+
+    Returns:
+        A dict: ``{"traced", "reason"}``.
+    """
+    if traced:
+        return {"traced": True,
+                "reason": "OpenTelemetry tracing used; the runtime is traced with spans and traces"}
+    return {"traced": False,
+            "reason": "tracing not used; the runtime is not instrumented"}
+
+
+def retrieval_eval_decision(retrieval: bool) -> Dict[str, object]:
+    """Decide the Phoenix retrieval-eval decision.
+
+    Mirrors Phoenix's evaluation: LLMs benchmark the application using
+    response and retrieval evals.
+
+    Args:
+        retrieval: whether retrieval evals are used.
+
+    Returns:
+        A dict: ``{"retrieval", "reason"}``.
+    """
+    if retrieval:
+        return {"retrieval": True,
+                "reason": "retrieval evals used; retrieval quality is benchmarked with LLMs"}
+    return {"retrieval": False,
+            "reason": "retrieval evals not used; only response evals are run"}
+
+
+def playground_replay_decision(replayed: bool) -> Dict[str, object]:
+    """Decide the Phoenix playground-replay decision.
+
+    Mirrors Phoenix's Playground: prompts are optimised, models
+    compared, parameters adjusted, and traced LLM calls replayed.
+
+    Args:
+        replayed: whether traced LLM calls are replayed in the playground.
+
+    Returns:
+        A dict: ``{"replayed", "reason"}``.
+    """
+    if replayed:
+        return {"replayed": True,
+                "reason": "traced calls replayed in the playground; prompts and models are iterated"}
+    return {"replayed": False,
+            "reason": "traced calls not replayed; the playground is not iterating on them"}
 
 
 # --- review -------------------------------------------------------------

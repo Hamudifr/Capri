@@ -221,3 +221,25 @@ def test_add_scope_user():
 
 def test_add_scope_session():
     assert m.add_scope_decision("session") == "session"
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_memory_get():
+    assert m.memory_get_decision(True)["retrieved"] is True
+
+
+def test_memory_type():
+    assert m.memory_type_decision("user") == "user"
+
+
+def test_memory_type_default():
+    assert m.memory_type_decision("") == "general"
+
+
+def test_history_record():
+    assert m.history_record_decision(True)["recorded"] is True
+
+
+def test_history_record_off():
+    assert m.history_record_decision(False)["recorded"] is False

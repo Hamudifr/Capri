@@ -183,3 +183,21 @@ def test_metadata_fields_incomplete():
 
 def test_portable_expertise():
     assert m.portable_expertise_decision(True)["portable"] is True
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_discovery_stage():
+    assert m.discovery_stage_decision(True)["discovered"] is True
+
+
+def test_execution_stage():
+    assert m.execution_stage_decision(True)["executed"] is True
+
+
+def test_context_footprint():
+    assert m.context_footprint_decision(True)["small_footprint"] is True
+
+
+def test_context_footprint_off():
+    assert m.context_footprint_decision(False)["small_footprint"] is False

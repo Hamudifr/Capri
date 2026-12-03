@@ -43,6 +43,7 @@ __all__ = [
     "lifecycle_decision", "consistency_decision", "senior_practice_decision",
     "phase_gate_decision", "workflow_encoded_decision", "quality_signal_decision",
     "spec_first_decision", "slash_command_decision", "gate_check_decision",
+    "plan_atomicity_decision", "build_incremental_decision", "review_merge_decision",
     "AddyOsmaniSkillsReview", "review_addyosmani_skills_code",
     "format_review",
 ]
@@ -447,6 +448,63 @@ def gate_check_decision(checked: bool) -> Dict[str, object]:
                 "reason": "quality gate checked; the work passes the gate before proceeding"}
     return {"checked": False,
             "reason": "quality gate not checked; the work proceeds without a gate"}
+
+
+def plan_atomicity_decision(atomic: bool) -> Dict[str, object]:
+    """Decide the Addy Osmani Skills plan-atomicity decision.
+
+    Mirrors Addy Osmani's PLAN phase: work is planned as small, atomic
+    tasks (``/plan``) so each slice is independently buildable.
+
+    Args:
+        atomic: whether the plan is broken into atomic tasks.
+
+    Returns:
+        A dict: ``{"atomic", "reason"}``.
+    """
+    if atomic:
+        return {"atomic": True,
+                "reason": "plan is atomic; work is broken into small, independently buildable tasks"}
+    return {"atomic": False,
+            "reason": "plan is not atomic; work is not broken into small tasks"}
+
+
+def build_incremental_decision(incremental: bool) -> Dict[str, object]:
+    """Decide the Addy Osmani Skills build-incremental decision.
+
+    Mirrors Addy Osmani's BUILD phase: the build is incremental, one
+    slice at a time (``/build``).
+
+    Args:
+        incremental: whether the build is incremental.
+
+    Returns:
+        A dict: ``{"incremental", "reason"}``.
+    """
+    if incremental:
+        return {"incremental": True,
+                "reason": "build is incremental; work proceeds one slice at a time"}
+    return {"incremental": False,
+            "reason": "build is not incremental; work is not split into slices"}
+
+
+def review_merge_decision(reviewed: bool) -> Dict[str, object]:
+    """Decide the Addy Osmani Skills review-merge decision.
+
+    Mirrors Addy Osmani's REVIEW phase: code is reviewed before merge
+    (``/review``) to improve code health.
+
+    Args:
+        reviewed: whether code is reviewed before merge.
+
+    Returns:
+        A dict: ``{"reviewed", "reason"}``.
+    """
+    if reviewed:
+        return {"reviewed": True,
+                "reason": "code reviewed before merge; code health is improved"}
+    return {"reviewed": False,
+            "reason": "code not reviewed before merge; code health is not gated"}
 
 
 # --- review -------------------------------------------------------------

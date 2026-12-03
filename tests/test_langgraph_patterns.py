@@ -317,3 +317,21 @@ def test_stream_mode_updates():
 
 def test_stream_mode_messages():
     assert m.stream_mode_decision("messages") == "messages"
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_durable_execution():
+    assert m.durable_execution_decision(True)["durable"] is True
+
+
+def test_human_in_the_loop():
+    assert m.human_in_the_loop_decision(True)["hitl"] is True
+
+
+def test_memory_tier_persistence():
+    assert m.memory_tier_persistence_decision(True)["persistent"] is True
+
+
+def test_memory_tier_persistence_off():
+    assert m.memory_tier_persistence_decision(False)["persistent"] is False

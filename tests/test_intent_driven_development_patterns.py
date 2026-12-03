@@ -248,3 +248,21 @@ def test_blocker_wait():
 
 def test_handoff_artifact():
     assert m.handoff_artifact_decision(True)["handoff"] is True
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_ceremony_guard():
+    assert m.ceremony_guard_decision(True)["guarded"] is True
+
+
+def test_unverifiable_guard():
+    assert m.unverifiable_guard_decision(True)["guarded"] is True
+
+
+def test_over_asking_guard():
+    assert m.over_asking_guard_decision(True)["guarded"] is True
+
+
+def test_over_asking_guard_off():
+    assert m.over_asking_guard_decision(False)["guarded"] is False

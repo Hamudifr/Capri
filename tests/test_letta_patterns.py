@@ -353,3 +353,21 @@ def test_generalize():
 
 def test_memory_frontmatter():
     assert m.memory_frontmatter_decision(False)["frontmatter"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_deferred_knowledge():
+    assert m.deferred_knowledge_decision(True)["knowledge"] is True
+
+
+def test_shared_memory():
+    assert m.shared_memory_decision(True)["shared"] is True
+
+
+def test_commit_message():
+    assert m.commit_message_decision(True)["committed"] is True
+
+
+def test_commit_message_off():
+    assert m.commit_message_decision(False)["committed"] is False

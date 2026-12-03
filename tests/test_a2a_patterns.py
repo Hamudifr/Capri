@@ -203,3 +203,21 @@ def test_task_canceled_on():
 
 def test_task_canceled_off():
     assert m.task_canceled_decision(False)["canceled"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_task_submitted():
+    assert m.task_submitted_decision(True)["submitted"] is True
+
+
+def test_task_completed():
+    assert m.task_completed_decision(True)["completed"] is True
+
+
+def test_task_failed():
+    assert m.task_failed_decision(True)["failed"] is True
+
+
+def test_task_failed_off():
+    assert m.task_failed_decision(False)["failed"] is False

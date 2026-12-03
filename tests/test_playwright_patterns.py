@@ -212,3 +212,25 @@ def test_update_check_on():
 
 def test_update_check_off():
     assert m.update_check_decision(False)["checked"] is False
+
+
+# --- Anvil standard round 4 (S801) -----------------
+
+def test_interface_mode_mcp():
+    assert m.interface_mode_decision("mcp") == "mcp"
+
+
+def test_interface_mode_cli():
+    assert m.interface_mode_decision("cli") == "cli"
+
+
+def test_skill_install():
+    assert m.skill_install_decision(True)["installed"] is True
+
+
+def test_install_target():
+    assert m.install_target_decision("agents") == "agents"
+
+
+def test_install_target_default():
+    assert m.install_target_decision("") == "default"

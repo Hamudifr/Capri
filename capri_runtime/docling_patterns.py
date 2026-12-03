@@ -41,6 +41,7 @@ __all__ = [
     "table_structure_decision", "formula_decision", "doclang_decision",
     "image_decision", "code_decision", "pipeline_decision",
     "section_decision", "page_decision", "archive_decision",
+    "backend_kind_decision", "doc_item_label_decision", "picture_decision",
     "DoclingReview", "review_docling_code", "format_review",
 ]
 
@@ -433,6 +434,57 @@ def archive_decision(archived: bool) -> Dict[str, object]:
                 "reason": "archive input read with limits; the untrusted archive is bounded"}
     return {"archived": False,
             "reason": "non-archive input; no archive limits are applied"}
+
+
+def backend_kind_decision(backend: str) -> str:
+    """Decide the Docling backend kind.
+
+    Mirrors Docling's backends: a document is parsed via a backend
+    (AFP, AsciiDoc, BoxNote, Calendar, CSV, DoclingParse, and more).
+
+    Args:
+        backend: the backend description.
+
+    Returns:
+        The lowercased backend name, or ``default`` if unspecified.
+    """
+    b = str(backend or "").strip().lower()
+    return b if b else "default"
+
+
+def doc_item_label_decision(label: str) -> str:
+    """Decide the Docling doc-item-label decision.
+
+    Mirrors Docling's document: each DocItem carries a DocItemLabel
+    (text, section-header, table, picture, and more) classifying it.
+
+    Args:
+        label: the doc-item label description.
+
+    Returns:
+        The lowercased label, or ``text`` if unspecified.
+    """
+    l = str(label or "").strip().lower()
+    return l if l else "text"
+
+
+def picture_decision(picture: bool) -> Dict[str, object]:
+    """Decide the Docling picture decision.
+
+    Mirrors Docling's document: a PictureItem is a document item that
+    holds an image and its associated metadata.
+
+    Args:
+        picture: whether the item is a picture.
+
+    Returns:
+        A dict: ``{"picture", "reason"}``.
+    """
+    if picture:
+        return {"picture": True,
+                "reason": "picture item; it holds an image and its metadata"}
+    return {"picture": False,
+            "reason": "not a picture item; it is text, table, or another item"}
 
 
 # --- review -------------------------------------------------------------

@@ -46,6 +46,7 @@ __all__ = [
     "grader_kind_decision", "baseline_decision", "regression_decision",
     "contains_mode_decision", "ignore_case_decision", "normalization_decision",
     "output_check_kind_decision",
+    "grader_plugin_decision", "classifier_assertion_decision", "agentic_grader_decision",
     "PromptfooReview", "review_promptfoo_code", "format_review",
 ]
 
@@ -489,6 +490,60 @@ def output_check_kind_decision(check: str) -> str:
     if "regex" in c or "pattern" in c:
         return "regex"
     return "text"
+
+
+def grader_plugin_decision(plugin: str) -> str:
+    """Decide the Promptfoo grader-plugin decision.
+
+    Mirrors Promptfoo's graders: graders are implemented as plugins
+    (bias, bola, memory-poisoning, coding-agent graders, and more).
+
+    Args:
+        plugin: the grader plugin description.
+
+    Returns:
+        The lowercased plugin name, or ``custom`` if unspecified.
+    """
+    p = str(plugin or "").strip().lower()
+    return p if p else "custom"
+
+
+def classifier_assertion_decision(classified: bool) -> Dict[str, object]:
+    """Decide the Promptfoo classifier-assertion decision.
+
+    Mirrors Promptfoo's classifier assertion: the output is classified
+    and the assertion checks the classification against a string value.
+
+    Args:
+        classified: whether the classifier assertion is used.
+
+    Returns:
+        A dict: ``{"classified", "reason"}``.
+    """
+    if classified:
+        return {"classified": True,
+                "reason": "classifier assertion used; the output is classified and checked"}
+    return {"classified": False,
+            "reason": "classifier assertion not used; the output is not classified"}
+
+
+def agentic_grader_decision(agentic: bool) -> Dict[str, object]:
+    """Decide the Promptfoo agentic-grader decision.
+
+    Mirrors Promptfoo's agentic graders: graders that evaluate an
+    agent's behavior, such as memory-poisoning or coding-agent graders.
+
+    Args:
+        agentic: whether the grader is an agentic grader.
+
+    Returns:
+        A dict: ``{"agentic", "reason"}``.
+    """
+    if agentic:
+        return {"agentic": True,
+                "reason": "agentic grader; it evaluates an agent's behavior"}
+    return {"agentic": False,
+            "reason": "not an agentic grader; it evaluates a single output"}
 
 
 # --- review -------------------------------------------------------------
