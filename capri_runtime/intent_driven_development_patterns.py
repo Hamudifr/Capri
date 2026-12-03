@@ -22,6 +22,9 @@ __all__ = [
 "AREA_INSPECT", "AREA_DEPTH", "AREA_QUESTIONS", "AREA_CRITERIA", "AREA_RISK", "AREA_HANDOFF",
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "context_coverage", "depth_decision", "question_decision",
+    "acceptance_criterion_valid", "risk_review_required",
+    "handoff_reconciled", "business_constraint_classify",
     "IntentDrivenDevelopmentReview", "review_intent_driven_development_code", "format_review",
 ]
 
@@ -130,6 +133,212 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+# --- Executable distillations (S756 deepening) ---------------------------
+# Deterministic decision functions grounded in the ECC intent-driven-development
+# skill's operating rules. Each maps a concern in one pattern area to a computed
+# decision, so the discipline is a guard you can run rather than prose.
+
+# The technical context source categories the skill says to inspect first,
+# each with the alias keywords that count as covering it.
+_CONTEXT_CATEGORIES = {
+    "repo": ("repo", "repository"),
+    "docs": ("docs", "documentation"),
+    "schemas": ("schema", "schemas"),
+    "tests": ("test", "tests", "test infrastructure"),
+}
+
+# Risk signals that trigger a Full Acceptance Brief (security, data, migration,
+# cross-system, compliance, cost, or a requested handoff).
+_FULL_BRIEF_TRIGGERS = ("security", "privacy", "data", "migration",
+                        "cross-system", "compliance", "cost", "handoff",
+                        "ambiguous", "external")
+
+# Risk areas that require an explicit risk review / user confirmation.
+_BLOCKING_RISK_AREAS = ("security", "privacy", "data", "migration",
+                        "compatibility", "api", "cost", "external",
+                        "destructive", "compliance")
+
+# Vague terms the skill forbids in acceptance criteria without observable
+# evidence (word-boundary matched so "security" is not flagged as "secure").
+_VAGUE_TERMS = ("correctly", "securely", "fast", "intuitive", "robust", "secure")
+
+# Business/product constraint keywords that must never be inferred from code.
+_BUSINESS_KEYWORDS = ("pricing", "tier", "limit", "sla", "retention",
+                      "compliance", "regulatory", "priority", "target user",
+                      "business rule", "contractual", "quota")
+
+
+def context_coverage(inspected_sources):
+    """Assess whether context inspection covered the required technical sources.
+
+    Mirrors the skill's "inspect the repository, docs, schemas, and test
+    infrastructure first" rule.
+
+    Args:
+        inspected_sources: the context sources inspected (strings).
+
+    Returns:
+        A dict: ``{"covered", "missing", "inspected"}``.
+    """
+    inspected = {str(s).lower() for s in inspected_sources}
+    covered, missing = [], []
+    for category, aliases in _CONTEXT_CATEGORIES.items():
+        # A category is covered if any inspected source mentions any alias.
+        if any(any(alias in s for s in inspected) for alias in aliases):
+            covered.append(category)
+        else:
+            missing.append(category)
+    return {"covered": sorted(covered), "missing": sorted(missing),
+            "covered_all": not missing}
+
+
+def depth_decision(risk_signals):
+    """Choose Quick Capture or Full Acceptance Brief from the risk profile.
+
+    Mirrors the skill's "Choose The Depth": Full Brief for security, data,
+    migration, cross-system, compliance, cost, or handoff; Quick Capture for
+    low/moderate-risk changes.
+
+    Args:
+        risk_signals: the risk signals present (strings).
+
+    Returns:
+        A dict: ``{"depth", "triggers", "reason"}`` where depth is
+        ``"full_acceptance_brief"`` or ``"quick_capture"``.
+    """
+    signals = {str(s).lower() for s in risk_signals}
+    triggers = sorted(signals & set(_FULL_BRIEF_TRIGGERS))
+    if triggers:
+        return {"depth": "full_acceptance_brief", "triggers": triggers,
+                "reason": "high-impact risk signals require a full brief"}
+    return {"depth": "quick_capture", "triggers": [],
+            "reason": "low or moderate risk permits quick capture"}
+
+
+def question_decision(question, inferable=False, material=True):
+    """Decide whether a question should be asked.
+
+    Mirrors the skill's "ask only questions whose answers cannot be inferred
+    and that materially change scope or behavior."
+
+    Args:
+        question: the question text.
+        inferable: whether the answer can be inferred from context.
+        material: whether the answer materially changes scope or behavior.
+
+    Returns:
+        A dict: ``{"ask", "reason"}``.
+    """
+    if inferable:
+        return {"ask": False, "reason": "answer can be inferred from context"}
+    if not material:
+        return {"ask": False, "reason": "does not materially change scope or behavior"}
+    return {"ask": True, "reason": "answer cannot be inferred and materially changes scope"}
+
+
+def acceptance_criterion_valid(criterion):
+    """Validate an acceptance criterion against the skill's Pass/Fail rubric.
+
+    A criterion must have a scenario/starting condition, an action/trigger, an
+    expected observable result, and a named verification method, and must not
+    use vague terms without observable evidence.
+
+    Args:
+        criterion: the AC text.
+
+    Returns:
+        A dict: ``{"valid", "vague", "missing", "reason"}``.
+    """
+    c = criterion.lower()
+    has_scenario = any(k in c for k in ("scenario", "starting condition", "given ", "when "))
+    has_action = any(k in c for k in ("action", "trigger", "click", "on ", "when "))
+    has_expected = "expected" in c
+    has_verification = any(k in c for k in ("verification", "test", "check", "review",
+                                            "manual", "automated", "integration"))
+    vague = []
+    for term in _VAGUE_TERMS:
+        if re.search(r"\b" + re.escape(term) + r"\b", c):
+            vague.append(term)
+    missing = []
+    if not has_scenario:
+        missing.append("scenario")
+    if not has_action:
+        missing.append("action")
+    if not has_expected:
+        missing.append("expected")
+    if not has_verification:
+        missing.append("verification")
+    if vague:
+        return {"valid": False, "vague": vague, "missing": missing,
+                "reason": "vague terms without observable evidence"}
+    if missing:
+        return {"valid": False, "vague": [], "missing": missing,
+                "reason": "missing required parts: " + ", ".join(missing)}
+    return {"valid": True, "vague": [], "missing": [],
+            "reason": "observable and verifiable"}
+
+
+def risk_review_required(risk_signals):
+    """Decide whether a risk review / user confirmation is required.
+
+    Mirrors the skill's rule that explicit confirmation is required when an
+    unresolved decision could create material security exposure, data loss,
+    irreversible migration, contractual/API breakage, cost, or destructive action.
+
+    Args:
+        risk_signals: the risk signals present (strings).
+
+    Returns:
+        A dict: ``{"required", "risk_areas"}``.
+    """
+    signals = {str(s).lower() for s in risk_signals}
+    areas = sorted(signals & set(_BLOCKING_RISK_AREAS))
+    return {"required": bool(areas), "risk_areas": areas}
+
+
+def handoff_reconciled(claimed_complete, verified_evidence):
+    """Decide whether a handoff is reconciled against verified evidence.
+
+    Mirrors the skill's rule that verified progress must be supported by checked
+    evidence, not merely by a completion claim.
+
+    Args:
+        claimed_complete: phases claimed complete.
+        verified_evidence: phases with checked evidence.
+
+    Returns:
+        A dict: ``{"ready", "verified", "unverified"}``.
+    """
+    claimed = {str(c).lower() for c in claimed_complete}
+    verified = {str(v).lower() for v in verified_evidence}
+    unverified = sorted(claimed - verified)
+    return {"ready": not unverified,
+            "verified": sorted(claimed & verified),
+            "unverified": unverified}
+
+
+def business_constraint_classify(fact):
+    """Classify a "discovered fact" as technical or a business constraint.
+
+    Mirrors the skill's operating rule that business/product constraints must
+    be supplied by the user or a product artifact, never inferred from code.
+
+    Args:
+        fact: the discovered-fact statement.
+
+    Returns:
+        A dict: ``{"kind", "keywords", "treatment"}`` where kind is
+        ``"business_constraint"`` or ``"technical_fact"``.
+    """
+    t = str(fact).lower()
+    hit = [k for k in _BUSINESS_KEYWORDS if k in t]
+    if hit:
+        return {"kind": "business_constraint", "keywords": hit,
+                "treatment": "supplied or assumed, never inferred from code"}
+    return {"kind": "technical_fact", "keywords": [],
+            "treatment": "discoverable from repository"}
 
 
 @dataclass(frozen=True)

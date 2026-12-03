@@ -8627,9 +8627,9 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `i18n_sync_patterns` — **Domain:** Localization
 **Description:** i18n_sync_patterns core: Translating and synchronizing application JSON locale files using source-key usage, project terminology, and focused validation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
-### Intent-Driven Development (S692)
+### Intent-Driven Development (S692, deepened S756)
 **Module:** `intent_driven_development_patterns` — **Domain:** Workflow
-**Description:** intent_driven_development_patterns core: Turning ambiguous or high-impact changes into scoped, verifiable acceptance criteria before or alongside implementation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+**Description:** intent_driven_development_patterns core: Turning ambiguous or high-impact changes into scoped, verifiable acceptance criteria before or alongside implementation. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review. **S756 deepening added 7 executable distillations** (context_coverage, depth_decision, question_decision, acceptance_criterion_valid, risk_review_required, handoff_reconciled, business_constraint_classify) grounded in the ECC intent-driven-development skill's operating rules.
 
 ### Inventory Demand Planning (S693)
 **Module:** `inventory_demand_planning_patterns` — **Domain:** Supply Chain
@@ -9144,3 +9144,24 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Tests:** 41 (LangGraph) + 39 (AutoGen) + 40 (Letta) + 33 (DSPy) + 31 (OpenHands) + 43 (Inspect AI) = **227** across the six new modules, all passing.
 
 **Status:** Complete. All six repos learned, evolved, and adapted.
+
+## Batch 36 Summary (S756: in-place deepening of S692)
+
+**Scope:** Completed the deferred S756 task: **deepen S692 (Intent-Driven Development) in place**, applying the same "executable distillations" rigor as the five pillars (LangGraph/AutoGen/Letta/DSPy/OpenHands). S692 previously had only classification + anti-pattern detection; it now has deterministic decision functions. **No new module, no new registry entry** — deepened in place per the rescope.
+
+**Module:** `intent_driven_development_patterns.py` (S692, deepened): the existing 6 areas / 6 idioms / 6 anti-patterns / review are unchanged; **7 new executable distillations** added, one per area plus the distinctive business-constraint rule:
+- `context_coverage(inspected_sources)` — did inspection cover repo/docs/schemas/tests?
+- `depth_decision(risk_signals)` — Quick Capture vs Full Acceptance Brief from the risk profile.
+- `question_decision(question, inferable, material)` — ask only non-inferable, material questions.
+- `acceptance_criterion_valid(criterion)` — validate an AC against the Pass/Fail rubric (scenario/action/expected/verification + no vague terms).
+- `risk_review_required(risk_signals)` — is a risk review / user confirmation required?
+- `handoff_reconciled(claimed_complete, verified_evidence)` — is progress backed by checked evidence, not mere claims?
+- `business_constraint_classify(fact)` — technical fact vs business constraint (never inferred from code).
+
+**Tests:** `test_intent_driven_development_patterns.py` **14 → 32 PASS** (18 new distillation tests).
+
+**Registry:** unchanged at **459/460** (deepening in place — no new entry, per rescope).
+
+**Source:** `skills/ecc/intent-driven-development/SKILL.md` (already preserved; the deepening is grounded in its operating rules and Pass/Fail rubric).
+
+**Docs:** this batch's S692 update + Batch 36 Summary; `docs/LEARNINGS.md` LL-252.

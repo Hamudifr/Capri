@@ -83,3 +83,130 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['specification turned into unnecessary ceremony instead of useful criteria', 'acceptance criteria written that cannot be verified or tested', 'questions asked whose answers can be inferred from context', 'questions asked before inspecting the available context', 'risk review skipped for high-impact security data or migration changes', 'handoff prepared without reconciling the current issue state'])
     review = m.review_intent_driven_development_code(code)
     assert set(review.anti_patterns) == {'no_risk_review', 'skip_context', 'ceremony', 'stale_handoff', 'over_asking', 'unverifiable_ac'}
+
+
+# --- S756 deepening: executable distillations -------------------------------
+
+def test_context_coverage_complete():
+    result = m.context_coverage(["repo", "docs", "schemas", "test infrastructure"])
+    # Every required source category is matched.
+    assert result["covered_all"] is True
+    assert "repo" in result["covered"]
+    assert result["missing"] == []
+
+
+def test_context_coverage_missing():
+    result = m.context_coverage(["repo"])
+    assert result["covered_all"] is False
+    assert "docs" in result["missing"]
+    assert "schemas" in result["missing"]
+
+
+def test_depth_decision_quick_capture():
+    result = m.depth_decision(["low risk", "moderate"])
+    assert result["depth"] == "quick_capture"
+    assert result["triggers"] == []
+
+
+def test_depth_decision_full_brief():
+    result = m.depth_decision(["security", "migration"])
+    assert result["depth"] == "full_acceptance_brief"
+    assert "security" in result["triggers"]
+    assert "migration" in result["triggers"]
+
+
+def test_depth_decision_handoff_trigger():
+    result = m.depth_decision(["handoff"])
+    assert result["depth"] == "full_acceptance_brief"
+    assert "handoff" in result["triggers"]
+
+
+def test_question_decision_inferable():
+    result = m.question_decision("what is the schema?", inferable=True)
+    assert result["ask"] is False
+    assert "inferred" in result["reason"]
+
+
+def test_question_decision_not_material():
+    result = m.question_decision("a preference question", inferable=False, material=False)
+    assert result["ask"] is False
+    assert "materially" in result["reason"]
+
+
+def test_question_decision_ask():
+    result = m.question_decision("what is the retention policy?", inferable=False, material=True)
+    assert result["ask"] is True
+
+
+def test_acceptance_criterion_valid_pass():
+    ac = ("AC-001: Export generates file with correct headers\n"
+          "- Scenario: authenticated user, one row visible\n"
+          "- Action: click Export CSV\n"
+          "- Expected: browser downloads file with columns [id, name]\n"
+          "- Verification: automated integration test")
+    result = m.acceptance_criterion_valid(ac)
+    assert result["valid"] is True
+    assert result["vague"] == []
+    assert result["missing"] == []
+
+
+def test_acceptance_criterion_valid_vague():
+    result = m.acceptance_criterion_valid("AC-001: The export works correctly and is secure.")
+    assert result["valid"] is False
+    assert "correctly" in result["vague"]
+    assert "secure" in result["vague"]
+
+
+def test_acceptance_criterion_valid_missing_parts():
+    result = m.acceptance_criterion_valid("AC-001: The system behaves as expected.")
+    assert result["valid"] is False
+    assert "verification" in result["missing"]
+    assert "scenario" in result["missing"]
+
+
+def test_acceptance_criterion_valid_security_not_flagged_as_vague():
+    # "security" must not be flagged as the vague term "secure".
+    ac = ("AC-001: Auth is secure\n- Scenario: user logged in\n- Action: submit\n"
+          "- Expected: token issued\n- Verification: security review")
+    result = m.acceptance_criterion_valid(ac)
+    # "secure" is still vague here, but "security" in verification is not.
+    assert "security" not in result["vague"]
+
+
+def test_risk_review_required():
+    result = m.risk_review_required(["data", "migration"])
+    assert result["required"] is True
+    assert "data" in result["risk_areas"]
+    assert "migration" in result["risk_areas"]
+
+
+def test_risk_review_not_required():
+    result = m.risk_review_required(["docs update", "typo fix"])
+    assert result["required"] is False
+    assert result["risk_areas"] == []
+
+
+def test_handoff_reconciled_ready():
+    result = m.handoff_reconciled(["phase_a", "phase_b"], ["phase_a", "phase_b"])
+    assert result["ready"] is True
+    assert result["unverified"] == []
+
+
+def test_handoff_reconciled_unverified():
+    result = m.handoff_reconciled(["phase_a", "phase_b"], ["phase_a"])
+    assert result["ready"] is False
+    assert result["unverified"] == ["phase_b"]
+    assert "phase_a" in result["verified"]
+
+
+def test_business_constraint_classify_business():
+    result = m.business_constraint_classify("Users on the free tier are limited to 100 exports per month.")
+    assert result["kind"] == "business_constraint"
+    assert "tier" in result["keywords"]
+    assert "limit" in result["keywords"]
+
+
+def test_business_constraint_classify_technical():
+    result = m.business_constraint_classify("The export reads rows from the users table.")
+    assert result["kind"] == "technical_fact"
+    assert result["keywords"] == []

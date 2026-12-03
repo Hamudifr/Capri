@@ -8548,3 +8548,28 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Protocol-based decoupling scales the control surface.** Driving heterogeneous agents over a standard protocol (ACP) means the control center gains new agent types without reimplementing the runtime — a reusable pattern for any multi-agent control surface.
 
 **Status:** Complete — S763 OpenHands (6×6 + 6 executable distillations, 31/31 tests); registry 458 → 459; source preserved in `skills/openhands/`; docs (CAPABILITIES.md S763 + Batch 34/35, LEARNINGS.md LL-251). **All six recommended repos are now deep-dived and adapted.**
+
+## LL-252 — Batch 36 (S756): Deepening S692 in Place with Executable Distillations
+
+**Date:** 2026-11-26
+**Batch:** 36 — S756 in-place deepening of S692 (Intent-Driven Development).
+
+**Scope:** The user's "learn everything / every repo" sweep closed with all six repos adapted. The one remaining deferred item was S756: deepen S692 (Intent-Driven Development, already committed) **in place**, without a new module or registry entry. S692 had classification + anti-pattern detection but lacked the **executable distillations** that the five pillars (LangGraph, AutoGen, Letta, DSPy, OpenHands) all have. This batch adds them, grounded in the ECC `intent-driven-development` skill's operating rules.
+
+### Observations
+
+1. **The skill's disciplines are naturally computable.** The ECC skill makes precise, checkable rules: choose depth from the risk profile, ask only non-inferable material questions, write ACs with scenario/action/expected/verification and no vague terms, require confirmation for blocking risks, reconcile handoffs against evidence, and never infer business constraints from code. Each maps cleanly to a deterministic decision function — the deepening is a direct transcription of the rules into executable form.
+
+2. **The acceptance-criterion validator is the highest-value distillation.** `acceptance_criterion_valid()` implements the skill's Pass/Fail rubric: it checks for the four required parts (scenario, action, expected, verification) and flags vague terms ("correctly", "securely", "fast", "intuitive", "robust", "secure") via word-boundary matching — so "security" is not falsely flagged as the vague "secure". This turns a prose rubric into a guard.
+
+3. **The business-constraint rule is a distinctive, testable discipline.** The skill's operating rule #2 forbids inferring product/business constraints (pricing, tiers, SLAs, retention, compliance, priority, target users) from code. `business_constraint_classify()` encodes the keyword distinction between technical facts (discoverable) and business constraints (must be supplied/assumed) — the kind of silent-bug guard that prevents a whole class of wrong assumptions.
+
+### Lessons
+
+1. **Deepening in place is the right shape when a module already exists.** Rather than a new module, adding executable distillations to the existing S692 keeps the registry clean and makes the module consistent with the pillars. The rescope ("do NOT create a new module/registry entry") was correct — the value is in the distillations, not a new slot.
+
+2. **A Pass/Fail rubric is a distillation opportunity.** When a skill defines explicit pass/fail criteria, transcribing them into a validator function is high-leverage: it makes the rubric runnable and testable, not just documented.
+
+3. **Word-boundary matching prevents false positives in keyword validators.** Naive substring matching flags "security" as the vague "secure"; word-boundary regex keeps the validator precise. Deterministic distillations must handle the near-miss cases, not just the happy path.
+
+**Status:** Complete — S756 deepening of S692 (6×6 + 7 executable distillations, 14 → 32 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/ecc/intent-driven-development/SKILL.md`; docs (CAPABILITIES.md S692 update + Batch 36, LEARNINGS.md LL-252).
