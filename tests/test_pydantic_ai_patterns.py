@@ -1,0 +1,158 @@
+"""Tests for the Pydantic AI patterns core (S770)."""
+import pytest
+
+import capri_runtime.pydantic_ai_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_TOOLS, m.AREA_OUTPUT, m.AREA_RETRIES,
+        m.AREA_FALLBACK, m.AREA_SIGNATURE, m.AREA_DURABLE,
+    }
+
+
+def test_classify_pattern_area_fallback():
+    assert m.classify_pattern_area("how should I set a model fallback chain?") == m.AREA_FALLBACK
+
+
+def test_classify_pattern_area_durable():
+    assert m.classify_pattern_area("make this run resumable after a crash") == m.AREA_DURABLE
+
+
+def test_classify_pattern_area_retries():
+    assert m.classify_pattern_area("set a retry budget with backoff") == m.AREA_RETRIES
+
+
+def test_classify_pattern_area_output():
+    assert m.classify_pattern_area("pick an output mode for structured results") == m.AREA_OUTPUT
+
+
+def test_classify_pattern_area_signature():
+    assert m.classify_pattern_area("generate a function signature from json schema") == m.AREA_SIGNATURE
+
+
+def test_classify_pattern_area_tools_default():
+    assert m.classify_pattern_area("a tool with RunContext") == m.AREA_TOOLS
+    assert m.classify_pattern_area("anything unclassified") == m.AREA_TOOLS
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_FALLBACK) == m.IDIOMS[m.AREA_FALLBACK]
+
+
+def test_detect_anti_pattern_fallback_missing():
+    hits = m.detect_anti_pattern("a model call with no fallback chain fails the run")
+    assert "fallback_missing" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a fallback chain configured with fallback_on")
+    assert "fallback_missing" not in hits
+
+
+def test_detect_anti_pattern_retry_unbounded():
+    hits = m.detect_anti_pattern("retry with no budget loops forever")
+    assert "retry_unbounded" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern("a typed tool with a docstring and bounded retry budget")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_tool_kind_runcontext():
+    assert m.tool_kind("def f(ctx: RunContext, x: str)") == "runcontext"
+
+
+def test_tool_kind_output():
+    assert m.tool_kind("ToolOutput(max_retries=3)") == "output"
+
+
+def test_tool_kind_mcp():
+    assert m.tool_kind("an mcp tool") == "mcp"
+
+
+def test_tool_kind_function():
+    assert m.tool_kind("@tool def f(x): ...") == "function"
+
+
+def test_output_mode_native():
+    result = m.output_mode_decision("TypedDict")
+    assert result["mode"] == "native"
+
+
+def test_output_mode_text():
+    result = m.output_mode_decision("str")
+    assert result["mode"] == "text"
+
+
+def test_output_mode_tool():
+    result = m.output_mode_decision("tool output")
+    assert result["mode"] == "tool"
+
+
+def test_retry_budget_bounded():
+    result = m.retry_budget(3, 2)
+    assert result["bounded"] is True
+    assert result["tools"] == 3
+    assert result["output"] == 2
+
+
+def test_retry_budget_unbounded():
+    result = m.retry_budget(99, 2)
+    assert result["bounded"] is False
+
+
+def test_fallback_chain():
+    result = m.fallback_chain_decision(["gpt", "claude"], ["ModelAPIError"])
+    assert result["primary"] == "gpt"
+    assert result["fallbacks"] == ["claude"]
+    assert result["has_predicates"] is True
+    assert result["exhausted_raises"] is True
+
+
+def test_fallback_chain_none():
+    result = m.fallback_chain_decision([])
+    assert result["primary"] is None
+    assert result["has_predicates"] is False
+
+
+def test_signature_type_expr_literal():
+    assert m.signature_type_expr("Literal['a','b']") == "literal"
+
+
+def test_signature_type_expr_generic():
+    assert m.signature_type_expr("list[int]") == "generic"
+
+
+def test_signature_type_expr_union():
+    assert m.signature_type_expr("int | str") == "union"
+
+
+def test_signature_type_expr_simple():
+    assert m.signature_type_expr("str") == "simple"
+
+
+def test_durable_backend_temporal():
+    result = m.durable_backend_decision("must survive crashes")
+    assert result["needs_backend"] is True
+    assert result["backend"] == "temporal"
+
+
+def test_durable_backend_none():
+    result = m.durable_backend_decision("short-lived")
+    assert result["needs_backend"] is False
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_pydantic_ai_code("set a model fallback chain")
+    assert review.area == m.AREA_FALLBACK
+    text = m.format_review(review)
+    assert "fallback" in text
+    assert "idiom" in text

@@ -8683,3 +8683,17 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **The in-place deepening pattern is now proven seven times (S756→S692, S764→S760, S765→S761, S766→S762, S767→S763, S768→S759, S769→S758).** All seven keep the registry unchanged. All six recommended repos are now both deep-dived and deepened in place, and the registry remains at 459/460 with headroom.
 
 **Status:** Complete — S769 deepening of S758 Inspect AI (6 areas + 9 executable distillations, 43 → 52 tests); registry unchanged at 459/460 (in-place, no new entry); source `skills/inspect-ai/scoring-policy.qmd`, `tasks.qmd`; docs (CAPABILITIES.md Inspect AI update + Batch 42, LEARNINGS.md LL-258).
+
+## LL-259 — Batch 43 (S770): Pydantic AI and the Expanded Capability Programme
+
+**What was done:** Deep-dived **pydantic/pydantic-ai** (MIT) — the typed agent framework — as the first repo of the **expanded Capri capability-research programme**. The user directed adapting *every* repo the Capri research doc recommended ("every capabilities everything, don't limit yourself"), which extends the earlier six-repo sweep across Intelligence, Memory, Evaluation, Interoperability, Execution, Observability and Skills. To make this possible without limiting the ecosystem, the capability-registry cap was raised from 460 to 600 (commit `fb353e3`); the registry is no longer the binding constraint.
+
+**The module:** `pydantic_ai_patterns.py` (S770) — 6 areas, 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `tool_kind()` (function/output/mcp/runcontext), `output_mode_decision()` (text/tool/native/prompted), `retry_budget()` (bounded per-category), `fallback_chain_decision()` (primary/fallbacks/predicates/exhaustion), `signature_type_expr()` (simple/literal/generic/union), `durable_backend_decision()` (temporal/prefect/hatchet/dbos). 30/30 tests. Registry 459 → 460.
+
+**Key takeaways:**
+
+1. **A registry cap is a self-imposed limit, not a physical one.** When the user's direction is unambiguously "adapt everything, don't limit yourself," a hard capability cap becomes the thing to evolve rather than a wall to stop at. Raising `_MAX_CAPABILITIES` to 600 removed the constraint and let the programme proceed at full scope — the cap should bound sloppiness, not ambition.
+2. **Typed-interface disciplines are a strong distillation class.** Pydantic AI's `RunContext` dependency injection, `ModelRetry` argument correction, and typed output modes are all "decide the contract" decisions — exactly the shape the in-place/net-new pattern-module machinery handles well.
+3. **Fallback chains are a recurring, high-value pattern.** `fallback_chain_decision()` encodes the primary/fallbacks/predicates/exhaustion contract — the same "reuse/failure contract" family as AutoGen's termination-reuse (S764) and Letta's revision contract (S765). These sharp edge-case contracts keep proving cheap and high-value.
+
+**Status:** Complete — S770 Pydantic AI (6 areas + 6 distillations, 30/30 tests); registry 459 → 460 (cap raised 460 → 600 in `fb353e3`); source `skills/pydantic_ai/`; docs (CAPABILITIES.md S770 + Batch 43, LEARNINGS.md LL-259). The expanded Capri research programme continues with the remaining repos.

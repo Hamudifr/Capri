@@ -9205,6 +9205,24 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's OpenHands section update above; `docs/LEARNINGS.md` LL-256.
 
+## Batch 43 Summary (S770: Pydantic AI — expanded Capri research programme)
+
+**Scope:** Deep-dived **pydantic/pydantic-ai** (MIT) — the typed agent framework — as the first of the **expanded Capri capability-research programme** (Intelligence, Memory, Evaluation, Interoperability, Execution, Observability, Skills). This programme extends the earlier six-repo sweep with every additional repo the Capri research doc recommended. Pydantic AI's reusable substance is a **typed agent discipline**: typed tool interfaces with `RunContext` dependency access and `ModelRetry` argument correction, structured output modes (text/tool/native/prompted), per-category retry budgets, model fallback chains with failure predicates, generated function signatures, and durable-execution backends. Adapted as S770.
+
+**Module:** `pydantic_ai_patterns.py` (new, S770): 6 areas (tools, output, retries, fallback, signature, durable), 6 idioms, 6 anti-patterns (untyped_tool, output_untyped, retry_unbounded, fallback_missing, signature_opaque, durable_unselected), 6 classify signals, 6 CONCERNS — plus executable distillations: `tool_kind()` (function/output/mcp/runcontext), `output_mode_decision()` (text/tool/native/prompted), `retry_budget()` (per-category bounded budget), `fallback_chain_decision()` (primary/fallbacks/predicates/exhaustion), `signature_type_expr()` (simple/literal/generic/union), `durable_backend_decision()` (temporal/prefect/hatchet/dbos).
+
+**Tests:** `test_pydantic_ai_patterns.py` **30/30 PASS**.
+
+**Registry:** `capability_registry.py` 459 → **460** (net-new Pydantic AI entry). The registry cap was raised from 460 to **600** (commit `fb353e3`) to accommodate the full expanded research programme without limiting the ecosystem.
+
+**Source preserved:** `skills/pydantic_ai/` — tools.py, output.py, retries.py, _fallback.py, function_signature.py, README (verbatim, MIT). Engine not reproduced.
+
+**Docs:** this batch's S770 section above; `docs/LEARNINGS.md` LL-259.
+
+### Pydantic AI (S770)
+**Module:** `pydantic_ai_patterns` — **Domain:** Agents
+**Description:** pydantic_ai_patterns core: Typed agent framework discipline — typed tool interfaces with RunContext dependency access and ModelRetry argument correction, structured output modes (text/tool/native/prompted), per-category retry budgets, model fallback chains with failure predicates, generated function signatures, and durable-execution backends. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.
