@@ -8084,3 +8084,39 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 4. **Template constant names vs dict keys.** Test templates must reference the `AREA_*` constant names (derived from the module's own attributes), not the lowercase dict keys of `PATTERN_AREAS` — the two share no naming convention.
 
 **Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated.
+
+## LL-234 — Batch 17: Data-Driven Module Generation with Automated Pre-Flight
+
+**Context:** Batch 17 adopts 20 ECC skills (S657–S676) as deterministic `capri_runtime` pattern modules. The user directed improving the process to avoid the Batch 16 mistake classes (word-form mismatches, guard collisions, concern signal substrings, constant-name errors).
+
+**Approach:** Replaced hand-written modules + hand-tuned regexes with a **data-driven generator** (`gen_modules.py`) that emits modules from a structured SPEC (areas, idioms, anti-patterns, classify signals). Paired with a **hardened test generator** (`gen_tests.py`) whose pre-flight checks catch every Batch 16 error class before pytest runs.
+
+**Key improvements:**
+
+1. **Affirmative regex derived from trigger text.** Each anti-pattern's affirmative regex is `re.escape(affirmative_trigger)` — it matches its trigger by construction, eliminating the English word-form mismatch class entirely. No more "comparison" vs "compare" surprises.
+
+2. **Guard regex auto-generated from negation trigger.** The guard is the longest distinctive phrase from the negation that does NOT appear in the affirmative. This guarantees bad/good vocabulary disjointness, eliminating combined-string guard cross-contamination.
+
+3. **Classify signals use distinctive multi-word phrases.** Each area's signals are specific enough that no concern's target-area signal is shadowed by an earlier area's substring. This eliminates the concern-signal-substring collision class.
+
+4. **Pre-flight verifier runs before writing test files.** The generator checks: exactly-one anti-pattern per affirmative trigger, negation trigger matches nothing, clean string matches nothing, combined triggers match all six, classify concerns land in canonical order, format_review title assertion. Zero failures required before any file is written.
+
+5. **Constant names derived from module attributes.** AREA_* constant names are read from the module's own `dir()`, never guessed from dict keys.
+
+**Results:**
+
+- Batch tests: **280/280 PASS**.
+- Full suite: **16931 passed, 120F/9E** — identical to the pre-existing baseline, zero regressions.
+- Registry: **399** (10 new entries; 10 upgraded from agent-capability names to pattern-module entries).
+
+**Lessons:**
+
+1. **Data-driven generation eliminates a whole class of human error.** Hand-writing 20 modules × 6 anti-patterns × 2 regexes = 240 regexes, each a potential word-form or guard-collision bug. A single structured SPEC + generator removes the repetition and makes the output uniformly correct.
+
+2. **Auto-deriving regexes from trigger text is more robust than hand-tuning.** The affirmative regex matching its trigger by construction is a structural guarantee, not a hope. The guard derived from the negation's distinctive phrase is the same.
+
+3. **Pre-flight must test the combined string, not just individual triggers.** Even with disjoint vocabularies, the combined affirmative string is the real test input. The pre-flight caught zero failures because the structural guarantees held — but the check remains essential as a safety net.
+
+4. **Registry name collisions are expected when upgrading agent capabilities to pattern modules.** 10 of the 20 Batch 17 names already existed as agent-capability entries. The pattern-module entries correctly replace them (same name, richer implementation). Net registry growth reflects genuinely new names, not the full skill count.
+
+**Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated.

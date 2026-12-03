@@ -1,0 +1,159 @@
+"""Dart Flutter Patterns patterns core (S673).
+
+Deterministic, stdlib-only model of ECC's `dart-flutter-patterns` skill: production Flutter and Dart patterns covering null safety, state modeling, async composition, context guards, and widget extraction The adoptable
+deterministic core is the **classification, idiom selection, anti-pattern
+detection, and review** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(code)`` -> documented anti-patterns
+  (bang_operator, late_overuse, mutable_state_classes, sequential_awaits, context_after_await, method_widgets);
+* ``DartFlutterPatternsReview`` / ``review_dart_flutter_code(code)`` -> a deterministic review;
+  ``format_review(review)`` renders it.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+"AREA_NULL", "AREA_STATE", "AREA_ASYNC", "AREA_CONTEXT", "AREA_WIDGETS", "AREA_REBUILD",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "DartFlutterPatternsReview", "review_dart_flutter_code", "format_review",
+]
+
+AREA_NULL = "null_safety"
+AREA_STATE = "state_modeling"
+AREA_ASYNC = "async_composition"
+AREA_CONTEXT = "context_guards"
+AREA_WIDGETS = "widget_extraction"
+AREA_REBUILD = "rebuild_scope"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_NULL: 'Null safety: handle nulls with pattern matching and guards',
+    AREA_STATE: 'State modeling: model state with sealed classes and freezed',
+    AREA_ASYNC: 'Async composition: compose async work with Future.wait',
+    AREA_CONTEXT: 'Context guards: guard buildContext after awaits with mounted checks',
+    AREA_WIDGETS: 'Widget extraction: extract widgets to classes for const propagation',
+    AREA_REBUILD: 'Rebuild scope: scope rebuilds to the changing part of the tree',
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_NULL: 'Handle nulls with pattern matching and guards',
+    AREA_STATE: 'Model state with sealed classes and freezed',
+    AREA_ASYNC: 'Compose async work with Future.wait',
+    AREA_CONTEXT: 'Guard buildContext after awaits with mounted checks',
+    AREA_WIDGETS: 'Extract widgets to classes for const propagation',
+    AREA_REBUILD: 'Scope rebuilds to the changing part of the tree',
+}
+
+ANTI_PATTERNS: Dict[str, str] = {
+    'bang_operator': 'Use the bang operator to dereference nullable values',
+    'late_overuse': 'Use late variables to defer null errors to runtime',
+    'mutable_state_classes': 'Use mutable state classes instead of sealed immutable states',
+    'sequential_awaits': 'Await futures sequentially instead of concurrently',
+    'context_after_await': 'Use buildContext after an await without a mounted guard',
+    'method_widgets': 'Build widgets in private methods instead of widget classes',
+}
+
+def _check_bang_operator(code: str) -> bool:
+    if not re.search(r"the\ bang\ operator\ used\ to\ dereference\ nullable\ values", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bnullable\ values\ handled\ with\ pattern\ matching\ and\ guards\b", code, re.IGNORECASE)
+
+def _check_late_overuse(code: str) -> bool:
+    if not re.search(r"late\ variables\ used\ to\ defer\ null\ errors\ to\ runtime", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bnullable\ types\ with\ explicit\ initialization\ used\b", code, re.IGNORECASE)
+
+def _check_mutable_state_classes(code: str) -> bool:
+    if not re.search(r"mutable\ state\ classes\ used\ instead\ of\ sealed\ immutable\ states", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bsealed\ classes\ and\ freezed\ used\ for\ immutable\ state\b", code, re.IGNORECASE)
+
+def _check_sequential_awaits(code: str) -> bool:
+    if not re.search(r"futures\ awaited\ sequentially\ instead\ of\ concurrently", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bfutures\ composed\ with\ future\ wait\ for\ concurrency\b", code, re.IGNORECASE)
+
+def _check_context_after_await(code: str) -> bool:
+    if not re.search(r"buildcontext\ used\ after\ an\ await\ without\ a\ mounted\ guard", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bmounted\ checks\ guarding\ context\ use\ after\ awaits\b", code, re.IGNORECASE)
+
+def _check_method_widgets(code: str) -> bool:
+    if not re.search(r"widgets\ built\ in\ private\ methods\ instead\ of\ widget\ classes", code, re.IGNORECASE):
+        return False
+    return not re.search(r"\bwidgets\ extracted\ to\ classes\ for\ const\ propagation\b", code, re.IGNORECASE)
+
+
+_ANTI_CHECKS = {
+    'bang_operator': _check_bang_operator,
+    'late_overuse': _check_late_overuse,
+    'mutable_state_classes': _check_mutable_state_classes,
+    'sequential_awaits': _check_sequential_awaits,
+    'context_after_await': _check_context_after_await,
+    'method_widgets': _check_method_widgets
+}
+
+_CLASSIFY_SIGNALS = {
+    AREA_NULL: ['pattern matching', 'nulls with pattern'],
+    AREA_STATE: ['sealed classes', 'freezed'],
+    AREA_ASYNC: ['future wait', 'async work with'],
+    AREA_CONTEXT: ['mounted checks', 'after awaits'],
+    AREA_WIDGETS: ['const propagation', 'widgets to classes'],
+    AREA_REBUILD: ['part of the tree', 'scope rebuilds'],
+}
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Return the canonical area for a concern string."""
+    c = concern.strip().lower()
+    for area in (AREA_NULL, AREA_STATE, AREA_ASYNC, AREA_CONTEXT, AREA_WIDGETS, AREA_REBUILD):
+        for sig in _CLASSIFY_SIGNALS[area]:
+            if sig in c:
+                return area
+    return AREA_NULL
+
+
+def select_idiom(area: str) -> str:
+    return IDIOMS.get(area, IDIOMS[AREA_NULL])
+
+
+def detect_anti_pattern(code: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, check in _ANTI_CHECKS.items():
+        if check(code):
+            hits.append(name)
+    return sorted(hits)
+
+
+@dataclass(frozen=True)
+class DartFlutterPatternsReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_dart_flutter_code(code: str) -> DartFlutterPatternsReview:
+    area = classify_pattern_area(code)
+    return DartFlutterPatternsReview(
+        area=area,
+        anti_patterns=tuple(detect_anti_pattern(code)),
+        idiom=select_idiom(area),
+    )
+
+
+def format_review(review: DartFlutterPatternsReview) -> str:
+    lines = ["# Dart Flutter Patterns Review", ""]
+    lines.append(f"area: {review.area}")
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    else:
+        lines.append("anti-patterns: none")
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

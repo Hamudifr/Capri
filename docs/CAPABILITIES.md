@@ -8134,3 +8134,436 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** `capability_registry.py` grew from 372 to **389**.
 
 **Docs:** this batch's S640–S656 sections above; `docs/LEARNINGS.md` LL-233.
+
+## S657 — Agent Sort
+
+**Skill:** `agent-sort`
+
+**What it adopts:** a deterministic classification of a repo's agents, skills, hooks, and rules into daily-loaded and library buckets with a stack-verified install plan.
+
+**Pattern areas:**
+
+**inventory** — Inventory: list agents, skills, hooks, rules, and commands and their source before classifying
+
+**classification** — Classification: assign each item to daily or library using repo and lockfile evidence
+
+**stack_match** — Stack match: verify each hook or rule is compatible with the repo's actual stack
+
+**install_plan** — Install plan: build the ordered install plan from the classification
+
+**library_router** — Library router: the optional search-based access layer for library items
+
+**verify_plan** — Verify plan: re-run the classification against the live repo stack to catch drift
+
+**Implementation:** `capri_runtime/agent_sort_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_agent_sort_patterns.py`.
+## S658 — AI Regression Testing
+
+**Skill:** `ai-regression-testing`
+
+**What it adopts:** structured regression testing for AI features that combines output assertions with execution-path coverage and handles model drift.
+
+**Pattern areas:**
+
+**golden_outputs** — Golden outputs: pin expected outputs for known inputs as regression fixtures
+
+**execution_paths** — Execution paths: assert the route, prompt, or tool calls the model takes
+
+**flakiness** — Flakiness: detect, quarantine, and fix non-deterministic tests
+
+**model_drift** — Model drift: pin model versions and detect when a fixture depends on a version
+
+**regression_suite** — Regression suite: run a bounded, ordered suite before claiming coverage
+
+**coverage_claim** — Coverage claim: only assert coverage after the suite actually ran
+
+**Implementation:** `capri_runtime/ai_regression_testing_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_ai_regression_testing_patterns.py`.
+## S659 — Architecture Decision Records
+
+**Skill:** `architecture-decision-records`
+
+**What it adopts:** short, human-readable decision records that capture context, the decision, alternatives, and consequences with an indexed, dated lifecycle.
+
+**Pattern areas:**
+
+**when_to_record** — When to record: decide if a decision is architectural enough to warrant an ADR
+
+**context_and_decision** — Context and decision: state the problem and the chosen decision briefly
+
+**alternatives** — Alternatives: list the options considered and why they were rejected
+
+**numbering** — Numbering: assign the next ADR number from existing files
+
+**index_update** — Index update: keep the ADR index in sync after writing
+
+**lifecycle** — Lifecycle: supersede, link, and date-stamp ADRs over time
+
+**Implementation:** `capri_runtime/architecture_decision_records_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_architecture_decision_records_patterns.py`.
+## S660 — Backend Patterns
+
+**Skill:** `backend-patterns`
+
+**What it adopts:** production backend service structure covering resource-oriented REST, repository and service layers, middleware, query optimization, and caching.
+
+**Pattern areas:**
+
+**resource_endpoints** — Resource endpoints: structure REST routes around resources and collections
+
+**repository_layer** — Repository layer: abstract data access away from the API
+
+**service_layer** — Service layer: hold business logic outside handlers
+
+**middleware** — Middleware: wrap handlers for auth, logging, and error handling
+
+**query_optimization** — Query optimization: batch fetches and select only needed columns
+
+**caching** — Caching: add cache-aside with invalidation on mutation
+
+**Implementation:** `capri_runtime/backend_patterns_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_backend_patterns_patterns.py`.
+## S661 — Canary Watch
+
+**Skill:** `canary-watch`
+
+**What it adopts:** post-deploy canary monitoring that watches status codes, console errors, network health, performance, and static assets against a pre-deploy baseline.
+
+**Pattern areas:**
+
+**http_status** — HTTP status: watch status codes and error rates against a baseline
+
+**console_errors** — Console errors: count and report JavaScript console errors
+
+**network_health** — Network health: check API and network failures during the watch
+
+**performance** — Performance: measure LCP, CLS, and latency against thresholds
+
+**static_assets** — Static assets: verify content and asset loading
+
+**sse_heartbeat** — SSE heartbeat: check stream heartbeat latency and disconnects
+
+**Implementation:** `capri_runtime/canary_watch_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_canary_watch_patterns.py`.
+## S662 — Change Impact
+
+**Skill:** `change-impact`
+
+**What it adopts:** evidence-backed impact analysis before a change and alignment of the planned impact with the actual diff after implementation.
+
+**Pattern areas:**
+
+**code_paths** — Code paths: prove entry points, callers, and consumers from real imports
+
+**data_schema** — Data and schema: map schemas, migrations, serialization, and caches
+
+**interfaces** — Interfaces: identify API, message, and file-format consumers and providers
+
+**routing_rules** — Routing rules: route durable decisions to ADRs and contracts
+
+**diff_alignment** — Diff alignment: compare the actual diff with the planned impact
+
+**risk_report** — Risk report: report scope drift, unverified consumers, and remaining risk
+
+**Implementation:** `capri_runtime/change_impact_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_change_impact_patterns.py`.
+## S663 — Cisco IOS Patterns
+
+**Skill:** `cisco-ios-patterns`
+
+**What it adopts:** safe IOS configuration workflow covering change windows, ACLs, VLANs, routing, interface hygiene, and verification with read-only show commands.
+
+**Pattern areas:**
+
+**read_only_show** — Read-only show: capture current state with read-only show commands
+
+**candidate_diff** — Candidate diff: review the exact candidate config before applying
+
+**wildcard_masks** — Wildcard masks: use wildcard masks in ACL and routing statements
+
+**acl_placement** — ACL placement: check ACL direction and interface placement
+
+**interface_hygiene** — Interface hygiene: clear descriptions, switchport mode, native VLAN
+
+**change_window** — Change window: run before/after verification in the change window
+
+**Implementation:** `capri_runtime/cisco_ios_patterns_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_cisco_ios_patterns_patterns.py`.
+## S664 — Click Path Audit
+
+**Skill:** `click-path-audit`
+
+**What it adopts:** auditing every button and handler in a web app for sequential undo, async races, stale closures, dead paths, and label-to-state mismatches.
+
+**Pattern areas:**
+
+**store_action_map** — Store action map: map every state store action and its resets
+
+**handler_trace** — Handler trace: trace each handler call in order for conflicts
+
+**sequential_undo** — Sequential undo: check for a later call undoing an earlier state change
+
+**async_race** — Async race: check async call resolution order for races
+
+**label_state** — Label to state: verify the final state matches the button label
+
+**bug_report** — Bug report: report each bug with its pattern and fix
+
+**Implementation:** `capri_runtime/click_path_audit_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_click_path_audit_patterns.py`.
+## S665 — Compose Multiplatform Patterns
+
+**Skill:** `compose-multiplatform-patterns`
+
+**What it adopts:** Jetpack Compose Multiplatform patterns for state, navigation, composable API design, recomposition, and Material 3 theming.
+
+**Pattern areas:**
+
+**ui_state** — UI state: manage state in ViewModels with StateFlow and lifecycle-aware collection
+
+**navigation** — Navigation: route with type-safe serializable routes and lambda callbacks
+
+**composable_api** — Composable API: design composables with slot-based parameters
+
+**recomposition** — Recomposition: optimize with stable types, keys, and skippable parameters
+
+**material_theming** — Material theming: apply Material 3 dynamic color and theming
+
+**lifecycle_effects** — Lifecycle effects: use launch and LaunchedEffect correctly for init
+
+**Implementation:** `capri_runtime/compose_multiplatform_patterns_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_compose_multiplatform_patterns_patterns.py`.
+## S666 — Config GC
+
+**Skill:** `config-gc`
+
+**What it adopts:** garbage collection for a Claude Code config that scans for stale items and cleans them with a human in the loop and an undo path.
+
+**Pattern areas:**
+
+**scan_channels** — Scan channels: scan skills, memory, hooks, permissions, and caches for staleness
+
+**rank_candidates** — Rank candidates: rank by confidence and present a candidate table
+
+**confirm_each** — Confirm each: confirm each candidate deletion one by one
+
+**soft_delete** — Soft delete: rename or move to trash before any real deletion
+
+**gc_log** — GC log: log every action with an undo path
+
+**report_run** — Report run: report reclaimed size and the next review date
+
+**Implementation:** `capri_runtime/config_gc_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_config_gc_patterns.py`.
+## S667 — Config Health
+
+**Skill:** `config-health`
+
+**What it adopts:** checking Claude Code configuration health across hook wiring, rule references, guard staleness, and path resolution.
+
+**Pattern areas:**
+
+**hook_wiring** — Hook wiring: audit hook references against the files on disk
+
+**rule_references** — Rule references: check that referenced rule files exist
+
+**guard_staleness** — Guard staleness: detect stale guards from the rule health log
+
+**path_resolution** — Path resolution: resolve hook paths across the audited roots
+
+**audit_output** — Audit output: report unaudited paths in the check output
+
+**drift_warning** — Drift warning: warn on config drift without blocking
+
+**Implementation:** `capri_runtime/config_health_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_config_health_patterns.py`.
+## S668 — Connections Optimizer
+
+**Skill:** `connections-optimizer`
+
+**What it adopts:** reorganizing a social network with review-first pruning, add/follow recommendations, and channel-appropriate warm outreach.
+
+**Pattern areas:**
+
+**capture_constraints** — Capture constraints: capture priorities and do-not-touch constraints
+
+**pull_inventory** — Pull inventory: pull the current following and connection inventory
+
+**score_prune** — Score prune: score prune candidates with explicit reasons
+
+**score_keep** — Score keep: score keep candidates with explicit reasons
+
+**rank_expand** — Rank expand: rank expansion candidates with warm paths
+
+**match_channel** — Match channel: match the right channel for each outreach draft
+
+**Implementation:** `capri_runtime/connections_optimizer_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_connections_optimizer_patterns.py`.
+## S669 — Content Engine
+
+**Skill:** `content-engine`
+
+**What it adopts:** an AI content engine that builds platform-native drafts from source material, a real voice profile, and a quality gate.
+
+**Pattern areas:**
+
+**identify_source** — Identify source: identify the source material before drafting
+
+**voice_profile** — Voice profile: build a voice profile from real examples
+
+**adapt_format** — Adapt format: adapt the format for each platform
+
+**strip_filler** — Strip filler: strip platform-shaped filler and slop
+
+**quality_gate** — Quality gate: run the quality gate before delivering
+
+**deliver_drafts** — Deliver drafts: return platform-native drafts with a core angle
+
+**Implementation:** `capri_runtime/content_engine_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_content_engine_patterns.py`.
+## S670 — Context Budget
+
+**Skill:** `context-budget`
+
+**What it adopts:** measuring Claude Code context overhead by routing live requests to the native meter and auditing static configuration on opt-in.
+
+**Pattern areas:**
+
+**live_meter** — Live meter: answer a live context request from the native meter
+
+**harness_routing** — Harness routing: route the request by the active harness
+
+**static_audit** — Static audit: perform the static audit only on explicit opt-in
+
+**component_classes** — Component classes: report eager overhead by component class
+
+**assumptions** — Assumptions: report assumptions and unavailable measurements
+
+**native_command** — Native command: direct the user to the native live-context command
+
+**Implementation:** `capri_runtime/context_budget_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_context_budget_patterns.py`.
+## S671 — Contract First
+
+**Skill:** `contract-first`
+
+**What it adopts:** contract-first development that defines one canonical contract per boundary, generates consumer types, and verifies provider responses.
+
+**Pattern areas:**
+
+**canonical_artifact** — Canonical artifact: choose one canonical contract artifact per boundary
+
+**consumer_jobs** — Consumer jobs: describe consumer jobs before defining the contract
+
+**define_contract** — Define contract: define the smallest useful contract with constraints
+
+**generate_types** — Generate types: generate consumer types from the contract
+
+**verify_provider** — Verify provider: verify provider responses against the contract
+
+**integrate** — Integrate: integrate by comparing both sides against the artifact
+
+**Implementation:** `capri_runtime/contract_first_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_contract_first_patterns.py`.
+## S672 — Cost-Aware LLM Pipeline
+
+**Skill:** `cost-aware-llm-pipeline`
+
+**What it adopts:** a cost-aware LLM pipeline that routes models by complexity, tracks spend immutably, retries only transient errors, caches prompts, and respects budget limits.
+
+**Pattern areas:**
+
+**model_routing** — Model routing: route the model by task complexity thresholds
+
+**spend_tracking** — Spend tracking: track cumulative spend with an immutable tracker
+
+**retry_policy** — Retry policy: retry only on transient errors with backoff
+
+**prompt_caching** — Prompt caching: cache long system prompts with cache control
+
+**budget_limit** — Budget limit: check the budget before processing a batch
+
+**pipeline_composition** — Pipeline composition: compose all four techniques in one function
+
+**Implementation:** `capri_runtime/cost_aware_llm_pipeline_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_cost_aware_llm_pipeline_patterns.py`.
+## S673 — Dart Flutter Patterns
+
+**Skill:** `dart-flutter-patterns`
+
+**What it adopts:** production Flutter and Dart patterns covering null safety, state modeling, async composition, context guards, and widget extraction.
+
+**Pattern areas:**
+
+**null_safety** — Null safety: handle nulls with pattern matching and guards
+
+**state_modeling** — State modeling: model state with sealed classes and freezed
+
+**async_composition** — Async composition: compose async work with Future.wait
+
+**context_guards** — Context guards: guard buildContext after awaits with mounted checks
+
+**widget_extraction** — Widget extraction: extract widgets to classes for const propagation
+
+**rebuild_scope** — Rebuild scope: scope rebuilds to the changing part of the tree
+
+**Implementation:** `capri_runtime/dart_flutter_patterns_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_dart_flutter_patterns_patterns.py`.
+## S674 — Database Migrations
+
+**Skill:** `database-migrations`
+
+**What it adopts:** safe database migrations across Prisma, Drizzle, Kysely, Django, and golang with expand-contract renames, concurrent indexes, and batched backfills.
+
+**Pattern areas:**
+
+**versioned_migration** — Versioned migration: express every change as a versioned migration
+
+**safe_columns** — Safe columns: add columns safely with nullable or default values
+
+**concurrent_indexes** — Concurrent indexes: create indexes concurrently on existing tables
+
+**expand_contract** — Expand and contract: rename columns with expand and contract steps
+
+**batched_backfill** — Batched backfill: batch data backfills in bounded primary-key ranges
+
+**schema_data_separation** — Schema/data separation: keep schema and data migrations separate
+
+**Implementation:** `capri_runtime/database_migrations_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_database_migrations_patterns.py`.
+## S675 — Delivery Gate
+
+**Skill:** `delivery-gate`
+
+**What it adopts:** a deterministic delivery gate on a Stop hook that checks rationalizations, learning freshness, disk space, and bounds blocks.
+
+**Pattern areas:**
+
+**rationalization_check** — Rationalization check: check rationalization patterns in the transcript tail
+
+**learning_freshness** — Learning freshness: verify learning library freshness on complex tasks
+
+**disk_space_check** — Disk space check: check disk space on every stop hook run
+
+**stop_bound** — Stop bound: bound the hook to block a stop at most once
+
+**growth_log** — Growth log: require growth-log updates on complex tasks
+
+**deterministic_gate** — Deterministic gate: keep gate checks deterministic without AI inference
+
+**Implementation:** `capri_runtime/delivery_gate_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_delivery_gate_patterns.py`.
+## S676 — Deployment Patterns
+
+**Skill:** `deployment-patterns`
+
+**What it adopts:** production deployment patterns covering strategy choice, multi-stage Dockerfiles, health checks, environment config, rollback, and readiness.
+
+**Pattern areas:**
+
+**deploy_strategy** — Deploy strategy: choose rolling, blue-green, or canary strategy
+
+**dockerfile** — Dockerfile: build a multi-stage Dockerfile for the app
+
+**health_checks** — Health checks: add health checks and readiness probes
+
+**environment_config** — Environment config: configure environment-specific settings
+
+**rollback_checklist** — Rollback checklist: prepare the rollback checklist before release
+
+**readiness_checklist** — Readiness checklist: run the production readiness checklist
+
+**Implementation:** `capri_runtime/deployment_patterns_patterns.py` — deterministic classification, idiom selection, and anti-pattern detection with a review dataclass. Tests: `tests/test_deployment_patterns_patterns.py`.
+
+## Batch 17 Summary (S657–S676)
+
+**Skills adopted:** 20 — agent-sort, ai-regression-testing, architecture-decision-records, backend-patterns, canary-watch, change-impact, cisco-ios-patterns, click-path-audit, compose-multiplatform-patterns, config-gc, config-health, connections-optimizer, content-engine, context-budget, contract-first, cost-aware-llm-pipeline, dart-flutter-patterns, database-migrations, delivery-gate, deployment-patterns.
+
+**Pattern modules:** 20 × `capri_runtime/<slug>_patterns.py`, each with 6 pattern areas, 6 idioms, 6 anti-patterns, and a deterministic review dataclass.
+
+**Tests:** 20 × `tests/test_<slug>_patterns.py` — **280/280 PASS**. Full suite: **16931 passed, 120F/9E** (pre-existing baseline, zero regressions).
+
+**Registry:** `capability_registry.py` grew from 389 to **399** (10 new entries; 10 upgraded from agent-capability names to pattern-module entries).
+
+**Docs:** this batch's S657–S676 sections above; `docs/LEARNINGS.md` LL-234.
