@@ -43,7 +43,8 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "tool_kind", "output_mode_decision", "retry_budget",
     "fallback_chain_decision", "signature_type_expr",
-    "durable_backend_decision",
+    "durable_backend_decision", "strict_mode_decision",
+    "dependency_decision", "retry_strategy_decision",
     "PydanticAIReview", "review_pydantic_ai_code", "format_review",
 ]
 
@@ -317,6 +318,68 @@ def durable_backend_decision(requirement: str) -> Dict[str, object]:
                 "reason": "durable run; DBOS backend for transactional durability"}
     return {"needs_backend": True, "backend": "temporal",
             "reason": "long-running durable run; default to the Temporal backend"}
+
+
+def strict_mode_decision(strict: bool) -> Dict[str, object]:
+    """Decide the strict-mode decision.
+
+    Mirrors Pydantic AI's strict mode: tool outputs are validated
+    strictly against the declared schema, rejecting any shape the schema
+    does not permit.
+
+    Args:
+        strict: whether strict validation is enabled.
+
+    Returns:
+        A dict: ``{"strict", "reason"}``.
+    """
+    if strict:
+        return {"strict": True,
+                "reason": "strict mode on; tool outputs validated strictly against the schema"}
+    return {"strict": False,
+            "reason": "strict mode off; tool outputs are validated leniently"}
+
+
+def dependency_decision(via_context: bool) -> Dict[str, object]:
+    """Decide the dependency-injection decision.
+
+    Mirrors Pydantic AI's ``RunContext``: dependencies (DB handles,
+    API clients, state) are injected through the context rather than
+    captured in the closure.
+
+    Args:
+        via_context: whether dependencies are injected via RunContext.
+
+    Returns:
+        A dict: ``{"injected", "reason"}``.
+    """
+    if via_context:
+        return {"injected": True,
+                "reason": "dependencies injected via RunContext; tools stay pure and testable"}
+    return {"injected": False,
+            "reason": "dependencies captured in the closure; tools are harder to test"}
+
+
+def retry_strategy_decision(strategy: str) -> str:
+    """Decide the retry wait strategy.
+
+    Mirrors Pydantic AI's retry wait strategies: ``exponential``
+    backoff, ``fixed`` wait, or ``none``.
+
+    Args:
+        strategy: the retry wait strategy description.
+
+    Returns:
+        One of ``exponential``, ``fixed``, ``none``.
+    """
+    s = str(strategy or "").strip().lower()
+    if "exponential" in s or "backoff" in s:
+        return "exponential"
+    if "fixed" in s or "constant" in s:
+        return "fixed"
+    if "none" in s or "no wait" in s:
+        return "none"
+    return "exponential"
 
 
 # --- review -------------------------------------------------------------

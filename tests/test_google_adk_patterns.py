@@ -159,3 +159,31 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "workflow" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S792) ------------------------------------
+
+def test_transfer_decision_multi():
+    result = m.transfer_decision(2)
+    assert result["transfers"] == 2
+
+
+def test_transfer_decision_none():
+    assert m.transfer_decision(0)["transfers"] == 0
+
+
+def test_subagent_decision_multi():
+    result = m.subagent_decision(3)
+    assert result["delegates"] == 3
+
+
+def test_subagent_decision_none():
+    assert m.subagent_decision(0)["delegates"] == 0
+
+
+def test_streaming_mode_streaming():
+    assert m.streaming_mode_decision("streaming") == "streaming"
+
+
+def test_streaming_mode_non_streaming():
+    assert m.streaming_mode_decision("non streaming") == "non_streaming"

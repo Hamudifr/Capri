@@ -156,3 +156,33 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "fallback" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S792) ------------------------------------
+
+def test_strict_mode_on():
+    assert m.strict_mode_decision(True)["strict"] is True
+
+
+def test_strict_mode_off():
+    assert m.strict_mode_decision(False)["strict"] is False
+
+
+def test_dependency_injected():
+    assert m.dependency_decision(True)["injected"] is True
+
+
+def test_dependency_not_injected():
+    assert m.dependency_decision(False)["injected"] is False
+
+
+def test_retry_strategy_exponential():
+    assert m.retry_strategy_decision("exponential backoff") == "exponential"
+
+
+def test_retry_strategy_fixed():
+    assert m.retry_strategy_decision("fixed wait") == "fixed"
+
+
+def test_retry_strategy_none():
+    assert m.retry_strategy_decision("none") == "none"

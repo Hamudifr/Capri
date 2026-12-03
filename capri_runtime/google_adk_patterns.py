@@ -47,6 +47,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "agent_kind", "tool_kind", "memory_service_decision",
     "retry_policy_decision", "workflow_node_kind", "eval_aggregation_decision",
+    "transfer_decision", "subagent_decision", "streaming_mode_decision",
     "GoogleADKReview", "review_google_adk_code", "format_review",
 ]
 
@@ -309,6 +310,63 @@ def eval_aggregation_decision(runs: int) -> Dict[str, object]:
     if runs <= 1:
         return {"aggregate": False, "reason": "single run; no aggregation signal, noise is mistaken for signal"}
     return {"aggregate": True, "reason": f"{runs} runs; aggregate (mean/majority) over the frozen eval set"}
+
+
+def transfer_decision(transfers: int) -> Dict[str, object]:
+    """Decide the agent-transfer (handoff) decision.
+
+    Mirrors ADK's agent transfer: a parent agent hands control to a
+    child agent via an explicit transfer, so the right specialist
+    handles the task.
+
+    Args:
+        transfers: the number of agent transfers.
+
+    Returns:
+        A dict: ``{"transfers", "reason"}``.
+    """
+    if transfers <= 0:
+        return {"transfers": 0, "reason": "no transfer; the parent agent handles the task directly"}
+    return {"transfers": transfers,
+            "reason": f"{transfers} agent transfer(s); hand control to the specialist agent"}
+
+
+def subagent_decision(delegates: int) -> Dict[str, object]:
+    """Decide the sub-agent delegation decision.
+
+    Mirrors ADK's sub-agent delegation: a parent agent delegates work
+    to sub-agents (sequential or parallel) to parallelize or specialize.
+
+    Args:
+        delegates: the number of sub-agents delegated to.
+
+    Returns:
+        A dict: ``{"delegates", "reason"}``.
+    """
+    if delegates <= 0:
+        return {"delegates": 0, "reason": "no sub-agent delegation; the agent works alone"}
+    return {"delegates": delegates,
+            "reason": f"{delegates} sub-agent(s); delegate to parallelize or specialize the work"}
+
+
+def streaming_mode_decision(mode: str) -> str:
+    """Decide the flow streaming mode.
+
+    Mirrors ADK's flow streaming modes: ``streaming`` (events streamed
+    live), ``non_streaming`` (buffered), or ``auto``.
+
+    Args:
+        mode: the streaming mode description.
+
+    Returns:
+        One of ``streaming``, ``non_streaming``, ``auto``.
+    """
+    m = str(mode or "").strip().lower()
+    if "non" in m or "buffer" in m:
+        return "non_streaming"
+    if "auto" in m:
+        return "auto"
+    return "streaming"
 
 
 # --- review -------------------------------------------------------------
