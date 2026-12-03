@@ -48,6 +48,7 @@ __all__ = [
     "vector_index_decision",
     "distillation_scope_decision", "chunk_decision", "graph_context_decision",
     "graph_schema_decision", "graph_spec_decision", "ingest_decision",
+    "query_mode_decision",
     "CogneeReview", "review_cognee_code", "format_review",
 ]
 
@@ -481,6 +482,28 @@ def ingest_decision(ingested: bool) -> Dict[str, object]:
                 "reason": "content ingested through the add+cognify path into the graph and index"}
     return {"ingested": False,
             "reason": "content not ingested; it never reaches the graph or index"}
+
+
+def query_mode_decision(mode: str) -> str:
+    """Decide the Cognee query mode.
+
+    Mirrors Cognee: a query can run in different modes (graph, vector,
+    hybrid) over the knowledge graph and index.
+
+    Args:
+        mode: the query mode description.
+
+    Returns:
+        One of ``graph``, ``vector``, ``hybrid``, or ``default``.
+    """
+    m = str(mode or "").strip().lower()
+    if "graph" in m:
+        return "graph"
+    if "vector" in m:
+        return "vector"
+    if "hybrid" in m or "both" in m:
+        return "hybrid"
+    return "default"
 
 
 # --- review -------------------------------------------------------------

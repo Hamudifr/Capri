@@ -47,6 +47,9 @@ __all__ = [
     "termination_type", "compose_termination", "speaker_strategy",
     "handoff_target", "team_topology", "message_type", "context_policy",
     "activation_group_decision", "selector_fallback", "termination_reuse_safe",
+    "stop_message_termination_decision", "handoff_target_decision", "handoff_description_decision",
+    "handoff_message_decision", "swarm_speaker_decision", "message_type_decision",
+    "group_chat_termination_decision", "handoff_tool_decision",
     "AutoGenReview", "review_autogen_code", "format_review",
 ]
 
@@ -503,6 +506,161 @@ def termination_reuse_safe(terminated, reset=False):
     if terminated and reset:
         return {"safe": True, "reason": "condition reached but reset; safe to reuse"}
     return {"safe": True, "reason": "condition not yet reached; safe to reuse"}
+
+
+def stop_message_termination_decision(stop: bool) -> Dict[str, object]:
+    """Decide the AutoGen stop-message-termination decision.
+
+    Mirrors AutoGen's ``StopMessageTermination``: the conversation
+    terminates if a StopMessage is received.
+
+    Args:
+        stop: whether a StopMessage was received.
+
+    Returns:
+        A dict: ``{"terminated", "reason"}``.
+    """
+    if stop:
+        return {"terminated": True,
+                "reason": "StopMessage received; the conversation terminates"}
+    return {"terminated": False,
+            "reason": "no StopMessage; the conversation continues"}
+
+
+def handoff_target_decision(target: str) -> Dict[str, object]:
+    """Decide the AutoGen handoff-target decision.
+
+    Mirrors AutoGen's Handoff: a handoff specifies the target agent to
+    hand control to.
+
+    Args:
+        target: the target agent name.
+
+    Returns:
+        A dict: ``{"target", "reason"}``.
+    """
+    t = str(target or "").strip()
+    if not t:
+        return {"target": "",
+                "reason": "no handoff target; the handoff is not configured"}
+    return {"target": t,
+            "reason": f"handoff targets the {t!r} agent; control is transferred to it"}
+
+
+def handoff_description_decision(has_desc: bool) -> Dict[str, object]:
+    """Decide the AutoGen handoff-description decision.
+
+    Mirrors AutoGen's Handoff: the description states the condition
+    under which the handoff happens and the target agent's ability; if
+    not provided, it is generated from the target agent's name.
+
+    Args:
+        has_desc: whether the handoff has a description.
+
+    Returns:
+        A dict: ``{"description", "reason"}``.
+    """
+    if has_desc:
+        return {"description": True,
+                "reason": "handoff has a description; it states the condition and target ability"}
+    return {"description": False,
+            "reason": "handoff lacks a description; it is generated from the target agent's name"}
+
+
+def handoff_message_decision(has_message: bool) -> Dict[str, object]:
+    """Decide the AutoGen handoff-message decision.
+
+    Mirrors AutoGen's Handoff: the message is sent to the target agent
+    and, by default, is the result for the handoff tool.
+
+    Args:
+        has_message: whether the handoff carries a message.
+
+    Returns:
+        A dict: ``{"message", "reason"}``.
+    """
+    if has_message:
+        return {"message": True,
+                "reason": "handoff carries a message; it is sent to the target agent"}
+    return {"message": False,
+            "reason": "handoff has no message; the result is generated from the target name"}
+
+
+def swarm_speaker_decision(by_handoff: bool) -> Dict[str, object]:
+    """Decide the AutoGen swarm-speaker decision.
+
+    Mirrors AutoGen's SwarmGroupChatManager: it selects the next
+    speaker based on the handoff message only.
+
+    Args:
+        by_handoff: whether the speaker is selected by handoff message.
+
+    Returns:
+        A dict: ``{"by_handoff", "reason"}``.
+    """
+    if by_handoff:
+        return {"by_handoff": True,
+                "reason": "speaker selected by handoff message; the swarm routes by handoff"}
+    return {"by_handoff": False,
+            "reason": "speaker not selected by handoff; a different selection rule is used"}
+
+
+def message_type_decision(mtype: str) -> str:
+    """Decide the AutoGen message type.
+
+    Mirrors AutoGen's messages: a message is a TextMessage,
+    HandoffMessage, or StopMessage.
+
+    Args:
+        mtype: the message type description.
+
+    Returns:
+        One of ``text``, ``handoff``, or ``stop``.
+    """
+    t = str(mtype or "").strip().lower()
+    if "handoff" in t or "transfer" in t:
+        return "handoff"
+    if "stop" in t:
+        return "stop"
+    return "text"
+
+
+def group_chat_termination_decision(terminated: bool) -> Dict[str, object]:
+    """Decide the AutoGen group-chat-termination decision.
+
+    Mirrors AutoGen's group chat: the manager can emit a
+    GroupChatTermination when the group chat should end.
+
+    Args:
+        terminated: whether the group chat is terminating.
+
+    Returns:
+        A dict: ``{"terminated", "reason"}``.
+    """
+    if terminated:
+        return {"terminated": True,
+                "reason": "group chat terminating; the manager emits a GroupChatTermination"}
+    return {"terminated": False,
+            "reason": "group chat not terminating; the manager keeps routing speakers"}
+
+
+def handoff_tool_decision(tool: bool) -> Dict[str, object]:
+    """Decide the AutoGen handoff-tool decision.
+
+    Mirrors AutoGen's Handoff: the handoff is exposed as a tool whose
+    result is the message sent to the target agent.
+
+    Args:
+        tool: whether the handoff is exposed as a tool.
+
+    Returns:
+        A dict: ``{"tool", "reason"}``.
+    """
+    if tool:
+        return {"tool": True,
+                "reason": "handoff exposed as a tool; its result is the message to the target"}
+    return {"tool": False,
+            "reason": "handoff not exposed as a tool; control is transferred without a tool call"}
 
 
 @dataclass(frozen=True)

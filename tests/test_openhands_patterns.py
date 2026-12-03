@@ -259,3 +259,45 @@ def test_repo_ref_bad():
 
 def test_repo_ref_empty():
     assert m.repo_ref_valid("")["valid"] is False
+
+
+# --- Anvil standard deepening (S800) -----------------
+
+def test_backend_kind_cloud():
+    assert m.backend_kind_decision("cloud") == "cloud"
+
+
+def test_backend_kind_local():
+    assert m.backend_kind_decision("local") == "local"
+
+
+def test_backend_auth_cookie():
+    assert m.backend_auth_decision("cookie") == "cookie"
+
+
+def test_backend_auth_apikey():
+    assert m.backend_auth_decision("api-key") == "api-key"
+
+
+def test_backend_selection():
+    assert m.backend_selection_decision(True)["selected"] is True
+
+
+def test_sandbox_status():
+    assert m.sandbox_status_decision("running")["status"] == "running"
+
+
+def test_message_role_tool():
+    assert m.message_role_decision("tool") == "tool"
+
+
+def test_message_content_image():
+    assert m.message_content_decision("image png") == "image"
+
+
+def test_agent_server():
+    assert m.agent_server_decision(True)["server"] is True
+
+
+def test_automation_backend():
+    assert m.automation_backend_decision(True)["automation"] is True

@@ -42,6 +42,10 @@ __all__ = [
     "select_scorer", "compute_metric", "headline_metric",
     "scoring_action", "check_sample", "eval_log_identity",
     "scoring_outcome", "task_complete", "metric_denominator",
+    "scorer_form_decision", "unscored_score_decision", "score_on_error_decision",
+    "retry_on_error_decision", "fail_on_error_decision", "metric_override_decision",
+    "epoch_reduction_decision", "multiple_scorers_decision", "model_graded_decision",
+    "perplexity_decision",
     "InspectAIReview", "review_inspect_ai_code", "format_review",
 ]
 
@@ -425,6 +429,205 @@ def metric_denominator(samples):
             errored += 1
     return {"denominator": scored, "scored": scored,
             "unscored": unscored, "errored": errored}
+
+
+def scorer_form_decision(form: str) -> str:
+    """Decide the Inspect AI scorer form.
+
+    Mirrors Inspect's scorer forms: a scorer extracts a specific
+    answer, applies a text similarity algorithm, uses another model to
+    grade, or applies a different rubric entirely.
+
+    Args:
+        form: the scorer form description.
+
+    Returns:
+        One of ``extract``, ``similarity``, ``model_graded``, or ``rubric``.
+    """
+    f = str(form or "").strip().lower()
+    if "similar" in f or "close" in f:
+        return "similarity"
+    if "model" in f or "grader" in f or "llm" in f:
+        return "model_graded"
+    if "rubric" in f or "format" in f or "file" in f:
+        return "rubric"
+    if "extract" in f or "answer" in f or "heuristic" in f:
+        return "extract"
+    return "extract"
+
+
+def unscored_score_decision(unscored: bool) -> Dict[str, object]:
+    """Decide the Inspect AI unscored-score decision.
+
+    Mirrors Inspect's scoring policy: ``Score.unscored()`` creates a
+    NaN score that is excluded from metrics, preserving reason and
+    explanation, with unscored counts calculated after epoch reduction.
+
+    Args:
+        unscored: whether the scorer returns Score.unscored().
+
+    Returns:
+        A dict: ``{"unscored", "reason"}``.
+    """
+    if unscored:
+        return {"unscored": True,
+                "reason": "Score.unscored(); NaN excluded from metrics, counted after epoch reduction"}
+    return {"unscored": False,
+            "reason": "verdict rendered; the score counts in the metric denominator"}
+
+
+def score_on_error_decision(enabled: bool) -> Dict[str, object]:
+    """Decide the Inspect AI score-on-error decision.
+
+    Mirrors Inspect's ``score_on_error`` run option: it runs the
+    scorer on whatever partial state was reached after a solve error
+    and counts the result in the denominator.
+
+    Args:
+        enabled: whether score_on_error is enabled.
+
+    Returns:
+        A dict: ``{"enabled", "reason"}``.
+    """
+    if enabled:
+        return {"enabled": True,
+                "reason": "score_on_error; the scorer runs on partial state and counts"}
+    return {"enabled": False,
+            "reason": "score_on_error off; errored samples stay out of the denominator"}
+
+
+def retry_on_error_decision(retry: bool) -> Dict[str, object]:
+    """Decide the Inspect AI retry-on-error decision.
+
+    Mirrors Inspect's ``retry_on_error`` setting: it controls whether
+    a sample that raises a scoring error is retried.
+
+    Args:
+        retry: whether samples are retried on error.
+
+    Returns:
+        A dict: ``{"retry", "reason"}``.
+    """
+    if retry:
+        return {"retry": True,
+                "reason": "retry_on_error; the errored sample is retried"}
+    return {"retry": False,
+            "reason": "retry_on_error off; the errored sample is not retried"}
+
+
+def fail_on_error_decision(fail: bool) -> Dict[str, object]:
+    """Decide the Inspect AI fail-on-error decision.
+
+    Mirrors Inspect's ``fail_on_error`` failure threshold: it controls
+    whether the run fails when a scoring error crosses the threshold.
+
+    Args:
+        fail: whether the run fails on error.
+
+    Returns:
+        A dict: ``{"fail", "reason"}``.
+    """
+    if fail:
+        return {"fail": True,
+                "reason": "fail_on_error; the run fails when errors cross the threshold"}
+    return {"fail": False,
+            "reason": "fail_on_error off; the run continues past errors"}
+
+
+def metric_override_decision(override: bool) -> Dict[str, object]:
+    """Decide the Inspect AI metric-override decision.
+
+    Mirrors Inspect's metrics: a Task can override a scorer's built-in
+    metrics by passing an alternate ``metrics`` list.
+
+    Args:
+        override: whether the built-in metrics are overridden.
+
+    Returns:
+        A dict: ``{"override", "reason"}``.
+    """
+    if override:
+        return {"override": True,
+                "reason": "built-in metrics overridden; a custom metrics list is used"}
+    return {"override": False,
+            "reason": "built-in metrics kept; the scorer's defaults are used"}
+
+
+def epoch_reduction_decision(reduce_epochs: bool) -> Dict[str, object]:
+    """Decide the Inspect AI epoch-reduction decision.
+
+    Mirrors Inspect's metrics: epoch reduction aggregates scores across
+    repeated samples before the metric is computed.
+
+    Args:
+        reduce_epochs: whether epochs are reduced before aggregation.
+
+    Returns:
+        A dict: ``{"reduced", "reason"}``.
+    """
+    if reduce_epochs:
+        return {"reduced": True,
+                "reason": "epochs reduced; scores are aggregated across repeated samples"}
+    return {"reduced": False,
+            "reason": "epochs not reduced; each sample is scored independently"}
+
+
+def multiple_scorers_decision(multi: bool) -> Dict[str, object]:
+    """Decide the Inspect AI multiple-scorers decision.
+
+    Mirrors Inspect's multiple scorers: several scorers can run
+    together, emitting multiple scores that are each retained and
+    reduced.
+
+    Args:
+        multi: whether multiple scorers are combined.
+
+    Returns:
+        A dict: ``{"multi", "reason"}``.
+    """
+    if multi:
+        return {"multi": True,
+                "reason": "multiple scorers combined; each emits a retained score"}
+    return {"multi": False,
+            "reason": "single scorer; one score is emitted per sample"}
+
+
+def model_graded_decision(graded: bool) -> Dict[str, object]:
+    """Decide the Inspect AI model-graded decision.
+
+    Mirrors Inspect's model-graded scorers: another model assesses
+    whether the completion satisfies the ideal answer description.
+
+    Args:
+        graded: whether the scorer is model-graded.
+
+    Returns:
+        A dict: ``{"graded", "reason"}``.
+    """
+    if graded:
+        return {"graded": True,
+                "reason": "model-graded; another model assesses the completion"}
+    return {"graded": False,
+            "reason": "not model-graded; the scorer uses heuristics or similarity"}
+
+
+def perplexity_decision(perplexity: bool) -> Dict[str, object]:
+    """Decide the Inspect AI perplexity decision.
+
+    Mirrors Inspect's perplexity scorer: it scores how well a model
+    predicts text using prompt log probabilities.
+
+    Args:
+        perplexity: whether the perplexity scorer is used.
+
+    Returns:
+        A dict: ``{"perplexity", "reason"}``.
+    """
+    if perplexity:
+        return {"perplexity": True,
+                "reason": "perplexity scorer; text is scored via prompt log probabilities"}
+    return {"perplexity": False,
+            "reason": "perplexity scorer not used; text is scored by other means"}
 
 
 @dataclass(frozen=True)

@@ -44,6 +44,10 @@ __all__ = [
     "predictor_kind", "optimizer_kind", "signature_fields",
     "field_direction", "metric_kind", "optimize_decision",
     "metric_score", "field_kind", "validation_split_decision",
+    "em_metric_decision", "f1_metric_decision", "signature_instruction_decision",
+    "input_field_decision", "output_field_decision", "lm_state_sanitize_decision",
+    "adapter_resolve_decision", "compile_optimizer_decision", "predict_caching_decision",
+    "evaluate_parallel_decision",
     "DSPyReview", "review_dspy_code", "format_review",
 ]
 
@@ -467,6 +471,201 @@ def validation_split_decision(trainset_size, has_valset, selects_on_validation):
                            "supplied; reserve a split before compiling")}
     return {"needs_valset": False,
             "reason": ("optimizer does not select on validation performance; no valset required")}
+
+
+def em_metric_decision(match: bool) -> Dict[str, object]:
+    """Decide the DSPy EM-metric decision.
+
+    Mirrors DSPy's ``EM`` metric: it computes Exact Match between a
+    prediction and reference answers, returning True if any reference
+    exactly matches after normalization.
+
+    Args:
+        match: whether the prediction exactly matches a reference.
+
+    Returns:
+        A dict: ``{"em", "reason"}``.
+    """
+    if match:
+        return {"em": True,
+                "reason": "prediction exactly matches a reference after normalization"}
+    return {"em": False,
+            "reason": "prediction does not exactly match any reference"}
+
+
+def f1_metric_decision(score: float) -> Dict[str, object]:
+    """Decide the DSPy F1-metric decision.
+
+    Mirrors DSPy's ``F1`` metric: it computes the maximum token-level
+    F1 score against reference answers, in [0.0, 1.0].
+
+    Args:
+        score: the token-level F1 score.
+
+    Returns:
+        A dict: ``{"f1", "reason"}``.
+    """
+    if score >= 1.0:
+        return {"f1": score,
+                "reason": "token-level F1 is perfect; the prediction matches a reference fully"}
+    if score <= 0.0:
+        return {"f1": score,
+                "reason": "token-level F1 is zero; the prediction shares no tokens with references"}
+    return {"f1": score,
+            "reason": f"token-level F1 is {score!r}; partial token overlap with references"}
+
+
+def signature_instruction_decision(has_instruction: bool) -> Dict[str, object]:
+    """Decide the DSPy signature-instruction decision.
+
+    Mirrors DSPy's Signature: a signature can carry instructions that
+    guide how the inputs map to outputs.
+
+    Args:
+        has_instruction: whether the signature carries instructions.
+
+    Returns:
+        A dict: ``{"instruction", "reason"}``.
+    """
+    if has_instruction:
+        return {"instruction": True,
+                "reason": "signature carries instructions; they guide the input-to-output mapping"}
+    return {"instruction": False,
+            "reason": "signature has no instructions; the mapping relies on field descriptions"}
+
+
+def input_field_decision(has_desc: bool) -> Dict[str, object]:
+    """Decide the DSPy input-field decision.
+
+    Mirrors DSPy's InputField: an input field carries a description
+    that tells the model what the input means.
+
+    Args:
+        has_desc: whether the input field has a description.
+
+    Returns:
+        A dict: ``{"input_desc", "reason"}``.
+    """
+    if has_desc:
+        return {"input_desc": True,
+                "reason": "input field has a description; the model knows what the input means"}
+    return {"input_desc": False,
+            "reason": "input field lacks a description; the model must infer its meaning"}
+
+
+def output_field_decision(has_desc: bool) -> Dict[str, object]:
+    """Decide the DSPy output-field decision.
+
+    Mirrors DSPy's OutputField: an output field carries a description
+    that tells the model what to produce.
+
+    Args:
+        has_desc: whether the output field has a description.
+
+    Returns:
+        A dict: ``{"output_desc", "reason"}``.
+    """
+    if has_desc:
+        return {"output_desc": True,
+                "reason": "output field has a description; the model knows what to produce"}
+    return {"output_desc": False,
+            "reason": "output field lacks a description; the model must infer the output"}
+
+
+def lm_state_sanitize_decision(sanitize: bool) -> Dict[str, object]:
+    """Decide the DSPy LM-state sanitization decision.
+
+    Mirrors DSPy's ``_sanitize_lm_state``: unsafe LM state keys
+    (api_base, base_url, model_list) are stripped unless explicitly
+    allowed.
+
+    Args:
+        sanitize: whether unsafe LM state keys are stripped.
+
+    Returns:
+        A dict: ``{"sanitized", "reason"}``.
+    """
+    if sanitize:
+        return {"sanitized": True,
+                "reason": "unsafe LM state keys stripped; api_base/base_url/model_list removed"}
+    return {"sanitized": False,
+            "reason": "LM state kept as-is; unsafe keys are not stripped"}
+
+
+def adapter_resolve_decision(resolved: bool) -> Dict[str, object]:
+    """Decide the DSPy adapter-resolve decision.
+
+    Mirrors DSPy's ``resolve_adapter``: the program's adapter is resolved
+    from the signature so the LM output is parsed correctly.
+
+    Args:
+        resolved: whether the adapter is resolved.
+
+    Returns:
+        A dict: ``{"adapter", "reason"}``.
+    """
+    if resolved:
+        return {"adapter": True,
+                "reason": "adapter resolved from the signature; LM output is parsed correctly"}
+    return {"adapter": False,
+            "reason": "adapter not resolved; LM output parsing is not configured"}
+
+
+def compile_optimizer_decision(compiled: bool) -> Dict[str, object]:
+    """Decide the DSPy compile-optimizer decision.
+
+    Mirrors DSPy's ``compile``: a program is compiled with an optimizer
+    that tunes its few-shot examples and prompts against a metric.
+
+    Args:
+        compiled: whether the program is compiled with an optimizer.
+
+    Returns:
+        A dict: ``{"compiled", "reason"}``.
+    """
+    if compiled:
+        return {"compiled": True,
+                "reason": "program compiled with an optimizer; prompts and demos are tuned"}
+    return {"compiled": False,
+            "reason": "program not compiled; prompts and demos are fixed"}
+
+
+def predict_caching_decision(cached: bool) -> Dict[str, object]:
+    """Decide the DSPy predict-caching decision.
+
+    Mirrors DSPy's Predict: predictions can be cached so repeated
+    calls with the same signature and LM state do not re-run the LM.
+
+    Args:
+        cached: whether predictions are cached.
+
+    Returns:
+        A dict: ``{"cached", "reason"}``.
+    """
+    if cached:
+        return {"cached": True,
+                "reason": "predictions cached; repeated calls skip the LM"}
+    return {"cached": False,
+            "reason": "predictions not cached; every call runs the LM"}
+
+
+def evaluate_parallel_decision(parallel: bool) -> Dict[str, object]:
+    """Decide the DSPy evaluate-parallel decision.
+
+    Mirrors DSPy's ``evaluate``: evaluation supports parallel execution
+    over the devset using a metric function.
+
+    Args:
+        parallel: whether evaluation runs in parallel.
+
+    Returns:
+        A dict: ``{"parallel", "reason"}``.
+    """
+    if parallel:
+        return {"parallel": True,
+                "reason": "evaluation runs in parallel; the devset is scored concurrently"}
+    return {"parallel": False,
+            "reason": "evaluation runs serially; the devset is scored one example at a time"}
 
 
 @dataclass(frozen=True)

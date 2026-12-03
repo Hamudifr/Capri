@@ -199,3 +199,13 @@ def test_ingest_on():
 
 def test_ingest_off():
     assert m.ingest_decision(False)["ingested"] is False
+
+
+# --- Anvil standard top-up (S800) -----------------
+
+def test_query_mode_hybrid():
+    assert m.query_mode_decision("hybrid") == "hybrid"
+
+
+def test_query_mode_graph():
+    assert m.query_mode_decision("graph") == "graph"

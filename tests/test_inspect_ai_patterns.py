@@ -303,3 +303,57 @@ def test_metric_denominator():
 def test_metric_denominator_empty():
     result = m.metric_denominator([])
     assert result["denominator"] == 0
+
+
+# --- Anvil standard deepening (S800) -----------------
+
+def test_scorer_form_model_graded():
+    assert m.scorer_form_decision("model graded") == "model_graded"
+
+
+def test_scorer_form_similarity():
+    assert m.scorer_form_decision("text similarity") == "similarity"
+
+
+def test_scorer_form_extract():
+    assert m.scorer_form_decision("extract answer") == "extract"
+
+
+def test_unscored_score():
+    assert m.unscored_score_decision(True)["unscored"] is True
+
+
+def test_unscored_score_false():
+    assert m.unscored_score_decision(False)["unscored"] is False
+
+
+def test_score_on_error():
+    assert m.score_on_error_decision(True)["enabled"] is True
+
+
+def test_retry_on_error():
+    assert m.retry_on_error_decision(True)["retry"] is True
+
+
+def test_fail_on_error():
+    assert m.fail_on_error_decision(True)["fail"] is True
+
+
+def test_metric_override():
+    assert m.metric_override_decision(True)["override"] is True
+
+
+def test_epoch_reduction():
+    assert m.epoch_reduction_decision(True)["reduced"] is True
+
+
+def test_multiple_scorers():
+    assert m.multiple_scorers_decision(True)["multi"] is True
+
+
+def test_model_graded():
+    assert m.model_graded_decision(True)["graded"] is True
+
+
+def test_perplexity():
+    assert m.perplexity_decision(True)["perplexity"] is True

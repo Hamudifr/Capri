@@ -238,3 +238,9 @@ def test_attempt_log_on():
 
 def test_attempt_log_off():
     assert m.attempt_log_decision(False)["logged"] is False
+
+
+# --- Anvil standard top-up (S800) -----------------
+
+def test_result_model():
+    assert m.result_model_decision(True)["validated"] is True

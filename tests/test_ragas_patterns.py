@@ -209,3 +209,13 @@ def test_allowed_values_on():
 
 def test_allowed_values_off():
     assert m.allowed_values_decision(False)["allowed"] is False
+
+
+# --- Anvil standard top-up (S800) -----------------
+
+def test_metric_output_verdict():
+    assert m.metric_output_decision("bool verdict") == "verdict"
+
+
+def test_metric_output_score():
+    assert m.metric_output_decision("float score") == "score"

@@ -25,6 +25,9 @@ __all__ = [
     "context_coverage", "depth_decision", "question_decision",
     "acceptance_criterion_valid", "risk_review_required",
     "handoff_reconciled", "business_constraint_classify",
+    "context_first_decision", "observable_ac_decision", "verification_method_decision",
+    "in_scope_decision", "assumption_decision", "revision_marker_decision",
+    "revision_increment_decision", "blocker_wait_decision", "handoff_artifact_decision",
     "IntentDrivenDevelopmentReview", "review_intent_driven_development_code", "format_review",
 ]
 
@@ -339,6 +342,179 @@ def business_constraint_classify(fact):
                 "treatment": "supplied or assumed, never inferred from code"}
     return {"kind": "technical_fact", "keywords": [],
             "treatment": "discoverable from repository"}
+
+
+def context_first_decision(inspected: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development context-first decision.
+
+    Mirrors intent-driven-development: inspect the repository, docs,
+    schemas, and test infrastructure for technical facts before asking
+    any question.
+
+    Args:
+        inspected: whether context was inspected first.
+
+    Returns:
+        A dict: ``{"inspected", "reason"}``.
+    """
+    if inspected:
+        return {"inspected": True,
+                "reason": "context inspected first; technical facts are gathered before asking"}
+    return {"inspected": False,
+            "reason": "context not inspected; questions are asked before gathering facts"}
+
+
+def observable_ac_decision(observable: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development observable-AC decision.
+
+    Mirrors intent-driven-development: each AC describes a starting
+    condition, trigger, expected outcome, prohibited side effect,
+    verification method, and priority — no vague words.
+
+    Args:
+        observable: whether the acceptance criterion is observable.
+
+    Returns:
+        A dict: ``{"observable", "reason"}``.
+    """
+    if observable:
+        return {"observable": True,
+                "reason": "criterion is observable; it has a trigger, expected outcome, and verification"}
+    return {"observable": False,
+            "reason": "criterion is not observable; it uses vague words without evidence"}
+
+
+def verification_method_decision(fits: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development verification-method decision.
+
+    Mirrors intent-driven-development: choose verification methods that
+    fit the work and its risk.
+
+    Args:
+        fits: whether the verification method fits the work and risk.
+
+    Returns:
+        A dict: ``{"fits", "reason"}``.
+    """
+    if fits:
+        return {"fits": True,
+                "reason": "verification method fits the work and its risk"}
+    return {"fits": False,
+            "reason": "verification method does not fit the work or its risk"}
+
+
+def in_scope_decision(in_scope: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development in-scope decision.
+
+    Mirrors intent-driven-development: the brief states what is in
+    scope and what is out of scope.
+
+    Args:
+        in_scope: whether the item is in scope.
+
+    Returns:
+        A dict: ``{"in_scope", "reason"}``.
+    """
+    if in_scope:
+        return {"in_scope": True,
+                "reason": "item is in scope; the change is covered by the brief"}
+    return {"in_scope": False,
+            "reason": "item is out of scope; the change is not covered by the brief"}
+
+
+def assumption_decision(stated: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development assumption decision.
+
+    Mirrors intent-driven-development: assumptions are stated so they
+    can be challenged, never silently inferred.
+
+    Args:
+        stated: whether the assumption is stated.
+
+    Returns:
+        A dict: ``{"stated", "reason"}``.
+    """
+    if stated:
+        return {"stated": True,
+                "reason": "assumption is stated; it can be challenged"}
+    return {"stated": False,
+            "reason": "assumption is silent; it is inferred without being stated"}
+
+
+def revision_marker_decision(marked: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development revision-marker decision.
+
+    Mirrors intent-driven-development: if an AC fails mid-implementation
+    due to architectural constraints, it is marked ``[revised]``.
+
+    Args:
+        marked: whether the criterion is marked [revised].
+
+    Returns:
+        A dict: ``{"marked", "reason"}``.
+    """
+    if marked:
+        return {"marked": True,
+                "reason": "criterion marked [revised]; it was revised for an architectural constraint"}
+    return {"marked": False,
+            "reason": "criterion not marked; it is unchanged from the original brief"}
+
+
+def revision_increment_decision(incremented: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development revision-increment decision.
+
+    Mirrors intent-driven-development: revising an AC increments the
+    revision number and re-presents only the changed criteria.
+
+    Args:
+        incremented: whether the revision number is incremented.
+
+    Returns:
+        A dict: ``{"incremented", "reason"}``.
+    """
+    if incremented:
+        return {"incremented": True,
+                "reason": "revision number incremented; only changed criteria are re-presented"}
+    return {"incremented": False,
+            "reason": "revision number not incremented; the brief version is unchanged"}
+
+
+def blocker_wait_decision(blocking: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development blocker-wait decision.
+
+    Mirrors intent-driven-development: for risky changes, present
+    blockers and wait for confirmation before proceeding.
+
+    Args:
+        blocking: whether a blocking risk is present.
+
+    Returns:
+        A dict: ``{"blocking", "reason"}``.
+    """
+    if blocking:
+        return {"blocking": True,
+                "reason": "blocking risk present; blockers are presented and confirmation is awaited"}
+    return {"blocking": False,
+            "reason": "no blocking risk; criteria are recorded and work continues"}
+
+
+def handoff_artifact_decision(handoff: bool) -> Dict[str, object]:
+    """Decide the intent-driven-development handoff-artifact decision.
+
+    Mirrors intent-driven-development: the brief can be prepared as a
+    handoff artifact for another agent or team.
+
+    Args:
+        handoff: whether the brief is prepared as a handoff artifact.
+
+    Returns:
+        A dict: ``{"handoff", "reason"}``.
+    """
+    if handoff:
+        return {"handoff": True,
+                "reason": "brief prepared as a handoff artifact for another agent or team"}
+    return {"handoff": False,
+            "reason": "brief not prepared as a handoff; it is used in-place"}
 
 
 @dataclass(frozen=True)

@@ -311,3 +311,45 @@ def test_priority_kind_optional():
 
 def test_priority_kind_default():
     assert m.priority_kind("an unspecified criterion") == "Required"
+
+
+# --- Anvil standard deepening (S800) -----------------
+
+def test_core_memory_role():
+    assert m.core_memory_role_decision(True)["core"] is True
+
+
+def test_memory_block_order():
+    assert m.memory_block_order_decision(True)["ordered"] is True
+
+
+def test_deferred_memory():
+    assert m.deferred_memory_decision(True)["deferred"] is True
+
+
+def test_memory_file_limit():
+    assert m.memory_file_limit_decision(1000)["limit"] == 1000
+
+
+def test_memory_file_limit_none():
+    assert m.memory_file_limit_decision(None)["limit"] is None
+
+
+def test_core_memory_limit():
+    assert m.core_memory_limit_decision(5000)["limit"] == 5000
+
+
+def test_duplicate_context():
+    assert m.duplicate_context_decision(False)["duplicated"] is False
+
+
+def test_memory_identity():
+    assert m.memory_identity_decision(True)["identity"] is True
+
+
+def test_generalize():
+    assert m.generalize_decision(True)["generalized"] is True
+
+
+def test_memory_frontmatter():
+    assert m.memory_frontmatter_decision(False)["frontmatter"] is False

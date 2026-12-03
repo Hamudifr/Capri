@@ -271,3 +271,49 @@ def test_retry_policy_deterministic():
     result = m.retry_policy_decision("bad input", is_transient=False)
     assert result["should_retry"] is False
     assert result["attempts"] == 0
+
+
+# --- Anvil standard deepening (S800) -----------------
+
+def test_node_cache_policy():
+    assert m.node_cache_policy_decision("memory")["cache"] == "memory"
+
+
+def test_node_cache_none():
+    assert m.node_cache_policy_decision("none")["cache"] == "none"
+
+
+def test_node_timeout_policy():
+    assert m.node_timeout_policy_decision("30s")["timeout"] == "30s"
+
+
+def test_node_trace_policy():
+    assert m.node_trace_policy_decision("full")["trace"] == "full"
+
+
+def test_node_error_handling():
+    assert m.node_error_handling_decision(True)["handled"] is True
+
+
+def test_stream_writer():
+    assert m.stream_writer_decision(True)["writer"] is True
+
+
+def test_node_store():
+    assert m.node_store_decision(True)["store"] is True
+
+
+def test_checkpoint_saver():
+    assert m.checkpoint_saver_decision(True)["saver"] is True
+
+
+def test_subgraph():
+    assert m.subgraph_decision(True)["subgraph"] is True
+
+
+def test_stream_mode_updates():
+    assert m.stream_mode_decision("updates") == "updates"
+
+
+def test_stream_mode_messages():
+    assert m.stream_mode_decision("messages") == "messages"

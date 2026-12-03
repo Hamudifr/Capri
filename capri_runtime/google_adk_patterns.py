@@ -51,7 +51,7 @@ __all__ = [
     "agent_composition_decision", "branch_isolation_decision",
     "tool_context_decision",
     "workflow_node_decision", "loop_iteration_decision",
-    "memory_entry_decision",
+    "memory_entry_decision", "subagent_transfer_decision",
     "GoogleADKReview", "review_google_adk_code", "format_review",
 ]
 
@@ -491,6 +491,25 @@ def memory_entry_decision(has_entry: bool) -> Dict[str, object]:
                 "reason": "memory entry present; it carries content, role and timestamp"}
     return {"entry": False,
             "reason": "no memory entry; the agent has no memory to reason over"}
+
+
+def subagent_transfer_decision(transferred: bool) -> Dict[str, object]:
+    """Decide the Google ADK subagent-transfer decision.
+
+    Mirrors Google ADK: an agent can transfer control to a sub-agent
+    or hand off a task, moving the conversation to another agent.
+
+    Args:
+        transferred: whether the agent transfers control to a sub-agent.
+
+    Returns:
+        A dict: ``{"transferred", "reason"}``.
+    """
+    if transferred:
+        return {"transferred": True,
+                "reason": "agent transfers control to a sub-agent; the task is handed off"}
+    return {"transferred": False,
+            "reason": "agent does not transfer; it completes the task itself"}
 
 
 # --- review -------------------------------------------------------------

@@ -45,6 +45,7 @@ __all__ = [
     "vulnerability_report_decision",
     "grader_kind_decision", "baseline_decision", "regression_decision",
     "contains_mode_decision", "ignore_case_decision", "normalization_decision",
+    "output_check_kind_decision",
     "PromptfooReview", "review_promptfoo_code", "format_review",
 ]
 
@@ -468,6 +469,26 @@ def normalization_decision(normalized: bool) -> Dict[str, object]:
                 "reason": "unicode normalization applied; unicode differences do not fail the check"}
     return {"normalized": False,
             "reason": "no unicode normalization; unicode differences can fail the check"}
+
+
+def output_check_kind_decision(check: str) -> str:
+    """Decide the Promptfoo output-check kind.
+
+    Mirrors Promptfoo's output checks: the output can be checked as a
+    JSON schema, a regex, or free text.
+
+    Args:
+        check: the output-check description.
+
+    Returns:
+        One of ``json_schema``, ``regex``, or ``text``.
+    """
+    c = str(check or "").strip().lower()
+    if "json" in c or "schema" in c:
+        return "json_schema"
+    if "regex" in c or "pattern" in c:
+        return "regex"
+    return "text"
 
 
 # --- review -------------------------------------------------------------

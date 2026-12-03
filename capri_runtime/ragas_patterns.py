@@ -42,7 +42,7 @@ __all__ = [
     "sample_coverage_decision",
     "sample_kind_decision", "embedding_decision", "evaluation_result_decision",
     "metric_language_decision", "metric_loss_decision",
-    "allowed_values_decision",
+    "allowed_values_decision", "metric_output_decision",
     "RagasReview", "review_ragas_code", "format_review",
 ]
 
@@ -466,6 +466,24 @@ def allowed_values_decision(allowed: bool) -> Dict[str, object]:
                 "reason": "allowed values enforced; the metric output is restricted to the set"}
     return {"allowed": False,
             "reason": "allowed values not enforced; the metric output is unrestricted"}
+
+
+def metric_output_decision(output: str) -> str:
+    """Decide the Ragas metric-output decision.
+
+    Mirrors Ragas' metrics: a metric's output is a score (a float in
+    [0.0, 1.0]) or a boolean verdict, depending on the metric.
+
+    Args:
+        output: the metric output description.
+
+    Returns:
+        ``"score"`` or ``"verdict"``.
+    """
+    o = str(output or "").strip().lower()
+    if "bool" in o or "verdict" in o or "true" in o or "false" in o:
+        return "verdict"
+    return "score"
 
 
 # --- review -------------------------------------------------------------

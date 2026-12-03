@@ -48,7 +48,7 @@ __all__ = [
     "tool_schema_decision", "deferred_tool_decision",
     "output_validation_decision",
     "fallback_predicate_decision", "retry_after_decision",
-    "attempt_log_decision",
+    "attempt_log_decision", "result_model_decision",
     "PydanticAIReview", "review_pydantic_ai_code", "format_review",
 ]
 
@@ -503,6 +503,26 @@ def attempt_log_decision(logged: bool) -> Dict[str, object]:
                 "reason": "failed attempts logged; the fallback/retry can inspect why it fired"}
     return {"logged": False,
             "reason": "failed attempts not logged; the fallback/retry has no failure record"}
+
+
+def result_model_decision(validated: bool) -> Dict[str, object]:
+    """Decide the Pydantic AI result-model decision.
+
+    Mirrors Pydantic AI: the agent's result is validated against a
+    result model before it is returned, so the output is typed and
+    checked.
+
+    Args:
+        validated: whether the result is validated against a model.
+
+    Returns:
+        A dict: ``{"validated", "reason"}``.
+    """
+    if validated:
+        return {"validated": True,
+                "reason": "result validated against a result model; the output is typed and checked"}
+    return {"validated": False,
+            "reason": "result not validated; the output is returned without type checking"}
 
 
 # --- review -------------------------------------------------------------

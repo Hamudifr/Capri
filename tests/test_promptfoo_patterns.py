@@ -200,3 +200,17 @@ def test_normalization_on():
 
 def test_normalization_off():
     assert m.normalization_decision(False)["normalized"] is False
+
+
+# --- Anvil standard top-up (S800) -----------------
+
+def test_output_check_kind_json():
+    assert m.output_check_kind_decision("json schema") == "json_schema"
+
+
+def test_output_check_kind_regex():
+    assert m.output_check_kind_decision("regex") == "regex"
+
+
+def test_output_check_kind_text():
+    assert m.output_check_kind_decision("text") == "text"

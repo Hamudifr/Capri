@@ -320,3 +320,41 @@ def test_termination_reuse_safe_after_reset():
 def test_termination_reuse_not_reached():
     result = m.termination_reuse_safe(terminated=False, reset=False)
     assert result["safe"] is True
+
+
+# --- Anvil standard deepening (S800) -----------------
+
+def test_stop_message_termination():
+    assert m.stop_message_termination_decision(True)["terminated"] is True
+
+
+def test_handoff_target():
+    assert m.handoff_target_decision("researcher")["target"] == "researcher"
+
+
+def test_handoff_description():
+    assert m.handoff_description_decision(True)["description"] is True
+
+
+def test_handoff_message():
+    assert m.handoff_message_decision(True)["message"] is True
+
+
+def test_swarm_speaker():
+    assert m.swarm_speaker_decision(True)["by_handoff"] is True
+
+
+def test_message_type_handoff():
+    assert m.message_type_decision("handoff") == "handoff"
+
+
+def test_message_type_stop():
+    assert m.message_type_decision("stop") == "stop"
+
+
+def test_group_chat_termination():
+    assert m.group_chat_termination_decision(True)["terminated"] is True
+
+
+def test_handoff_tool():
+    assert m.handoff_tool_decision(True)["tool"] is True

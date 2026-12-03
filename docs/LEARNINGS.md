@@ -9161,3 +9161,35 @@ Full pattern-module regression **1106 → 1238 PASS** (132 new tests).
 4. **The escaped-docstring bug recurs in every edited module.** Typing `\"\"\"` for the closing `"""` in an `edit_file` call emits a literal `\"\"\"` and breaks `ast.parse`. The sed fix (`s/\\"\\"\\"/"""/g`) was applied after every module edit in this round; it is now a mandatory post-edit step, not an occasional one.
 
 **Status:** Complete — S799 deepen-further round 3 (22 modules + 66 distillations, 1238/1238 tests); registry unchanged at 481/600 (in-place deepening); source `skills/` across all 22 repos; docs (CAPABILITIES.md Batch 61, LEARNINGS.md LL-288). **The Capri capability programme now stands at the Ponytail bar in full, deepened three rounds deep on the S770–S791 set: all 29 modules adapted (registry 481), with 22 of them deepened to at least 9 computable distillations each and 1238/1238 pattern-module tests passing.**
+
+## LL-289 (S800: the Anvil standard — renaming the bar and raising it uniformly)
+
+**What was learned:** A bar is only a bar if it is uniform. The Ponytail bar had been applied unevenly: the 22 modules adapted in S770–S791 were deepened three rounds (11–15 distillations), while the 7 original recommended repos (Inspect AI, LangGraph, DSPy, OpenHands, AutoGen, Letta, Intent-Driven Development) were deepened only once (2–4 distillations) and left behind. Setting a single, named, uniform standard — and then bringing every module up to it — is what makes the bar meaningful. The standard is renamed to **the Anvil standard**: raw ore (preserved source) is forged into sharp, tested, executable decisions, and every strike is checked.
+
+**The Anvil standard (five tenets):**
+1. **Preserve the raw ore** — ground every distillation in preserved `skills/` source, never from memory.
+2. **Forge executable decisions** — each insight becomes a computable `{..., "reason"}` distillation (or a decision value), not prose.
+3. **Test every strike** — each distillation gets a dedicated passing test.
+4. **Regression-tempered** — the full suite is green before any commit.
+5. **Uniform bar** — every module carries at least 12 grounded, executable distillations.
+
+**Distillations added (7 originals + 6 top-ups):**
+- **Inspect AI (+10):** `scorer_form_decision`, `unscored_score_decision`, `score_on_error_decision`, `retry_on_error_decision`, `fail_on_error_decision`, `metric_override_decision`, `epoch_reduction_decision`, `multiple_scorers_decision`, `model_graded_decision`, `perplexity_decision`.
+- **LangGraph (+9):** `node_cache_policy_decision`, `node_timeout_policy_decision`, `node_trace_policy_decision`, `node_error_handling_decision`, `stream_writer_decision`, `node_store_decision`, `checkpoint_saver_decision`, `subgraph_decision`, `stream_mode_decision`.
+- **DSPy (+10):** `em_metric_decision`, `f1_metric_decision`, `signature_instruction_decision`, `input_field_decision`, `output_field_decision`, `lm_state_sanitize_decision`, `adapter_resolve_decision`, `compile_optimizer_decision`, `predict_caching_decision`, `evaluate_parallel_decision`.
+- **OpenHands (+8):** `backend_kind_decision`, `backend_auth_decision`, `backend_selection_decision`, `sandbox_status_decision`, `message_role_decision`, `message_content_decision`, `agent_server_decision`, `automation_backend_decision`.
+- **AutoGen (+8):** `stop_message_termination_decision`, `handoff_target_decision`, `handoff_description_decision`, `handoff_message_decision`, `swarm_speaker_decision`, `message_type_decision`, `group_chat_termination_decision`, `handoff_tool_decision`.
+- **Letta (+9):** `core_memory_role_decision`, `memory_block_order_decision`, `deferred_memory_decision`, `memory_file_limit_decision`, `core_memory_limit_decision`, `duplicate_context_decision`, `memory_identity_decision`, `generalize_decision`, `memory_frontmatter_decision`.
+- **Intent-Driven Development (+9):** `context_first_decision`, `observable_ac_decision`, `verification_method_decision`, `in_scope_decision`, `assumption_decision`, `revision_marker_decision`, `revision_increment_decision`, `blocker_wait_decision`, `handoff_artifact_decision`.
+- **Top-ups:** Pydantic AI `result_model_decision`; Google ADK `subagent_transfer_decision`; Cognee `query_mode_decision`; Mem0 `add_scope_decision`; Promptfoo `output_check_kind_decision`; Ragas `metric_output_decision`.
+
+Full pattern-module regression **1238 → 1322 PASS** (+84 tests). All 29 modules now carry at least 12 (in fact 14+) distillation functions.
+
+**Key takeaways:**
+
+1. **A bar must be uniform to be real.** Depth that is concentrated in some modules and absent in others is not a bar — it is a gradient. The Anvil standard's uniform clause (every module ≥ 12) forced the deepest work this round: pulling the 7 forgotten originals up to the level the rest had already reached. The bar is only as strong as its shallowest module.
+2. **Name the standard to own it.** Renaming the bar to the Anvil standard — and writing its five tenets down — makes the method explicit and repeatable rather than an inherited phrase. The name encodes the method: preserve ore, forge decisions, test every strike, temper with regression, keep the bar uniform.
+3. **Name collisions are a silent hazard when deepening in place.** Two of the top-up distillations I added (`transfer_decision` for Google ADK, `threshold_decision` for Promptfoo) **already existed** in the module — I had not grepped for the name before adding. The duplicate definition silently shadowed the pre-existing one (Python keeps the last definition), which broke the pre-existing tests with `KeyError`/`TypeError`. **Fix:** before adding any distillation, `grep` the intended name in the module; if it exists, pick a distinct name (`subagent_transfer_decision`, `output_check_kind_decision`) or drop the addition. This is the same class of error as the S756 overwrite lesson, one level down.
+4. **The escaped-docstring bug still recurs in every edit.** The sed fix (`s/\\"\\"\\"/"""/g`) was applied after every module edit in this round without exception. It is now a mandatory post-edit step, applied even when I believe I typed the quotes correctly.
+
+**Status:** Complete — S800 Anvil-standard uniform raising (7 originals deepened + 6 top-ups, +69 distillations, +84 tests, 1322/1322 PASS); registry unchanged at 481/600 (in-place deepening); source `skills/` across all 29 repos; docs (CAPABILITIES.md Anvil standard + Batch 62, LEARNINGS.md LL-289). **The Capri capability programme now stands fully at the Anvil standard: all 29 modules adapted (registry 481) and every one deepened to at least 12 grounded, executable distillations, 1322/1322 pattern-module tests passing.**

@@ -241,3 +241,9 @@ def test_memory_entry_present():
 
 def test_memory_entry_absent():
     assert m.memory_entry_decision(False)["entry"] is False
+
+
+# --- Anvil standard top-up (S800) -----------------
+
+def test_subagent_transfer():
+    assert m.subagent_transfer_decision(True)["transferred"] is True

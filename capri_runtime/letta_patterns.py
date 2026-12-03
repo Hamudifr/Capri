@@ -42,6 +42,9 @@ __all__ = [
     "memory_tier", "progressive_disclosure", "memory_index_valid",
     "memory_budget", "constraint_check", "memory_commit",
     "frontmatter_valid", "revision_decision", "discovery_path", "priority_kind",
+    "core_memory_role_decision", "memory_block_order_decision", "deferred_memory_decision",
+    "memory_file_limit_decision", "core_memory_limit_decision", "duplicate_context_decision",
+    "memory_identity_decision", "generalize_decision", "memory_frontmatter_decision",
     "LettaReview", "review_letta_code", "format_review",
 ]
 
@@ -477,6 +480,179 @@ def priority_kind(text):
     if any(k in t for k in ("important", "should", "recommended")):
         return "Important"
     return "Required"
+
+
+def core_memory_role_decision(core: bool) -> Dict[str, object]:
+    """Decide the Letta core-memory-role decision.
+
+    Mirrors Letta's memory model: core memory is the agent's core
+    program, compiled into the system prompt on every call.
+
+    Args:
+        core: whether the content is core memory.
+
+    Returns:
+        A dict: ``{"core", "reason"}``.
+    """
+    if core:
+        return {"core": True,
+                "reason": "core memory; it compiles into the system prompt on every call"}
+    return {"core": False,
+            "reason": "not core memory; it is deferred and loaded only when read"}
+
+
+def memory_block_order_decision(ordered: bool) -> Dict[str, object]:
+    """Decide the Letta memory-block-order decision.
+
+    Mirrors Letta's core-memory compilation: each root file except
+    MEMORY.md becomes a block named after the file, in alphabetical
+    order, followed by the root MEMORY.md.
+
+    Args:
+        ordered: whether root blocks are ordered alphabetically.
+
+    Returns:
+        A dict: ``{"ordered", "reason"}``.
+    """
+    if ordered:
+        return {"ordered": True,
+                "reason": "root blocks ordered alphabetically then MEMORY.md; the prompt is deterministic"}
+    return {"ordered": False,
+            "reason": "root blocks not ordered; the compiled prompt order is unspecified"}
+
+
+def deferred_memory_decision(deferred: bool) -> Dict[str, object]:
+    """Decide the Letta deferred-memory decision.
+
+    Mirrors Letta's progressive disclosure: nested Markdown is deferred
+    until something reads it, with each directory's MEMORY.md describing
+    its immediate children.
+
+    Args:
+        deferred: whether memory is deferred behind progressive disclosure.
+
+    Returns:
+        A dict: ``{"deferred", "reason"}``.
+    """
+    if deferred:
+        return {"deferred": True,
+                "reason": "memory deferred; nested Markdown loads only when read"}
+    return {"deferred": False,
+            "reason": "memory not deferred; all content loads eagerly"}
+
+
+def memory_file_limit_decision(limit) -> Dict[str, object]:
+    """Decide the Letta memory-file-limit decision.
+
+    Mirrors Letta's MemoryConstraintsConfig: ``maxFileCharacters``
+    bounds the character size of an individual memory file.
+
+    Args:
+        limit: the per-file character limit, or None.
+
+    Returns:
+        A dict: ``{"limit", "reason"}``.
+    """
+    if limit is None:
+        return {"limit": None,
+                "reason": "no per-file limit; memory files may grow unbounded"}
+    return {"limit": limit,
+            "reason": f"per-file limit {limit!r}; memory files are bounded in size"}
+
+
+def core_memory_limit_decision(limit) -> Dict[str, object]:
+    """Decide the Letta core-memory-limit decision.
+
+    Mirrors Letta's MemoryConstraintsConfig: ``maxCoreMemoryCharacters``
+    bounds the total size of core memory.
+
+    Args:
+        limit: the core-memory character limit, or None.
+
+    Returns:
+        A dict: ``{"limit", "reason"}``.
+    """
+    if limit is None:
+        return {"limit": None,
+                "reason": "no core-memory limit; core memory may grow unbounded"}
+    return {"limit": limit,
+            "reason": f"core-memory limit {limit!r}; the compiled prompt is bounded in size"}
+
+
+def duplicate_context_decision(duplicated: bool) -> Dict[str, object]:
+    """Decide the Letta duplicate-context decision.
+
+    Mirrors Letta's memory guidance: do not duplicate context you can
+    point to (AGENTS.md, CLAUDE.md, README belong to the environment).
+
+    Args:
+        duplicated: whether context is duplicated across memory files.
+
+    Returns:
+        A dict: ``{"duplicated", "reason"}``.
+    """
+    if duplicated:
+        return {"duplicated": True,
+                "reason": "context duplicated; the same fact is stored in more than one place"}
+    return {"duplicated": False,
+            "reason": "context not duplicated; each fact is linked to its owner"}
+
+
+def memory_identity_decision(identity: bool) -> Dict[str, object]:
+    """Decide the Letta memory-identity decision.
+
+    Mirrors Letta's memory guidance: build identity and continuity that
+    survives a model swap, recording values, perspective, and traits.
+
+    Args:
+        identity: whether identity and continuity are maintained.
+
+    Returns:
+        A dict: ``{"identity", "reason"}``.
+    """
+    if identity:
+        return {"identity": True,
+                "reason": "identity and continuity maintained; the self survives a model swap"}
+    return {"identity": False,
+            "reason": "identity not maintained; the self does not survive a model swap"}
+
+
+def generalize_decision(generalized: bool) -> Dict[str, object]:
+    """Decide the Letta generalize-memory decision.
+
+    Mirrors Letta's memory guidance: generalize, don't memorize — store
+    the pattern, not the episode, with a concrete command or failure.
+
+    Args:
+        generalized: whether memory generalizes rather than memorizes.
+
+    Returns:
+        A dict: ``{"generalized", "reason"}``.
+    """
+    if generalized:
+        return {"generalized": True,
+                "reason": "memory generalized; patterns are stored, not episode details"}
+    return {"generalized": False,
+            "reason": "memory memorized; episode details are stored instead of patterns"}
+
+
+def memory_frontmatter_decision(has_frontmatter: bool) -> Dict[str, object]:
+    """Decide the Letta memory-frontmatter decision.
+
+    Mirrors Letta's memory rules: no MEMORY.md may have YAML
+    frontmatter.
+
+    Args:
+        has_frontmatter: whether a MEMORY.md has YAML frontmatter.
+
+    Returns:
+        A dict: ``{"frontmatter", "reason"}``.
+    """
+    if has_frontmatter:
+        return {"frontmatter": True,
+                "reason": "MEMORY.md has YAML frontmatter; this violates the memory rule"}
+    return {"frontmatter": False,
+            "reason": "MEMORY.md has no frontmatter; this follows the memory rule"}
 
 
 @dataclass(frozen=True)

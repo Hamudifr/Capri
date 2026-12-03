@@ -49,7 +49,7 @@ __all__ = [
     "memory_pruning_decision",
     "vector_store_decision", "history_decision", "entity_extraction_decision",
     "entity_type_decision", "batch_extraction_decision",
-    "generic_entity_decision",
+    "generic_entity_decision", "add_scope_decision",
     "Mem0Review", "review_mem0_code", "format_review",
 ]
 
@@ -477,6 +477,26 @@ def generic_entity_decision(generic: bool) -> Dict[str, object]:
                 "reason": "entity is a generic term; it is filtered out of the entity graph"}
     return {"generic": False,
             "reason": "entity is a useful named entity; it is kept in the entity graph"}
+
+
+def add_scope_decision(scope: str) -> str:
+    """Decide the Mem0 add-scope decision.
+
+    Mirrors Mem0's ``add``: a memory is added within a scope, such as
+    ``user`` or ``session``, so retrieval is scoped correctly.
+
+    Args:
+        scope: the add scope description.
+
+    Returns:
+        One of ``user``, ``session``, or ``global``.
+    """
+    s = str(scope or "").strip().lower()
+    if "session" in s:
+        return "session"
+    if "user" in s:
+        return "user"
+    return "global"
 
 
 # --- review -------------------------------------------------------------

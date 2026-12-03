@@ -211,3 +211,13 @@ def test_generic_entity_filtered():
 
 def test_generic_entity_kept():
     assert m.generic_entity_decision(False)["generic"] is False
+
+
+# --- Anvil standard top-up (S800) -----------------
+
+def test_add_scope_user():
+    assert m.add_scope_decision("user") == "user"
+
+
+def test_add_scope_session():
+    assert m.add_scope_decision("session") == "session"

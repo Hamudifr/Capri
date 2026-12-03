@@ -42,6 +42,9 @@ __all__ = [
     "backend_kind", "trigger_kind", "agent_kind", "conversation_status",
     "sandbox_policy", "automation_decision",
     "trigger_validation", "sandbox_trust_decision", "repo_ref_valid",
+    "backend_kind_decision", "backend_auth_decision", "backend_selection_decision",
+    "sandbox_status_decision", "message_role_decision", "message_content_decision",
+    "agent_server_decision", "automation_backend_decision",
     "OpenHandsReview", "review_openhands_code", "format_review",
 ]
 
@@ -392,6 +395,154 @@ def repo_ref_valid(repo_url):
     if "://" in ref or ref.startswith("git@"):
         return {"valid": True, "reason": "repository reference is a valid URL or SSH ref"}
     return {"valid": False, "reason": "repository reference lacks a :// scheme or git@ prefix"}
+
+
+def backend_kind_decision(kind: str) -> str:
+    """Decide the OpenHands backend kind.
+
+    Mirrors OpenHands' BackendKind: a backend is ``local`` or ``cloud``.
+
+    Args:
+        kind: the backend kind description.
+
+    Returns:
+        ``"local"`` or ``"cloud"``.
+    """
+    k = str(kind or "").strip().lower()
+    if "cloud" in k or "remote" in k or "hosted" in k:
+        return "cloud"
+    return "local"
+
+
+def backend_auth_decision(auth: str) -> str:
+    """Decide the OpenHands backend auth mode.
+
+    Mirrors OpenHands' BackendAuthMode: a backend authenticates with an
+    ``api-key`` or a ``cookie``.
+
+    Args:
+        auth: the auth mode description.
+
+    Returns:
+        ``"api-key"`` or ``"cookie"``.
+    """
+    a = str(auth or "").strip().lower()
+    if "cookie" in a:
+        return "cookie"
+    return "api-key"
+
+
+def backend_selection_decision(selected: bool) -> Dict[str, object]:
+    """Decide the OpenHands backend-selection decision.
+
+    Mirrors OpenHands' BackendSelection: the frontend selects a
+    backend by backendId and switches between Agent Server instances.
+
+    Args:
+        selected: whether a backend is selected.
+
+    Returns:
+        A dict: ``{"selected", "reason"}``.
+    """
+    if selected:
+        return {"selected": True,
+                "reason": "backend selected by id; the frontend connects to that Agent Server"}
+    return {"selected": False,
+            "reason": "no backend selected; no Agent Server is connected"}
+
+
+def sandbox_status_decision(status: str) -> Dict[str, object]:
+    """Decide the OpenHands sandbox-status decision.
+
+    Mirrors OpenHands' SandboxStatus: a cloud sandbox has a lifecycle
+    status (for example running, paused, stopped).
+
+    Args:
+        status: the sandbox status description.
+
+    Returns:
+        A dict: ``{"status", "reason"}``.
+    """
+    s = str(status or "").strip().lower()
+    if not s:
+        return {"status": "unknown",
+                "reason": "no sandbox status; the sandbox lifecycle is not reported"}
+    return {"status": s,
+            "reason": f"sandbox status {s!r}; the cloud sandbox is in this lifecycle state"}
+
+
+def message_role_decision(role: str) -> str:
+    """Decide the OpenHands message role.
+
+    Mirrors OpenHands' MessageRole: a message is from the ``user``,
+    ``system``, ``assistant``, or ``tool``.
+
+    Args:
+        role: the message role description.
+
+    Returns:
+        One of ``user``, ``system``, ``assistant``, or ``tool``.
+    """
+    r = str(role or "").strip().lower()
+    if r in ("user", "system", "assistant", "tool"):
+        return r
+    return "user"
+
+
+def message_content_decision(content: str) -> str:
+    """Decide the OpenHands message-content decision.
+
+    Mirrors OpenHands' MessageContent: message content is text or an
+    image (matching the SDK's TextContent and ImageContent formats).
+
+    Args:
+        content: the message content description.
+
+    Returns:
+        ``"text"`` or ``"image"``.
+    """
+    c = str(content or "").strip().lower()
+    if "image" in c or "png" in c or "jpg" in c:
+        return "image"
+    return "text"
+
+
+def agent_server_decision(server: bool) -> Dict[str, object]:
+    """Decide the OpenHands agent-server decision.
+
+    Mirrors OpenHands' architecture: the primary backend is the Agent
+    Server, which executes agent actions and provides the sandbox.
+
+    Args:
+        server: whether the Agent Server is the active backend.
+
+    Returns:
+        A dict: ``{"server", "reason"}``.
+    """
+    if server:
+        return {"server": True,
+                "reason": "Agent Server is the active backend; it executes actions and provides the sandbox"}
+    return {"server": False,
+            "reason": "Agent Server is not the active backend; actions are not executed"}
+
+
+def automation_backend_decision(automation: bool) -> Dict[str, object]:
+    """Decide the OpenHands automation-backend decision.
+
+    Mirrors OpenHands' architecture: scheduled or event-triggered
+    automations require an automation backend to run without a UI.
+
+    Args:
+        automation: whether an automation backend is configured.
+
+    Returns:
+        A dict: ``{"automation", "reason"}``.
+    """
+    if automation:
+        return {"automation": True,
+                "reason": "automation backend configured; scheduled/event automations can run"}
+    return {"automation": False,
+            "reason": "no automation backend; scheduled/event automations cannot run"}
 
 
 @dataclass(frozen=True)

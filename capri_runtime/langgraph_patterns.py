@@ -40,6 +40,9 @@ __all__ = [
     "channel_type", "graph_topology", "checkpoint_resume",
     "interrupt_gate", "node_policy", "memory_tier",
     "state_schema_valid", "reducer_decision", "retry_policy_decision",
+    "node_cache_policy_decision", "node_timeout_policy_decision", "node_trace_policy_decision",
+    "node_error_handling_decision", "stream_writer_decision", "node_store_decision",
+    "checkpoint_saver_decision", "subgraph_decision", "stream_mode_decision",
     "LangGraphReview", "review_langgraph_code", "format_review",
 ]
 
@@ -416,6 +419,185 @@ def retry_policy_decision(failure_mode, is_transient=True, max_attempts=3):
     return {"should_retry": True, "attempts": max_attempts,
             "reason": ("failure is transient; set a retry policy with "
                        f"{max_attempts} attempts and backoff")}
+
+
+def node_cache_policy_decision(policy: str) -> Dict[str, object]:
+    """Decide the LangGraph node cache policy.
+
+    Mirrors LangGraph's node policies: a node can declare a CachePolicy
+    so its results are cached across runs.
+
+    Args:
+        policy: the cache policy description.
+
+    Returns:
+        A dict: ``{"cache", "reason"}``.
+    """
+    p = str(policy or "").strip().lower()
+    if not p or p in ("none", "off", "disabled"):
+        return {"cache": "none",
+                "reason": "no cache policy; the node result is not cached"}
+    return {"cache": p,
+            "reason": f"cache policy {p!r}; the node result is cached across runs"}
+
+
+def node_timeout_policy_decision(policy: str) -> Dict[str, object]:
+    """Decide the LangGraph node timeout policy.
+
+    Mirrors LangGraph's node policies: a node can declare a
+    TimeoutPolicy bounding how long it may run.
+
+    Args:
+        policy: the timeout policy description.
+
+    Returns:
+        A dict: ``{"timeout", "reason"}``.
+    """
+    p = str(policy or "").strip().lower()
+    if not p or p in ("none", "off", "unbounded"):
+        return {"timeout": "unbounded",
+                "reason": "no timeout policy; the node run is not time-bounded"}
+    return {"timeout": p,
+            "reason": f"timeout policy {p!r}; the node run is time-bounded"}
+
+
+def node_trace_policy_decision(policy: str) -> Dict[str, object]:
+    """Decide the LangGraph node trace policy.
+
+    Mirrors LangGraph's node policies: a node can declare a
+    TracePolicy controlling how its execution is traced.
+
+    Args:
+        policy: the trace policy description.
+
+    Returns:
+        A dict: ``{"trace", "reason"}``.
+    """
+    p = str(policy or "").strip().lower()
+    if not p or p in ("none", "off"):
+        return {"trace": "none",
+                "reason": "no trace policy; the node execution is not traced"}
+    return {"trace": p,
+            "reason": f"trace policy {p!r}; the node execution is traced"}
+
+
+def node_error_handling_decision(handled: bool) -> Dict[str, object]:
+    """Decide the LangGraph node error-handling decision.
+
+    Mirrors LangGraph's node policies: a node can declare error
+    handling so failures are caught and routed rather than propagated.
+
+    Args:
+        handled: whether the node declares error handling.
+
+    Returns:
+        A dict: ``{"handled", "reason"}``.
+    """
+    if handled:
+        return {"handled": True,
+                "reason": "node declares error handling; failures are caught and routed"}
+    return {"handled": False,
+            "reason": "node does not declare error handling; failures propagate"}
+
+
+def stream_writer_decision(writer: bool) -> Dict[str, object]:
+    """Decide the LangGraph stream-writer decision.
+
+    Mirrors LangGraph's nodes: a node can accept a ``StreamWriter`` to
+    emit custom streaming events during execution.
+
+    Args:
+        writer: whether the node uses a StreamWriter.
+
+    Returns:
+        A dict: ``{"writer", "reason"}``.
+    """
+    if writer:
+        return {"writer": True,
+                "reason": "node accepts a StreamWriter; it emits custom streaming events"}
+    return {"writer": False,
+            "reason": "node does not accept a StreamWriter; it emits no custom events"}
+
+
+def node_store_decision(store: bool) -> Dict[str, object]:
+    """Decide the LangGraph node-store decision.
+
+    Mirrors LangGraph's nodes: a node can accept a ``BaseStore`` to
+    read and write long-term store data during execution.
+
+    Args:
+        store: whether the node accepts a BaseStore.
+
+    Returns:
+        A dict: ``{"store", "reason"}``.
+    """
+    if store:
+        return {"store": True,
+                "reason": "node accepts a BaseStore; it reads and writes long-term data"}
+    return {"store": False,
+            "reason": "node does not accept a BaseStore; it uses only graph state"}
+
+
+def checkpoint_saver_decision(saver: bool) -> Dict[str, object]:
+    """Decide the LangGraph checkpoint-saver decision.
+
+    Mirrors LangGraph's checkpointing: checkpoint savers persist graph
+    state so runs can be resumed after interruption.
+
+    Args:
+        saver: whether a checkpoint saver is configured.
+
+    Returns:
+        A dict: ``{"saver", "reason"}``.
+    """
+    if saver:
+        return {"saver": True,
+                "reason": "checkpoint saver configured; graph state persists for resume"}
+    return {"saver": False,
+            "reason": "no checkpoint saver; graph state is not persisted for resume"}
+
+
+def subgraph_decision(subgraph: bool) -> Dict[str, object]:
+    """Decide the LangGraph subgraph decision.
+
+    Mirrors LangGraph's graphs: a graph can be nested as a subgraph,
+    composing smaller graphs into larger orchestrations.
+
+    Args:
+        subgraph: whether the graph is used as a subgraph.
+
+    Returns:
+        A dict: ``{"subgraph", "reason"}``.
+    """
+    if subgraph:
+        return {"subgraph": True,
+                "reason": "graph used as a subgraph; smaller graphs compose into larger ones"}
+    return {"subgraph": False,
+            "reason": "graph is not a subgraph; it is a standalone orchestration"}
+
+
+def stream_mode_decision(mode: str) -> str:
+    """Decide the LangGraph stream mode.
+
+    Mirrors LangGraph's streaming: the graph can stream in different
+    modes (values, updates, messages, custom) as it runs.
+
+    Args:
+        mode: the stream mode description.
+
+    Returns:
+        One of ``values``, ``updates``, ``messages``, or ``custom``.
+    """
+    m = str(mode or "").strip().lower()
+    if "message" in m:
+        return "messages"
+    if "update" in m:
+        return "updates"
+    if "custom" in m or "event" in m:
+        return "custom"
+    if "value" in m:
+        return "values"
+    return "values"
 
 
 @dataclass(frozen=True)

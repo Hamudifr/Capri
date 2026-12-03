@@ -266,3 +266,49 @@ def test_validation_split_supplied():
 def test_validation_split_not_needed():
     result = m.validation_split_decision(100, has_valset=False, selects_on_validation=False)
     assert result["needs_valset"] is False
+
+
+# --- Anvil standard deepening (S800) -----------------
+
+def test_em_metric():
+    assert m.em_metric_decision(True)["em"] is True
+
+
+def test_f1_metric_perfect():
+    assert m.f1_metric_decision(1.0)["f1"] == 1.0
+
+
+def test_f1_metric_zero():
+    assert m.f1_metric_decision(0.0)["f1"] == 0.0
+
+
+def test_signature_instruction():
+    assert m.signature_instruction_decision(True)["instruction"] is True
+
+
+def test_input_field():
+    assert m.input_field_decision(True)["input_desc"] is True
+
+
+def test_output_field():
+    assert m.output_field_decision(True)["output_desc"] is True
+
+
+def test_lm_state_sanitize():
+    assert m.lm_state_sanitize_decision(True)["sanitized"] is True
+
+
+def test_adapter_resolve():
+    assert m.adapter_resolve_decision(True)["adapter"] is True
+
+
+def test_compile_optimizer():
+    assert m.compile_optimizer_decision(True)["compiled"] is True
+
+
+def test_predict_caching():
+    assert m.predict_caching_decision(True)["cached"] is True
+
+
+def test_evaluate_parallel():
+    assert m.evaluate_parallel_decision(True)["parallel"] is True

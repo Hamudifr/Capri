@@ -9680,3 +9680,37 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source:** preserved `skills/` across all 22 repos — this round grounded the distillations in the deeper source files listed above.
 
 **Docs:** this batch's Batch 61 Summary + `docs/LEARNINGS.md` LL-288.
+
+## The Anvil Standard (S800: the Capri bar, renamed and raised)
+
+**The Ponytail bar is retired and replaced by the Anvil standard** — the smith's anvil. Raw ore (preserved `skills/` source) is hammered into sharp, tested, executable decisions, and every strike is checked before it leaves. It is the Capri capability programme's own bar, optimised to this agent's method. Its five tenets:
+
+1. **Preserve the raw ore** — ground every distillation in preserved `skills/` source, never from memory.
+2. **Forge executable decisions** — each insight becomes a computable `{..., "reason"}` distillation (or a decision value), not prose.
+3. **Test every strike** — each distillation gets a dedicated passing test.
+4. **Regression-tempered** — the full suite is green before any commit.
+5. **Uniform bar** — **every** capability module carries **at least 12** grounded, executable distillations; no module is left shallow.
+
+The uniform bar is the point: the 22 modules adapted in S770–S791 had been deepened three rounds (11–15 distillations), while the 7 original recommended repos (Inspect AI, LangGraph, DSPy, OpenHands, AutoGen, Letta, Intent-Driven Development) had been deepened only once (2–4 distillations) back in S756/S764–S769 and were left behind. S800 brings the whole programme up to a single, uniform standard.
+
+## Batch 62 Summary (S800: raising the Anvil standard uniformly across all 29 modules)
+
+**Scope:** Applied the Anvil standard's uniform bar. (a) Deepened the **7 original recommended repos** from 2–4 distillations up to the bar, grounding each new distillation in deeper preserved `skills/` source; (b) topped up the **6 modules sitting at 11** to the bar with one more grounded distillation each. **No new module, no new registry entry** — deepened in place, registry-neutral.
+
+**New distillations:**
+- **Inspect AI (+10):** `scorer_form_decision`, `unscored_score_decision`, `score_on_error_decision`, `retry_on_error_decision`, `fail_on_error_decision`, `metric_override_decision`, `epoch_reduction_decision`, `multiple_scorers_decision`, `model_graded_decision`, `perplexity_decision` (grounded in `scorers.qmd`, `scoring-policy.qmd`, `metrics.qmd` — the scorer forms, the three outcomes, `score_on_error`/`retry_on_error`/`fail_on_error`, metric override, epoch reduction, model-graded and perplexity scorers).
+- **LangGraph (+9):** `node_cache_policy_decision`, `node_timeout_policy_decision`, `node_trace_policy_decision`, `node_error_handling_decision`, `stream_writer_decision`, `node_store_decision`, `checkpoint_saver_decision`, `subgraph_decision`, `stream_mode_decision` (grounded in `node-policy.py`'s CachePolicy/TimeoutPolicy/TracePolicy and StreamWriter/BaseStore, and the README's checkpoint savers, subgraphs, stream modes).
+- **DSPy (+10):** `em_metric_decision`, `f1_metric_decision`, `signature_instruction_decision`, `input_field_decision`, `output_field_decision`, `lm_state_sanitize_decision`, `adapter_resolve_decision`, `compile_optimizer_decision`, `predict_caching_decision`, `evaluate_parallel_decision` (grounded in `metrics.py`'s EM/F1, `signature.py`, `field.py`, `predict.py`'s `_sanitize_lm_state`/`resolve_adapter`, `evaluate.py`).
+- **OpenHands (+8):** `backend_kind_decision`, `backend_auth_decision`, `backend_selection_decision`, `sandbox_status_decision`, `message_role_decision`, `message_content_decision`, `agent_server_decision`, `automation_backend_decision` (grounded in `architecture.md`'s Agent Server/automation backend, `backend-types.ts`'s BackendKind/BackendAuthMode, `conversation-types.ts`'s SandboxStatus/MessageRole/MessageContent).
+- **AutoGen (+8):** `stop_message_termination_decision`, `handoff_target_decision`, `handoff_description_decision`, `handoff_message_decision`, `swarm_speaker_decision`, `message_type_decision`, `group_chat_termination_decision`, `handoff_tool_decision` (grounded in `terminations.py`'s StopMessageTermination, `handoff.py`'s Handoff config, `swarm-group-chat.py`'s speaker-by-handoff).
+- **Letta (+9):** `core_memory_role_decision`, `memory_block_order_decision`, `deferred_memory_decision`, `memory_file_limit_decision`, `core_memory_limit_decision`, `duplicate_context_decision`, `memory_identity_decision`, `generalize_decision`, `memory_frontmatter_decision` (grounded in `memory-constraints.ts`'s MemoryConstraintsConfig, `initializing-memory.md` and `maintaining-core-memory.md`'s core-memory model, block order, progressive disclosure, and memory rules).
+- **Intent-Driven Development (+9):** `context_first_decision`, `observable_ac_decision`, `verification_method_decision`, `in_scope_decision`, `assumption_decision`, `revision_marker_decision`, `revision_increment_decision`, `blocker_wait_decision`, `handoff_artifact_decision` (grounded in the SKILL.md's inspect-first, observable-AC, verification-fit, scope/assumptions, `[revised]` marker + revision increment, blocker-wait, and handoff-artifact workflow).
+- **Top-ups (+1 each):** Pydantic AI `result_model_decision`; Google ADK `subagent_transfer_decision`; Cognee `query_mode_decision`; Mem0 `add_scope_decision`; Promptfoo `output_check_kind_decision`; Ragas `metric_output_decision`.
+
+**Tests:** +84 new distillation tests appended across the 13 touched modules; full pattern-module regression **1238 → 1322 PASS** (all green).
+
+**Registry:** unchanged at **481/600** (deepening in place — no new entry).
+
+**Source:** preserved `skills/` across all 29 repos — this batch grounded the distillations in the deeper source files listed above.
+
+**Docs:** the Anvil standard definition above + this Batch 62 Summary; `docs/LEARNINGS.md` LL-289.

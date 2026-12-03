@@ -210,3 +210,41 @@ def test_business_constraint_classify_technical():
     result = m.business_constraint_classify("The export reads rows from the users table.")
     assert result["kind"] == "technical_fact"
     assert result["keywords"] == []
+
+
+# --- Anvil standard deepening (S800) -----------------
+
+def test_context_first():
+    assert m.context_first_decision(True)["inspected"] is True
+
+
+def test_observable_ac():
+    assert m.observable_ac_decision(True)["observable"] is True
+
+
+def test_verification_method():
+    assert m.verification_method_decision(True)["fits"] is True
+
+
+def test_in_scope():
+    assert m.in_scope_decision(True)["in_scope"] is True
+
+
+def test_assumption():
+    assert m.assumption_decision(True)["stated"] is True
+
+
+def test_revision_marker():
+    assert m.revision_marker_decision(True)["marked"] is True
+
+
+def test_revision_increment():
+    assert m.revision_increment_decision(True)["incremented"] is True
+
+
+def test_blocker_wait():
+    assert m.blocker_wait_decision(True)["blocking"] is True
+
+
+def test_handoff_artifact():
+    assert m.handoff_artifact_decision(True)["handoff"] is True
