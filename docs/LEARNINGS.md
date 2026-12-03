@@ -8523,3 +8523,28 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Optimization needs all three: student, data, metric.** The compile decision is only valid when a student program, a training set, and a metric are all present. Making that precondition explicit (`optimize_decision`) turns a design rule into a guard — the same principle as the validations in the other pillars.
 
 **Status:** Complete — S762 DSPy (6×6 + 6 executable distillations, 33/33 tests); registry 457 → 458; source preserved in `skills/dspy/`; docs (CAPABILITIES.md S762 + Batch 33, LEARNINGS.md LL-250).
+
+## LL-251 — Batch 34 (S763): Deep-Diving OpenHands and Adapting the Autonomous-Coding Pillar
+
+**Date:** 2026-11-26
+**Batch:** 34 — S763 OpenHands pattern module (new).
+
+**Scope:** The user's "learn every repo" sweep reaches its final repo. Deep-dived All-Hands-AI/OpenHands (MIT; Agent Canvas) — the self-hosted developer control center for coding agents and automations. Read the architecture doc, the ACP-agents guide, the repo notes, and the backend/automation/conversation service types. The repo is the Agent Canvas frontend; the agent engine lives in the software-agent-sdk. The reusable substance is **control-center orchestration**.
+
+### Observations
+
+1. **Backend/runtime selection is the core abstraction.** OpenHands Canvas runs agents across local, Docker, VM, and cloud backends, switchable from one UI. The backend determines the runtime, the sandbox, and the available agents. `backend_kind()` encodes the mapping from a deployment description to the backend.
+
+2. **Automations are trigger-gated agent runs.** Automations run on a cron schedule or in response to an event/webhook, with an enable guard. The `automation_decision()` distillation captures the preconditions (a trigger, and a schedule for cron) that make an automation runnable — the same "preconditions as a guard" principle as DSPy's optimize_decision.
+
+3. **The ACP protocol decouples the agent from the control center.** OpenHands drives Claude Code, Codex, Gemini, Pi, and OpenCode over JSON-RPC on stdio, so the control center is agent-agnostic. `agent_kind()` encodes the three agent types (default, plan, acp) and `sandbox_policy()` the isolation policies.
+
+### Lessons
+
+1. **Autonomous coding is a pillar distinct from the others.** OpenHands answers *how do I run and control a coding agent across environments*, completing the stack: plan (Spec Kit) → execute (Ponytail) → audit (Graphify) → evaluate (Inspect AI) → orchestrate (LangGraph) → multi-agent (AutoGen) → memory (Letta) → optimize (DSPy) → autonomous coding (OpenHands).
+
+2. **A control center needs explicit guards on every run.** Backend selection, sandbox scoping, trigger gating, and secret scoping are all preconditions that, if missing, produce unsafe or runaway runs. The anti-patterns (backend_unselected, sandbox_unscoped, secret_exposed, automation_unguarded) capture these, and the distillations make the guards executable.
+
+3. **Protocol-based decoupling scales the control surface.** Driving heterogeneous agents over a standard protocol (ACP) means the control center gains new agent types without reimplementing the runtime — a reusable pattern for any multi-agent control surface.
+
+**Status:** Complete — S763 OpenHands (6×6 + 6 executable distillations, 31/31 tests); registry 458 → 459; source preserved in `skills/openhands/`; docs (CAPABILITIES.md S763 + Batch 34/35, LEARNINGS.md LL-251). **All six recommended repos are now deep-dived and adapted.**

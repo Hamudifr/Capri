@@ -9116,3 +9116,31 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Source preserved:** `skills/dspy/` — signature.py, field.py, predict.py, evaluate.py, metrics.py, teleprompt.py, README (verbatim, MIT). Engine not reproduced.
 
 **Docs:** this batch's S762 section above; `docs/LEARNINGS.md` LL-250.
+
+### OpenHands (S763)
+**Module:** `openhands_patterns` — **Domain:** Engineering
+**Description:** openhands_patterns core: Control-center orchestration for coding agents: backend/runtime selection, the conversation model, scheduled/event automations, ACP agent selection, sandbox/security, and per-backend agent/model profiles. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+## Batch 34 Summary (S763: OpenHands deep dive)
+
+**Scope:** Deep-dived All-Hands-AI/OpenHands (MIT; Agent Canvas) — the self-hosted developer control center for coding agents and automations. Read the architecture doc, the ACP-agents guide, the repo notes, and the backend/automation/conversation service types. The repo is the Agent Canvas frontend; the agent engine lives in the software-agent-sdk. The reusable substance is **control-center orchestration**: backend/runtime selection, the conversation model, scheduled/event automations, ACP agent selection, sandbox/security, and per-backend profiles. Adapted as S763.
+
+**Module:** `openhands_patterns.py` (new, S763): 6 areas (backend, conversation, automation, agent, sandbox, profile), 6 idioms, 6 anti-patterns (backend_unselected, sandbox_unscoped, secret_exposed, automation_unguarded, agent_unconfigured, conversation_unbounded), 6 classify signals, 6 CONCERNS — plus executable distillations: `backend_kind()` (the 4 backends), `trigger_kind()` (the 4 automation triggers), `agent_kind()` (the 3 agent types), `conversation_status()` (the 4 lifecycle states), `sandbox_policy()` (the 3 isolation policies), `automation_decision()` (the run decision).
+
+**Tests:** `test_openhands_patterns.py` **31/31 PASS**.
+
+**Registry:** `capability_registry.py` 458 → **459** (net-new OpenHands entry). `_MAX_CAPABILITIES` unchanged at 460.
+
+**Source preserved:** `skills/openhands/` — architecture.md, acp-agents.md, repo-notes.md, backend-types.ts, automation-service.ts, conversation-types.ts, README (verbatim, MIT). Engine not reproduced.
+
+**Docs:** this batch's S763 section above; `docs/LEARNINGS.md` LL-251.
+
+## Batch 35 Summary (All six recommended repos — complete)
+
+**Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.
+
+**Registry:** 454 → **459** across this sweep (5 net-new entries for the 5 new repos; Inspect AI was S758 at 454). `_MAX_CAPABILITIES` unchanged at 460; **1 slot remains**.
+
+**Tests:** 41 (LangGraph) + 39 (AutoGen) + 40 (Letta) + 33 (DSPy) + 31 (OpenHands) + 43 (Inspect AI) = **227** across the six new modules, all passing.
+
+**Status:** Complete. All six repos learned, evolved, and adapted.

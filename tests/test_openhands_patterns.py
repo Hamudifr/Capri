@@ -1,0 +1,184 @@
+"""Tests for openhands_patterns."""
+
+import pytest
+
+from capri_runtime import openhands_patterns as m
+
+
+def test_pattern_areas_shape():
+    assert len(m.PATTERN_AREAS) == 6
+    assert len(m.IDIOMS) == 6
+    assert len(m.ANTI_PATTERNS) == 6
+    assert len(m.BACKEND_KINDS) == 4
+    assert len(m.TRIGGER_KINDS) == 4
+    assert len(m.AGENT_KINDS) == 3
+    assert len(m.CONVERSATION_STATUSES) == 4
+    for area in (
+        m.AREA_BACKEND, m.AREA_CONVERSATION, m.AREA_AUTOMATION,
+        m.AREA_AGENT, m.AREA_SANDBOX, m.AREA_PROFILE,
+    ):
+        assert area in m.PATTERN_AREAS
+
+
+def test_area_constants_are_frozen_strings():
+    for name in (
+        "AREA_BACKEND", "AREA_CONVERSATION", "AREA_AUTOMATION",
+        "AREA_AGENT", "AREA_SANDBOX", "AREA_PROFILE",
+    ):
+        assert isinstance(getattr(m, name), str)
+
+
+def test_classify_pattern_area():
+    assert m.classify_pattern_area("Pick the backend that matches the runtime, and make selection switchable.") == m.AREA_BACKEND
+    assert m.classify_pattern_area("Model the conversation lifecycle with an explicit agent type and sandbox status.") == m.AREA_CONVERSATION
+    assert m.classify_pattern_area("Drive agent runs with an explicit trigger (cron or event) and an enable guard.") == m.AREA_AUTOMATION
+    assert m.classify_pattern_area("Select the agent type for the task and store the choice per backend.") == m.AREA_AGENT
+    assert m.classify_pattern_area("Isolate the agent in a sandbox and scope the workspace to the task.") == m.AREA_SANDBOX
+    assert m.classify_pattern_area("Keep the agent/model profile and its secrets scoped per backend.") == m.AREA_PROFILE
+
+
+def test_classify_pattern_area_default():
+    assert m.classify_pattern_area("some unrelated request") == m.AREA_BACKEND
+
+
+def test_select_idiom_by_area():
+    for area in (
+        m.AREA_BACKEND, m.AREA_CONVERSATION, m.AREA_AUTOMATION,
+        m.AREA_AGENT, m.AREA_SANDBOX, m.AREA_PROFILE,
+    ):
+        assert m.select_idiom(area) == m.IDIOMS[area]
+    assert m.select_idiom("unknown") == m.IDIOMS[m.AREA_BACKEND]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("running an agent without a selected backend", ["backend_unselected"]),
+        ("running with host filesystem access and no sandbox scoping", ["sandbox_unscoped"]),
+        ("exposing credentials outside the configured backend", ["secret_exposed"]),
+        ("an automation without a trigger or an enable guard", ["automation_unguarded"]),
+        ("an ACP agent without a configured command or provider", ["agent_unconfigured"]),
+        ("a conversation without sandbox or workspace scoping", ["conversation_unbounded"]),
+    ],
+)
+def test_detect_anti_pattern_fires(text, expected):
+    assert m.detect_anti_pattern(text) == expected
+
+
+def test_detect_anti_pattern_guard_suppresses():
+    assert m.detect_anti_pattern("a backend is selected and sandbox isolation enabled") == []
+    assert m.detect_anti_pattern("the automation has a trigger and an enable guard") == []
+
+
+def test_detect_anti_pattern_clean():
+    assert m.detect_anti_pattern("the agent command is configured per backend") == []
+
+
+def test_backend_kind():
+    assert m.backend_kind("run the agent in a Docker container") == "docker"
+    assert m.backend_kind("run the agent on hosted cloud infrastructure") == "cloud"
+    assert m.backend_kind("run the agent on a dedicated virtual machine") == "vm"
+    assert m.backend_kind("run the agent on your local machine") == "local"
+
+
+def test_backend_kind_default():
+    assert m.backend_kind("some unspecified deployment") == "local"
+
+
+def test_trigger_kind():
+    assert m.trigger_kind("run on a recurring schedule") == "cron"
+    assert m.trigger_kind("run when a webhook is received") == "webhook"
+    assert m.trigger_kind("run in response to an event") == "event"
+    assert m.trigger_kind("run only when triggered manually") == "manual"
+
+
+def test_trigger_kind_default():
+    assert m.trigger_kind("some unspecified trigger") == "cron"
+
+
+def test_agent_kind():
+    assert m.agent_kind("drive claude code over json-rpc") == "acp"
+    assert m.agent_kind("a planning agent that decomposes the task") == "plan"
+    assert m.agent_kind("the standard agent that reasons end-to-end") == "default"
+
+
+def test_conversation_status():
+    assert m.conversation_status("the conversation is actively executing turns") == "running"
+    assert m.conversation_status("the conversation has completed its task") == "finished"
+    assert m.conversation_status("the conversation is paused but preserved") == "paused"
+    assert m.conversation_status("the conversation stopped with an error") == "error"
+
+
+def test_conversation_status_default():
+    assert m.conversation_status("some unspecified state") == "running"
+
+
+def test_sandbox_policy():
+    assert m.sandbox_policy("isolate in a docker container") == "docker"
+    assert m.sandbox_policy("run on a virtual machine") == "vm"
+    assert m.sandbox_policy("direct host filesystem access in a trusted environment") == "host"
+
+
+def test_sandbox_policy_default():
+    assert m.sandbox_policy("some unspecified isolation") == "docker"
+
+
+def test_automation_decision_ready_cron():
+    result = m.automation_decision("cron", schedule="0 9 * * *", enabled=True)
+    assert result["should_run"] is True
+
+
+def test_automation_decision_ready_event():
+    result = m.automation_decision("event", enabled=True)
+    assert result["should_run"] is True
+
+
+def test_automation_decision_disabled():
+    result = m.automation_decision("cron", schedule="0 9 * * *", enabled=False)
+    assert result["should_run"] is False
+    assert "disabled" in result["reason"]
+
+
+def test_automation_decision_no_trigger():
+    result = m.automation_decision(None, enabled=True)
+    assert result["should_run"] is False
+    assert "no trigger" in result["reason"]
+
+
+def test_automation_decision_cron_no_schedule():
+    result = m.automation_decision("cron", schedule=None, enabled=True)
+    assert result["should_run"] is False
+    assert "schedule" in result["reason"]
+
+
+def test_review_openhands_code():
+    text = "Pick the backend that matches the runtime, and make backend selection explicit and switchable."
+    review = m.review_openhands_code(text)
+    assert review.area == m.AREA_BACKEND
+    assert review.idiom == m.IDIOMS[m.AREA_BACKEND]
+    assert review.anti_patterns == ()
+
+
+def test_review_openhands_code_detects_anti():
+    text = "running with host filesystem access and no sandbox scoping"
+    review = m.review_openhands_code(text)
+    assert "sandbox_unscoped" in review.anti_patterns
+
+
+def test_format_review():
+    review = m.OpenHandsReview(
+        area=m.AREA_AUTOMATION,
+        anti_patterns=("automation_unguarded",),
+        idiom=m.IDIOMS[m.AREA_AUTOMATION],
+    )
+    out = m.format_review(review)
+    assert "OpenHands Review" in out
+    assert "area: automation" in out
+    assert "automation_unguarded" in out
+    assert "idiom:" in out
+
+
+def test_format_review_no_anti():
+    review = m.OpenHandsReview(area=m.AREA_SANDBOX, anti_patterns=(), idiom=m.IDIOMS[m.AREA_SANDBOX])
+    out = m.format_review(review)
+    assert "anti-patterns: none" in out
