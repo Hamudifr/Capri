@@ -9517,6 +9517,23 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's S794 section; `docs/LEARNINGS.md` LL-283.
 
+## Batch 57 Summary (S795: in-place deepening of S780–S781 Interop)
+
+**Scope:** Continued the in-place deepening phase on the **Interoperability layer** modules registered at S780–S781, adding executable distillations for the protocol-lifecycle and browser-automation disciplines. **No new modules, no new registry entries** — deepened in place, registry-neutral.
+
+**S795 — Interop layer (S780 A2A, S781 Playwright):**
+
+- **A2A (S780)** — `a2a_patterns.py` deepened with 3 distillations: `artifact_decision(has_artifact)` (structured task artifacts), `streaming_mode_decision(mode)` (synchronous/streaming/push), `opacity_decision(shares_internals)` (opaque collaboration). **Tests:** `test_a2a_patterns.py` 25 → **31 PASS** (6 new).
+- **Playwright (S781)** — `playwright_patterns.py` deepened with 3 distillations: `headless_decision(headless)` (headless/headed browser), `isolation_decision(isolated)` (in-memory profile isolation), `permission_decision(granted)` (explicit browser permissions). **Tests:** `test_playwright_patterns.py` 26 → **32 PASS** (6 new).
+
+**Combined run:** **63/63 PASS**; full pattern-module regression **914/914 PASS**.
+
+**Registry:** unchanged at **481/600** (in-place deepening, no new entries).
+
+**Source:** `skills/a2a/` and `skills/playwright/` (already preserved; the deepening is grounded in the protocol-lifecycle and browser-automation operating rules).
+
+**Docs:** this batch's S795 section; `docs/LEARNINGS.md` LL-284.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

@@ -9052,3 +9052,22 @@ Combined run **122/122 PASS**; full pattern-module regression **902/902 PASS**.
 3. **Probing and scoring are gated and aggregated.** `probe_risk_decision()` and `target_validation_decision()` (Garak) plus `detector_aggregation_decision()` capture that probes are risk-gated and detector hits are aggregated into the failure rate — the bounded, auditable evaluation discipline shared across all four evaluation systems.
 
 **Status:** Complete — S794 Evaluation deepening (4 modules + 12 distillations, 122/122 tests); registry unchanged at 481/600 (in-place deepening); source `skills/promptfoo/`, `skills/pyrit/`, `skills/garak/`, `skills/ragas/`; docs (CAPABILITIES.md Batch 56, LEARNINGS.md LL-283). **In-place deepening phase: Intelligence (S792), Memory (S793), and Evaluation (S794) done; Interop (S795), Exec/Obs (S796), and Skill repos (S797) next.**
+
+## LL-284 — Batch 57 (S795): Interop-Layer In-Place Deepening and the Protocol/Browser Disciplines
+
+**What was done:** Continued the **in-place deepening phase** on the **Interoperability layer** (S780 A2A, S781 Playwright), adding executable distillations for the protocol-lifecycle and browser-automation disciplines that were read but not yet computable. **No new modules or registry entries** — deepened in place, registry-neutral.
+
+**The modules:**
+
+- `a2a_patterns.py` (S780) — added 3: `artifact_decision(has_artifact)` (structured task artifacts), `streaming_mode_decision(mode)` (synchronous/streaming/push), `opacity_decision(shares_internals)` (opaque collaboration). Tests 25 → **31**.
+- `playwright_patterns.py` (S781) — added 3: `headless_decision(headless)` (headless/headed), `isolation_decision(isolated)` (in-memory profile), `permission_decision(granted)` (explicit permissions). Tests 26 → **32**.
+
+Combined run **63/63 PASS**; full pattern-module regression **914/914 PASS**.
+
+**Key takeaways:**
+
+1. **A2A's value is opacity plus flexible transport.** `opacity_decision()` and `streaming_mode_decision()` capture that agents collaborate without sharing internals while choosing synchronous, streaming (SSE), or push transport — the protocol-level composition discipline echoed by Playwright's interface (MCP vs CLI) decision (S781) and A2A's own capability declaration (S780).
+2. **Artifacts are structured, durable outputs.** `artifact_decision()` captures that A2A delivers task outputs as structured artifacts with metadata, rather than unstructured text — the structured-output discipline shared with Graphiti's episode grounding (S774) and Mem0's audited memories (S775).
+3. **Browser automation is a bounded, isolated context.** `headless_decision()`, `isolation_decision()`, and `permission_decision()` (Playwright) capture that the browser runs in a controlled context — headless by default, profile-isolated, permissions explicitly granted — the same bounded-context discipline as Playwright's host allowlists and origin boundaries (S781).
+
+**Status:** Complete — S795 Interop deepening (2 modules + 6 distillations, 63/63 tests); registry unchanged at 481/600 (in-place deepening); source `skills/a2a/`, `skills/playwright/`; docs (CAPABILITIES.md Batch 57, LEARNINGS.md LL-284). **In-place deepening phase: Intelligence (S792), Memory (S793), Evaluation (S794), and Interop (S795) done; Exec/Obs (S796) and Skill repos (S797) next.**

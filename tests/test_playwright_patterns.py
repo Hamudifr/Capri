@@ -132,3 +132,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "skills" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S795) ------------------------------------
+
+def test_headless_on():
+    assert m.headless_decision(True)["headless"] is True
+
+
+def test_headless_off():
+    assert m.headless_decision(False)["headless"] is False
+
+
+def test_isolation_on():
+    assert m.isolation_decision(True)["isolated"] is True
+
+
+def test_isolation_off():
+    assert m.isolation_decision(False)["isolated"] is False
+
+
+def test_permission_granted():
+    assert m.permission_decision(True)["granted"] is True
+
+
+def test_permission_denied():
+    assert m.permission_decision(False)["granted"] is False

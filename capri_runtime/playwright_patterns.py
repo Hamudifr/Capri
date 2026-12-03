@@ -42,6 +42,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "interface_decision", "action_decision", "snapshot_decision",
     "host_allow_decision", "origin_boundary_decision", "skill_decision",
+    "headless_decision", "isolation_decision", "permission_decision",
     "PlaywrightReview", "review_playwright_code", "format_review",
 ]
 
@@ -277,6 +278,64 @@ def skill_decision(agent: str, install: bool) -> Dict[str, object]:
                 "reason": f"no skills installed for {agent!r}; the agent cannot invoke the CLI"}
     return {"ready": True,
             "reason": f"skills installed for {agent!r}; the agent can invoke purpose-built commands"}
+
+
+def headless_decision(headless: bool) -> Dict[str, object]:
+    """Decide the Playwright headless-mode decision.
+
+    Mirrors Playwright MCP's ``--headless``: the browser runs headless
+    by default, headed when a visible browser is needed.
+
+    Args:
+        headless: whether the browser runs headless.
+
+    Returns:
+        A dict: ``{"headless", "reason"}``.
+    """
+    if headless:
+        return {"headless": True,
+                "reason": "browser runs headless; no visible window, suited to automation"}
+    return {"headless": False,
+            "reason": "browser runs headed; a visible window, suited to interactive debugging"}
+
+
+def isolation_decision(isolated: bool) -> Dict[str, object]:
+    """Decide the Playwright browser-isolation decision.
+
+    Mirrors Playwright MCP's ``--isolated``: the browser profile is kept
+    in memory and not saved to disk, isolating the session.
+
+    Args:
+        isolated: whether the browser profile is isolated.
+
+    Returns:
+        A dict: ``{"isolated", "reason"}``.
+    """
+    if isolated:
+        return {"isolated": True,
+                "reason": "profile kept in memory; the session is isolated and not persisted"}
+    return {"isolated": False,
+            "reason": "profile persisted to disk; the session state is reused across runs"}
+
+
+def permission_decision(granted: bool) -> Dict[str, object]:
+    """Decide the Playwright browser-permission decision.
+
+    Mirrors Playwright MCP's ``--grant-permissions``: only explicitly
+    granted browser permissions (geolocation, clipboard, etc.) are
+    available to the context.
+
+    Args:
+        granted: whether permissions are explicitly granted.
+
+    Returns:
+        A dict: ``{"granted", "reason"}``.
+    """
+    if granted:
+        return {"granted": True,
+                "reason": "permissions explicitly granted; the context can use them"}
+    return {"granted": False,
+            "reason": "no permissions granted; the context runs with the default denied set"}
 
 
 # --- review -------------------------------------------------------------

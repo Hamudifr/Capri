@@ -45,6 +45,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "task_state_decision", "message_role_decision", "agent_card_decision",
     "capability_decision", "security_scheme_decision", "trust_decision",
+    "artifact_decision", "streaming_mode_decision", "opacity_decision",
     "A2AReview", "review_a2a_code", "format_review",
 ]
 
@@ -286,6 +287,71 @@ def trust_decision(trusted: bool) -> Dict[str, object]:
                 "reason": "trust, authorization and revocation are host-enforced; A2A is not trusted for them"}
     return {"host_enforced": False,
             "reason": "trust not host-enforced; A2A does not provide authorization or revocation"}
+
+
+def artifact_decision(has_artifact: bool) -> Dict[str, object]:
+    """Decide the A2A artifact decision.
+
+    Mirrors A2A's artifacts: structured task outputs are delivered as
+    artifacts that carry their own metadata and are durable across the
+    task lifecycle.
+
+    Args:
+        has_artifact: whether the task produces an artifact.
+
+    Returns:
+        A dict: ``{"artifact", "reason"}``.
+    """
+    if has_artifact:
+        return {"artifact": True,
+                "reason": "task output delivered as a structured artifact with its metadata"}
+    return {"artifact": False,
+            "reason": "task output not delivered as an artifact; the result is unstructured"}
+
+
+def streaming_mode_decision(mode: str) -> Dict[str, object]:
+    """Decide the A2A streaming-mode decision.
+
+    Mirrors A2A's flexible interaction: synchronous request/response,
+    streaming (SSE), or asynchronous push notifications.
+
+    Args:
+        mode: the interaction mode description.
+
+    Returns:
+        A dict: ``{"mode", "reason"}``.
+    """
+    m = str(mode or "").strip().lower()
+    if "push" in m or "notification" in m:
+        return {"mode": "push",
+                "reason": "asynchronous push notifications; results are delivered out-of-band"}
+    if "stream" in m or "sse" in m:
+        return {"mode": "streaming",
+                "reason": "streaming (SSE); results are delivered incrementally"}
+    if "sync" in m or "request" in m:
+        return {"mode": "synchronous",
+                "reason": "synchronous request/response; results are returned in one reply"}
+    return {"mode": "synchronous",
+            "reason": f"unspecified mode {mode!r}; defaulting to synchronous"}
+
+
+def opacity_decision(shares_internals: bool) -> Dict[str, object]:
+    """Decide the A2A opacity decision.
+
+    Mirrors A2A's opacity: agents collaborate without sharing internal
+    memory, proprietary logic, or specific tool implementations.
+
+    Args:
+        shares_internals: whether the agent shares its internals.
+
+    Returns:
+        A dict: ``{"opaque", "reason"}``.
+    """
+    if shares_internals:
+        return {"opaque": False,
+                "reason": "agent shares internal memory/logic; the collaboration is not opaque"}
+    return {"opaque": True,
+            "reason": "agent keeps internal memory and logic private; the collaboration is opaque"}
 
 
 # --- review -------------------------------------------------------------

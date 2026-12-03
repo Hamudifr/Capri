@@ -125,3 +125,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "trust" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S795) ------------------------------------
+
+def test_artifact_present():
+    assert m.artifact_decision(True)["artifact"] is True
+
+
+def test_artifact_absent():
+    assert m.artifact_decision(False)["artifact"] is False
+
+
+def test_streaming_mode_streaming():
+    assert m.streaming_mode_decision("sse streaming")["mode"] == "streaming"
+
+
+def test_streaming_mode_push():
+    assert m.streaming_mode_decision("push notifications")["mode"] == "push"
+
+
+def test_opacity_opaque():
+    assert m.opacity_decision(False)["opaque"] is True
+
+
+def test_opacity_shared():
+    assert m.opacity_decision(True)["opaque"] is False
