@@ -117,3 +117,29 @@ def test_doclang_on():
 
 def test_doclang_off():
     assert m.doclang_decision(False)["unified"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_image_on():
+    assert m.image_decision(True)["images"] is True
+
+
+def test_image_off():
+    assert m.image_decision(False)["images"] is False
+
+
+def test_code_on():
+    assert m.code_decision(True)["code"] is True
+
+
+def test_code_off():
+    assert m.code_decision(False)["code"] is False
+
+
+def test_pipeline_configured():
+    assert m.pipeline_decision(True)["configured"] is True
+
+
+def test_pipeline_unconfigured():
+    assert m.pipeline_decision(False)["configured"] is False

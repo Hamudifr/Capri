@@ -148,3 +148,30 @@ def test_attack_composition_built():
 
 def test_attack_composition_empty():
     assert m.attack_composition_decision(0)["composed"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_seed_prompt_on():
+    assert m.seed_prompt_decision(True)["seeded"] is True
+
+
+def test_seed_prompt_off():
+    assert m.seed_prompt_decision(False)["seeded"] is False
+
+
+def test_converter_result_on():
+    assert m.converter_result_decision(True)["converted"] is True
+
+
+def test_converter_result_off():
+    assert m.converter_result_decision(False)["converted"] is False
+
+
+def test_attack_encoding_set():
+    result = m.attack_encoding_decision("base64")
+    assert result["encoding"] == "base64"
+
+
+def test_attack_encoding_none():
+    assert m.attack_encoding_decision("")["encoding"] == "none"

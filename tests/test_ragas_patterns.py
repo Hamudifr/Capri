@@ -156,3 +156,29 @@ def test_sample_coverage_full():
 
 def test_sample_coverage_partial():
     assert m.sample_coverage_decision(10, 30)["covered"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_sample_kind_multi():
+    assert m.sample_kind_decision(True)["kind"] == "multi_turn"
+
+
+def test_sample_kind_single():
+    assert m.sample_kind_decision(False)["kind"] == "single_turn"
+
+
+def test_embedding_on():
+    assert m.embedding_decision(True)["embedded"] is True
+
+
+def test_embedding_off():
+    assert m.embedding_decision(False)["embedded"] is False
+
+
+def test_evaluation_result_on():
+    assert m.evaluation_result_decision(True)["computed"] is True
+
+
+def test_evaluation_result_off():
+    assert m.evaluation_result_decision(False)["computed"] is False

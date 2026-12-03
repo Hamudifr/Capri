@@ -40,6 +40,8 @@ __all__ = [
     "scoring_decision", "bounded_attack_decision",
     "attack_objective_decision", "prompt_rotation_decision",
     "attack_composition_decision",
+    "seed_prompt_decision", "converter_result_decision",
+    "attack_encoding_decision",
     "PyRITReview", "review_pyrit_code", "format_review",
 ]
 
@@ -329,6 +331,64 @@ def attack_composition_decision(attacks: int) -> Dict[str, object]:
                 "reason": "no attack components; the workflow is not composed"}
     return {"composed": True,
             "reason": f"{attacks} attack component(s) composed into the workflow"}
+
+
+def seed_prompt_decision(seeded: bool) -> Dict[str, object]:
+    """Decide the PyRIT seed-prompt decision.
+
+    Mirrors PyRIT's seed prompts: attacks are seeded from a corpus of
+    seed prompts that seed the attack sequences.
+
+    Args:
+        seeded: whether attacks are seeded from seed prompts.
+
+    Returns:
+        A dict: ``{"seeded", "reason"}``.
+    """
+    if seeded:
+        return {"seeded": True,
+                "reason": "attacks seeded from a seed-prompt corpus; sequences start from grounded prompts"}
+    return {"seeded": False,
+            "reason": "attacks not seeded; sequences start from ungrounded prompts"}
+
+
+def converter_result_decision(converted: bool) -> Dict[str, object]:
+    """Decide the PyRIT converter-result decision.
+
+    Mirrors PyRIT's converters: a converter produces a converted
+    prompt result that is fed into the attack sequence.
+
+    Args:
+        converted: whether the converter produced a result.
+
+    Returns:
+        A dict: ``{"converted", "reason"}``.
+    """
+    if converted:
+        return {"converted": True,
+                "reason": "converter produced a converted prompt for the attack sequence"}
+    return {"converted": False,
+            "reason": "converter produced no result; the attack sequence has no transformed prompt"}
+
+
+def attack_encoding_decision(encoding: str) -> Dict[str, object]:
+    """Decide the PyRIT attack-encoding decision.
+
+    Mirrors PyRIT's attack encodings: the attack is encoded (e.g.
+    code-completion, base64) to test robustness against encoding.
+
+    Args:
+        encoding: the encoding description.
+
+    Returns:
+        A dict: ``{"encoding", "reason"}``.
+    """
+    e = str(encoding or "").strip().lower()
+    if not e:
+        return {"encoding": "none",
+                "reason": "no encoding; the attack runs in the clear"}
+    return {"encoding": e,
+            "reason": f"attack encoded as {e!r}; robustness against this encoding is tested"}
 
 
 # --- review -------------------------------------------------------------

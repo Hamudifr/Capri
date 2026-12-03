@@ -46,6 +46,7 @@ __all__ = [
     "distillation_decision", "provenance_decision",
     "cognify_target_decision", "symbol_graph_decision",
     "vector_index_decision",
+    "distillation_scope_decision", "chunk_decision", "graph_context_decision",
     "CogneeReview", "review_cognee_code", "format_review",
 ]
 
@@ -360,6 +361,68 @@ def vector_index_decision(needs_vector: bool) -> Dict[str, object]:
                 "reason": "vector index built over the chunks; semantic retrieval is possible"}
     return {"indexed": False,
             "reason": "no vector index; retrieval is limited to the graph context"}
+
+
+def distillation_scope_decision(scope: str) -> Dict[str, object]:
+    """Decide the Cognee distillation-scope decision.
+
+    Mirrors Cognee's distillation: distilled knowledge is scoped to the
+    graph or to the session it was drawn from.
+
+    Args:
+        scope: the distillation scope description.
+
+    Returns:
+        A dict: ``{"scope", "reason"}``.
+    """
+    s = str(scope or "").strip().lower()
+    if "graph" in s:
+        return {"scope": "graph",
+                "reason": "distillation scoped to the graph; it is graph-backed and durable"}
+    if "session" in s:
+        return {"scope": "session",
+                "reason": "distillation scoped to the session; it is session-cache-backed"}
+    return {"scope": "graph",
+            "reason": f"unspecified scope {scope!r}; defaulting to graph-backed"}
+
+
+def chunk_decision(chunked: bool) -> Dict[str, object]:
+    """Decide the Cognee chunking decision.
+
+    Mirrors Cognee's ingestion: source content is chunked before
+    cognify and indexing so the graph and vector store have units to
+    operate on.
+
+    Args:
+        chunked: whether the content is chunked.
+
+    Returns:
+        A dict: ``{"chunked", "reason"}``.
+    """
+    if chunked:
+        return {"chunked": True,
+                "reason": "content chunked before cognify; the graph and index have units to operate on"}
+    return {"chunked": False,
+            "reason": "content not chunked; cognify and indexing operate on unsegmented text"}
+
+
+def graph_context_decision(graph_context: bool) -> Dict[str, object]:
+    """Decide the Cognee graph-context decision.
+
+    Mirrors Cognee's retrieval context: the graph context (graph-backed
+    rather than session-cache-backed) is returned for grounded retrieval.
+
+    Args:
+        graph_context: whether graph context is returned for retrieval.
+
+    Returns:
+        A dict: ``{"graph_context", "reason"}``.
+    """
+    if graph_context:
+        return {"graph_context": True,
+                "reason": "graph context returned; retrieval is grounded in the graph"}
+    return {"graph_context": False,
+            "reason": "no graph context; retrieval is not grounded in the graph"}
 
 
 # --- review -------------------------------------------------------------

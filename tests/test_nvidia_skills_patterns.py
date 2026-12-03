@@ -119,3 +119,30 @@ def test_verification_gate_on():
 
 def test_verification_gate_off():
     assert m.verification_gate_decision(False)["gated"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_verification_complete_on():
+    assert m.verification_complete_decision(True)["complete"] is True
+
+
+def test_verification_complete_off():
+    assert m.verification_complete_decision(False)["complete"] is False
+
+
+def test_portable_skill_on():
+    assert m.portable_skill_decision(True)["portable"] is True
+
+
+def test_portable_skill_off():
+    assert m.portable_skill_decision(False)["portable"] is False
+
+
+def test_product_scope_set():
+    result = m.product_scope_decision("cuda-x")
+    assert result["scope"] == "cuda-x"
+
+
+def test_product_scope_unspecified():
+    assert m.product_scope_decision("")["scope"] == "unspecified"

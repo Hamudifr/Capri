@@ -111,3 +111,29 @@ def test_actionable_on():
 
 def test_actionable_off():
     assert m.actionable_decision(False)["actionable"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_metrics_driven_on():
+    assert m.metrics_decision(True)["metrics_driven"] is True
+
+
+def test_metrics_driven_off():
+    assert m.metrics_decision(False)["metrics_driven"] is False
+
+
+def test_optimization_on():
+    assert m.optimization_decision(True)["optimization"] is True
+
+
+def test_optimization_off():
+    assert m.optimization_decision(False)["optimization"] is False
+
+
+def test_deployment_on():
+    assert m.deployment_decision(True)["deployment"] is True
+
+
+def test_deployment_off():
+    assert m.deployment_decision(False)["deployment"] is False

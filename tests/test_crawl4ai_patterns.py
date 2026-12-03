@@ -119,3 +119,29 @@ def test_javascript_on():
 
 def test_javascript_off():
     assert m.javascript_decision(False)["rendered"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_async_on():
+    assert m.async_decision(True)["async"] is True
+
+
+def test_async_off():
+    assert m.async_decision(False)["async"] is False
+
+
+def test_delay_on():
+    assert m.delay_decision(True)["delayed"] is True
+
+
+def test_delay_off():
+    assert m.delay_decision(False)["delayed"] is False
+
+
+def test_js_execute_on():
+    assert m.js_execute_decision(True)["executed"] is True
+
+
+def test_js_execute_off():
+    assert m.js_execute_decision(False)["executed"] is False

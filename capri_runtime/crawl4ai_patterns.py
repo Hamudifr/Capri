@@ -40,6 +40,7 @@ __all__ = [
     "output_kind_decision", "extraction_decision", "search_decision",
     "browser_decision", "proxy_decision", "schema_decision",
     "cache_decision", "markdown_decision", "javascript_decision",
+    "async_decision", "delay_decision", "js_execute_decision",
     "Crawl4AIReview", "review_crawl4ai_code", "format_review",
 ]
 
@@ -313,6 +314,63 @@ def javascript_decision(js_rendered: bool) -> Dict[str, object]:
                 "reason": "JavaScript rendering enabled; dynamic content is captured"}
     return {"rendered": False,
             "reason": "JavaScript rendering disabled; dynamic content is not captured"}
+
+
+def async_decision(async_run: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI async decision.
+
+    Mirrors Crawl4AI's async crawler: crawls run asynchronously via an
+    async generator so many pages are fetched concurrently.
+
+    Args:
+        async_run: whether the crawl runs asynchronously.
+
+    Returns:
+        A dict: ``{"async", "reason"}``.
+    """
+    if async_run:
+        return {"async": True,
+                "reason": "crawl runs asynchronously; many pages are fetched concurrently"}
+    return {"async": False,
+            "reason": "crawl runs synchronously; pages are fetched one at a time"}
+
+
+def delay_decision(delayed: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI delay decision.
+
+    Mirrors Crawl4AI's crawler run config: a delay throttles requests
+    so the crawl is polite and avoids rate-limiting.
+
+    Args:
+        delayed: whether a request delay is applied.
+
+    Returns:
+        A dict: ``{"delayed", "reason"}``.
+    """
+    if delayed:
+        return {"delayed": True,
+                "reason": "request delay applied; the crawl is throttled and polite"}
+    return {"delayed": False,
+            "reason": "no request delay; the crawl may hit rate limits"}
+
+
+def js_execute_decision(js_executed: bool) -> Dict[str, object]:
+    """Decide the Crawl4AI JS-execution decision.
+
+    Mirrors Crawl4AI's crawler run config: arbitrary JavaScript can be
+    executed during the crawl to interact with or extract from the page.
+
+    Args:
+        js_executed: whether JS is executed during the crawl.
+
+    Returns:
+        A dict: ``{"executed", "reason"}``.
+    """
+    if js_executed:
+        return {"executed": True,
+                "reason": "JavaScript executed during the crawl; the page is interacted with or extracted"}
+    return {"executed": False,
+            "reason": "JavaScript not executed during the crawl; no page interaction"}
 
 
 # --- review -------------------------------------------------------------

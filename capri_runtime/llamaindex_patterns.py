@@ -40,6 +40,7 @@ __all__ = [
     "ingestion_step_decision", "chunk_strategy_decision", "index_decision",
     "retrieval_decision", "synthesis_decision", "agent_tool_decision",
     "node_parser_decision", "query_pipeline_decision", "vector_store_decision",
+    "chunk_size_decision", "retriever_decision", "query_engine_decision",
     "LlamaIndexReview", "review_llamaindex_code", "format_review",
 ]
 
@@ -323,6 +324,66 @@ def vector_store_decision(vectorized: bool) -> Dict[str, object]:
                 "reason": "chunks embedded into a vector store for similarity retrieval"}
     return {"vectorized": False,
             "reason": "chunks not embedded; there is no vector store for similarity retrieval"}
+
+
+def chunk_size_decision(chunked: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex chunk-size decision.
+
+    Mirrors LlamaIndex's chunking: the chunk size is chosen so the
+    chunks are small enough to retrieve but large enough to stay
+    meaningful.
+
+    Args:
+        chunked: whether the chunk size is tuned.
+
+    Returns:
+        A dict: ``{"tuned", "reason"}``.
+    """
+    if chunked:
+        return {"tuned": True,
+                "reason": "chunk size tuned; chunks are retrievable and meaningful"}
+    return {"tuned": False,
+            "reason": "chunk size not tuned; chunks may be too large or too small to retrieve well"}
+
+
+def retriever_decision(retriever: bool) -> Dict[str, object]:
+    """Decide the LlamaIndex retriever decision.
+
+    Mirrors LlamaIndex's retrieval: a retriever is selected over the
+    index to fetch the relevant chunks for a query.
+
+    Args:
+        retriever: whether a retriever is selected over the index.
+
+    Returns:
+        A dict: ``{"retrieved", "reason"}``.
+    """
+    if retriever:
+        return {"retrieved": True,
+                "reason": "retriever selected over the index; relevant chunks are fetched"}
+    return {"retrieved": False,
+            "reason": "no retriever selected; the query has nothing to fetch chunks with"}
+
+
+def query_engine_decision(engine: str) -> Dict[str, object]:
+    """Decide the LlamaIndex query-engine decision.
+
+    Mirrors LlamaIndex's query engines: the engine type (e.g.
+    vector, tree, keyword) shapes how the query is answered from the
+    index.
+
+    Args:
+        engine: the query engine description.
+
+    Returns:
+        A dict: ``{"engine", "reason"}``.
+    """
+    e = str(engine or "").strip().lower()
+    if not e:
+        return {"engine": "default",
+                "reason": "no engine specified; the default query engine is used"}
+    return {"engine": e,
+            "reason": f"query engine {e!r} selected; it shapes how the query is answered"}
 
 
 # --- review -------------------------------------------------------------

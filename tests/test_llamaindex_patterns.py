@@ -123,3 +123,30 @@ def test_vector_store_on():
 
 def test_vector_store_off():
     assert m.vector_store_decision(False)["vectorized"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_chunk_size_tuned():
+    assert m.chunk_size_decision(True)["tuned"] is True
+
+
+def test_chunk_size_untuned():
+    assert m.chunk_size_decision(False)["tuned"] is False
+
+
+def test_retriever_on():
+    assert m.retriever_decision(True)["retrieved"] is True
+
+
+def test_retriever_off():
+    assert m.retriever_decision(False)["retrieved"] is False
+
+
+def test_query_engine_set():
+    result = m.query_engine_decision("vector")
+    assert result["engine"] == "vector"
+
+
+def test_query_engine_default():
+    assert m.query_engine_decision("")["engine"] == "default"

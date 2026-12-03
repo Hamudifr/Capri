@@ -148,3 +148,29 @@ def test_vulnerability_report_built():
 
 def test_vulnerability_report_none():
     assert m.vulnerability_report_decision(0)["report"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_grader_kind_llm():
+    assert m.grader_kind_decision("llm judge") == "llm_judge"
+
+
+def test_grader_kind_code():
+    assert m.grader_kind_decision("code grader") == "code"
+
+
+def test_baseline_set():
+    assert m.baseline_decision(True)["baselined"] is True
+
+
+def test_baseline_unset():
+    assert m.baseline_decision(False)["baselined"] is False
+
+
+def test_regression_detected():
+    assert m.regression_decision(True)["regressed"] is True
+
+
+def test_regression_clean():
+    assert m.regression_decision(False)["regressed"] is False

@@ -40,6 +40,7 @@ __all__ = [
     "trace_kind_decision", "eval_method_decision", "prompt_version_decision",
     "cost_decision", "alert_decision", "gateway_decision",
     "topic_decision", "skill_version_decision", "session_decision",
+    "self_host_decision", "playground_decision", "feedback_decision",
     "LangfuseReview", "review_langfuse_code", "format_review",
 ]
 
@@ -326,6 +327,63 @@ def session_decision(session_tracked: bool) -> Dict[str, object]:
                 "reason": "user sessions traced; multi-step agent flows are inspectable"}
     return {"traced": False,
             "reason": "user sessions not traced; multi-step flows lose their session context"}
+
+
+def self_host_decision(self_hosted: bool) -> Dict[str, object]:
+    """Decide the Langfuse self-host decision.
+
+    Mirrors Langfuse's deployment: it runs on Langfuse Cloud or can be
+    self-hosted for data that must stay in-environment.
+
+    Args:
+        self_hosted: whether Langfuse is self-hosted.
+
+    Returns:
+        A dict: ``{"self_hosted", "reason"}``.
+    """
+    if self_hosted:
+        return {"self_hosted": True,
+                "reason": "Langfuse self-hosted; data stays in-environment"}
+    return {"self_hosted": False,
+            "reason": "Langfuse on cloud; data is sent to the cloud service"}
+
+
+def playground_decision(used: bool) -> Dict[str, object]:
+    """Decide the Langfuse playground decision.
+
+    Mirrors Langfuse's LLM Playground: prompts and model configs are
+    tested in the playground, and a bad trace jumps straight to it.
+
+    Args:
+        used: whether the playground is used.
+
+    Returns:
+        A dict: ``{"used", "reason"}``.
+    """
+    if used:
+        return {"used": True,
+                "reason": "playground used to test prompts and model configs; bad traces iterate there"}
+    return {"used": False,
+            "reason": "playground not used; prompts and configs are not tested in-loop"}
+
+
+def feedback_decision(collected: bool) -> Dict[str, object]:
+    """Decide the Langfuse feedback decision.
+
+    Mirrors Langfuse's evaluations: user feedback collection is one of
+    the supported evaluation methods feeding the eval loop.
+
+    Args:
+        collected: whether user feedback is collected.
+
+    Returns:
+        A dict: ``{"collected", "reason"}``.
+    """
+    if collected:
+        return {"collected": True,
+                "reason": "user feedback collected; it feeds the evaluation loop"}
+    return {"collected": False,
+            "reason": "user feedback not collected; the evaluation lacks user signals"}
 
 
 # --- review -------------------------------------------------------------

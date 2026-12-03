@@ -187,3 +187,29 @@ def test_streaming_mode_streaming():
 
 def test_streaming_mode_non_streaming():
     assert m.streaming_mode_decision("non streaming") == "non_streaming"
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_agent_composition_parallel():
+    assert m.agent_composition_decision("parallel")["composition"] == "parallel"
+
+
+def test_agent_composition_sequential():
+    assert m.agent_composition_decision("sequential")["composition"] == "sequential"
+
+
+def test_branch_isolation_on():
+    assert m.branch_isolation_decision(True)["isolated"] is True
+
+
+def test_branch_isolation_off():
+    assert m.branch_isolation_decision(False)["isolated"] is False
+
+
+def test_tool_context_on():
+    assert m.tool_context_decision(True)["contexted"] is True
+
+
+def test_tool_context_off():
+    assert m.tool_context_decision(False)["contexted"] is False

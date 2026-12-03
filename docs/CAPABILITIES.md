@@ -9574,6 +9574,27 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's S797 section; `docs/LEARNINGS.md` LL-286.
 
+## Batch 60 Summary (S798: deepening-further round across all 29 modules)
+
+**Scope:** A second deepening round on **all 29 capability modules** (the 6 original deepened repos S756–S769 plus the 23 new-doc modules S770–S791). Each module received **3 more executable distillations** beyond the first deepening (S792–S797), grounded in the preserved `skills/` source. **Registry-neutral — no new modules, no new registry entries.** The deepening bar is now 6 distillations per new-doc module (and deeper for the original repos).
+
+**S798 — deepening-further (3 distillations per module, 29 modules, 87 new distillations):**
+
+- **Intelligence:** Pydantic AI (`tool_schema_decision`, `deferred_tool_decision`, `output_validation_decision`); Google ADK (`agent_composition_decision`, `branch_isolation_decision`, `tool_context_decision`).
+- **Memory:** Hindsight (`bank_mission_decision`, `directive_decision`, `entity_link_decision`); Cognee (`distillation_scope_decision`, `chunk_decision`, `graph_context_decision`); Graphiti (`community_node_decision`, `episodic_edge_decision`, `temporal_validity_decision`); Mem0 (`vector_store_decision`, `history_decision`, `entity_extraction_decision`).
+- **Evaluation:** Promptfoo (`grader_kind_decision`, `baseline_decision`, `regression_decision`); PyRIT (`seed_prompt_decision`, `converter_result_decision`, `attack_encoding_decision`); Garak (`probe_tier_decision`, `probe_config_decision`, `run_decision`); Ragas (`sample_kind_decision`, `embedding_decision`, `evaluation_result_decision`).
+- **Interop:** A2A (`input_required_decision`, `discovery_decision`, `auth_required_decision`); Playwright (`file_access_decision`, `timeout_decision`, `storage_decision`).
+- **Exec/Obs:** Langfuse (`self_host_decision`, `playground_decision`, `feedback_decision`); Arize Phoenix (`trace_replay_decision`, `experiment_comparison_decision`, `dataset_sample_decision`); Docling (`image_decision`, `code_decision`, `pipeline_decision`); Crawl4AI (`async_decision`, `delay_decision`, `js_execute_decision`); LlamaIndex (`chunk_size_decision`, `retriever_decision`, `query_engine_decision`).
+- **Skill repos:** Agent Skills Standard (`disclosure_progression_decision`, `version_control_decision`, `activation_decision`); Anthropic Skills (`task_alignment_decision`, `guidance_decision`, `asset_decision`); Vercel Skills (`metrics_decision`, `optimization_decision`, `deployment_decision`); Addy Osmani Skills (`phase_gate_decision`, `workflow_encoded_decision`, `quality_signal_decision`); NVIDIA Skills (`verification_complete_decision`, `portable_skill_decision`, `product_scope_decision`).
+
+**Combined run:** per-layer runs all PASS; full pattern-module regression **1106/1106 PASS**.
+
+**Registry:** unchanged at **481/600** (deepening in place, no new entries).
+
+**Source:** `skills/` across all 29 repos (already preserved; the deepening is grounded in each repo's operating rules).
+
+**Docs:** this batch's S798 section; `docs/LEARNINGS.md` LL-287.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

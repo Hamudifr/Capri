@@ -41,6 +41,8 @@ __all__ = [
     "evaluation_decision", "plugin_decision", "provenance_decision",
     "catalog_decision",
     "trust_decision", "ship_decision", "verification_gate_decision",
+    "verification_complete_decision", "portable_skill_decision",
+    "product_scope_decision",
     "NVIDIASkillsReview", "review_nvidia_skills_code", "format_review",
 ]
 
@@ -339,6 +341,66 @@ def verification_gate_decision(gated: bool) -> Dict[str, object]:
                 "reason": "verification pipeline gates the ship; nothing ships unverified"}
     return {"gated": False,
             "reason": "verification pipeline does not gate the ship; unverified items can ship"}
+
+
+def verification_complete_decision(complete: bool) -> Dict[str, object]:
+    """Decide the NVIDIA verification-complete decision.
+
+    Mirrors NVIDIA's capability governance: the verification is
+    complete only when signing, scanning, and evaluation have all
+    passed.
+
+    Args:
+        complete: whether verification is complete.
+
+    Returns:
+        A dict: ``{"complete", "reason"}``.
+    """
+    if complete:
+        return {"complete": True,
+                "reason": "verification complete; signing, scanning and evaluation all passed"}
+    return {"complete": False,
+            "reason": "verification incomplete; not all verification steps have passed"}
+
+
+def portable_skill_decision(portable: bool) -> Dict[str, object]:
+    """Decide the NVIDIA portable-skill decision.
+
+    Mirrors NVIDIA's skills: skills are portable instruction sets that
+    teach agents to use NVIDIA software across coding agents.
+
+    Args:
+        portable: whether the skill is a portable instruction set.
+
+    Returns:
+        A dict: ``{"portable", "reason"}``.
+    """
+    if portable:
+        return {"portable": True,
+                "reason": "skill is a portable instruction set; it teaches agents across coding agents"}
+    return {"portable": False,
+            "reason": "skill is not portable; it is tied to a single agent or environment"}
+
+
+def product_scope_decision(scope: str) -> Dict[str, object]:
+    """Decide the NVIDIA product-scope decision.
+
+    Mirrors NVIDIA's skills: skills cover a product scope (Physical AI
+    and robotics, simulation, CUDA-X libraries, RAG and AI Blueprints,
+    platform tools).
+
+    Args:
+        scope: the product scope description.
+
+    Returns:
+        A dict: ``{"scope", "reason"}``.
+    """
+    s = str(scope or "").strip().lower()
+    if not s:
+        return {"scope": "unspecified",
+                "reason": "no product scope; the skill's product area is undefined"}
+    return {"scope": s,
+            "reason": f"skill scoped to the {s!r} product area; it targets that domain"}
 
 
 # --- review -------------------------------------------------------------

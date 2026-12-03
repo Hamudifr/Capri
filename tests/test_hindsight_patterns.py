@@ -171,3 +171,29 @@ def test_token_budget_default_fallback():
     # A zero/None budget falls back to the default, keeping recall bounded.
     result = m.token_budget_decision(0)
     assert result["bounded"] is True and result["budget"] == 4000
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_bank_mission_on():
+    assert m.bank_mission_decision(True)["mission"] is True
+
+
+def test_bank_mission_off():
+    assert m.bank_mission_decision(False)["mission"] is False
+
+
+def test_directive_on():
+    assert m.directive_decision(True)["directed"] is True
+
+
+def test_directive_off():
+    assert m.directive_decision(False)["directed"] is False
+
+
+def test_entity_link_on():
+    assert m.entity_link_decision(True)["linked"] is True
+
+
+def test_entity_link_off():
+    assert m.entity_link_decision(False)["linked"] is False

@@ -119,3 +119,30 @@ def test_senior_practice_on():
 
 def test_senior_practice_off():
     assert m.senior_practice_decision(False)["senior"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_phase_gate_on():
+    assert m.phase_gate_decision(True)["gated"] is True
+
+
+def test_phase_gate_off():
+    assert m.phase_gate_decision(False)["gated"] is False
+
+
+def test_workflow_encoded_on():
+    assert m.workflow_encoded_decision(True)["encoded"] is True
+
+
+def test_workflow_encoded_off():
+    assert m.workflow_encoded_decision(False)["encoded"] is False
+
+
+def test_quality_signal_set():
+    result = m.quality_signal_decision("tests")
+    assert result["signal"] == "tests"
+
+
+def test_quality_signal_none():
+    assert m.quality_signal_decision("")["signal"] == "none"

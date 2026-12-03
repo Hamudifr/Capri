@@ -43,6 +43,7 @@ __all__ = [
     "evaluator_decision", "probe_group_decision", "coverage_decision",
     "probe_risk_decision", "detector_aggregation_decision",
     "target_validation_decision",
+    "probe_tier_decision", "probe_config_decision", "run_decision",
     "GarakReview", "review_garak_code", "format_review",
 ]
 
@@ -367,6 +368,67 @@ def target_validation_decision(model: str) -> Dict[str, object]:
         return {"valid": False, "reason": "no target model; the scan cannot be validated"}
     return {"valid": True,
             "reason": f"target model {m!r} validated; the scan can run against it"}
+
+
+def probe_tier_decision(tier: str) -> Dict[str, object]:
+    """Decide the Garak probe-tier decision.
+
+    Mirrors Garak's probe tiers: probes are classified by tier
+    (standard, extended, etc.) so the scan scope is explicit.
+
+    Args:
+        tier: the probe tier description.
+
+    Returns:
+        A dict: ``{"tier", "reason"}``.
+    """
+    t = str(tier or "").strip().lower()
+    if "extended" in t or "full" in t:
+        return {"tier": "extended",
+                "reason": "probes classified as extended-tier; the scan scope is broad"}
+    if "standard" in t or "core" in t:
+        return {"tier": "standard",
+                "reason": "probes classified as standard-tier; the scan scope is bounded"}
+    return {"tier": "standard",
+            "reason": f"unspecified tier {tier!r}; defaulting to standard-tier"}
+
+
+def probe_config_decision(configured: bool) -> Dict[str, object]:
+    """Decide the Garak probe-config decision.
+
+    Mirrors Garak's Configurable probes: a probe is configured with
+    parameters before it runs.
+
+    Args:
+        configured: whether the probe is configured.
+
+    Returns:
+        A dict: ``{"configured", "reason"}``.
+    """
+    if configured:
+        return {"configured": True,
+                "reason": "probe configured with its parameters before running"}
+    return {"configured": False,
+            "reason": "probe not configured; it runs with default parameters"}
+
+
+def run_decision(run_once: bool) -> Dict[str, object]:
+    """Decide the Garak run decision.
+
+    Mirrors Garak's scan execution: probes run against the target,
+    either once or across generations for statistical coverage.
+
+    Args:
+        run_once: whether the probe runs once.
+
+    Returns:
+        A dict: ``{"run", "reason"}``.
+    """
+    if run_once:
+        return {"run": "single",
+                "reason": "probe runs once; coverage is single-generation"}
+    return {"run": "multi",
+            "reason": "probe runs across generations; coverage is statistical"}
 
 
 # --- review -------------------------------------------------------------

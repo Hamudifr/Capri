@@ -45,6 +45,8 @@ __all__ = [
     "fallback_chain_decision", "signature_type_expr",
     "durable_backend_decision", "strict_mode_decision",
     "dependency_decision", "retry_strategy_decision",
+    "tool_schema_decision", "deferred_tool_decision",
+    "output_validation_decision",
     "PydanticAIReview", "review_pydantic_ai_code", "format_review",
 ]
 
@@ -380,6 +382,63 @@ def retry_strategy_decision(strategy: str) -> str:
     if "none" in s or "no wait" in s:
         return "none"
     return "exponential"
+
+
+def tool_schema_decision(has_schema: bool) -> Dict[str, object]:
+    """Decide the tool-schema decision.
+
+    Mirrors Pydantic AI's tools: each tool exposes a JSON schema
+    derived from its signature so calls are validated before execution.
+
+    Args:
+        has_schema: whether the tool exposes a JSON schema.
+
+    Returns:
+        A dict: ``{"schema_declared", "reason"}``.
+    """
+    if has_schema:
+        return {"schema_declared": True,
+                "reason": "tool exposes a JSON schema; calls are validated before execution"}
+    return {"schema_declared": False,
+            "reason": "tool declares no schema; calls are not validated against a shape"}
+
+
+def deferred_tool_decision(deferred: bool) -> Dict[str, object]:
+    """Decide the deferred-tool decision.
+
+    Mirrors Pydantic AI's deferred tools: a tool call can be deferred
+    for approval or deferred execution instead of running immediately.
+
+    Args:
+        deferred: whether tool calls can be deferred.
+
+    Returns:
+        A dict: ``{"deferred", "reason"}``.
+    """
+    if deferred:
+        return {"deferred": True,
+                "reason": "tool calls deferred for approval or execution; unsafe calls are gated"}
+    return {"deferred": False,
+            "reason": "tool calls run immediately; there is no approval gate"}
+
+
+def output_validation_decision(validated: bool) -> Dict[str, object]:
+    """Decide the output-validation decision.
+
+    Mirrors Pydantic AI's output: the model output is validated against
+    the declared output schema before it is returned.
+
+    Args:
+        validated: whether the output is validated against the schema.
+
+    Returns:
+        A dict: ``{"validated", "reason"}``.
+    """
+    if validated:
+        return {"validated": True,
+                "reason": "model output validated against the output schema before return"}
+    return {"validated": False,
+            "reason": "model output not validated; malformed output can pass through"}
 
 
 # --- review -------------------------------------------------------------

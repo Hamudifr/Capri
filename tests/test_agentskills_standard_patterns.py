@@ -131,3 +131,29 @@ def test_name_present():
 
 def test_name_missing():
     assert m.name_decision("")["named"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_disclosure_progression_on():
+    assert m.disclosure_progression_decision(True)["progressed"] is True
+
+
+def test_disclosure_progression_off():
+    assert m.disclosure_progression_decision(False)["progressed"] is False
+
+
+def test_version_control_on():
+    assert m.version_control_decision(True)["versioned"] is True
+
+
+def test_version_control_off():
+    assert m.version_control_decision(False)["versioned"] is False
+
+
+def test_activation_on():
+    assert m.activation_decision(True)["activated"] is True
+
+
+def test_activation_off():
+    assert m.activation_decision(False)["activated"] is False

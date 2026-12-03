@@ -39,6 +39,7 @@ __all__ = [
     "doc_format_decision", "pdf_structure_decision", "reading_order_decision",
     "export_format_decision", "local_execution_decision", "ocr_decision",
     "table_structure_decision", "formula_decision", "doclang_decision",
+    "image_decision", "code_decision", "pipeline_decision",
     "DoclingReview", "review_docling_code", "format_review",
 ]
 
@@ -317,6 +318,63 @@ def doclang_decision(needs_doclang: bool) -> Dict[str, object]:
                 "reason": "parsed into the unified DoclingDocument representation"}
     return {"unified": False,
             "reason": "not parsed into the unified representation; exports lack a single source"}
+
+
+def image_decision(has_images: bool) -> Dict[str, object]:
+    """Decide the Docling image decision.
+
+    Mirrors Docling's PDF understanding: images are detected and
+    classified in the document and carried into the representation.
+
+    Args:
+        has_images: whether the document contains images.
+
+    Returns:
+        A dict: ``{"images", "reason"}``.
+    """
+    if has_images:
+        return {"images": True,
+                "reason": "images detected and classified; they are carried into the representation"}
+    return {"images": False,
+            "reason": "no images detected; the document has no image content"}
+
+
+def code_decision(has_code: bool) -> Dict[str, object]:
+    """Decide the Docling code decision.
+
+    Mirrors Docling's PDF understanding: code is detected and extracted
+    from the document and preserved in the representation.
+
+    Args:
+        has_code: whether the document contains code.
+
+    Returns:
+        A dict: ``{"code", "reason"}``.
+    """
+    if has_code:
+        return {"code": True,
+                "reason": "code detected and extracted; it is preserved in the representation"}
+    return {"code": False,
+            "reason": "no code detected; the document has no code content"}
+
+
+def pipeline_decision(configured: bool) -> Dict[str, object]:
+    """Decide the Docling pipeline decision.
+
+    Mirrors Docling's conversion pipeline: the ConvertPipelineOptions
+    configure how the document is parsed and converted.
+
+    Args:
+        configured: whether the conversion pipeline is configured.
+
+    Returns:
+        A dict: ``{"configured", "reason"}``.
+    """
+    if configured:
+        return {"configured": True,
+                "reason": "conversion pipeline configured; parsing and conversion are tuned"}
+    return {"configured": False,
+            "reason": "conversion pipeline not configured; parsing and conversion use defaults"}
 
 
 # --- review -------------------------------------------------------------

@@ -43,6 +43,7 @@ __all__ = [
     "skill_kind_decision", "self_contained_decision", "composition_decision",
     "instruction_decision", "resource_decision", "purpose_decision",
     "trigger_decision", "loading_decision", "repeatable_step_decision",
+    "task_alignment_decision", "guidance_decision", "asset_decision",
     "AnthropicSkillsReview", "review_anthropic_skills_code",
     "format_review",
 ]
@@ -324,6 +325,63 @@ def repeatable_step_decision(steps: int) -> Dict[str, object]:
                 "reason": "no enumerated steps; the skill is not reproducible"}
     return {"reproducible": True,
             "reason": f"{steps} enumerated step(s); the skill is reproducible"}
+
+
+def task_alignment_decision(aligned: bool) -> Dict[str, object]:
+    """Decide the Anthropic skill task-alignment decision.
+
+    Mirrors Anthropic's skills: a skill is aligned to a specific
+    specialized task and teaches the agent how to complete it.
+
+    Args:
+        aligned: whether the skill is aligned to a specific task.
+
+    Returns:
+        A dict: ``{"aligned", "reason"}``.
+    """
+    if aligned:
+        return {"aligned": True,
+                "reason": "skill aligned to a specific specialized task; it teaches that task"}
+    return {"aligned": False,
+            "reason": "skill is not aligned to a specific task; it is too generic"}
+
+
+def guidance_decision(guided: bool) -> Dict[str, object]:
+    """Decide the Anthropic skill guidance decision.
+
+    Mirrors Anthropic's skills: the skill provides clear guidance that
+    improves the agent's performance on the specialized task.
+
+    Args:
+        guided: whether the skill provides clear guidance.
+
+    Returns:
+        A dict: ``{"guided", "reason"}``.
+    """
+    if guided:
+        return {"guided": True,
+                "reason": "skill provides clear guidance; the agent's performance improves"}
+    return {"guided": False,
+            "reason": "skill provides no clear guidance; the agent's performance does not improve"}
+
+
+def asset_decision(has_assets: bool) -> Dict[str, object]:
+    """Decide the Anthropic skill asset decision.
+
+    Mirrors Anthropic's skills: a skill bundles the scripts and
+    supporting assets it needs, keeping it self-contained.
+
+    Args:
+        has_assets: whether the skill bundles its supporting assets.
+
+    Returns:
+        A dict: ``{"assets", "reason"}``.
+    """
+    if has_assets:
+        return {"assets": True,
+                "reason": "skill bundles its supporting assets; it is self-contained"}
+    return {"assets": False,
+            "reason": "skill bundles no supporting assets; it depends on external files"}
 
 
 # --- review -------------------------------------------------------------

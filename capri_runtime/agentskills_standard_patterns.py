@@ -45,6 +45,8 @@ __all__ = [
     "metadata_decision", "description_quality_decision",
     "frontmatter_decision", "portability_decision",
     "bundled_resource_decision", "instruction_decision", "name_decision",
+    "disclosure_progression_decision", "version_control_decision",
+    "activation_decision",
     "AgentSkillsStandardReview", "review_agentskills_standard_code",
     "format_review",
 ]
@@ -347,6 +349,64 @@ def name_decision(name: str) -> Dict[str, object]:
     if not n:
         return {"named": False, "reason": "no skill name; the required name metadata is missing"}
     return {"named": True, "reason": f"skill named {n!r}; the required name metadata is present"}
+
+
+def disclosure_progression_decision(progressed: bool) -> Dict[str, object]:
+    """Decide the progressive-disclosure progression decision.
+
+    Mirrors the standard's progressive disclosure: the skill is
+    loaded in stages, progressing from discovery to activation to
+    full application as the task demands.
+
+    Args:
+        progressed: whether the disclosure progresses through stages.
+
+    Returns:
+        A dict: ``{"progressed", "reason"}``.
+    """
+    if progressed:
+        return {"progressed": True,
+                "reason": "skill progresses through disclosure stages as the task demands"}
+    return {"progressed": False,
+            "reason": "skill is not progressively disclosed; the full skill is always loaded"}
+
+
+def version_control_decision(versioned: bool) -> Dict[str, object]:
+    """Decide the skill version-control decision.
+
+    Mirrors the standard: a skill is a version-controlled folder, so
+    changes are tracked and the skill can be rolled back.
+
+    Args:
+        versioned: whether the skill is version-controlled.
+
+    Returns:
+        A dict: ``{"versioned", "reason"}``.
+    """
+    if versioned:
+        return {"versioned": True,
+                "reason": "skill version-controlled; changes are tracked and rollback is possible"}
+    return {"versioned": False,
+            "reason": "skill not version-controlled; changes are not tracked"}
+
+
+def activation_decision(activated: bool) -> Dict[str, object]:
+    """Decide the skill-activation decision.
+
+    Mirrors the standard's activation stage: the skill activates when
+    the agent determines it is relevant to the task.
+
+    Args:
+        activated: whether the skill activates on relevance.
+
+    Returns:
+        A dict: ``{"activated", "reason"}``.
+    """
+    if activated:
+        return {"activated": True,
+                "reason": "skill activates when relevant; it is loaded on demand"}
+    return {"activated": False,
+            "reason": "skill does not activate on relevance; it is not loaded on demand"}
 
 
 # --- review -------------------------------------------------------------

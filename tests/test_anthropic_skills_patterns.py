@@ -115,3 +115,29 @@ def test_repeatable_steps_present():
 
 def test_repeatable_steps_none():
     assert m.repeatable_step_decision(0)["reproducible"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_task_alignment_on():
+    assert m.task_alignment_decision(True)["aligned"] is True
+
+
+def test_task_alignment_off():
+    assert m.task_alignment_decision(False)["aligned"] is False
+
+
+def test_guidance_on():
+    assert m.guidance_decision(True)["guided"] is True
+
+
+def test_guidance_off():
+    assert m.guidance_decision(False)["guided"] is False
+
+
+def test_asset_on():
+    assert m.asset_decision(True)["assets"] is True
+
+
+def test_asset_off():
+    assert m.asset_decision(False)["assets"] is False

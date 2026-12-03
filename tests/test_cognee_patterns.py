@@ -147,3 +147,29 @@ def test_vector_index_built():
 
 def test_vector_index_not_built():
     assert m.vector_index_decision(False)["indexed"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_distillation_scope_graph():
+    assert m.distillation_scope_decision("graph")["scope"] == "graph"
+
+
+def test_distillation_scope_session():
+    assert m.distillation_scope_decision("session")["scope"] == "session"
+
+
+def test_chunk_on():
+    assert m.chunk_decision(True)["chunked"] is True
+
+
+def test_chunk_off():
+    assert m.chunk_decision(False)["chunked"] is False
+
+
+def test_graph_context_on():
+    assert m.graph_context_decision(True)["graph_context"] is True
+
+
+def test_graph_context_off():
+    assert m.graph_context_decision(False)["graph_context"] is False

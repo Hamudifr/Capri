@@ -186,3 +186,29 @@ def test_retry_strategy_fixed():
 
 def test_retry_strategy_none():
     assert m.retry_strategy_decision("none") == "none"
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_tool_schema_declared():
+    assert m.tool_schema_decision(True)["schema_declared"] is True
+
+
+def test_tool_schema_missing():
+    assert m.tool_schema_decision(False)["schema_declared"] is False
+
+
+def test_deferred_tool_on():
+    assert m.deferred_tool_decision(True)["deferred"] is True
+
+
+def test_deferred_tool_off():
+    assert m.deferred_tool_decision(False)["deferred"] is False
+
+
+def test_output_validation_on():
+    assert m.output_validation_decision(True)["validated"] is True
+
+
+def test_output_validation_off():
+    assert m.output_validation_decision(False)["validated"] is False

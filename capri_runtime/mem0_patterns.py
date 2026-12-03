@@ -47,6 +47,7 @@ __all__ = [
     "temporal_ranking_decision", "memory_level_decision",
     "update_strategy_decision", "search_filter_decision",
     "memory_pruning_decision",
+    "vector_store_decision", "history_decision", "entity_extraction_decision",
     "Mem0Review", "review_mem0_code", "format_review",
 ]
 
@@ -359,6 +360,63 @@ def memory_pruning_decision(pruning: bool) -> Dict[str, object]:
                 "reason": "pruning enabled; every deletion is audited and traceable"}
     return {"audited": False,
             "reason": "no pruning; memories accumulate without deletion"}
+
+
+def vector_store_decision(vectorized: bool) -> Dict[str, object]:
+    """Decide the Mem0 vector-store decision.
+
+    Mirrors Mem0's storage: memories are embedded and stored in a
+    vector store for semantic retrieval alongside the graph store.
+
+    Args:
+        vectorized: whether memories are embedded into a vector store.
+
+    Returns:
+        A dict: ``{"vectorized", "reason"}``.
+    """
+    if vectorized:
+        return {"vectorized": True,
+                "reason": "memories embedded into a vector store for semantic retrieval"}
+    return {"vectorized": False,
+            "reason": "memories not embedded; there is no vector store for semantic retrieval"}
+
+
+def history_decision(tracked: bool) -> Dict[str, object]:
+    """Decide the Mem0 history decision.
+
+    Mirrors Mem0's storage: the history table records each memory
+    change (old_memory, new_memory) so updates are auditable.
+
+    Args:
+        tracked: whether memory history is tracked.
+
+    Returns:
+        A dict: ``{"tracked", "reason"}``.
+    """
+    if tracked:
+        return {"tracked": True,
+                "reason": "memory history tracked; each change records old and new values"}
+    return {"tracked": False,
+            "reason": "memory history not tracked; updates are not auditable"}
+
+
+def entity_extraction_decision(extracted: bool) -> Dict[str, object]:
+    """Decide the Mem0 entity-extraction decision.
+
+    Mirrors Mem0's entity extraction: entities are extracted from
+    memories and linked so retrieval can traverse the entity graph.
+
+    Args:
+        extracted: whether entities are extracted from memories.
+
+    Returns:
+        A dict: ``{"extracted", "reason"}``.
+    """
+    if extracted:
+        return {"extracted": True,
+                "reason": "entities extracted and linked; retrieval can traverse the entity graph"}
+    return {"extracted": False,
+            "reason": "entities not extracted; retrieval cannot traverse an entity graph"}
 
 
 # --- review -------------------------------------------------------------

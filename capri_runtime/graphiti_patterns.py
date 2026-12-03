@@ -42,6 +42,8 @@ __all__ = [
     "node_kind_decision", "edge_validity_decision", "temporal_query_decision",
     "retrieval_reranker_decision", "provenance_decision", "ontology_decision",
     "episode_decision", "saga_decision", "mmr_diversity_decision",
+    "community_node_decision", "episodic_edge_decision",
+    "temporal_validity_decision",
     "GraphitiReview", "review_graphiti_code", "format_review",
 ]
 
@@ -347,6 +349,64 @@ def mmr_diversity_decision(diversity: float, default: float = 0.5) -> Dict[str, 
                 "reason": "MMR with full diversity; pure diversity ranking"}
     return {"mmr": True, "diversity": d,
             "reason": f"MMR balancing relevance and diversity at weight {d}"}
+
+
+def community_node_decision(has_communities: bool) -> Dict[str, object]:
+    """Decide the Graphiti community-node decision.
+
+    Mirrors Graphiti's CommunityNode: clusters of related entities and
+    episodes are summarized into community nodes for high-level
+    retrieval.
+
+    Args:
+        has_communities: whether community nodes are built.
+
+    Returns:
+        A dict: ``{"communities", "reason"}``.
+    """
+    if has_communities:
+        return {"communities": True,
+                "reason": "community nodes built; related entities and episodes are clustered"}
+    return {"communities": False,
+            "reason": "no community nodes; the graph lacks high-level clustering"}
+
+
+def episodic_edge_decision(has_episodic: bool) -> Dict[str, object]:
+    """Decide the Graphiti episodic-edge decision.
+
+    Mirrors Graphiti's episodic edges: edges link facts to their source
+    episodes and chain episodes in time (HAS_EPISODE, NEXT_EPISODE).
+
+    Args:
+        has_episodic: whether episodic edges are present.
+
+    Returns:
+        A dict: ``{"episodic", "reason"}``.
+    """
+    if has_episodic:
+        return {"episodic": True,
+                "reason": "episodic edges present; facts link to their source episodes in time"}
+    return {"episodic": False,
+            "reason": "no episodic edges; facts are not linked to their source episodes"}
+
+
+def temporal_validity_decision(temporal: bool) -> Dict[str, object]:
+    """Decide the Graphiti temporal-validity decision.
+
+    Mirrors Graphiti's temporal edges: facts carry valid_at/invalid_at
+    so the graph is temporally valid and stale facts can be retired.
+
+    Args:
+        temporal: whether facts carry temporal validity.
+
+    Returns:
+        A dict: ``{"temporal", "reason"}``.
+    """
+    if temporal:
+        return {"temporal": True,
+                "reason": "facts carry valid_at/invalid_at; the graph is temporally valid"}
+    return {"temporal": False,
+            "reason": "facts lack temporal validity; stale facts cannot be retired"}
 
 
 # --- review -------------------------------------------------------------

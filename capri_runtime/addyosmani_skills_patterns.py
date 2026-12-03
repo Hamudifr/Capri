@@ -41,6 +41,7 @@ __all__ = [
     "skill_phase_decision", "quality_gate_decision", "activation_decision",
     "practice_decision", "review_axis_decision", "tdd_decision",
     "lifecycle_decision", "consistency_decision", "senior_practice_decision",
+    "phase_gate_decision", "workflow_encoded_decision", "quality_signal_decision",
     "AddyOsmaniSkillsReview", "review_addyosmani_skills_code",
     "format_review",
 ]
@@ -329,6 +330,65 @@ def senior_practice_decision(senior: bool) -> Dict[str, object]:
                 "reason": "skill encodes senior-engineer workflows and best practices"}
     return {"senior": False,
             "reason": "skill does not encode senior-engineer practices; it is not production-grade"}
+
+
+def phase_gate_decision(gated_phase: bool) -> Dict[str, object]:
+    """Decide the Addy Osmani phase-gate decision.
+
+    Mirrors Addy Osmani's quality gates: each lifecycle phase has an
+    enforced quality gate that must pass before moving to the next.
+
+    Args:
+        gated_phase: whether the phase has an enforced quality gate.
+
+    Returns:
+        A dict: ``{"gated", "reason"}``.
+    """
+    if gated_phase:
+        return {"gated": True,
+                "reason": "phase has an enforced quality gate; it must pass before the next phase"}
+    return {"gated": False,
+            "reason": "phase has no enforced quality gate; it can pass unverified"}
+
+
+def workflow_encoded_decision(encoded: bool) -> Dict[str, object]:
+    """Decide the Addy Osmani workflow-encoding decision.
+
+    Mirrors Addy Osmani's workflows: the skill encodes the workflow a
+    senior engineer follows, not just a list of rules.
+
+    Args:
+        encoded: whether the workflow is encoded in the skill.
+
+    Returns:
+        A dict: ``{"encoded", "reason"}``.
+    """
+    if encoded:
+        return {"encoded": True,
+                "reason": "the workflow is encoded; the skill captures the whole process"}
+    return {"encoded": False,
+            "reason": "the workflow is not encoded; the skill captures only rules"}
+
+
+def quality_signal_decision(signal: str) -> Dict[str, object]:
+    """Decide the Addy Osmani quality-signal decision.
+
+    Mirrors Addy Osmani's quality gates: the gate is backed by a
+    concrete quality signal (tests, lint, review axes) that can be
+    checked.
+
+    Args:
+        signal: the quality signal description.
+
+    Returns:
+        A dict: ``{"signal", "reason"}``.
+    """
+    s = str(signal or "").strip().lower()
+    if not s:
+        return {"signal": "none",
+                "reason": "no quality signal; the gate cannot be checked"}
+    return {"signal": s,
+            "reason": f"quality signal {s!r} backs the gate; the gate is checkable"}
 
 
 # --- review -------------------------------------------------------------

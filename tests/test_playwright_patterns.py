@@ -158,3 +158,31 @@ def test_permission_granted():
 
 def test_permission_denied():
     assert m.permission_decision(False)["granted"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_file_access_restricted():
+    assert m.file_access_decision(True)["restricted"] is True
+
+
+def test_file_access_unrestricted():
+    assert m.file_access_decision(False)["restricted"] is False
+
+
+def test_timeout_bounded():
+    result = m.timeout_decision(60000)
+    assert result["bounded"] is True and result["timeout"] == 60000
+
+
+def test_timeout_default():
+    result = m.timeout_decision(0)
+    assert result["bounded"] is True and result["timeout"] == 30000
+
+
+def test_storage_seeded():
+    assert m.storage_decision(True)["seeded"] is True
+
+
+def test_storage_unseeded():
+    assert m.storage_decision(False)["seeded"] is False

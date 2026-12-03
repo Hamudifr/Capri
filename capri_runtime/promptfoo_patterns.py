@@ -43,6 +43,7 @@ __all__ = [
     "redteam_attack_decision", "guardrail_decision", "ci_gate_decision",
     "threshold_decision", "model_comparison_decision",
     "vulnerability_report_decision",
+    "grader_kind_decision", "baseline_decision", "regression_decision",
     "PromptfooReview", "review_promptfoo_code", "format_review",
 ]
 
@@ -354,6 +355,62 @@ def vulnerability_report_decision(findings: int) -> Dict[str, object]:
         return {"report": False, "reason": "no red-team findings; no vulnerability report"}
     return {"report": True,
             "reason": f"{findings} red-team finding(s); compile a vulnerability report"}
+
+
+def grader_kind_decision(kind: str) -> str:
+    """Decide the Promptfoo grader kind.
+
+    Mirrors Promptfoo's graders: a check can be an LLM-as-judge grader
+    or a deterministic code grader.
+
+    Args:
+        kind: the grader description.
+
+    Returns:
+        ``"llm_judge"`` or ``"code"``.
+    """
+    k = str(kind or "").strip().lower()
+    if "code" in k or "deterministic" in k or "exact" in k:
+        return "code"
+    return "llm_judge"
+
+
+def baseline_decision(baselined: bool) -> Dict[str, object]:
+    """Decide the Promptfoo baseline decision.
+
+    Mirrors Promptfoo's baselines: eval results are compared against a
+    baseline so regressions and improvements are measurable.
+
+    Args:
+        baselined: whether a baseline is set.
+
+    Returns:
+        A dict: ``{"baselined", "reason"}``.
+    """
+    if baselined:
+        return {"baselined": True,
+                "reason": "baseline set; results are compared for regression or improvement"}
+    return {"baselined": False,
+            "reason": "no baseline; results have nothing to compare against"}
+
+
+def regression_decision(regressed: bool) -> Dict[str, object]:
+    """Decide the Promptfoo regression decision.
+
+    Mirrors Promptfoo's CI gating: a result below the baseline is a
+    regression that fails the gate.
+
+    Args:
+        regressed: whether the result regressed against the baseline.
+
+    Returns:
+        A dict: ``{"regressed", "reason"}``.
+    """
+    if regressed:
+        return {"regressed": True,
+                "reason": "result below baseline; a regression has occurred"}
+    return {"regressed": False,
+            "reason": "result at or above baseline; no regression"}
 
 
 # --- review -------------------------------------------------------------

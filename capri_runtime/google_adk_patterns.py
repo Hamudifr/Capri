@@ -48,6 +48,8 @@ __all__ = [
     "agent_kind", "tool_kind", "memory_service_decision",
     "retry_policy_decision", "workflow_node_kind", "eval_aggregation_decision",
     "transfer_decision", "subagent_decision", "streaming_mode_decision",
+    "agent_composition_decision", "branch_isolation_decision",
+    "tool_context_decision",
     "GoogleADKReview", "review_google_adk_code", "format_review",
 ]
 
@@ -367,6 +369,68 @@ def streaming_mode_decision(mode: str) -> str:
     if "auto" in m:
         return "auto"
     return "streaming"
+
+
+def agent_composition_decision(kind: str) -> Dict[str, object]:
+    """Decide the ADK agent-composition decision.
+
+    Mirrors ADK's agent composition: a parent agent composes
+    sub-agents either sequentially (run in order) or in parallel
+    (run concurrently) to structure the workflow.
+
+    Args:
+        kind: the composition kind description.
+
+    Returns:
+        A dict: ``{"composition", "reason"}``.
+    """
+    k = str(kind or "").strip().lower()
+    if "parallel" in k or "concurrent" in k or "fan" in k:
+        return {"composition": "parallel",
+                "reason": "sub-agents run concurrently; the workflow parallelizes the work"}
+    if "sequential" in k or "chain" in k or "order" in k:
+        return {"composition": "sequential",
+                "reason": "sub-agents run in order; the workflow chains the steps"}
+    return {"composition": "single",
+            "reason": f"no composition {kind!r}; a single agent handles the task"}
+
+
+def branch_isolation_decision(isolated: bool) -> Dict[str, object]:
+    """Decide the ADK parallel-branch isolation decision.
+
+    Mirrors ADK's parallel agent: every sub-agent runs in its own
+    isolated branch context so parallel runs do not interfere.
+
+    Args:
+        isolated: whether each sub-agent gets an isolated branch.
+
+    Returns:
+        A dict: ``{"isolated", "reason"}``.
+    """
+    if isolated:
+        return {"isolated": True,
+                "reason": "each sub-agent runs in its own branch; parallel runs do not interfere"}
+    return {"isolated": False,
+            "reason": "sub-agents share one branch; parallel runs can interfere"}
+
+
+def tool_context_decision(has_context: bool) -> Dict[str, object]:
+    """Decide the ADK tool-context decision.
+
+    Mirrors ADK's tools: a tool can receive a ToolContext carrying
+    invocation state and shared state rather than only its arguments.
+
+    Args:
+        has_context: whether the tool receives a ToolContext.
+
+    Returns:
+        A dict: ``{"contexted", "reason"}``.
+    """
+    if has_context:
+        return {"contexted": True,
+                "reason": "tool receives a ToolContext; it can access invocation and shared state"}
+    return {"contexted": False,
+            "reason": "tool receives only its arguments; no invocation context is available"}
 
 
 # --- review -------------------------------------------------------------

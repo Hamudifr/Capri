@@ -146,3 +146,29 @@ def test_target_validation_ok():
 
 def test_target_validation_missing():
     assert m.target_validation_decision("")["valid"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_probe_tier_extended():
+    assert m.probe_tier_decision("extended")["tier"] == "extended"
+
+
+def test_probe_tier_standard():
+    assert m.probe_tier_decision("standard")["tier"] == "standard"
+
+
+def test_probe_config_on():
+    assert m.probe_config_decision(True)["configured"] is True
+
+
+def test_probe_config_off():
+    assert m.probe_config_decision(False)["configured"] is False
+
+
+def test_run_single():
+    assert m.run_decision(True)["run"] == "single"
+
+
+def test_run_multi():
+    assert m.run_decision(False)["run"] == "multi"

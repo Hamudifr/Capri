@@ -46,6 +46,7 @@ __all__ = [
     "task_state_decision", "message_role_decision", "agent_card_decision",
     "capability_decision", "security_scheme_decision", "trust_decision",
     "artifact_decision", "streaming_mode_decision", "opacity_decision",
+    "input_required_decision", "discovery_decision", "auth_required_decision",
     "A2AReview", "review_a2a_code", "format_review",
 ]
 
@@ -352,6 +353,63 @@ def opacity_decision(shares_internals: bool) -> Dict[str, object]:
                 "reason": "agent shares internal memory/logic; the collaboration is not opaque"}
     return {"opaque": True,
             "reason": "agent keeps internal memory and logic private; the collaboration is opaque"}
+
+
+def input_required_decision(input_required: bool) -> Dict[str, object]:
+    """Decide the A2A input-required decision.
+
+    Mirrors A2A's task lifecycle: a task in the INPUT_REQUIRED state
+    is paused until the client supplies the needed input.
+
+    Args:
+        input_required: whether the task needs client input.
+
+    Returns:
+        A dict: ``{"input_required", "reason"}``.
+    """
+    if input_required:
+        return {"input_required": True,
+                "reason": "task in input_required state; paused until client input arrives"}
+    return {"input_required": False,
+            "reason": "task does not need client input; it can proceed autonomously"}
+
+
+def discovery_decision(discoverable: bool) -> Dict[str, object]:
+    """Decide the A2A discovery decision.
+
+    Mirrors A2A's agent discovery: agents are discoverable to peers via
+    their agent cards advertising capabilities and connection info.
+
+    Args:
+        discoverable: whether the agent is discoverable.
+
+    Returns:
+        A dict: ``{"discoverable", "reason"}``.
+    """
+    if discoverable:
+        return {"discoverable": True,
+                "reason": "agent discoverable via its agent card; peers can find and route to it"}
+    return {"discoverable": False,
+            "reason": "agent not discoverable; peers cannot find or route to it"}
+
+
+def auth_required_decision(auth_required: bool) -> Dict[str, object]:
+    """Decide the A2A auth-required decision.
+
+    Mirrors A2A's task lifecycle: an auth_required task state means the
+    client must authenticate before the task can proceed.
+
+    Args:
+        auth_required: whether the task requires authentication.
+
+    Returns:
+        A dict: ``{"auth_required", "reason"}``.
+    """
+    if auth_required:
+        return {"auth_required": True,
+                "reason": "task in auth_required state; the client must authenticate first"}
+    return {"auth_required": False,
+            "reason": "task does not require authentication; it can proceed"}
 
 
 # --- review -------------------------------------------------------------

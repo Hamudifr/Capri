@@ -158,3 +158,29 @@ def test_pruning_audited():
 
 def test_pruning_off():
     assert m.memory_pruning_decision(False)["audited"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_vector_store_on():
+    assert m.vector_store_decision(True)["vectorized"] is True
+
+
+def test_vector_store_off():
+    assert m.vector_store_decision(False)["vectorized"] is False
+
+
+def test_history_tracked():
+    assert m.history_decision(True)["tracked"] is True
+
+
+def test_history_untracked():
+    assert m.history_decision(False)["tracked"] is False
+
+
+def test_entity_extraction_on():
+    assert m.entity_extraction_decision(True)["extracted"] is True
+
+
+def test_entity_extraction_off():
+    assert m.entity_extraction_decision(False)["extracted"] is False

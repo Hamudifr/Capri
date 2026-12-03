@@ -151,3 +151,29 @@ def test_opacity_opaque():
 
 def test_opacity_shared():
     assert m.opacity_decision(True)["opaque"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_input_required_on():
+    assert m.input_required_decision(True)["input_required"] is True
+
+
+def test_input_required_off():
+    assert m.input_required_decision(False)["input_required"] is False
+
+
+def test_discovery_on():
+    assert m.discovery_decision(True)["discoverable"] is True
+
+
+def test_discovery_off():
+    assert m.discovery_decision(False)["discoverable"] is False
+
+
+def test_auth_required_on():
+    assert m.auth_required_decision(True)["auth_required"] is True
+
+
+def test_auth_required_off():
+    assert m.auth_required_decision(False)["auth_required"] is False

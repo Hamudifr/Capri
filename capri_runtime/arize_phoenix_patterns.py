@@ -40,6 +40,8 @@ __all__ = [
     "trace_kind_decision", "eval_kind_decision", "dataset_version_decision",
     "experiment_decision", "prompt_version_decision", "playground_decision",
     "span_nesting_decision", "annotation_decision", "model_registration_decision",
+    "trace_replay_decision", "experiment_comparison_decision",
+    "dataset_sample_decision",
     "ArizePhoenixReview", "review_arize_phoenix_code", "format_review",
 ]
 
@@ -322,6 +324,62 @@ def model_registration_decision(registered: bool) -> Dict[str, object]:
                 "reason": "model registered; its performance is tracked and compared"}
     return {"registered": False,
             "reason": "model not registered; its performance is not tracked"}
+
+
+def trace_replay_decision(replayed: bool) -> Dict[str, object]:
+    """Decide the Phoenix trace-replay decision.
+
+    Mirrors Phoenix's playground: traced calls are replayed to debug
+    and iterate on prompts, models, and retrieval.
+
+    Args:
+        replayed: whether traced calls are replayed.
+
+    Returns:
+        A dict: ``{"replayed", "reason"}``.
+    """
+    if replayed:
+        return {"replayed": True,
+                "reason": "traced calls replayed; they are debugged and iterated on"}
+    return {"replayed": False,
+            "reason": "traced calls not replayed; they are not debugged or iterated on"}
+
+
+def experiment_comparison_decision(compared: bool) -> Dict[str, object]:
+    """Decide the Phoenix experiment-comparison decision.
+
+    Mirrors Phoenix's experiments: an experiment is compared against a
+    baseline to measure the effect of a prompt, LLM, or retrieval change.
+
+    Args:
+        compared: whether the experiment is compared against a baseline.
+
+    Returns:
+        A dict: ``{"compared", "reason"}``.
+    """
+    if compared:
+        return {"compared": True,
+                "reason": "experiment compared against a baseline; the change's effect is measured"}
+    return {"compared": False,
+            "reason": "experiment not compared; the change's effect is not measured"}
+
+
+def dataset_sample_decision(samples: int) -> Dict[str, object]:
+    """Decide the Phoenix dataset-sample decision.
+
+    Mirrors Phoenix's datasets: a dataset holds the example samples an
+    experiment or eval runs over.
+
+    Args:
+        samples: the number of samples in the dataset.
+
+    Returns:
+        A dict: ``{"samples", "reason"}``.
+    """
+    if samples <= 0:
+        return {"samples": 0, "reason": "no dataset samples; the eval has nothing to run over"}
+    return {"samples": samples,
+            "reason": f"{samples} dataset sample(s); the eval runs over them"}
 
 
 # --- review -------------------------------------------------------------

@@ -43,6 +43,7 @@ __all__ = [
     "interface_decision", "action_decision", "snapshot_decision",
     "host_allow_decision", "origin_boundary_decision", "skill_decision",
     "headless_decision", "isolation_decision", "permission_decision",
+    "file_access_decision", "timeout_decision", "storage_decision",
     "PlaywrightReview", "review_playwright_code", "format_review",
 ]
 
@@ -336,6 +337,66 @@ def permission_decision(granted: bool) -> Dict[str, object]:
                 "reason": "permissions explicitly granted; the context can use them"}
     return {"granted": False,
             "reason": "no permissions granted; the context runs with the default denied set"}
+
+
+def file_access_decision(restricted: bool) -> Dict[str, object]:
+    """Decide the Playwright file-access decision.
+
+    Mirrors Playwright MCP's ``--allow-unrestricted-file-access``: by
+    default file access is restricted to workspace roots and navigation
+    to file:// URLs is blocked.
+
+    Args:
+        restricted: whether file access is restricted.
+
+    Returns:
+        A dict: ``{"restricted", "reason"}``.
+    """
+    if restricted:
+        return {"restricted": True,
+                "reason": "file access restricted to workspace roots; file:// navigation blocked"}
+    return {"restricted": False,
+            "reason": "file access unrestricted; the context can reach files outside the workspace"}
+
+
+def timeout_decision(timeout: int, default: int = 30000) -> Dict[str, object]:
+    """Decide the Playwright timeout decision.
+
+    Mirrors Playwright MCP's ``--cdp-timeout`` / navigation timeout:
+    the timeout bounds how long the browser waits before failing.
+
+    Args:
+        timeout: the configured timeout in milliseconds.
+        default: the default timeout.
+
+    Returns:
+        A dict: ``{"bounded", "timeout", "reason"}``.
+    """
+    t = timeout if timeout and timeout > 0 else default
+    if t <= 0:
+        return {"bounded": False, "timeout": t,
+                "reason": "no timeout; the browser waits indefinitely"}
+    return {"bounded": True, "timeout": t,
+            "reason": f"browser waits up to {t}ms before failing; the wait is bounded"}
+
+
+def storage_decision(storage_state: bool) -> Dict[str, object]:
+    """Decide the Playwright storage-state decision.
+
+    Mirrors Playwright MCP's ``--storage-state``: a storage-state file
+    is used to seed the session with persisted state for isolated runs.
+
+    Args:
+        storage_state: whether a storage-state file is used.
+
+    Returns:
+        A dict: ``{"seeded", "reason"}``.
+    """
+    if storage_state:
+        return {"seeded": True,
+                "reason": "storage-state file used; the session is seeded with persisted state"}
+    return {"seeded": False,
+            "reason": "no storage-state file; the session starts with no persisted state"}
 
 
 # --- review -------------------------------------------------------------

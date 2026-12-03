@@ -46,6 +46,7 @@ __all__ = [
     "retrieval_strategy_decision", "recall_fusion_decision",
     "consolidation_decision", "mental_model_decision",
     "reflection_depth_decision", "token_budget_decision",
+    "bank_mission_decision", "directive_decision", "entity_link_decision",
     "HindsightReview", "review_hindsight_code", "format_review",
 ]
 
@@ -364,6 +365,63 @@ def token_budget_decision(budget: int, default: int = 4000) -> Dict[str, object]
                 "reason": "no token budget; recall is unbounded"}
     return {"bounded": True, "budget": b,
             "reason": f"recall trimmed to a {b}-token budget so the context stays bounded"}
+
+
+def bank_mission_decision(has_mission: bool) -> Dict[str, object]:
+    """Decide the Hindsight bank-mission decision.
+
+    Mirrors Hindsight's banks: each memory bank carries a mission or
+    scope directive that shapes what is retained and recalled.
+
+    Args:
+        has_mission: whether the bank has a mission directive.
+
+    Returns:
+        A dict: ``{"mission", "reason"}``.
+    """
+    if has_mission:
+        return {"mission": True,
+                "reason": "bank has a mission directive shaping what is retained and recalled"}
+    return {"mission": False,
+            "reason": "bank has no mission directive; retention and recall are unscoped"}
+
+
+def directive_decision(has_directive: bool) -> Dict[str, object]:
+    """Decide the Hindsight directive decision.
+
+    Mirrors Hindsight's directives API: directives steer memory
+    operations (what to retain, recall, and reflect) for a bank.
+
+    Args:
+        has_directive: whether a directive is set.
+
+    Returns:
+        A dict: ``{"directed", "reason"}``.
+    """
+    if has_directive:
+        return {"directed": True,
+                "reason": "directive set; memory operations are steered for the bank"}
+    return {"directed": False,
+            "reason": "no directive; memory operations run without steering"}
+
+
+def entity_link_decision(linked: bool) -> Dict[str, object]:
+    """Decide the Hindsight entity-link decision.
+
+    Mirrors Hindsight's entity linking: memories are linked to their
+    entities so recall can traverse the entity graph.
+
+    Args:
+        linked: whether memories are entity-linked.
+
+    Returns:
+        A dict: ``{"linked", "reason"}``.
+    """
+    if linked:
+        return {"linked": True,
+                "reason": "memories entity-linked; recall can traverse the entity graph"}
+    return {"linked": False,
+            "reason": "memories not entity-linked; recall cannot traverse the entity graph"}
 
 
 # --- review -------------------------------------------------------------

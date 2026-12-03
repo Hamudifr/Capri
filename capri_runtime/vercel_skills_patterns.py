@@ -42,6 +42,7 @@ __all__ = [
     "investigation_scope_decision", "rule_priority_decision",
     "format_compliance_decision",
     "script_decision", "route_decision", "actionable_decision",
+    "metrics_decision", "optimization_decision", "deployment_decision",
     "VercelSkillsReview", "review_vercel_skills_code", "format_review",
 ]
 
@@ -305,6 +306,63 @@ def actionable_decision(actionable: bool) -> Dict[str, object]:
                 "reason": "findings are prioritized and actionable; the agent can act on them"}
     return {"actionable": False,
             "reason": "findings are not actionable; the agent cannot act on them"}
+
+
+def metrics_decision(metrics_driven: bool) -> Dict[str, object]:
+    """Decide the Vercel metrics-driven decision.
+
+    Mirrors Vercel's metrics-first audits: the skill is driven by
+    collected metrics rather than guesswork.
+
+    Args:
+        metrics_driven: whether the skill is metrics-driven.
+
+    Returns:
+        A dict: ``{"metrics_driven", "reason"}``.
+    """
+    if metrics_driven:
+        return {"metrics_driven": True,
+                "reason": "skill is metrics-driven; its guidance is grounded in collected data"}
+    return {"metrics_driven": False,
+            "reason": "skill is not metrics-driven; its guidance is not grounded in data"}
+
+
+def optimization_decision(optimized: bool) -> Dict[str, object]:
+    """Decide the Vercel optimization decision.
+
+    Mirrors Vercel's skill domains: optimization skills focus on
+    improving performance, react, design, or other targets.
+
+    Args:
+        optimized: whether the skill is optimization-focused.
+
+    Returns:
+        A dict: ``{"optimization", "reason"}``.
+    """
+    if optimized:
+        return {"optimization": True,
+                "reason": "skill is optimization-focused; it targets performance or quality gains"}
+    return {"optimization": False,
+            "reason": "skill is not optimization-focused; it targets a different domain"}
+
+
+def deployment_decision(deployment: bool) -> Dict[str, object]:
+    """Decide the Vercel deployment decision.
+
+    Mirrors Vercel's skill domains: deployment skills cover shipping,
+    hosting, and operating the application.
+
+    Args:
+        deployment: whether the skill is deployment-focused.
+
+    Returns:
+        A dict: ``{"deployment", "reason"}``.
+    """
+    if deployment:
+        return {"deployment": True,
+                "reason": "skill is deployment-focused; it covers shipping and operating the app"}
+    return {"deployment": False,
+            "reason": "skill is not deployment-focused; it targets a different domain"}
 
 
 # --- review -------------------------------------------------------------

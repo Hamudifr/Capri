@@ -40,6 +40,7 @@ __all__ = [
     "ground_truth_decision", "dataset_decision", "feedback_loop_decision",
     "metric_threshold_decision", "llm_evaluator_decision",
     "sample_coverage_decision",
+    "sample_kind_decision", "embedding_decision", "evaluation_result_decision",
     "RagasReview", "review_ragas_code", "format_review",
 ]
 
@@ -345,6 +346,63 @@ def sample_coverage_decision(samples: int, total: int) -> Dict[str, object]:
                 "reason": f"{samples} samples below the {total} needed; coverage is partial"}
     return {"covered": True,
             "reason": f"{samples} samples meet the {total} needed; coverage is full"}
+
+
+def sample_kind_decision(multi: bool) -> Dict[str, object]:
+    """Decide the Ragas sample-kind decision.
+
+    Mirrors Ragas' dataset schema: a sample is either a single-turn
+    sample (one question/answer) or a multi-turn conversation sample.
+
+    Args:
+        multi: whether the sample is multi-turn.
+
+    Returns:
+        A dict: ``{"kind", "reason"}``.
+    """
+    if multi:
+        return {"kind": "multi_turn",
+                "reason": "multi-turn sample; the evaluation covers a conversation"}
+    return {"kind": "single_turn",
+            "reason": "single-turn sample; the evaluation covers one question/answer"}
+
+
+def embedding_decision(embedded: bool) -> Dict[str, object]:
+    """Decide the Ragas embedding decision.
+
+    Mirrors Ragas' metrics: the LLM provider is inferred to derive the
+    embedding provider needed for the metric computation.
+
+    Args:
+        embedded: whether embeddings are available for the metric.
+
+    Returns:
+        A dict: ``{"embedded", "reason"}``.
+    """
+    if embedded:
+        return {"embedded": True,
+                "reason": "embedding provider available; the metric can be computed"}
+    return {"embedded": False,
+            "reason": "no embedding provider; the metric cannot be computed"}
+
+
+def evaluation_result_decision(computed: bool) -> Dict[str, object]:
+    """Decide the Ragas evaluation-result decision.
+
+    Mirrors Ragas' evaluation: the computed EvaluationResult holds the
+    per-metric scores for the dataset.
+
+    Args:
+        computed: whether the evaluation result is computed.
+
+    Returns:
+        A dict: ``{"computed", "reason"}``.
+    """
+    if computed:
+        return {"computed": True,
+                "reason": "evaluation result computed; per-metric scores are held"}
+    return {"computed": False,
+            "reason": "evaluation result not computed; there are no per-metric scores"}
 
 
 # --- review -------------------------------------------------------------

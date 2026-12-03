@@ -115,3 +115,29 @@ def test_model_registration_on():
 
 def test_model_registration_off():
     assert m.model_registration_decision(False)["registered"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_trace_replay_on():
+    assert m.trace_replay_decision(True)["replayed"] is True
+
+
+def test_trace_replay_off():
+    assert m.trace_replay_decision(False)["replayed"] is False
+
+
+def test_experiment_compared():
+    assert m.experiment_comparison_decision(True)["compared"] is True
+
+
+def test_experiment_not_compared():
+    assert m.experiment_comparison_decision(False)["compared"] is False
+
+
+def test_dataset_samples_present():
+    assert m.dataset_sample_decision(5)["samples"] == 5
+
+
+def test_dataset_samples_none():
+    assert m.dataset_sample_decision(0)["samples"] == 0

@@ -119,3 +119,29 @@ def test_session_traced():
 
 def test_session_not_traced():
     assert m.session_decision(False)["traced"] is False
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_self_host_on():
+    assert m.self_host_decision(True)["self_hosted"] is True
+
+
+def test_self_host_off():
+    assert m.self_host_decision(False)["self_hosted"] is False
+
+
+def test_playground_used():
+    assert m.playground_decision(True)["used"] is True
+
+
+def test_playground_unused():
+    assert m.playground_decision(False)["used"] is False
+
+
+def test_feedback_collected():
+    assert m.feedback_decision(True)["collected"] is True
+
+
+def test_feedback_uncollected():
+    assert m.feedback_decision(False)["collected"] is False

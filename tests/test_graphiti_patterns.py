@@ -143,3 +143,29 @@ def test_mmr_diversity_balanced():
 def test_mmr_diversity_full():
     result = m.mmr_diversity_decision(1.0)
     assert result["diversity"] == 1.0
+
+
+# --- deepened-further distillations (S798) --------------------------
+
+def test_community_node_on():
+    assert m.community_node_decision(True)["communities"] is True
+
+
+def test_community_node_off():
+    assert m.community_node_decision(False)["communities"] is False
+
+
+def test_episodic_edge_on():
+    assert m.episodic_edge_decision(True)["episodic"] is True
+
+
+def test_episodic_edge_off():
+    assert m.episodic_edge_decision(False)["episodic"] is False
+
+
+def test_temporal_validity_on():
+    assert m.temporal_validity_decision(True)["temporal"] is True
+
+
+def test_temporal_validity_off():
+    assert m.temporal_validity_decision(False)["temporal"] is False
