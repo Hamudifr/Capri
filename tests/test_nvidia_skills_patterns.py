@@ -93,3 +93,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "catalog" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S797) ------------------------------------
+
+def test_trust_on():
+    assert m.trust_decision(True)["trusted"] is True
+
+
+def test_trust_off():
+    assert m.trust_decision(False)["trusted"] is False
+
+
+def test_ship_on():
+    assert m.ship_decision(True)["shipped"] is True
+
+
+def test_ship_off():
+    assert m.ship_decision(False)["shipped"] is False
+
+
+def test_verification_gate_on():
+    assert m.verification_gate_decision(True)["gated"] is True
+
+
+def test_verification_gate_off():
+    assert m.verification_gate_decision(False)["gated"] is False

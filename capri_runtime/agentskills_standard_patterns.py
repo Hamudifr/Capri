@@ -44,6 +44,7 @@ __all__ = [
     "skill_structure_decision", "disclosure_stage_decision",
     "metadata_decision", "description_quality_decision",
     "frontmatter_decision", "portability_decision",
+    "bundled_resource_decision", "instruction_decision", "name_decision",
     "AgentSkillsStandardReview", "review_agentskills_standard_code",
     "format_review",
 ]
@@ -291,6 +292,61 @@ def portability_decision(self_contained: bool) -> Dict[str, object]:
                 "reason": "skill is a self-contained, portable folder reusable across agents"}
     return {"portable": False,
             "reason": "skill is not self-contained; portability is broken"}
+
+
+def bundled_resource_decision(has_resources: bool) -> Dict[str, object]:
+    """Decide the bundled-resource decision.
+
+    Mirrors the standard: a skill can bundle scripts, reference
+    materials, templates, and other resources alongside SKILL.md.
+
+    Args:
+        has_resources: whether the skill bundles supporting resources.
+
+    Returns:
+        A dict: ``{"bundled", "reason"}``.
+    """
+    if has_resources:
+        return {"bundled": True,
+                "reason": "skill bundles scripts, references and templates alongside SKILL.md"}
+    return {"bundled": False,
+            "reason": "skill bundles no supporting resources; only SKILL.md is present"}
+
+
+def instruction_decision(has_instructions: bool) -> Dict[str, object]:
+    """Decide the SKILL.md instruction decision.
+
+    Mirrors the standard: SKILL.md holds the instructions that tell an
+    agent how to perform the task.
+
+    Args:
+        has_instructions: whether SKILL.md contains task instructions.
+
+    Returns:
+        A dict: ``{"instructed", "reason"}``.
+    """
+    if has_instructions:
+        return {"instructed": True,
+                "reason": "SKILL.md carries the instructions for performing the task"}
+    return {"instructed": False,
+            "reason": "SKILL.md carries no instructions; the agent has no task guidance"}
+
+
+def name_decision(name: str) -> Dict[str, object]:
+    """Decide the skill-name decision.
+
+    Mirrors the standard: the skill name is a required metadata field.
+
+    Args:
+        name: the skill name.
+
+    Returns:
+        A dict: ``{"named", "reason"}``.
+    """
+    n = str(name or "").strip()
+    if not n:
+        return {"named": False, "reason": "no skill name; the required name metadata is missing"}
+    return {"named": True, "reason": f"skill named {n!r}; the required name metadata is present"}
 
 
 # --- review -------------------------------------------------------------

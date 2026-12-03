@@ -93,3 +93,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "tdd" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S797) ------------------------------------
+
+def test_lifecycle_build():
+    assert m.lifecycle_decision("build phase")["phase"] == "build"
+
+
+def test_lifecycle_unmapped():
+    assert m.lifecycle_decision("unknown")["phase"] == "unmapped"
+
+
+def test_consistency_on():
+    assert m.consistency_decision(True)["consistent"] is True
+
+
+def test_consistency_off():
+    assert m.consistency_decision(False)["consistent"] is False
+
+
+def test_senior_practice_on():
+    assert m.senior_practice_decision(True)["senior"] is True
+
+
+def test_senior_practice_off():
+    assert m.senior_practice_decision(False)["senior"] is False

@@ -41,6 +41,7 @@ __all__ = [
     "skill_domain_decision", "audit_approach_decision",
     "investigation_scope_decision", "rule_priority_decision",
     "format_compliance_decision",
+    "script_decision", "route_decision", "actionable_decision",
     "VercelSkillsReview", "review_vercel_skills_code", "format_review",
 ]
 
@@ -247,6 +248,63 @@ def format_compliance_decision(compliant: bool) -> Dict[str, object]:
                 "reason": "skill complies with the Agent Skills format; it can be loaded"}
     return {"compliant": False,
             "reason": "skill is not format-compliant; it cannot be loaded"}
+
+
+def script_decision(has_scripts: bool) -> Dict[str, object]:
+    """Decide the Vercel script-bundling decision.
+
+    Mirrors Vercel's skills: packaged instructions and scripts extend
+    agent capabilities.
+
+    Args:
+        has_scripts: whether the skill bundles scripts.
+
+    Returns:
+        A dict: ``{"scripted", "reason"}``.
+    """
+    if has_scripts:
+        return {"scripted": True,
+                "reason": "skill bundles scripts alongside its instructions"}
+    return {"scripted": False,
+            "reason": "skill bundles no scripts; only instructions are present"}
+
+
+def route_decision(pointed: bool) -> Dict[str, object]:
+    """Decide the Vercel route-pointing decision.
+
+    Mirrors Vercel's scoped investigation: the investigation is pointed
+    at the specific routes the metrics flagged.
+
+    Args:
+        pointed: whether the investigation is pointed at specific routes.
+
+    Returns:
+        A dict: ``{"pointed", "reason"}``.
+    """
+    if pointed:
+        return {"pointed": True,
+                "reason": "investigation pointed at the flagged routes; the audit is focused"}
+    return {"pointed": False,
+            "reason": "investigation not pointed at specific routes; the audit is unfocused"}
+
+
+def actionable_decision(actionable: bool) -> Dict[str, object]:
+    """Decide the Vercel actionable-output decision.
+
+    Mirrors Vercel's skills: the audit produces prioritized, actionable
+    findings the agent can act on.
+
+    Args:
+        actionable: whether the findings are actionable.
+
+    Returns:
+        A dict: ``{"actionable", "reason"}``.
+    """
+    if actionable:
+        return {"actionable": True,
+                "reason": "findings are prioritized and actionable; the agent can act on them"}
+    return {"actionable": False,
+            "reason": "findings are not actionable; the agent cannot act on them"}
 
 
 # --- review -------------------------------------------------------------

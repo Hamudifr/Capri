@@ -40,6 +40,7 @@ __all__ = [
     "verification_step_decision", "signing_decision", "scanning_decision",
     "evaluation_decision", "plugin_decision", "provenance_decision",
     "catalog_decision",
+    "trust_decision", "ship_decision", "verification_gate_decision",
     "NVIDIASkillsReview", "review_nvidia_skills_code", "format_review",
 ]
 
@@ -281,6 +282,63 @@ def catalog_decision(synced: bool) -> Dict[str, object]:
                 "reason": "catalog synced from the product repos; it stays current"}
     return {"synced": False,
             "reason": "catalog not synced; it is out of date"}
+
+
+def trust_decision(trusted: bool) -> Dict[str, object]:
+    """Decide the NVIDIA trust decision.
+
+    Mirrors NVIDIA's verified skills: a skill/plugin that has passed
+    signing, scanning, and evaluation is trusted to be used.
+
+    Args:
+        trusted: whether the skill/plugin is trusted.
+
+    Returns:
+        A dict: ``{"trusted", "reason"}``.
+    """
+    if trusted:
+        return {"trusted": True,
+                "reason": "skill/plugin passed verification and is trusted to be used"}
+    return {"trusted": False,
+            "reason": "skill/plugin did not pass verification; it is not trusted"}
+
+
+def ship_decision(shipped: bool) -> Dict[str, object]:
+    """Decide the NVIDIA ship-gate decision.
+
+    Mirrors NVIDIA's capability governance: nothing ships until it has
+    passed every verification step.
+
+    Args:
+        shipped: whether the skill/plugin ships.
+
+    Returns:
+        A dict: ``{"shipped", "reason"}``.
+    """
+    if shipped:
+        return {"shipped": True,
+                "reason": "skill/plugin ships; it passed every verification step"}
+    return {"shipped": False,
+            "reason": "skill/plugin does not ship; it has not passed verification"}
+
+
+def verification_gate_decision(gated: bool) -> Dict[str, object]:
+    """Decide the NVIDIA verification-gate decision.
+
+    Mirrors NVIDIA's verification pipeline: signing, scanning, and
+    evaluation gate the ship decision.
+
+    Args:
+        gated: whether the verification pipeline gates the ship.
+
+    Returns:
+        A dict: ``{"gated", "reason"}``.
+    """
+    if gated:
+        return {"gated": True,
+                "reason": "verification pipeline gates the ship; nothing ships unverified"}
+    return {"gated": False,
+            "reason": "verification pipeline does not gate the ship; unverified items can ship"}
 
 
 # --- review -------------------------------------------------------------

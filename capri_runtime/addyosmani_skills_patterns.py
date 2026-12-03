@@ -40,6 +40,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "skill_phase_decision", "quality_gate_decision", "activation_decision",
     "practice_decision", "review_axis_decision", "tdd_decision",
+    "lifecycle_decision", "consistency_decision", "senior_practice_decision",
     "AddyOsmaniSkillsReview", "review_addyosmani_skills_code",
     "format_review",
 ]
@@ -269,6 +270,65 @@ def tdd_decision(enforced: bool) -> Dict[str, object]:
                 "reason": "red-green-refactor TDD enforced; tests are written first"}
     return {"enforced": False,
             "reason": "TDD not enforced; tests lag the code"}
+
+
+def lifecycle_decision(lifecycle: str) -> Dict[str, object]:
+    """Decide the Addy Osmani lifecycle-coverage decision.
+
+    Mirrors Addy Osmani's development-lifecycle phases: skills map to
+    the DEFINE, PLAN, BUILD, VERIFY, REVIEW, SHIP phases.
+
+    Args:
+        lifecycle: the lifecycle phase description.
+
+    Returns:
+        A dict: ``{"phase", "reason"}``.
+    """
+    ph = str(lifecycle or "").strip().lower()
+    for phase in LIFECYCLE_PHASES:
+        if phase in ph:
+            return {"phase": phase,
+                    "reason": f"skill mapped to the {phase} lifecycle phase"}
+    return {"phase": "unmapped",
+            "reason": f"skill does not map to a known lifecycle phase {lifecycle!r}"}
+
+
+def consistency_decision(consistent: bool) -> Dict[str, object]:
+    """Decide the Addy Osmani consistency decision.
+
+    Mirrors Addy Osmani's consistent workflows: the encoded workflow
+    applies consistently across every phase of development.
+
+    Args:
+        consistent: whether the workflow is applied consistently.
+
+    Returns:
+        A dict: ``{"consistent", "reason"}``.
+    """
+    if consistent:
+        return {"consistent": True,
+                "reason": "workflow applied consistently across every development phase"}
+    return {"consistent": False,
+            "reason": "workflow applied inconsistently; phases drift apart"}
+
+
+def senior_practice_decision(senior: bool) -> Dict[str, object]:
+    """Decide the Addy Osmani senior-practice decision.
+
+    Mirrors Addy Osmani's production-grade practices: the skill encodes
+    the workflows and best practices senior engineers use.
+
+    Args:
+        senior: whether the skill encodes senior-engineer practices.
+
+    Returns:
+        A dict: ``{"senior", "reason"}``.
+    """
+    if senior:
+        return {"senior": True,
+                "reason": "skill encodes senior-engineer workflows and best practices"}
+    return {"senior": False,
+            "reason": "skill does not encode senior-engineer practices; it is not production-grade"}
 
 
 # --- review -------------------------------------------------------------

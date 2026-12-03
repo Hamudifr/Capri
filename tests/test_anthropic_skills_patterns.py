@@ -89,3 +89,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "composition" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S797) ------------------------------------
+
+def test_trigger_on():
+    assert m.trigger_decision(True)["triggered"] is True
+
+
+def test_trigger_off():
+    assert m.trigger_decision(False)["triggered"] is False
+
+
+def test_loading_dynamic():
+    assert m.loading_decision(True)["loaded"] is True
+
+
+def test_loading_static():
+    assert m.loading_decision(False)["loaded"] is False
+
+
+def test_repeatable_steps_present():
+    assert m.repeatable_step_decision(3)["reproducible"] is True
+
+
+def test_repeatable_steps_none():
+    assert m.repeatable_step_decision(0)["reproducible"] is False

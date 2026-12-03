@@ -9554,6 +9554,26 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 **Docs:** this batch's S796 section; `docs/LEARNINGS.md` LL-285.
 
+## Batch 59 Summary (S797: in-place deepening of S787–S791 Skill repos)
+
+**Scope:** Completed the in-place deepening phase on the **5 Skill-repo modules** registered at S787–S791, adding executable distillations for the skill-structure, format, workflow, and governance disciplines. **No new modules, no new registry entries** — deepened in place, registry-neutral. **This completes the entire in-place deepening programme across all 5 layers + 5 skill repos.**
+
+**S797 — Skill-repo layer (S787 Agent Skills Standard, S788 Anthropic Skills, S789 Vercel Agent Skills, S790 Addy Osmani Agent Skills, S791 NVIDIA Skills):**
+
+- **Agent Skills Standard (S787)** — `agentskills_standard_patterns.py` deepened with 3 distillations: `bundled_resource_decision(has_resources)` (bundled scripts/references), `instruction_decision(has_instructions)` (SKILL.md instructions), `name_decision(name)` (required name metadata). **Tests:** `test_agentskills_standard_patterns.py` 21 → **29 PASS** (8 new).
+- **Anthropic Skills (S788)** — `anthropic_skills_patterns.py` deepened with 3 distillations: `trigger_decision(has_trigger)` (when-to-use trigger), `loading_decision(dynamic)` (dynamic loading), `repeatable_step_decision(steps)` (enumerated steps). **Tests:** `test_anthropic_skills_patterns.py` 18 → **25 PASS** (7 new).
+- **Vercel Agent Skills (S789)** — `vercel_skills_patterns.py` deepened with 3 distillations: `script_decision(has_scripts)` (bundled scripts), `route_decision(pointed)` (route-pointed investigation), `actionable_decision(actionable)` (actionable findings). **Tests:** `test_vercel_skills_patterns.py` 18 → **24 PASS** (6 new).
+- **Addy Osmani Agent Skills (S790)** — `addyosmani_skills_patterns.py` deepened with 3 distillations: `lifecycle_decision(lifecycle)` (lifecycle-phase mapping), `consistency_decision(consistent)` (phase consistency), `senior_practice_decision(senior)` (senior-engineer practices). **Tests:** `test_addyosmani_skills_patterns.py` 20 → **26 PASS** (6 new).
+- **NVIDIA Skills (S791)** — `nvidia_skills_patterns.py` deepened with 3 distillations: `trust_decision(trusted)` (verified trust), `ship_decision(shipped)` (ship gate), `verification_gate_decision(gated)` (verification pipeline gate). **Tests:** `test_nvidia_skills_patterns.py` 18 → **26 PASS** (8 new).
+
+**Combined run:** **130/130 PASS**; full pattern-module regression **974/974 PASS**.
+
+**Registry:** unchanged at **481/600** (in-place deepening, no new entries).
+
+**Source:** `skills/agentskills-standard/`, `skills/anthropic-skills/`, `skills/vercel-skills/`, `skills/addyosmani-skills/`, `skills/nvidia-skills/` (already preserved; the deepening is grounded in the skill-structure, format, workflow, and governance operating rules).
+
+**Docs:** this batch's S797 section; `docs/LEARNINGS.md` LL-286.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

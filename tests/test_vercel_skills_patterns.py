@@ -85,3 +85,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "rules" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S797) ------------------------------------
+
+def test_script_bundled():
+    assert m.script_decision(True)["scripted"] is True
+
+
+def test_script_missing():
+    assert m.script_decision(False)["scripted"] is False
+
+
+def test_route_pointed():
+    assert m.route_decision(True)["pointed"] is True
+
+
+def test_route_unpointed():
+    assert m.route_decision(False)["pointed"] is False
+
+
+def test_actionable_on():
+    assert m.actionable_decision(True)["actionable"] is True
+
+
+def test_actionable_off():
+    assert m.actionable_decision(False)["actionable"] is False

@@ -105,3 +105,29 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "disclosure" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S797) ------------------------------------
+
+def test_bundled_resource_on():
+    assert m.bundled_resource_decision(True)["bundled"] is True
+
+
+def test_bundled_resource_off():
+    assert m.bundled_resource_decision(False)["bundled"] is False
+
+
+def test_instruction_on():
+    assert m.instruction_decision(True)["instructed"] is True
+
+
+def test_instruction_off():
+    assert m.instruction_decision(False)["instructed"] is False
+
+
+def test_name_present():
+    assert m.name_decision("my-skill")["named"] is True
+
+
+def test_name_missing():
+    assert m.name_decision("")["named"] is False

@@ -42,6 +42,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "skill_kind_decision", "self_contained_decision", "composition_decision",
     "instruction_decision", "resource_decision", "purpose_decision",
+    "trigger_decision", "loading_decision", "repeatable_step_decision",
     "AnthropicSkillsReview", "review_anthropic_skills_code",
     "format_review",
 ]
@@ -266,6 +267,63 @@ def purpose_decision(purpose: str) -> Dict[str, object]:
     if not p:
         return {"clear": False, "reason": "no purpose stated; the agent cannot tell what the skill is for"}
     return {"clear": True, "reason": f"purpose stated: {p!r}"}
+
+
+def trigger_decision(has_trigger: bool) -> Dict[str, object]:
+    """Decide the Anthropic skill trigger decision.
+
+    Mirrors Anthropic's clear purpose with a trigger: the skill states
+    when it should be used so the agent activates it correctly.
+
+    Args:
+        has_trigger: whether the skill states a trigger.
+
+    Returns:
+        A dict: ``{"triggered", "reason"}``.
+    """
+    if has_trigger:
+        return {"triggered": True,
+                "reason": "skill states when to use it; the agent activates it on the trigger"}
+    return {"triggered": False,
+            "reason": "skill states no trigger; the agent cannot decide when to activate it"}
+
+
+def loading_decision(dynamic: bool) -> Dict[str, object]:
+    """Decide the Anthropic skill-loading decision.
+
+    Mirrors Anthropic's dynamic skill loading: skills are folders that
+    Claude loads dynamically to improve performance on specialized tasks.
+
+    Args:
+        dynamic: whether the skill is loaded dynamically.
+
+    Returns:
+        A dict: ``{"loaded", "reason"}``.
+    """
+    if dynamic:
+        return {"loaded": True,
+                "reason": "skill loaded dynamically to improve performance on the task"}
+    return {"loaded": False,
+            "reason": "skill not loaded dynamically; the specialized guidance is absent"}
+
+
+def repeatable_step_decision(steps: int) -> Dict[str, object]:
+    """Decide the Anthropic repeatable-step decision.
+
+    Mirrors Anthropic's repeatable, step-by-step instructions: the
+    number of enumerated steps shows the skill is reproducible.
+
+    Args:
+        steps: the number of enumerated steps.
+
+    Returns:
+        A dict: ``{"reproducible", "reason"}``.
+    """
+    if steps <= 0:
+        return {"reproducible": False,
+                "reason": "no enumerated steps; the skill is not reproducible"}
+    return {"reproducible": True,
+            "reason": f"{steps} enumerated step(s); the skill is reproducible"}
 
 
 # --- review -------------------------------------------------------------

@@ -9093,3 +9093,25 @@ Combined run **129/129 PASS**; full pattern-module regression **944/944 PASS**.
 3. **Crawling and RAG are pipeline-orchestrated and bounded.** `cache_decision()`, `javascript_decision()`, `markdown_decision()` (Crawl4AI) and `query_pipeline_decision()`, `vector_store_decision()` (LlamaIndex) capture that ingestion and retrieval are orchestrated pipelines (cache → render → Markdown → vectorize → query) — the bounded, orchestrated pipeline discipline shared across the Exec/Obs layer.
 
 **Status:** Complete — S796 Exec/Obs deepening (5 modules + 15 distillations, 129/129 tests); registry unchanged at 481/600 (in-place deepening); source `skills/langfuse/`, `skills/arize-phoenix/`, `skills/docling/`, `skills/crawl4ai/`, `skills/llamaindex/`; docs (CAPABILITIES.md Batch 58, LEARNINGS.md LL-285). **In-place deepening phase: Intelligence (S792), Memory (S793), Evaluation (S794), Interop (S795), and Exec/Obs (S796) done; only the Skill repos (S797) remain.**
+
+## LL-286 — Batch 59 (S797): Skill-Repo In-Place Deepening and the Completion of the Deepening Programme
+
+**What was done:** Completed the **in-place deepening phase** on the **5 Skill-repo modules** (S787 Agent Skills Standard, S788 Anthropic Skills, S789 Vercel Agent Skills, S790 Addy Osmani Agent Skills, S791 NVIDIA Skills), adding executable distillations for the skill-structure, format, workflow, and governance disciplines that were read but not yet computable. **No new modules or registry entries** — deepened in place, registry-neutral. **This completes the entire in-place deepening programme across all 5 layers + 5 skill repos (S792–S797).**
+
+**The modules:**
+
+- `agentskills_standard_patterns.py` (S787) — added 3: `bundled_resource_decision(has_resources)`, `instruction_decision(has_instructions)`, `name_decision(name)`. Tests 21 → **29**.
+- `anthropic_skills_patterns.py` (S788) — added 3: `trigger_decision(has_trigger)`, `loading_decision(dynamic)`, `repeatable_step_decision(steps)`. Tests 18 → **25**.
+- `vercel_skills_patterns.py` (S789) — added 3: `script_decision(has_scripts)`, `route_decision(pointed)`, `actionable_decision(actionable)`. Tests 18 → **24**.
+- `addyosmani_skills_patterns.py` (S790) — added 3: `lifecycle_decision(lifecycle)`, `consistency_decision(consistent)`, `senior_practice_decision(senior)`. Tests 20 → **26**.
+- `nvidia_skills_patterns.py` (S791) — added 3: `trust_decision(trusted)`, `ship_decision(shipped)`, `verification_gate_decision(gated)`. Tests 18 → **26**.
+
+Combined run **130/130 PASS**; full pattern-module regression **974/974 PASS**.
+
+**Key takeaways:**
+
+1. **A skill is a structured, self-describing artifact.** `name_decision()`, `instruction_decision()`, `bundled_resource_decision()` (Agent Skills Standard), `trigger_decision()` and `loading_decision()` (Anthropic) capture that a skill is a folder with a named, described, instructed SKILL.md that bundles what it needs and states when to use it — the structural discipline every skill repo builds on.
+2. **Skill workflows are prioritized and lifecycle-mapped.** `route_decision()` and `actionable_decision()` (Vercel) plus `lifecycle_decision()`, `consistency_decision()`, and `senior_practice_decision()` (Addy Osmani) capture that skill workflows are pointed at the right work, ordered by impact, mapped across the development lifecycle, and encoded with senior-engineer discipline.
+3. **Skill trust is a verified, gated pipeline.** `trust_decision()`, `ship_decision()`, and `verification_gate_decision()` (NVIDIA) capture that a skill ships only after the signing/scanning/evaluation pipeline gates it — the capability-governance discipline that ties the skill-repo layer back to the Memory/Interop trust decisions (S774, S780).
+
+**Status:** Complete — S797 Skill-repo deepening (5 modules + 15 distillations, 130/130 tests); registry unchanged at 481/600 (in-place deepening); source `skills/agentskills-standard/`, `skills/anthropic-skills/`, `skills/vercel-skills/`, `skills/addyosmani-skills/`, `skills/nvidia-skills/`; docs (CAPABILITIES.md Batch 59, LEARNINGS.md LL-286). **The entire Capri capability-research programme is now FULLY complete at the Ponytail bar: all 5 layers + 5 skill repos adapted (S770–S791, registry 481) AND deepened in place (S792–S797, 974/974 tests, registry unchanged).**
