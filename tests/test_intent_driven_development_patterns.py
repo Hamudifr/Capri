@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['specification turned into unnecessary ceremony instead of useful criteria', 'acceptance criteria written that cannot be verified or tested', 'questions asked whose answers can be inferred from context', 'questions asked before inspecting the available context', 'risk review skipped for high-impact security data or migration changes', 'handoff prepared without reconciling the current issue state'])
     review = m.review_intent_driven_development_code(code)
-    assert set(review.anti_patterns) == {'unverifiable_ac', 'skip_context', 'over_asking', 'ceremony', 'stale_handoff', 'no_risk_review'}
+    assert set(review.anti_patterns) == {'ceremony', 'no_risk_review', 'over_asking', 'skip_context', 'stale_handoff', 'unverifiable_ac'}

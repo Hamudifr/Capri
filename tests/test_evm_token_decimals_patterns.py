@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['decimals hardcoded instead of queried at runtime', 'same decimals assumed across all chains for a symbol', 'integer or float math used for token value calculations', 'repeated decimal lookups without caching', 'decimals silently defaulted without logging a warning', 'bridged token precision drift ignored during normalization'])
     review = m.review_evm_token_decimals_code(code)
-    assert set(review.anti_patterns) == {'hardcoded_decimals', 'wrong_decimals', 'silent_default', 'bridge_drift', 'integer_math', 'uncached_lookup'}
+    assert set(review.anti_patterns) == {'integer_math', 'silent_default', 'bridge_drift', 'wrong_decimals', 'uncached_lookup', 'hardcoded_decimals'}

@@ -41,10 +41,10 @@ class RegisterTests(unittest.TestCase):
 
     def test_registry_limit(self) -> None:
         reg = CapabilityRegistry()
-        for i in range(420):
+        for i in range(440):
             reg.register(_cap(f"c{i}"))
         with self.assertRaises(CapabilityRegistryError):
-            reg.register(_cap("c420"))
+            reg.register(_cap("c440"))
 
 
 class QueryTests(unittest.TestCase):

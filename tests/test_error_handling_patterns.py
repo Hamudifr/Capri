@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['catch blocks that silently swallow errors without handling', 'string error messages used instead of typed error values', 'retries attempted without bounds or backoff strategy', 'developer error details exposed to end users', 'error codes not documented for API consumers', 'errors propagating without boundary handling or circuit breakers'])
     review = m.review_error_handling_code(code)
-    assert set(review.anti_patterns) == {'unbounded_retry', 'user_leak', 'swallow_errors', 'cascade_failure', 'string_errors', 'missing_error_contract'}
+    assert set(review.anti_patterns) == {'string_errors', 'missing_error_contract', 'unbounded_retry', 'swallow_errors', 'user_leak', 'cascade_failure'}

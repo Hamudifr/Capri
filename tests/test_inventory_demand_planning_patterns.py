@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['moving averages used on seasonal items that lag trend changes', 'mape used on low-volume items where division by near-zero inflates error', 'forecast bias ignored without monitoring or intervention', 'reorders based on on-hand alone ignoring in-transit orders', 'promotional regression models overfitted on sparse promo history', 'static safety stock used without adjusting for demand variability'])
     review = m.review_inventory_demand_planning_code(code)
-    assert set(review.anti_patterns) == {'overfit_promo', 'mape_low_volume', 'bias_ignored', 'moving_avg_seasonal', 'static_safety_stock', 'on_hand_reorder'}
+    assert set(review.anti_patterns) == {'overfit_promo', 'bias_ignored', 'mape_low_volume', 'static_safety_stock', 'moving_avg_seasonal', 'on_hand_reorder'}

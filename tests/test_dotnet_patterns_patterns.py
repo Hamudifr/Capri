@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['async void methods used instead of returning Task', 'sync over async with result or wait calls instead of await', 'empty catch blocks that silently swallow exceptions', 'services instantiated directly in constructors instead of injected', 'public fields used instead of properties with accessors', 'mutable static state used across the application'])
     review = m.review_dotnet_patterns_code(code)
-    assert set(review.anti_patterns) == {'async_void', 'new_in_constructor', 'public_fields', 'empty_catch', 'sync_over_async', 'mutable_static'}
+    assert set(review.anti_patterns) == {'sync_over_async', 'mutable_static', 'public_fields', 'async_void', 'empty_catch', 'new_in_constructor'}

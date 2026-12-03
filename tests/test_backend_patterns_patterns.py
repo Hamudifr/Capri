@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['queries run in a loop instead of a single batch fetch', 'every column selected instead of only the needed columns', 'rate limiting done with per-process in-memory counters', 'database rows returned directly to the api consumer', 'cache invalidation skipped after a data write', 'api input accepted without validation before processing'])
     review = m.review_backend_patterns_code(code)
-    assert set(review.anti_patterns) == {'mutating_cache_state', 'select_star', 'leaky_repository', 'unvalidated_input', 'n_plus_one', 'per_process_rate_limit'}
+    assert set(review.anti_patterns) == {'mutating_cache_state', 'leaky_repository', 'per_process_rate_limit', 'select_star', 'unvalidated_input', 'n_plus_one'}

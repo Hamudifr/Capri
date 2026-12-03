@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic placed inside route handlers instead of services', 'endpoints without a typed response_model declaration', 'blocking calls used inside async handlers', 'database mutations without transaction boundaries', 'jwt parsed without defensive casting for payload variations', 'input accepted without pydantic schema validation'])
     review = m.review_fastapi_patterns_code(code)
-    assert set(review.anti_patterns) == {'business_logic_in_handler', 'missing_transaction', 'unvalidated_input', 'sync_in_async', 'raw_jwt_parse', 'missing_response_model'}
+    assert set(review.anti_patterns) == {'sync_in_async', 'missing_transaction', 'raw_jwt_parse', 'unvalidated_input', 'missing_response_model', 'business_logic_in_handler'}

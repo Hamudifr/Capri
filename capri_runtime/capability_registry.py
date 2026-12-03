@@ -27,7 +27,7 @@ class CapabilityRegistryError(ValueError):
     """Registry input violates the bounded contract."""
 
 
-_MAX_CAPABILITIES = 420
+_MAX_CAPABILITIES = 440
 _MAX_NAME = 128
 _MAX_MODULE = 128
 _MAX_DOMAIN = 32
@@ -1001,6 +1001,46 @@ def default_registry() -> CapabilityRegistry:
          "jira_integration_patterns core: Retrieving Jira tickets, analyzing requirements, updating status, adding comments, and transitioning issues via MCP or REST API. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
         ("JPA Patterns", "jpa_patterns_patterns", "Backend", "—",
          "jpa_patterns_patterns core: JPA and Hibernate patterns for entity design, relationships, query optimization, transactions, auditing, and connection pooling in Spring Boot. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Kotlin Exposed Patterns", "kotlin_exposed_patterns_patterns", "Backend", "—",
+         "kotlin_exposed_patterns_patterns core: JetBrains Exposed ORM patterns including DSL queries, DAO pattern, transactions, HikariCP pooling, Flyway migrations, and repository pattern. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Kotlin Ktor Patterns", "kotlin_ktor_patterns_patterns", "Backend", "—",
+         "kotlin_ktor_patterns_patterns core: Ktor server patterns including routing DSL, plugins, authentication, Koin DI, kotlinx.serialization, WebSockets, and testApplication testing. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Kotlin Patterns", "kotlin_patterns_patterns", "Backend", "—",
+         "kotlin_patterns_patterns core: Idiomatic Kotlin patterns for coroutines, null safety, DSL builders, collections, properties, and functional style. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Kubernetes Patterns", "kubernetes_patterns_patterns", "Infrastructure", "—",
+         "kubernetes_patterns_patterns core: Kubernetes workload patterns for resource management, RBAC, probes, autoscaling, ConfigMap/Secret handling, and kubectl debugging. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Laravel Patterns", "laravel_patterns_patterns", "Backend", "—",
+         "laravel_patterns_patterns core: Laravel architecture patterns for routing, controllers, Eloquent ORM, service layers, queues, events, caching, and API resources. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Latency-Critical Systems", "latency_critical_systems_patterns", "Engineering", "—",
+         "latency_critical_systems_patterns core: Optimizing and verifying latency-sensitive systems by tracking p50/p95/p99 latency, freshness age, queue depth, hot paths, and live readbacks. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Logistics Exception Management", "logistics_exception_management_patterns", "Supply Chain", "—",
+         "logistics_exception_management_patterns core: Freight exception handling for shipment delays, damages, losses, shortages, carrier disputes, escalation, claims, and eat-the-cost vs fight-the-claim frameworks. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("MCP Dependency Review", "mcp_dependency_review_patterns", "Security", "—",
+         "mcp_dependency_review_patterns core: Statically reviewing MCP configuration for mutable package references before approval or CI without executing discovered MCP servers. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("MCP Server Patterns", "mcp_server_patterns_patterns", "Backend", "—",
+         "mcp_server_patterns_patterns core: Building MCP servers with Node/TypeScript SDK for tools, resources, prompts, Zod validation, and stdio vs Streamable HTTP transport. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Module Regression", "module_regression_patterns", "Engineering", "—",
+         "module_regression_patterns core: Tracking cross-module dependencies and regressions through a ledger, dependency scanning, and executable acceptance commands. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("MyBatis Patterns", "mybatis_patterns_patterns", "Backend", "—",
+         "mybatis_patterns_patterns core: MyBatis and MyBatis-Spring patterns for mapper design, XML and annotation SQL, result mapping, dynamic SQL safety, transactions, batching, and pagination. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("MySQL Patterns", "mysql_patterns_patterns", "Backend", "—",
+         "mysql_patterns_patterns core: MySQL and MariaDB schema, query, indexing, transaction, replication, and connection-pool patterns for production backends. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("NestJS Patterns", "nestjs_patterns_patterns", "Backend", "—",
+         "nestjs_patterns_patterns core: NestJS architecture patterns for modules, controllers, providers, DTO validation, guards, interceptors, config, and production TypeScript backends. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Network BGP Diagnostics", "network_bgp_diagnostics_patterns", "Networking", "—",
+         "network_bgp_diagnostics_patterns core: Diagnostics-only BGP troubleshooting for neighbor state, route exchange, prefix policy, AS path inspection, and safe evidence collection. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Network Config Validation", "network_config_validation_patterns", "Networking", "—",
+         "network_config_validation_patterns core: Pre-deployment checks for router and switch configuration covering dangerous commands, duplicate addresses, subnet overlaps, stale references, and management-plane risk. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Network Interface Health", "network_interface_health_patterns", "Networking", "—",
+         "network_interface_health_patterns core: Diagnosing interface errors, drops, CRCs, duplex mismatches, flapping, speed negotiation, and counter trends on routers, switches, and Linux hosts. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Nuxt4 Patterns", "nuxt4_patterns_patterns", "Frontend", "—",
+         "nuxt4_patterns_patterns core: Nuxt 4 app patterns for hydration safety, performance, route rules, lazy loading, and SSR-safe data fetching with useFetch and useAsyncData. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Open Source Pipeline", "opensource_pipeline_patterns", "Workflow", "—",
+         "opensource_pipeline_patterns core: Open-source pipeline that forks, sanitizes, and packages private projects for safe public release through forker, sanitizer, and packager agents. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Parallel Execution Optimizer", "parallel_execution_optimizer_patterns", "Engineering", "—",
+         "parallel_execution_optimizer_patterns core: Speeding up tasks by turning them into a dependency graph of parallel lanes with a lane matrix, batched reads and checks, isolated write surfaces, and verification tables. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Perl Patterns", "perl_patterns_patterns", "Backend", "—",
+         "perl_patterns_patterns core: Modern Perl 5.36+ idioms and conventions for building robust, maintainable applications with error handling, modules, and modern syntax. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(

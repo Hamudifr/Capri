@@ -8144,3 +8144,25 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Title sanitization for class names must handle dots, hyphens, and leading digits.** Python class names cannot contain dots or start with digits. `re.sub(r'[^a-zA-Z0-9_]', '', title)` plus a leading-digit guard is the robust solution.
 
 **Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated.
+
+## LL-236 — Batch 19: Data-Driven Generation of 20 More ECC Pattern Modules (S697–S716)
+
+**What:** Extended the data-driven generator to produce 20 more ECC pattern modules (kotlin-exposed-patterns, kotlin-ktor-patterns, kotlin-patterns, kubernetes-patterns, laravel-patterns, latency-critical-systems, logistics-exception-management, mcp-dependency-review, mcp-server-patterns, module-regression, mybatis-patterns, mysql-patterns, nestjs-patterns, network-bgp-diagnostics, network-config-validation, network-interface-health, nuxt4-patterns, opensource-pipeline, parallel-execution-optimizer, perl-patterns) with full test suites and registry entries.
+
+### Key Improvements
+
+1. **Classify signal collisions persist as the primary pre-flight failure mode.** 6 collisions remained after initial generation: `plugins` matching auth text, `throughput` matching queue text, `schemas` matching validation text, `tools` matching error text, `routes` matching guards text, `lazy loading` matching lazy-loading text. All fixed by making signals more specific or removing overly broad signals.
+
+2. **CONCERNS dict insertion is fragile when entries don't exist yet.** The Batch 18 approach (regex replace) assumed the entry already existed. For Batch 19, the patch script's CONCERNS insertion marker didn't match because the entries were absent. The fix script appended entries after the closing `}` instead of inside the dict, requiring manual correction of the closing brace. Future batches should use section-aware insertion from the start.
+
+3. **Registry limit raises are cumulative.** `_MAX_CAPABILITIES` went from 400 → 420 (Batch 18) → 440 (Batch 19). Each batch needs a proactive raise before adding entries, and `test_registry_limit` must be updated to match.
+
+### Lessons
+
+1. **When patching CONCERNS for a new batch, always use section-aware insertion.** Regex replacement on `"slug": [` patterns can miss entries that don't exist yet. Insert at the end of the dict section before the closing `}`, and verify the closing brace is preserved.
+
+2. **Broad classify signals will always collide with later areas.** A signal like `tools`, `routes`, or `plugins` is too generic — it will match concern text from multiple areas. Prefer multi-word, specific signals.
+
+3. **Registry limit planning should account for all future batches.** Rather than raising the limit per batch, calculate the headroom needed for remaining batches and raise once with margin.
+
+**Status:** Complete — modules, tests, registry, docs, and Notion ledger all updated. 37 skills remain unadopted (~2 more batches at 20/batch).

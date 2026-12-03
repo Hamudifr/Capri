@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['initial queries over-specified instead of starting broad', 'missing context not tracked to drive refinement', 'retrieval continued past good enough with diminishing returns', 'low-relevance files kept in the retrieval set', 'retrieval performed in a single pass without refinement', 'irrelevant files not excluded from the retrieval set'])
     review = m.review_iterative_retrieval_code(code)
-    assert set(review.anti_patterns) == {'keep_low_relevance', 'single_pass', 'over_specified_query', 'never_stop', 'no_exclusion', 'no_gap_tracking'}
+    assert set(review.anti_patterns) == {'no_exclusion', 'over_specified_query', 'never_stop', 'single_pass', 'keep_low_relevance', 'no_gap_tracking'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['deletion approved in bulk for many items at once', 'items hard-deleted on the first pass without an undo path', 'old items treated as dead without human confirmation', 'contradicting memory files merged by deleting the longer one', 'cleanup touching files outside the config scope', 'a cleanup run performed without logging the actions taken'])
     review = m.review_config_gc_code(code)
-    assert set(review.anti_patterns) == {'outside_scope_touch', 'hard_delete_first', 'bulk_approval', 'old_means_dead', 'memory_by_truncation', 'no_gc_log'}
+    assert set(review.anti_patterns) == {'memory_by_truncation', 'bulk_approval', 'outside_scope_touch', 'hard_delete_first', 'old_means_dead', 'no_gc_log'}

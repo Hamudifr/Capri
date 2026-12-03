@@ -8659,3 +8659,95 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** `capability_registry.py` grew from 399 to **404** (5 new entries; 15 upgraded from agent-capability names to pattern-module entries). `_MAX_CAPABILITIES` raised from 400 to 420.
 
 **Docs:** this batch's S677–S696 sections above; `docs/LEARNINGS.md` LL-235.
+### Kotlin Exposed Patterns (S697)
+**Module:** `kotlin_exposed_patterns_patterns` — **Domain:** Backend
+**Description:** kotlin_exposed_patterns_patterns core: JetBrains Exposed ORM patterns including DSL queries, DAO pattern, transactions, HikariCP pooling, Flyway migrations, and repository pattern. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Kotlin Ktor Patterns (S698)
+**Module:** `kotlin_ktor_patterns_patterns` — **Domain:** Backend
+**Description:** kotlin_ktor_patterns_patterns core: Ktor server patterns including routing DSL, plugins, authentication, Koin DI, kotlinx.serialization, WebSockets, and testApplication testing. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Kotlin Patterns (S699)
+**Module:** `kotlin_patterns_patterns` — **Domain:** Backend
+**Description:** kotlin_patterns_patterns core: Idiomatic Kotlin patterns for coroutines, null safety, DSL builders, collections, properties, and functional style. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Kubernetes Patterns (S700)
+**Module:** `kubernetes_patterns_patterns` — **Domain:** Infrastructure
+**Description:** kubernetes_patterns_patterns core: Kubernetes workload patterns for resource management, RBAC, probes, autoscaling, ConfigMap/Secret handling, and kubectl debugging. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Laravel Patterns (S701)
+**Module:** `laravel_patterns_patterns` — **Domain:** Backend
+**Description:** laravel_patterns_patterns core: Laravel architecture patterns for routing, controllers, Eloquent ORM, service layers, queues, events, caching, and API resources. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Latency-Critical Systems (S702)
+**Module:** `latency_critical_systems_patterns` — **Domain:** Engineering
+**Description:** latency_critical_systems_patterns core: Optimizing and verifying latency-sensitive systems by tracking p50/p95/p99 latency, freshness age, queue depth, hot paths, and live readbacks. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Logistics Exception Management (S703)
+**Module:** `logistics_exception_management_patterns` — **Domain:** Supply Chain
+**Description:** logistics_exception_management_patterns core: Freight exception handling for shipment delays, damages, losses, shortages, carrier disputes, escalation, claims, and eat-the-cost vs fight-the-claim frameworks. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### MCP Dependency Review (S704)
+**Module:** `mcp_dependency_review_patterns` — **Domain:** Security
+**Description:** mcp_dependency_review_patterns core: Statically reviewing MCP configuration for mutable package references before approval or CI without executing discovered MCP servers. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### MCP Server Patterns (S705)
+**Module:** `mcp_server_patterns_patterns` — **Domain:** Backend
+**Description:** mcp_server_patterns_patterns core: Building MCP servers with Node/TypeScript SDK for tools, resources, prompts, Zod validation, and stdio vs Streamable HTTP transport. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Module Regression (S706)
+**Module:** `module_regression_patterns` — **Domain:** Engineering
+**Description:** module_regression_patterns core: Tracking cross-module dependencies and regressions through a ledger, dependency scanning, and executable acceptance commands. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### MyBatis Patterns (S707)
+**Module:** `mybatis_patterns_patterns` — **Domain:** Backend
+**Description:** mybatis_patterns_patterns core: MyBatis and MyBatis-Spring patterns for mapper design, XML and annotation SQL, result mapping, dynamic SQL safety, transactions, batching, and pagination. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### MySQL Patterns (S708)
+**Module:** `mysql_patterns_patterns` — **Domain:** Backend
+**Description:** mysql_patterns_patterns core: MySQL and MariaDB schema, query, indexing, transaction, replication, and connection-pool patterns for production backends. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### NestJS Patterns (S709)
+**Module:** `nestjs_patterns_patterns` — **Domain:** Backend
+**Description:** nestjs_patterns_patterns core: NestJS architecture patterns for modules, controllers, providers, DTO validation, guards, interceptors, config, and production TypeScript backends. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Network BGP Diagnostics (S710)
+**Module:** `network_bgp_diagnostics_patterns` — **Domain:** Networking
+**Description:** network_bgp_diagnostics_patterns core: Diagnostics-only BGP troubleshooting for neighbor state, route exchange, prefix policy, AS path inspection, and safe evidence collection. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Network Config Validation (S711)
+**Module:** `network_config_validation_patterns` — **Domain:** Networking
+**Description:** network_config_validation_patterns core: Pre-deployment checks for router and switch configuration covering dangerous commands, duplicate addresses, subnet overlaps, stale references, and management-plane risk. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Network Interface Health (S712)
+**Module:** `network_interface_health_patterns` — **Domain:** Networking
+**Description:** network_interface_health_patterns core: Diagnosing interface errors, drops, CRCs, duplex mismatches, flapping, speed negotiation, and counter trends on routers, switches, and Linux hosts. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Nuxt4 Patterns (S713)
+**Module:** `nuxt4_patterns_patterns` — **Domain:** Frontend
+**Description:** nuxt4_patterns_patterns core: Nuxt 4 app patterns for hydration safety, performance, route rules, lazy loading, and SSR-safe data fetching with useFetch and useAsyncData. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Open Source Pipeline (S714)
+**Module:** `opensource_pipeline_patterns` — **Domain:** Workflow
+**Description:** opensource_pipeline_patterns core: Open-source pipeline that forks, sanitizes, and packages private projects for safe public release through forker, sanitizer, and packager agents. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Parallel Execution Optimizer (S715)
+**Module:** `parallel_execution_optimizer_patterns` — **Domain:** Engineering
+**Description:** parallel_execution_optimizer_patterns core: Speeding up tasks by turning them into a dependency graph of parallel lanes with a lane matrix, batched reads and checks, isolated write surfaces, and verification tables. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Perl Patterns (S716)
+**Module:** `perl_patterns_patterns` — **Domain:** Backend
+**Description:** perl_patterns_patterns core: Modern Perl 5.36+ idioms and conventions for building robust, maintainable applications with error handling, modules, and modern syntax. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+
+## Batch 19 Summary (S697–S716)
+
+**Scope:** 20 ECC skills: kotlin-exposed-patterns, kotlin-ktor-patterns, kotlin-patterns, kubernetes-patterns, laravel-patterns, latency-critical-systems, logistics-exception-management, mcp-dependency-review, mcp-server-patterns, module-regression, mybatis-patterns, mysql-patterns, nestjs-patterns, network-bgp-diagnostics, network-config-validation, network-interface-health, nuxt4-patterns, opensource-pipeline, parallel-execution-optimizer, perl-patterns.
+
+**Modules:** 20 new pattern modules in `capri_runtime/`.
+
+**Tests:** 20 × `tests/test_<slug>_patterns.py` — **280/280 PASS**. Full suite: **17492 passed, 119F/9E** (pre-existing baseline, zero regressions).
+
+**Registry:** `capability_registry.py` grew from 404 to **408** (4 new entries; 16 upgraded from agent-capability names to pattern-module entries). `_MAX_CAPABILITIES` raised from 420 to 440.
+
+**Docs:** this batch's S697–S716 sections above; `docs/LEARNINGS.md` LL-236.

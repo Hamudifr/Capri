@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['clinical data stored in browser localstorage', 'drug interaction checking failures silently ignored', 'critical clinical alerts shown as dismissable toasts', 'tab-based encounter uis fragmenting the clinical workflow', 'edits allowed on signed or locked encounters', 'clinical data displayed without an audit trail'])
     review = m.review_healthcare_emr_patterns_code(code)
-    assert set(review.anti_patterns) == {'edit_signed', 'no_audit', 'silent_failures', 'dismissable_critical', 'localstorage_clinical', 'tab_fragmentation'}
+    assert set(review.anti_patterns) == {'edit_signed', 'localstorage_clinical', 'tab_fragmentation', 'dismissable_critical', 'silent_failures', 'no_audit'}

@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['untyped variables and functions used throughout scripts', 'one massive script used instead of splitting into components', 'child nodes calling get_parent methods directly', 'deep get_node paths used to reach nodes', 'magic numbers used in scripts instead of exported parameters', 'shared resource mutated without duplicating first'])
     review = m.review_godot_patterns_code(code)
-    assert set(review.anti_patterns) == {'monolithic_script', 'mutate_shared_resource', 'deep_node_paths', 'magic_numbers', 'parent_coupling', 'untyped_everything'}
+    assert set(review.anti_patterns) == {'parent_coupling', 'monolithic_script', 'mutate_shared_resource', 'untyped_everything', 'magic_numbers', 'deep_node_paths'}

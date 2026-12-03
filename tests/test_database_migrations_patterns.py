@@ -82,4 +82,4 @@ def test_format_review_renders_deterministically():
 def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['production databases altered manually without a migration', 'schema and data changes mixed in a single migration', 'indexes created inline on populated tables blocking writes', 'a not null column added without a default on populated data', 'a deployed migration edited after running in production', 'a full table backfilled in a single transaction'])
     review = m.review_database_migrations_code(code)
-    assert set(review.anti_patterns) == {'manual_prod_alter', 'notnull_no_default', 'inline_index', 'single_txn_backfill', 'immutable_reedited', 'mixed_ddl_dml'}
+    assert set(review.anti_patterns) == {'inline_index', 'manual_prod_alter', 'immutable_reedited', 'notnull_no_default', 'single_txn_backfill', 'mixed_ddl_dml'}
