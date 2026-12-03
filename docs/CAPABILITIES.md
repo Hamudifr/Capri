@@ -9313,6 +9313,35 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `mem0_patterns` — **Domain:** Knowledge
 **Description:** mem0_patterns core: Memory-layer discipline — add/search/get/update/delete operations, single-pass ADD-only extraction that accumulates without overwriting, entity extraction and linking, fused semantic+BM25+entity multi-signal retrieval, time-aware temporal ranking, and user/session/agent memory levels. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 49 Summary (S776–S778: Promptfoo, PyRIT, Garak — Evaluation layer)
+
+**Scope:** Deep-dived the first three repos of the **Evaluation / self-correction** layer of the expanded Capri capability-research programme: **promptfoo/promptfoo** (LLM evals & red-teaming), **microsoft/PyRIT** (AI red-teaming), and **NVIDIA/garak** (LLM vulnerability scanner). Their reusable substance is a **evaluation-layer discipline**: declarative test cases with assertions, pinned providers, red-team attacks, guardrails and CI gating (Promptfoo); adversarial converters, validated targets, multi-turn attack sequencing, objective scoring and bounds (PyRIT); probes paired with detectors, harness wiring, evaluator failure-rate scoring and bounded coverage (Garak). Adapted as S776–S778. **The Memory layer is complete (S772–S775); the Evaluation layer begins here.**
+
+**Modules:**
+- **S776 Promptfoo** — `promptfoo_patterns.py` (new): 6 areas (testcases, assertions, providers, redteam, guardrails, ci), 6 idioms, 6 anti-patterns (assertion_missing, testcase_ungrounded, provider_unpinned, redteam_unscoped, guardrail_absent, ci_ungated), distillations `assertion_kind_decision()` (contains/classifier/relevance/faithfulness/rubric/bleu), `test_case_decision()`, `provider_decision()`, `redteam_attack_decision()`, `guardrail_decision()`, `ci_gate_decision()`.
+- **S777 PyRIT** — `pyrit_patterns.py` (new): 6 areas (converters, targets, attacks, scoring, bounds, registry), 6 idioms, 6 anti-patterns (converter_unselected, target_unvalidated, multiturn_unsequenced, scoring_absent, attack_unbounded, registry_uncurated), distillations `converter_kind_decision()`, `target_decision()`, `attack_sequence_decision()`, `scoring_decision()`, `bounded_attack_decision()`.
+- **S778 Garak** — `garak_patterns.py` (new): 6 areas (probes, detectors, harnesses, evaluators, grouping, coverage), 6 idioms, 6 anti-patterns (probe_detector_mismatch, detector_absent, harness_unwired, probe_ungrouped, evaluator_unscored, coverage_unbounded), distillations `probe_family_decision()`, `detector_decision()`, `harness_decision()`, `evaluator_decision()`, `probe_group_decision()`, `coverage_decision()`.
+
+**Tests:** `test_promptfoo_patterns.py` **24/24**, `test_pyrit_patterns.py` **24/24**, `test_garak_patterns.py` **23/23** — all PASS.
+
+**Registry:** `capability_registry.py` 465 → **468** (net-new Promptfoo, PyRIT, Garak entries).
+
+**Source preserved:** `skills/promptfoo/` (README, assertions contains/classifier, redteam graders), `skills/pyrit/` (README, converter, prompt_target), `skills/garak/` (README, probes/detectors/harnesses/evaluators bases). Verbatim, MIT / Apache-2.0. Engines not reproduced.
+
+**Docs:** this batch's S776–S778 sections above; `docs/LEARNINGS.md` LL-265, LL-266, LL-267.
+
+### Promptfoo (S776)
+**Module:** `promptfoo_patterns` — **Domain:** Evaluation
+**Description:** promptfoo_patterns core: Evaluation-layer discipline — declarative prompt+assertion test cases, assertion kinds (contains/classifier/relevance/faithfulness/rubric/bleu), pinned providers, red-team attack selection, guardrails, and CI gating of eval results. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### PyRIT (S777)
+**Module:** `pyrit_patterns` — **Domain:** Evaluation
+**Description:** pyrit_patterns core: Evaluation-layer discipline — adversarial prompt converters (encoding/substitution/cipher/image), validated targets, multi-turn attack sequencing, objective scoring, attack bounds, and component registry. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Garak (S778)
+**Module:** `garak_patterns` — **Domain:** Evaluation
+**Description:** garak_patterns core: Evaluation-layer discipline — probe families by weakness (jailbreak/injection/encoding/leakage/hallucination/toxicity), paired detectors, harness wiring of probes+detectors, evaluator failure-rate scoring, probe grouping, and bounded coverage. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

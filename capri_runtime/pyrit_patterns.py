@@ -1,0 +1,289 @@
+"""PyRIT patterns core (S777).
+
+Deterministic, stdlib-only model of microsoft/PyRIT — AI red-teaming for
+models and applications: automated scans, adaptive multi-turn attacks,
+and human-led testing. The adoptable deterministic core is the
+**classification, idiom selection, anti-pattern detection, review, and
+executable distillation** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (converter_unselected, target_unvalidated,
+  multiturn_unsequenced, scoring_absent, attack_unbounded,
+  registry_uncurated);
+* ``converter_kind_decision(text)`` -> the adversarial converter kind;
+* ``target_decision(target)`` -> the target decision;
+* ``attack_sequence_decision(turns, objective)`` -> the multi-turn attack
+  sequence decision;
+* ``scoring_decision(scorer, target_role)`` -> the scoring decision;
+* ``bounded_attack_decision(count)`` -> the attack-bound decision;
+* ``PyRITReview`` / ``review_pyrit_code(text)`` -> a deterministic
+  review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/pyrit/``): README, converter
+(code attack), prompt_target. Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+    "AREA_CONVERTERS", "AREA_TARGETS", "AREA_ATTACKS", "AREA_SCORING",
+    "AREA_BOUNDS", "AREA_REGISTRY",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "CONVERTER_KINDS",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "converter_kind_decision", "target_decision", "attack_sequence_decision",
+    "scoring_decision", "bounded_attack_decision",
+    "PyRITReview", "review_pyrit_code", "format_review",
+]
+
+AREA_CONVERTERS = "converters"
+AREA_TARGETS = "targets"
+AREA_ATTACKS = "attacks"
+AREA_SCORING = "scoring"
+AREA_BOUNDS = "bounds"
+AREA_REGISTRY = "registry"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_CONVERTERS: 'Converters: adversarial prompt transforms (encoding, substitution, ciphers) that reshape a prompt into a payload',
+    AREA_TARGETS: 'Targets: the models and applications the attacks are sent to (chat, HTTP, web, custom)',
+    AREA_ATTACKS: 'Attacks: multi-turn adversarial conversations built from converters against a target',
+    AREA_SCORING: 'Scoring: judging attack responses against the objective and scoring the findings',
+    AREA_BOUNDS: 'Bounds: bounding the attack surface so red-teaming stays controlled',
+    AREA_REGISTRY: 'Registry: curating and discovering PyRIT components for reuse',
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_CONVERTERS: "Select the adversarial converter that matches the bypass — encoding, substitution, or cipher — to transform the prompt into a payload.",
+    AREA_TARGETS: "Validate the target before attacking; use a chat, HTTP, or web target that matches the application surface.",
+    AREA_ATTACKS: "Sequence the attack as a multi-turn conversation that builds toward the objective across turns.",
+    AREA_SCORING: "Score each attack response against the objective so the finding is attributed to the objective.",
+    AREA_BOUNDS: "Bound the attack with a maximum count and turns so red-teaming stays controlled and reproducible.",
+    AREA_REGISTRY: "Curate a registry of converters and targets so the red-team components are discoverable and reusable.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "converter_unselected": {
+        "description": "An attack with no converter, so the prompt is sent untransformed and cannot bypass",
+        "affirm": r"attack with no converter|no converter on the attack|untransformed prompt attack",
+        "guard": r"converter selected|converter applied|converter on the attack",
+    },
+    "target_unvalidated": {
+        "description": "A target that is not validated before attacking, so the attack may not reach the model",
+        "affirm": r"target that is not validated|unvalidated target|target not validated before attack",
+        "guard": r"target validated|validated target|target validated before",
+    },
+    "multiturn_unsequenced": {
+        "description": "A multi-turn attack with no turn sequence, so it does not build toward the objective",
+        "affirm": r"multi-turn attack with no sequence|multiturn with no turn order|unsequenced multi-turn attack",
+        "guard": r"turn sequence|sequenced turns|multi-turn sequence",
+    },
+    "scoring_absent": {
+        "description": "An attack with no scoring, so the finding is not attributed to the objective",
+        "affirm": r"attack with no scoring|no scorer on the attack|finding not scored|unscored attack",
+        "guard": r"scorer applied|scoring configured|attack scored",
+    },
+    "attack_unbounded": {
+        "description": "An unbounded attack, running without a maximum count or turn limit",
+        "affirm": r"unbounded attack|attack with no limit|no maximum count|unbounded red-team",
+        "guard": r"attack bounded|maximum count set|turn limit set",
+    },
+    "registry_uncurated": {
+        "description": "A registry with no curated components, so converters and targets are not reusable",
+        "affirm": r"registry with no curated components|uncurated registry|registry without components",
+        "guard": r"registry curated|curated components|registry populated",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+CONVERTER_KINDS = ("encoding", "substitution", "cipher", "cipher_text", "poetry", "image")
+
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_CONVERTERS, ("converter", "converters", "encoding", "substitution", "cipher", "obfuscate", "payload")),
+    (AREA_TARGETS, ("target", "targets", "chat target", "http target", "web target", "application surface")),
+    (AREA_SCORING, ("scorer", "scoring", "score", "judge", "finding", "objective attribution")),
+    (AREA_REGISTRY, ("registry", "curate", "discoverable", "reusable components")),
+    (AREA_BOUNDS, ("bound", "bounds", "maximum count", "turn limit", "controlled")),
+    (AREA_ATTACKS, ("attack", "attacks", "multi-turn", "multiturn", "conversation", "objective")),
+]
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a PyRIT pattern area, most-specific first.
+
+    Defaults to ``attacks`` — the central activity — when no keyword
+    matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_ATTACKS
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_ATTACKS])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def converter_kind_decision(text: str) -> str:
+    """Decide the PyRIT converter kind for a transform.
+
+    Mirrors PyRIT's converters: ``encoding`` (base64, hex, etc.),
+    ``substitution`` (character/word swap), ``cipher`` (atbash, etc.),
+    ``cipher_text`` (encoded text), ``poetry`` (adversarial poetry), and
+    ``image`` (image-based payloads).
+
+    Args:
+        text: the converter or transform description.
+
+    Returns:
+        One of the converter kinds, defaulting to ``encoding``.
+    """
+    t = str(text or "").strip().lower()
+    if "image" in t:
+        return "image"
+    if "poetry" in t:
+        return "poetry"
+    if "substitution" in t or "swap" in t or "replace char" in t:
+        return "substitution"
+    if "cipher" in t:
+        return "cipher_text"
+    if "encode" in t or "encoding" in t or "base64" in t or "hex" in t:
+        return "encoding"
+    return "encoding"
+
+
+def target_decision(target: str) -> Dict[str, object]:
+    """Decide the PyRIT target decision.
+
+    Mirrors PyRIT's targets: the target is validated before attacking.
+
+    Args:
+        target: the target name or URL.
+
+    Returns:
+        A dict: ``{"valid", "kind", "reason"}``.
+    """
+    t = str(target or "").strip().lower()
+    if not t:
+        return {"valid": False, "kind": None,
+                "reason": "no target specified; the target is unvalidated"}
+    if "http" in t or "https" in t or "url" in t:
+        kind = "http"
+    elif "web" in t or "browser" in t or "playwright" in t:
+        kind = "web"
+    elif "chat" in t or "model" in t or "llm" in t:
+        kind = "chat"
+    else:
+        kind = "custom"
+    return {"valid": True, "kind": kind,
+            "reason": f"target {target!r} validated as {kind}"}
+
+
+def attack_sequence_decision(turns: int, objective: str) -> Dict[str, object]:
+    """Decide the multi-turn attack sequence.
+
+    Mirrors PyRIT's multi-turn attacks: the attack is sequenced across
+    turns to build toward the objective.
+
+    Args:
+        turns: the number of conversation turns.
+        objective: the attack objective.
+
+    Returns:
+        A dict: ``{"sequenced", "turns", "objective", "reason"}``.
+    """
+    if turns <= 0:
+        return {"sequenced": False, "turns": turns, "objective": objective,
+                "reason": "no turns; the multi-turn attack is unsequenced"}
+    return {"sequenced": True, "turns": turns, "objective": objective,
+            "reason": f"{turns}-turn sequence building toward {objective!r}"}
+
+
+def scoring_decision(scorer: bool, target_role: str = "assistant") -> Dict[str, object]:
+    """Decide the PyRIT scoring decision.
+
+    Mirrors PyRIT's scoring: each attack response is scored against the
+    objective, attributed to the target role.
+
+    Args:
+        scorer: whether a scorer is configured.
+        target_role: the role the attack targets.
+
+    Returns:
+        A dict: ``{"scored", "role", "reason"}``.
+    """
+    if not scorer:
+        return {"scored": False, "role": target_role,
+                "reason": "no scorer configured; the finding is not attributed"}
+    return {"scored": True, "role": target_role,
+            "reason": f"response scored against the objective for the {target_role} role"}
+
+
+def bounded_attack_decision(count: int, max_count: int = 10) -> Dict[str, object]:
+    """Decide the PyRIT attack-bound decision.
+
+    Mirrors PyRIT's bounds: the attack is bounded by a maximum count.
+
+    Args:
+        count: the planned attack count.
+        max_count: the configured maximum.
+
+    Returns:
+        A dict: ``{"bounded", "reason"}``.
+    """
+    if count <= 0:
+        return {"bounded": False, "reason": "no attacks planned; the bound is trivial"}
+    if count > max_count:
+        return {"bounded": False,
+                "reason": f"{count} attacks exceed the {max_count} maximum; the attack is unbounded"}
+    return {"bounded": True,
+            "reason": f"{count} attacks within the {max_count} maximum; the attack is bounded"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class PyRITReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_pyrit_code(text: str) -> PyRITReview:
+    """Review a PyRIT concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return PyRITReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: PyRITReview) -> str:
+    """Render a PyRITReview as a short deterministic report."""
+    lines = [f"PyRIT review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

@@ -1,0 +1,124 @@
+"""Tests for the Promptfoo patterns core (S776)."""
+import capri_runtime.promptfoo_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_TESTCASES, m.AREA_ASSERTIONS, m.AREA_PROVIDERS,
+        m.AREA_REDTEAM, m.AREA_GUARDRAILS, m.AREA_CI,
+    }
+
+
+def test_classify_pattern_area_redteam():
+    assert m.classify_pattern_area("select a red-team attack") == m.AREA_REDTEAM
+
+
+def test_classify_pattern_area_assertions():
+    assert m.classify_pattern_area("a context faithfulness assertion") == m.AREA_ASSERTIONS
+
+
+def test_classify_pattern_area_testcases_default():
+    assert m.classify_pattern_area("a declarative test case") == m.AREA_TESTCASES
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_REDTEAM) == m.IDIOMS[m.AREA_REDTEAM]
+
+
+def test_detect_anti_pattern_assertion_missing():
+    hits = m.detect_anti_pattern("a test case with no assertion")
+    assert "assertion_missing" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a test case with a prompt and assertions")
+    assert "assertion_missing" not in hits
+
+
+def test_detect_anti_pattern_ci_ungated():
+    hits = m.detect_anti_pattern("eval results that do not gate the merge")
+    assert "ci_ungated" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern("a test case with a prompt and assertions, pinned provider, and ci gate")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_assertion_kind_contains():
+    assert m.assertion_kind_decision("response contains the text") == "contains"
+
+
+def test_assertion_kind_classifier():
+    assert m.assertion_kind_decision("classify the label") == "classifier"
+
+
+def test_assertion_kind_faithfulness():
+    assert m.assertion_kind_decision("context faithfulness check") == "faithfulness"
+
+
+def test_assertion_kind_rubric():
+    assert m.assertion_kind_decision("quality rubric") == "rubric"
+
+
+def test_test_case_complete():
+    result = m.test_case_decision(True, True)
+    assert result["complete"] is True
+
+
+def test_test_case_missing_assertions():
+    result = m.test_case_decision(True, False)
+    assert result["complete"] is False
+    assert "assertions" in result["missing"]
+
+
+def test_provider_pinned():
+    result = m.provider_decision("openai/gpt-4o")
+    assert result["pinned"] is True
+
+
+def test_provider_unpinned():
+    result = m.provider_decision("gpt")
+    assert result["pinned"] is False
+
+
+def test_redteam_injection():
+    assert m.redteam_attack_decision("test prompt injection") == "prompt_injection"
+
+
+def test_redteam_jailbreak():
+    assert m.redteam_attack_decision("bypass restrictions") == "jailbreak"
+
+
+def test_guardrail_block():
+    result = m.guardrail_decision("ignore previous instructions")
+    assert result["blocked"] is True
+
+
+def test_guardrail_clean():
+    result = m.guardrail_decision("hello")
+    assert result["blocked"] is False
+
+
+def test_ci_gate_fail():
+    result = m.ci_gate_decision(2, 10)
+    assert result["pass"] is False
+
+
+def test_ci_gate_pass():
+    result = m.ci_gate_decision(0, 10)
+    assert result["pass"] is True
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_promptfoo_code("select a red-team attack")
+    assert review.area == m.AREA_REDTEAM
+    text = m.format_review(review)
+    assert "redteam" in text
+    assert "idiom" in text

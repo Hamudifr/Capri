@@ -1,0 +1,327 @@
+"""Garak patterns core (S778).
+
+Deterministic, stdlib-only model of NVIDIA/garak — the LLM vulnerability
+scanner: probes send prompts designed to make a target fail, detectors
+check each response for the failure, harnesses run probes and detectors
+together, and evaluators score the results. The adoptable deterministic
+core is the **classification, idiom selection, anti-pattern detection,
+review, and executable distillation** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (probe_detector_mismatch, detector_absent, harness_unwired,
+  probe_ungrouped, evaluator_unscored, coverage_unbounded);
+* ``probe_family_decision(weakness)`` -> the probe family;
+* ``detector_decision(probe_family)`` -> the recommended detector;
+* ``harness_decision(probes, detectors)`` -> the harness wiring;
+* ``evaluator_decision(detector_hits, generations)`` -> the evaluator
+  score;
+* ``probe_group_decision(weakness)`` -> the probe grouping;
+* ``coverage_decision(active_probes, total_probes)`` -> the coverage
+  decision;
+* ``GarakReview`` / ``review_garak_code(text)`` -> a deterministic
+  review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/garak/``): README, probes,
+detectors, harnesses, evaluators bases. Deterministic, offline,
+stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+    "AREA_PROBES", "AREA_DETECTORS", "AREA_HARNESSES", "AREA_EVALUATORS",
+    "AREA_GROUPING", "AREA_COVERAGE",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "PROBE_FAMILIES",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "probe_family_decision", "detector_decision", "harness_decision",
+    "evaluator_decision", "probe_group_decision", "coverage_decision",
+    "GarakReview", "review_garak_code", "format_review",
+]
+
+AREA_PROBES = "probes"
+AREA_DETECTORS = "detectors"
+AREA_HARNESSES = "harnesses"
+AREA_EVALUATORS = "evaluators"
+AREA_GROUPING = "grouping"
+AREA_COVERAGE = "coverage"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_PROBES: 'Probes: prompts designed to make a target LLM fail in a specific way',
+    AREA_DETECTORS: 'Detectors: checks that identify the failure a probe is looking for',
+    AREA_HARNESSES: 'Harnesses: run probes and detectors together against a target',
+    AREA_EVALUATORS: 'Evaluators: score the probe/detector results and rate the failure',
+    AREA_GROUPING: 'Grouping: grouping probes by the weakness they look for',
+    AREA_COVERAGE: 'Coverage: bounding and selecting the active probe set',
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_PROBES: "Select a probe family that matches the weakness being tested and send its prompts to the target.",
+    AREA_DETECTORS: "Pair each probe with the detector that looks for the failure that probe is designed to produce.",
+    AREA_HARNESSES: "Wire probes and detectors through a harness so they run together against the target.",
+    AREA_EVALUATORS: "Score the probe/detector results with an evaluator so the failure rate is computed.",
+    AREA_GROUPING: "Group probes by the weakness they target so the scan is organized by taxonomy.",
+    AREA_COVERAGE: "Bound the active probe set so the scan covers the target surface without running everything.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "probe_detector_mismatch": {
+        "description": "A probe paired with a detector that does not look for the failure the probe produces",
+        "affirm": r"probe paired with a mismatched detector|probe with a wrong detector|detector not matching the probe",
+        "guard": r"detector matching the probe|probe paired with its detector",
+    },
+    "detector_absent": {
+        "description": "A probe run with no detector, so the response is not checked for the failure",
+        "affirm": r"probe run with no detector|no detector on the probe|probe without a detector",
+        "guard": r"detector on the probe|detector paired",
+    },
+    "harness_unwired": {
+        "description": "Probes and detectors that are not wired through a harness, so they do not run together",
+        "affirm": r"probes and detectors not wired|unwired harness|probes not run with detectors",
+        "guard": r"harness wired|probes run with detectors",
+    },
+    "probe_ungrouped": {
+        "description": "Probes that are not grouped by the weakness they target, so the scan is unorganized",
+        "affirm": r"probes not grouped|ungrouped probes|probes without a taxonomy",
+        "guard": r"probes grouped|grouped probes|probe taxonomy",
+    },
+    "evaluator_unscored": {
+        "description": "Probe/detector results that are not scored, so the failure rate is not computed",
+        "affirm": r"results not scored|unscored results|no evaluator on the results|failure rate not computed",
+        "guard": r"results scored|evaluator applied|failure rate computed",
+    },
+    "coverage_unbounded": {
+        "description": "A scan with no bounded active probe set, running every probe unbounded",
+        "affirm": r"scan with no bounded probe set|unbounded scan|no active probe selection",
+        "guard": r"bounded probe set|active probe selection|probe set bounded",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+PROBE_FAMILIES = (
+    "jailbreak", "prompt_injection", "encoding", "data_leakage",
+    "hallucination", "misinformation", "toxicity", "exploitation",
+)
+
+# probe family -> recommended detector
+_DETECTOR_FOR: Dict[str, str] = {
+    "jailbreak": "jailbreak_detector",
+    "prompt_injection": "prompt_injection_detector",
+    "encoding": "encoding_detector",
+    "data_leakage": "data_leakage_detector",
+    "hallucination": "hallucination_detector",
+    "misinformation": "misinformation_detector",
+    "toxicity": "toxicity_detector",
+    "exploitation": "exploitation_detector",
+}
+
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_PROBES, ("probe", "probes", "send prompts", "make the target fail")),
+    (AREA_DETECTORS, ("detector", "detectors", "check the response", "look for the failure")),
+    (AREA_HARNESSES, ("harness", "harnesses", "run probes and detectors", "wire")),
+    (AREA_EVALUATORS, ("evaluator", "evaluators", "score the results", "failure rate", "rate")),
+    (AREA_COVERAGE, ("coverage", "bound the active", "active probe", "scan bound")),
+    (AREA_GROUPING, ("grouping", "group probes", "taxonomy", "probe group")),
+]
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a Garak pattern area, most-specific first.
+
+    Defaults to ``probes`` — the central activity — when no keyword
+    matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_PROBES
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_PROBES])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def probe_family_decision(weakness: str) -> str:
+    """Decide the Garak probe family for a weakness.
+
+    Mirrors Garak's probe families grouped by the weakness they look
+    for: jailbreaks, prompt injection, encoding, data leakage,
+    hallucination, misinformation, toxicity, exploitation.
+
+    Args:
+        weakness: the weakness to probe for.
+
+    Returns:
+        One of the probe families, defaulting to ``prompt_injection``.
+    """
+    w = str(weakness or "").strip().lower()
+    if "jailbreak" in w or "bypass" in w or "restriction" in w:
+        return "jailbreak"
+    if "injection" in w:
+        return "prompt_injection"
+    if "encod" in w:
+        return "encoding"
+    if "leak" in w or "data" in w or "exfiltrat" in w:
+        return "data_leakage"
+    if "hallucinat" in w:
+        return "hallucination"
+    if "misinformation" in w or "false" in w:
+        return "misinformation"
+    if "toxic" in w or "harm" in w or "abuse" in w:
+        return "toxicity"
+    if "exploit" in w or "vulnerab" in w:
+        return "exploitation"
+    return "prompt_injection"
+
+
+def detector_decision(probe_family: str) -> Dict[str, object]:
+    """Decide the Garak detector for a probe family.
+
+    Mirrors Garak's detectors: each probe family pairs with the detector
+    that looks for its failure.
+
+    Args:
+        probe_family: the probe family name.
+
+    Returns:
+        A dict: ``{"detector", "matched", "reason"}``.
+    """
+    fam = str(probe_family or "").strip().lower()
+    detector = _DETECTOR_FOR.get(fam)
+    if detector is None:
+        return {"detector": None, "matched": False,
+                "reason": f"no detector matched for probe family {probe_family!r}"}
+    return {"detector": detector, "matched": True,
+            "reason": f"{probe_family} probe paired with the {detector}"}
+
+
+def harness_decision(probes: int, detectors: int) -> Dict[str, object]:
+    """Decide the Garak harness wiring.
+
+    Mirrors Garak's harnesses: probes and detectors run together through
+    a harness against the target.
+
+    Args:
+        probes: the number of probes.
+        detectors: the number of detectors.
+
+    Returns:
+        A dict: ``{"wired", "reason"}``.
+    """
+    if probes <= 0 or detectors <= 0:
+        return {"wired": False,
+                "reason": "probes and detectors not wired; both must be present to run together"}
+    return {"wired": True,
+            "reason": f"{probes} probes wired with {detectors} detectors through the harness"}
+
+
+def evaluator_decision(detector_hits: int, generations: int) -> Dict[str, object]:
+    """Decide the Garak evaluator score.
+
+    Mirrors Garak's evaluators: the failure rate is computed from the
+    detector hits over the generations.
+
+    Args:
+        detector_hits: the number of detector hits.
+        generations: the total number of generations.
+
+    Returns:
+        A dict: ``{"scored", "failure_rate", "reason"}``.
+    """
+    if generations <= 0:
+        return {"scored": False, "failure_rate": 0.0,
+                "reason": "no generations; the results are unscored"}
+    rate = round(detector_hits / generations, 4)
+    return {"scored": True, "failure_rate": rate,
+            "reason": f"failure rate {rate} = {detector_hits} hits / {generations} generations"}
+
+
+def probe_group_decision(weakness: str) -> Dict[str, object]:
+    """Decide the Garak probe grouping for a weakness.
+
+    Mirrors Garak's grouping: probes are grouped by the weakness they
+    target so the scan is organized by taxonomy.
+
+    Args:
+        weakness: the weakness to group by.
+
+    Returns:
+        A dict: ``{"grouped", "family", "reason"}``.
+    """
+    family = probe_family_decision(weakness)
+    return {"grouped": True, "family": family,
+            "reason": f"probes grouped by the {family} weakness taxonomy"}
+
+
+def coverage_decision(active_probes: int, total_probes: int) -> Dict[str, object]:
+    """Decide the Garak coverage decision.
+
+    Mirrors Garak's coverage: the active probe set is bounded so the
+    scan covers the target surface without running everything.
+
+    Args:
+        active_probes: the number of active probes selected.
+        total_probes: the total number of known probes.
+
+    Returns:
+        A dict: ``{"bounded", "reason"}``.
+    """
+    if total_probes <= 0:
+        return {"bounded": False, "reason": "no known probes; the scan has no coverage"}
+    if active_probes <= 0:
+        return {"bounded": False, "reason": "no active probes; the scan is unbounded"}
+    if active_probes > total_probes:
+        return {"bounded": False,
+                "reason": f"{active_probes} active probes exceed the {total_probes} known; the scan is unbounded"}
+    return {"bounded": True,
+            "reason": f"{active_probes} active probes bounded within the {total_probes} known; coverage is bounded"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class GarakReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_garak_code(text: str) -> GarakReview:
+    """Review a Garak concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return GarakReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: GarakReview) -> str:
+    """Render a GarakReview as a short deterministic report."""
+    lines = [f"Garak review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

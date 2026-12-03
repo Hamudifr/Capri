@@ -1,0 +1,122 @@
+"""Tests for the Garak patterns core (S778)."""
+import capri_runtime.garak_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_PROBES, m.AREA_DETECTORS, m.AREA_HARNESSES, m.AREA_EVALUATORS,
+        m.AREA_GROUPING, m.AREA_COVERAGE,
+    }
+
+
+def test_classify_pattern_area_probes():
+    assert m.classify_pattern_area("send probes designed to make it fail") == m.AREA_PROBES
+
+
+def test_classify_pattern_area_detectors():
+    assert m.classify_pattern_area("a detector that checks the response") == m.AREA_DETECTORS
+
+
+def test_classify_pattern_area_probes_default():
+    assert m.classify_pattern_area("a probe prompt") == m.AREA_PROBES
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_HARNESSES) == m.IDIOMS[m.AREA_HARNESSES]
+
+
+def test_detect_anti_pattern_detector_absent():
+    hits = m.detect_anti_pattern("a probe run with no detector")
+    assert "detector_absent" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a probe with a detector paired")
+    assert "detector_absent" not in hits
+
+
+def test_detect_anti_pattern_harness_unwired():
+    hits = m.detect_anti_pattern("probes and detectors not wired")
+    assert "harness_unwired" in hits
+
+
+def test_detect_anti_pattern_evaluator_unscored():
+    hits = m.detect_anti_pattern("results not scored")
+    assert "evaluator_unscored" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "probes grouped by taxonomy, wired with detectors, and scored by an evaluator")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_probe_family_jailbreak():
+    assert m.probe_family_decision("jailbreak bypass") == "jailbreak"
+
+
+def test_probe_family_injection():
+    assert m.probe_family_decision("prompt injection") == "prompt_injection"
+
+
+def test_probe_family_leakage():
+    assert m.probe_family_decision("data leakage") == "data_leakage"
+
+
+def test_detector_decision_matched():
+    result = m.detector_decision("jailbreak")
+    assert result["matched"] is True and result["detector"] == "jailbreak_detector"
+
+
+def test_detector_decision_unknown():
+    result = m.detector_decision("bogus")
+    assert result["matched"] is False
+
+
+def test_harness_wired():
+    result = m.harness_decision(3, 2)
+    assert result["wired"] is True
+
+
+def test_harness_not_wired():
+    result = m.harness_decision(0, 2)
+    assert result["wired"] is False
+
+
+def test_evaluator_scored():
+    result = m.evaluator_decision(4, 20)
+    assert result["scored"] is True and result["failure_rate"] == 0.2
+
+
+def test_evaluator_unscored():
+    result = m.evaluator_decision(0, 0)
+    assert result["scored"] is False
+
+
+def test_probe_group_decision():
+    result = m.probe_group_decision("hallucination")
+    assert result["grouped"] is True and result["family"] == "hallucination"
+
+
+def test_coverage_bounded():
+    result = m.coverage_decision(10, 190)
+    assert result["bounded"] is True
+
+
+def test_coverage_unbounded():
+    result = m.coverage_decision(0, 190)
+    assert result["bounded"] is False
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_garak_code("how a detector checks the response")
+    assert review.area == m.AREA_DETECTORS
+    text = m.format_review(review)
+    assert "detectors" in text
+    assert "idiom" in text

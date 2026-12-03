@@ -8767,3 +8767,45 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Memory-level scoping prevents context leakage.** `memory_level_decision()` (user/session/agent/unscoped) mirrors Letta's memory tiers (S761) and Hindsight's bank scoping (S772). Scoping memory to its level is a recurring guard against cross-context leakage across the memory systems.
 
 **Status:** Complete — S775 Mem0 (6 areas + 6 distillations, 27/27 tests); registry 464 → 465; source `skills/mem0/`; docs (CAPABILITIES.md S775 + Batch 48, LEARNINGS.md LL-264). The Memory layer is complete. The expanded research programme continues with the Evaluation layer (Promptfoo, PyRIT, Garak).
+
+## LL-265 — Batch 49 (S776): Promptfoo and the Declarative-Eval Discipline
+
+**What was done:** Deep-dived **promptfoo/promptfoo** — the CLI and library for evaluating and red-teaming LLM-based apps — as the first repo of the **Evaluation** layer of the expanded Capri capability-research programme.
+
+**The module:** `promptfoo_patterns.py` (S776) — 6 areas (testcases, assertions, providers, redteam, guardrails, ci), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `assertion_kind_decision()` (contains/classifier/relevance/faithfulness/rubric/bleu), `test_case_decision()`, `provider_decision()`, `redteam_attack_decision()`, `guardrail_decision()`, `ci_gate_decision()`. 24/24 tests. Registry 465 → 466.
+
+**Key takeaways:**
+
+1. **Assertion selection is the eval's core decision.** Promptfoo's strength is matching the assertion to the goal — contains for exact text, classifier for classification, relevance/faithfulness for RAG, rubric for quality. The `assertion_kind_decision()` distillation captures this as the primary judgment, not the test case itself.
+2. **Pinned providers make evals reproducible.** The `provider_unpinned` anti-pattern and `provider_decision()` capture that an eval is only meaningful if the model version is pinned — the same reproducibility discipline as the registry cap.
+3. **CI gating is the payoff.** `ci_gate_decision()` makes eval results actionable: a regression fails the merge. The eval's value is realized only when it gates a decision.
+
+**Status:** Complete — S776 Promptfoo (6 areas + 6 distillations, 24/24 tests); registry 465 → 466; source `skills/promptfoo/`; docs (CAPABILITIES.md S776 + Batch 49, LEARNINGS.md LL-265).
+
+## LL-266 — Batch 49 (S777): PyRIT and the Adversarial-Converter Discipline
+
+**What was done:** Deep-dived **microsoft/PyRIT** — AI red-teaming for models and applications: automated scans, adaptive multi-turn attacks, and human-led testing — as the second repo of the **Evaluation** layer.
+
+**The module:** `pyrit_patterns.py` (S777) — 6 areas (converters, targets, attacks, scoring, bounds, registry), 6 idioms, 6 anti-patterns (affirm/guard), 5 distillations: `converter_kind_decision()` (encoding/substitution/cipher_text/image/poetry), `target_decision()`, `attack_sequence_decision()`, `scoring_decision()`, `bounded_attack_decision()`. 24/24 tests. Registry 466 → 467.
+
+**Key takeaways:**
+
+1. **The converter is the bypass mechanism.** PyRIT's 118 converters are the reusable core — the transform that reshapes a benign prompt into a payload that may bypass filters. `converter_kind_decision()` distills the matching-bypass logic: encoding, substitution, cipher, or image.
+2. **Attacks are bounded by design.** `bounded_attack_decision()` and the `attack_unbounded` anti-pattern capture that red-teaming is controlled and reproducible only with a maximum count — echoing the memory-competition guard (don't run everything).
+3. **Scoring attributes findings to objectives.** `scoring_decision()` ensures a finding is attributed to the objective it tested, not just recorded. This is the same objective-attribution discipline as DSPy's metric design (S766).
+
+**Status:** Complete — S777 PyRIT (6 areas + 5 distillations, 24/24 tests); registry 466 → 467; source `skills/pyrit/`; docs (CAPABILITIES.md S777 + Batch 49, LEARNINGS.md LL-266).
+
+## LL-267 — Batch 49 (S778): Garak and the Probe/Detector Discipline
+
+**What was done:** Deep-dived **NVIDIA/garak** — the LLM vulnerability scanner (190+ probes: hallucination, data leakage, prompt injection, jailbreaks, etc.) — as the third repo of the **Evaluation** layer.
+
+**The module:** `garak_patterns.py` (S778) — 6 areas (probes, detectors, harnesses, evaluators, grouping, coverage), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `probe_family_decision()` (jailbreak/injection/encoding/leakage/hallucination/misinformation/toxicity/exploitation), `detector_decision()`, `harness_decision()`, `evaluator_decision()`, `probe_group_decision()`, `coverage_decision()`. 23/23 tests. Registry 467 → 468.
+
+**Key takeaways:**
+
+1. **Probe and detector are a paired contract.** Garak's discipline is that every probe must be paired with the detector that looks for the failure that probe produces — `detector_decision()` encodes the probe→detector mapping, and `probe_detector_mismatch`/`detector_absent` guard the pairing.
+2. **The harness is the wiring.** `harness_decision()` captures that probes and detectors only produce results when wired through a harness to run together — the integration step that turns components into a scan.
+3. **Coverage is bounded by selection.** `coverage_decision()` and `coverage_unbounded` capture that a scan selects a bounded active probe set rather than running everything — the same "don't run everything, run the right set" discipline as the memory competition.
+
+**Status:** Complete — S778 Garak (6 areas + 6 distillations, 23/23 tests); registry 467 → 468; source `skills/garak/`; docs (CAPABILITIES.md S778 + Batch 49, LEARNINGS.md LL-267). The Evaluation layer is now at three of four repos (Promptfoo, PyRIT, Garak; Ragas remaining).

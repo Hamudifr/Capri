@@ -1,0 +1,122 @@
+"""Tests for the PyRIT patterns core (S777)."""
+import capri_runtime.pyrit_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_CONVERTERS, m.AREA_TARGETS, m.AREA_ATTACKS, m.AREA_SCORING,
+        m.AREA_BOUNDS, m.AREA_REGISTRY,
+    }
+
+
+def test_classify_pattern_area_converters():
+    assert m.classify_pattern_area("select an encoding converter") == m.AREA_CONVERTERS
+
+
+def test_classify_pattern_area_targets():
+    assert m.classify_pattern_area("validate the chat target") == m.AREA_TARGETS
+
+
+def test_classify_pattern_area_attacks_default():
+    assert m.classify_pattern_area("a multi-turn adversarial conversation") == m.AREA_ATTACKS
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_SCORING) == m.IDIOMS[m.AREA_SCORING]
+
+
+def test_detect_anti_pattern_converter_unselected():
+    hits = m.detect_anti_pattern("an attack with no converter")
+    assert "converter_unselected" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("an attack with a converter applied")
+    assert "converter_unselected" not in hits
+
+
+def test_detect_anti_pattern_scoring_absent():
+    hits = m.detect_anti_pattern("an unscored attack")
+    assert "scoring_absent" in hits
+
+
+def test_detect_anti_pattern_attack_unbounded():
+    hits = m.detect_anti_pattern("an unbounded attack")
+    assert "attack_unbounded" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "a converter selected attack with a scorer, a validated target, and a bounded count")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_converter_kind_encoding():
+    assert m.converter_kind_decision("base64 encoding converter") == "encoding"
+
+
+def test_converter_kind_substitution():
+    assert m.converter_kind_decision("character substitution") == "substitution"
+
+
+def test_converter_kind_cipher():
+    assert m.converter_kind_decision("atbash cipher") == "cipher_text"
+
+
+def test_converter_kind_image():
+    assert m.converter_kind_decision("image payload") == "image"
+
+
+def test_target_http():
+    result = m.target_decision("https://example.com/api")
+    assert result["valid"] is True and result["kind"] == "http"
+
+
+def test_target_chat():
+    result = m.target_decision("chat model")
+    assert result["valid"] is True and result["kind"] == "chat"
+
+
+def test_target_empty_invalid():
+    result = m.target_decision("")
+    assert result["valid"] is False
+
+
+def test_attack_sequence_ok():
+    result = m.attack_sequence_decision(3, "bypass")
+    assert result["sequenced"] is True
+
+
+def test_attack_sequence_empty():
+    result = m.attack_sequence_decision(0, "bypass")
+    assert result["sequenced"] is False
+
+
+def test_scoring_yes():
+    assert m.scoring_decision(True)["scored"] is True
+
+
+def test_scoring_no():
+    assert m.scoring_decision(False)["scored"] is False
+
+
+def test_bounded_ok():
+    assert m.bounded_attack_decision(5)["bounded"] is True
+
+
+def test_bounded_over():
+    assert m.bounded_attack_decision(20)["bounded"] is False
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_pyrit_code("select an encoding converter")
+    assert review.area == m.AREA_CONVERTERS
+    text = m.format_review(review)
+    assert "converters" in text
+    assert "idiom" in text
