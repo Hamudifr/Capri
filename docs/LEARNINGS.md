@@ -8991,3 +8991,43 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Plugins bundle for one-install simplicity.** `plugin_decision()` and `plugin_unbundled` capture that a plugin bundles a product's skills and MCP server into one install — the same composition/bundling discipline as Anthropic's composable skills (S788) and Google ADK's plugins (S771).
 
 **Status:** Complete — S791 NVIDIA Skills (6 areas + 7 distillations, 18/18 tests); registry 480 → 481; source `skills/nvidia-skills/`; docs (CAPABILITIES.md S791 + Batch 53, LEARNINGS.md LL-280). **The entire expanded Capri capability-research programme is now complete: all 5 layers (Intelligence, Memory, Evaluation, Interoperability, Execution/Observability) plus the 5 Skill repos, 23 new repos adapted at the Ponytail bar, registry 481/600.**
+
+## LL-281 — Batch 54 (S792): Intelligence-Layer In-Place Deepening and the Routing/Reuse Disciplines
+
+**What was done:** Entered the **in-place deepening phase** for the 23 new-doc modules registered at S770–S791, starting with the **Intelligence layer** (S770 Pydantic AI, S771 Google ADK). The modules were registered as new capabilities at adaptation time, but their deeper operating rules — routing, delegation, output enforcement, retry policy — were read but not yet captured as computable decisions. This deepening adds them **in place**, with no new modules or registry entries (registry-neutral).
+
+**The modules:**
+
+- `pydantic_ai_patterns.py` (S770) — added 3 distillations: `strict_mode_decision(strict)` (enforce strict output vs. the free-form default), `dependency_decision(via_context)` (dependency wiring via context vs. explicit injection), `retry_strategy_decision(strategy)` (exponential/fixed/none retry policy). Tests 30 → **36**.
+- `google_adk_patterns.py` (S771) — added 3 distillations: `transfer_decision(transfers)` (transfer-to-agent routing), `subagent_decision(delegates)` (sub-agent delegation), `streaming_mode_decision(mode)` (streaming/non_streaming/auto). Tests 33 → **39**.
+
+Combined run **76/76 PASS**.
+
+**Key takeaways:**
+
+1. **Strict-mode is the output-contract switch.** `strict_mode_decision()` captures that Pydantic AI can enforce the output structure (strict) versus free-form generation — the same "explicit contract over implicit tolerance" discipline as the typed-graph decisions in Cognee (S773) and Graphiti (S774).
+2. **Delegation is an explicit routing decision.** `transfer_decision()` and `subagent_decision()` capture that Google ADK routes work to other agents and sub-agents via explicit delegation — the transfer-routing discipline echoed by AutoGen's handoff delegation (S764) and Graphiti's episode-grounded propagation (S774).
+3. **Retry policy is a first-class model-call decision.** `retry_strategy_decision()` captures that Pydantic AI exposes the retry policy (exponential/fixed/none) as a model-call setting — mirroring the deterministic policy discipline of Inspect AI's metric-denominator handling (S769) and the reranker selection in Graphiti (S774).
+
+**Status:** Complete — S792 Intelligence deepening (2 modules + 6 distillations, 76/76 tests); registry unchanged at 481/600 (in-place deepening); source `skills/pydantic_ai/`, `skills/google_adk/`; docs (CAPABILITIES.md Batch 54, LEARNINGS.md LL-281). **In-place deepening phase now underway: Intelligence (S792) done, Memory (S793) next.**
+
+## LL-282 — Batch 55 (S793): Memory-Layer In-Place Deepening and the Memory-Construction Disciplines
+
+**What was done:** Continued the **in-place deepening phase** on the **Memory/Knowledge layer** (S772 Hindsight, S773 Cognee, S774 Graphiti, S775 Mem0), adding executable distillations for the memory-construction and retrieval-contract rules that were read but not yet computable. **No new modules or registry entries** — deepened in place, registry-neutral.
+
+**The modules:**
+
+- `hindsight_patterns.py` (S772) — added 3: `mental_model_decision(should_model)` (mental-model formation), `reflection_depth_decision(depth)` (surface/deep/full), `token_budget_decision(budget, default=4000)` (recall token-budget trim). Tests 28 → **34**.
+- `cognee_patterns.py` (S773) — added 3: `cognify_target_decision(target)` (text/code/session), `symbol_graph_decision(is_code)`, `vector_index_decision(needs_vector)`. Tests 24 → **30**.
+- `graphiti_patterns.py` (S774) — added 3: `episode_decision(has_episode)` (episode-provenance grounding), `saga_decision(is_saga)` (SagaNode long-running narrative), `mmr_diversity_decision(diversity, default=0.5)` (MMR relevance/diversity balance). Tests 23 → **29**.
+- `mem0_patterns.py` (S775) — added 3: `update_strategy_decision(strategy)` (delete/update/add), `search_filter_decision(filters)` (search narrowing), `memory_pruning_decision(pruning)` (audited deletion). Tests 27 → **33**.
+
+Combined run **126/126 PASS**.
+
+**Key takeaways:**
+
+1. **Every memory fact needs provenance.** `episode_decision()` (Graphiti) and `mental_model_decision()` (Hindsight) capture that a memory is grounded in a source episode/model — the same "verify before trust" discipline as A2A's host-enforced trust (S780) and NVIDIA's capability governance (S791).
+2. **Construction target drives the graph shape.** `cognify_target_decision()` + `symbol_graph_decision()` (Cognee) and `saga_decision()` (Graphiti) capture that the target (text vs. code) and narrative span decide whether you get a knowledge graph, a symbol/dependency graph, or a SagaNode — the target-specific construction discipline.
+3. **Retrieval must be bounded and audited.** `token_budget_decision()` (Hindsight), `mmr_diversity_decision()` (Graphiti), and `memory_pruning_decision()` (Mem0) capture that recall is bounded (token budget / MMR balance) and deletion is audited — the bounded, traceable retrieval discipline echoed across all four memory systems.
+
+**Status:** Complete — S793 Memory deepening (4 modules + 12 distillations, 126/126 tests); registry unchanged at 481/600 (in-place deepening); source `skills/hindsight/`, `skills/cognee/`, `skills/graphiti/`, `skills/mem0/`; docs (CAPABILITIES.md Batch 55, LEARNINGS.md LL-282). **In-place deepening phase: Intelligence (S792) and Memory (S793) done; Evaluation (S794), Interop (S795), Exec/Obs (S796), and Skill repos (S797) next.**

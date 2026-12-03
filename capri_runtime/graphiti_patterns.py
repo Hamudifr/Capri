@@ -41,6 +41,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "node_kind_decision", "edge_validity_decision", "temporal_query_decision",
     "retrieval_reranker_decision", "provenance_decision", "ontology_decision",
+    "episode_decision", "saga_decision", "mmr_diversity_decision",
     "GraphitiReview", "review_graphiti_code", "format_review",
 ]
 
@@ -284,6 +285,68 @@ def ontology_decision(content: str) -> Dict[str, object]:
     if any(k in c for k in typed_markers):
         return {"should_type": True, "reason": "custom type/ontology declared; enforce it via Pydantic models"}
     return {"should_type": True, "reason": "graph element; define a custom type to match the domain ontology"}
+
+
+def episode_decision(has_episode: bool) -> Dict[str, object]:
+    """Decide the episode-provenance decision.
+
+    Mirrors Graphiti's episodes: each fact is grounded in an episode
+    (the source interaction) that provides provenance and ground truth.
+
+    Args:
+        has_episode: whether the fact is grounded in an episode.
+
+    Returns:
+        A dict: ``{"grounded", "reason"}``.
+    """
+    if has_episode:
+        return {"grounded": True,
+                "reason": "fact grounded in an episode; provenance and ground truth preserved"}
+    return {"grounded": False,
+            "reason": "fact not grounded in an episode; provenance is broken"}
+
+
+def saga_decision(is_saga: bool) -> Dict[str, object]:
+    """Decide the saga-node decision.
+
+    Mirrors Graphiti's SagaNode: a long-running narrative node that
+    accumulates a multi-step story across episodes.
+
+    Args:
+        is_saga: whether the content is a long-running narrative.
+
+    Returns:
+        A dict: ``{"saga", "reason"}``.
+    """
+    if is_saga:
+        return {"saga": True,
+                "reason": "long-running narrative; model it as a SagaNode accumulating the story"}
+    return {"saga": False,
+            "reason": "not a long-running narrative; use an entity or episodic node"}
+
+
+def mmr_diversity_decision(diversity: float, default: float = 0.5) -> Dict[str, object]:
+    """Decide the MMR diversity parameter.
+
+    Mirrors Graphiti's MMR reranker: the diversity weight controls the
+    balance between relevance and diversity in the retrieved set.
+
+    Args:
+        diversity: the configured diversity weight (0..1).
+        default: the default diversity weight.
+
+    Returns:
+        A dict: ``{"mmr", "diversity", "reason"}``.
+    """
+    d = diversity if 0 <= diversity <= 1 else default
+    if d <= 0:
+        return {"mmr": True, "diversity": d,
+                "reason": "MMR with zero diversity; pure relevance ranking"}
+    if d >= 1:
+        return {"mmr": True, "diversity": d,
+                "reason": "MMR with full diversity; pure diversity ranking"}
+    return {"mmr": True, "diversity": d,
+            "reason": f"MMR balancing relevance and diversity at weight {d}"}
 
 
 # --- review -------------------------------------------------------------

@@ -9462,6 +9462,42 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `nvidia_skills_patterns` — **Domain:** Skills
 **Description:** nvidia_skills_patterns core: Skill-repo discipline — capability governance where every skill and plugin is signed, scanned, and evaluated before shipping, plugin bundling of skills+MCP server, verified provenance, and a synced catalog. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 54 Summary (S792: in-place deepening of S770–S771 Intelligence)
+
+**Scope:** Continued the in-place deepening phase (S792+) on the **Intelligence layer** modules registered at S770–S771, adding executable distillations that were read but not yet captured as computable decisions. **No new modules, no new registry entries** — deepened in place, registry-neutral.
+
+**S792 — Intelligence layer (S770 Pydantic AI, S771 Google ADK):**
+
+- **Pydantic AI (S770)** — `pydantic_ai_patterns.py` deepened with 3 distillations: `strict_mode_decision(strict)` (enforce strict output vs. the free-form default), `dependency_decision(via_context)` (dependency wiring via context vs. explicit injection), `retry_strategy_decision(strategy)` (exponential/fixed/none retry policy). **Tests:** `test_pydantic_ai_patterns.py` 30 → **36 PASS** (6 new).
+- **Google ADK (S771)** — `google_adk_patterns.py` deepened with 3 distillations: `transfer_decision(transfers)` (transfer-to-agent routing), `subagent_decision(delegates)` (sub-agent delegation), `streaming_mode_decision(mode)` (streaming/non_streaming/auto). **Tests:** `test_google_adk_patterns.py` 33 → **39 PASS** (6 new).
+
+**Combined run:** **76/76 PASS**.
+
+**Registry:** unchanged at **481/600** (in-place deepening, no new entries).
+
+**Source:** `skills/pydantic_ai/` and `skills/google_adk/` (already preserved; the deepening is grounded in the tools/agents/model-config operating rules).
+
+**Docs:** this batch's S792 section; `docs/LEARNINGS.md` LL-281.
+
+## Batch 55 Summary (S793: in-place deepening of S772–S775 Memory)
+
+**Scope:** Continued the in-place deepening phase on the **Memory/Knowledge layer** modules registered at S772–S775, adding executable distillations for the memory-construction and retrieval disciplines. **No new modules, no new registry entries** — deepened in place, registry-neutral.
+
+**S793 — Memory layer (S772 Hindsight, S773 Cognee, S774 Graphiti, S775 Mem0):**
+
+- **Hindsight (S772)** — `hindsight_patterns.py` deepened with 3 distillations: `mental_model_decision(should_model)` (mental-model formation), `reflection_depth_decision(depth)` (surface/deep/full reflection), `token_budget_decision(budget, default=4000)` (recall token-budget trim). **Tests:** `test_hindsight_patterns.py` 28 → **34 PASS** (6 new).
+- **Cognee (S773)** — `cognee_patterns.py` deepened with 3 distillations: `cognify_target_decision(target)` (text/code/session cognify target), `symbol_graph_decision(is_code)` (symbol+dependency graph for code), `vector_index_decision(needs_vector)` (vector-index necessity). **Tests:** `test_cognee_patterns.py` 24 → **30 PASS** (6 new).
+- **Graphiti (S774)** — `graphiti_patterns.py` deepened with 3 distillations: `episode_decision(has_episode)` (episode-provenance grounding), `saga_decision(is_saga)` (SagaNode long-running narrative), `mmr_diversity_decision(diversity, default=0.5)` (MMR relevance/diversity balance). **Tests:** `test_graphiti_patterns.py` 23 → **29 PASS** (6 new).
+- **Mem0 (S775)** — `mem0_patterns.py` deepened with 3 distillations: `update_strategy_decision(strategy)` (delete/update/add on a changed fact), `search_filter_decision(filters)` (search-filter narrowing), `memory_pruning_decision(pruning)` (audited deletion). **Tests:** `test_mem0_patterns.py` 27 → **33 PASS** (6 new).
+
+**Combined run:** **126/126 PASS**.
+
+**Registry:** unchanged at **481/600** (in-place deepening, no new entries).
+
+**Source:** `skills/hindsight/`, `skills/cognee/`, `skills/graphiti/`, `skills/mem0/` (already preserved; the deepening is grounded in the memory-construction and retrieval-contract rules).
+
+**Docs:** this batch's S793 section; `docs/LEARNINGS.md` LL-282.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

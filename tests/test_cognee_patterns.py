@@ -119,3 +119,31 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "distillation" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S793) ------------------------------------
+
+def test_cognify_target_code():
+    result = m.cognify_target_decision("the codebase")
+    assert result["target"] == "code"
+
+
+def test_cognify_target_text():
+    result = m.cognify_target_decision("a document")
+    assert result["target"] == "text"
+
+
+def test_symbol_graph_code():
+    assert m.symbol_graph_decision(True)["symbol_graph"] is True
+
+
+def test_symbol_graph_non_code():
+    assert m.symbol_graph_decision(False)["symbol_graph"] is False
+
+
+def test_vector_index_built():
+    assert m.vector_index_decision(True)["indexed"] is True
+
+
+def test_vector_index_not_built():
+    assert m.vector_index_decision(False)["indexed"] is False

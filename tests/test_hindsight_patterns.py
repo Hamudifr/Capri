@@ -142,3 +142,32 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "retrieval" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S793) ------------------------------------
+
+def test_mental_model_form():
+    assert m.mental_model_decision(True)["form"] is True
+
+
+def test_mental_model_skip():
+    assert m.mental_model_decision(False)["form"] is False
+
+
+def test_reflection_depth_deep():
+    assert m.reflection_depth_decision("deep") == "deep"
+
+
+def test_reflection_depth_full():
+    assert m.reflection_depth_decision("full") == "full"
+
+
+def test_token_budget_bounded():
+    result = m.token_budget_decision(2000)
+    assert result["bounded"] is True and result["budget"] == 2000
+
+
+def test_token_budget_default_fallback():
+    # A zero/None budget falls back to the default, keeping recall bounded.
+    result = m.token_budget_decision(0)
+    assert result["bounded"] is True and result["budget"] == 4000

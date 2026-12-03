@@ -115,3 +115,31 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "temporality" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S793) ------------------------------------
+
+def test_episode_grounded():
+    assert m.episode_decision(True)["grounded"] is True
+
+
+def test_episode_not_grounded():
+    assert m.episode_decision(False)["grounded"] is False
+
+
+def test_saga_decision_true():
+    assert m.saga_decision(True)["saga"] is True
+
+
+def test_saga_decision_false():
+    assert m.saga_decision(False)["saga"] is False
+
+
+def test_mmr_diversity_balanced():
+    result = m.mmr_diversity_decision(0.7)
+    assert result["mmr"] is True and result["diversity"] == 0.7
+
+
+def test_mmr_diversity_full():
+    result = m.mmr_diversity_decision(1.0)
+    assert result["diversity"] == 1.0

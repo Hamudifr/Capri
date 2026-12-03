@@ -45,6 +45,8 @@ __all__ = [
     "memory_operation_decision", "extraction_strategy_decision",
     "entity_linking_decision", "retrieval_signal_decision",
     "temporal_ranking_decision", "memory_level_decision",
+    "update_strategy_decision", "search_filter_decision",
+    "memory_pruning_decision",
     "Mem0Review", "review_mem0_code", "format_review",
 ]
 
@@ -294,6 +296,69 @@ def memory_level_decision(scope: str) -> str:
     if any(k in s for k in ("user", "customer", "person", "profile")):
         return "user"
     return "user"
+
+
+def update_strategy_decision(strategy: str) -> Dict[str, object]:
+    """Decide the update strategy for a changed fact.
+
+    Mirrors Mem0's operations on an existing memory: update it in place,
+    delete it, or add a new one rather than overwriting blindly.
+
+    Args:
+        strategy: the update strategy description.
+
+    Returns:
+        A dict: ``{"strategy", "reason"}``.
+    """
+    s = str(strategy or "").strip().lower()
+    if "delete" in s or "remove" in s or "forget" in s:
+        return {"strategy": "delete",
+                "reason": "delete the stale memory; ADD-only means nothing is overwritten"}
+    if "update" in s or "modify" in s or "amend" in s:
+        return {"strategy": "update",
+                "reason": "update the existing memory in place; the fact changed"}
+    if "add" in s or "append" in s or "new" in s:
+        return {"strategy": "add",
+                "reason": "add a new memory; the fact is new, not a change"}
+    return {"strategy": "add", "reason": "default to add; ADD-only keeps memories accumulating"}
+
+
+def search_filter_decision(filters: int) -> Dict[str, object]:
+    """Decide the search-filter decision.
+
+    Mirrors Mem0's search: filters narrow the search to a memory level
+    or entity set before retrieval.
+
+    Args:
+        filters: the number of active search filters.
+
+    Returns:
+        A dict: ``{"filtered", "reason"}``.
+    """
+    if filters <= 0:
+        return {"filtered": False,
+                "reason": "no search filters; the search spans all memories at the level"}
+    return {"filtered": True,
+            "reason": f"{filters} search filter(s); narrow the search to the matching memories"}
+
+
+def memory_pruning_decision(pruning: bool) -> Dict[str, object]:
+    """Decide the memory-pruning decision.
+
+    Mirrors Mem0's deletion auditing: pruning must be audited so
+    deleted memories are traceable, never silent.
+
+    Args:
+        pruning: whether pruning is enabled.
+
+    Returns:
+        A dict: ``{"audited", "reason"}``.
+    """
+    if pruning:
+        return {"audited": True,
+                "reason": "pruning enabled; every deletion is audited and traceable"}
+    return {"audited": False,
+            "reason": "no pruning; memories accumulate without deletion"}
 
 
 # --- review -------------------------------------------------------------

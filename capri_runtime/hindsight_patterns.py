@@ -44,7 +44,8 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "memory_type_decision", "operation_decision", "bank_decision",
     "retrieval_strategy_decision", "recall_fusion_decision",
-    "consolidation_decision",
+    "consolidation_decision", "mental_model_decision",
+    "reflection_depth_decision", "token_budget_decision",
     "HindsightReview", "review_hindsight_code", "format_review",
 ]
 
@@ -303,6 +304,66 @@ def consolidation_decision(memories: int, preserve_history: bool = True) -> Dict
                 "reason": "consolidation would discard history; preserve the evidence trail first"}
     return {"should_consolidate": True, "preserve": True,
             "reason": f"{memories} memories; consolidate into evidence-backed observations, preserving history"}
+
+
+def mental_model_decision(should_model: bool) -> Dict[str, object]:
+    """Decide the mental-model formation decision.
+
+    Mirrors Hindsight's mental models: a synthesized, higher-order
+    understanding formed from many observations and experiences.
+
+    Args:
+        should_model: whether to form a mental model.
+
+    Returns:
+        A dict: ``{"form", "reason"}``.
+    """
+    if should_model:
+        return {"form": True,
+                "reason": "form a mental model; a synthesized understanding of the evidence"}
+    return {"form": False,
+            "reason": "no mental model; keep the evidence as observations and experiences"}
+
+
+def reflection_depth_decision(depth: str) -> str:
+    """Decide the reflection depth.
+
+    Mirrors Hindsight's reflect operation: the depth of reflection over
+    retrieved memories — ``surface``, ``deep``, or ``full``.
+
+    Args:
+        depth: the reflection depth description.
+
+    Returns:
+        One of ``surface``, ``deep``, ``full``.
+    """
+    d = str(depth or "").strip().lower()
+    if "full" in d or "thorough" in d:
+        return "full"
+    if "deep" in d or "thorough" in d:
+        return "deep"
+    return "surface"
+
+
+def token_budget_decision(budget: int, default: int = 4000) -> Dict[str, object]:
+    """Decide the recall token-budget trim.
+
+    Mirrors Hindsight's recall token-budget trim: recall results are
+    trimmed to a token budget so the context stays bounded.
+
+    Args:
+        budget: the configured token budget.
+        default: the default budget when none is given.
+
+    Returns:
+        A dict: ``{"bounded", "budget", "reason"}``.
+    """
+    b = budget if budget and budget > 0 else default
+    if b <= 0:
+        return {"bounded": False, "budget": b,
+                "reason": "no token budget; recall is unbounded"}
+    return {"bounded": True, "budget": b,
+            "reason": f"recall trimmed to a {b}-token budget so the context stays bounded"}
 
 
 # --- review -------------------------------------------------------------

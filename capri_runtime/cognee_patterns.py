@@ -44,6 +44,8 @@ __all__ = [
     "memory_operation_decision", "ingestion_path_decision",
     "retrieval_context_decision", "extraction_target_decision",
     "distillation_decision", "provenance_decision",
+    "cognify_target_decision", "symbol_graph_decision",
+    "vector_index_decision",
     "CogneeReview", "review_cognee_code", "format_review",
 ]
 
@@ -298,6 +300,66 @@ def provenance_decision(fact: str) -> Dict[str, object]:
     if any(k in f for k in ("derived", "extracted", "inferred", "summarized", "generated", "concluded")):
         return {"should_track": True, "reason": "derived fact; track provenance so it traces back to its source"}
     return {"should_track": True, "reason": "fact; record provenance for verification and debugging"}
+
+
+def cognify_target_decision(target: str) -> Dict[str, object]:
+    """Decide the cognify target.
+
+    Mirrors Cognee's cognify operation: the target that gets turned into
+    a knowledge graph — a document, a codebase, or a session.
+
+    Args:
+        target: the cognify target description.
+
+    Returns:
+        A dict: ``{"target", "reason"}``.
+    """
+    t = str(target or "").strip().lower()
+    if not t:
+        return {"target": None, "reason": "no cognify target; nothing to turn into a graph"}
+    if "code" in t or "repo" in t or "function" in t or "symbol" in t:
+        return {"target": "code", "reason": f"cognify the code target {target!r} into a symbol graph"}
+    if "session" in t or "conversation" in t or "chat" in t:
+        return {"target": "session", "reason": f"cognify the session target {target!r} into a graph"}
+    return {"target": "text", "reason": f"cognify the text target {target!r} into a knowledge graph"}
+
+
+def symbol_graph_decision(is_code: bool) -> Dict[str, object]:
+    """Decide the symbol-graph decision.
+
+    Mirrors Cognee's code ingestion: code is cognified into a symbol
+    graph (symbols and dependencies) rather than an entity graph.
+
+    Args:
+        is_code: whether the source is code.
+
+    Returns:
+        A dict: ``{"symbol_graph", "reason"}``.
+    """
+    if is_code:
+        return {"symbol_graph": True,
+                "reason": "code source; cognify into a symbol and dependency graph"}
+    return {"symbol_graph": False,
+            "reason": "non-code source; cognify into an entity and relationship graph"}
+
+
+def vector_index_decision(needs_vector: bool) -> Dict[str, object]:
+    """Decide the vector-index decision.
+
+    Mirrors Cognee's storage: a vector index is built over the chunks
+    so semantic retrieval is possible.
+
+    Args:
+        needs_vector: whether a vector index is needed.
+
+    Returns:
+        A dict: ``{"indexed", "reason"}``.
+    """
+    if needs_vector:
+        return {"indexed": True,
+                "reason": "vector index built over the chunks; semantic retrieval is possible"}
+    return {"indexed": False,
+            "reason": "no vector index; retrieval is limited to the graph context"}
 
 
 # --- review -------------------------------------------------------------

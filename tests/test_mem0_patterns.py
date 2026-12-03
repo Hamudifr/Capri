@@ -130,3 +130,31 @@ def test_review_and_format():
     text = m.format_review(review)
     assert "retrieval" in text
     assert "idiom" in text
+
+
+# --- deepened distillations (S793) ------------------------------------
+
+def test_update_strategy_delete():
+    result = m.update_strategy_decision("delete stale")
+    assert result["strategy"] == "delete"
+
+
+def test_update_strategy_update():
+    result = m.update_strategy_decision("update existing")
+    assert result["strategy"] == "update"
+
+
+def test_search_filter_applied():
+    assert m.search_filter_decision(2)["filtered"] is True
+
+
+def test_search_filter_none():
+    assert m.search_filter_decision(0)["filtered"] is False
+
+
+def test_pruning_audited():
+    assert m.memory_pruning_decision(True)["audited"] is True
+
+
+def test_pruning_off():
+    assert m.memory_pruning_decision(False)["audited"] is False
