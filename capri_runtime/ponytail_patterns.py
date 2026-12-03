@@ -2,7 +2,7 @@
 
 Deterministic, stdlib-only model of ECC's `ponytail` skill: Lazy senior dev mode: the smallest complete change that fully solves the task, walking the reuse ladder and never cutting validation, security, or accessibility The adoptable
 deterministic core is the **classification, idiom selection, anti-pattern
-detection, review, decision-ladder, and level** machinery:
+detection with provenance, review, decision-ladder, and level** machinery:
 
 * ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
 * ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
@@ -10,6 +10,12 @@ detection, review, decision-ladder, and level** machinery:
   (scope_skipped, ladder_bypassed, reuse_missed, bloat_added, root_cause_ignored,
   safeguard_cut, dependency_for_few_lines, one_liner_needs_decode, check_omitted,
   comment_what_not_why, value_reformed, structure_diverged);
+* ``EXTRACTED`` / ``INFERRED`` provenance tags: each detected anti-pattern is
+  tagged ``EXTRACTED`` when its exact affirmative phrase is present in the
+  input (read directly) or ``INFERRED`` when only a looser paraphrase fires
+  (derived by the module) -- the Graphify edge-provenance discipline applied
+  to review findings;
+* ``detect_anti_patterns_with_provenance(code)`` -> ``[(key, provenance), ...]``;
 * ``LADDER_RUNGS`` / ``walk_ladder(...)`` -> the first ladder rung that fully
   works, encoded as ordered data plus executable selection;
 * ``LEVELS`` / ``level_behavior(level)`` -> the lite/full/ultra behavior;
@@ -21,13 +27,15 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 __all__ = [
 "AREA_SCOPE", "AREA_LADDER", "AREA_REUSE", "AREA_MINIMALISM", "AREA_CORRECTNESS", "AREA_SAFEGUARDS",
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "EXTRACTED", "INFERRED",
     "LADDER_RUNGS", "LEVELS", "DEFAULT_LEVEL",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "detect_anti_patterns_with_provenance",
     "walk_ladder", "level_behavior",
     "PonytailReview", "review_ponytail_code", "format_review",
 ]
@@ -57,19 +65,94 @@ IDIOMS: Dict[str, str] = {
     AREA_SAFEGUARDS: 'Never cut trust-boundary validation, error handling, security, or accessibility',
 }
 
+# Provenance tags for review findings. EXTRACTED = the exact affirmative
+# phrase is present in the input (read directly); INFERRED = only a looser
+# paraphrase fired (derived by the module). Adopted from Graphify's
+# edge-provenance discipline (EXTRACTED vs INFERRED edges).
+EXTRACTED = "EXTRACTED"
+INFERRED = "INFERRED"
+
+# Each anti-pattern is data: a human description, the exact affirmative regex
+# (EXTRACTED path), a looser inferred affirmative regex (INFERRED path), and
+# the guard regex that suppresses a false positive when the positive
+# restatement is present.
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    'scope_skipped': {
+        'description': 'Change made without listing every place it must reach',
+        'affirm': r"change written without listing every place it must reach",
+        'inferred': r"change proceeded without first mapping its full reach",
+        'guard': r"change written after listing every place it must reach",
+    },
+    'ladder_bypassed': {
+        'description': 'New code written before checking existing options',
+        'affirm': r"new code written before checking the codebase or standard library",
+        'inferred': r"wrote new code before checking what already exists",
+        'guard': r"code chosen after walking the decision ladder",
+    },
+    'reuse_missed': {
+        'description': 'Reinventing what already exists',
+        'affirm': r"new helper or component written when one already exists in the codebase",
+        'inferred': r"rebuilt a helper that the codebase already provides",
+        'guard': r"existing codebase helper or component reused",
+    },
+    'bloat_added': {
+        'description': 'Unrequested abstraction or boilerplate added',
+        'affirm': r"unrequested abstraction wrapper or boilerplate added for later use",
+        'inferred': r"added wrappers and abstractions for future use that was never requested",
+        'guard': r"no unrequested abstraction or boilerplate added",
+    },
+    'root_cause_ignored': {
+        'description': 'Bug fixed at the call site instead of the root',
+        'affirm': r"bug fixed at the call site instead of once in the shared code",
+        'inferred': r"patched each caller instead of fixing the shared root",
+        'guard': r"root cause fixed once in the shared code",
+    },
+    'safeguard_cut': {
+        'description': 'Trust-boundary validation or security cut for brevity',
+        'affirm': r"trust-boundary validation or security cut to keep the code small",
+        'inferred': r"dropped validation or security to shrink the code",
+        'guard': r"trust-boundary validation and security preserved",
+    },
+    'dependency_for_few_lines': {
+        'description': 'Dependency added for a few lines of code',
+        'affirm': r"dependency added for a few lines of code",
+        'inferred': r"pulled in a dependency for a handful of lines",
+        'guard': r"no dependency added for a few lines of code",
+    },
+    'one_liner_needs_decode': {
+        'description': 'A one-liner that needs decoding added',
+        'affirm': r"one-liner that needs decoding",
+        'inferred': r"a terse line that needs explanation to understand",
+        'guard': r"one-liner a reader gets at a glance",
+    },
+    'check_omitted': {
+        'description': 'New non-trivial logic left without a check',
+        'affirm': r"new non-trivial logic left without a check",
+        'inferred': r"new logic added with no test or self-check",
+        'guard': r"new non-trivial logic leaves a small test",
+    },
+    'comment_what_not_why': {
+        'description': 'Comment explains what the code does instead of why',
+        'affirm': r"comment explains what the code does instead of the why",
+        'inferred': r"comments restate what the code does rather than the reasoning",
+        'guard': r"comment explains only the why the code cannot show",
+    },
+    'value_reformed': {
+        'description': 'Values kept in a different form than the platform provides',
+        'affirm': r"values kept in a different form than the platform provides",
+        'inferred': r"values reshaped away from the platform's native form",
+        'guard': r"values kept in the form the platform already gives",
+    },
+    'structure_diverged': {
+        'description': 'Code structure diverged from the codebase existing layers',
+        'affirm': r"code structure diverged from the codebase existing layers",
+        'inferred': r"new structure that departs from the codebase's existing layers",
+        'guard': r"code structure kept the codebase existing layers",
+    },
+}
+
 ANTI_PATTERNS: Dict[str, str] = {
-    'scope_skipped': 'Change made without listing every place it must reach',
-    'ladder_bypassed': 'New code written before checking existing options',
-    'reuse_missed': 'Reinventing what already exists',
-    'bloat_added': 'Unrequested abstraction or boilerplate added',
-    'root_cause_ignored': 'Bug fixed at the call site instead of the root',
-    'safeguard_cut': 'Trust-boundary validation or security cut for brevity',
-    'dependency_for_few_lines': 'Dependency added for a few lines of code',
-    'one_liner_needs_decode': 'A one-liner that needs decoding added',
-    'check_omitted': 'New non-trivial logic left without a check',
-    'comment_what_not_why': 'Comment explains what the code does instead of why',
-    'value_reformed': 'Values kept in a different form than the platform provides',
-    'structure_diverged': 'Code structure diverged from the codebase existing layers',
+    key: defs["description"] for key, defs in _ANTI_DEFS.items()
 }
 
 # The 6-rung reuse decision ladder, in the order the source walks it. Each rung
@@ -94,81 +177,21 @@ LEVELS: Dict[str, str] = {
 DEFAULT_LEVEL = "full"
 
 
-def _check_scope_skipped(code: str) -> bool:
-    if not re.search(r"change written without listing every place it must reach", code, re.IGNORECASE):
-        return False
-    return not re.search(r"change written after listing every place it must reach", code, re.IGNORECASE)
+def _check_anti(defs: Dict[str, str], code: str) -> Optional[str]:
+    """Return the provenance tag for an anti-pattern, or None if not fired.
 
-def _check_ladder_bypassed(code: str) -> bool:
-    if not re.search(r"new code written before checking the codebase or standard library", code, re.IGNORECASE):
-        return False
-    return not re.search(r"code chosen after walking the decision ladder", code, re.IGNORECASE)
+    EXTRACTED fires first (the exact affirmative is present); otherwise the
+    looser inferred affirmative is tried. The guard suppresses a hit whenever
+    the positive restatement is present, regardless of which path fired.
+    """
+    guard = re.compile(defs["guard"], re.IGNORECASE)
+    if not guard.search(code):
+        if re.search(defs["affirm"], code, re.IGNORECASE):
+            return EXTRACTED
+        if re.search(defs["inferred"], code, re.IGNORECASE):
+            return INFERRED
+    return None
 
-def _check_reuse_missed(code: str) -> bool:
-    if not re.search(r"new helper or component written when one already exists in the codebase", code, re.IGNORECASE):
-        return False
-    return not re.search(r"existing codebase helper or component reused", code, re.IGNORECASE)
-
-def _check_bloat_added(code: str) -> bool:
-    if not re.search(r"unrequested abstraction wrapper or boilerplate added for later use", code, re.IGNORECASE):
-        return False
-    return not re.search(r"no unrequested abstraction or boilerplate added", code, re.IGNORECASE)
-
-def _check_root_cause_ignored(code: str) -> bool:
-    if not re.search(r"bug fixed at the call site instead of once in the shared code", code, re.IGNORECASE):
-        return False
-    return not re.search(r"root cause fixed once in the shared code", code, re.IGNORECASE)
-
-def _check_safeguard_cut(code: str) -> bool:
-    if not re.search(r"trust-boundary validation or security cut to keep the code small", code, re.IGNORECASE):
-        return False
-    return not re.search(r"trust-boundary validation and security preserved", code, re.IGNORECASE)
-
-def _check_dependency_for_few_lines(code: str) -> bool:
-    if not re.search(r"dependency added for a few lines of code", code, re.IGNORECASE):
-        return False
-    return not re.search(r"no dependency added for a few lines of code", code, re.IGNORECASE)
-
-def _check_one_liner_needs_decode(code: str) -> bool:
-    if not re.search(r"one-liner that needs decoding", code, re.IGNORECASE):
-        return False
-    return not re.search(r"one-liner a reader gets at a glance", code, re.IGNORECASE)
-
-def _check_check_omitted(code: str) -> bool:
-    if not re.search(r"new non-trivial logic left without a check", code, re.IGNORECASE):
-        return False
-    return not re.search(r"new non-trivial logic leaves a small test", code, re.IGNORECASE)
-
-def _check_comment_what_not_why(code: str) -> bool:
-    if not re.search(r"comment explains what the code does instead of the why", code, re.IGNORECASE):
-        return False
-    return not re.search(r"comment explains only the why the code cannot show", code, re.IGNORECASE)
-
-def _check_value_reformed(code: str) -> bool:
-    if not re.search(r"values kept in a different form than the platform provides", code, re.IGNORECASE):
-        return False
-    return not re.search(r"values kept in the form the platform already gives", code, re.IGNORECASE)
-
-def _check_structure_diverged(code: str) -> bool:
-    if not re.search(r"code structure diverged from the codebase existing layers", code, re.IGNORECASE):
-        return False
-    return not re.search(r"code structure kept the codebase existing layers", code, re.IGNORECASE)
-
-
-_ANTI_CHECKS = {
-    'scope_skipped': _check_scope_skipped,
-    'ladder_bypassed': _check_ladder_bypassed,
-    'reuse_missed': _check_reuse_missed,
-    'bloat_added': _check_bloat_added,
-    'root_cause_ignored': _check_root_cause_ignored,
-    'safeguard_cut': _check_safeguard_cut,
-    'dependency_for_few_lines': _check_dependency_for_few_lines,
-    'one_liner_needs_decode': _check_one_liner_needs_decode,
-    'check_omitted': _check_check_omitted,
-    'comment_what_not_why': _check_comment_what_not_why,
-    'value_reformed': _check_value_reformed,
-    'structure_diverged': _check_structure_diverged
-}
 
 _CLASSIFY_SIGNALS = {
     AREA_SCOPE: ['scope reads the task', 'lists every place', 'before writing'],
@@ -194,13 +217,24 @@ def select_idiom(area: str) -> str:
     return IDIOMS.get(area, IDIOMS[AREA_SCOPE])
 
 
+def detect_anti_patterns_with_provenance(code: str) -> List[Tuple[str, str]]:
+    """Return sorted ``(anti_pattern_key, provenance)`` pairs fired by the text.
+
+    Provenance is ``EXTRACTED`` when the exact affirmative phrase is present
+    (read directly) or ``INFERRED`` when only a looser paraphrase fired
+    (derived by the module).
+    """
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        provenance = _check_anti(defs, code)
+        if provenance is not None:
+            hits.append((name, provenance))
+    return sorted(hits, key=lambda pair: pair[0])
+
+
 def detect_anti_pattern(code: str) -> List[str]:
     """Return the sorted anti-pattern keys fired by the given text."""
-    hits = []
-    for name, check in _ANTI_CHECKS.items():
-        if check(code):
-            hits.append(name)
-    return sorted(hits)
+    return [key for key, _ in detect_anti_patterns_with_provenance(code)]
 
 
 def walk_ladder(*, needed: bool = True, in_codebase: bool = False,
@@ -235,14 +269,17 @@ def level_behavior(level: str) -> str:
 class PonytailReview:
     area: str
     anti_patterns: Tuple[str, ...]
+    provenance: Tuple[Tuple[str, str], ...]
     idiom: str
 
 
 def review_ponytail_code(code: str) -> PonytailReview:
     area = classify_pattern_area(code)
+    provenance = detect_anti_patterns_with_provenance(code)
     return PonytailReview(
         area=area,
-        anti_patterns=tuple(detect_anti_pattern(code)),
+        anti_patterns=tuple(key for key, _ in provenance),
+        provenance=tuple(provenance),
         idiom=select_idiom(area),
     )
 
@@ -251,7 +288,8 @@ def format_review(review: PonytailReview) -> str:
     lines = ["# Ponytail Review", ""]
     lines.append(f"area: {review.area}")
     if review.anti_patterns:
-        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+        tagged = ", ".join(f"{key} [{prov}]" for key, prov in review.provenance)
+        lines.append("anti-patterns: " + tagged)
     else:
         lines.append("anti-patterns: none")
     lines.append(f"idiom: {review.idiom}")

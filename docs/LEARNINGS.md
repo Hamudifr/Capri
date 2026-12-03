@@ -8263,3 +8263,28 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 2. **Encode domain rules as ordered data + an executable selector.** A ladder is more useful as inspectable `LADDER_RUNGS` plus a deterministic `walk_ladder()` than as prose. The data is the source of truth; the selector is the rule.
 
 **Status:** Complete — S754 deepened: 12 anti-patterns, decision-ladder encoding, levels; 27/27 tests, registry 412, docs (CAPABILITIES.md S754 + Batch 23, LEARNINGS.md LL-240).
+
+## LL-241 — Batch 24 (S754): Adopting Graphify's Provenance Discipline
+
+**Date:** 2026-11-26
+**Batch:** 24 — S754 Ponytail provenance extension, adopting one idea from Graphify-Labs/graphify.
+
+**Scope:** Assessed Graphify-Labs/graphify (Apache-2.0, an executable Python CLI that parses codebases into a queryable knowledge graph via tree-sitter). Declined to adapt it as a full pattern module: its reusable substance is the **engine** (AST parsing, Leiden communities, graph traversal), not a review/classification heuristic — it doesn't decompose into the 6-area/6-idiom/6-anti-pattern/CONCERNS shape. But one of its core ideas is a *discipline* that fits Capri cleanly: the **EXTRACTED vs INFERRED edge-provenance tagging** — every connection is tagged whether it was read directly from the source (EXTRACTED) or resolved/inferred by the tool (INFERRED), so a consumer knows what was observed vs. derived. Folded that discipline into the Ponytail module's anti-pattern detection.
+
+### Observations
+
+1. **Provenance tagging maps naturally onto anti-pattern detection.** Each anti-pattern now carries two affirmative regexes: an exact phrase (EXTRACTED — the trigger is literally present in the input) and a looser paraphrase (INFERRED — the module infers the anti-pattern from a paraphrase). The guard suppresses both. This turns a binary "did it fire?" into "did it fire, and on what evidence?" — directly usable by a review consumer to gauge confidence in each finding.
+
+2. **The data-driven `_ANTI_DEFS` structure made provenance cheap to add.** Refactoring the 12 per-anti `_check_*` functions into a single `_ANTI_DEFS` dict (description, affirm, inferred, guard) plus one `_check_anti()` removes the 12-way duplication and lets the two-tier check live in one place. This is the same "ordered data + executable selector" pattern from LL-240, applied to the anti-pattern layer.
+
+3. **Backward compatibility was preserved by keeping the public surface stable.** `detect_anti_pattern(code)` still returns just the keys; `PonytailReview.anti_patterns` is still the key tuple. Provenance is additive (`detect_anti_patterns_with_provenance`, `PonytailReview.provenance`, tag rendering in `format_review`). Existing callers and tests don't break — the new dimension is opt-in.
+
+4. **The guard must suppress *both* tiers.** A subtle correctness point: when the positive restatement (guard) is present, neither the EXTRACTED nor the INFERRED path should fire. `_check_anti` checks the guard first and short-circuits, so a codebase that both mentions the paraphrase and affirms the positive case is correctly clean. The test `test_guard_suppresses_inferred_hit` pins this.
+
+### Lessons
+
+1. **When a tool is declined as a module, harvest its *disciplines*, not its engine.** Graphify's tree-sitter engine doesn't fit Capri, but its provenance tagging discipline does — and transplanting a discipline is far lighter than adapting a tool. Assess repos for reusable *principles* as well as reusable *patterns*.
+
+2. **Two-tier affirmative detection gives every finding a confidence signal.** EXTRACTED = high confidence (exact evidence), INFERRED = lower confidence (inferred from paraphrase). This is a general improvement to the review output: it tells the consumer what was directly observed vs. derived, the same way Graphify tags its graph edges.
+
+**Status:** Complete — S754 provenance tagging: 12 anti-patterns each EXTRACTED/INFERRED-tagged, 38/38 tests, registry 412, docs (CAPABILITIES.md S754 + Batch 24, LEARNINGS.md LL-241).

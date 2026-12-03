@@ -71,6 +71,7 @@ def test_review_is_frozen_dataclass():
     review = m.review_ponytail_code('Read the task and list every place the change must reach before writing code; Walk the decision ladder and take the first rung that fully works; Reuse the codebase, standard library, platform, or installed dependency before writing new; Strip unrequested abstraction and boilerplate so deletion beats addition; Fix the root cause once, handle edge cases, and leave a small test for non-trivial logic; Never cut trust-boundary validation, error handling, security, or accessibility')
     assert review.area == m.classify_pattern_area('Read the task and list every place the change must reach before writing code; Walk the decision ladder and take the first rung that fully works; Reuse the codebase, standard library, platform, or installed dependency before writing new; Strip unrequested abstraction and boilerplate so deletion beats addition; Fix the root cause once, handle edge cases, and leave a small test for non-trivial logic; Never cut trust-boundary validation, error handling, security, or accessibility')
     assert review.anti_patterns == ()
+    assert review.provenance == ()
     assert review.idiom == m.select_idiom(review.area)
     assert review.area in m.PATTERN_AREAS
     with pytest.raises(Exception):
@@ -134,3 +135,75 @@ def test_level_behavior_by_level():
 def test_level_behavior_defaults_to_full():
     assert m.level_behavior('nonsense') == m.LEVELS['full']
     assert m.level_behavior('') == m.LEVELS['full']
+
+
+def test_provenance_constants():
+    assert m.EXTRACTED == "EXTRACTED"
+    assert m.INFERRED == "INFERRED"
+    assert m.EXTRACTED != m.INFERRED
+
+
+def test_extracted_tagged_when_exact_affirmative_present():
+    # The exact affirmative phrase is present -> EXTRACTED.
+    hits = m.detect_anti_patterns_with_provenance('change written without listing every place it must reach')
+    assert hits == [('scope_skipped', m.EXTRACTED)]
+
+
+def test_inferred_tagged_when_only_paraphrase_present():
+    # A looser paraphrase fires, but the exact affirmative is absent -> INFERRED.
+    hits = m.detect_anti_patterns_with_provenance('the change proceeded without first mapping its full reach')
+    assert hits == [('scope_skipped', m.INFERRED)]
+
+
+def test_inferred_tagged_for_ladder_bypass_paraphrase():
+    hits = m.detect_anti_patterns_with_provenance('wrote new code before checking what already exists')
+    assert hits == [('ladder_bypassed', m.INFERRED)]
+
+
+def test_inferred_tagged_for_safeguard_cut_paraphrase():
+    hits = m.detect_anti_patterns_with_provenance('dropped validation or security to shrink the code')
+    assert hits == [('safeguard_cut', m.INFERRED)]
+
+
+def test_inferred_tagged_for_check_omitted_paraphrase():
+    hits = m.detect_anti_patterns_with_provenance('new logic added with no test or self-check')
+    assert hits == [('check_omitted', m.INFERRED)]
+
+
+def test_guard_suppresses_inferred_hit():
+    # The inferred paraphrase is present, but the guard (positive restatement)
+    # is also present -> suppressed, no hit at all.
+    code = 'the change proceeded without first mapping its full reach, change written after listing every place it must reach'
+    assert m.detect_anti_patterns_with_provenance(code) == []
+
+
+def test_extracted_takes_priority_over_inferred():
+    # When both the exact affirmative and a paraphrase are present, the
+    # EXTRACTED path wins (it is checked first).
+    code = 'change written without listing every place it must reach and the change proceeded without first mapping its full reach'
+    hits = m.detect_anti_patterns_with_provenance(code)
+    assert hits == [('scope_skipped', m.EXTRACTED)]
+
+
+def test_provenance_pairs_align_with_anti_pattern_keys():
+    code = " ".join(['change written without listing every place it must reach', 'the change proceeded without first mapping its full reach'])
+    hits = m.detect_anti_patterns_with_provenance(code)
+    keys = [k for k, _ in hits]
+    assert keys == m.detect_anti_pattern(code)
+    for key, prov in hits:
+        assert prov in (m.EXTRACTED, m.INFERRED)
+        assert key in m.ANTI_PATTERNS
+
+
+def test_format_review_renders_provenance_tags():
+    code = 'change written without listing every place it must reach; the change proceeded without first mapping its full reach'
+    review = m.review_ponytail_code(code)
+    out = m.format_review(review)
+    assert "scope_skipped [EXTRACTED]" in out
+
+
+def test_format_review_renders_inferred_tag():
+    code = 'the change proceeded without first mapping its full reach'
+    review = m.review_ponytail_code(code)
+    out = m.format_review(review)
+    assert "scope_skipped [INFERRED]" in out

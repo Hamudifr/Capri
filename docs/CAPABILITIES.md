@@ -8925,7 +8925,7 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 
 ### Ponytail (S754)
 **Module:** `ponytail_patterns` — **Domain:** Engineering
-**Description:** ponytail_patterns core: Lazy senior dev mode: the smallest complete change that fully solves the task, walking the reuse ladder and never cutting validation, security, or accessibility. classifies a concern into a pattern area, selects the recommended technique, detects 12 documented anti-patterns, walks the 6-rung decision ladder, resolves the lite/full/ultra level, and renders a deterministic review. (Extended: 6→12 anti-patterns, decision-ladder encoding, levels.)
+**Description:** ponytail_patterns core: Lazy senior dev mode: the smallest complete change that fully solves the task, walking the reuse ladder and never cutting validation, security, or accessibility. classifies a concern into a pattern area, selects the recommended technique, detects 12 documented anti-patterns each tagged EXTRACTED or INFERRED provenance, walks the 6-rung decision ladder, resolves the lite/full/ultra level, and renders a deterministic review. (Extended: 6→12 anti-patterns, decision-ladder encoding, levels, Graphify-style provenance tagging.)
 
 ## Batch 22 Summary (S754)
 
@@ -8950,3 +8950,15 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Registry:** unchanged at 412 (same module, same entry).
 
 **Docs:** this batch's S754 description refreshed above; `docs/LEARNINGS.md` LL-240.
+
+## Batch 24 Summary (S754 provenance extension)
+
+**Scope:** adopted one idea from Graphify-Labs/graphify (assessed, declined as a full module — it's an executable tree-sitter graph engine, not a review/classification pattern) but kept its **EXTRACTED/INFERRED edge-provenance discipline** and folded it into the Ponytail module's anti-pattern detection.
+
+**Modules:** `ponytail_patterns.py` refactored to a data-driven anti-pattern layer (`_ANTI_DEFS`) carrying both an exact affirmative (EXTRACTED path) and a looser paraphrase (INFERRED path) per anti-pattern, plus a guard that suppresses both. New: `EXTRACTED`/`INFERRED` constants, `detect_anti_patterns_with_provenance(code)`, and `PonytailReview.provenance`. `detect_anti_pattern` and `format_review` remain backward-compatible.
+
+**Tests:** `tests/test_ponytail_patterns.py` 27 → **38/38 PASS** (provenance constants, EXTRACTED vs INFERRED tagging, guard suppression, extracted-over-inferred priority, alignment with key set, tag rendering).
+
+**Registry:** unchanged at 412 (same module, same entry).
+
+**Docs:** this batch's S754 description refreshed above; `docs/LEARNINGS.md` LL-241.
