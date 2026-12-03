@@ -6248,3 +6248,113 @@ run integrity.
 - **`review_codebase_onboarding_code(code)`** -> frozen `CodebaseOnboardingReview`; **`format_review(review)`** renders it.
 
 - Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 395 tests total for this batch; full suite 12091, 120F/9E, zero regressions from these modules. Committed this turn.
+
+## S502 - Continuous Agent Loop (capri_runtime/continuous_agent_loop_patterns.py)
+- **`classify_pattern_area(concern)`** -> loop area (loop selection, combined stack, failure modes, recovery, quality gates, eval loop).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (loop churn, same-root-cause retries, merge-queue stall, cost drift, missing recovery, gate bypass).
+- **`review_continuous_agent_loop_code(code)`** -> frozen `ContinuousAgentLoopReview`; **`format_review(review)`** renders it.
+
+## S503 - Continuous Learning (capri_runtime/continuous_learning_patterns.py)
+- **`classify_pattern_area(concern)`** -> learning area (session evaluation, pattern detection, skill extraction, hook setup, threshold config, delivery gate).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (deprecated v1, missing threshold, auto approve, unbounded extraction, hook loop, stale learned).
+- **`review_continuous_learning_code(code)`** -> frozen `ContinuousLearningReview`; **`format_review(review)`** renders it.
+
+## S504 - Continuous Learning v2 (capri_runtime/continuous_learning_v2_patterns.py)
+- **`classify_pattern_area(concern)`** -> learning area (instinct model, observation hooks, project scope, confidence scoring, evolution, promotion).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (global-only storage, no confidence, no scope isolation, hook duplication, stale instincts, over-promotion, no evidence).
+- **`review_continuous_learning_v2_code(code)`** -> frozen `ContinuousLearningV2Review`; **`format_review(review)`** renders it.
+
+## S505 - Loop Design Check (capri_runtime/loop_design_check_patterns.py)
+- **`classify_pattern_area(concern)`** -> design area (build gate, decidable goal, loop type, skeleton, damping, landing stages, failure review).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (vague goal, self judging, no damping, wrong loop type, skip hand-run, acceptance editing, no boundaries).
+- **`review_loop_design_check_code(code)`** -> frozen `LoopDesignCheckReview`; **`format_review(review)`** renders it.
+
+## S506 - Operator Approval Loop (capri_runtime/operator_approval_loop_patterns.py)
+- **`classify_pattern_area(concern)`** -> contract area (approval contract, baseline gate, epoch validation, dispatch flow, claim lifecycle, snapshot drift).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (unsigned contract, force stamp, stale epoch, replayed claim, drifted snapshot, unavailable completion, auto send).
+- **`review_operator_approval_loop_code(code)`** -> frozen `OperatorApprovalLoopReview`; **`format_review(review)`** renders it.
+
+## S507 - Orchestrate Add Feature (capri_runtime/orch_add_feature_patterns.py)
+- **`classify_pattern_area(concern)`** -> phase area (phase mask, human gates, tdd-first, gap intake, feature output, commit gate).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (skipped gate1, pre-impl commit, missing tdd, skipped research, stale plan, unscoped phases).
+- **`review_orch_add_feature_code(code)`** -> frozen `OrchAddFeatureReview`; **`format_review(review)`** renders it.
+
+## S508 - Orchestrate Build MVP (capri_runtime/orch_build_mvp_patterns.py)
+- **`classify_pattern_area(concern)`** -> build area (spec intake, vertical slices, gan harness, human gates, feat commits, eval mode).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (breadth-first slices, skipped spec read, missing gan harness, skipped gate1, bad eval mode, commit before gate2).
+- **`review_orch_build_mvp_code(code)`** -> frozen `OrchBuildMvpReview`; **`format_review(review)`** renders it.
+
+## S509 - Orchestrate Change Feature (capri_runtime/orch_change_feature_patterns.py)
+- **`classify_pattern_area(concern)`** -> change area (test-first move, phase mask, size floor, distinct from siblings, human gates, security review).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (test after change, treated as fix, treated as add, heavy plan, skipped security, unscoped change, broken claim).
+- **`review_orch_change_feature_code(code)`** -> frozen `OrchChangeFeatureReview`; **`format_review(review)`** renders it.
+
+## S510 - Orchestrate Fix Defect (capri_runtime/orch_fix_defect_patterns.py)
+- **`classify_pattern_area(concern)`** -> fix area (reproduce first, phase mask, root-cause scope, distinct from siblings, human gates, regression test, security review).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (fix without repro, unscoped root cause, treated as change, missing regression, skipped review, oversized fix, missed security).
+- **`review_orch_fix_defect_code(code)`** -> frozen `OrchFixDefectReview`; **`format_review(review)`** renders it.
+
+## S511 - Orchestrate Pipeline (capri_runtime/orch_pipeline_patterns.py)
+- **`classify_pattern_area(concern)`** -> pipeline area (phase flow, size classifier, human gates, agent map, security trigger, handoff artifacts, conventional commits).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (skipped gate, no size classifier, unbounded scope, skipped security, hand-rolled phases, missing handoff, bad commits).
+- **`review_orch_pipeline_code(code)`** -> frozen `OrchPipelineReview`; **`format_review(review)`** renders it.
+
+## S512 - Orchestrate Refine Code (capri_runtime/orch_refine_code_patterns.py)
+- **`classify_pattern_area(concern)`** -> refine area (green first, phase mask, behavior preserved, small steps, human gates, refactor commits).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (behavior change, red before start, no characterization, one big step, behavior adding, non-refactor commit, skipped gates).
+- **`review_orch_refine_code_code(code)`** -> frozen `OrchRefineCodeReview`; **`format_review(review)`** renders it.
+
+## S513 - Team Agent Orchestration (capri_runtime/team_agent_orchestration_patterns.py)
+- **`classify_pattern_area(concern)`** -> orchestration area (teammate contract, agent kanban, orchestration flow, control pane, merge gates, product artifact).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (agent soup, invisible work, board theater, overlapping writes, no product, missing merge gate, no control pane, no skill promotion).
+- **`review_team_agent_orchestration_code(code)`** -> frozen `TeamAgentOrchestrationReview`; **`format_review(review)`** renders it.
+
+## S514 - Dev Team (capri_runtime/dev_team_patterns.py)
+- **`classify_pattern_area(concern)`** -> persona area (preset roles, parallel launch, bounded context, synthesis, analysis-only, guardrails).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (sequential personas, raw context file, missing synthesis, stateful personas, unbounded prompt, code review use, missing guardrails).
+- **`review_dev_team_code(code)`** -> frozen `DevTeamReview`; **`format_review(review)`** renders it.
+
+## S515 - DevFleet (capri_runtime/devfleet_patterns.py)
+- **`classify_pattern_area(concern)`** -> fleet area (plan approval, mission dag, dispatch chain, worktree isolation, monitoring, structured reports).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (dispatch no plan, circular dag, no worktree, missing reports, blocking wait, draft missions, untrusted mcp).
+- **`review_devfleet_code(code)`** -> frozen `DevFleetReview`; **`format_review(review)`** renders it.
+
+## S516 - NanoClaw REPL (capri_runtime/nanoclaw_repl_patterns.py)
+- **`classify_pattern_area(concern)`** -> repl area (zero dependencies, markdown database, slash commands, session lifecycle, compaction, export).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (external dependency, broken markdown, non-deterministic, no compact, no branch, state loss, no export).
+- **`review_nanoclaw_repl_code(code)`** -> frozen `NanoClawReplReview`; **`format_review(review)`** renders it.
+
+## S517 - Ralphinho RFC Pipeline (capri_runtime/ralphinho_rfc_pipeline_patterns.py)
+- **`classify_pattern_area(concern)`** -> pipeline area (dag decomposition, unit specs, quality pipeline, merge queue, rebase branches, stall recovery, final verification).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (merged bad deps, stale branch, skipped integration, no acceptance, no rollback, stall ignored, no final verify).
+- **`review_ralphinho_rfc_pipeline_code(code)`** -> frozen `RalphinhoRfcPipelineReview`; **`format_review(review)`** renders it.
+
+## S518 - MLE Workflow (capri_runtime/mle_workflow_patterns.py)
+- **`classify_pattern_area(concern)`** -> MLE area (data contract, reproducible training, model evaluation, deployment, monitoring, rollback, scope calibration).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (notebook only, missing contract, no rollback, no monitoring, leakage unchecked, baseline skipped, heavy mlops, unexplicit assumptions).
+- **`review_mle_workflow_code(code)`** -> frozen `MleWorkflowReview`; **`format_review(review)`** renders it.
+
+## S519 - Project Flow Ops (capri_runtime/project_flow_ops_patterns.py)
+- **`classify_pattern_area(concern)`** -> ops area (public surface, internal lane, classification, linear decision, consistency, review rules, output format).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (merge from title, ci red ignored, mechanical mirror, external not rebuilt, blocker hidden, unclassified, inconsistent).
+- **`review_project_flow_ops_code(code)`** -> frozen `ProjectFlowOpsReview`; **`format_review(review)`** renders it.
+
+- Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 620 tests total for this batch; full suite 12711, 120F/9E, zero regressions from these modules. Committed `a59dfb0`.

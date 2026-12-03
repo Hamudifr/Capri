@@ -7734,3 +7734,48 @@ were asserting the label. Updated the assertions to use the area constants.
 Probe 0/0 (classify self-consistency + anti-pattern smoke). 16 pytest suites, 395 tests PASS.
 Registry 218 -> 234. Full suite 12091 passed, 120F/9E baseline, zero regressions from these
 modules. Committed `c3aefb6`.
+
+## LL-226 - Batch 9: agent-loop / continuous-learning / orchestration ECC skills (S502-S519)
+
+Eighteen skills adopted in one large batch, continuing the user's standing directive to adopt
+larger batches at once. Cluster: continuous-agent-loop, continuous-learning, continuous-learning-v2,
+loop-design-check, operator-approval-loop, orch-add-feature, orch-build-mvp, orch-change-feature,
+orch-fix-defect, orch-pipeline, orch-refine-code, team-agent-orchestration, dev-team, devfleet,
+nanoclaw-repl, ralphinho-rfc-pipeline, mle-workflow, project-flow-ops.
+
+### Systematic NOT-clause self-matching (the dominant failure class this batch)
+Ninety-one of the initial 620 tests failed for one root cause: the anti-pattern check's NOT-clause
+(the "protection" regex) contained a word or phrase that also appeared inside the anti-pattern
+signal text itself, so the predicate could never fire. Examples: `with.*owner` matched "with no
+owner"; `with.*evidence` matched "with no evidence"; `bound.*scope` matched inside "unbounded";
+`resolved.*deps` matched inside "unresolved"; `hide` failed to match "hidden"; `works` matched
+inside "works but broken". The fix applied across all 18 modules: the NOT-clause must require an
+**affirmative construction** (with X / X ran / X added / X present / X defined) and use word
+boundaries (`\b`) so a negated phrase cannot satisfy it. Signal regexes were also broadened where
+the test phrase used a different word form than the SKILL.md wording (e.g. "without signature"
+needed an explicit `without.*signature` alternative; "globally only" needed `global\w*\s*only`).
+
+### Classify ordering collisions (2)
+- `orch_build_mvp`: "human gates slice plan" matched AREA_SLICES' "slice plan" before AREA_GATES.
+  Removed the bare "slice plan" signal from AREA_SLICES and moved AREA_GATES ahead of AREA_SLICES.
+- `project_flow_ops`: "consistency github and linear" matched AREA_PUBLIC's "github" before
+  AREA_CONSISTENCY; "linear decision warranted" matched AREA_INTERNAL's bare "linear". Moved
+  AREA_CONSISTENCY and AREA_LINEAR ahead and narrowed AREA_INTERNAL's signals to
+  "internal lane / internal execution / internal truth".
+
+### Guard clauses too narrow (2)
+- `continuous_learning_v2.no_scope_isolation`: the context guard `(instinct|learned)` never matched
+  the smoke phrase "cross-project contamination with no isolation"; broadened to
+  `(instinct|learned|storage|scope|project)`.
+- `orch_fix_defect.treated_as_change`: the guard `(fix|defect)` never matched "treat as change,
+  behavior different not broken"; broadened to `(fix|defect|treat|behavior)`.
+
+### First-guard gaps in signal phrases
+Several checks required a domain word in the first guard that the test phrase lacked (e.g.
+`orch_add_feature.pre_impl_commit` needed "commit" in its guard; `orch_build_mvp.missing_gan_harness`
+needed "hand-roll/gan"; `orch_refine_code.red_before_start` needed the "tests red" form). Broadened
+each first guard to include the word actually present in the anti-pattern description.
+
+Probe 0/0 (classify self-consistency + anti-pattern smoke). 18 pytest suites, 620 tests PASS.
+Registry 234 -> 252. Full suite 12711 passed, 120F/9E baseline, zero regressions from these
+modules. Committed `a59dfb0`.
