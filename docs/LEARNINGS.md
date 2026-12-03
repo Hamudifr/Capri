@@ -8823,3 +8823,31 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Ground truth calibrates the score.** `ground_truth_decision()` and `ground_truth_absent` capture that a metric needing ground truth is uncalibrated without it. This mirrors DSPy's metric denominator discipline (S766) and the memory-competition guard that published scores must be calibrated to the actual dataset.
 
 **Status:** Complete — S779 Ragas (6 areas + 6 distillations, 27/27 tests); registry 468 → 469; source `skills/ragas/`; docs (CAPABILITIES.md S779 + Batch 50, LEARNINGS.md LL-268). **The Evaluation layer is complete.** The expanded research programme continues with the Interoperability layer (A2A, Playwright MCP/CLI).
+
+## LL-269 — Batch 51 (S780): A2A and the Host-Enforced Trust Boundary
+
+**What was done:** Deep-dived the **Agent2Agent (A2A) Protocol** — an open protocol enabling communication and interoperability between opaque agentic applications — as the first repo of the **Interoperability** layer of the expanded Capri capability-research programme.
+
+**The module:** `a2a_patterns.py` (S780) — 6 areas (tasks, messages, cards, capabilities, security, trust), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `task_state_decision()` (submitted/working/input_required/completed/failed/canceled/rejected/auth_required), `message_role_decision()` (user/agent), `agent_card_decision()`, `capability_decision()` (streaming/push_notification/stateful/skill), `security_scheme_decision()`, `trust_decision()`. 25/25 tests. Registry 469 → 470.
+
+**Key takeaways:**
+
+1. **The task is the unit of collaboration.** A2A's discipline is modeling agent-to-agent work as a task with a tracked lifecycle state (submitted → working → completed/failed). `task_state_decision()` and `task_untracked` capture that progress is only observable with an explicit state — the same lifecycle-discipline as Letta's revisions (S761).
+2. **The agent card is the discovery contract.** `agent_card_decision()` and `card_unadvertised`/`capability_undeclared` capture that peers can only route work to an agent that advertises its identity and capabilities through a card.
+3. **Trust is host-enforced, not protocol-enforced.** `trust_decision()` and `trust_unbounded` encode the critical constraint: A2A standardizes communication but does **not** provide authorization, revocation or trust — those remain host-enforced. This is the explicit security boundary the user flagged, and the module bakes it in.
+
+**Status:** Complete — S780 A2A (6 areas + 6 distillations, 25/25 tests); registry 469 → 470; source `skills/a2a/`; docs (CAPABILITIES.md S780 + Batch 51, LEARNINGS.md LL-269).
+
+## LL-270 — Batch 51 (S781): Playwright and the Accessibility-Snapshot Discipline
+
+**What was done:** Deep-dived **Microsoft Playwright** — browser automation via the **MCP server** and the **CLI + SKILLS** interface — as the second repo of the **Interoperability** layer.
+
+**The module:** `playwright_patterns.py` (S781) — 6 areas (interface, actions, snapshots, hosts, origins, skills), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `interface_decision()` (mcp/cli), `action_decision()` (navigate/click/fill/evaluate/snapshot), `snapshot_decision()`, `host_allow_decision()`, `origin_boundary_decision()`, `skill_decision()`. 26/26 tests. Registry 470 → 471.
+
+**Key takeaways:**
+
+1. **The interface choice is the central trade-off.** `interface_decision()` captures Playwright's MCP-vs-CLI split: CLI+SKILLS is token-efficient for coding agents, MCP suits persistent-state, rich-introspection loops. `interface_mismatch` guards choosing the wrong one for the need.
+2. **Accessibility snapshots, not screenshots, give determinism.** `snapshot_decision()` and `snapshot_bypassed`/`screenshot_driven` encode that the accessibility tree yields deterministic tool application — the same "deterministic over heuristic" discipline as the distillation pattern modules.
+3. **Origin lists are not security boundaries.** `origin_boundary_decision()` and `origin_as_boundary` capture Playwright's explicit caveat: origin allow/block lists do **not** serve as a security boundary and do not affect redirects. `host_allow_decision()` handles the host allowlist, which is the real restriction. This is the same "do not trust the boundary" discipline as A2A's host-enforced trust (S780).
+
+**Status:** Complete — S781 Playwright (6 areas + 6 distillations, 26/26 tests); registry 470 → 471; source `skills/playwright/`; docs (CAPABILITIES.md S781 + Batch 51, LEARNINGS.md LL-270). The Interoperability layer is at two of three repos (A2A, Playwright; the MCP/CLI distinction is covered; the layer's remaining repos are part of the broader MCP tooling discussion).

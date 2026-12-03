@@ -9360,6 +9360,30 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `ragas_patterns` — **Domain:** Evaluation
 **Description:** ragas_patterns core: Evaluation-layer discipline — objective metrics (faithfulness/answer relevancy/context precision/recall/answer correctness/similarity), LLM-based vs traditional engines, single-turn vs multi-turn metrics, ground-truth calibration, eval datasets, and feedback loops. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 51 Summary (S780–S781: A2A, Playwright — Interoperability layer)
+
+**Scope:** Deep-dived the first two repos of the **Interoperability** layer of the expanded Capri capability-research programme: the **Agent2Agent (A2A) Protocol** (communication and interoperability between opaque agentic applications) and **Microsoft Playwright** (browser automation via the **MCP server** and the **CLI + SKILLS** interface). Their reusable substance is a **interoperability-layer discipline**: A2A's task lifecycle, user/agent messages, agent cards with capabilities, security schemes, and host-enforced trust; Playwright's MCP-vs-CLI interface choice, deterministic accessibility-snapshot browser actions, host allowlists, origin allow/block lists, and CLI skill install. Adapted as S780–S781. **The Evaluation layer is complete (S776–S779); the Interoperability layer begins here.**
+
+**Modules:**
+- **S780 A2A** — `a2a_patterns.py` (new): 6 areas (tasks, messages, cards, capabilities, security, trust), 6 idioms, 6 anti-patterns (task_untracked, message_ungrounded, card_unadvertised, capability_undeclared, security_unhosted, trust_unbounded), distillations `task_state_decision()` (submitted/working/input_required/completed/failed/canceled/rejected/auth_required), `message_role_decision()` (user/agent), `agent_card_decision()`, `capability_decision()` (streaming/push_notification/stateful/skill), `security_scheme_decision()`, `trust_decision()` (host-enforced).
+- **S781 Playwright** — `playwright_patterns.py` (new): 6 areas (interface, actions, snapshots, hosts, origins, skills), 6 idioms, 6 anti-patterns (snapshot_bypassed, screenshot_driven, interface_mismatch, host_unrestricted, origin_as_boundary, skill_uninstalled), distillations `interface_decision()` (mcp/cli), `action_decision()` (navigate/click/fill/evaluate/snapshot), `snapshot_decision()`, `host_allow_decision()`, `origin_boundary_decision()`, `skill_decision()`.
+
+**Tests:** `test_a2a_patterns.py` **25/25**, `test_playwright_patterns.py` **26/26** — all PASS.
+
+**Registry:** `capability_registry.py` 469 → **471** (net-new A2A, Playwright entries).
+
+**Source preserved:** `skills/a2a/` (README spec, types, auth), `skills/playwright/` (README-MCP, README-CLI, cli.js). Verbatim, Apache-2.0. Engines not reproduced.
+
+**Docs:** this batch's S780–S781 sections above; `docs/LEARNINGS.md` LL-269, LL-270.
+
+### A2A (S780)
+**Module:** `a2a_patterns` — **Domain:** Interoperability
+**Description:** a2a_patterns core: Interoperability-layer discipline — task lifecycle states (submitted/working/completed/failed), user/agent messages, agent cards advertising identity and capabilities, capability declarations, security schemes (authentication), and host-enforced trust (A2A does not provide authorization or revocation). classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
+### Playwright (S781)
+**Module:** `playwright_patterns` — **Domain:** Interoperability
+**Description:** playwright_patterns core: Interoperability-layer discipline — MCP vs CLI+SKILLS interface choice, deterministic browser actions (navigate/click/fill/evaluate/snapshot), accessibility-snapshot over screenshots, host allowlists, origin allow/block lists (not a security boundary), and CLI skill install. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

@@ -1,0 +1,313 @@
+"""A2A patterns core (S780).
+
+Deterministic, stdlib-only model of the Agent2Agent (A2A) Protocol — an
+open protocol enabling communication and interoperability between opaque
+agentic applications. Agents communicate via **tasks** and **messages**,
+advertise their **capabilities** through an **agent card**, and secure
+the connection with **security schemes**. The adoptable deterministic
+core is the **classification, idiom selection, anti-pattern detection,
+review, and executable distillation** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (task_untracked, message_ungrounded, card_unadvertised,
+  capability_undeclared, security_unhosted, trust_unbounded);
+* ``task_state_decision(status)`` -> the A2A task state;
+* ``message_role_decision(sender)`` -> the A2A message role;
+* ``agent_card_decision(card_present, capabilities)`` -> the agent-card
+  decision;
+* ``capability_decision(needs)`` -> the capability declaration;
+* ``security_scheme_decision(secured)`` -> the security decision;
+* ``trust_decision(trusted)`` -> the host-trust decision;
+* ``A2AReview`` / ``review_a2a_code(text)`` -> a deterministic review;
+  ``format_review(review)`` renders it.
+
+Note: A2A standardizes communication but does **not** provide
+authorization, revocation or trust guarantees — those remain
+host-enforced.
+
+Grounded in the preserved source (``skills/a2a/``): README (spec),
+types (Task, Message, AgentCard, AgentCapabilities, TaskState, Role),
+auth user. Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+__all__ = [
+    "AREA_TASKS", "AREA_MESSAGES", "AREA_CARDS", "AREA_CAPABILITIES",
+    "AREA_SECURITY", "AREA_TRUST",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "TASK_STATES", "ROLES",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "task_state_decision", "message_role_decision", "agent_card_decision",
+    "capability_decision", "security_scheme_decision", "trust_decision",
+    "A2AReview", "review_a2a_code", "format_review",
+]
+
+AREA_TASKS = "tasks"
+AREA_MESSAGES = "messages"
+AREA_CARDS = "cards"
+AREA_CAPABILITIES = "capabilities"
+AREA_SECURITY = "security"
+AREA_TRUST = "trust"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_TASKS: 'Tasks: the unit of work agents collaborate on, with a lifecycle state (submitted/working/completed/failed)',
+    AREA_MESSAGES: 'Messages: the user/agent exchanges that carry the content of a task',
+    AREA_CARDS: "Cards: the agent card that advertises an agent's identity, provider and capabilities",
+    AREA_CAPABILITIES: 'Capabilities: the skills and interfaces an agent declares it can perform',
+    AREA_SECURITY: 'Security: the security schemes that authenticate the agent-to-agent connection',
+    AREA_TRUST: 'Trust: the host-enforced authorization, revocation and trust guarantees A2A does not provide',
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_TASKS: "Model collaboration as a task with a tracked lifecycle state from submission to completion.",
+    AREA_MESSAGES: "Carry task content as user/agent messages with well-defined parts.",
+    AREA_CARDS: "Advertise each agent through an agent card so peers know its identity and capabilities.",
+    AREA_CAPABILITIES: "Declare the capabilities an agent can perform so peers can route work to it.",
+    AREA_SECURITY: "Secure the connection with a security scheme (authentication) between the agents.",
+    AREA_TRUST: "Keep authorization, revocation and trust host-enforced; A2A standardizes communication, not trust.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "task_untracked": {
+        "description": "A collaboration with no tracked task state, so progress is not observable",
+        "affirm": r"collaboration with no task state|task without a state|untracked task",
+        "guard": r"task with a state|task state tracked|tracked task state",
+    },
+    "message_ungrounded": {
+        "description": "A message with no role or content, so the exchange is ungrounded",
+        "affirm": r"message with no role|message without content|ungrounded message",
+        "guard": r"message with a role|message with content|grounded message",
+    },
+    "card_unadvertised": {
+        "description": "An agent with no agent card, so peers cannot discover its identity",
+        "affirm": r"agent with no card|no agent card|agent not advertised",
+        "guard": r"agent card present|agent advertised|card advertised",
+    },
+    "capability_undeclared": {
+        "description": "An agent that does not declare its capabilities, so peers cannot route work to it",
+        "affirm": r"agent with no declared capabilities|capabilities undeclared|no capability declaration",
+        "guard": r"capabilities declared|capability declared|declared capabilities",
+    },
+    "security_unhosted": {
+        "description": "An agent-to-agent connection with no security scheme, so the connection is unauthenticated",
+        "affirm": r"connection with no security scheme|no security scheme|unsecured agent connection",
+        "guard": r"security scheme present|secured connection|security scheme applied",
+    },
+    "trust_unbounded": {
+        "description": "Trusting A2A to provide authorization, revocation or trust, which it does not",
+        "affirm": r"trusting a2a to authorize|trusting a2a for revocation|a2a provides trust|a2a authorizes the agent",
+        "guard": r"trust host-enforced|authorization host-enforced|host-enforced trust",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+TASK_STATES = (
+    "submitted", "working", "input_required", "completed",
+    "failed", "canceled", "rejected", "auth_required",
+)
+ROLES = ("user", "agent")
+
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_TRUST, ("trust", "authorization", "revocation", "host-enforced", "trust guarantee")),
+    (AREA_SECURITY, ("security scheme", "authenticate", "authentication", "secure the connection", "security requirements")),
+    (AREA_CAPABILITIES, ("capability", "capabilities", "skill", "skills", "interface", "declare")),
+    (AREA_CARDS, ("agent card", "advertise", "discover", "identity", "provider")),
+    (AREA_MESSAGES, ("message", "messages", "parts", "role", "exchange")),
+    (AREA_TASKS, ("task", "tasks", "lifecycle", "state", "collaboration", "work")),
+]
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into an A2A pattern area, most-specific first.
+
+    Defaults to ``tasks`` — the central unit of collaboration — when no
+    keyword matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_TASKS
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_TASKS])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def task_state_decision(status: str) -> Dict[str, object]:
+    """Decide the A2A task state.
+
+    Mirrors A2A's task lifecycle: submitted, working, input_required,
+    completed, failed, canceled, rejected, auth_required.
+
+    Args:
+        status: a task status description.
+
+    Returns:
+        A dict: ``{"state", "terminal", "reason"}``.
+    """
+    s = str(status or "").strip().lower()
+    for state in TASK_STATES:
+        if state in s:
+            return {"state": state,
+                    "terminal": state in ("completed", "failed", "canceled", "rejected"),
+                    "reason": f"task state: {state}"}
+    return {"state": "submitted", "terminal": False,
+            "reason": f"unrecognized status {status!r}; defaulting to submitted"}
+
+
+def message_role_decision(sender: str) -> str:
+    """Decide the A2A message role.
+
+    Mirrors A2A's message roles: ``user`` or ``agent``.
+
+    Args:
+        sender: the message sender.
+
+    Returns:
+        ``"user"`` or ``"agent"``.
+    """
+    s = str(sender or "").strip().lower()
+    if "agent" in s:
+        return "agent"
+    return "user"
+
+
+def agent_card_decision(card_present: bool, capabilities: bool) -> Dict[str, object]:
+    """Decide the A2A agent-card decision.
+
+    Mirrors A2A's agent card: it advertises the agent's identity,
+    provider and capabilities.
+
+    Args:
+        card_present: whether an agent card is present.
+        capabilities: whether capabilities are declared.
+
+    Returns:
+        A dict: ``{"advertised", "reason"}``.
+    """
+    if not card_present:
+        return {"advertised": False,
+                "reason": "no agent card; the agent is not advertised to peers"}
+    if not capabilities:
+        return {"advertised": False,
+                "reason": "agent card present but capabilities are undeclared"}
+    return {"advertised": True,
+            "reason": "agent card present with declared capabilities"}
+
+
+def capability_decision(needs: str) -> Dict[str, object]:
+    """Decide the A2A capability declaration.
+
+    Mirrors A2A's capabilities: an agent declares the skills and
+    interfaces it can perform so peers can route work to it.
+
+    Args:
+        needs: the capability needed.
+
+    Returns:
+        A dict: ``{"declared", "kind", "reason"}``.
+    """
+    n = str(needs or "").strip().lower()
+    if not n:
+        return {"declared": False, "kind": None,
+                "reason": "no capability specified; nothing to declare"}
+    if "stream" in n:
+        kind = "streaming"
+    elif "push" in n or "notification" in n:
+        kind = "push_notification"
+    elif "state" in n:
+        kind = "stateful"
+    else:
+        kind = "skill"
+    return {"declared": True, "kind": kind,
+            "reason": f"capability {kind!r} declared for {needs!r}"}
+
+
+def security_scheme_decision(secured: bool, scheme: str = "") -> Dict[str, object]:
+    """Decide the A2A security-scheme decision.
+
+    Mirrors A2A's security schemes: the connection is authenticated with
+    a security scheme.
+
+    Args:
+        secured: whether a security scheme is applied.
+        scheme: the security scheme name.
+
+    Returns:
+        A dict: ``{"secured", "scheme", "reason"}``.
+    """
+    if not secured:
+        return {"secured": False, "scheme": None,
+                "reason": "no security scheme; the connection is unauthenticated"}
+    return {"secured": True, "scheme": scheme or "default",
+            "reason": f"connection secured with the {scheme or 'default'} security scheme"}
+
+
+def trust_decision(trusted: bool) -> Dict[str, object]:
+    """Decide the A2A host-trust decision.
+
+    A2A standardizes communication but does **not** provide
+    authorization, revocation or trust — those remain host-enforced.
+
+    Args:
+        trusted: whether the trust is host-enforced.
+
+    Returns:
+        A dict: ``{"host_enforced", "reason"}``.
+    """
+    if trusted:
+        return {"host_enforced": True,
+                "reason": "trust, authorization and revocation are host-enforced; A2A is not trusted for them"}
+    return {"host_enforced": False,
+            "reason": "trust not host-enforced; A2A does not provide authorization or revocation"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class A2AReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_a2a_code(text: str) -> A2AReview:
+    """Review an A2A concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return A2AReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: A2AReview) -> str:
+    """Render an A2AReview as a short deterministic report."""
+    lines = [f"A2A review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

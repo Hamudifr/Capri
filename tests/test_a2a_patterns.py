@@ -1,0 +1,127 @@
+"""Tests for the A2A patterns core (S780)."""
+import capri_runtime.a2a_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_TASKS, m.AREA_MESSAGES, m.AREA_CARDS, m.AREA_CAPABILITIES,
+        m.AREA_SECURITY, m.AREA_TRUST,
+    }
+
+
+def test_classify_pattern_area_capabilities():
+    assert m.classify_pattern_area("advertise capabilities in the agent card") == m.AREA_CAPABILITIES
+
+
+def test_classify_pattern_area_trust():
+    assert m.classify_pattern_area("host-enforced trust and authorization") == m.AREA_TRUST
+
+
+def test_classify_pattern_area_tasks_default():
+    assert m.classify_pattern_area("a task lifecycle") == m.AREA_TASKS
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_SECURITY) == m.IDIOMS[m.AREA_SECURITY]
+
+
+def test_detect_anti_pattern_card_unadvertised():
+    hits = m.detect_anti_pattern("an agent with no card")
+    assert "card_unadvertised" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("an agent card present and advertised")
+    assert "card_unadvertised" not in hits
+
+
+def test_detect_anti_pattern_security_unhosted():
+    hits = m.detect_anti_pattern("a connection with no security scheme")
+    assert "security_unhosted" in hits
+
+
+def test_detect_anti_pattern_trust_unbounded():
+    hits = m.detect_anti_pattern("trusting a2a to authorize the agent")
+    assert "trust_unbounded" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "an agent card present with declared capabilities and a security scheme")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_task_state_working():
+    result = m.task_state_decision("working")
+    assert result["state"] == "working" and result["terminal"] is False
+
+
+def test_task_state_completed():
+    result = m.task_state_decision("completed")
+    assert result["state"] == "completed" and result["terminal"] is True
+
+
+def test_task_state_unknown():
+    result = m.task_state_decision("weird")
+    assert result["state"] == "submitted"
+
+
+def test_message_role_agent():
+    assert m.message_role_decision("the agent") == "agent"
+
+
+def test_message_role_user():
+    assert m.message_role_decision("the user") == "user"
+
+
+def test_agent_card_ok():
+    assert m.agent_card_decision(True, True)["advertised"] is True
+
+
+def test_agent_card_missing():
+    assert m.agent_card_decision(False, True)["advertised"] is False
+
+
+def test_agent_card_no_capabilities():
+    assert m.agent_card_decision(True, False)["advertised"] is False
+
+
+def test_capability_skill():
+    result = m.capability_decision("write code")
+    assert result["declared"] is True and result["kind"] == "skill"
+
+
+def test_capability_streaming():
+    result = m.capability_decision("streaming responses")
+    assert result["kind"] == "streaming"
+
+
+def test_security_scheme_ok():
+    result = m.security_scheme_decision(True, "oauth2")
+    assert result["secured"] is True and result["scheme"] == "oauth2"
+
+
+def test_security_scheme_missing():
+    assert m.security_scheme_decision(False)["secured"] is False
+
+
+def test_trust_host_enforced():
+    assert m.trust_decision(True)["host_enforced"] is True
+
+
+def test_trust_not_enforced():
+    assert m.trust_decision(False)["host_enforced"] is False
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_a2a_code("host-enforced trust and authorization")
+    assert review.area == m.AREA_TRUST
+    text = m.format_review(review)
+    assert "trust" in text
+    assert "idiom" in text

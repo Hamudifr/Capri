@@ -1,0 +1,134 @@
+"""Tests for the Playwright patterns core (S781)."""
+import capri_runtime.playwright_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_INTERFACE, m.AREA_ACTIONS, m.AREA_SNAPSHOTS, m.AREA_HOSTS,
+        m.AREA_ORIGINS, m.AREA_SKILLS,
+    }
+
+
+def test_classify_pattern_area_skills():
+    assert m.classify_pattern_area("install skills for the coding agent") == m.AREA_SKILLS
+
+
+def test_classify_pattern_area_hosts():
+    assert m.classify_pattern_area("the host allowlist restricts the browser") == m.AREA_HOSTS
+
+
+def test_classify_pattern_area_actions_default():
+    assert m.classify_pattern_area("a click action") == m.AREA_ACTIONS
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_SNAPSHOTS) == m.IDIOMS[m.AREA_SNAPSHOTS]
+
+
+def test_detect_anti_pattern_snapshot_bypassed():
+    hits = m.detect_anti_pattern("driving the browser from screenshots")
+    assert "snapshot_bypassed" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("a structured accessibility snapshot")
+    assert "snapshot_bypassed" not in hits
+
+
+def test_detect_anti_pattern_origin_as_boundary():
+    hits = m.detect_anti_pattern("treating origins as a security boundary")
+    assert "origin_as_boundary" in hits
+
+
+def test_detect_anti_pattern_host_unrestricted():
+    hits = m.detect_anti_pattern("a browser with no host allowlist")
+    assert "host_unrestricted" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern(
+        "a deterministic accessibility snapshot with a host allowlist and installed skills")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_interface_coding():
+    assert m.interface_decision("high-throughput coding agent") == "cli"
+
+
+def test_interface_introspection():
+    assert m.interface_decision("exploratory introspection loop") == "mcp"
+
+
+def test_action_valid():
+    result = m.action_decision("click")
+    assert result["valid"] is True
+
+
+def test_action_invalid():
+    result = m.action_decision("magic")
+    assert result["valid"] is False
+
+
+def test_snapshot_yes():
+    assert m.snapshot_decision(True)["deterministic"] is True
+
+
+def test_snapshot_no():
+    assert m.snapshot_decision(False)["deterministic"] is False
+
+
+def test_host_allow():
+    result = m.host_allow_decision("example.com", ["example.com"])
+    assert result["allowed"] is True
+
+
+def test_host_deny():
+    result = m.host_allow_decision("evil.com", ["example.com"])
+    assert result["allowed"] is False
+
+
+def test_host_wildcard():
+    result = m.host_allow_decision("any.com", ["*"])
+    assert result["allowed"] is True
+
+
+def test_origin_blocked():
+    result = m.origin_boundary_decision("evil.com", True, True)
+    assert result["decision"] == "blocked"
+
+
+def test_origin_allowed():
+    result = m.origin_boundary_decision("ok.com", True, False)
+    assert result["decision"] == "allowed"
+
+
+def test_origin_default():
+    result = m.origin_boundary_decision("x.com", False, False)
+    assert result["decision"] == "default"
+
+
+def test_origin_not_boundary():
+    result = m.origin_boundary_decision("ok.com", True, False)
+    assert result["boundary"] is False
+
+
+def test_skill_ready():
+    assert m.skill_decision("claude", True)["ready"] is True
+
+
+def test_skill_missing():
+    assert m.skill_decision("claude", False)["ready"] is False
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_playwright_code("install skills for the coding agent")
+    assert review.area == m.AREA_SKILLS
+    text = m.format_review(review)
+    assert "skills" in text
+    assert "idiom" in text
