@@ -1,0 +1,311 @@
+"""Graphiti patterns core (S774).
+
+Deterministic, stdlib-only model of getzep/graphiti — a framework for
+building and querying temporal context graphs for AI agents. The
+adoptable deterministic core is the **classification, idiom
+selection, anti-pattern detection, review, and executable
+distillation** machinery:
+
+* ``PATTERN_AREAS`` / ``classify_pattern_area(concern)`` -> area;
+* ``IDIOMS`` / ``select_idiom(area)`` -> recommended technique;
+* ``ANTI_PATTERNS`` / ``detect_anti_pattern(text)`` -> documented
+  anti-patterns (validity_missing, temporal_ignored, retrieval_single_method,
+  provenance_broken, ontology_untyped, history_discarded);
+* ``node_kind_decision(text)`` -> the node kind (entity / episodic /
+  community / saga);
+* ``edge_validity_decision(fact, valid_at, invalid_at)`` -> the
+  temporal validity window;
+* ``temporal_query_decision(query)`` -> temporal vs current-state
+  query;
+* ``retrieval_reranker_decision(methods)`` -> the reranker (rrf / mmr);
+* ``provenance_decision(fact)`` -> the episode-provenance decision;
+* ``ontology_decision(content)`` -> the custom-type/ontology decision;
+* ``GraphitiReview`` / ``review_graphiti_code(text)`` -> a
+  deterministic review; ``format_review(review)`` renders it.
+
+Grounded in the preserved source (``skills/graphiti/``): nodes.py,
+edges.py, graphiti.py, search/search.py, search/search_config.py,
+README. Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
+
+__all__ = [
+    "AREA_NODES", "AREA_EDGES", "AREA_EPISODES", "AREA_TEMPORALITY",
+    "AREA_RETRIEVAL", "AREA_ONTOLOGY",
+    "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
+    "NODE_KINDS", "RERANKERS",
+    "classify_pattern_area", "select_idiom", "detect_anti_pattern",
+    "node_kind_decision", "edge_validity_decision", "temporal_query_decision",
+    "retrieval_reranker_decision", "provenance_decision", "ontology_decision",
+    "GraphitiReview", "review_graphiti_code", "format_review",
+]
+
+AREA_NODES = "nodes"
+AREA_EDGES = "edges"
+AREA_EPISODES = "episodes"
+AREA_TEMPORALITY = "temporality"
+AREA_RETRIEVAL = "retrieval"
+AREA_ONTOLOGY = "ontology"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_NODES: 'Nodes: EntityNode, EpisodicNode, CommunityNode and SagaNode in the context graph',
+    AREA_EDGES: 'Edges: EntityEdge facts/relationships with temporal validity windows',
+    AREA_EPISODES: 'Episodes: raw ingested data as provenance ground truth for every derived fact',
+    AREA_TEMPORALITY: 'Temporality: validity windows, historical queries, and time-aware fact management',
+    AREA_RETRIEVAL: 'Retrieval: hybrid semantic + keyword + graph traversal with rrf/mmr reranking',
+    AREA_ONTOLOGY: 'Ontology: developer-defined custom entity and edge types via Pydantic models',
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_NODES: "Model the graph with EntityNodes for entities, EpisodicNodes for ingested episodes, CommunityNodes for clusters, and SagaNodes for multi-step narratives.",
+    AREA_EDGES: "Attach a temporal validity window (valid_at/invalid_at) to every edge so facts track when they were and stopped being true.",
+    AREA_EPISODES: "Keep every ingested episode as provenance ground truth so derived facts trace back to source data.",
+    AREA_TEMPORALITY: "Treat facts as time-bound: query current state and historical state separately using validity windows.",
+    AREA_RETRIEVAL: "Run hybrid semantic + keyword + graph retrieval and rerank with rrf or mmr.",
+    AREA_ONTOLOGY: "Define custom entity and edge types with Pydantic models so the graph matches your domain ontology.",
+}
+
+_ANTI_DEFS: Dict[str, Dict[str, str]] = {
+    "validity_missing": {
+        "description": "An edge fact with no temporal validity window, so its time-bound truth is undefined",
+        "affirm": r"edge fact with no validity|fact with no valid_at|edge with no temporal window|fact without a validity window",
+        "guard": r"validity window set|valid_at set|valid_at and invalid_at|temporal window",
+    },
+    "temporal_ignored": {
+        "description": "A historical query answered against current state, ignoring the validity history",
+        "affirm": r"historical query answered against current|ignore the validity history|historical query with no time",
+        "guard": r"time-aware query|validity history|historical validity window",
+    },
+    "retrieval_single_method": {
+        "description": "A retrieval using a single method, missing the hybrid semantic/keyword/graph combination",
+        "affirm": r"retrieval with a single method|only semantic retrieval|only keyword retrieval|single-method retrieval",
+        "guard": r"hybrid retrieval|semantic and keyword|graph traversal|multi-method retrieval",
+    },
+    "provenance_broken": {
+        "description": "A derived fact with no episode provenance, so it cannot be traced to source data",
+        "affirm": r"derived fact with no episode|fact with no provenance|provenance broken|no episode provenance",
+        "guard": r"episode provenance|traces back to an episode|provenance preserved",
+    },
+    "ontology_untyped": {
+        "description": "Graph nodes/edges with no custom type, so the domain ontology is not enforced",
+        "affirm": r"node with no custom type|edge with no custom type|untyped ontology|ontology with no types",
+        "guard": r"custom type defined|pydantic type|ontology typed|custom entity type",
+    },
+    "history_discarded": {
+        "description": "A superseded fact discarded instead of kept with its validity window, losing history",
+        "affirm": r"superseded fact discarded|history discarded|old fact deleted instead of invalidated|discard the old fact",
+        "guard": r"validity window invalidated|history preserved|old fact invalidated",
+    },
+}
+
+ANTI_PATTERNS: Dict[str, str] = {k: v["description"] for k, v in _ANTI_DEFS.items()}
+
+# Concern-keyword sets for classify_pattern_area, most-specific first.
+_AREA_KEYWORDS: List[Tuple[str, Tuple[str, ...]]] = [
+    (AREA_TEMPORALITY, ("temporal", "validity", "valid_at", "invalid_at", "historical", "time-aware", "validity window", "bitemporal")),
+    (AREA_RETRIEVAL, ("retrieval", "rerank", "rrf", "mmr", "hybrid", "semantic search", "keyword search", "graph traversal")),
+    (AREA_ONTOLOGY, ("ontology", "custom type", "pydantic type", "entity type", "edge type", "custom entity", "custom edge")),
+    (AREA_EPISODES, ("episode", "episodic", "provenance", "ground truth", "ingested data", "source data")),
+    (AREA_EDGES, ("edge", "edges", "relationship", "fact", "validity window", "entityedge")),
+    (AREA_NODES, ("node", "nodes", "entitynode", "episodicnode", "communitynode", "saganode", "context graph")),
+]
+
+NODE_KINDS = ("entity", "episodic", "community", "saga")
+RERANKERS = ("rrf", "mmr")
+
+
+def _check_anti(defs: Dict[str, str], text: str) -> bool:
+    """Return True if an anti-pattern fires: affirm matches and guard does not."""
+    if not re.search(defs["affirm"], text, re.IGNORECASE):
+        return False
+    return not re.search(defs["guard"], text, re.IGNORECASE)
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a concern into a Graphiti pattern area.
+
+    Matches the concern against the per-area keyword sets, most-specific
+    first. Defaults to ``nodes`` — the foundational area — when no
+    keyword matches.
+    """
+    s = concern.strip().lower()
+    for area, keywords in _AREA_KEYWORDS:
+        if any(kw in s for kw in keywords):
+            return area
+    return AREA_NODES
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_NODES])
+
+
+def detect_anti_pattern(text: str) -> List[str]:
+    """Return the sorted anti-pattern keys fired by the given text."""
+    hits = []
+    for name, defs in _ANTI_DEFS.items():
+        if _check_anti(defs, text):
+            hits.append(name)
+    return sorted(hits)
+
+
+# --- executable distillations --------------------------------------------
+
+def node_kind_decision(text: str) -> str:
+    """Decide the Graphiti node kind for a graph element.
+
+    Mirrors Graphiti's node types: **entity** (EntityNode — people,
+    products, concepts), **episodic** (EpisodicNode — ingested raw
+    data), **community** (CommunityNode — entity clusters), and
+    **saga** (SagaNode — multi-step narratives).
+
+    Args:
+        text: the graph element or its description.
+
+    Returns:
+        One of ``entity``, ``episodic``, ``community``, ``saga``.
+    """
+    t = str(text or "").strip().lower()
+    if "episode" in t or "ingested" in t or "raw data" in t or "source data" in t:
+        return "episodic"
+    if "community" in t or "cluster" in t or "group" in t:
+        return "community"
+    if "saga" in t or "narrative" in t or "multi-step" in t or "multi step" in t:
+        return "saga"
+    return "entity"
+
+
+def edge_validity_decision(fact: str, valid_at: Optional[str] = None, invalid_at: Optional[str] = None) -> Dict[str, object]:
+    """Decide the temporal validity window for an edge fact.
+
+    Mirrors Graphiti's ``EntityEdge``: every fact carries a
+    ``valid_at`` (when it became true) and an optional ``invalid_at``
+    (when it stopped being true). A fact with no ``valid_at`` has an
+    undefined validity window.
+
+    Args:
+        fact: the edge fact text.
+        valid_at: when the fact became true.
+        invalid_at: when the fact stopped being true.
+
+    Returns:
+        A dict: ``{"has_validity", "valid_at", "invalid_at", "reason"}``.
+    """
+    if not valid_at:
+        return {"has_validity": False, "valid_at": None, "invalid_at": invalid_at,
+                "reason": "fact has no valid_at; its time-bound truth is undefined"}
+    return {"has_validity": True, "valid_at": valid_at, "invalid_at": invalid_at,
+            "reason": "fact has a validity window (valid_at set; invalid_at marks when it stopped)"}
+
+
+def temporal_query_decision(query: str) -> str:
+    """Decide whether a query is temporal (historical) or current-state.
+
+    Mirrors Graphiti's time-aware querying: a query about the past or a
+    specific time is temporal (answered against the validity history);
+    a query about what is true now is current-state.
+
+    Args:
+        query: the query text.
+
+    Returns:
+        ``"temporal"`` or ``"current"``.
+    """
+    q = str(query or "").strip().lower()
+    temporal_markers = ("when", "what was", "what did", "history", "before", "used to",
+                        "as of", "in 20", "last year", "previously", "was true", "prior to")
+    if any(k in q for k in temporal_markers):
+        return "temporal"
+    return "current"
+
+
+def retrieval_reranker_decision(methods: List[str]) -> Dict[str, object]:
+    """Decide the reranker for hybrid Graphiti retrieval.
+
+    Mirrors Graphiti's search config: results from multiple methods are
+    reranked with **rrf** (reciprocal rank fusion, the default) or
+    **mmr** (maximal marginal relevance, with a diversity lambda). A
+    single method needs no reranking.
+
+    Args:
+        methods: the retrieval methods that produced results.
+
+    Returns:
+        A dict: ``{"reranker", "reason"}``.
+    """
+    strats = [s for s in (methods or []) if s]
+    if len(strats) <= 1:
+        return {"reranker": None, "reason": "single retrieval method; no reranking needed"}
+    return {"reranker": "rrf", "reason": f"{len(strats)} methods; rerank with rrf (reciprocal rank fusion) by default"}
+
+
+def provenance_decision(fact: str) -> Dict[str, object]:
+    """Decide the episode-provenance action for a fact.
+
+    Mirrors Graphiti's episodes: every derived fact must trace back to
+    its ingested episode (ground truth). A fact with no episode
+    provenance is broken.
+
+    Args:
+        fact: the derived fact or a description of how it was derived.
+
+    Returns:
+        A dict: ``{"should_trace", "reason"}``.
+    """
+    f = str(fact or "").strip().lower()
+    if not f:
+        return {"should_trace": False, "reason": "empty fact; nothing to trace"}
+    if any(k in f for k in ("derived", "extracted", "inferred", "summarized", "generated", "concluded")):
+        return {"should_trace": True, "reason": "derived fact; trace back to its ingested episode"}
+    return {"should_trace": True, "reason": "fact; record episode provenance for verification"}
+
+
+def ontology_decision(content: str) -> Dict[str, object]:
+    """Decide the custom-type/ontology action for graph elements.
+
+    Mirrors Graphiti's custom types: developer-defined entity and edge
+    types via Pydantic models make the graph match the domain ontology.
+    Untyped elements leave the ontology unenforced.
+
+    Args:
+        content: the graph element content or a description.
+
+    Returns:
+        A dict: ``{"should_type", "reason"}``.
+    """
+    c = str(content or "").strip().lower()
+    if not c:
+        return {"should_type": False, "reason": "empty content; nothing to type"}
+    typed_markers = ("custom type", "pydantic", "entity type", "edge type", "ontology", "model")
+    if any(k in c for k in typed_markers):
+        return {"should_type": True, "reason": "custom type/ontology declared; enforce it via Pydantic models"}
+    return {"should_type": True, "reason": "graph element; define a custom type to match the domain ontology"}
+
+
+# --- review -------------------------------------------------------------
+
+@dataclass(frozen=True)
+class GraphitiReview:
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def review_graphiti_code(text: str) -> GraphitiReview:
+    """Review a Graphiti concern or snippet deterministically."""
+    area = classify_pattern_area(text)
+    anti = tuple(detect_anti_pattern(text))
+    return GraphitiReview(area=area, anti_patterns=anti, idiom=select_idiom(area))
+
+
+def format_review(review: GraphitiReview) -> str:
+    """Render a GraphitiReview as a short deterministic report."""
+    lines = [f"Graphiti review — area: {review.area}"]
+    if review.anti_patterns:
+        lines.append("anti-patterns: " + ", ".join(review.anti_patterns))
+    lines.append(f"idiom: {review.idiom}")
+    return "\n".join(lines)

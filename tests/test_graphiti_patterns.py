@@ -1,0 +1,117 @@
+"""Tests for the Graphiti patterns core (S774)."""
+import capri_runtime.graphiti_patterns as m
+
+
+# --- areas, idioms, anti-patterns ------------------------------------
+
+def test_pattern_areas_complete():
+    assert set(m.PATTERN_AREAS) == {
+        m.AREA_NODES, m.AREA_EDGES, m.AREA_EPISODES,
+        m.AREA_TEMPORALITY, m.AREA_RETRIEVAL, m.AREA_ONTOLOGY,
+    }
+
+
+def test_classify_pattern_area_temporality():
+    assert m.classify_pattern_area("set a validity window for an edge") == m.AREA_TEMPORALITY
+
+
+def test_classify_pattern_area_retrieval():
+    assert m.classify_pattern_area("rerank hybrid retrieval with rrf") == m.AREA_RETRIEVAL
+
+
+def test_classify_pattern_area_episodes():
+    assert m.classify_pattern_area("keep episode provenance for facts") == m.AREA_EPISODES
+
+
+def test_classify_pattern_area_nodes_default():
+    assert m.classify_pattern_area("a context graph node") == m.AREA_NODES
+
+
+def test_select_idiom():
+    assert m.select_idiom(m.AREA_TEMPORALITY) == m.IDIOMS[m.AREA_TEMPORALITY]
+
+
+def test_detect_anti_pattern_validity_missing():
+    hits = m.detect_anti_pattern("an edge fact with no validity window")
+    assert "validity_missing" in hits
+
+
+def test_detect_anti_pattern_suppressed_by_guard():
+    hits = m.detect_anti_pattern("an edge with a validity window (valid_at set)")
+    assert "validity_missing" not in hits
+
+
+def test_detect_anti_pattern_history_discarded():
+    hits = m.detect_anti_pattern("a superseded fact discarded instead of invalidated")
+    assert "history_discarded" in hits
+
+
+def test_detect_anti_pattern_clean():
+    hits = m.detect_anti_pattern("a fact with a validity window, episode provenance, and typed ontology")
+    assert hits == []
+
+
+# --- distillations ----------------------------------------------------
+
+def test_node_kind_entity():
+    assert m.node_kind_decision("a person or product") == "entity"
+
+
+def test_node_kind_episodic():
+    assert m.node_kind_decision("an ingested episode") == "episodic"
+
+
+def test_node_kind_community():
+    assert m.node_kind_decision("a community cluster") == "community"
+
+
+def test_node_kind_saga():
+    assert m.node_kind_decision("a multi-step saga narrative") == "saga"
+
+
+def test_edge_validity_ok():
+    result = m.edge_validity_decision("Kendra loves Adidas", "2026-03", "2026-09")
+    assert result["has_validity"] is True
+
+
+def test_edge_validity_missing():
+    result = m.edge_validity_decision("a fact")
+    assert result["has_validity"] is False
+
+
+def test_temporal_query_temporal():
+    assert m.temporal_query_decision("what was true before 2025") == "temporal"
+
+
+def test_temporal_query_current():
+    assert m.temporal_query_decision("what is true now") == "current"
+
+
+def test_reranker_multi():
+    result = m.retrieval_reranker_decision(["semantic", "keyword", "graph"])
+    assert result["reranker"] == "rrf"
+
+
+def test_reranker_single():
+    result = m.retrieval_reranker_decision(["semantic"])
+    assert result["reranker"] is None
+
+
+def test_provenance_derived():
+    result = m.provenance_decision("a derived fact from summarization")
+    assert result["should_trace"] is True
+
+
+def test_ontology_typed():
+    result = m.ontology_decision("define a custom entity type")
+    assert result["should_type"] is True
+
+
+# --- review -----------------------------------------------------------
+
+def test_review_and_format():
+    review = m.review_graphiti_code("set a validity window for an edge")
+    assert review.area == m.AREA_TEMPORALITY
+    text = m.format_review(review)
+    assert "temporality" in text
+    assert "idiom" in text

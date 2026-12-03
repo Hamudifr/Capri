@@ -9277,6 +9277,24 @@ Each converts "which pattern area/phase/axis applies and what anti-patterns does
 **Module:** `cognee_patterns` — **Domain:** Knowledge
 **Description:** cognee_patterns core: AI memory platform discipline — the remember/cognify/recall/distill operations, text/code/session ingestion paths into a knowledge graph, graph/vector/code retrieval context selection, entity/relationship/chunk extraction, session-distillation curation, and provenance-preserving storage. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
 
+## Batch 47 Summary (S774: Graphiti — Memory layer of the expanded research programme)
+
+**Scope:** Deep-dived **getzep/graphiti** — the temporal context-graph framework — as the third repo of the **Memory** layer of the expanded Capri capability-research programme. Graphiti's reusable substance is a **temporal-knowledge-graph discipline**: Entity/Episodic/Community/Saga nodes, edge facts with `valid_at`/`invalid_at` validity windows, episode provenance as ground truth, time-aware historical-vs-current queries, hybrid semantic+keyword+graph retrieval with rrf/mmr reranking, and custom Pydantic ontology types. Adapted as S774.
+
+**Module:** `graphiti_patterns.py` (new, S774): 6 areas (nodes, edges, episodes, temporality, retrieval, ontology), 6 idioms, 6 anti-patterns (validity_missing, temporal_ignored, retrieval_single_method, provenance_broken, ontology_untyped, history_discarded), 6 classify signals, 6 CONCERNS — plus executable distillations: `node_kind_decision()` (entity/episodic/community/saga), `edge_validity_decision()` (valid_at/invalid_at window), `temporal_query_decision()` (temporal vs current), `retrieval_reranker_decision()` (rrf/mmr), `provenance_decision()` (episode traceability), `ontology_decision()` (custom types).
+
+**Tests:** `test_graphiti_patterns.py` **23/23 PASS**.
+
+**Registry:** `capability_registry.py` 463 → **464** (net-new Graphiti entry).
+
+**Source preserved:** `skills/graphiti/` — nodes.py, edges.py, graphiti.py, search/search.py, search/search_config.py, README (verbatim, Apache-2.0). Engine not reproduced.
+
+**Docs:** this batch's S774 section above; `docs/LEARNINGS.md` LL-263.
+
+### Graphiti (S774)
+**Module:** `graphiti_patterns` — **Domain:** Knowledge
+**Description:** graphiti_patterns core: Temporal context-graph discipline — Entity/Episodic/Community/Saga nodes, edge facts with valid_at/invalid_at validity windows, episode provenance ground truth, time-aware historical vs current-state queries, hybrid semantic+keyword+graph retrieval with rrf/mmr reranking, and custom Pydantic ontology types. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.
+
 ## Batch 35 Summary (All six recommended repos — complete)
 
 **Scope:** The user's "learn everything / every repo / evolve adapt everything" sweep is **complete**. All six recommended repos are now deep-dived and adapted as pattern modules: **LangGraph (S759)** → **AutoGen (S760)** → **Letta (S761)** → **DSPy (S762)** → **OpenHands (S763)**, joining the pre-existing **Inspect AI (S758)**. Together with the earlier pillars (Spec Kit S757 plan, Ponytail S754 execute, Graphify S755 audit), the recommendation now yields a full agent-engineering stack: plan → execute → audit → evaluate → orchestrate → multi-agent → memory → optimize → autonomous coding.

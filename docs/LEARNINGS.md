@@ -8739,3 +8739,17 @@ Full suite 15233 passed, 120F/9E baseline, zero regressions from these modules.
 3. **Distillation gating prevents noise accumulation.** `distillation_decision()` distinguishes reusable lessons from raw transcript noise — the same "curate, don't dump" discipline as Letta's memory budget (S761). Gating writes (distillation, consolidation, retention) on quality signals is a recurring pattern across memory systems.
 
 **Status:** Complete — S773 Cognee (6 areas + 6 distillations, 24/24 tests); registry 462 → 463; source `skills/cognee/`; docs (CAPABILITIES.md S773 + Batch 46, LEARNINGS.md LL-262). The Memory layer continues with Graphiti and Mem0.
+
+## LL-263 — Batch 47 (S774): Graphiti and Temporal-Knowledge-Graph Distillations
+
+**What was done:** Deep-dived **getzep/graphiti** — the temporal context-graph framework — as the third repo of the **Memory** layer of the expanded Capri capability-research programme.
+
+**The module:** `graphiti_patterns.py` (S774) — 6 areas (nodes, edges, episodes, temporality, retrieval, ontology), 6 idioms, 6 anti-patterns (affirm/guard), 6 distillations: `node_kind_decision()` (entity/episodic/community/saga), `edge_validity_decision()` (valid_at/invalid_at window), `temporal_query_decision()` (temporal vs current), `retrieval_reranker_decision()` (rrf/mmr), `provenance_decision()` (episode traceability), `ontology_decision()` (custom types). 23/23 tests. Registry 463 → 464.
+
+**Key takeaways:**
+
+1. **Temporal validity windows are a sharp, novel discipline.** Graphiti's `valid_at`/`invalid_at` edge windows encode "facts are time-bound, and superseded facts are invalidated, not deleted" — a discipline distinct from the static-graph memory systems (Cognee S773, Hindsight S772). The `history_discarded` anti-pattern fires on the silent-deletion failure mode, which is exactly the silent-history-loss class worth encoding.
+2. **Reciprocal rank fusion recurs across the stack.** `retrieval_reranker_decision()` encodes the rrf/mmr merge — the same "merge multiple signal streams" principle as Hindsight's `recall_fusion_decision()` (S772) and DSPy's `metric_score()` max-over-references (S766). RRF is emerging as a cross-cutting retrieval discipline.
+3. **Provenance is now a three-system pattern.** Graphiti's episode provenance (S774), Cognee's derived-fact provenance (S773), and Hindsight's evidence-backed observations (S772) all encode "every derived fact traces to its source." The distillation shape is identical across all three — a strong sign the discipline is foundational, not framework-specific.
+
+**Status:** Complete — S774 Graphiti (6 areas + 6 distillations, 23/23 tests); registry 463 → 464; source `skills/graphiti/`; docs (CAPABILITIES.md S774 + Batch 47, LEARNINGS.md LL-263). The Memory layer continues with Mem0.
