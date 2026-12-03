@@ -6357,4 +6357,124 @@ run integrity.
 - **`detect_anti_pattern(code)`** -> documented anti-patterns (merge from title, ci red ignored, mechanical mirror, external not rebuilt, blocker hidden, unclassified, inconsistent).
 - **`review_project_flow_ops_code(code)`** -> frozen `ProjectFlowOpsReview`; **`format_review(review)`** renders it.
 
-- Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 620 tests total for this batch; full suite 12711, 120F/9E, zero regressions from these modules. Committed `a59dfb0`.
+## S520 - Council (capri_runtime/council_patterns.py)
+- **`classify_pattern_area(concern)`** -> council area (four voices, anti anchoring, synthesis, verdict, persistence, triggers).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (code review use, impl planning use, transcript dump, hidden disagreement, over persist, anchoring, no premise check, no synthesis).
+- **`review_council_code(code)`** -> frozen `CouncilReview`; **`format_review(review)`** renders it.
+
+## S521 - Council Multi Model (capri_runtime/council_multi_model_patterns.py)
+- **`classify_pattern_area(concern)`** -> extension area (activation, transfer consent, review packet, bounded adapter, provider label, absent fallback).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (skipped consent, untrusted blocks, unredacted secrets, missing label, fake review, added voting, broad packet, persist leak).
+- **`review_council_multi_model_code(code)`** -> frozen `CouncilMultiModelReview`; **`format_review(review)`** renders it.
+
+## S522 - Team Builder (capri_runtime/team_builder_patterns.py)
+- **`classify_pattern_area(concern)`** -> builder area (dynamic discovery, domain grouping, selection, parallel dispatch, synthesis, rules).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (hardcoded list, over five, sequential dispatch, no one agent synthesis, TeamCreate misuse, no failure note, static domain guess).
+- **`review_team_builder_code(code)`** -> frozen `TeamBuilderReview`; **`format_review(review)`** renders it.
+
+## S523 - Product Capability (capri_runtime/product_capability_patterns.py)
+- **`classify_pattern_area(concern)`** -> capability area (restate capability, resolve constraints, implementation contract, non goals, open questions, handoff).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (invented truth, blurred promises, smoothed conflict, scattered notes, missing constraints, missing non goals, missing open, no handoff).
+- **`review_product_capability_code(code)`** -> frozen `ProductCapabilityReview`; **`format_review(review)`** renders it.
+
+## S524 - Automation Audit Ops (capri_runtime/automation_audit_ops_patterns.py)
+- **`classify_pattern_area(concern)`** -> audit area (score, classify actions, resolve hotspots, hotspots, retrieval loop, records).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (score without classify, unactionable, no failure handling, every three, skip findings, ignore evidence, no retrieval, double record).
+- **`review_automation_audit_ops_code(code)`** -> frozen `AutomationAuditOpsReview`; **`format_review(review)`** renders it.
+
+## S525 - Cost Tracking (capri_runtime/cost_tracking_patterns.py)
+- **`classify_pattern_area(concern)`** -> cost area (append only log, session detection, latest row per session, per day grouping, period correctness, uncertainty notes).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (sum all rows, missing reset, all zero, no day grouping, wrong period, raw parsing, estimate only, no uncertainty).
+- **`review_cost_tracking_code(code)`** -> frozen `CostTrackingReview`; **`format_review(review)`** renders it.
+
+## S526 - ECC Tools Cost Audit (capri_runtime/ecc_tools_cost_audit_patterns.py)
+- **`classify_pattern_area(concern)`** -> audit area (full path trace, input minimisation, request width, fix selection, duplicate handling, fix priority).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (blind invocation, skip tracing, cost only fix, ignore duplicate, bypass queue, omit root cause, wrong priority, ignore degradation).
+- **`review_ecc_tools_cost_audit_code(code)`** -> frozen `EccToolsCostAuditReview`; **`format_review(review)`** renders it.
+
+## S527 - Dashboard Builder (capri_runtime/dashboard_builder_patterns.py)
+- **`classify_pattern_area(concern)`** -> builder area (operator questions, data sources, panel layout, calculations, self describing, data freshness).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (hardcoded numbers, missing source, magic numbers, raw code block, generic title, wrong period, stale data, no self description).
+- **`review_dashboard_builder_code(code)`** -> frozen `DashboardBuilderReview`; **`format_review(review)`** renders it.
+
+## S528 - GitHub Ops (capri_runtime/github_ops_patterns.py)
+- **`classify_pattern_area(concern)`** -> ops area (triage, hygiene, ci health, releases, security, attribution).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (markdown rendered, blind marking, scripted comment, unsanitized output, disabled permissions, missing destructive, broken pagination, missing attribution).
+- **`review_github_ops_code(code)`** -> frozen `GitHubOpsReview`; **`format_review(review)`** renders it.
+
+## S529 - Google Workspace Ops (capri_runtime/google_workspace_ops_patterns.py)
+- **`classify_pattern_area(concern)`** -> workspace area (find, inspect, understand, edit, clean, scope).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (edits without confirm, no read before edit, title only analysis, raw api edits, missing confirmation, missing dedup, missing cleanup, overreach).
+- **`review_google_workspace_ops_code(code)`** -> frozen `GoogleWorkspaceOpsReview`; **`format_review(review)`** renders it.
+
+## S530 - Messages Ops (capri_runtime/messages_ops_patterns.py)
+- **`classify_pattern_area(concern)`** -> messages area (live search, source evidence, retrieve, resolve, fresh retrieval, attribution).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (guessed content, no source, stale capture, auto reply, snippet only, missing dedup, missing resolution, no update).
+- **`review_messages_ops_code(code)`** -> frozen `MessagesOpsReview`; **`format_review(review)`** renders it.
+
+## S531 - Unified Notifications Ops (capri_runtime/unified_notifications_ops_patterns.py)
+- **`classify_pattern_area(concern)`** -> notification area (severity model, routing rules, deduplication, suppression, quiet hours, auditability).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (one severity, no routing, no dedup, no suppression, no quiet hours, dedup overlong, no audit, no fallback).
+- **`review_unified_notifications_ops_code(code)`** -> frozen `UnifiedNotificationsOpsReview`; **`format_review(review)`** renders it.
+
+## S532 - Production Scheduling (capri_runtime/production_scheduling_patterns.py)
+- **`classify_pattern_area(concern)`** -> scheduling area (toc constraint, drb buffer, smed changeover, oee losses, disruption response, labour constraints).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (utilization maximization, shortest job first, ignore bottleneck, no buffer, ignore changeover, ignore oee, no subordination, reactive reschedule, no disruption plan, ignore labour matrix).
+- **`review_production_scheduling_code(code)`** -> frozen `ProductionSchedulingReview`; **`format_review(review)`** renders it.
+
+## S533 - Skill Stocktake (capri_runtime/skill_stocktake_patterns.py)
+- **`classify_pattern_area(concern)`** -> stocktake area (scan, evaluation, verdict, reason quality, summary table, consolidation).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (skip mtime, blanket verdict, vague reason, no overlap check, stale references, no freshness verify, no usage frequency, origin branching).
+- **`review_skill_stocktake_code(code)`** -> frozen `SkillStocktakeReview`; **`format_review(review)`** renders it.
+
+## S534 - Skill Scout (capri_runtime/skill_scout_patterns.py)
+- **`classify_pattern_area(concern)`** -> scout area (search first, sources, ranking, matching, overlap, decision).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (create first, skip local sources, no ranking, vague match, ignore overlap, no coverage check, over create, no justification).
+- **`review_skill_scout_code(code)`** -> frozen `SkillScoutReview`; **`format_review(review)`** renders it.
+
+## S535 - Skill Host Compat (capri_runtime/skill_host_compat_patterns.py)
+- **`classify_pattern_area(concern)`** -> compat area (frontmatter, field semantics, field types, host rules, validation gate, host matrix).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (no fm check, missing name, missing description, bad field types, unsupported fields, no host rules, copy without validation, stale host matrix).
+- **`review_skill_host_compat_code(code)`** -> frozen `SkillHostCompatReview`; **`format_review(review)`** renders it.
+
+## S536 - Configure ECC (capri_runtime/configure_ecc_patterns.py)
+- **`classify_pattern_area(concern)`** -> setup area (harness detection, routing, setup path, verification, confirmation, harness support).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (skip detection, wrong harness path, manual without wizard, unverified setup, no post verification, mixed harness config, force claude path, skip user confirmation).
+- **`review_configure_ecc_code(code)`** -> frozen `ConfigureEccReview`; **`format_review(review)`** renders it.
+
+## S537 - Plankton Code Quality (capri_runtime/plankton_code_quality_patterns.py)
+- **`classify_pattern_area(concern)`** -> quality area (phase 1 pre write, phase 2 post write, phase 3 full lint, model routing, complexity ratchet, config).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (write first format later, skip lint, no phase 3, no model routing, no ratchet, blanket suppression, unmeasured ceiling, broad no ratchet).
+- **`review_plankton_code_quality_code(code)`** -> frozen `PlanktonCodeQualityReview`; **`format_review(review)`** renders it.
+
+## S538 - CodeHealth MCP (capri_runtime/codehealth_mcp_patterns.py)
+- **`classify_pattern_area(concern)`** -> health area (pre edit review, post change score, commit pr gate, delta check, baseline, unavailable fallback).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (edit first check later, ignore score drop, broad refactor red, invented scores, skipped gate, missing baseline, no delta check, no mcp down).
+- **`review_codehealth_mcp_code(code)`** -> frozen `CodeHealthMcpReview`; **`format_review(review)`** renders it.
+
+## S539 - Platform Factory (capri_runtime/platform_factory_patterns.py)
+- **`classify_pattern_area(concern)`** -> platform area (workflow, freeze gate, verify gate, security, hooks, authorization).
+- **`select_idiom(area)`** -> recommended technique.
+- **`detect_anti_pattern(code)`** -> documented anti-patterns (build before freeze, skip verify, unreviewed plugins, ambiguity bypass, secrets in inputs, unreviewed hook config, hand edited lock, unauthorized launch, no dry run).
+- **`review_platform_factory_code(code)`** -> frozen `PlatformFactoryReview`; **`format_review(review)`** renders it.
+
+- Each converts "which pattern area/phase/axis applies and what anti-patterns does this code have" into computed rule-based decisions. 724 tests total for this batch; full suite 13435, 122F/9E, zero regressions from these modules. Committed `76b0243`.

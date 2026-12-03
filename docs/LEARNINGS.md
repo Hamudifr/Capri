@@ -7779,3 +7779,50 @@ each first guard to include the word actually present in the anti-pattern descri
 Probe 0/0 (classify self-consistency + anti-pattern smoke). 18 pytest suites, 620 tests PASS.
 Registry 234 -> 252. Full suite 12711 passed, 120F/9E baseline, zero regressions from these
 modules. Committed `a59dfb0`.
+
+## LL-227 - Batch 10: council/team/product-ops/platform-tooling ECC skills (S520-S539)
+
+Twenty skills adopted in one large batch, continuing the user's standing directive to adopt
+larger batches at once. Cluster: council, council-multi-model, team-builder, product-capability,
+automation-audit-ops, cost-tracking, ecc-tools-cost-audit, dashboard-builder, github-ops,
+google-workspace-ops, messages-ops, unified-notifications-ops, production-scheduling,
+skill-stocktake, skill-scout, skill-host-compat, configure-ecc, plankton-code-quality,
+codehealth-mcp, platform-factory.
+
+### The same NOT-clause self-matching class, again (the dominant failure class this batch)
+Fifty-four of the initial 724 tests failed for the identical root cause as Batch 9: the
+anti-pattern check's NOT-clause (the "protection" regex) contained a word or phrase that also
+appeared inside the anti-pattern signal text itself, so the predicate could never fire. The
+fix applied across all 20 modules: the NOT-clause must require an **affirmative construction**
+and use word boundaries (`\b`) so a negated phrase cannot satisfy it. Concrete instances this
+batch:
+- `premise.*check` matched inside "skip the premise check"; `synthesis` matched inside "no
+  synthesis"; `failure.*handling` matched inside "no failure handling"; `evidence.*base` matched
+  inside "no evidence base"; `session.*logs` matched inside "session logs"; `destructive.*check`
+  matched inside "no destructive check"; `delta.*check` matched inside "no delta check";
+  `frontmatter.*check` matched inside "no frontmatter check"; `verify.*gate` matched inside "no
+  verify gate"; `audit.*record` matched inside "audit and record"; `changeover.*cost` matched
+  inside "no changeover cost"; `oee.*loss` matched inside "no oee loss"; `labour.*constraint`
+  matched inside "no labour constraint"; `ratchet.*ceiling` matched inside "no ratchet and
+  ceiling"; `model.*routing` matched inside "no model routing"; `phase.*3` matched inside "no
+  phase 3"; `lint.*run` matched inside "no lint run"; `read.*first` matched inside "reading the
+  issue first"; `search.*before.*create` matched inside "skip the search before create";
+  `review.*plugin` matched inside "unreviewed plugin" (the substring "review" inside
+  "unreviewed"); `review.*hook.*config` matched inside "hook config unreviewed".
+- Word-boundary traps: the bare `no` matched inside "non" (e.g. `no.*open.*question` matched
+  "non goals, open questions"), so `\bno\b` is required. The substring "reviewed" inside
+  "unreviewed" required `\breviewed\b` in the protection.
+- Bare signal words also collided with classify ordering: `hotspot` matched both AREA_ACTION and
+  AREA_HOTSPOTS; `fix` matched AREA_FIX before AREA_PRIORITY; `verdict` matched AREA_VERDICT
+  before AREA_TABLE; `build` matched AREA_WORKFLOW before AREA_SECURITY. Fixed by narrowing the
+  over-broad signal to a specific phrase and reordering the most-specific area first.
+
+### Signal-gap fixes
+Several checks required a domain word in the signal that the test phrase lacked: `_sum_all_rows`
+needed `row|snapshot|session` (not just `cost|jsonl`); `_title_only_analysis` needed `analysis`
+(not just `analyze`); `_anchoring` needed `full.*ongoing|ongoing.*conversation` (not just
+`full.*context`). Broadened each signal to the word form actually present.
+
+Probe 0/0 (classify self-consistency + anti-pattern smoke). 20 pytest suites, 724 tests PASS.
+Registry 252 -> 272. Full suite 13435 passed, 122F/9E baseline, zero regressions from these
+modules. Committed `76b0243`.
