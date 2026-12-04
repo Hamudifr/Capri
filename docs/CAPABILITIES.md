@@ -10661,5 +10661,5 @@ under `-W error::DeprecationWarning` (+76 vs S816 = the four new test files);
 `anvil_conformance` suite clean; the four new modules' dedicated tests **76
 PASS**.
 
-**Commit:** `03d6761` — S817, pushed to `arena/0fc404eb-capri`.
+**Commit:** S817 batch, pushed to `arena/0fc404eb-capri`.
 
