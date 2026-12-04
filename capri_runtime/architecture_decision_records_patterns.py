@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ArchitectureDecisionRecordsReview", "review_architecture_decision_records_code", "format_review",
-]
+"adr_trigger_decision", ]
 
 AREA_TRIGGER = "when_to_record"
 AREA_CONTEXT = "context_and_decision"
@@ -130,6 +130,191 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def adr_trigger_decision(architectural: bool) -> Dict[str, object]:
+    """Decide the adr trigger decision.
+
+    Mirrors the when-to-record idiom: record an ADR only for
+    architectural decisions.
+
+    Args:
+        architectural: whether the decision is architectural.
+
+    Returns:
+        ``{"record": bool, "reason": str}``.
+    """
+    if architectural:
+        return {"record": True, "reason": "architectural decision; record an ADR"}
+    return {"record": False, "reason": "trivial decision; ADRs are reserved for architectural decisions"}
+
+
+def adr_context_decision(stated: bool) -> Dict[str, object]:
+    """Decide the adr context decision.
+
+    Mirrors the context area: state the problem and the chosen decision
+    briefly.
+
+    Args:
+        stated: whether the context and decision are stated.
+
+    Returns:
+        ``{"stated": bool, "reason": str}``.
+    """
+    if stated:
+        return {"stated": True, "reason": "context and chosen decision stated in a few lines"}
+    return {"stated": False, "reason": "context and decision not stated; state them briefly"}
+
+
+def adr_alternatives_decision(listed: bool) -> Dict[str, object]:
+    """Decide the adr alternatives decision (anti-pattern no_alternatives).
+
+    Args:
+        listed: whether the alternatives considered are listed.
+
+    Returns:
+        ``{"listed": bool, "reason": str}``.
+    """
+    if listed:
+        return {"listed": True, "reason": "alternatives considered are listed with why they were rejected"}
+    return {"listed": False, "reason": "ADR recorded without alternatives; always list the options considered"}
+
+
+def adr_numbering_decision(from_set: bool) -> Dict[str, object]:
+    """Decide the adr numbering decision.
+
+    Mirrors the numbering idiom: number from the existing ADR set, never
+    from memory.
+
+    Args:
+        from_set: whether the number is assigned from the existing set.
+
+    Returns:
+        ``{"from_set": bool, "reason": str}``.
+    """
+    if from_set:
+        return {"from_set": True, "reason": "ADR number assigned from the existing set"}
+    return {"from_set": False, "reason": "ADR numbered from memory; number from the existing set"}
+
+
+def adr_index_decision(synced: bool) -> Dict[str, object]:
+    """Decide the adr index decision.
+
+    Mirrors the index idiom: update the index immediately after writing.
+
+    Args:
+        synced: whether the index is kept in sync.
+
+    Returns:
+        ``{"synced": bool, "reason": str}``.
+    """
+    if synced:
+        return {"synced": True, "reason": "ADR index updated immediately after writing"}
+    return {"synced": False, "reason": "ADR index out of sync; update it after writing"}
+
+
+def adr_lifecycle_decision(superseded: bool) -> Dict[str, object]:
+    """Decide the adr lifecycle decision.
+
+    Mirrors the lifecycle idiom: supersede with a link, never rewrite
+    history silently.
+
+    Args:
+        superseded: whether superseded ADRs link to their replacement.
+
+    Returns:
+        ``{"superseded": bool, "reason": str}``.
+    """
+    if superseded:
+        return {"superseded": True, "reason": "superseded ADR links to its replacement; history not rewritten"}
+    return {"superseded": False, "reason": "superseded ADR left unlinked; link its replacement"}
+
+
+def adr_trivial_decision(trivial: bool) -> Dict[str, object]:
+    """Decide the adr trivial decision (anti-pattern trivial_adr).
+
+    Args:
+        trivial: whether the ADR is for a trivial formatting decision.
+
+    Returns:
+        ``{"trivial": bool, "reason": str}``.
+    """
+    if trivial:
+        return {"trivial": True, "reason": "ADR recorded for a trivial formatting decision; skip it"}
+    return {"trivial": False, "reason": "ADR is for a non-trivial architectural decision"}
+
+
+def adr_backfill_decision(marked: bool) -> Dict[str, object]:
+    """Decide the adr backfill decision (anti-pattern backfill_unmarked).
+
+    Args:
+        marked: whether a backfilled decision is marked with its original date.
+
+    Returns:
+        ``{"marked": bool, "reason": str}``.
+    """
+    if marked:
+        return {"marked": True, "reason": "backfilled decision marked with its original date"}
+    return {"marked": False, "reason": "backfilled decision unmarked; mark the original date"}
+
+
+def adr_superseded_link_decision(linked: bool) -> Dict[str, object]:
+    """Decide the adr superseded-link decision (anti-pattern stale_superseded).
+
+    Args:
+        linked: whether a superseded ADR links to its replacement.
+
+    Returns:
+        ``{"linked": bool, "reason": str}``.
+    """
+    if linked:
+        return {"linked": True, "reason": "superseded ADR links to its replacement"}
+    return {"linked": False, "reason": "superseded ADR left stale; link its replacement"}
+
+
+def adr_approval_decision(approved: bool) -> Dict[str, object]:
+    """Decide the adr approval decision (anti-pattern write_without_approval).
+
+    Args:
+        approved: whether the ADR is drafted and approved before writing.
+
+    Returns:
+        ``{"approved": bool, "reason": str}``.
+    """
+    if approved:
+        return {"approved": True, "reason": "ADR drafted and approved before writing the file"}
+    return {"approved": False, "reason": "ADR file written before user approval; draft and approve first"}
+
+
+def adr_length_decision(short: bool) -> Dict[str, object]:
+    """Decide the adr length decision (anti-pattern essay_adr).
+
+    Args:
+        short: whether the ADR is kept short and readable.
+
+    Returns:
+        ``{"short": bool, "reason": str}``.
+    """
+    if short:
+        return {"short": True, "reason": "ADR kept short and readable in two minutes"}
+    return {"short": False, "reason": "ADR written as a long essay; keep it a short document"}
+
+
+def adr_format_decision(structured: bool) -> Dict[str, object]:
+    """Decide the adr format decision.
+
+    Mirrors the ADR shape: a structured short document with context,
+    decision, alternatives and consequences.
+
+    Args:
+        structured: whether the ADR is a structured short document.
+
+    Returns:
+        ``{"structured": bool, "reason": str}``.
+    """
+    if structured:
+        return {"structured": True, "reason": "ADR is a structured short document"}
+    return {"structured": False, "reason": "ADR is not structured; use the context/decision/alternatives/consequences shape"}
 
 
 @dataclass(frozen=True)

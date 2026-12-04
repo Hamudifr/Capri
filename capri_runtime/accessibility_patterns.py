@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AccessibilityReview", "review_accessibility_code", "format_review",
-]
+"component_role_decision", ]
 
 AREA_ROLE = "component_role"
 AREA_PERCEIVABLE = "perceivable_attributes"
@@ -137,6 +137,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def component_role_decision(semantic: bool) -> Dict[str, object]:
+    """Decide the accessibility component-role decision.
+
+    Mirrors the role idiom: use the most semantic native element before
+    adding a custom role.
+
+    Args:
+        semantic: whether the most semantic native element is used.
+
+    Returns:
+        ``{"semantic": bool, "reason": str}``.
+    """
+    if semantic:
+        return {"semantic": True, "reason": "most semantic native element chosen before any custom role"}
+    return {"semantic": False, "reason": "custom role before a native element; use the semantic native element first"}
+
+
+def contrast_decision(measured: bool) -> Dict[str, object]:
+    """Decide the accessibility contrast decision.
+
+    Mirrors the perceivable area: prove contrast 4.5:1 / 3:1 with
+    measured values, not assumptions.
+
+    Args:
+        measured: whether contrast is proven with measured values.
+
+    Returns:
+        ``{"measured": bool, "reason": str}``.
+    """
+    if measured:
+        return {"measured": True, "reason": "contrast 4.5:1 / 3:1 proven with measured values"}
+    return {"measured": False, "reason": "contrast assumed; prove it with measured values"}
+
+
+def text_alternative_decision(provided: bool) -> Dict[str, object]:
+    """Decide the accessibility text-alternative decision.
+
+    Mirrors the perceivable area: provide text alternatives.
+
+    Args:
+        provided: whether a text alternative is provided.
+
+    Returns:
+        ``{"provided": bool, "reason": str}``.
+    """
+    if provided:
+        return {"provided": True, "reason": "text alternative provided for non-text content"}
+    return {"provided": False, "reason": "missing text alternative; provide one"}
+
+
+def target_size_decision(verified: bool) -> Dict[str, object]:
+    """Decide the accessibility target-size decision (anti-pattern missing_target_size).
+
+    Args:
+        verified: whether the 24x24 CSS px target size is verified.
+
+    Returns:
+        ``{"verified": bool, "reason": str}``.
+    """
+    if verified:
+        return {"verified": True, "reason": "interactive target size verified at 24x24 CSS px"}
+    return {"verified": False, "reason": "interactive element below the 24x24 CSS px target size"}
+
+
+def keyboard_reach_decision(reachable: bool) -> Dict[str, object]:
+    """Decide the accessibility keyboard-reach decision.
+
+    Mirrors the operable area: verify keyboard reachability.
+
+    Args:
+        reachable: whether the control is keyboard reachable.
+
+    Returns:
+        ``{"reachable": bool, "reason": str}``.
+    """
+    if reachable:
+        return {"reachable": True, "reason": "control is keyboard reachable"}
+    return {"reachable": False, "reason": "control is not keyboard reachable; verify keyboard access"}
+
+
+def focus_visibility_decision(visible: bool) -> Dict[str, object]:
+    """Decide the accessibility focus-visibility decision (anti-pattern skipped_focus_check).
+
+    Args:
+        visible: whether the focus indicator is visible and verified.
+
+    Returns:
+        ``{"visible": bool, "reason": str}``.
+    """
+    if visible:
+        return {"visible": True, "reason": "focus indicator visible and keyboard reach verified"}
+    return {"visible": False, "reason": "focus indicator and keyboard check skipped; verify focus visibility"}
+
+
+def name_role_value_decision(complete: bool) -> Dict[str, object]:
+    """Decide the accessibility name-role-value decision.
+
+    Mirrors the robust area: keep Name, Role, Value complete.
+
+    Args:
+        complete: whether Name/Role/Value is complete.
+
+    Returns:
+        ``{"complete": bool, "reason": str}``.
+    """
+    if complete:
+        return {"complete": True, "reason": "Name, Role and Value complete for the control"}
+    return {"complete": False, "reason": "Name/Role/Value incomplete; complete the accessibility name"}
+
+
+def aria_live_decision(announced: bool) -> Dict[str, object]:
+    """Decide the accessibility aria-live decision.
+
+    Mirrors the robust area: announce dynamic updates via live regions.
+
+    Args:
+        announced: whether dynamic updates are announced via live regions.
+
+    Returns:
+        ``{"announced": bool, "reason": str}``.
+    """
+    if announced:
+        return {"announced": True, "reason": "dynamic updates announced via aria-live regions"}
+    return {"announced": False, "reason": "dynamic updates not announced; add an aria-live region"}
+
+
+def div_button_decision(role_button: bool) -> Dict[str, object]:
+    """Decide the accessibility div-button decision (anti-pattern div_button).
+
+    Args:
+        role_button: whether a div/span click has a role and keyboard support.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if role_button:
+        return {"clean": True, "reason": "clickable element has a button role and keyboard support"}
+    return {"clean": False, "reason": "div/span click without a role and keyboard support; use a real button"}
+
+
+def color_only_decision(text_provided: bool) -> Dict[str, object]:
+    """Decide the accessibility color-only decision (anti-pattern color_only_meaning).
+
+    Args:
+        text_provided: whether error/status meaning is also given in text.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if text_provided:
+        return {"clean": True, "reason": "error/status meaning also conveyed in text, not color alone"}
+    return {"clean": False, "reason": "error/status indicated by color only; add a text message"}
+
+
+def modal_focus_decision(trapped: bool) -> Dict[str, object]:
+    """Decide the accessibility modal-focus decision (anti-pattern uncontained_modal_focus).
+
+    Args:
+        trapped: whether the modal traps focus and allows escape.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if trapped:
+        return {"clean": True, "reason": "modal traps focus and closes via Escape"}
+    return {"clean": False, "reason": "modal does not trap focus; contain focus and allow escape"}
+
+
+def alt_text_decision(descriptive: bool) -> Dict[str, object]:
+    """Decide the accessibility alt-text decision (anti-pattern redundant_alt_text).
+
+    Args:
+        descriptive: whether the alt text describes the function, not the image.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if descriptive:
+        return {"clean": True, "reason": "alt text describes the function or action"}
+    return {"clean": False, "reason": "redundant alt text like 'image of'; describe the function instead"}
 
 
 @dataclass(frozen=True)

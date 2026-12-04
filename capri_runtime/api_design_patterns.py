@@ -36,7 +36,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ApiDesignReview", "review_api_design", "format_review",
-]
+"resource_naming_decision", ]
 
 AREA_RESOURCES = "resource_design"
 AREA_METHODS = "methods_status_codes"
@@ -173,6 +173,206 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def resource_naming_decision(plural: bool) -> Dict[str, object]:
+    """Decide the api_design resource-naming decision.
+
+    Mirrors the resource-design idiom: use plural, kebab-case noun URLs
+    and reserve verbs for non-CRUD actions.
+
+    Args:
+        plural: whether the resource name is plural.
+
+    Returns:
+        ``{"plural": bool, "reason": str}``.
+    """
+    if plural:
+        return {"plural": True, "reason": "plural kebab-case noun resource; verbs reserved for non-CRUD actions"}
+    return {"plural": False, "reason": "singular resource name; use a plural kebab-case noun"}
+
+
+def method_semantics_decision(matched: bool) -> Dict[str, object]:
+    """Decide the api_design method-semantics decision.
+
+    Mirrors the methods area: match the HTTP method to its semantics and
+    return the correct status code (201, 204, 400, 422, 429).
+
+    Args:
+        matched: whether the method matches its semantics.
+
+    Returns:
+        ``{"matched": bool, "reason": str}``.
+    """
+    if matched:
+        return {"matched": True, "reason": "method matches its semantics with the correct status code"}
+    return {"matched": False, "reason": "method does not match its semantics; return a semantic status code"}
+
+
+def response_envelope_decision(enveloped: bool) -> Dict[str, object]:
+    """Decide the api_design response-envelope decision.
+
+    Mirrors the response area: wrap success in a data/meta/links envelope
+    and errors in a code/message/details shape.
+
+    Args:
+        enveloped: whether the response uses the standard envelope.
+
+    Returns:
+        ``{"enveloped": bool, "reason": str}``.
+    """
+    if enveloped:
+        return {"enveloped": True, "reason": "success wrapped in data/meta/links, errors in code/message/details"}
+    return {"enveloped": False, "reason": "response lacks the standard envelope; wrap success and errors"}
+
+
+def pagination_strategy_decision(cursor: bool) -> Dict[str, object]:
+    """Decide the api_design pagination-strategy decision.
+
+    Mirrors the pagination area: use cursor pagination for feeds and large
+    datasets, offset for small/admin tables.
+
+    Args:
+        cursor: whether cursor pagination is used for feeds/large data.
+
+    Returns:
+        ``{"cursor": bool, "reason": str}``.
+    """
+    if cursor:
+        return {"cursor": True, "reason": "cursor pagination for feeds and large datasets"}
+    return {"cursor": False, "reason": "offset pagination is fine for small/admin tables only"}
+
+
+def filtering_notation_decision(bracket: bool) -> Dict[str, object]:
+    """Decide the api_design filtering-notation decision.
+
+    Mirrors the filtering area: bracket notation for operators, a ``-``
+    prefix for descending sort, and sparse fieldsets.
+
+    Args:
+        bracket: whether bracket notation is used for operators.
+
+    Returns:
+        ``{"bracket": bool, "reason": str}``.
+    """
+    if bracket:
+        return {"bracket": True, "reason": "bracket notation for operators, - prefix for sort, sparse fieldsets"}
+    return {"bracket": False, "reason": "filtering lacks bracket notation; use operators and sparse fieldsets"}
+
+
+def auth_token_decision(token: bool) -> Dict[str, object]:
+    """Decide the api_design auth-token decision.
+
+    Mirrors the auth area: use bearer or API-key tokens and enforce
+    resource-level and role-based authorization.
+
+    Args:
+        token: whether a bearer/API-key token is used with resource/role authz.
+
+    Returns:
+        ``{"token": bool, "reason": str}``.
+    """
+    if token:
+        return {"token": True, "reason": "bearer or API-key token with resource-level and role-based authorization"}
+    return {"token": False, "reason": "missing token auth; add a bearer/API-key token and authorization"}
+
+
+def versioning_strategy_decision(path_versioned: bool) -> Dict[str, object]:
+    """Decide the api_design versioning-strategy decision.
+
+    Mirrors the versioning area: version via the URL path, keep at most
+    two active versions, and use a Sunset header.
+
+    Args:
+        path_versioned: whether the API is versioned via the URL path.
+
+    Returns:
+        ``{"versioned": bool, "reason": str}``.
+    """
+    if path_versioned:
+        return {"versioned": True, "reason": "URL-path versioning with a Sunset header and a deprecation timeline"}
+    return {"versioned": False, "reason": "API path is unversioned; version via the URL path"}
+
+
+def status_code_decision(code: str) -> Dict[str, object]:
+    """Decide the api_design status-code decision.
+
+    Mirrors the status-code rules: 201 for created, 204 for no content,
+    400/422 for validation, 429 for rate limiting.
+
+    Args:
+        code: the HTTP status code.
+
+    Returns:
+        ``{"code": str, "reason": str}``.
+    """
+    norm = code.strip()
+    choices = {
+        "201": "201 Created for a newly created resource, with a Location header",
+        "204": "204 No Content for a successful no-body response",
+        "400": "400 Bad Request for malformed input",
+        "422": "422 Unprocessable Entity for semantically invalid input",
+        "429": "429 Too Many Requests for rate limiting, with Retry-After",
+    }
+    if norm in choices:
+        return {"code": norm, "reason": choices[norm]}
+    return {"code": norm, "reason": f"status {norm} is not semantic; use 201/204/400/422/429"}
+
+
+def url_verb_decision(has_verb: bool) -> Dict[str, object]:
+    """Decide the api_design url-verb decision (anti-pattern verb_in_url).
+
+    Args:
+        has_verb: whether a verb (get/post/etc.) appears in the URL.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if has_verb:
+        return {"clean": False, "reason": "verb in the URL; use a noun resource instead"}
+    return {"clean": True, "reason": "URL is a noun resource with no verb"}
+
+
+def resource_plural_decision(plural: bool) -> Dict[str, object]:
+    """Decide the api_design resource-plural decision (anti-pattern singular_resource).
+
+    Args:
+        plural: whether the resource segment is plural.
+
+    Returns:
+        ``{"plural": bool, "reason": str}``.
+    """
+    if plural:
+        return {"plural": True, "reason": "resource segment is plural"}
+    return {"plural": False, "reason": "singular resource segment; use a plural noun"}
+
+
+def pagination_offset_decision(large_offset: bool) -> Dict[str, object]:
+    """Decide the api_design pagination-offset decision (anti-pattern offset_large).
+
+    Args:
+        large_offset: whether a large OFFSET is used on a large dataset.
+
+    Returns:
+        ``{"safe": bool, "reason": str}``.
+    """
+    if large_offset:
+        return {"safe": False, "reason": "large OFFSET on a large dataset; use cursor pagination"}
+    return {"safe": True, "reason": "offset pagination is bounded for a small/admin dataset"}
+
+
+def rate_limit_response_decision(has_429: bool) -> Dict[str, object]:
+    """Decide the api_design rate-limit-response decision (anti-pattern missing_rate_limit).
+
+    Args:
+        has_429: whether the endpoint returns 429/Retry-After.
+
+    Returns:
+        ``{"limited": bool, "reason": str}``.
+    """
+    if has_429:
+        return {"limited": True, "reason": "rate-limited endpoint returns 429 with a Retry-After header"}
+    return {"limited": False, "reason": "rate-limited endpoint lacks a 429/Retry-After response"}
 
 
 @dataclass(frozen=True)

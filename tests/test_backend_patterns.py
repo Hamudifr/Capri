@@ -161,3 +161,75 @@ class TestFormatReview:
         review = BackendReview(area=AREA_API, anti_patterns=(), idiom="resource-based URLs")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_layer_separation_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.layer_separation_decision(True)["separated"] is True
+    assert m.layer_separation_decision(False)["separated"] is False
+
+
+def test_column_selection_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.column_selection_decision(True)["selected"] is True
+    assert m.column_selection_decision(False)["selected"] is False
+
+
+def test_n_plus_one_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.n_plus_one_decision(True)["batched"] is True
+    assert m.n_plus_one_decision(False)["batched"] is False
+
+
+def test_cache_invalidation_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.cache_invalidation_decision(True)["invalidated"] is True
+    assert m.cache_invalidation_decision(False)["invalidated"] is False
+
+
+def test_error_handling_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.error_handling_decision(True)["centralized"] is True
+    assert m.error_handling_decision(False)["centralized"] is False
+
+
+def test_auth_guard_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.auth_guard_decision(True)["guarded"] is True
+    assert m.auth_guard_decision(False)["guarded"] is False
+
+
+def test_rate_limit_store_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.rate_limit_store_decision(True)["shared"] is True
+    assert m.rate_limit_store_decision(False)["shared"] is False
+
+
+def test_queue_offload_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.queue_offload_decision(True)["offloaded"] is True
+    assert m.queue_offload_decision(False)["offloaded"] is False
+
+
+def test_structured_logging_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.structured_logging_decision(True)["structured"] is True
+    assert m.structured_logging_decision(False)["structured"] is False
+
+
+def test_error_swallow_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.error_swallow_decision(True)["swallowed"] is True
+    assert m.error_swallow_decision(False)["swallowed"] is False
+
+
+def test_transaction_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.transaction_decision(True)["wrapped"] is True
+    assert m.transaction_decision(False)["wrapped"] is False
+
+
+def test_middleware_decision():
+    import capri_runtime.backend_patterns as m
+    assert m.middleware_decision(True)["middleware"] is True
+    assert m.middleware_decision(False)["middleware"] is False

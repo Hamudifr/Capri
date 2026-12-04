@@ -9709,3 +9709,31 @@ under `skills/last30days/` and `skills/diagram_design/`; docs
 (CAPABILITIES.md Batch 73, LEARNINGS.md LL-300). The two S808 modules now
 carry 24–25 grounded, executable distillations, three deepening rounds
 under the Anvil standard, matching the depth of the original 29.
+
+## LL-301 — S812: a conformance checker turns the Anvil standard from convention into a tested invariant
+
+Building `capri_runtime/anvil_conformance.py` turned the Anvil standard —
+≥12 executable `_decision` distillations, `{reason}` dict-literal shape,
+anti-pattern affirm/guard shape, required surface, whole-tree name uniqueness —
+from a convention maintained by hand into a **deterministic, tested invariant**
+that can be re-run on every round. Two lessons:
+
+1. **Load pattern modules by file path, not via the package import.**
+   `capri_runtime/__init__.py` imports nacl (`trust_boundary`), which the sandbox
+   does not always carry; loading via `importlib.util.spec_from_file_location`
+   keeps the checker stdlib-only and robust. Critically, a module must also be
+   registered in `sys.modules` before `exec_module`: a `@dataclass(slots=True)`
+   class in a freshly-loaded module hits
+   `AttributeError: 'NoneType' has no attribute '__dict__'` because dataclasses
+   resolve `cls.__module__` through `sys.modules`. Register first, then exec.
+
+2. **A conformance checker must be allowed to surface uncomfortable truths.**
+   The first run reported only 10/415 modules at bar and **20 cross-module
+   `_decision`-name collisions** plus a partial-Anvil cohort (18–25
+   distillations with non-conformant `return` shapes / missing affirm-guard).
+   The session's own 8 modules passed clean, but the checker measured the whole
+   corpus honestly. Treat these as a backlog the checker now makes visible and
+   trackable, not as a reason to weaken the gate: the point of self-improvement
+   is to see and fix the gap, not to hide it. The ported round took 4 modules
+   from 0 → bar, moving at-bar from 10 → 14 with zero registry or regression
+   cost.

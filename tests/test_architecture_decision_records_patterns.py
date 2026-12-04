@@ -83,3 +83,63 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['an adr is recorded for a trivial formatting decision', 'an adr recorded without listing alternatives', 'a past decision backfilled without marking the original date', 'a superseded adr left without linking its replacement', 'the adr file written before user approval', 'an adr written as a long essay'])
     review = m.review_architecture_decision_records_code(code)
     assert set(review.anti_patterns) == {'stale_superseded', 'essay_adr', 'backfill_unmarked', 'write_without_approval', 'trivial_adr', 'no_alternatives'}
+
+
+def test_adr_trigger_decision():
+    assert m.adr_trigger_decision(True)["record"] is True
+    assert m.adr_trigger_decision(False)["record"] is False
+
+
+def test_adr_context_decision():
+    assert m.adr_context_decision(True)["stated"] is True
+    assert m.adr_context_decision(False)["stated"] is False
+
+
+def test_adr_alternatives_decision():
+    assert m.adr_alternatives_decision(True)["listed"] is True
+    assert m.adr_alternatives_decision(False)["listed"] is False
+
+
+def test_adr_numbering_decision():
+    assert m.adr_numbering_decision(True)["from_set"] is True
+    assert m.adr_numbering_decision(False)["from_set"] is False
+
+
+def test_adr_index_decision():
+    assert m.adr_index_decision(True)["synced"] is True
+    assert m.adr_index_decision(False)["synced"] is False
+
+
+def test_adr_lifecycle_decision():
+    assert m.adr_lifecycle_decision(True)["superseded"] is True
+    assert m.adr_lifecycle_decision(False)["superseded"] is False
+
+
+def test_adr_trivial_decision():
+    assert m.adr_trivial_decision(True)["trivial"] is True
+    assert m.adr_trivial_decision(False)["trivial"] is False
+
+
+def test_adr_backfill_decision():
+    assert m.adr_backfill_decision(True)["marked"] is True
+    assert m.adr_backfill_decision(False)["marked"] is False
+
+
+def test_adr_superseded_link_decision():
+    assert m.adr_superseded_link_decision(True)["linked"] is True
+    assert m.adr_superseded_link_decision(False)["linked"] is False
+
+
+def test_adr_approval_decision():
+    assert m.adr_approval_decision(True)["approved"] is True
+    assert m.adr_approval_decision(False)["approved"] is False
+
+
+def test_adr_length_decision():
+    assert m.adr_length_decision(True)["short"] is True
+    assert m.adr_length_decision(False)["short"] is False
+
+
+def test_adr_format_decision():
+    assert m.adr_format_decision(True)["structured"] is True
+    assert m.adr_format_decision(False)["structured"] is False

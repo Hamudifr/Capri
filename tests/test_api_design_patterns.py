@@ -167,3 +167,76 @@ class TestFormatReview:
         review = ApiDesignReview(area=AREA_RESOURCES, anti_patterns=(), idiom="plural kebab-case nouns")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_resource_naming_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.resource_naming_decision(True)["plural"] is True
+    assert m.resource_naming_decision(False)["plural"] is False
+
+
+def test_method_semantics_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.method_semantics_decision(True)["matched"] is True
+    assert m.method_semantics_decision(False)["matched"] is False
+
+
+def test_response_envelope_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.response_envelope_decision(True)["enveloped"] is True
+    assert m.response_envelope_decision(False)["enveloped"] is False
+
+
+def test_pagination_strategy_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.pagination_strategy_decision(True)["cursor"] is True
+    assert m.pagination_strategy_decision(False)["cursor"] is False
+
+
+def test_filtering_notation_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.filtering_notation_decision(True)["bracket"] is True
+    assert m.filtering_notation_decision(False)["bracket"] is False
+
+
+def test_auth_token_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.auth_token_decision(True)["token"] is True
+    assert m.auth_token_decision(False)["token"] is False
+
+
+def test_versioning_strategy_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.versioning_strategy_decision(True)["versioned"] is True
+    assert m.versioning_strategy_decision(False)["versioned"] is False
+
+
+def test_status_code_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.status_code_decision("201")["code"] == "201"
+    assert "Location" in m.status_code_decision("201")["reason"]
+    assert "not semantic" in m.status_code_decision("200")["reason"]
+
+
+def test_url_verb_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.url_verb_decision(True)["clean"] is False
+    assert m.url_verb_decision(False)["clean"] is True
+
+
+def test_resource_plural_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.resource_plural_decision(True)["plural"] is True
+    assert m.resource_plural_decision(False)["plural"] is False
+
+
+def test_pagination_offset_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.pagination_offset_decision(True)["safe"] is False
+    assert m.pagination_offset_decision(False)["safe"] is True
+
+
+def test_rate_limit_response_decision():
+    import capri_runtime.api_design_patterns as m
+    assert m.rate_limit_response_decision(True)["limited"] is True
+    assert m.rate_limit_response_decision(False)["limited"] is False

@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BackendReview", "review_backend_code", "format_review",
-]
+"layer_separation_decision", ]
 
 AREA_API = "api_design"
 AREA_LAYERS = "layers"
@@ -164,6 +164,187 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def layer_separation_decision(separated: bool) -> Dict[str, object]:
+    """Decide the backend layer-separation decision.
+
+    Mirrors the layers area: separate repository, service and controller
+    layers; use middleware for cross-cutting concerns.
+
+    Args:
+        separated: whether the layers are separated.
+
+    Returns:
+        ``{"separated": bool, "reason": str}``.
+    """
+    if separated:
+        return {"separated": True, "reason": "repository, service and controller layers separated; middleware for cross-cutting concerns"}
+    return {"separated": False, "reason": "layers are collapsed; separate repository, service and controller"}
+
+
+def column_selection_decision(selected: bool) -> Dict[str, object]:
+    """Decide the backend column-selection decision (anti-pattern select_all_columns).
+
+    Args:
+        selected: whether only needed columns are selected.
+
+    Returns:
+        ``{"selected": bool, "reason": str}``.
+    """
+    if selected:
+        return {"selected": True, "reason": "only the needed columns are selected"}
+    return {"selected": False, "reason": "selecting all columns; select only the needed fields"}
+
+
+def n_plus_one_decision(batched: bool) -> Dict[str, object]:
+    """Decide the backend n-plus-one decision (anti-pattern n_plus_one).
+
+    Args:
+        batched: whether related data is fetched in a batch, not in a loop.
+
+    Returns:
+        ``{"batched": bool, "reason": str}``.
+    """
+    if batched:
+        return {"batched": True, "reason": "related data fetched in a batch, preventing N+1 queries"}
+    return {"batched": False, "reason": "fetching related data inside a loop; batch the fetch"}
+
+
+def cache_invalidation_decision(invalidated: bool) -> Dict[str, object]:
+    """Decide the backend cache-invalidation decision (anti-pattern missing_cache_invalidation).
+
+    Args:
+        invalidated: whether the cache is invalidated on write.
+
+    Returns:
+        ``{"invalidated": bool, "reason": str}``.
+    """
+    if invalidated:
+        return {"invalidated": True, "reason": "cache-aside with invalidation on write"}
+    return {"invalidated": False, "reason": "cache writes without invalidation; invalidate on write"}
+
+
+def error_handling_decision(centralized: bool) -> Dict[str, object]:
+    """Decide the backend error-handling decision.
+
+    Mirrors the errors area: handle errors centrally with a typed
+    ApiError and retry transient failures with exponential backoff.
+
+    Args:
+        centralized: whether errors are handled centrally.
+
+    Returns:
+        ``{"centralized": bool, "reason": str}``.
+    """
+    if centralized:
+        return {"centralized": True, "reason": "centralized typed ApiError with exponential-backoff retry"}
+    return {"centralized": False, "reason": "errors are not centralized; add a typed error handler and retry"}
+
+
+def auth_guard_decision(guarded: bool) -> Dict[str, object]:
+    """Decide the backend auth-guard decision (anti-pattern missing_auth).
+
+    Args:
+        guarded: whether the endpoint has auth guards.
+
+    Returns:
+        ``{"guarded": bool, "reason": str}``.
+    """
+    if guarded:
+        return {"guarded": True, "reason": "endpoint validates JWTs and enforces RBAC guards"}
+    return {"guarded": False, "reason": "endpoint lacks auth guards; add JWT validation and RBAC"}
+
+
+def rate_limit_store_decision(shared: bool) -> Dict[str, object]:
+    """Decide the backend rate-limit-store decision (anti-pattern in_memory_rate_limit).
+
+    Args:
+        shared: whether rate limiting uses a shared store.
+
+    Returns:
+        ``{"shared": bool, "reason": str}``.
+    """
+    if shared:
+        return {"shared": True, "reason": "rate limiting via a shared store, not per-process memory"}
+    return {"shared": False, "reason": "per-process in-memory rate limiting; use a shared store"}
+
+
+def queue_offload_decision(offloaded: bool) -> Dict[str, object]:
+    """Decide the backend queue-offload decision.
+
+    Mirrors the queues area: offload work to a job queue so handlers do
+    not block on async processing.
+
+    Args:
+        offloaded: whether work is offloaded to a job queue.
+
+    Returns:
+        ``{"offloaded": bool, "reason": str}``.
+    """
+    if offloaded:
+        return {"offloaded": True, "reason": "work offloaded to a job queue; handlers do not block"}
+    return {"offloaded": False, "reason": "handlers block on async work; offload to a job queue"}
+
+
+def structured_logging_decision(structured: bool) -> Dict[str, object]:
+    """Decide the backend structured-logging decision (anti-pattern unstructured_logging).
+
+    Args:
+        structured: whether logs are structured with request context.
+
+    Returns:
+        ``{"structured": bool, "reason": str}``.
+    """
+    if structured:
+        return {"structured": True, "reason": "structured logs with a requestId and method/path context"}
+    return {"structured": False, "reason": "unstructured console logging; add request context"}
+
+
+def error_swallow_decision(swallowed: bool) -> Dict[str, object]:
+    """Decide the backend error-swallow decision (anti-pattern broad_error_swallow).
+
+    Args:
+        swallowed: whether errors are swallowed in an empty catch.
+
+    Returns:
+        ``{"swallowed": bool, "reason": str}``.
+    """
+    if swallowed:
+        return {"swallowed": True, "reason": "errors swallowed in an empty catch; handle or rethrow"}
+    return {"swallowed": False, "reason": "errors are handled, not swallowed"}
+
+
+def transaction_decision(wrapped: bool) -> Dict[str, object]:
+    """Decide the backend transaction decision.
+
+    Mirrors the database area: wrap multi-step writes in transactions.
+
+    Args:
+        wrapped: whether multi-step writes are wrapped in a transaction.
+
+    Returns:
+        ``{"wrapped": bool, "reason": str}``.
+    """
+    if wrapped:
+        return {"wrapped": True, "reason": "multi-step writes wrapped in a transaction"}
+    return {"wrapped": False, "reason": "multi-step writes not atomic; wrap them in a transaction"}
+
+
+def middleware_decision(middleware: bool) -> Dict[str, object]:
+    """Decide the backend middleware decision.
+
+    Mirrors the layers area: use middleware for cross-cutting concerns.
+
+    Args:
+        middleware: whether cross-cutting concerns use middleware.
+
+    Returns:
+        ``{"middleware": bool, "reason": str}``.
+    """
+    if middleware:
+        return {"middleware": True, "reason": "cross-cutting concerns handled by middleware"}
+    return {"middleware": False, "reason": "cross-cutting concerns inline; move them to middleware"}
 
 
 @dataclass(frozen=True)

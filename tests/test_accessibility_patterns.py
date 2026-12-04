@@ -89,3 +89,75 @@ def test_format_review_contains_fields():
     assert "Accessibility Review" in text
     assert review.area in text
     assert "skipped_focus_check" in text
+
+
+def test_component_role_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.component_role_decision(True)["semantic"] is True
+    assert m.component_role_decision(False)["semantic"] is False
+
+
+def test_contrast_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.contrast_decision(True)["measured"] is True
+    assert m.contrast_decision(False)["measured"] is False
+
+
+def test_text_alternative_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.text_alternative_decision(True)["provided"] is True
+    assert m.text_alternative_decision(False)["provided"] is False
+
+
+def test_target_size_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.target_size_decision(True)["verified"] is True
+    assert m.target_size_decision(False)["verified"] is False
+
+
+def test_keyboard_reach_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.keyboard_reach_decision(True)["reachable"] is True
+    assert m.keyboard_reach_decision(False)["reachable"] is False
+
+
+def test_focus_visibility_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.focus_visibility_decision(True)["visible"] is True
+    assert m.focus_visibility_decision(False)["visible"] is False
+
+
+def test_name_role_value_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.name_role_value_decision(True)["complete"] is True
+    assert m.name_role_value_decision(False)["complete"] is False
+
+
+def test_aria_live_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.aria_live_decision(True)["announced"] is True
+    assert m.aria_live_decision(False)["announced"] is False
+
+
+def test_div_button_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.div_button_decision(True)["clean"] is True
+    assert m.div_button_decision(False)["clean"] is False
+
+
+def test_color_only_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.color_only_decision(True)["clean"] is True
+    assert m.color_only_decision(False)["clean"] is False
+
+
+def test_modal_focus_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.modal_focus_decision(True)["clean"] is True
+    assert m.modal_focus_decision(False)["clean"] is False
+
+
+def test_alt_text_decision():
+    import capri_runtime.accessibility_patterns as m
+    assert m.alt_text_decision(True)["clean"] is True
+    assert m.alt_text_decision(False)["clean"] is False

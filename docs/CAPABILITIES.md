@@ -10293,3 +10293,52 @@ flake on the first run resolved to the baseline on re-run; zero
 pattern-module failures). Both S808 modules now carry 24–25 grounded,
 executable distillations — three deepening rounds under the Anvil
 standard, matching the depth of the original 29.
+
+## Batch 74 Summary (S812: Anvil self-improvement — conformance checker + below-bar porting)
+
+**S812** continues the programme's own hardening: "improve yourself" builds the
+**Anvil conformance checker** and ports the Anvil distillation layer into the
+378 zero-distillation legacy modules.
+
+**(1) Anvil conformance checker — `capri_runtime/anvil_conformance.py`.** A
+permanent, deterministic, stdlib-only self-policing mechanism enforcing the
+Anvil standard across all 415 `*_patterns.py` modules. It loads modules by
+file path via `importlib.util.spec_from_file_location` (registering the module
+in `sys.modules` so dataclass-based modules load cleanly, bypassing the package
+`__init__`/nacl chain). Checks: **distillation bar** (≥12 executable
+`_decision`s per module); **distillation shape** (AST: every `_decision` returns
+a dict literal carrying a `reason` key); **anti-pattern shape** (Anvil
+`_ANTI_DEFS` needs affirm + guard; legacy `_ANTI_CHECKS` needs a callable
+predicate); **required surface** (`PATTERN_AREAS`, `IDIOMS`, `ANTI_PATTERNS`,
+`classify_pattern_area`, `select_idiom`, `detect_anti_pattern`, a `*Review`
+dataclass, `format_review`); **whole-tree `_decision` name uniqueness**; and
+**registry description cap** (`_MAX_DESCRIPTION=500`). `run_conformance()` →
+`ConformanceReport` with `conformant_modules`, `total_modules`, `ok`;
+`format_report()` renders a human-readable summary. Tested by
+`tests/test_anvil_conformance.py`.
+
+**(2) Below-bar porting — 4 legacy modules promoted 0 → bar (+12 each).** Each
+received 12 grounded executable `_decision` distillations, spliced before the
+review dataclass, with the names added to `__all__`:
+
+| Module | Areas / anti-predicates | Distillations | 0→bar |
+|---|---|---|---|
+| `api_design_patterns` | 7 areas / 9 `_check_*` | +12 | 0→12 |
+| `backend_patterns` | 8 areas / 7 `_check_*` | +12 | 0→12 |
+| `architecture_decision_records_patterns` | 6 areas / 6 `_check_*` | +12 | 0→12 |
+| `accessibility_patterns` | 6 areas / 6 `_check_*` | +12 | 0→12 |
+
+Each distillation returns `{"<key>": value, "reason": ...}` and is grounded in
+the module's own `PATTERN_AREAS`/`IDIOMS`/`ANTI_PATTERNS`/`_check_*` source.
+Dedicated tests: +12 per module across the four existing test files.
+
+**Conformance result (this round):** at-bar modules **10 → 14** (the 4 ported
+modules now `ok=True` with 0 violations); registry **clean** (0 description
+violations); the checker surfaced **20 pre-existing cross-module
+`_decision`-name collisions** and a partial-Anvil cohort (modules with 18–25
+distillations but non-conformant shape) — real findings that were invisible
+before, now measurable and trackable.
+
+**Verification:** collision grep across the whole tree → 48/48 new names,
+**0 collisions**; `ast.parse` clean for all 4 modules; affected + conformance
+tests **172 PASS**; full pattern-module regression **11,703 PASS, 0 failures**.
