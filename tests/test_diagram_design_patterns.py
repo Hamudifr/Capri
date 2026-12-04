@@ -188,3 +188,27 @@ def test_format_review():
     text = m.format_review(review)
     assert "pattern area" in text
     assert "recommended idiom" in text
+
+
+def test_summary_card_decision():
+    assert m.summary_card_decision(True)["varied"] is True
+    assert "generic cards" in m.summary_card_decision(False)["reason"]
+    assert m.summary_card_decision(False)["varied"] is False
+
+
+def test_layout_grid_decision():
+    assert m.layout_grid_decision(True)["on_grid"] is True
+    assert "4px grid" in m.layout_grid_decision(True)["reason"]
+    assert m.layout_grid_decision(False)["on_grid"] is False
+
+
+def test_export_gate_decision():
+    assert m.export_gate_decision(True)["export"] is True
+    assert "manual only" in m.export_gate_decision(False)["reason"]
+    assert m.export_gate_decision(False)["export"] is False
+
+
+def test_import_dials_decision():
+    assert m.import_dials_decision(True)["dials"] is True
+    assert "dials" in m.import_dials_decision(True)["reason"]
+    assert m.import_dials_decision(False)["dials"] is False

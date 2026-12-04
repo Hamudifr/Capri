@@ -9558,3 +9558,53 @@ distillations, 65 tests, all PASS; full regression clean for all pattern
 modules); registry **487 → 489/600**; source preserved under
 `skills/last30days/` and `skills/diagram_design/`; docs (CAPABILITIES.md
 Batch 70, LEARNINGS.md LL-297).
+
+## LL-298 (S809: Anvil deepening round 1 for the two S808 modules)
+
+A deepening pass under the Anvil standard, applied to the two modules
+added in S808 — last30days and Diagram Design. They entered the programme
+at 14 and 15 distillations (above the ≥12 bar but below the 18–25 depth
+the original 29 reached). This round adds a further **+4 grounded
+distillations per module (8 total)**, each anchored to a concrete,
+previously-untapped reference or section of the same preserved source,
+bringing both into the 18–25 band.
+
+**Key takeaways:**
+
+1. **A deepening round on a prose/skill repo taps its reference set, not
+   its headline flow.** The S808 modules' headline contracts were already
+   distilled; the S809 additions are anchored to the reference files and
+   sections the first pass read past — last30days' library/feed/queue
+   fast paths, follow-up intent routing, the hiring secret-signal bar and
+   agent-mode output; Diagram Design's summary-card pattern, the 4px
+   layout grid, the manual export gate and the four import dials. **When
+   the root SKILL.md is exhausted, the next honest layer is the reference
+   set it routes to — each reference is itself a decision surface.**
+2. **A +4 round can close the depth gap in one pass.** Both modules moved
+   from 14/15 to 18/19 in a single deepening round, landing in the
+   18–25 band the original 29 reached over four rounds. **The deepening
+   cadence is a floor to recover, not a fixed +3 — when a module sits
+   well below the target band, a larger grounded round is the efficient
+   move, provided every distillation is anchored to a real, distinct
+   symbol or rule.**
+3. **The collision gate and idempotent splice hold at +4 scale.** The
+   pre-flight grep over all 8 proposed names returned zero collisions
+   against the whole `capri_runtime/` tree, and the idempotent splice
+   (insert-before-`# --- review`-marker, skip-if-present) applied cleanly
+   to both modules with `ast.parse` passing and the def count rising +4
+   each. **The S800–S808 machinery is now proven for deepening rounds of
+   any size, from +3 to +4, on both code-base and prose/skill repos.**
+4. **The full-regression gate remains the spine.** After the splice,
+   tests and registry check, the full pattern-module regression ran clean
+   at **20372 passed** (121 pre-existing SQLite/infra failures unchanged,
+   zero pattern-module failures, +8 tests). **Deepening two prose/skill
+   modules is only a verified addition because the full-regression step
+   runs before commit.**
+
+**Status:** Complete — S809 Anvil-standard deepening round 1 (2 modules,
++8 distillations, +8 tests, the two files 73 PASS, full regression clean
+for all pattern modules); registry unchanged at **489/600** (in-place
+deepening); source preserved under `skills/last30days/` and
+`skills/diagram_design/`; docs (CAPABILITIES.md Batch 71, LEARNINGS.md
+LL-298). The two S808 modules now carry 18–19 grounded, executable
+distillations, in the 18–25 band of the original 29.

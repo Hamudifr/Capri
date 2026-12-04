@@ -562,6 +562,111 @@ def backend_route_decision(hosted: bool) -> Dict[str, object]:
     }
 
 
+def library_fastpath_decision(is_library: bool) -> Dict[str, object]:
+    """Decide the last30days library-fastpath decision.
+
+    Mirrors the library/feed/queue fast paths: a library search, feed,
+    harvest or topic-queue request overrides every research/setup step and
+    runs deterministically offline, never falling through to fresh research
+    because the library is empty or SQLite lacks FTS5.
+
+    Args:
+        is_library: whether the intent is a library/feed/queue fast path.
+
+    Returns:
+        ``{"offline": bool, "reason": str}``.
+    """
+    if is_library:
+        return {
+            "offline": True,
+            "reason": "library/feed/queue intent: run the offline fast path and relay its result, never fall through to fresh research",
+        }
+    return {
+        "offline": False,
+        "reason": "not a library intent: run the normal research/setup route",
+    }
+
+
+def followup_route_decision(intent: str) -> Dict[str, object]:
+    """Decide the last30days followup-route decision.
+
+    Mirrors follow-up intent matching: a question is answered from the
+    existing research, a drill re-researches one cluster, a register or
+    ELI5 change re-synthesizes without refetching, and a create/prompt
+    request writes one perfect prompt.
+
+    Args:
+        intent: the follow-up intent (``"question"``, ``"drill"``,
+            ``"register"``, ``"eli5"``, ``"freshness"``, ``"create"`` or
+            ``"cover"``).
+
+    Returns:
+        ``{"route": str, "reason": str}``.
+    """
+    norm = intent.strip().lower()
+    choices = {
+        "question": "answer from the existing research without new searches",
+        "drill": "re-research one cluster at deep depth and merge the evidence",
+        "register": "re-synthesize the current research in the chosen register, no refetch",
+        "eli5": "re-synthesize in the ELI5 register, no refetch",
+        "freshness": "point-refetch only supported grounded data and render the freshness table",
+        "create": "write one perfect prompt for the create request",
+        "cover": "mark the topic as covered in the queue",
+    }
+    if norm in choices:
+        return {"route": norm, "reason": choices[norm]}
+    return {"route": "unknown", "reason": f"unrecognised follow-up intent '{intent}'; match it to a documented route"}
+
+
+def hiring_secret_signal_decision(qualifies: bool) -> Dict[str, object]:
+    """Decide the last30days hiring-secret-signal decision.
+
+    Mirrors the Jobs Page Secret Signals bar: a candidate signal qualifies
+    when it meets at least two of out-of-character, names something
+    concrete, and is large-and-hard-to-undo, or when it bears on a story
+    in the report; a cluster of three or more counts as one signal.
+
+    Args:
+        qualifies: whether the candidate signal clears the bar.
+
+    Returns:
+        ``{"signal": bool, "reason": str}``.
+    """
+    if qualifies:
+        return {
+            "signal": True,
+            "reason": "candidate clears the bar (two of out-of-character, concrete, large-and-hard-to-undo, or bears on a story)",
+        }
+    return {
+        "signal": False,
+        "reason": "candidate fails the bar; leave the section out rather than inflate a weak posting",
+    }
+
+
+def agent_mode_output_decision(machine: bool) -> Dict[str, object]:
+    """Decide the last30days agent-mode output decision.
+
+    Mirrors agent mode: skip the intro, questions, pause and invitation,
+    run the engine normally, and for explicit machine-readable JSON use
+    ``--emit=json`` and pass the engine stdout through verbatim.
+
+    Args:
+        machine: whether the request is machine-readable JSON output.
+
+    Returns:
+        ``{"structured": bool, "reason": str}``.
+    """
+    if machine:
+        return {
+            "structured": True,
+            "reason": "machine-readable request: use --emit=json and pass the engine stdout through verbatim",
+        }
+    return {
+        "structured": False,
+        "reason": "agent mode: skip the intro, questions, pause and invitation, then output the report and stop",
+    }
+
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

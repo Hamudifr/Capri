@@ -180,3 +180,28 @@ def test_format_review():
     text = m.format_review(review)
     assert "pattern area: ranking" in text
     assert "recommended idiom" in text
+
+
+def test_library_fastpath_decision():
+    assert m.library_fastpath_decision(True)["offline"] is True
+    assert "offline" in m.library_fastpath_decision(True)["reason"]
+    assert m.library_fastpath_decision(False)["offline"] is False
+
+
+def test_followup_route_decision():
+    assert m.followup_route_decision("drill")["route"] == "drill"
+    assert m.followup_route_decision("register")["route"] == "register"
+    assert "re-research" in m.followup_route_decision("drill")["reason"]
+    assert "unrecognised" in m.followup_route_decision("bogus")["reason"]
+
+
+def test_hiring_secret_signal_decision():
+    assert m.hiring_secret_signal_decision(True)["signal"] is True
+    assert "out-of-character" in m.hiring_secret_signal_decision(True)["reason"]
+    assert m.hiring_secret_signal_decision(False)["signal"] is False
+
+
+def test_agent_mode_output_decision():
+    assert m.agent_mode_output_decision(True)["structured"] is True
+    assert "--emit=json" in m.agent_mode_output_decision(True)["reason"]
+    assert m.agent_mode_output_decision(False)["structured"] is False

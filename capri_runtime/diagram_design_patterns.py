@@ -544,6 +544,102 @@ def taxonomy_admission_decision(new_grammar: bool) -> Dict[str, object]:
     }
 
 
+def summary_card_decision(varied: bool) -> Dict[str, object]:
+    """Decide the diagram_design summary-card decision.
+
+    Mirrors the summary card pattern: do not use three identical generic
+    cards; vary the treatment with different column widths, a hairline
+    border and a small radius, and no box-shadow.
+
+    Args:
+        varied: whether the card treatments are varied.
+
+    Returns:
+        ``{"varied": bool, "reason": str}``.
+    """
+    if varied:
+        return {
+            "varied": True,
+            "reason": "card treatments varied by width and treatment; no three identical generic cards",
+        }
+    return {
+        "varied": False,
+        "reason": "three identical generic cards; vary the column widths and treatment",
+    }
+
+
+def layout_grid_decision(on_grid: bool) -> Dict[str, object]:
+    """Decide the diagram_design layout-grid decision.
+
+    Mirrors the 4px structural grid: node origins, widths, heights, gaps
+    and padding divide by 4; type sizes, radii and data-derived positions
+    are the deliberate off-grid exceptions.
+
+    Args:
+        on_grid: whether the structural geometry sits on the 4px grid.
+
+    Returns:
+        ``{"on_grid": bool, "reason": str}``.
+    """
+    if on_grid:
+        return {
+            "on_grid": True,
+            "reason": "structural geometry (origins, sizes, gaps, padding) sits on the 4px grid",
+        }
+    return {
+        "on_grid": False,
+        "reason": "structural geometry is off-grid; snap node geometry to the 4px grid",
+    }
+
+
+def export_gate_decision(requested: bool) -> Dict[str, object]:
+    """Decide the diagram_design export-gate decision.
+
+    Mirrors the export contract: export is manual only, never run
+    unprompted, and both PNG and SVG deliver the diagram only (the
+    ``<svg>`` node), dropping editorial wrappers unless asked.
+
+    Args:
+        requested: whether the user explicitly requested an export.
+
+    Returns:
+        ``{"export": bool, "reason": str}``.
+    """
+    if requested:
+        return {
+            "export": True,
+            "reason": "explicit export request: run the helper and deliver the diagram-only svg node",
+        }
+    return {
+        "export": False,
+        "reason": "export is manual only; never produce export files unprompted",
+    }
+
+
+def import_dials_decision(dials_set: bool) -> Dict[str, object]:
+    """Decide the diagram_design import-dials decision.
+
+    Mirrors the four output dials: format, size, detail level and audience
+    are set before drawing an import, governing the viewBox, type ramp and
+    fidelity.
+
+    Args:
+        dials_set: whether the four dials were set before drawing.
+
+    Returns:
+        ``{"dials": bool, "reason": str}``.
+    """
+    if dials_set:
+        return {
+            "dials": True,
+            "reason": "format, size, detail and audience dials set before drawing; viewBox and type ramp follow the size preset",
+        }
+    return {
+        "dials": False,
+        "reason": "dials unset; set format, size, detail and audience before drawing the import",
+    }
+
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

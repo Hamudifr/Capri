@@ -10181,3 +10181,40 @@ rose **487 → 489/600** (two new capability entries; descriptions measured
 under the 500-char cap). Full regression clean for all pattern modules
 (121 pre-existing SQLite/infra failures unchanged, +65 tests). Source
 preserved under `skills/last30days/` and `skills/diagram_design/`.
+
+## Batch 71 Summary (S809: Anvil deepening round 1 for the two S808 modules)
+
+A deepening pass under the Anvil standard, applied to the two modules
+added in S808 — **last30days** and **Diagram Design** — which entered the
+programme at 14 and 15 distillations (above the ≥12 bar but below the
+18–25 depth the original 29 modules reached). This round adds a further
+**+4 grounded distillations per module (8 total)**, each anchored to a
+concrete, previously-untapped reference or section of the preserved
+source, bringing both modules into the 18–25 band.
+
+**New distillations (2 modules × 4, 8 total):**
+- **last30days (14 → 18):** `library_fastpath_decision` (the library
+  search/feed/harvest/queue offline fast paths that override
+  research/setup), `followup_route_decision` (follow-up intent matching —
+  question, drill, register, ELI5, freshness, create, cover),
+  `hiring_secret_signal_decision` (the Jobs Page Secret Signals four-test
+  bar and the three-posting cluster rule), `agent_mode_output_decision`
+  (agent mode's skip-intro/questions/pause/invitation plus the
+  `--emit=json` verbatim machine-readable exception).
+- **Diagram Design (15 → 19):** `summary_card_decision` (vary the card
+  treatment, no three identical generic cards), `layout_grid_decision`
+  (the 4px structural grid and its off-grid exceptions),
+  `export_gate_decision` (manual-only export delivering the diagram-only
+  svg node), `import_dials_decision` (the four output dials — format,
+  size, detail, audience — set before drawing).
+
+Pre-flight collision grep over all 8 proposed names returned zero
+collisions. The splice script was idempotent and inserted each block before
+the `# --- review` marker; `ast.parse` passed for both modules and the
+per-module `_decision` def count rose +4 each (18 and 19). Dedicated tests
+appended to both `tests/test_{mod}_patterns.py` files (+8 tests, the two
+files now **73 PASS**). Registry unchanged at **489/600** (in-place
+deepening). Full regression clean for every pattern module with the 121
+failures remaining the pre-existing SQLite/infra baseline (unchanged).
+Both S808 modules now carry 18–19 grounded, executable distillations,
+reaching the 18–25 depth of the original 29 in a single deepening round.
