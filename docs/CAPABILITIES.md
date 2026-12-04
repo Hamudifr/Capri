@@ -10534,3 +10534,34 @@ four new modules' dedicated tests **65 PASS**.
 
 **Commit:** `0f4813a` — S813, pushed to `arena/0fc404eb-capri`.
 
+## Batch 81 Summary (S814: four more capability repos distilled to the Anvil bar)
+
+The research-distill-register-verify loop continues. Four more external
+capability repos were researched, preserved under `skills/`, and distilled
+into grounded Anvil-standard pattern modules — expanding the corpus **419 →
+423** and the registry **493 → 497**.
+
+| Module | Domain | Areas / anti-patterns | Distillations |
+|---|---|---|---|
+| `langchain_patterns` | Orchestration | 7 LLM-app areas / 5 anti | 12 |
+| `prefect_patterns` | Orchestration | 7 workflow areas / 5 anti | 12 |
+| `pulumi_patterns` | Infrastructure | 7 IaC areas / 6 anti | 13 |
+| `aider_patterns` | Engineering | 7 coding-tool areas / 6 anti | 13 |
+
+Each module carries the full Anvil surface and ≥12 grounded `_decision`
+distillations plus a composition plan. Each was grounded in the repo's own
+structure: LangChain's classic agents/chains/tools/memory/retrievers,
+Prefect's flows/tasks/assets/deployments/automations, Pulumi's
+programs/stacks/components/resources/providers/state, and Aider's
+repo-map/edits/watch-mode/commands.
+
+**Conformance result:** at-bar modules **419 → 423**; registry **493 → 497**
+(4 new capabilities registered); the 20 pre-existing collisions are
+unchanged (0 new).
+
+**Verification:** full pattern-module regression **17,049 PASS, 0 failures**
+under `-W error::DeprecationWarning`; `anvil_conformance` suite 16/16; the
+four new modules' dedicated tests **66 PASS**.
+
+**Commit:** `947a9f1` — S814, pushed to `arena/0fc404eb-capri`.
+

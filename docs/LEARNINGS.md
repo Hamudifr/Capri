@@ -9939,3 +9939,50 @@ collisions, 16,983 pattern tests passing under warnings-as-errors. The
 programme is now in a steady research-distill-register-verify loop: each new
 repo adds a grounded module at the bar, a registered capability, and a set
 of passing tests, with the conformance checker policing the whole corpus.
+
+## LL-308 — S814: the research loop at scale, and the negation-substring trap in anti-pattern affirms
+
+Four more repos (LangChain, Prefect, Pulumi, Aider) pushed the corpus to
+**423/423 at bar, registry 497/600**. The loop is now routine enough that the
+variable is which domains to research, not how to distill. Two lessons
+stand out.
+
+**Pick repos by their own structure, not by popularity.** The four chosen
+repos each expose a clean internal taxonomy that becomes the `PATTERN_AREAS`
+with almost no invention: LangChain's classic `agents/chains/tools/memory/
+retrievers/prompts/vectorstores`, Prefect's `flows/tasks/assets/deployments/
+automations/caching/concurrency`, Pulumi's `programs/stacks/components/
+resources/providers/state/automation`, Aider's `repo_map/edits/watch_mode/
+commands/browser_chat/diffs/lint`. When a repo's docs or package layout
+already enumerate the concerns, the idioms fall out of its own
+recommendations and the anti-patterns come from what the repo warns against.
+The recon step is really: *find the catalog the repo already defines.*
+
+**The negation-substring trap.** The same class of bug as LL-307 reappeared
+in a new form. Aider's `stale_repo_map` affirm was `"repo map not
+refreshed"`, but the realistic text is *"the repo map is not refreshed
+before an edit"* — the affirm is **not** a substring because of the
+inserted "is". Detection silently returned `[]`. The fix: make the affirm a
+substring of the realistic phrasing — `"repo map is not refreshed"` — and
+verify the guard (`"repo map refreshed"`) is not itself a substring of the
+affirm (it isn't, because "is not" breaks it). The general rule, now
+firmly established: after writing each `_ANTI_DEFS` entry, (1) confirm every
+affirm phrase is a substring of at least one realistic negative sentence,
+and (2) confirm no guard phrase is a substring of any affirm phrase. Both
+failure modes are **silent false-negatives** that the conformance checker
+cannot see — it checks shape, not behavior — so only a direct
+`detect_anti_pattern(negative_text)` call catches them. The standing
+practice is now to run one firing assertion per anti-pattern per new module
+before committing.
+
+**Lean source preservation.** Preserving the full clone is wasteful (CrewAI
+was 817 MB; Aider's website assets were 69 MB of videos). The useful
+grounding is the README, the architecture doc (`AGENTS.md`/`CLAUDE.md`), and
+the package layout — enough to reproduce the distillation. Trim binaries,
+videos, and caches before committing the `skills/` copy; the goal is
+reproducible grounding, not a full mirror.
+
+**Final state:** 423/423 at bar, registry 497/600, 20 pre-existing
+collisions, 17,049 pattern tests passing under warnings-as-errors. The
+programme continues filling the 103 remaining registry slots by researching
+and distilling new capability repos at the same bar.
