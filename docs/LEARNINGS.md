@@ -10146,3 +10146,30 @@ for reference (excluded from the commit).
 
 **Final state:** 443/443 at bar, registry 517/600, 20 pre-existing collisions,
 17,430 pattern tests passing under warnings-as-errors.
+
+## LL-314 — S820: environment-reset recovery, and the affirm-must-be-a-verbatim-substring rule
+
+**Environment resets recur.** Mid-batch the sandbox reset: the `nacl` module was
+gone (`ModuleNotFoundError: No module named 'nacl'`) and the local branch had
+reverted to the base commit, so the S816–S819 commits appeared to vanish. The
+recovery is unchanged and now routine: `pip install --break-system-packages
+pynacl pytest` to restore deps, and `git ls-remote` + `git fetch` +
+`git reset --hard origin/arena/0fc404eb-capri` to re-sync to the pushed tip
+(the commits were intact on the remote). **Always re-check `git log` and
+reinstall deps after a reset before trusting local state.**
+
+**The affirm must be a verbatim substring of the negative sentence.** The
+boto3 `missing_region` affirm is `"client without a region"`, but the natural
+negative sentence I first wrote — `"the client is built without a region on
+the client"` — does not contain that exact substring (it has `"without a
+region on the client"`), so the affirm silently failed to fire. The
+pre-verification script caught it. **Rule:** craft the negative test sentence
+around a chosen affirm fragment and confirm the fragment is a verbatim
+substring; never assume grammatical rewording preserves the match.
+
+**Lean source preservation held:** the four repos ranged 1.4–102 MB; the lean
+`skills/` copies (README + AGENTS/CONTRIBUTING + package layout) were kept and
+the clones left in `_research/` for reference (excluded from the commit).
+
+**Final state:** 447/447 at bar, registry 521/600, 20 pre-existing collisions,
+17,506 pattern tests passing under warnings-as-errors.

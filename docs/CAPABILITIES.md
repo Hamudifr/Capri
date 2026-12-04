@@ -10734,3 +10734,37 @@ under `-W error::DeprecationWarning` (+76 vs S818 = the four new test files);
 PASS**.
 
 **Commit:** S819 batch, pushed to `arena/0fc404eb-capri`.
+## Batch 87 — S820: boto3, Uvicorn, Matplotlib, greenlet
+
+Four external capability repos distilled into grounded Anvil-standard pattern
+modules and registered:
+
+| Module | Category | Areas / anti | Distillations |
+|---|---|---|---|
+| `boto3_patterns` | Cloud | 7 AWS-SDK areas / 6 anti | 13 |
+| `uvicorn_patterns` | Infrastructure | 7 ASGI-server areas / 6 anti | 13 |
+| `matplotlib_patterns` | Data | 7 plotting areas / 6 anti | 13 |
+| `greenlet_patterns` | Engineering | 7 coroutine areas / 6 anti | 13 |
+
+Each module carries the full Anvil surface and ≥12 grounded `_decision`
+distillations plus a composition plan. Each was grounded in the repo's own
+structure: boto3's sessions/clients/resources/pagination/waiters/S3/errors,
+Uvicorn's config/lifecycle/protocols/middleware/lifespan/loops/workers,
+Matplotlib's figures/axes/pyplot/artists/backends/styling/data, and greenlet's
+creation/switching/scheduling/thread-locals/errors/hub/composition.
+
+**Repo-identity check:** each clone's README and package layout were confirmed
+to match the intended capability before distillation (the LL-313 lesson), and
+all four stems were confirmed free via the two-source gate — so this batch
+added 4 genuinely new modules rather than re-distilling existing ones.
+
+**Conformance result:** at-bar modules **443 → 447**; registry **517 → 521**
+(4 new capabilities registered); the 20 pre-existing collisions are unchanged
+(0 new); `registry_violations ()`.
+
+**Verification:** full pattern-module regression **17,506 PASS, 0 failures**
+under `-W error::DeprecationWarning` (+76 vs S819 = the four new test files);
+`anvil_conformance` suite clean; the four new modules' dedicated tests **76
+PASS**.
+
+**Commit:** S820 batch, pushed to `arena/0fc404eb-capri`.

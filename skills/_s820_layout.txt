@@ -1,0 +1,43 @@
+S820 layouts (lean, from upstream repos)
+========================================
+
+boto3 (boto/boto3; boto3/)
+  session.py - boto3.session.Session (region, credentials, profile)
+  __init__.py - client/resource factory helpers
+  resources/ - resource model (higher-level, oriented) services
+  ec2, s3, dynamodb/ - per-service clients and resources
+  exceptions.py - AWS service exception hierarchy
+  utils.py - response/param utilities
+  pagination: .paginate() on clients; waiters: .get_waiter()
+  area set: sessions, clients, resources, pagination, waiters, s3_operations,
+            error_handling
+
+uvicorn (encode/uvicorn; uvicorn/)
+  config.py - Config (app, host, port, log, loop, lifespan, ws)
+  server.py - Server (serve/run lifecycle)
+  main.py - command-line entrypoint
+  protocols/ - http/h11, websockets, asgi protocol implementations
+  middleware/ - error handling, logging middleware
+  lifespan/ - startup/shutdown lifespan handling
+  loops/ - asyncio event-loop policies
+  supervisors/, workers.py - multiprocess workers & reloading
+  area set: configuration, server_lifecycle, protocols, middleware, lifespan,
+            event_loops, worker_management
+
+matplotlib (matplotlib/matplotlib; lib/matplotlib/)
+  figure.py - Figure container
+  axes/ - Axes, subplots, plotting methods
+  pyplot.py - pyplot stateful workflow
+  artist.py - Artist base (lines, text, images)
+  backends/ - GUI/rendering backends
+  style/ - stylesheets and rcParams
+  colors.py, dates.py, units/ - color, date, unit handling
+  area set: figures, axes, pyplot_workflow, artists, backends, styling,
+            data_units
+
+greenlet (python-greenlet/greenlet; src/greenlet/)
+  __init__.py - greenlet, Greenlet, getcurrent, switch/throw API
+  C extension (TGreenlet) - lightweight stackful coroutines
+  hub management, thread-local state, error propagation
+  area set: greenlet_creation, switching, scheduling, thread_locals,
+            error_handling, hub_management, composition
