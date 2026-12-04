@@ -1287,6 +1287,14 @@ def default_registry() -> CapabilityRegistry:
          "pulumi_patterns core: Pulumi infrastructure-as-code discipline — declarative programs, per-environment stacks, reusable components with schemas, managed resources, provider scoping, state/drift management, and the Automation API. classifies a concern into a Pulumi area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
         ("Aider", "aider_patterns", "Engineering", "—",
          "aider_patterns core: Aider AI-coding-assistant discipline — the repo map (tags/outline), edit formats (whole/edit/diff), watch mode with gitignore, slash-commands, browser chat, diff review, and linting. classifies a concern into an Aider area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
+        ("Dagster", "dagster_patterns", "Orchestration", "—",
+         "dagster_patterns core: Dagster asset-centric data-orchestration discipline — typed assets with lineage and ownership, ops with explicit in/out, schedules with partitions, sensors with cursors, partitioned backfills, composition graphs, and jobs. classifies a concern into a Dagster area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
+        ("Zep", "zep_patterns", "Orchestration", "—",
+         "zep_patterns core: Zep agent-context-layer discipline — governed Context Graphs, session/long-term/user memory with scoping, fact triples with source and confidence, reusable agent skills, bulk ingestion from Slack/docs/email/structured sources, and scoped retrieval. classifies a concern into a Zep area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
+        ("Guardrails", "guardrails_patterns", "Safety", "—",
+         "guardrails_patterns core: Guardrails AI LLM-output-validation discipline — validators with failure actions (filter/reask/refrain), guards wrapping LLM calls, formatters coercing to target types, structured output with typed schemas, bounded reasks via num_reasks, and call tracing for audit. classifies a concern into a Guardrails area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
+        ("Meilisearch", "meilisearch_patterns", "Data", "—",
+         "meilisearch_patterns core: Meilisearch search-engine discipline — per-type index management, explicit ranking rules, facets for multi-select filtering, bidirectional synonyms and stop words, filterable attributes, sort rules composing with ranking, and the indexing pipeline. classifies a concern into a Meilisearch area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
