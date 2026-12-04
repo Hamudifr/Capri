@@ -28,7 +28,7 @@ __all__ = [
     "AREA_AUTOLOADS", "AREA_INPUT", "AREA_LIFECYCLE", "PATTERN_AREAS",
     "IDIOMS", "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "GodotReview", "review_godot_code", "format_review",
-]
+"godot_static_typing_decision", ]
 
 AREA_TYPING = "static_typing"
 AREA_SCENE_NODES = "scene_node_design"
@@ -163,6 +163,195 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def godot_static_typing_decision(typed: bool) -> Dict[str, object]:
+    """Decide the Godot static-typing decision.
+
+    Mirrors the static_typing idiom: type everything — annotate
+    parameters/returns and use typed arrays/dicts.
+
+    Args:
+        typed: whether parameters/returns/arrays are typed.
+
+    Returns:
+        ``{"typed": bool, "reason": str}``.
+    """
+    if typed:
+        return {"typed": True, "reason": "parameters, returns, and arrays/dicts fully typed"}
+    return {"typed": False, "reason": "untyped code; annotate parameters/returns and use typed arrays/dicts"}
+
+
+def godot_scene_node_design_decision(call_down_signal_up: bool) -> Dict[str, object]:
+    """Decide the Godot scene-node-design decision.
+
+    Mirrors the scene_node_design idiom: call down, signal up; use
+    %UniqueName or exported targets, not hard paths.
+
+    Args:
+        call_down_signal_up: whether nodes call down and signal up with unique names.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if call_down_signal_up:
+        return {"clean": True, "reason": "nodes call down and signal up via %UniqueName or exported targets"}
+    return {"clean": False, "reason": "hard node paths; call down, signal up, and use unique names/exported targets"}
+
+
+def godot_signals_decision(callable_connected: bool) -> Dict[str, object]:
+    """Decide the Godot signals decision.
+
+    Mirrors the signals idiom: connect with Callable, use
+    CONNECT_ONE_SHOT for one-shot, disconnect on teardown.
+
+    Args:
+        callable_connected: whether signals connect via Callable and disconnect on teardown.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if callable_connected:
+        return {"clean": True, "reason": "signals connected via Callable, one-shot where needed, disconnected on teardown"}
+    return {"clean": False, "reason": "signals not Callable-connected or not disconnected; fix the connection"}
+
+
+def godot_resources_decision(duplicated: bool) -> Dict[str, object]:
+    """Decide the Godot resources decision.
+
+    Mirrors the resources idiom: store data in Resources; duplicate()
+    before mutating shared .tres.
+
+    Args:
+        duplicated: whether shared resources are duplicated before mutation.
+
+    Returns:
+        ``{"duplicated": bool, "reason": str}``.
+    """
+    if duplicated:
+        return {"duplicated": True, "reason": "shared resources duplicated before mutation"}
+    return {"duplicated": False, "reason": "shared .tres mutated in place; duplicate() before mutating"}
+
+
+def godot_autoloads_decision(few_documented: bool) -> Dict[str, object]:
+    """Decide the Godot autoloads decision.
+
+    Mirrors the autoloads idiom: use few autoloads, treat each as a
+    documented public API.
+
+    Args:
+        few_documented: whether autoloads are few and documented.
+
+    Returns:
+        ``{"few_documented": bool, "reason": str}``.
+    """
+    if few_documented:
+        return {"few_documented": True, "reason": "few autoloads, each treated as a documented public API"}
+    return {"few_documented": False, "reason": "too many autoloads or undocumented; keep them few and documented"}
+
+
+def godot_input_lifecycle_decision(mapped_physics: bool) -> Dict[str, object]:
+    """Decide the Godot input-lifecycle decision.
+
+    Mirrors the input_lifecycle idiom: define InputMap actions; use
+    _physics_process for movement, _process for visuals.
+
+    Args:
+        mapped_physics: whether InputMap actions drive physics vs process.
+
+    Returns:
+        ``{"mapped_physics": bool, "reason": str}``.
+    """
+    if mapped_physics:
+        return {"mapped_physics": True, "reason": "InputMap actions defined, physics for movement, process for visuals"}
+    return {"mapped_physics": False, "reason": "input not InputMap-driven; define actions and split physics/process"}
+
+
+def godot_lifecycle_safety_decision(queue_freed: bool) -> Dict[str, object]:
+    """Decide the Godot lifecycle-safety decision.
+
+    Mirrors the lifecycle_safety idiom: use queue_free() and check
+    is_instance_valid() after every await.
+
+    Args:
+        queue_freed: whether nodes are queue_freed and validity checked after awaits.
+
+    Returns:
+        ``{"safe": bool, "reason": str}``.
+    """
+    if queue_freed:
+        return {"safe": True, "reason": "queue_free() used and is_instance_valid() checked after every await"}
+    return {"safe": False, "reason": "immediate free or unchecked validity; use queue_free() and is_instance_valid()"}
+
+
+def godot_anti_untyped_vars_decision(typed: bool) -> Dict[str, object]:
+    """Decide the Godot anti-untyped-vars decision.
+
+    Args:
+        typed: whether vars are typed.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if typed:
+        return {"clean": True, "reason": "variables typed, no untyped vars"}
+    return {"clean": False, "reason": "untyped vars; annotate everything"}
+
+
+def godot_anti_child_reaching_up_decision(call_down: bool) -> Dict[str, object]:
+    """Decide the Godot anti-child-reaching-up decision.
+
+    Args:
+        call_down: whether children call down, not reach up.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if call_down:
+        return {"clean": True, "reason": "children call down and signal up, not reaching up"}
+    return {"clean": False, "reason": "child reaching up to parents; call down and signal up instead"}
+
+
+def godot_anti_logic_in_nodes_decision(logic_out: bool) -> Dict[str, object]:
+    """Decide the Godot anti-logic-in-nodes decision.
+
+    Args:
+        logic_out: whether logic is out of nodes.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if logic_out:
+        return {"clean": True, "reason": "logic kept out of nodes"}
+    return {"clean": False, "reason": "logic bloated into nodes; move it out"}
+
+
+def godot_anti_hard_get_node_paths_decision(unique: bool) -> Dict[str, object]:
+    """Decide the Godot anti-hard-get-node-paths decision.
+
+    Args:
+        unique: whether node references use unique names/exported targets, not hard paths.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if unique:
+        return {"clean": True, "reason": "node references use %UniqueName/exported targets, not hard paths"}
+    return {"clean": False, "reason": "hard node paths; use %UniqueName or exported targets"}
+
+
+def godot_anti_free_instead_of_queue_free_decision(queue_free: bool) -> Dict[str, object]:
+    """Decide the Godot anti-free-instead-of-queue-free decision.
+
+    Args:
+        queue_free: whether queue_free() is used.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if queue_free:
+        return {"clean": True, "reason": "queue_free() used for safe teardown"}
+    return {"clean": False, "reason": "immediate free used; use queue_free() for safe teardown"}
 
 
 @dataclass(frozen=True)

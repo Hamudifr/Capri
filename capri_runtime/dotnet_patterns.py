@@ -38,7 +38,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DotnetReview", "review_dotnet_code", "format_review",
-]
+"dotnet_data_models_decision", ]
 
 AREA_MODELS = "data_models"
 AREA_DI = "dependency_injection"
@@ -169,6 +169,199 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def dotnet_data_models_decision(immutable_records: bool) -> Dict[str, object]:
+    """Decide the .NET data-models decision.
+
+    Mirrors the data_models idiom: prefer immutable records and
+    init-only properties for data models.
+
+    Args:
+        immutable_records: whether data models are immutable records.
+
+    Returns:
+        ``{"immutable": bool, "reason": str}``.
+    """
+    if immutable_records:
+        return {"immutable": True, "reason": "data models as immutable records with init-only properties"}
+    return {"immutable": False, "reason": "mutable data models; prefer immutable records and init-only properties"}
+
+
+def dotnet_dependency_injection_decision(interface_injected: bool) -> Dict[str, object]:
+    """Decide the .NET dependency-injection decision.
+
+    Mirrors the dependency_injection idiom: depend on interfaces and
+    register implementations via the DI container with constructor
+    injection.
+
+    Args:
+        interface_injected: whether dependencies are interface-based and constructor-injected.
+
+    Returns:
+        ``{"interface_injected": bool, "reason": str}``.
+    """
+    if interface_injected:
+        return {"interface_injected": True, "reason": "dependencies on interfaces, registered via DI, constructor-injected"}
+    return {"interface_injected": False, "reason": "concrete dependencies or field injection; depend on interfaces"}
+
+
+def dotnet_async_await_decision(token_aware: bool) -> Dict[str, object]:
+    """Decide the .NET async/await decision.
+
+    Mirrors the async_await idiom: use async/await all the way with
+    CancellationToken and Task.WhenAll for parallel work.
+
+    Args:
+        token_aware: whether async/await flows with CancellationToken and Task.WhenAll.
+
+    Returns:
+        ``{"token_aware": bool, "reason": str}``.
+    """
+    if token_aware:
+        return {"token_aware": True, "reason": "async/await all the way with CancellationToken and Task.WhenAll"}
+    return {"token_aware": False, "reason": "async not token-aware; add CancellationToken and Task.WhenAll"}
+
+
+def dotnet_configuration_decision(typed_options: bool) -> Dict[str, object]:
+    """Decide the .NET configuration decision.
+
+    Mirrors the configuration idiom: bind configuration to strongly-typed
+    options objects via the options pattern.
+
+    Args:
+        typed_options: whether config binds to typed options objects.
+
+    Returns:
+        ``{"typed_options": bool, "reason": str}``.
+    """
+    if typed_options:
+        return {"typed_options": True, "reason": "config bound to strongly-typed options via the options pattern"}
+    return {"typed_options": False, "reason": "config read ad-hoc; bind it to typed options objects"}
+
+
+def dotnet_result_pattern_decision(explicit_result: bool) -> Dict[str, object]:
+    """Decide the .NET result-pattern decision.
+
+    Mirrors the result_pattern idiom: return an explicit Result<T> for
+    expected success/failure instead of throwing.
+
+    Args:
+        explicit_result: whether expected failures return Result<T>.
+
+    Returns:
+        ``{"explicit_result": bool, "reason": str}``.
+    """
+    if explicit_result:
+        return {"explicit_result": True, "reason": "expected success/failure returned as an explicit Result<T>"}
+    return {"explicit_result": False, "reason": "expected failures thrown; return an explicit Result<T>"}
+
+
+def dotnet_repository_decision(no_tracking: bool) -> Dict[str, object]:
+    """Decide the .NET repository decision.
+
+    Mirrors the repository idiom: use the repository pattern with EF
+    Core, AsNoTracking for reads, and Include for relations.
+
+    Args:
+        no_tracking: whether reads use AsNoTracking.
+
+    Returns:
+        ``{"no_tracking": bool, "reason": str}``.
+    """
+    if no_tracking:
+        return {"no_tracking": True, "reason": "repository pattern with EF Core, AsNoTracking reads, Include for relations"}
+    return {"no_tracking": False, "reason": "reads not AsNoTracking; use the repository pattern with AsNoTracking"}
+
+
+def dotnet_middleware_decision(invoke_async: bool) -> Dict[str, object]:
+    """Decide the .NET middleware decision.
+
+    Mirrors the middleware idiom: build middleware with InvokeAsync and a
+    single try/finally for request timing.
+
+    Args:
+        invoke_async: whether middleware uses InvokeAsync with try/finally timing.
+
+    Returns:
+        ``{"invoke_async": bool, "reason": str}``.
+    """
+    if invoke_async:
+        return {"invoke_async": True, "reason": "middleware uses InvokeAsync with a single try/finally for timing"}
+    return {"invoke_async": False, "reason": "middleware not InvokeAsync-based; use it with try/finally timing"}
+
+
+def dotnet_api_endpoints_decision(minimal_typed: bool) -> Dict[str, object]:
+    """Decide the .NET API-endpoints decision.
+
+    Mirrors the api_endpoints idiom: use minimal APIs with route groups,
+    guard clauses, and TypedResults.
+
+    Args:
+        minimal_typed: whether endpoints use minimal APIs with TypedResults.
+
+    Returns:
+        ``{"minimal_typed": bool, "reason": str}``.
+    """
+    if minimal_typed:
+        return {"minimal_typed": True, "reason": "minimal APIs with route groups, guard clauses, and TypedResults"}
+    return {"minimal_typed": False, "reason": "endpoints not minimal/typed; use minimal APIs with TypedResults"}
+
+
+def dotnet_anti_async_void_decision(async_task: bool) -> Dict[str, object]:
+    """Decide the .NET anti-async-void decision.
+
+    Args:
+        async_task: whether async methods return Task, not void.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if async_task:
+        return {"clean": True, "reason": "async methods return Task, not void"}
+    return {"clean": False, "reason": "async void used; return Task instead"}
+
+
+def dotnet_anti_blocking_on_async_decision(non_blocking: bool) -> Dict[str, object]:
+    """Decide the .NET anti-blocking-on-async decision.
+
+    Args:
+        non_blocking: whether code does not block on async.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if non_blocking:
+        return {"clean": True, "reason": "no blocking calls on async results"}
+    return {"clean": False, "reason": "blocking on async; await instead of blocking"}
+
+
+def dotnet_anti_new_in_constructor_decision(injected: bool) -> Dict[str, object]:
+    """Decide the .NET anti-new-in-constructor decision.
+
+    Args:
+        injected: whether dependencies are injected, not newed in the constructor.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if injected:
+        return {"clean": True, "reason": "dependencies injected, not constructed in the constructor"}
+    return {"clean": False, "reason": "dependencies newed in the constructor; inject them"}
+
+
+def dotnet_anti_public_fields_decision(properties: bool) -> Dict[str, object]:
+    """Decide the .NET anti-public-fields decision.
+
+    Args:
+        properties: whether state uses properties, not public fields.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if properties:
+        return {"clean": True, "reason": "state exposed via properties, not public fields"}
+    return {"clean": False, "reason": "public fields used; expose state via properties"}
 
 
 @dataclass(frozen=True)

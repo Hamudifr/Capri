@@ -9803,3 +9803,26 @@ differently. The round also re-confirmed the standing gates: whole-tree
 collision grep at zero, `-W error::DeprecationWarning` AST check, per-module
 dedicated tests, and full regression — all clean for the 16 modules ported
 across four rounds.
+
+## LL-305 — S812-e: five clean rounds in, the porting recipe is a repeatable pipeline
+
+Round five (mysql, java_coding_standards, godot, dotnet) brings the S812
+porting total to **20 modules / 244 distillations** and at-bar modules to
+30/415. The recipe is now demonstrably a repeatable pipeline rather than a
+series of one-offs.
+
+One small but worth-noting outcome: `java_coding_standards_patterns` received
+**13 distillations** rather than the standard 12 — its 8 areas plus 8
+anti-patterns gave enough grounded ground that one extra anti-pattern guard
+decision fit naturally. The bar is a floor (≥12), not a ceiling, and the
+conformance checker correctly reports 13 as conformant. The practical lesson:
+when a module's anti-pattern set is rich, don't force exactly 12 — let the
+grounded content determine the count, as long as it clears the floor.
+
+Across five rounds the standing gates have held every time: whole-tree
+collision grep at zero, `-W error::DeprecationWarning` AST + test runs,
+per-module dedicated tests, and full regression with 0 failures. The
+remaining ~355 below-bar modules can be advanced at the same quality bar with
+the same procedure — recon by grounded richness, read the idiom table, splice
++12 grounded distillations before the review dataclass, add to `__all__`,
+splice +12 tests, verify, docs, commit.

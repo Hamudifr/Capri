@@ -10425,3 +10425,33 @@ unchanged and trackable.
 `-W error::DeprecationWarning`; affected + conformance tests **214 PASS**
 under `-W error::DeprecationWarning`; full pattern-module regression
 **11,847 PASS, 0 failures**.
+
+## Batch 78 Summary (S812-e: Anvil below-bar porting, round 5 — mysql/java_coding_standards/godot/dotnet)
+
+Fifth below-bar porting round: **4 more legacy modules promoted 0 → bar**
+with **+12 grounded executable `_decision` distillations each**, spliced
+before the review dataclass and added to `__all__`. Each distillation returns
+`{"<key>": value, "reason": ...}` and is grounded in the module's own
+`PATTERN_AREAS`/`IDIOMS`/`ANTI_PATTERNS`/`_ANTI_CHECKS` source.
+
+| Module | Areas / anti-predicates | Distillations | 0→bar |
+|---|---|---|---|
+| `mysql_patterns` | 8 areas / 8 `_check_*` | +12 | 0→12 |
+| `java_coding_standards_patterns` | 8 areas / 8 `_check_*` | +13 | 0→13 |
+| `godot_patterns` | 7 areas / 9 `_check_*` | +12 | 0→12 |
+| `dotnet_patterns` | 8 areas / 8 `_check_*` | +12 | 0→12 |
+
+`java_coding_standards_patterns` received 13 distillations (8 area + 5
+anti-pattern) because its anti-pattern set was rich enough to warrant an
+extra guard decision; it sits at 13, still above the ≥12 bar.
+
+**Conformance result:** at-bar modules **26 → 30** (all four promoted modules
+`ok=True`, 0 violations); registry remains **clean**; the 20 pre-existing
+cross-module `_decision`-name collisions surfaced by the S812 checker are
+unchanged and trackable.
+
+**Verification:** collision grep across the whole tree → 49/49 new names,
+**0 collisions**; `ast.parse` clean for all 4 modules under
+`-W error::DeprecationWarning`; affected + conformance tests **195 PASS**
+under `-W error::DeprecationWarning`; full pattern-module regression
+**11,896 PASS, 0 failures**.

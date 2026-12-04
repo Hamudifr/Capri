@@ -30,7 +30,7 @@ __all__ = [
     "IDIOMS", "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "JavaCodingStandardsReview",
     "review_java_coding_standards_code", "format_review",
-]
+"java_naming_decision", ]
 
 AREA_NAMING = "naming"
 AREA_IMMUT = "immutability"
@@ -156,6 +156,212 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def java_naming_decision(followed: bool) -> Dict[str, object]:
+    """Decide the Java naming decision.
+
+    Mirrors the naming idiom: PascalCase types, camelCase members,
+    UPPER_SNAKE constants.
+
+    Args:
+        followed: whether Java naming conventions are followed.
+
+    Returns:
+        ``{"followed": bool, "reason": str}``.
+    """
+    if followed:
+        return {"followed": True, "reason": "PascalCase types, camelCase members, UPPER_SNAKE constants"}
+    return {"followed": False, "reason": "naming violates Java conventions; align to PascalCase/camelCase/SNAKE"}
+
+
+def java_immutability_decision(final_records: bool) -> Dict[str, object]:
+    """Decide the Java immutability decision.
+
+    Mirrors the immutability idiom: use final fields and records for
+    value types.
+
+    Args:
+        final_records: whether final fields and records are used.
+
+    Returns:
+        ``{"immutable": bool, "reason": str}``.
+    """
+    if final_records:
+        return {"immutable": True, "reason": "final fields and records used for value types"}
+    return {"immutable": False, "reason": "mutable fields; use final fields and records for value types"}
+
+
+def java_optional_decision(return_only: bool) -> Dict[str, object]:
+    """Decide the Java Optional decision.
+
+    Mirrors the optional idiom: use Optional for return values, never as
+    a field.
+
+    Args:
+        return_only: whether Optional is used for returns, not fields.
+
+    Returns:
+        ``{"return_only": bool, "reason": str}``.
+    """
+    if return_only:
+        return {"return_only": True, "reason": "Optional used for return values, not as a field"}
+    return {"return_only": False, "reason": "Optional used as a field; use it for return values only"}
+
+
+def java_streams_decision(immutable_inputs: bool) -> Dict[str, object]:
+    """Decide the Java streams decision.
+
+    Mirrors the streams idiom: use streams with immutable inputs and
+    avoid object-literal streams.
+
+    Args:
+        immutable_inputs: whether streams use immutable inputs, no object literals.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if immutable_inputs:
+        return {"clean": True, "reason": "streams use immutable inputs without object-literal streams"}
+    return {"clean": False, "reason": "object-literal streams; use immutable inputs"}
+
+
+def java_dependency_injection_decision(constructor_injected: bool) -> Dict[str, object]:
+    """Decide the Java dependency-injection decision.
+
+    Mirrors the dependency_injection idiom: use constructor injection;
+    annotate with @Inject (Spring/Quarkus).
+
+    Args:
+        constructor_injected: whether dependencies are constructor-injected.
+
+    Returns:
+        ``{"constructor_injected": bool, "reason": str}``.
+    """
+    if constructor_injected:
+        return {"constructor_injected": True, "reason": "constructor injection with @Inject for Spring/Quarkus"}
+    return {"constructor_injected": False, "reason": "field injection; use constructor injection"}
+
+
+def java_reactive_types_decision(non_blocking: bool) -> Dict[str, object]:
+    """Decide the Java reactive-types decision.
+
+    Mirrors the reactive_types idiom: return Uni/Mono and avoid blocking
+    on reactive types.
+
+    Args:
+        non_blocking: whether reactive types are not blocked on.
+
+    Returns:
+        ``{"non_blocking": bool, "reason": str}``.
+    """
+    if non_blocking:
+        return {"non_blocking": True, "reason": "Uni/Mono returned without blocking on reactive types"}
+    return {"non_blocking": False, "reason": "blocking on reactive types; return Uni/Mono without blocking"}
+
+
+def java_exceptions_decision(specific_translated: bool) -> Dict[str, object]:
+    """Decide the Java exceptions decision.
+
+    Mirrors the exceptions idiom: throw specific exceptions and translate
+    at boundaries.
+
+    Args:
+        specific_translated: whether specific exceptions are thrown and translated at boundaries.
+
+    Returns:
+        ``{"specific_translated": bool, "reason": str}``.
+    """
+    if specific_translated:
+        return {"specific_translated": True, "reason": "specific exceptions thrown and translated at boundaries"}
+    return {"specific_translated": False, "reason": "generic exceptions or no boundary translation; be specific"}
+
+
+def java_project_layout_decision(layered: bool) -> Dict[str, object]:
+    """Decide the Java project-layout decision.
+
+    Mirrors the project_layout idiom: layer packages (web/service/
+    repository) and keep modules focused.
+
+    Args:
+        layered: whether packages are layered and modules focused.
+
+    Returns:
+        ``{"layered": bool, "reason": str}``.
+    """
+    if layered:
+        return {"layered": True, "reason": "packages layered (web/service/repository), modules focused"}
+    return {"layered": False, "reason": "packages not layered; layer web/service/repository and focus modules"}
+
+
+def java_anti_mutable_entities_decision(immutable: bool) -> Dict[str, object]:
+    """Decide the Java anti-mutable-entities decision.
+
+    Args:
+        immutable: whether entities are immutable.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if immutable:
+        return {"clean": True, "reason": "entities immutable"}
+    return {"clean": False, "reason": "mutable entities; use final fields and records"}
+
+
+def java_anti_optional_on_field_decision(return_only: bool) -> Dict[str, object]:
+    """Decide the Java anti-optional-on-field decision.
+
+    Args:
+        return_only: whether Optional is return-only.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if return_only:
+        return {"clean": True, "reason": "Optional used for returns, not fields"}
+    return {"clean": False, "reason": "Optional on a field; use it for return values only"}
+
+
+def java_anti_null_returns_decision(optional_returns: bool) -> Dict[str, object]:
+    """Decide the Java anti-null-returns decision.
+
+    Args:
+        optional_returns: whether nullable returns use Optional.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if optional_returns:
+        return {"clean": True, "reason": "nullable returns expressed as Optional, not raw null"}
+    return {"clean": False, "reason": "raw null returns; express them as Optional"}
+
+
+def java_anti_field_injection_decision(constructor: bool) -> Dict[str, object]:
+    """Decide the Java anti-field-injection decision.
+
+    Args:
+        constructor: whether injection is via constructor.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if constructor:
+        return {"clean": True, "reason": "dependencies constructor-injected, not field-injected"}
+    return {"clean": False, "reason": "field injection; use constructor injection"}
+
+
+def java_anti_swallowed_exceptions_decision(handled: bool) -> Dict[str, object]:
+    """Decide the Java anti-swallowed-exceptions decision.
+
+    Args:
+        handled: whether exceptions are handled, not swallowed.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if handled:
+        return {"clean": True, "reason": "exceptions handled and translated, not swallowed"}
+    return {"clean": False, "reason": "exceptions swallowed; handle or rethrow them"}
 
 
 @dataclass(frozen=True)

@@ -129,3 +129,75 @@ class TestReview:
         text = format_review(rv)
         assert "Godot Pattern Review" in text
         assert rv.area in text
+
+
+def test_godot_static_typing_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_static_typing_decision(True)["typed"] is True
+    assert m.godot_static_typing_decision(False)["typed"] is False
+
+
+def test_godot_scene_node_design_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_scene_node_design_decision(True)["clean"] is True
+    assert m.godot_scene_node_design_decision(False)["clean"] is False
+
+
+def test_godot_signals_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_signals_decision(True)["clean"] is True
+    assert m.godot_signals_decision(False)["clean"] is False
+
+
+def test_godot_resources_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_resources_decision(True)["duplicated"] is True
+    assert m.godot_resources_decision(False)["duplicated"] is False
+
+
+def test_godot_autoloads_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_autoloads_decision(True)["few_documented"] is True
+    assert m.godot_autoloads_decision(False)["few_documented"] is False
+
+
+def test_godot_input_lifecycle_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_input_lifecycle_decision(True)["mapped_physics"] is True
+    assert m.godot_input_lifecycle_decision(False)["mapped_physics"] is False
+
+
+def test_godot_lifecycle_safety_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_lifecycle_safety_decision(True)["safe"] is True
+    assert m.godot_lifecycle_safety_decision(False)["safe"] is False
+
+
+def test_godot_anti_untyped_vars_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_anti_untyped_vars_decision(True)["clean"] is True
+    assert m.godot_anti_untyped_vars_decision(False)["clean"] is False
+
+
+def test_godot_anti_child_reaching_up_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_anti_child_reaching_up_decision(True)["clean"] is True
+    assert m.godot_anti_child_reaching_up_decision(False)["clean"] is False
+
+
+def test_godot_anti_logic_in_nodes_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_anti_logic_in_nodes_decision(True)["clean"] is True
+    assert m.godot_anti_logic_in_nodes_decision(False)["clean"] is False
+
+
+def test_godot_anti_hard_get_node_paths_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_anti_hard_get_node_paths_decision(True)["clean"] is True
+    assert m.godot_anti_hard_get_node_paths_decision(False)["clean"] is False
+
+
+def test_godot_anti_free_instead_of_queue_free_decision():
+    import capri_runtime.godot_patterns as m
+    assert m.godot_anti_free_instead_of_queue_free_decision(True)["clean"] is True
+    assert m.godot_anti_free_instead_of_queue_free_decision(False)["clean"] is False

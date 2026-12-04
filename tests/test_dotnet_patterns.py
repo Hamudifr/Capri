@@ -228,3 +228,75 @@ class TestFormatReview:
         review = DotnetReview(area=AREA_CONFIG, anti_patterns=(), idiom="bind configuration to options")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_dotnet_data_models_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_data_models_decision(True)["immutable"] is True
+    assert m.dotnet_data_models_decision(False)["immutable"] is False
+
+
+def test_dotnet_dependency_injection_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_dependency_injection_decision(True)["interface_injected"] is True
+    assert m.dotnet_dependency_injection_decision(False)["interface_injected"] is False
+
+
+def test_dotnet_async_await_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_async_await_decision(True)["token_aware"] is True
+    assert m.dotnet_async_await_decision(False)["token_aware"] is False
+
+
+def test_dotnet_configuration_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_configuration_decision(True)["typed_options"] is True
+    assert m.dotnet_configuration_decision(False)["typed_options"] is False
+
+
+def test_dotnet_result_pattern_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_result_pattern_decision(True)["explicit_result"] is True
+    assert m.dotnet_result_pattern_decision(False)["explicit_result"] is False
+
+
+def test_dotnet_repository_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_repository_decision(True)["no_tracking"] is True
+    assert m.dotnet_repository_decision(False)["no_tracking"] is False
+
+
+def test_dotnet_middleware_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_middleware_decision(True)["invoke_async"] is True
+    assert m.dotnet_middleware_decision(False)["invoke_async"] is False
+
+
+def test_dotnet_api_endpoints_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_api_endpoints_decision(True)["minimal_typed"] is True
+    assert m.dotnet_api_endpoints_decision(False)["minimal_typed"] is False
+
+
+def test_dotnet_anti_async_void_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_anti_async_void_decision(True)["clean"] is True
+    assert m.dotnet_anti_async_void_decision(False)["clean"] is False
+
+
+def test_dotnet_anti_blocking_on_async_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_anti_blocking_on_async_decision(True)["clean"] is True
+    assert m.dotnet_anti_blocking_on_async_decision(False)["clean"] is False
+
+
+def test_dotnet_anti_new_in_constructor_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_anti_new_in_constructor_decision(True)["clean"] is True
+    assert m.dotnet_anti_new_in_constructor_decision(False)["clean"] is False
+
+
+def test_dotnet_anti_public_fields_decision():
+    import capri_runtime.dotnet_patterns as m
+    assert m.dotnet_anti_public_fields_decision(True)["clean"] is True
+    assert m.dotnet_anti_public_fields_decision(False)["clean"] is False

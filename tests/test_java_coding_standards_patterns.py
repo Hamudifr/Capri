@@ -93,3 +93,81 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_java_naming_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_naming_decision(True)["followed"] is True
+    assert m.java_naming_decision(False)["followed"] is False
+
+
+def test_java_immutability_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_immutability_decision(True)["immutable"] is True
+    assert m.java_immutability_decision(False)["immutable"] is False
+
+
+def test_java_optional_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_optional_decision(True)["return_only"] is True
+    assert m.java_optional_decision(False)["return_only"] is False
+
+
+def test_java_streams_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_streams_decision(True)["clean"] is True
+    assert m.java_streams_decision(False)["clean"] is False
+
+
+def test_java_dependency_injection_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_dependency_injection_decision(True)["constructor_injected"] is True
+    assert m.java_dependency_injection_decision(False)["constructor_injected"] is False
+
+
+def test_java_reactive_types_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_reactive_types_decision(True)["non_blocking"] is True
+    assert m.java_reactive_types_decision(False)["non_blocking"] is False
+
+
+def test_java_exceptions_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_exceptions_decision(True)["specific_translated"] is True
+    assert m.java_exceptions_decision(False)["specific_translated"] is False
+
+
+def test_java_project_layout_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_project_layout_decision(True)["layered"] is True
+    assert m.java_project_layout_decision(False)["layered"] is False
+
+
+def test_java_anti_mutable_entities_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_anti_mutable_entities_decision(True)["clean"] is True
+    assert m.java_anti_mutable_entities_decision(False)["clean"] is False
+
+
+def test_java_anti_optional_on_field_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_anti_optional_on_field_decision(True)["clean"] is True
+    assert m.java_anti_optional_on_field_decision(False)["clean"] is False
+
+
+def test_java_anti_null_returns_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_anti_null_returns_decision(True)["clean"] is True
+    assert m.java_anti_null_returns_decision(False)["clean"] is False
+
+
+def test_java_anti_field_injection_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_anti_field_injection_decision(True)["clean"] is True
+    assert m.java_anti_field_injection_decision(False)["clean"] is False
+
+
+def test_java_anti_swallowed_exceptions_decision():
+    import capri_runtime.java_coding_standards_patterns as m
+    assert m.java_anti_swallowed_exceptions_decision(True)["clean"] is True
+    assert m.java_anti_swallowed_exceptions_decision(False)["clean"] is False

@@ -181,3 +181,75 @@ class TestFormatReview:
         review = MySQLReview(area=AREA_SCHEMA, anti_patterns=(), idiom="BIGINT UNSIGNED keys")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_mysql_schema_design_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_schema_design_decision(True)["typed"] is True
+    assert m.mysql_schema_design_decision(False)["typed"] is False
+
+
+def test_mysql_indexing_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_indexing_decision(True)["explained"] is True
+    assert m.mysql_indexing_decision(False)["explained"] is False
+
+
+def test_mysql_query_patterns_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_query_patterns_decision(True)["keyset"] is True
+    assert m.mysql_query_patterns_decision(False)["keyset"] is False
+
+
+def test_mysql_transactions_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_transactions_decision(True)["short_locked"] is True
+    assert m.mysql_transactions_decision(False)["short_locked"] is False
+
+
+def test_mysql_connection_pools_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_connection_pools_decision(True)["sized"] is True
+    assert m.mysql_connection_pools_decision(False)["sized"] is False
+
+
+def test_mysql_diagnostics_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_diagnostics_decision(True)["diagnosed"] is True
+    assert m.mysql_diagnostics_decision(False)["diagnosed"] is False
+
+
+def test_mysql_replication_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_replication_decision(True)["lag_monitored"] is True
+    assert m.mysql_replication_decision(False)["lag_monitored"] is False
+
+
+def test_mysql_configuration_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_configuration_decision(True)["workload_sized"] is True
+    assert m.mysql_configuration_decision(False)["workload_sized"] is False
+
+
+def test_mysql_anti_select_star_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_anti_select_star_decision(True)["clean"] is True
+    assert m.mysql_anti_select_star_decision(False)["clean"] is False
+
+
+def test_mysql_anti_deep_offset_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_anti_deep_offset_decision(True)["clean"] is True
+    assert m.mysql_anti_deep_offset_decision(False)["clean"] is False
+
+
+def test_mysql_anti_no_fk_index_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_anti_no_fk_index_decision(True)["clean"] is True
+    assert m.mysql_anti_no_fk_index_decision(False)["clean"] is False
+
+
+def test_mysql_anti_long_transaction_decision():
+    import capri_runtime.mysql_patterns as m
+    assert m.mysql_anti_long_transaction_decision(True)["clean"] is True
+    assert m.mysql_anti_long_transaction_decision(False)["clean"] is False
