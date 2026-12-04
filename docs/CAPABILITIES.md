@@ -10698,3 +10698,39 @@ under `-W error::DeprecationWarning` (+76 vs S817 = the four new test files);
 PASS**.
 
 **Commit:** S818 batch, pushed to `arena/0fc404eb-capri`.
+## Batch 86 — S819: urllib3, HTTPX, Alembic, SQLModel
+
+Four external capability repos distilled into grounded Anvil-standard pattern
+modules and registered:
+
+| Module | Category | Areas / anti | Distillations |
+|---|---|---|---|
+| `urllib3_patterns` | Backend | 7 transport areas / 6 anti | 13 |
+| `httpx_patterns` | Backend | 7 client areas / 6 anti | 13 |
+| `alembic_patterns` | Backend | 7 migration areas / 6 anti | 13 |
+| `sqlmodel_patterns` | Backend | 7 ORM areas / 6 anti | 13 |
+
+Each module carries the full Anvil surface and ≥12 grounded `_decision`
+distillations plus a composition plan. Each was grounded in the repo's own
+structure: urllib3's connections/pools/pool-manager/requests/responses/TLS/
+retries, HTTPX's client/transports/requests/responses/auth/content/config,
+Alembic's environment/scripts/operations/autogenerate/config/schema/versioning,
+and SQLModel's models/fields/relationships/sessions/queries/validation/engine.
+
+**Repo-identity check:** two first-choice GitHub repos were mis-mapped and
+corrected before distillation — `alembic/alembic` is the 3D interchange format
+(the DB tool is `sqlalchemy/alembic`), and `sqlmodel/sqlmodel` was not the Python
+ORM (the correct repo is `fastapi/sqlmodel`). Both stems were confirmed free via
+the two-source gate before re-cloning the correct repos; no module was written
+against the wrong sources.
+
+**Conformance result:** at-bar modules **439 → 443**; registry **513 → 517**
+(4 new capabilities registered); the 20 pre-existing collisions are unchanged
+(0 new); `registry_violations ()`.
+
+**Verification:** full pattern-module regression **17,430 PASS, 0 failures**
+under `-W error::DeprecationWarning` (+76 vs S818 = the four new test files);
+`anvil_conformance` suite clean; the four new modules' dedicated tests **76
+PASS**.
+
+**Commit:** S819 batch, pushed to `arena/0fc404eb-capri`.

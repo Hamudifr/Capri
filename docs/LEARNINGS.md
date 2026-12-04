@@ -10120,3 +10120,29 @@ clones left in `_research/` for reference (excluded from the commit).
 
 **Final state:** 439/439 at bar, registry 513/600, 20 pre-existing collisions,
 17,354 pattern tests passing under warnings-as-errors.
+
+## LL-313 — S819: verify the repo *identity*, not just the stem name
+
+The two-source genuine-newness gate (`git ls-files` + registry `grep`) checks
+that a **stem** is free, but it cannot tell you that the GitHub org you are
+about to clone is the right project for that stem. S819 surfaced this directly:
+the obvious repos `alembic/alembic` (a 3D animation interchange format) and
+`sqlmodel/sqlmodel` (not the Python ORM) were cloned, and only after inspecting
+the tree — Alembic's `lib/` held C++/HDF5, and SQLModel's `src/` held a
+TypeScript web app — was the mismatch caught. The correct repos were
+`sqlalchemy/alembic` and `fastapi/sqlmodel`.
+
+**Rule:** before distilling, confirm the repo identity from its own README /
+package layout (the Python package directory, the top-level source layout), not
+just that the name is free. A stem-free check plus a name-similar org is not
+sufficient — the clone's contents must match the capability you are distilling.
+Both corrected repos were re-cloned and re-preserved before any module was
+written, so no module was grounded in the wrong source.
+
+**Lean source preservation held:** the four repos ranged 3.3–22 MB (after the
+mis-mapped clones were dropped); the lean `skills/` copies (README + AGENTS/
+CONTRIBUTING + package layout) were kept and the clones left in `_research/`
+for reference (excluded from the commit).
+
+**Final state:** 443/443 at bar, registry 517/600, 20 pre-existing collisions,
+17,430 pattern tests passing under warnings-as-errors.
