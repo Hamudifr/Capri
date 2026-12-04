@@ -716,6 +716,79 @@ def semantic_primitive_decision(redundant: bool) -> Dict[str, object]:
     }
 
 
+def profile_resolution_decision(resolved: bool) -> Dict[str, object]:
+    """Decide the diagram_design profile-resolution decision.
+
+    Mirrors client-profile resolution: a profile is a full style guide
+    stored outside the install so updates cannot erase it; resolution is
+    marker-first, the ``default`` profile is reserved, and slugs are
+    lowercase filename stems with no path separators.
+
+    Args:
+        resolved: whether a client profile (or the working copy) resolved.
+
+    Returns:
+        ``{"profile": bool, "reason": str}``.
+    """
+    if resolved:
+        return {
+            "profile": True,
+            "reason": "a client profile or the working copy resolved; the effective style guide is selected for this generation",
+        }
+    return {
+        "profile": False,
+        "reason": "no profile resolved; fall back to the protected built-in default style guide",
+    }
+
+
+def doctor_check_decision(mode: str) -> Dict[str, object]:
+    """Decide the diagram_design doctor-check decision.
+
+    Mirrors the environment doctor: a one-shot readiness report that runs
+    in installed-skill mode by default (or maintainer-checkout mode when
+    the install root is a repository), reports each check as pass, warn
+    or fail, and never mutates user files.
+
+    Args:
+        mode: the diagnostic mode (``"installed"`` or ``"maintainer"``).
+
+    Returns:
+        ``{"mode": str, "reason": str}``.
+    """
+    norm = mode.strip().lower()
+    if norm == "installed":
+        return {"mode": "installed", "reason": "installed-skill mode: check the runtime and resolved installation, no maintainer files"}
+    if norm == "maintainer":
+        return {"mode": "maintainer", "reason": "maintainer-checkout mode: add the repository integrity checks"}
+    return {"mode": "unknown", "reason": f"unrecognised doctor mode '{mode}'; installed or maintainer"}
+
+
+def style_guide_token_decision(resolved: bool) -> Dict[str, object]:
+    """Decide the diagram_design style-guide-token decision.
+
+    Mirrors the style-guide contract: every token is referred to by
+    semantic role, and placeholders are resolved against
+    ``style-guide.md`` — the single source of truth — before emitting;
+    hex values are never inlined in other reference files.
+
+    Args:
+        resolved: whether every placeholder was resolved against the
+            style guide.
+
+    Returns:
+        ``{"tokens": bool, "reason": str}``.
+    """
+    if resolved:
+        return {
+            "tokens": True,
+            "reason": "every semantic-role placeholder resolved against style-guide.md before emitting",
+        }
+    return {
+        "tokens": False,
+        "reason": "placeholders left unresolved; resolve every role against style-guide.md, never inline hex",
+    }
+
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

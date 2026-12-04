@@ -226,3 +226,24 @@ def test_comparison_local_gate_decision():
     assert "local engine" in m.comparison_local_gate_decision(True)["reason"]
     assert m.comparison_local_gate_decision(False)["local"] is False
     assert "ask whether" in m.comparison_local_gate_decision(False)["reason"]
+
+
+def test_preflight_inspector_decision():
+    assert m.preflight_inspector_decision(True)["preflight"] is True
+    assert "opt-in" in m.preflight_inspector_decision(True)["reason"]
+    assert m.preflight_inspector_decision(False)["preflight"] is False
+    assert "required first-run" in m.preflight_inspector_decision(False)["reason"]
+
+
+def test_recommendations_delta_decision():
+    assert m.recommendations_delta_decision(True)["delta"] is True
+    assert "30-day" in m.recommendations_delta_decision(True)["reason"]
+    assert m.recommendations_delta_decision(False)["delta"] is False
+    assert "footer item" in m.recommendations_delta_decision(False)["reason"]
+
+
+def test_synthesis_quote_decision():
+    assert m.synthesis_quote_decision(True)["quoted"] is True
+    assert "blockquote" in m.synthesis_quote_decision(True)["reason"]
+    assert m.synthesis_quote_decision(False)["quoted"] is False
+    assert "never narrate" in m.synthesis_quote_decision(False)["reason"]

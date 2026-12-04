@@ -9658,3 +9658,54 @@ deepening); source preserved under `skills/last30days/` and
 `skills/diagram_design/`; docs (CAPABILITIES.md Batch 72, LEARNINGS.md
 LL-299). The two S808 modules now carry 21–22 grounded, executable
 distillations, two deepening rounds under the Anvil standard.
+
+## LL-300 (S811: Anvil deepening round 3 for the two S808 modules)
+
+A third deepening pass under the Anvil standard, applied to the two
+modules added in S808 — last30days and Diagram Design. They reached
+21–22 distillations in S810. This round adds a further **+3 grounded
+distillations per module (6 total)**, each anchored to a new structural
+layer of the same preserved source, bringing both to 24–25 — the top of
+the 18–25 band the original 29 reached.
+
+**Key takeaways:**
+
+1. **The third deepening round taps the tooling and configuration layer
+   beneath the contract.** Each S811 distillation is anchored to a
+   mechanism that enforces the earlier contracts: last30days' opt-in
+   preflight inspector, the recommendations delta rule and the PULLED
+   QUOTE ceiling; Diagram Design's client-profile resolution, the
+   environment doctor and the style-guide token resolution. **When the
+   contract and its gates are exhausted, the next honest layer is the
+   tooling and configuration that operate them — deepen into the
+   instrument, not the rule.**
+2. **Three grounded rounds reach the top of the depth band.** After
+   S809, S810 and S811 the two modules sit at 24–25, the same depth the
+   original 29 reached over four rounds. **The Anvil standard's depth
+   target is a sustained, grounded cadence: three well-anchored rounds
+   (+4, +3, +3) bring a fresh module from 14/15 to the top of the band
+   without ever diluting the bar or repeating a layer.**
+3. **A transient flake is not a regression — re-run to confirm.** The
+   first full-regression run of S811 reported 122 failures (one above the
+   121-failure baseline); a re-run returned the baseline 121 with zero
+   pattern-module failures. **The pre-existing SQLite/runtime suite is
+   flaky in the sandbox, so a one-off delta above the known baseline is
+   not a regression — re-run the suite and check that no pattern-module
+   file appears in the failure set before concluding anything.**
+4. **The collision gate and idempotent splice hold at round three.** The
+   pre-flight grep over all 6 proposed names returned zero collisions
+   against the whole `capri_runtime/` tree, and the idempotent splice
+   (insert-before-`# --- review`-marker, skip-if-present) applied cleanly
+   to both modules with `ast.parse` passing and the def count rising +3
+   each (24 and 25). **Even at the third deepening round the same
+   machinery holds — the names accumulate every round, so the gate is
+   worth re-running every batch.**
+
+**Status:** Complete — S811 Anvil-standard deepening round 3 (2 modules,
++6 distillations, +6 tests, the two files 85 PASS, full regression clean
+for all pattern modules after confirming the baseline on re-run);
+registry unchanged at **489/600** (in-place deepening); source preserved
+under `skills/last30days/` and `skills/diagram_design/`; docs
+(CAPABILITIES.md Batch 73, LEARNINGS.md LL-300). The two S808 modules now
+carry 24–25 grounded, executable distillations, three deepening rounds
+under the Anvil standard, matching the depth of the original 29.

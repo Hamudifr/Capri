@@ -741,6 +741,80 @@ def comparison_local_gate_decision(local: bool) -> Dict[str, object]:
     }
 
 
+def preflight_inspector_decision(opt_in: bool) -> Dict[str, object]:
+    """Decide the last30days preflight-inspector decision.
+
+    Mirrors the ``--preflight`` permission inspector: it is opt-in,
+    reports the config source, planned writes and available sources, and
+    does not read browser-cookie values, write files or run live research.
+    It is not a required first-run step.
+
+    Args:
+        opt_in: whether the user opted into the preflight inspector.
+
+    Returns:
+        ``{"preflight": bool, "reason": str}``.
+    """
+    if opt_in:
+        return {
+            "preflight": True,
+            "reason": "opt-in preflight: report config source, planned writes and available sources without reading cookies or running research",
+        }
+    return {
+        "preflight": False,
+        "reason": "preflight is opt-in; do not run it as a required first-run step",
+    }
+
+
+def recommendations_delta_decision(delta: bool) -> Dict[str, object]:
+    """Decide the last30days recommendations-delta decision.
+
+    Mirrors the recommendations rule: lead with the 30-day DELTA, not the
+    status-quo baseline — the interesting movement, who is switching, the
+    contrarian signal; a status-quo leader with no movement is a footer
+    item, not the headline.
+
+    Args:
+        delta: whether the ranking leads with a real 30-day movement.
+
+    Returns:
+        ``{"delta": bool, "reason": str}``.
+    """
+    if delta:
+        return {
+            "delta": True,
+            "reason": "lead with the 30-day movement, who is switching or the contrarian signal",
+        }
+    return {
+        "delta": False,
+        "reason": "status-quo baseline with no movement is a footer item, not the headline",
+    }
+
+
+def synthesis_quote_decision(quoted: bool) -> Dict[str, object]:
+    """Decide the last30days synthesis-quote decision.
+
+    Mirrors the PULLED QUOTE rule: the report's best six community quotes
+    go on their own blockquote lines, a ceiling not a target, and tooling
+    meta-commentary is never narrated.
+
+    Args:
+        quoted: whether the quotes are pulled onto blockquote lines.
+
+    Returns:
+        ``{"quoted": bool, "reason": str}``.
+    """
+    if quoted:
+        return {
+            "quoted": True,
+            "reason": "best six quotes pulled onto blockquote lines; tooling mechanics kept out of the prose",
+        }
+    return {
+        "quoted": False,
+        "reason": "quotes must be pulled onto blockquote lines; never narrate the ranking or tooling",
+    }
+
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

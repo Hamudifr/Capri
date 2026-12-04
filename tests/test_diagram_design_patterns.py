@@ -233,3 +233,24 @@ def test_semantic_primitive_decision():
     assert "color" in m.semantic_primitive_decision(True)["reason"]
     assert m.semantic_primitive_decision(False)["semantic"] is False
     assert "color alone" in m.semantic_primitive_decision(False)["reason"]
+
+
+def test_profile_resolution_decision():
+    assert m.profile_resolution_decision(True)["profile"] is True
+    assert "style guide" in m.profile_resolution_decision(True)["reason"]
+    assert m.profile_resolution_decision(False)["profile"] is False
+    assert "default" in m.profile_resolution_decision(False)["reason"]
+
+
+def test_doctor_check_decision():
+    assert m.doctor_check_decision("installed")["mode"] == "installed"
+    assert m.doctor_check_decision("maintainer")["mode"] == "maintainer"
+    assert "integrity checks" in m.doctor_check_decision("maintainer")["reason"]
+    assert "unrecognised" in m.doctor_check_decision("bogus")["reason"]
+
+
+def test_style_guide_token_decision():
+    assert m.style_guide_token_decision(True)["tokens"] is True
+    assert "style-guide.md" in m.style_guide_token_decision(True)["reason"]
+    assert m.style_guide_token_decision(False)["tokens"] is False
+    assert "never inline hex" in m.style_guide_token_decision(False)["reason"]
