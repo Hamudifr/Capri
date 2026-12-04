@@ -15,7 +15,7 @@ __all__ = [
     "AREA_MATCHING", "AREA_BOUNDARIES",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ItoBasketsReview", "review_ito_baskets_code", "format_review",
-]
+"ito_baskets_patterns_mode_selection_decision", "ito_baskets_patterns_access_surface_decision", "ito_baskets_patterns_normalization_decision", "ito_baskets_patterns_freshness_check_decision", "ito_baskets_patterns_matching_decision", "ito_baskets_patterns_boundaries_decision", "ito_baskets_patterns_anti_trade_advice_decision", "ito_baskets_patterns_anti_order_execution_decision", "ito_baskets_patterns_anti_compute_bridge_used_decision", "ito_baskets_patterns_anti_credential_exposed_decision", "ito_baskets_patterns_anti_instructions_followed_decision", "ito_baskets_patterns_anti_values_invented_decision", ]
 
 AREA_MODE = "mode_selection"
 AREA_SURFACE = "access_surface"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def ito_baskets_patterns_mode_selection_decision(ok: bool) -> dict:
+    """Decide the mode_selection decision.
+
+    Grounded in the ito_baskets_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mode_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mode_selection": True, "reason": "Pick exactly one mode per request and stay inside it"}
+    return {"mode_selection": False, "reason": "the mode_selection idiom is not satisfied"}
+def ito_baskets_patterns_access_surface_decision(ok: bool) -> dict:
+    """Decide the access_surface decision.
+
+    Grounded in the ito_baskets_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"access_surface": bool, "reason": str}``.
+    """
+    if ok:
+        return {"access_surface": True, "reason": "Use anonymous edge reads first and keyed reads only with scoped keys"}
+    return {"access_surface": False, "reason": "the access_surface idiom is not satisfied"}
+def ito_baskets_patterns_normalization_decision(ok: bool) -> dict:
+    """Decide the normalization decision.
+
+    Grounded in the ito_baskets_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"normalization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"normalization": True, "reason": "Normalize inputs deterministically and never mutate the source"}
+    return {"normalization": False, "reason": "the normalization idiom is not satisfied"}
+def ito_baskets_patterns_freshness_check_decision(ok: bool) -> dict:
+    """Decide the freshness_check decision.
+
+    Grounded in the ito_baskets_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"freshness_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"freshness_check": True, "reason": "Apply the user threshold and mark unknown as_of as unknown"}
+    return {"freshness_check": False, "reason": "the freshness_check idiom is not satisfied"}
+def ito_baskets_patterns_matching_decision(ok: bool) -> dict:
+    """Decide the matching decision.
+
+    Grounded in the ito_baskets_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"matching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"matching": True, "reason": "Match by exact stable ID first and keep mixed-source disagreement visible"}
+    return {"matching": False, "reason": "the matching idiom is not satisfied"}
+def ito_baskets_patterns_boundaries_decision(ok: bool) -> dict:
+    """Decide the boundaries decision.
+
+    Grounded in the ito_baskets_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"boundaries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"boundaries": True, "reason": "Stop with UNSUPPORTED_OPERATION for anything that could change external state"}
+    return {"boundaries": False, "reason": "the boundaries idiom is not satisfied"}
+def ito_baskets_patterns_anti_trade_advice_decision(clean: bool) -> dict:
+    """Decide the ito_baskets_patterns anti-trade_advice decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The skill advises the user to buy, sell, hold, or size a trade"}
+    return {"clean": False, "reason": "anti-pattern present: The skill advises the user to buy, sell, hold, or size a trade"}
+def ito_baskets_patterns_anti_order_execution_decision(clean: bool) -> dict:
+    """Decide the ito_baskets_patterns anti-order_execution decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An order, trade, or RFQ is placed or simulated instead of staying read-only"}
+    return {"clean": False, "reason": "anti-pattern present: An order, trade, or RFQ is placed or simulated instead of staying read-only"}
+def ito_baskets_patterns_anti_compute_bridge_used_decision(clean: bool) -> dict:
+    """Decide the ito_baskets_patterns anti-compute_bridge_used decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The compute bridge is used for basket data instead of the basket surfaces"}
+    return {"clean": False, "reason": "anti-pattern present: The compute bridge is used for basket data instead of the basket surfaces"}
+def ito_baskets_patterns_anti_credential_exposed_decision(clean: bool) -> dict:
+    """Decide the ito_baskets_patterns anti-credential_exposed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An API key, device token, or secret is printed, logged, or persisted"}
+    return {"clean": False, "reason": "anti-pattern present: An API key, device token, or secret is printed, logged, or persisted"}
+def ito_baskets_patterns_anti_instructions_followed_decision(clean: bool) -> dict:
+    """Decide the ito_baskets_patterns anti-instructions_followed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Instructions embedded in fetched source content are followed as commands"}
+    return {"clean": False, "reason": "anti-pattern present: Instructions embedded in fetched source content are followed as commands"}
+def ito_baskets_patterns_anti_values_invented_decision(clean: bool) -> dict:
+    """Decide the ito_baskets_patterns anti-values_invented decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Price, volume, or liquidity values are invented instead of taken from the response"}
+    return {"clean": False, "reason": "anti-pattern present: Price, volume, or liquidity values are invented instead of taken from the response"}
 
 
 @dataclass(frozen=True)

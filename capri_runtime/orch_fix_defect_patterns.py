@@ -30,7 +30,7 @@ __all__ = [
     "AREA_REGRESSION", "AREA_SECURITY", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "OrchFixDefectReview", "review_orch_fix_defect_code", "format_review",
-]
+"orch_fix_defect_patterns_reproduce_first_decision", "orch_fix_defect_patterns_phase_mask_decision", "orch_fix_defect_patterns_root_cause_scope_decision", "orch_fix_defect_patterns_distinct_from_siblings_decision", "orch_fix_defect_patterns_human_gates_decision", "orch_fix_defect_patterns_regression_test_decision", "orch_fix_defect_patterns_security_review_decision", "orch_fix_defect_patterns_anti_fix_without_repro_decision", "orch_fix_defect_patterns_anti_unscoped_root_cause_decision", "orch_fix_defect_patterns_anti_treated_as_change_decision", "orch_fix_defect_patterns_anti_missing_regression_decision", "orch_fix_defect_patterns_anti_skipped_review_decision", "orch_fix_defect_patterns_anti_oversized_fix_decision", "orch_fix_defect_patterns_anti_missed_security_decision", ]
 
 AREA_REPRO = "reproduce_first"
 AREA_PHASES = "phase_mask"
@@ -150,6 +150,190 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def orch_fix_defect_patterns_reproduce_first_decision(ok: bool) -> dict:
+    """Decide the reproduce_first decision.
+
+    Grounded in the orch_fix_defect_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reproduce_first": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reproduce_first": True, "reason": "Write the failing test reproducing the bug before fixing"}
+    return {"reproduce_first": False, "reason": "the reproduce_first idiom is not satisfied"}
+def orch_fix_defect_patterns_phase_mask_decision(ok: bool) -> dict:
+    """Decide the phase_mask decision.
+
+    Grounded in the orch_fix_defect_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"phase_mask": bool, "reason": str}``.
+    """
+    if ok:
+        return {"phase_mask": True, "reason": "Run the light phase mask; research is usually skipped"}
+    return {"phase_mask": False, "reason": "the phase_mask idiom is not satisfied"}
+def orch_fix_defect_patterns_root_cause_scope_decision(ok: bool) -> dict:
+    """Decide the root_cause_scope decision.
+
+    Grounded in the orch_fix_defect_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"root_cause_scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"root_cause_scope": True, "reason": "Scope the root cause with code-explorer when it is unclear"}
+    return {"root_cause_scope": False, "reason": "the root_cause_scope idiom is not satisfied"}
+def orch_fix_defect_patterns_distinct_from_siblings_decision(ok: bool) -> dict:
+    """Decide the distinct_from_siblings decision.
+
+    Grounded in the orch_fix_defect_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"distinct_from_siblings": bool, "reason": str}``.
+    """
+    if ok:
+        return {"distinct_from_siblings": True, "reason": "Classify as fix: behavior is broken or wrong"}
+    return {"distinct_from_siblings": False, "reason": "the distinct_from_siblings idiom is not satisfied"}
+def orch_fix_defect_patterns_human_gates_decision(ok: bool) -> dict:
+    """Decide the human_gates decision.
+
+    Grounded in the orch_fix_defect_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"human_gates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"human_gates": True, "reason": "Stop at Gate 2 before commit; Gate 1 only if a plan exists"}
+    return {"human_gates": False, "reason": "the human_gates idiom is not satisfied"}
+def orch_fix_defect_patterns_regression_test_decision(ok: bool) -> dict:
+    """Decide the regression_test decision.
+
+    Grounded in the orch_fix_defect_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"regression_test": bool, "reason": str}``.
+    """
+    if ok:
+        return {"regression_test": True, "reason": "Keep the regression test green; it proves the fix"}
+    return {"regression_test": False, "reason": "the regression_test idiom is not satisfied"}
+def orch_fix_defect_patterns_security_review_decision(ok: bool) -> dict:
+    """Decide the security_review decision.
+
+    Grounded in the orch_fix_defect_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security_review": True, "reason": "Add security-reviewer when the defect sits in a sensitive path"}
+    return {"security_review": False, "reason": "the security_review idiom is not satisfied"}
+def orch_fix_defect_patterns_anti_fix_without_repro_decision(clean: bool) -> dict:
+    """Decide the orch_fix_defect_patterns anti-fix_without_repro decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fixing without a failing reproduction test first"}
+    return {"clean": False, "reason": "anti-pattern present: Fixing without a failing reproduction test first"}
+def orch_fix_defect_patterns_anti_unscoped_root_cause_decision(clean: bool) -> dict:
+    """Decide the orch_fix_defect_patterns anti-unscoped_root_cause decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Shotgun fixing without root-cause exploration"}
+    return {"clean": False, "reason": "anti-pattern present: Shotgun fixing without root-cause exploration"}
+def orch_fix_defect_patterns_anti_treated_as_change_decision(clean: bool) -> dict:
+    """Decide the orch_fix_defect_patterns anti-treated_as_change decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Defect misclassified as a feature change"}
+    return {"clean": False, "reason": "anti-pattern present: Defect misclassified as a feature change"}
+def orch_fix_defect_patterns_anti_missing_regression_decision(clean: bool) -> dict:
+    """Decide the orch_fix_defect_patterns anti-missing_regression decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No regression test added for the fix"}
+    return {"clean": False, "reason": "anti-pattern present: No regression test added for the fix"}
+def orch_fix_defect_patterns_anti_skipped_review_decision(clean: bool) -> dict:
+    """Decide the orch_fix_defect_patterns anti-skipped_review decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fix committed without code review"}
+    return {"clean": False, "reason": "anti-pattern present: Fix committed without code review"}
+def orch_fix_defect_patterns_anti_oversized_fix_decision(clean: bool) -> dict:
+    """Decide the orch_fix_defect_patterns anti-oversized_fix decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fix scope creeping into a refactor"}
+    return {"clean": False, "reason": "anti-pattern present: Fix scope creeping into a refactor"}
+def orch_fix_defect_patterns_anti_missed_security_decision(clean: bool) -> dict:
+    """Decide the orch_fix_defect_patterns anti-missed_security decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Security-sensitive defect without security-reviewer"}
+    return {"clean": False, "reason": "anti-pattern present: Security-sensitive defect without security-reviewer"}
 
 
 @dataclass(frozen=True)

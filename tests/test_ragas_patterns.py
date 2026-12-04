@@ -56,39 +56,39 @@ def test_detect_anti_pattern_clean():
 # --- distillations ----------------------------------------------------
 
 def test_metric_kind_faithfulness():
-    assert m.metric_kind_decision("measure faithfulness") == "faithfulness"
+    assert m.metric_kind_decision("measure faithfulness")["metric_kind"] == "faithfulness"
 
 
 def test_metric_kind_relevancy():
-    assert m.metric_kind_decision("answer relevancy") == "answer_relevancy"
+    assert m.metric_kind_decision("answer relevancy")["metric_kind"] == "answer_relevancy"
 
 
 def test_metric_kind_precision():
-    assert m.metric_kind_decision("context precision") == "context_precision"
+    assert m.metric_kind_decision("context precision")["metric_kind"] == "context_precision"
 
 
 def test_metric_kind_recall():
-    assert m.metric_kind_decision("context recall") == "context_recall"
+    assert m.metric_kind_decision("context recall")["metric_kind"] == "context_recall"
 
 
 def test_metric_kind_correctness():
-    assert m.metric_kind_decision("answer correctness") == "answer_correctness"
+    assert m.metric_kind_decision("answer correctness")["metric_kind"] == "answer_correctness"
 
 
 def test_metric_engine_traditional():
-    assert m.metric_engine_decision("bleu") == "traditional"
+    assert m.metric_engine_decision("bleu")["metric_engine"] == "traditional"
 
 
 def test_metric_engine_llm():
-    assert m.metric_engine_decision("faithfulness") == "llm_based"
+    assert m.metric_engine_decision("faithfulness")["metric_engine"] == "llm_based"
 
 
 def test_turn_kind_single():
-    assert m.turn_kind_decision(False) == "single_turn"
+    assert m.turn_kind_decision(False)["turn_kind"] == "single_turn"
 
 
 def test_turn_kind_multi():
-    assert m.turn_kind_decision(True) == "multi_turn"
+    assert m.turn_kind_decision(True)["turn_kind"] == "multi_turn"
 
 
 def test_ground_truth_missing():
@@ -196,11 +196,11 @@ def test_metric_language_default():
 
 
 def test_metric_loss_binary():
-    assert m.metric_loss_decision("binary") == "binary"
+    assert m.metric_loss_decision("binary")["metric_loss"] == "binary"
 
 
 def test_metric_loss_mse():
-    assert m.metric_loss_decision("mse") == "mse"
+    assert m.metric_loss_decision("mse")["metric_loss"] == "mse"
 
 
 def test_allowed_values_on():
@@ -214,33 +214,33 @@ def test_allowed_values_off():
 # --- Anvil standard top-up (S800) -----------------
 
 def test_metric_output_verdict():
-    assert m.metric_output_decision("bool verdict") == "verdict"
+    assert m.metric_output_decision("bool verdict")["metric_output"] == "verdict"
 
 
 def test_metric_output_score():
-    assert m.metric_output_decision("float score") == "score"
+    assert m.metric_output_decision("float score")["metric_output"] == "score"
 
 
 # --- Anvil standard round 4 (S801) -----------------
 
 def test_metric_type():
-    assert m.metric_type_decision("llm") == "llm"
+    assert m.metric_type_decision("llm")["metric_type"] == "llm"
 
 
 def test_sample_turn_multi():
-    assert m.sample_turn_decision("multi") == "multi"
+    assert m.sample_turn_decision("multi")["sample_turn"] == "multi"
 
 
 def test_sample_turn_single():
-    assert m.sample_turn_decision("single") == "single"
+    assert m.sample_turn_decision("single")["sample_turn"] == "single"
 
 
 def test_context_field_reference():
-    assert m.context_field_decision("reference") == "reference"
+    assert m.context_field_decision("reference")["context_field"] == "reference"
 
 
 def test_context_field_retrieved():
-    assert m.context_field_decision("retrieved") == "retrieved"
+    assert m.context_field_decision("retrieved")["context_field"] == "retrieved"
 
 
 # --- Anvil standard round 5 (S802) -------------------
@@ -287,3 +287,155 @@ def test_metric_mode_decision():
 
 def test_metric_mode_decision_off():
     assert m.metric_mode_decision(False)["described"] is False
+
+
+def test_metric_kind_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.metric_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metric_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_metric_engine_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.metric_engine_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metric_engine_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_turn_kind_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.turn_kind_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.turn_kind_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ground_truth_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.ground_truth_decision(True, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ground_truth_decision(False, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dataset_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.dataset_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dataset_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_feedback_loop_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.feedback_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.feedback_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_metric_threshold_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.metric_threshold_decision(0.0, 0.0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metric_threshold_decision(0.0, 0.0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_evaluator_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.llm_evaluator_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_evaluator_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_sample_coverage_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.sample_coverage_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.sample_coverage_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_sample_kind_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.sample_kind_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.sample_kind_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_embedding_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.embedding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.embedding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evaluation_result_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.evaluation_result_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evaluation_result_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_metric_language_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.metric_language_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metric_language_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_metric_loss_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.metric_loss_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metric_loss_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_allowed_values_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.allowed_values_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.allowed_values_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_metric_output_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.metric_output_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metric_output_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_metric_type_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.metric_type_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metric_type_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_sample_turn_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.sample_turn_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.sample_turn_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_field_decision():
+    import capri_runtime.ragas_patterns as m
+    r1 = m.context_field_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_field_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

@@ -38,7 +38,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SecurityReviewResult", "review_security_code", "format_review",
-]
+"security_review_patterns_secrets_management_decision", "security_review_patterns_input_validation_decision", "security_review_patterns_sql_injection_decision", "security_review_patterns_auth_authz_decision", "security_review_patterns_xss_prevention_decision", "security_review_patterns_csrf_protection_decision", "security_review_patterns_rate_limiting_decision", "security_review_patterns_sensitive_data_exposure_decision", "security_review_patterns_blockchain_security_decision", "security_review_patterns_dependency_security_decision", "security_review_patterns_anti_hardcoded_secret_decision", "security_review_patterns_anti_unvalidated_input_decision", "security_review_patterns_anti_concatenated_sql_decision", "security_review_patterns_anti_token_in_localstorage_decision", "security_review_patterns_anti_unsanitized_html_decision", "security_review_patterns_anti_missing_csrf_decision", "security_review_patterns_anti_missing_rate_limit_decision", "security_review_patterns_anti_sensitive_in_logs_decision", "security_review_patterns_anti_exposed_error_details_decision", ]
 
 AREA_SECRETS = "secrets_management"
 AREA_INPUT = "input_validation"
@@ -182,13 +182,267 @@ def detect_anti_pattern(code: str) -> List[str]:
     return found
 
 
+def security_review_patterns_secrets_management_decision(ok: bool) -> dict:
+    """Decide the secrets_management decision.
+
+    Grounded in the security_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"secrets_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"secrets_management": True, "reason": "Store secrets in environment variables and verify they exist before use"}
+    return {"secrets_management": False, "reason": "the secrets_management idiom is not satisfied"}
+def security_review_patterns_input_validation_decision(ok: bool) -> dict:
+    """Decide the input_validation decision.
+
+    Grounded in the security_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"input_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"input_validation": True, "reason": "Validate all user input with schemas and restrict file uploads by size, type, and extension"}
+    return {"input_validation": False, "reason": "the input_validation idiom is not satisfied"}
+def security_review_patterns_sql_injection_decision(ok: bool) -> dict:
+    """Decide the sql_injection decision.
+
+    Grounded in the security_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sql_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sql_injection": True, "reason": "Use parameterized queries and never concatenate user input into SQL strings"}
+    return {"sql_injection": False, "reason": "the sql_injection idiom is not satisfied"}
+def security_review_patterns_auth_authz_decision(ok: bool) -> dict:
+    """Decide the auth_authz decision.
+
+    Grounded in the security_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"auth_authz": bool, "reason": str}``.
+    """
+    if ok:
+        return {"auth_authz": True, "reason": "Store tokens in httpOnly cookies, check authorization before sensitive operations, and enable RLS"}
+    return {"auth_authz": False, "reason": "the auth_authz idiom is not satisfied"}
+def security_review_patterns_xss_prevention_decision(ok: bool) -> dict:
+    """Decide the xss_prevention decision.
+
+    Grounded in the security_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"xss_prevention": bool, "reason": str}``.
+    """
+    if ok:
+        return {"xss_prevention": True, "reason": "Sanitize user-provided HTML and configure a strict Content-Security-Policy"}
+    return {"xss_prevention": False, "reason": "the xss_prevention idiom is not satisfied"}
+def security_review_patterns_csrf_protection_decision(ok: bool) -> dict:
+    """Decide the csrf_protection decision.
+
+    Grounded in the security_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"csrf_protection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"csrf_protection": True, "reason": "Verify CSRF tokens on state-changing operations and use SameSite=Strict cookies"}
+    return {"csrf_protection": False, "reason": "the csrf_protection idiom is not satisfied"}
+def security_review_patterns_rate_limiting_decision(ok: bool) -> dict:
+    """Decide the rate_limiting decision.
+
+    Grounded in the security_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rate_limiting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rate_limiting": True, "reason": "Apply rate limiting to all API endpoints with stricter limits on expensive operations"}
+    return {"rate_limiting": False, "reason": "the rate_limiting idiom is not satisfied"}
+def security_review_patterns_sensitive_data_exposure_decision(ok: bool) -> dict:
+    """Decide the sensitive_data_exposure decision.
+
+    Grounded in the security_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sensitive_data_exposure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sensitive_data_exposure": True, "reason": "Redact sensitive data in logs and return generic error messages to users"}
+    return {"sensitive_data_exposure": False, "reason": "the sensitive_data_exposure idiom is not satisfied"}
+def security_review_patterns_blockchain_security_decision(ok: bool) -> dict:
+    """Decide the blockchain_security decision.
+
+    Grounded in the security_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"blockchain_security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"blockchain_security": True, "reason": "Verify wallet signatures and validate transaction recipient, amount, and balance"}
+    return {"blockchain_security": False, "reason": "the blockchain_security idiom is not satisfied"}
+def security_review_patterns_dependency_security_decision(ok: bool) -> dict:
+    """Decide the dependency_security decision.
+
+    Grounded in the security_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_security": True, "reason": "Run npm audit, commit lock files, and keep dependencies updated"}
+    return {"dependency_security": False, "reason": "the dependency_security idiom is not satisfied"}
+def security_review_patterns_anti_hardcoded_secret_decision(clean: bool) -> dict:
+    """Decide the security_review_patterns anti-hardcoded_secret decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded API key, token, or password in source code"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded API key, token, or password in source code"}
+def security_review_patterns_anti_unvalidated_input_decision(clean: bool) -> dict:
+    """Decide the security_review_patterns anti-unvalidated_input decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: user input used without schema validation"}
+    return {"clean": False, "reason": "anti-pattern present: user input used without schema validation"}
+def security_review_patterns_anti_concatenated_sql_decision(clean: bool) -> dict:
+    """Decide the security_review_patterns anti-concatenated_sql decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: SQL string concatenation with user input (injection risk)"}
+    return {"clean": False, "reason": "anti-pattern present: SQL string concatenation with user input (injection risk)"}
+def security_review_patterns_anti_token_in_localstorage_decision(clean: bool) -> dict:
+    """Decide the security_review_patterns anti-token_in_localstorage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: auth token stored in localStorage (XSS-vulnerable)"}
+    return {"clean": False, "reason": "anti-pattern present: auth token stored in localStorage (XSS-vulnerable)"}
+def security_review_patterns_anti_unsanitized_html_decision(clean: bool) -> dict:
+    """Decide the security_review_patterns anti-unsanitized_html decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: dangerouslySetInnerHTML without sanitization"}
+    return {"clean": False, "reason": "anti-pattern present: dangerouslySetInnerHTML without sanitization"}
+def security_review_patterns_anti_missing_csrf_decision(clean: bool) -> dict:
+    """Decide the security_review_patterns anti-missing_csrf decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: state-changing endpoint without CSRF protection"}
+    return {"clean": False, "reason": "anti-pattern present: state-changing endpoint without CSRF protection"}
+def security_review_patterns_anti_missing_rate_limit_decision(clean: bool) -> dict:
+    """Decide the security_review_patterns anti-missing_rate_limit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: API endpoint without rate limiting"}
+    return {"clean": False, "reason": "anti-pattern present: API endpoint without rate limiting"}
+def security_review_patterns_anti_sensitive_in_logs_decision(clean: bool) -> dict:
+    """Decide the security_review_patterns anti-sensitive_in_logs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: sensitive data (passwords, card numbers) logged"}
+    return {"clean": False, "reason": "anti-pattern present: sensitive data (passwords, card numbers) logged"}
+def security_review_patterns_anti_exposed_error_details_decision(clean: bool) -> dict:
+    """Decide the security_review_patterns anti-exposed_error_details decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: internal error message/stack exposed to users"}
+    return {"clean": False, "reason": "anti-pattern present: internal error message/stack exposed to users"}
+
+
 @dataclass(frozen=True)
-class SecurityReviewResult:
+class SecurityReview:
     """A deterministic security code review."""
 
     area: str
     anti_patterns: Tuple[str, ...]
     idiom: str
+
+
+# Backward-compatible alias (the review type is named SecurityReview).
+SecurityReviewResult = SecurityReview
 
 
 def review_security_code(code: str) -> SecurityReviewResult:

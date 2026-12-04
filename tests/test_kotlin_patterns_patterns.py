@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['scope functions nested deeply making code hard to read', 'nullable types force-unwrapped with !! operator', 'blocking calls used inside suspend functions', 'mutable collections used in functional transformation chains', 'lazy initialization implemented manually instead of lazy delegate', 'coroutine cancellation ignored in suspend functions'])
     review = m.review_kotlin_patterns_code(code)
     assert set(review.anti_patterns) == {'blocking_in_suspend', 'ignoring_cancellation', 'mutable_collections', 'nested_scope_functions', 'manual_lazy', 'force_unwrapping'}
+
+
+def test_kotlin_patterns_patterns_coroutines_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_coroutines_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_coroutines_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_null_safety_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_null_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_null_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_dsl_builders_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_dsl_builders_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_dsl_builders_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_collections_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_collections_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_collections_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_properties_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_properties_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_properties_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_functional_style_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_functional_style_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_functional_style_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_anti_nested_scope_functions_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_anti_nested_scope_functions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_anti_nested_scope_functions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_anti_force_unwrapping_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_anti_force_unwrapping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_anti_force_unwrapping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_anti_blocking_in_suspend_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_anti_blocking_in_suspend_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_anti_blocking_in_suspend_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_anti_mutable_collections_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_anti_mutable_collections_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_anti_mutable_collections_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_anti_manual_lazy_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_anti_manual_lazy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_anti_manual_lazy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_patterns_patterns_anti_ignoring_cancellation_decision():
+    import capri_runtime.kotlin_patterns_patterns as m
+    r1 = m.kotlin_patterns_patterns_anti_ignoring_cancellation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_patterns_patterns_anti_ignoring_cancellation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

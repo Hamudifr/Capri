@@ -39,7 +39,7 @@ __all__ = [
     "TypeScriptReview",
     "review_typescript_code",
     "format_review",
-]
+"typescript_patterns_strictness_decision", "typescript_patterns_type_design_decision", "typescript_patterns_narrowing_decision", "typescript_patterns_error_handling_decision", "typescript_patterns_async__decision", "typescript_patterns_modules_decision", "typescript_patterns_dependencies_decision", "typescript_patterns_performance_decision", "typescript_patterns_type_testing_decision", "typescript_patterns_null_undefined_decision", "typescript_patterns_anti_any_as_speed_hack_decision", "typescript_patterns_anti_enum_usage_decision", "typescript_patterns_anti_silent_catch_decision", "typescript_patterns_anti_promise_chains_decision", "typescript_patterns_anti_barrel_exports_decision", ]
 
 AREA_STRICTNESS = "strictness"
 AREA_TYPE_DESIGN = "type_design"
@@ -128,6 +128,208 @@ def detect_anti_pattern(code: str) -> List[str]:
         if signal in code:
             found.append(name)
     return found
+
+
+def typescript_patterns_strictness_decision(ok: bool) -> dict:
+    """Decide the strictness decision.
+
+    Grounded in the typescript_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"strictness": bool, "reason": str}``.
+    """
+    if ok:
+        return {"strictness": True, "reason": "Strict mode is the baseline: strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes"}
+    return {"strictness": False, "reason": "the strictness idiom is not satisfied"}
+def typescript_patterns_type_design_decision(ok: bool) -> dict:
+    """Decide the type_design decision.
+
+    Grounded in the typescript_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"type_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"type_design": True, "reason": "interface for shapes, type for unions/tuples; discriminated unions as the default state machine"}
+    return {"type_design": False, "reason": "the type_design idiom is not satisfied"}
+def typescript_patterns_narrowing_decision(ok: bool) -> dict:
+    """Decide the narrowing decision.
+
+    Grounded in the typescript_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"narrowing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"narrowing": True, "reason": "Validate at the boundary, trust inside; type predicates and assertion functions over casts"}
+    return {"narrowing": False, "reason": "the narrowing idiom is not satisfied"}
+def typescript_patterns_error_handling_decision(ok: bool) -> dict:
+    """Decide the error_handling decision.
+
+    Grounded in the typescript_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_handling": True, "reason": "Fail at the boundary, handle at the edge; Result types for expected failures; preserve error cause"}
+    return {"error_handling": False, "reason": "the error_handling idiom is not satisfied"}
+def typescript_patterns_async__decision(ok: bool) -> dict:
+    """Decide the async decision.
+
+    Grounded in the typescript_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"async": bool, "reason": str}``.
+    """
+    if ok:
+        return {"async": True, "reason": "Promise.allSettled for independent fan-out; bound concurrency; thread AbortSignal for cancellation"}
+    return {"async": False, "reason": "the async idiom is not satisfied"}
+def typescript_patterns_modules_decision(ok: bool) -> dict:
+    """Decide the modules decision.
+
+    Grounded in the typescript_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"modules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"modules": True, "reason": "Small named modules; explicit named exports; avoid barrel bloat and circular imports"}
+    return {"modules": False, "reason": "the modules idiom is not satisfied"}
+def typescript_patterns_dependencies_decision(ok: bool) -> dict:
+    """Decide the dependencies decision.
+
+    Grounded in the typescript_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependencies": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependencies": True, "reason": "Diagnose then add; prefer built-ins; runtime validation bridges untrusted data to types"}
+    return {"dependencies": False, "reason": "the dependencies idiom is not satisfied"}
+def typescript_patterns_performance_decision(ok: bool) -> dict:
+    """Decide the performance decision.
+
+    Grounded in the typescript_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance": True, "reason": "Types are free, structures are not; spread at the point of change; memoize idempotent computation"}
+    return {"performance": False, "reason": "the performance idiom is not satisfied"}
+def typescript_patterns_type_testing_decision(ok: bool) -> dict:
+    """Decide the type_testing decision.
+
+    Grounded in the typescript_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"type_testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"type_testing": True, "reason": "Assert the types, not just the runtime; use satisfies to preserve intent"}
+    return {"type_testing": False, "reason": "the type_testing idiom is not satisfied"}
+def typescript_patterns_null_undefined_decision(ok: bool) -> dict:
+    """Decide the null_undefined decision.
+
+    Grounded in the typescript_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"null_undefined": bool, "reason": str}``.
+    """
+    if ok:
+        return {"null_undefined": True, "reason": "Use T | undefined and check explicitly; avoid deep ?. chains and truthiness checks"}
+    return {"null_undefined": False, "reason": "the null_undefined idiom is not satisfied"}
+def typescript_patterns_anti_any_as_speed_hack_decision(clean: bool) -> dict:
+    """Decide the typescript_patterns anti-any_as_speed_hack decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: as any"}
+    return {"clean": False, "reason": "anti-pattern present: as any"}
+def typescript_patterns_anti_enum_usage_decision(clean: bool) -> dict:
+    """Decide the typescript_patterns anti-enum_usage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: enum "}
+    return {"clean": False, "reason": "anti-pattern present: enum "}
+def typescript_patterns_anti_silent_catch_decision(clean: bool) -> dict:
+    """Decide the typescript_patterns anti-silent_catch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: catch {}"}
+    return {"clean": False, "reason": "anti-pattern present: catch {}"}
+def typescript_patterns_anti_promise_chains_decision(clean: bool) -> dict:
+    """Decide the typescript_patterns anti-promise_chains decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: .then("}
+    return {"clean": False, "reason": "anti-pattern present: .then("}
+def typescript_patterns_anti_barrel_exports_decision(clean: bool) -> dict:
+    """Decide the typescript_patterns anti-barrel_exports decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: export *"}
+    return {"clean": False, "reason": "anti-pattern present: export *"}
 
 
 @dataclass(frozen=True)

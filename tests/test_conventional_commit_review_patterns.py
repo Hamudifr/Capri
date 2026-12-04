@@ -93,3 +93,115 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_conventional_commit_review_patterns_type_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_type_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_type_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_scope_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_subject_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_subject_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_subject_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_body_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_body_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_body_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_breaking_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_breaking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_breaking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_issue_ref_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_issue_ref_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_issue_ref_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_anti_missing_type_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_anti_missing_type_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_anti_missing_type_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_anti_capitalized_subject_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_anti_capitalized_subject_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_anti_capitalized_subject_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_anti_past_tense_subject_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_anti_past_tense_subject_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_anti_past_tense_subject_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_anti_body_not_wrapped_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_anti_body_not_wrapped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_anti_body_not_wrapped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_anti_missing_issue_ref_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_anti_missing_issue_ref_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_anti_missing_issue_ref_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_anti_body_not_separated_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_anti_body_not_separated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_anti_body_not_separated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_anti_missing_breaking_marker_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_anti_missing_breaking_marker_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_anti_missing_breaking_marker_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conventional_commit_review_patterns_anti_message_too_long_decision():
+    import capri_runtime.conventional_commit_review_patterns as m
+    r1 = m.conventional_commit_review_patterns_anti_message_too_long_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conventional_commit_review_patterns_anti_message_too_long_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

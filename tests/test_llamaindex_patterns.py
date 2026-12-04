@@ -52,27 +52,27 @@ def test_detect_anti_pattern_clean():
 
 
 def test_ingestion_step_parse():
-    assert m.ingestion_step_decision("parse the documents") == "parse"
+    assert m.ingestion_step_decision("parse the documents")["ingestion_step"] == "parse"
 
 
 def test_ingestion_step_chunk():
-    assert m.ingestion_step_decision("chunk the docs") == "chunk"
+    assert m.ingestion_step_decision("chunk the docs")["ingestion_step"] == "chunk"
 
 
 def test_ingestion_step_index():
-    assert m.ingestion_step_decision("index the chunks") == "index"
+    assert m.ingestion_step_decision("index the chunks")["ingestion_step"] == "index"
 
 
 def test_chunk_strategy_structure():
-    assert m.chunk_strategy_decision("structure aware") == "structure"
+    assert m.chunk_strategy_decision("structure aware")["chunk_strategy"] == "structure"
 
 
 def test_chunk_strategy_recursive():
-    assert m.chunk_strategy_decision("recursive") == "recursive"
+    assert m.chunk_strategy_decision("recursive")["chunk_strategy"] == "recursive"
 
 
 def test_chunk_strategy_size():
-    assert m.chunk_strategy_decision("size based") == "size"
+    assert m.chunk_strategy_decision("size based")["chunk_strategy"] == "size"
 
 
 def test_index_decision():
@@ -244,3 +244,115 @@ def test_integration_count_decision():
 
 def test_integration_count_decision_off():
     assert m.integration_count_decision(False)["expanded"] is False
+
+
+def test_ingestion_step_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.ingestion_step_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ingestion_step_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_chunk_strategy_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.chunk_strategy_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.chunk_strategy_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_node_parser_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.node_parser_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.node_parser_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_query_pipeline_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.query_pipeline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.query_pipeline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vector_store_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.vector_store_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vector_store_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_chunk_size_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.chunk_size_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.chunk_size_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retriever_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.retriever_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retriever_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_query_engine_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.query_engine_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.query_engine_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parse_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.parse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.benchmark_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rag_application_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.rag_application_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rag_application_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liteparse_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.liteparse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liteparse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_document_agent_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.document_agent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.document_agent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_consumer_decision():
+    import capri_runtime.llamaindex_patterns as m
+    r1 = m.agentic_consumer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_consumer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

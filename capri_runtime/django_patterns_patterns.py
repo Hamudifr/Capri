@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DjangoPatternsReview", "review_django_patterns_code", "format_review",
-]
+"django_patterns_patterns_project_structure_decision", "django_patterns_patterns_model_design_decision", "django_patterns_patterns_queryset_optimization_decision", "django_patterns_patterns_drf_serializers_decision", "django_patterns_patterns_service_layer_decision", "django_patterns_patterns_caching_strategies_decision", "django_patterns_patterns_anti_fat_views_decision", "django_patterns_patterns_anti_n_plus_one_queries_decision", "django_patterns_patterns_anti_missing_read_only_decision", "django_patterns_patterns_anti_raw_sql_in_views_decision", "django_patterns_patterns_anti_missing_transaction_decision", "django_patterns_patterns_anti_cache_poisoning_decision", ]
 
 AREA_STRUCTURE = "project_structure"
 AREA_MODELS = "model_design"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def django_patterns_patterns_project_structure_decision(ok: bool) -> dict:
+    """Decide the project_structure decision.
+
+    Grounded in the django_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"project_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"project_structure": True, "reason": "Split settings into base, development, and production modules"}
+    return {"project_structure": False, "reason": "the project_structure idiom is not satisfied"}
+def django_patterns_patterns_model_design_decision(ok: bool) -> dict:
+    """Decide the model_design decision.
+
+    Grounded in the django_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"model_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"model_design": True, "reason": "Configure models with proper fields, constraints, and indexes"}
+    return {"model_design": False, "reason": "the model_design idiom is not satisfied"}
+def django_patterns_patterns_queryset_optimization_decision(ok: bool) -> dict:
+    """Decide the queryset_optimization decision.
+
+    Grounded in the django_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"queryset_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"queryset_optimization": True, "reason": "Use custom QuerySet with select_related and prefetch_related"}
+    return {"queryset_optimization": False, "reason": "the queryset_optimization idiom is not satisfied"}
+def django_patterns_patterns_drf_serializers_decision(ok: bool) -> dict:
+    """Decide the drf_serializers decision.
+
+    Grounded in the django_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"drf_serializers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"drf_serializers": True, "reason": "Use ModelSerializer with read_only_fields and validation"}
+    return {"drf_serializers": False, "reason": "the drf_serializers idiom is not satisfied"}
+def django_patterns_patterns_service_layer_decision(ok: bool) -> dict:
+    """Decide the service_layer decision.
+
+    Grounded in the django_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_layer": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_layer": True, "reason": "Wrap mutations in transaction.atomic service methods"}
+    return {"service_layer": False, "reason": "the service_layer idiom is not satisfied"}
+def django_patterns_patterns_caching_strategies_decision(ok: bool) -> dict:
+    """Decide the caching_strategies decision.
+
+    Grounded in the django_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"caching_strategies": bool, "reason": str}``.
+    """
+    if ok:
+        return {"caching_strategies": True, "reason": "Cache at the right level with explicit timeout and cache keys"}
+    return {"caching_strategies": False, "reason": "the caching_strategies idiom is not satisfied"}
+def django_patterns_patterns_anti_fat_views_decision(clean: bool) -> dict:
+    """Decide the django_patterns_patterns anti-fat_views decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Business logic in views instead of a service layer"}
+    return {"clean": False, "reason": "anti-pattern present: Business logic in views instead of a service layer"}
+def django_patterns_patterns_anti_n_plus_one_queries_decision(clean: bool) -> dict:
+    """Decide the django_patterns_patterns anti-n_plus_one_queries decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Run queries in loops instead of select_related or prefetch_related"}
+    return {"clean": False, "reason": "anti-pattern present: Run queries in loops instead of select_related or prefetch_related"}
+def django_patterns_patterns_anti_missing_read_only_decision(clean: bool) -> dict:
+    """Decide the django_patterns_patterns anti-missing_read_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mutable fields in serializer without read_only"}
+    return {"clean": False, "reason": "anti-pattern present: Mutable fields in serializer without read_only"}
+def django_patterns_patterns_anti_raw_sql_in_views_decision(clean: bool) -> dict:
+    """Decide the django_patterns_patterns anti-raw_sql_in_views decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Raw SQL in views instead of the ORM"}
+    return {"clean": False, "reason": "anti-pattern present: Raw SQL in views instead of the ORM"}
+def django_patterns_patterns_anti_missing_transaction_decision(clean: bool) -> dict:
+    """Decide the django_patterns_patterns anti-missing_transaction decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Writes without transaction.atomic"}
+    return {"clean": False, "reason": "anti-pattern present: Writes without transaction.atomic"}
+def django_patterns_patterns_anti_cache_poisoning_decision(clean: bool) -> dict:
+    """Decide the django_patterns_patterns anti-cache_poisoning decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Cache unvalidated user-specific data"}
+    return {"clean": False, "reason": "anti-pattern present: Cache unvalidated user-specific data"}
 
 
 @dataclass(frozen=True)

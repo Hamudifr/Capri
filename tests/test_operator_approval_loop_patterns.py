@@ -110,3 +110,107 @@ def test_format_review_with_anti_patterns():
     review = review_operator_approval_loop_code("stale epoch mismatch on dispatch")
     text = format_review(review)
     assert "stale_epoch" in text
+
+
+def test_operator_approval_loop_patterns_approval_contract_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_approval_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_approval_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_baseline_gate_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_baseline_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_baseline_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_epoch_validation_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_epoch_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_epoch_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_dispatch_flow_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_dispatch_flow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_dispatch_flow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_claim_lifecycle_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_claim_lifecycle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_claim_lifecycle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_snapshot_drift_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_snapshot_drift_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_snapshot_drift_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_anti_unsigned_contract_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_anti_unsigned_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_anti_unsigned_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_anti_force_stamp_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_anti_force_stamp_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_anti_force_stamp_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_anti_stale_epoch_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_anti_stale_epoch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_anti_stale_epoch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_anti_replayed_claim_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_anti_replayed_claim_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_anti_replayed_claim_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_anti_drifted_snapshot_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_anti_drifted_snapshot_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_anti_drifted_snapshot_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_anti_unavailable_completion_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_anti_unavailable_completion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_anti_unavailable_completion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_approval_loop_patterns_anti_auto_send_decision():
+    import capri_runtime.operator_approval_loop_patterns as m
+    r1 = m.operator_approval_loop_patterns_anti_auto_send_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_approval_loop_patterns_anti_auto_send_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

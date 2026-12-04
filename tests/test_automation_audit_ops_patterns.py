@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_automation_audit_ops_code("score with no evidence base")
     text = format_review(review)
     assert "ignore_evidence" in text
+
+
+def test_automation_audit_ops_patterns_score_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_score_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_score_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_classify_actions_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_classify_actions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_classify_actions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_resolve_hotspots_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_resolve_hotspots_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_resolve_hotspots_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_hotspots_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_hotspots_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_hotspots_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_retrieval_loop_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_retrieval_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_retrieval_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_records_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_records_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_records_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_anti_score_without_classify_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_anti_score_without_classify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_anti_score_without_classify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_anti_unactionable_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_anti_unactionable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_anti_unactionable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_anti_no_failure_handling_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_anti_no_failure_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_anti_no_failure_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_anti_every_three_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_anti_every_three_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_anti_every_three_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_anti_skip_findings_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_anti_skip_findings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_anti_skip_findings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_anti_ignore_evidence_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_anti_ignore_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_anti_ignore_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_anti_no_retrieval_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_anti_no_retrieval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_anti_no_retrieval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_audit_ops_patterns_anti_double_record_decision():
+    import capri_runtime.automation_audit_ops_patterns as m
+    r1 = m.automation_audit_ops_patterns_anti_double_record_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_audit_ops_patterns_anti_double_record_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

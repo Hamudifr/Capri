@@ -34,7 +34,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "UiToVueReview", "review_ui_to_vue", "format_review",
-]
+"ui_to_vue_patterns_page_grouping_decision", "ui_to_vue_patterns_ui_library_decision", "ui_to_vue_patterns_asset_priority_decision", "ui_to_vue_patterns_component_extraction_decision", "ui_to_vue_patterns_output_review_decision", "ui_to_vue_patterns_security_privacy_decision", "ui_to_vue_patterns_anti_committing_api_keys_decision", "ui_to_vue_patterns_anti_committing_config_file_decision", "ui_to_vue_patterns_anti_missing_ui_library_decision", "ui_to_vue_patterns_anti_extract_shared_without_reuse_decision", "ui_to_vue_patterns_anti_committing_customer_screenshots_decision", "ui_to_vue_patterns_anti_unpinned_converter_version_decision", "ui_to_vue_patterns_anti_mismatched_units_decision", ]
 
 AREA_PAGE_GROUPING = "page_grouping"
 AREA_UI_LIBRARY = "ui_library"
@@ -161,6 +161,176 @@ def detect_anti_pattern(text: str) -> List[str]:
         if check(text):
             found.append(name)
     return found
+
+
+def ui_to_vue_patterns_page_grouping_decision(ok: bool) -> dict:
+    """Decide the page_grouping decision.
+
+    Grounded in the ui_to_vue_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"page_grouping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"page_grouping": True, "reason": "Combine list, detail, form, loading, and empty states into one page component"}
+    return {"page_grouping": False, "reason": "the page_grouping idiom is not satisfied"}
+def ui_to_vue_patterns_ui_library_decision(ok: bool) -> dict:
+    """Decide the ui_library decision.
+
+    Grounded in the ui_to_vue_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ui_library": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ui_library": True, "reason": "Map native visual elements to the chosen UI library where practical"}
+    return {"ui_library": False, "reason": "the ui_library idiom is not satisfied"}
+def ui_to_vue_patterns_asset_priority_decision(ok: bool) -> dict:
+    """Decide the asset_priority decision.
+
+    Grounded in the ui_to_vue_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"asset_priority": bool, "reason": str}``.
+    """
+    if ok:
+        return {"asset_priority": True, "reason": "Prefer page-level assets, then module-level, then global shared assets"}
+    return {"asset_priority": False, "reason": "the asset_priority idiom is not satisfied"}
+def ui_to_vue_patterns_component_extraction_decision(ok: bool) -> dict:
+    """Decide the component_extraction decision.
+
+    Grounded in the ui_to_vue_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"component_extraction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"component_extraction": True, "reason": "Extract repeated UI regions into shared components only when reuse is clear"}
+    return {"component_extraction": False, "reason": "the component_extraction idiom is not satisfied"}
+def ui_to_vue_patterns_output_review_decision(ok: bool) -> dict:
+    """Decide the output_review decision.
+
+    Grounded in the ui_to_vue_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"output_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"output_review": True, "reason": "Verify generated components against the review checklist and formatter/lint/build"}
+    return {"output_review": False, "reason": "the output_review idiom is not satisfied"}
+def ui_to_vue_patterns_security_privacy_decision(ok: bool) -> dict:
+    """Decide the security_privacy decision.
+
+    Grounded in the ui_to_vue_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security_privacy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security_privacy": True, "reason": "Prefer environment credentials and never commit config files or customer designs"}
+    return {"security_privacy": False, "reason": "the security_privacy idiom is not satisfied"}
+def ui_to_vue_patterns_anti_committing_api_keys_decision(clean: bool) -> dict:
+    """Decide the ui_to_vue_patterns anti-committing_api_keys decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: committing API keys or credentials in config files"}
+    return {"clean": False, "reason": "anti-pattern present: committing API keys or credentials in config files"}
+def ui_to_vue_patterns_anti_committing_config_file_decision(clean: bool) -> dict:
+    """Decide the ui_to_vue_patterns anti-committing_config_file decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: committing the .ui-to-vue.config.json file"}
+    return {"clean": False, "reason": "anti-pattern present: committing the .ui-to-vue.config.json file"}
+def ui_to_vue_patterns_anti_missing_ui_library_decision(clean: bool) -> dict:
+    """Decide the ui_to_vue_patterns anti-missing_ui_library decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: generated components ignore the requested UI library"}
+    return {"clean": False, "reason": "anti-pattern present: generated components ignore the requested UI library"}
+def ui_to_vue_patterns_anti_extract_shared_without_reuse_decision(clean: bool) -> dict:
+    """Decide the ui_to_vue_patterns anti-extract_shared_without_reuse decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: extracting shared components without a clear reuse signal"}
+    return {"clean": False, "reason": "anti-pattern present: extracting shared components without a clear reuse signal"}
+def ui_to_vue_patterns_anti_committing_customer_screenshots_decision(clean: bool) -> dict:
+    """Decide the ui_to_vue_patterns anti-committing_customer_screenshots decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: committing private customer screenshots or designs"}
+    return {"clean": False, "reason": "anti-pattern present: committing private customer screenshots or designs"}
+def ui_to_vue_patterns_anti_unpinned_converter_version_decision(clean: bool) -> dict:
+    """Decide the ui_to_vue_patterns anti-unpinned_converter_version decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using @latest instead of a pinned converter version"}
+    return {"clean": False, "reason": "anti-pattern present: using @latest instead of a pinned converter version"}
+def ui_to_vue_patterns_anti_mismatched_units_decision(clean: bool) -> dict:
+    """Decide the ui_to_vue_patterns anti-mismatched_units decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: generated CSS units mismatch the design baseline"}
+    return {"clean": False, "reason": "anti-pattern present: generated CSS units mismatch the design baseline"}
 
 
 @dataclass(frozen=True)

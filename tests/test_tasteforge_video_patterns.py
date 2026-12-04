@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['the live call happens without provider authorization configured', 'the tool claims the fal workflow is saved in the local endpoint', 'look axes and the content brief merged into one document', 'a boolean used as a number in duration and evidence data', 'missing asset manifest accepted instead of failing closed', 'validation weakened or evidence deleted to repair a failed receipt'])
     review = m.review_tasteforge_video_code(code)
     assert set(review.anti_patterns) == {'live_call_unauthorized', 'accept_weakened_validation', 'merged_look_content', 'missing_manifest', 'boolean_as_number', 'claim_workflow_saved'}
+
+
+def test_tasteforge_video_patterns_interview_distill_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_interview_distill_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_interview_distill_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_pack_validation_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_pack_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_pack_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_apply_plan_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_apply_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_apply_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_export_timeline_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_export_timeline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_export_timeline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_provenance_audit_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_provenance_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_provenance_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_fail_closed_boundary_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_fail_closed_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_fail_closed_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_anti_live_call_unauthorized_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_anti_live_call_unauthorized_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_anti_live_call_unauthorized_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_anti_claim_workflow_saved_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_anti_claim_workflow_saved_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_anti_claim_workflow_saved_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_anti_merged_look_content_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_anti_merged_look_content_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_anti_merged_look_content_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_anti_boolean_as_number_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_anti_boolean_as_number_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_anti_boolean_as_number_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_anti_missing_manifest_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_anti_missing_manifest_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_anti_missing_manifest_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tasteforge_video_patterns_anti_accept_weakened_validation_decision():
+    import capri_runtime.tasteforge_video_patterns as m
+    r1 = m.tasteforge_video_patterns_anti_accept_weakened_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tasteforge_video_patterns_anti_accept_weakened_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

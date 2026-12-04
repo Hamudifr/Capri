@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_plankton_code_quality_code("suppress with blanket suppression")
     text = format_review(review)
     assert "blanket_suppression" in text
+
+
+def test_plankton_code_quality_patterns_phase_1_pre_write_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_phase_1_pre_write_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_phase_1_pre_write_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_phase_2_post_write_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_phase_2_post_write_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_phase_2_post_write_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_phase_3_full_lint_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_phase_3_full_lint_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_phase_3_full_lint_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_model_routing_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_model_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_model_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_complexity_ratchet_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_complexity_ratchet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_complexity_ratchet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_config_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_anti_write_first_format_later_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_anti_write_first_format_later_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_anti_write_first_format_later_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_anti_skip_lint_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_anti_skip_lint_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_anti_skip_lint_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_anti_no_phase3_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_anti_no_phase3_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_anti_no_phase3_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_anti_no_model_routing_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_anti_no_model_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_anti_no_model_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_anti_no_ratchet_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_anti_no_ratchet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_anti_no_ratchet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_anti_blanket_suppression_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_anti_blanket_suppression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_anti_blanket_suppression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_anti_unmeasured_ceiling_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_anti_unmeasured_ceiling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_anti_unmeasured_ceiling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plankton_code_quality_patterns_anti_broad_no_ratchet_decision():
+    import capri_runtime.plankton_code_quality_patterns as m
+    r1 = m.plankton_code_quality_patterns_anti_broad_no_ratchet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plankton_code_quality_patterns_anti_broad_no_ratchet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

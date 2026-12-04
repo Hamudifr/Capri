@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Prompt Optimizer Review" in text
     assert review.area in text
     assert "no_regression_check" in text
+
+
+def test_prompt_optimizer_patterns_analyze_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_analyze_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_analyze_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_constraints_check_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_constraints_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_constraints_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_techniques_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_techniques_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_techniques_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_draft_and_score_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_draft_and_score_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_draft_and_score_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_validate_regression_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_validate_regression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_validate_regression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_report_output_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_report_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_report_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_anti_skip_analyze_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_anti_skip_analyze_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_anti_skip_analyze_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_anti_auto_apply_destructive_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_anti_auto_apply_destructive_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_anti_auto_apply_destructive_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_anti_constraint_dropped_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_anti_constraint_dropped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_anti_constraint_dropped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_anti_no_scoring_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_anti_no_scoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_anti_no_scoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_anti_no_regression_check_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_anti_no_regression_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_anti_no_regression_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_optimizer_patterns_anti_one_shot_only_decision():
+    import capri_runtime.prompt_optimizer_patterns as m
+    r1 = m.prompt_optimizer_patterns_anti_one_shot_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_optimizer_patterns_anti_one_shot_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

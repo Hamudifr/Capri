@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['dollar-sign substitution used in sql causing injection risk', 'nested selects executed for every parent row causing n plus one', 'transaction annotation placed on every mapper method', 'select star used in api queries causing over-fetching', 'deep unbounded offset pagination causing increasing scan', 'giant foreach batch exceeding parameter or memory limits'])
     review = m.review_mybatis_patterns_code(code)
     assert set(review.anti_patterns) == {'sql_injection', 'deep_offset', 'giant_foreach', 'mapper_transactions', 'n_plus_one', 'select_star'}
+
+
+def test_mybatis_patterns_patterns_mapper_design_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_mapper_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_mapper_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_result_mapping_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_result_mapping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_result_mapping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_dynamic_sql_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_dynamic_sql_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_dynamic_sql_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_transactions_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_transactions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_transactions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_batching_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_batching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_batching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_pagination_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_pagination_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_pagination_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_anti_sql_injection_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_anti_sql_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_anti_sql_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_anti_n_plus_one_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_anti_n_plus_one_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_anti_n_plus_one_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_anti_mapper_transactions_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_anti_mapper_transactions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_anti_mapper_transactions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_anti_select_star_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_anti_select_star_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_anti_select_star_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_anti_deep_offset_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_anti_deep_offset_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_anti_deep_offset_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mybatis_patterns_patterns_anti_giant_foreach_decision():
+    import capri_runtime.mybatis_patterns_patterns as m
+    r1 = m.mybatis_patterns_patterns_anti_giant_foreach_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mybatis_patterns_patterns_anti_giant_foreach_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

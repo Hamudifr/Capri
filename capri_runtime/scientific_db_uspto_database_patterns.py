@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ScientificDbUsptoDatabaseReview", "review_scientific_db_uspto_database_code", "format_review",
-]
+"scientific_db_uspto_database_patterns_source_selection_decision", "scientific_db_uspto_database_patterns_patentsearch_workflow_decision", "scientific_db_uspto_database_patterns_tsdr_workflow_decision", "scientific_db_uspto_database_patterns_file_wrapper_decision", "scientific_db_uspto_database_patterns_assignment_workflow_decision", "scientific_db_uspto_database_patterns_reproducible_output_decision", "scientific_db_uspto_database_patterns_anti_secondary_first_decision", "scientific_db_uspto_database_patterns_anti_stale_endpoint_decision", "scientific_db_uspto_database_patterns_anti_key_in_files_decision", "scientific_db_uspto_database_patterns_anti_no_log_date_decision", "scientific_db_uspto_database_patterns_anti_no_rate_limit_decision", "scientific_db_uspto_database_patterns_anti_legal_conclusions_decision", "scientific_db_uspto_database_patterns_anti_unlabeled_secondary_decision", ]
 
 AREA_SOURCES = "source_selection"
 AREA_PATENT = "patentsearch_workflow"
@@ -144,6 +144,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def scientific_db_uspto_database_patterns_source_selection_decision(ok: bool) -> dict:
+    """Decide the source_selection decision.
+
+    Grounded in the scientific_db_uspto_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"source_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"source_selection": True, "reason": "Prefer official USPTO surfaces first; use secondary sources only as convenience"}
+    return {"source_selection": False, "reason": "the source_selection idiom is not satisfied"}
+def scientific_db_uspto_database_patterns_patentsearch_workflow_decision(ok: bool) -> dict:
+    """Decide the patentsearch_workflow decision.
+
+    Grounded in the scientific_db_uspto_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"patentsearch_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"patentsearch_workflow": True, "reason": "Build PatentSearch queries with explicit filters and deterministic pagination"}
+    return {"patentsearch_workflow": False, "reason": "the patentsearch_workflow idiom is not satisfied"}
+def scientific_db_uspto_database_patterns_tsdr_workflow_decision(ok: bool) -> dict:
+    """Decide the tsdr_workflow decision.
+
+    Grounded in the scientific_db_uspto_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tsdr_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tsdr_workflow": True, "reason": "Normalize the serial and fetch status before documents"}
+    return {"tsdr_workflow": False, "reason": "the tsdr_workflow idiom is not satisfied"}
+def scientific_db_uspto_database_patterns_file_wrapper_decision(ok: bool) -> dict:
+    """Decide the file_wrapper decision.
+
+    Grounded in the scientific_db_uspto_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"file_wrapper": bool, "reason": str}``.
+    """
+    if ok:
+        return {"file_wrapper": True, "reason": "Use exact identifiers and cross-check dates and status"}
+    return {"file_wrapper": False, "reason": "the file_wrapper idiom is not satisfied"}
+def scientific_db_uspto_database_patterns_assignment_workflow_decision(ok: bool) -> dict:
+    """Decide the assignment_workflow decision.
+
+    Grounded in the scientific_db_uspto_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"assignment_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"assignment_workflow": True, "reason": "Search assignments by identifier and record conveyance details"}
+    return {"assignment_workflow": False, "reason": "the assignment_workflow idiom is not satisfied"}
+def scientific_db_uspto_database_patterns_reproducible_output_decision(ok: bool) -> dict:
+    """Decide the reproducible_output decision.
+
+    Grounded in the scientific_db_uspto_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reproducible_output": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reproducible_output": True, "reason": "Log every pass with source, date, identifier, and results"}
+    return {"reproducible_output": False, "reason": "the reproducible_output idiom is not satisfied"}
+def scientific_db_uspto_database_patterns_anti_secondary_first_decision(clean: bool) -> dict:
+    """Decide the scientific_db_uspto_database_patterns anti-secondary_first decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using secondary sources before official USPTO records"}
+    return {"clean": False, "reason": "anti-pattern present: Using secondary sources before official USPTO records"}
+def scientific_db_uspto_database_patterns_anti_stale_endpoint_decision(clean: bool) -> dict:
+    """Decide the scientific_db_uspto_database_patterns anti-stale_endpoint decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using a stale or unverified endpoint or field name"}
+    return {"clean": False, "reason": "anti-pattern present: Using a stale or unverified endpoint or field name"}
+def scientific_db_uspto_database_patterns_anti_key_in_files_decision(clean: bool) -> dict:
+    """Decide the scientific_db_uspto_database_patterns anti-key_in_files decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing API keys in files, history, or logs"}
+    return {"clean": False, "reason": "anti-pattern present: Storing API keys in files, history, or logs"}
+def scientific_db_uspto_database_patterns_anti_no_log_date_decision(clean: bool) -> dict:
+    """Decide the scientific_db_uspto_database_patterns anti-no_log_date decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A research log without the date searched"}
+    return {"clean": False, "reason": "anti-pattern present: A research log without the date searched"}
+def scientific_db_uspto_database_patterns_anti_no_rate_limit_decision(clean: bool) -> dict:
+    """Decide the scientific_db_uspto_database_patterns anti-no_rate_limit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring USPTO rate limits"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring USPTO rate limits"}
+def scientific_db_uspto_database_patterns_anti_legal_conclusions_decision(clean: bool) -> dict:
+    """Decide the scientific_db_uspto_database_patterns anti-legal_conclusions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Giving legal conclusions instead of data-gathering"}
+    return {"clean": False, "reason": "anti-pattern present: Giving legal conclusions instead of data-gathering"}
+def scientific_db_uspto_database_patterns_anti_unlabeled_secondary_decision(clean: bool) -> dict:
+    """Decide the scientific_db_uspto_database_patterns anti-unlabeled_secondary decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using secondary sources without labeling them as secondary"}
+    return {"clean": False, "reason": "anti-pattern present: Using secondary sources without labeling them as secondary"}
 
 
 @dataclass(frozen=True)

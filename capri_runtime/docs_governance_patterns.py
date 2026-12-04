@@ -27,7 +27,7 @@ __all__ = [
     "AREA_BOUNDARY", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DocsGovernanceReview", "review_docs_governance_code", "format_review",
-]
+"docs_governance_patterns_intent_routing_decision", "docs_governance_patterns_read_only_audit_decision", "docs_governance_patterns_role_contract_decision", "docs_governance_patterns_intent_match_decision", "docs_governance_patterns_audit_scope_decision", "docs_governance_patterns_governance_boundary_decision", "docs_governance_patterns_anti_speculative_routing_decision", "docs_governance_patterns_anti_doc_authoritative_decision", "docs_governance_patterns_anti_mutating_audit_decision", "docs_governance_patterns_anti_missing_role_contract_decision", "docs_governance_patterns_anti_scope_misuse_decision", "docs_governance_patterns_anti_duplicate_docs_decision", ]
 
 AREA_ROUTE = "intent_routing"
 AREA_AUDIT = "read_only_audit"
@@ -135,6 +135,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def docs_governance_patterns_intent_routing_decision(ok: bool) -> dict:
+    """Decide the intent_routing decision.
+
+    Grounded in the docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"intent_routing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"intent_routing": True, "reason": "Select one smallest matching capability from the routing table"}
+    return {"intent_routing": False, "reason": "the intent_routing idiom is not satisfied"}
+def docs_governance_patterns_read_only_audit_decision(ok: bool) -> dict:
+    """Decide the read_only_audit decision.
+
+    Grounded in the docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"read_only_audit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"read_only_audit": True, "reason": "Run the bundled read-only audit; report failures and warnings without mutating"}
+    return {"read_only_audit": False, "reason": "the read_only_audit idiom is not satisfied"}
+def docs_governance_patterns_role_contract_decision(ok: bool) -> dict:
+    """Decide the role_contract decision.
+
+    Grounded in the docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"role_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"role_contract": True, "reason": "Resolve logical roles through the artifact-role contract; reuse existing sources"}
+    return {"role_contract": False, "reason": "the role_contract idiom is not satisfied"}
+def docs_governance_patterns_intent_match_decision(ok: bool) -> dict:
+    """Decide the intent_match decision.
+
+    Grounded in the docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"intent_match": bool, "reason": str}``.
+    """
+    if ok:
+        return {"intent_match": True, "reason": "If no row fits, explain the ownership ambiguity instead of combining workflows"}
+    return {"intent_match": False, "reason": "the intent_match idiom is not satisfied"}
+def docs_governance_patterns_audit_scope_decision(ok: bool) -> dict:
+    """Decide the audit_scope decision.
+
+    Grounded in the docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"audit_scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"audit_scope": True, "reason": "Run the narrowest useful scope; reject out-of-scope module flags"}
+    return {"audit_scope": False, "reason": "the audit_scope idiom is not satisfied"}
+def docs_governance_patterns_governance_boundary_decision(ok: bool) -> dict:
+    """Decide the governance_boundary decision.
+
+    Grounded in the docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"governance_boundary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"governance_boundary": True, "reason": "Treat documentation as evidence and navigation, never executable truth"}
+    return {"governance_boundary": False, "reason": "the governance_boundary idiom is not satisfied"}
+def docs_governance_patterns_anti_speculative_routing_decision(clean: bool) -> dict:
+    """Decide the docs_governance_patterns anti-speculative_routing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Combining several workflows speculatively instead of routing"}
+    return {"clean": False, "reason": "anti-pattern present: Combining several workflows speculatively instead of routing"}
+def docs_governance_patterns_anti_doc_authoritative_decision(clean: bool) -> dict:
+    """Decide the docs_governance_patterns anti-doc_authoritative decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Documentation treated as authoritative over code, tests, or decisions"}
+    return {"clean": False, "reason": "anti-pattern present: Documentation treated as authoritative over code, tests, or decisions"}
+def docs_governance_patterns_anti_mutating_audit_decision(clean: bool) -> dict:
+    """Decide the docs_governance_patterns anti-mutating_audit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Audit that creates, rewrites, stages, or commits instead of read-only"}
+    return {"clean": False, "reason": "anti-pattern present: Audit that creates, rewrites, stages, or commits instead of read-only"}
+def docs_governance_patterns_anti_missing_role_contract_decision(clean: bool) -> dict:
+    """Decide the docs_governance_patterns anti-missing_role_contract decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Governance without resolving logical roles via the role contract"}
+    return {"clean": False, "reason": "anti-pattern present: Governance without resolving logical roles via the role contract"}
+def docs_governance_patterns_anti_scope_misuse_decision(clean: bool) -> dict:
+    """Decide the docs_governance_patterns anti-scope_misuse decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Audit scope silently skipping requested checks"}
+    return {"clean": False, "reason": "anti-pattern present: Audit scope silently skipping requested checks"}
+def docs_governance_patterns_anti_duplicate_docs_decision(clean: bool) -> dict:
+    """Decide the docs_governance_patterns anti-duplicate_docs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating a second document when an existing source exists"}
+    return {"clean": False, "reason": "anti-pattern present: Creating a second document when an existing source exists"}
 
 
 @dataclass(frozen=True)

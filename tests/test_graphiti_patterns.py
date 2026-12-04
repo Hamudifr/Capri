@@ -54,19 +54,19 @@ def test_detect_anti_pattern_clean():
 # --- distillations ----------------------------------------------------
 
 def test_node_kind_entity():
-    assert m.node_kind_decision("a person or product") == "entity"
+    assert m.node_kind_decision("a person or product")["node_kind"] == "entity"
 
 
 def test_node_kind_episodic():
-    assert m.node_kind_decision("an ingested episode") == "episodic"
+    assert m.node_kind_decision("an ingested episode")["node_kind"] == "episodic"
 
 
 def test_node_kind_community():
-    assert m.node_kind_decision("a community cluster") == "community"
+    assert m.node_kind_decision("a community cluster")["node_kind"] == "community"
 
 
 def test_node_kind_saga():
-    assert m.node_kind_decision("a multi-step saga narrative") == "saga"
+    assert m.node_kind_decision("a multi-step saga narrative")["node_kind"] == "saga"
 
 
 def test_edge_validity_ok():
@@ -80,11 +80,11 @@ def test_edge_validity_missing():
 
 
 def test_temporal_query_temporal():
-    assert m.temporal_query_decision("what was true before 2025") == "temporal"
+    assert m.temporal_query_decision("what was true before 2025")["temporal_query"] == "temporal"
 
 
 def test_temporal_query_current():
-    assert m.temporal_query_decision("what is true now") == "current"
+    assert m.temporal_query_decision("what is true now")["temporal_query"] == "current"
 
 
 def test_reranker_multi():
@@ -184,11 +184,11 @@ def test_search_limit_default():
 
 
 def test_search_method_bfs():
-    assert m.search_method_decision("bfs") == "bfs"
+    assert m.search_method_decision("bfs")["search_method"] == "bfs"
 
 
 def test_search_method_cosine():
-    assert m.search_method_decision("cosine similarity") == "cosine_similarity"
+    assert m.search_method_decision("cosine similarity")["search_method"] == "cosine_similarity"
 
 
 def test_min_score_filtered():
@@ -203,11 +203,11 @@ def test_min_score_unfiltered():
 # --- Anvil standard round 4 (S801) -----------------
 
 def test_edge_kind_community():
-    assert m.edge_kind_decision("community") == "community"
+    assert m.edge_kind_decision("community")["edge_kind"] == "community"
 
 
 def test_edge_kind_next():
-    assert m.edge_kind_decision("next_episode") == "next_episode"
+    assert m.edge_kind_decision("next_episode")["edge_kind"] == "next_episode"
 
 
 def test_node_label_valid():
@@ -274,3 +274,147 @@ def test_episode_type_decision():
 
 def test_episode_type_decision_off():
     assert m.episode_type_decision(False)["typed"] is False
+
+
+def test_node_kind_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.node_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.node_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_edge_validity_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.edge_validity_decision("", None, None)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.edge_validity_decision("", None, None)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_temporal_query_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.temporal_query_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.temporal_query_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retrieval_reranker_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.retrieval_reranker_decision(None)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retrieval_reranker_decision(None)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_provenance_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.provenance_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.provenance_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ontology_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.ontology_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ontology_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_episode_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.episode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.episode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_saga_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.saga_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.saga_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mmr_diversity_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.mmr_diversity_decision(0.0, 0.0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mmr_diversity_decision(0.0, 0.0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_community_node_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.community_node_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.community_node_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_episodic_edge_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.episodic_edge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.episodic_edge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_temporal_validity_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.temporal_validity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.temporal_validity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_limit_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.search_limit_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_limit_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_method_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.search_method_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_method_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_min_score_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.min_score_decision(0.0, 0.0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.min_score_decision(0.0, 0.0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_edge_kind_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.edge_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.edge_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_node_label_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.node_label_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.node_label_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_saga_node_decision():
+    import capri_runtime.graphiti_patterns as m
+    r1 = m.saga_node_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.saga_node_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

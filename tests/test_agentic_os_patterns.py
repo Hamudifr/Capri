@@ -86,3 +86,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_agentic_os_patterns_kernel_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_kernel_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_kernel_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_specialist_agents_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_specialist_agents_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_specialist_agents_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_slash_commands_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_slash_commands_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_slash_commands_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_file_memory_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_file_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_file_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_scheduled_automation_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_scheduled_automation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_scheduled_automation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_state_management_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_state_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_state_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_anti_non_declarative_kernel_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_anti_non_declarative_kernel_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_anti_non_declarative_kernel_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_anti_no_routing_rules_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_anti_no_routing_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_anti_no_routing_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_anti_missing_agent_registry_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_anti_missing_agent_registry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_anti_missing_agent_registry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_anti_db_memory_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_anti_db_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_anti_db_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_anti_inline_long_docs_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_anti_inline_long_docs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_anti_inline_long_docs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_anti_no_slash_commands_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_anti_no_slash_commands_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_anti_no_slash_commands_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_os_patterns_anti_state_not_tracked_decision():
+    import capri_runtime.agentic_os_patterns as m
+    r1 = m.agentic_os_patterns_anti_state_not_tracked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_os_patterns_anti_state_not_tracked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

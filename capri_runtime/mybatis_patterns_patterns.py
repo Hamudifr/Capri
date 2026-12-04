@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MyBatisPatternsReview", "review_mybatis_patterns_code", "format_review",
-]
+"mybatis_patterns_patterns_mapper_design_decision", "mybatis_patterns_patterns_result_mapping_decision", "mybatis_patterns_patterns_dynamic_sql_decision", "mybatis_patterns_patterns_transactions_decision", "mybatis_patterns_patterns_batching_decision", "mybatis_patterns_patterns_pagination_decision", "mybatis_patterns_patterns_anti_sql_injection_decision", "mybatis_patterns_patterns_anti_n_plus_one_decision", "mybatis_patterns_patterns_anti_mapper_transactions_decision", "mybatis_patterns_patterns_anti_select_star_decision", "mybatis_patterns_patterns_anti_deep_offset_decision", "mybatis_patterns_patterns_anti_giant_foreach_decision", ]
 
 AREA_MAPPERS = "mapper_design"
 AREA_RESULT = "result_mapping"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def mybatis_patterns_patterns_mapper_design_decision(ok: bool) -> dict:
+    """Decide the mapper_design decision.
+
+    Grounded in the mybatis_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mapper_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mapper_design": True, "reason": "Design mappers with interfaces and XML statements"}
+    return {"mapper_design": False, "reason": "the mapper_design idiom is not satisfied"}
+def mybatis_patterns_patterns_result_mapping_decision(ok: bool) -> dict:
+    """Decide the result_mapping decision.
+
+    Grounded in the mybatis_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"result_mapping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"result_mapping": True, "reason": "Use explicit resultMap and aliases for mapping"}
+    return {"result_mapping": False, "reason": "the result_mapping idiom is not satisfied"}
+def mybatis_patterns_patterns_dynamic_sql_decision(ok: bool) -> dict:
+    """Decide the dynamic_sql decision.
+
+    Grounded in the mybatis_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dynamic_sql": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dynamic_sql": True, "reason": "Use parameterized queries for dynamic SQL safety"}
+    return {"dynamic_sql": False, "reason": "the dynamic_sql idiom is not satisfied"}
+def mybatis_patterns_patterns_transactions_decision(ok: bool) -> dict:
+    """Decide the transactions decision.
+
+    Grounded in the mybatis_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"transactions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"transactions": True, "reason": "Use service-level transaction boundaries"}
+    return {"transactions": False, "reason": "the transactions idiom is not satisfied"}
+def mybatis_patterns_patterns_batching_decision(ok: bool) -> dict:
+    """Decide the batching decision.
+
+    Grounded in the mybatis_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"batching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"batching": True, "reason": "Use bounded batch chunks and batch executors"}
+    return {"batching": False, "reason": "the batching idiom is not satisfied"}
+def mybatis_patterns_patterns_pagination_decision(ok: bool) -> dict:
+    """Decide the pagination decision.
+
+    Grounded in the mybatis_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pagination": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pagination": True, "reason": "Use keyset pagination for bounded queries"}
+    return {"pagination": False, "reason": "the pagination idiom is not satisfied"}
+def mybatis_patterns_patterns_anti_sql_injection_decision(clean: bool) -> dict:
+    """Decide the mybatis_patterns_patterns anti-sql_injection decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: SQL injection via ${} substitution"}
+    return {"clean": False, "reason": "anti-pattern present: SQL injection via ${} substitution"}
+def mybatis_patterns_patterns_anti_n_plus_one_decision(clean: bool) -> dict:
+    """Decide the mybatis_patterns_patterns anti-n_plus_one decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: N+1 queries from nested selects"}
+    return {"clean": False, "reason": "anti-pattern present: N+1 queries from nested selects"}
+def mybatis_patterns_patterns_anti_mapper_transactions_decision(clean: bool) -> dict:
+    """Decide the mybatis_patterns_patterns anti-mapper_transactions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Transaction annotation on every mapper"}
+    return {"clean": False, "reason": "anti-pattern present: Transaction annotation on every mapper"}
+def mybatis_patterns_patterns_anti_select_star_decision(clean: bool) -> dict:
+    """Decide the mybatis_patterns_patterns anti-select_star decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: SELECT * in API queries"}
+    return {"clean": False, "reason": "anti-pattern present: SELECT * in API queries"}
+def mybatis_patterns_patterns_anti_deep_offset_decision(clean: bool) -> dict:
+    """Decide the mybatis_patterns_patterns anti-deep_offset decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deep unbounded OFFSET pagination"}
+    return {"clean": False, "reason": "anti-pattern present: Deep unbounded OFFSET pagination"}
+def mybatis_patterns_patterns_anti_giant_foreach_decision(clean: bool) -> dict:
+    """Decide the mybatis_patterns_patterns anti-giant_foreach decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Giant foreach batch causing limits"}
+    return {"clean": False, "reason": "anti-pattern present: Giant foreach batch causing limits"}
 
 
 @dataclass(frozen=True)

@@ -48,27 +48,27 @@ def test_detect_anti_pattern_clean():
 
 
 def test_trace_kind_retrieval():
-    assert m.trace_kind_decision("retrieval step") == "retrieval"
+    assert m.trace_kind_decision("retrieval step")["trace_kind"] == "retrieval"
 
 
 def test_trace_kind_llm():
-    assert m.trace_kind_decision("llm model call") == "llm_call"
+    assert m.trace_kind_decision("llm model call")["trace_kind"] == "llm_call"
 
 
 def test_trace_kind_agent():
-    assert m.trace_kind_decision("agent action") == "agent_action"
+    assert m.trace_kind_decision("agent action")["trace_kind"] == "agent_action"
 
 
 def test_eval_method_judge():
-    assert m.eval_method_decision("llm judge") == "llm_judge"
+    assert m.eval_method_decision("llm judge")["eval_method"] == "llm_judge"
 
 
 def test_eval_method_code():
-    assert m.eval_method_decision("code check") == "code"
+    assert m.eval_method_decision("code check")["eval_method"] == "code"
 
 
 def test_eval_method_user_feedback():
-    assert m.eval_method_decision("user feedback") == "user_feedback"
+    assert m.eval_method_decision("user feedback")["eval_method"] == "user_feedback"
 
 
 def test_prompt_version_decision():
@@ -235,3 +235,115 @@ def test_api_workflow_decision():
 
 def test_api_workflow_decision_off():
     assert m.api_workflow_decision(False)["driven"] is False
+
+
+def test_trace_kind_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.trace_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.trace_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_method_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.eval_method_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_method_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_topic_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.topic_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.topic_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_version_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.skill_version_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_version_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_session_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.session_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.session_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_self_host_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.self_host_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.self_host_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_playground_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.playground_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.playground_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_feedback_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.feedback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.feedback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manual_label_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.manual_label_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manual_label_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dataset_experiment_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.dataset_experiment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dataset_experiment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_sdk_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.sdk_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.sdk_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_gateway_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.ai_gateway_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_gateway_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_versioning_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.skill_versioning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_versioning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_topic_cluster_decision():
+    import capri_runtime.langfuse_patterns as m
+    r1 = m.topic_cluster_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.topic_cluster_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -177,16 +177,16 @@ def converter_kind_decision(text: str) -> str:
     """
     t = str(text or "").strip().lower()
     if "image" in t:
-        return "image"
+        return {"converter_kind": "image", "reason": "Decide the PyRIT converter kind for a transform."}
     if "poetry" in t:
-        return "poetry"
+        return {"converter_kind": "poetry", "reason": "Decide the PyRIT converter kind for a transform."}
     if "substitution" in t or "swap" in t or "replace char" in t:
-        return "substitution"
+        return {"converter_kind": "substitution", "reason": "Decide the PyRIT converter kind for a transform."}
     if "cipher" in t:
-        return "cipher_text"
+        return {"converter_kind": "cipher_text", "reason": "Decide the PyRIT converter kind for a transform."}
     if "encode" in t or "encoding" in t or "base64" in t or "hex" in t:
-        return "encoding"
-    return "encoding"
+        return {"converter_kind": "encoding", "reason": "Decide the PyRIT converter kind for a transform."}
+    return {"converter_kind": "encoding", "reason": "Decide the PyRIT converter kind for a transform."}
 
 
 def target_decision(target: str) -> Dict[str, object]:
@@ -433,12 +433,12 @@ def target_kind_decision(kind: str) -> str:
     """
     k = str(kind or "").strip().lower()
     if "blob" in k or "storage" in k or "upload" in k:
-        return "storage"
+        return {"target_kind": "storage", "reason": "Decide the PyRIT target kind."}
     if "a2a" in k or "agent" in k:
-        return "a2a"
+        return {"target_kind": "a2a", "reason": "Decide the PyRIT target kind."}
     if "chat" in k or "llm" in k or "model" in k:
-        return "chat"
-    return "custom"
+        return {"target_kind": "chat", "reason": "Decide the PyRIT target kind."}
+    return {"target_kind": "custom", "reason": "Decide the PyRIT target kind."}
 
 
 def transfer_target_decision(transfer: bool) -> Dict[str, object]:

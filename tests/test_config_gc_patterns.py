@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['deletion approved in bulk for many items at once', 'items hard-deleted on the first pass without an undo path', 'old items treated as dead without human confirmation', 'contradicting memory files merged by deleting the longer one', 'cleanup touching files outside the config scope', 'a cleanup run performed without logging the actions taken'])
     review = m.review_config_gc_code(code)
     assert set(review.anti_patterns) == {'old_means_dead', 'hard_delete_first', 'no_gc_log', 'outside_scope_touch', 'memory_by_truncation', 'bulk_approval'}
+
+
+def test_config_gc_patterns_scan_channels_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_scan_channels_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_scan_channels_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_rank_candidates_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_rank_candidates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_rank_candidates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_confirm_each_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_confirm_each_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_confirm_each_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_soft_delete_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_soft_delete_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_soft_delete_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_gc_log_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_gc_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_gc_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_report_run_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_report_run_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_report_run_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_anti_bulk_approval_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_anti_bulk_approval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_anti_bulk_approval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_anti_hard_delete_first_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_anti_hard_delete_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_anti_hard_delete_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_anti_old_means_dead_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_anti_old_means_dead_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_anti_old_means_dead_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_anti_memory_by_truncation_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_anti_memory_by_truncation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_anti_memory_by_truncation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_anti_outside_scope_touch_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_anti_outside_scope_touch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_anti_outside_scope_touch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_gc_patterns_anti_no_gc_log_decision():
+    import capri_runtime.config_gc_patterns as m
+    r1 = m.config_gc_patterns_anti_no_gc_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_gc_patterns_anti_no_gc_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

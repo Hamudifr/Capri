@@ -90,3 +90,107 @@ def test_format_review_contains_fields():
     assert "Angular Developer Review" in text
     assert review.area in text
     assert "no_build_check" in text
+
+
+def test_angular_developer_patterns_project_setup_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_project_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_project_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_code_generation_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_code_generation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_code_generation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_reactivity_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_reactivity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_reactivity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_forms_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_forms_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_forms_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_dependency_injection_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_dependency_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_dependency_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_routing_ssr_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_routing_ssr_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_routing_ssr_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_cli_tooling_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_cli_tooling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_cli_tooling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_anti_no_version_analysis_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_anti_no_version_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_anti_no_version_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_anti_no_build_check_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_anti_no_build_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_anti_no_build_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_anti_non_cli_scaffold_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_anti_non_cli_scaffold_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_anti_non_cli_scaffold_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_anti_version_pinned_without_prompt_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_anti_version_pinned_without_prompt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_anti_version_pinned_without_prompt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_anti_css_inlined_without_styles_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_anti_css_inlined_without_styles_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_anti_css_inlined_without_styles_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_angular_developer_patterns_anti_signal_forms_old_version_decision():
+    import capri_runtime.angular_developer_patterns as m
+    r1 = m.angular_developer_patterns_anti_signal_forms_old_version_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.angular_developer_patterns_anti_signal_forms_old_version_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

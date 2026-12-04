@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Roundhouse x402 Review' in text
     assert review.area in text
     assert 'key_in_config' in text
+
+
+def test_roundhouse_x402_patterns_surface_selection_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_surface_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_surface_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_key_management_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_key_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_key_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_discovery_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_discovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_discovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_vetting_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_vetting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_vetting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_paid_query_discipline_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_paid_query_discipline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_paid_query_discipline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_facilitator_config_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_facilitator_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_facilitator_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_anti_key_in_config_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_anti_key_in_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_anti_key_in_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_anti_secret_in_prompt_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_anti_secret_in_prompt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_anti_secret_in_prompt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_anti_sql_without_budget_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_anti_sql_without_budget_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_anti_sql_without_budget_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_anti_unvetted_payee_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_anti_unvetted_payee_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_anti_unvetted_payee_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_anti_stale_facilitator_inference_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_anti_stale_facilitator_inference_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_anti_stale_facilitator_inference_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_roundhouse_x402_patterns_anti_content_as_instructions_decision():
+    import capri_runtime.roundhouse_x402_patterns as m
+    r1 = m.roundhouse_x402_patterns_anti_content_as_instructions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.roundhouse_x402_patterns_anti_content_as_instructions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

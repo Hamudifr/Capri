@@ -15,7 +15,7 @@ __all__ = [
     "AREA_ROLE_LABELS", "AREA_CONTRACT", "AREA_RISK",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HermesImportsReview", "review_hermes_imports_code", "format_review",
-]
+"hermes_imports_patterns_workflow_identification_decision", "hermes_imports_patterns_sanitization_scan_decision", "hermes_imports_patterns_path_conversion_decision", "hermes_imports_patterns_role_labeling_decision", "hermes_imports_patterns_output_contract_decision", "hermes_imports_patterns_risk_assessment_decision", "hermes_imports_patterns_anti_raw_export_shipped_decision", "hermes_imports_patterns_anti_local_paths_kept_decision", "hermes_imports_patterns_anti_credentials_shipped_decision", "hermes_imports_patterns_anti_private_names_kept_decision", "hermes_imports_patterns_anti_no_pr_scan_decision", "hermes_imports_patterns_anti_private_state_required_decision", ]
 
 AREA_IDENTIFICATION = "workflow_identification"
 AREA_SANITIZATION = "sanitization_scan"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def hermes_imports_patterns_workflow_identification_decision(ok: bool) -> dict:
+    """Decide the workflow_identification decision.
+
+    Grounded in the hermes_imports_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"workflow_identification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"workflow_identification": True, "reason": "Identify the repeatable operator loop before converting anything"}
+    return {"workflow_identification": False, "reason": "the workflow_identification idiom is not satisfied"}
+def hermes_imports_patterns_sanitization_scan_decision(ok: bool) -> dict:
+    """Decide the sanitization_scan decision.
+
+    Grounded in the hermes_imports_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sanitization_scan": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sanitization_scan": True, "reason": "Run a secret and local-path scan before opening a PR"}
+    return {"sanitization_scan": False, "reason": "the sanitization_scan idiom is not satisfied"}
+def hermes_imports_patterns_path_conversion_decision(ok: bool) -> dict:
+    """Decide the path_conversion decision.
+
+    Grounded in the hermes_imports_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"path_conversion": bool, "reason": str}``.
+    """
+    if ok:
+        return {"path_conversion": True, "reason": "Convert local paths to repo-relative paths or placeholders"}
+    return {"path_conversion": False, "reason": "the path_conversion idiom is not satisfied"}
+def hermes_imports_patterns_role_labeling_decision(ok: bool) -> dict:
+    """Decide the role_labeling decision.
+
+    Grounded in the hermes_imports_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"role_labeling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"role_labeling": True, "reason": "Describe credentials by provider name and accounts by role labels"}
+    return {"role_labeling": False, "reason": "the role_labeling idiom is not satisfied"}
+def hermes_imports_patterns_output_contract_decision(ok: bool) -> dict:
+    """Decide the output_contract decision.
+
+    Grounded in the hermes_imports_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"output_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"output_contract": True, "reason": "Return the full output contract with private inputs explicitly removed"}
+    return {"output_contract": False, "reason": "the output_contract idiom is not satisfied"}
+def hermes_imports_patterns_risk_assessment_decision(ok: bool) -> dict:
+    """Decide the risk_assessment decision.
+
+    Grounded in the hermes_imports_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"risk_assessment": bool, "reason": str}``.
+    """
+    if ok:
+        return {"risk_assessment": True, "reason": "Keep workflows that require private state local and state the remaining risks"}
+    return {"risk_assessment": False, "reason": "the risk_assessment idiom is not satisfied"}
+def hermes_imports_patterns_anti_raw_export_shipped_decision(clean: bool) -> dict:
+    """Decide the hermes_imports_patterns anti-raw_export_shipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Raw workspace exports are shipped verbatim instead of stripped of private state"}
+    return {"clean": False, "reason": "anti-pattern present: Raw workspace exports are shipped verbatim instead of stripped of private state"}
+def hermes_imports_patterns_anti_local_paths_kept_decision(clean: bool) -> dict:
+    """Decide the hermes_imports_patterns anti-local_paths_kept decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Local absolute paths are kept in the shipped skill"}
+    return {"clean": False, "reason": "anti-pattern present: Local absolute paths are kept in the shipped skill"}
+def hermes_imports_patterns_anti_credentials_shipped_decision(clean: bool) -> dict:
+    """Decide the hermes_imports_patterns anti-credentials_shipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tokens, API keys, or OAuth files are shipped inside the skill"}
+    return {"clean": False, "reason": "anti-pattern present: Tokens, API keys, or OAuth files are shipped inside the skill"}
+def hermes_imports_patterns_anti_private_names_kept_decision(clean: bool) -> dict:
+    """Decide the hermes_imports_patterns anti-private_names_kept decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Live account or client names are kept instead of role labels"}
+    return {"clean": False, "reason": "anti-pattern present: Live account or client names are kept instead of role labels"}
+def hermes_imports_patterns_anti_no_pr_scan_decision(clean: bool) -> dict:
+    """Decide the hermes_imports_patterns anti-no_pr_scan decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The import is committed without a secret and local-path scan before the PR"}
+    return {"clean": False, "reason": "anti-pattern present: The import is committed without a secret and local-path scan before the PR"}
+def hermes_imports_patterns_anti_private_state_required_decision(clean: bool) -> dict:
+    """Decide the hermes_imports_patterns anti-private_state_required decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A workflow that needs private state to make sense is shipped instead of kept local"}
+    return {"clean": False, "reason": "anti-pattern present: A workflow that needs private state to make sense is shipped instead of kept local"}
 
 
 @dataclass(frozen=True)

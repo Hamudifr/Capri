@@ -87,3 +87,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_healthcare_cdss_patterns_drug_interactions_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_drug_interactions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_drug_interactions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_dose_validation_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_dose_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_dose_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_clinical_scoring_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_clinical_scoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_clinical_scoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_alert_severity_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_alert_severity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_alert_severity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_emr_integration_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_emr_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_emr_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_safety_gates_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_safety_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_safety_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_anti_side_effects_in_cdss_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_anti_side_effects_in_cdss_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_anti_side_effects_in_cdss_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_anti_silent_failures_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_anti_silent_failures_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_anti_silent_failures_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_anti_missing_allergy_check_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_anti_missing_allergy_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_anti_missing_allergy_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_anti_unidirectional_interactions_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_anti_unidirectional_interactions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_anti_unidirectional_interactions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_anti_blocking_on_noncritical_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_anti_blocking_on_noncritical_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_anti_blocking_on_noncritical_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_anti_missing_dose_factors_decision():
+    import capri_runtime.healthcare_cdss_patterns as m
+    r1 = m.healthcare_cdss_patterns_anti_missing_dose_factors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_anti_missing_dose_factors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "InheritLegacyStyleReview", "review_inherit_legacy_style_code",
     "format_review",
-]
+"inherit_legacy_style_patterns_mode_detection_decision", "inherit_legacy_style_patterns_scale_measurement_decision", "inherit_legacy_style_patterns_dimension_scan_decision", "inherit_legacy_style_patterns_conflict_grilling_decision", "inherit_legacy_style_patterns_rules_generation_decision", "inherit_legacy_style_patterns_enforcement_hook_decision", "inherit_legacy_style_patterns_anti_scale_skipped_decision", "inherit_legacy_style_patterns_anti_questions_stacked_decision", "inherit_legacy_style_patterns_anti_rules_overwritten_decision", "inherit_legacy_style_patterns_anti_hard_hook_default_decision", "inherit_legacy_style_patterns_anti_stack_quality_judged_decision", "inherit_legacy_style_patterns_anti_bugs_copied_decision", ]
 
 AREA_MODE = "mode_detection"
 AREA_SCALE = "scale_measurement"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def inherit_legacy_style_patterns_mode_detection_decision(ok: bool) -> dict:
+    """Decide the mode_detection decision.
+
+    Grounded in the inherit_legacy_style_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mode_detection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mode_detection": True, "reason": "Announce the detected mode in one line and never ask the user to pick"}
+    return {"mode_detection": False, "reason": "the mode_detection idiom is not satisfied"}
+def inherit_legacy_style_patterns_scale_measurement_decision(ok: bool) -> dict:
+    """Decide the scale_measurement decision.
+
+    Grounded in the inherit_legacy_style_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scale_measurement": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scale_measurement": True, "reason": "Measure the source-file count and choose the scanning tier before reading anything"}
+    return {"scale_measurement": False, "reason": "the scale_measurement idiom is not satisfied"}
+def inherit_legacy_style_patterns_dimension_scan_decision(ok: bool) -> dict:
+    """Decide the dimension_scan decision.
+
+    Grounded in the inherit_legacy_style_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dimension_scan": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dimension_scan": True, "reason": "Scan the four meta-architecture dimensions with signal-threshold noise reduction"}
+    return {"dimension_scan": False, "reason": "the dimension_scan idiom is not satisfied"}
+def inherit_legacy_style_patterns_conflict_grilling_decision(ok: bool) -> dict:
+    """Decide the conflict_grilling decision.
+
+    Grounded in the inherit_legacy_style_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"conflict_grilling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"conflict_grilling": True, "reason": "Present exactly one conflict question at a time and suspend until answered"}
+    return {"conflict_grilling": False, "reason": "the conflict_grilling idiom is not satisfied"}
+def inherit_legacy_style_patterns_rules_generation_decision(ok: bool) -> dict:
+    """Decide the rules_generation decision.
+
+    Grounded in the inherit_legacy_style_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rules_generation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rules_generation": True, "reason": "Generate .ai-style-rules.md with Golden Files, naming rules, and DONTs"}
+    return {"rules_generation": False, "reason": "the rules_generation idiom is not satisfied"}
+def inherit_legacy_style_patterns_enforcement_hook_decision(ok: bool) -> dict:
+    """Decide the enforcement_hook decision.
+
+    Grounded in the inherit_legacy_style_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"enforcement_hook": bool, "reason": str}``.
+    """
+    if ok:
+        return {"enforcement_hook": True, "reason": "Ask the user for enforcement strength instead of defaulting to a hard hook"}
+    return {"enforcement_hook": False, "reason": "the enforcement_hook idiom is not satisfied"}
+def inherit_legacy_style_patterns_anti_scale_skipped_decision(clean: bool) -> dict:
+    """Decide the inherit_legacy_style_patterns anti-scale_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The scale measurement step is skipped, starving small projects or blowing up large ones"}
+    return {"clean": False, "reason": "anti-pattern present: The scale measurement step is skipped, starving small projects or blowing up large ones"}
+def inherit_legacy_style_patterns_anti_questions_stacked_decision(clean: bool) -> dict:
+    """Decide the inherit_legacy_style_patterns anti-questions_stacked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Multiple conflict questions are stacked at once instead of grilling one at a time"}
+    return {"clean": False, "reason": "anti-pattern present: Multiple conflict questions are stacked at once instead of grilling one at a time"}
+def inherit_legacy_style_patterns_anti_rules_overwritten_decision(clean: bool) -> dict:
+    """Decide the inherit_legacy_style_patterns anti-rules_overwritten decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Old rules are overwritten in incremental mode instead of appending evolution logs"}
+    return {"clean": False, "reason": "anti-pattern present: Old rules are overwritten in incremental mode instead of appending evolution logs"}
+def inherit_legacy_style_patterns_anti_hard_hook_default_decision(clean: bool) -> dict:
+    """Decide the inherit_legacy_style_patterns anti-hard_hook_default decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A hard hook is applied without asking the user for enforcement strength"}
+    return {"clean": False, "reason": "anti-pattern present: A hard hook is applied without asking the user for enforcement strength"}
+def inherit_legacy_style_patterns_anti_stack_quality_judged_decision(clean: bool) -> dict:
+    """Decide the inherit_legacy_style_patterns anti-stack_quality_judged decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Syntax or tech-stack quality is judged instead of aligning meta-architecture only"}
+    return {"clean": False, "reason": "anti-pattern present: Syntax or tech-stack quality is judged instead of aligning meta-architecture only"}
+def inherit_legacy_style_patterns_anti_bugs_copied_decision(clean: bool) -> dict:
+    """Decide the inherit_legacy_style_patterns anti-bugs_copied decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Bugs from exemplar files are copied instead of reusing structure and flagging defects"}
+    return {"clean": False, "reason": "anti-pattern present: Bugs from exemplar files are copied instead of reusing structure and flagging defects"}
 
 
 @dataclass(frozen=True)

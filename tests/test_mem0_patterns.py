@@ -54,31 +54,31 @@ def test_detect_anti_pattern_clean():
 # --- distillations ----------------------------------------------------
 
 def test_memory_operation_add():
-    assert m.memory_operation_decision("store this memory") == "add"
+    assert m.memory_operation_decision("store this memory")["memory_operation"] == "add"
 
 
 def test_memory_operation_search():
-    assert m.memory_operation_decision("search for the memory") == "search"
+    assert m.memory_operation_decision("search for the memory")["memory_operation"] == "search"
 
 
 def test_memory_operation_get():
-    assert m.memory_operation_decision("get by id") == "get"
+    assert m.memory_operation_decision("get by id")["memory_operation"] == "get"
 
 
 def test_memory_operation_update():
-    assert m.memory_operation_decision("update the memory") == "update"
+    assert m.memory_operation_decision("update the memory")["memory_operation"] == "update"
 
 
 def test_memory_operation_delete():
-    assert m.memory_operation_decision("delete the memory") == "delete"
+    assert m.memory_operation_decision("delete the memory")["memory_operation"] == "delete"
 
 
 def test_extraction_additive():
-    assert m.extraction_strategy_decision("a new fact") == "additive"
+    assert m.extraction_strategy_decision("a new fact")["extraction_strategy"] == "additive"
 
 
 def test_extraction_overwrite():
-    assert m.extraction_strategy_decision("overwrite the old memory") == "overwrite"
+    assert m.extraction_strategy_decision("overwrite the old memory")["extraction_strategy"] == "overwrite"
 
 
 def test_entity_linking():
@@ -88,12 +88,12 @@ def test_entity_linking():
 
 def test_retrieval_signals_entity():
     result = m.retrieval_signal_decision("which user prefers dark mode")
-    assert "entity" in result
+    assert "entity" in result["retrieval_signal"]
 
 
 def test_retrieval_signals_plain():
     result = m.retrieval_signal_decision("what did we discuss")
-    assert result == ["semantic", "bm25"]
+    assert result["retrieval_signal"] == ["semantic", "bm25"]
 
 
 def test_temporal_ranking_temporal():
@@ -107,19 +107,19 @@ def test_temporal_ranking_current():
 
 
 def test_memory_level_user():
-    assert m.memory_level_decision("user profile") == "user"
+    assert m.memory_level_decision("user profile")["memory_level"] == "user"
 
 
 def test_memory_level_session():
-    assert m.memory_level_decision("this conversation") == "session"
+    assert m.memory_level_decision("this conversation")["memory_level"] == "session"
 
 
 def test_memory_level_agent():
-    assert m.memory_level_decision("the assistant runtime") == "agent"
+    assert m.memory_level_decision("the assistant runtime")["memory_level"] == "agent"
 
 
 def test_memory_level_unscoped():
-    assert m.memory_level_decision("global") == "unscoped"
+    assert m.memory_level_decision("global")["memory_level"] == "unscoped"
 
 
 # --- review -----------------------------------------------------------
@@ -216,11 +216,11 @@ def test_generic_entity_kept():
 # --- Anvil standard top-up (S800) -----------------
 
 def test_add_scope_user():
-    assert m.add_scope_decision("user") == "user"
+    assert m.add_scope_decision("user")["add_scope"] == "user"
 
 
 def test_add_scope_session():
-    assert m.add_scope_decision("session") == "session"
+    assert m.add_scope_decision("session")["add_scope"] == "session"
 
 
 # --- Anvil standard round 4 (S801) -----------------
@@ -230,11 +230,11 @@ def test_memory_get():
 
 
 def test_memory_type():
-    assert m.memory_type_decision("user") == "user"
+    assert m.memory_type_decision("user")["memory_type"] == "user"
 
 
 def test_memory_type_default():
-    assert m.memory_type_decision("") == "general"
+    assert m.memory_type_decision("")["memory_type"] == "general"
 
 
 def test_history_record():
@@ -289,3 +289,155 @@ def test_memory_async_decision():
 
 def test_memory_async_decision_off():
     assert m.memory_async_decision(False)["async_mode"] is False
+
+
+def test_memory_operation_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.memory_operation_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_operation_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_extraction_strategy_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.extraction_strategy_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.extraction_strategy_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_entity_linking_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.entity_linking_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.entity_linking_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retrieval_signal_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.retrieval_signal_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retrieval_signal_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_temporal_ranking_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.temporal_ranking_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.temporal_ranking_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_memory_level_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.memory_level_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_level_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_update_strategy_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.update_strategy_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.update_strategy_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_filter_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.search_filter_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_filter_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_memory_pruning_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.memory_pruning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_pruning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vector_store_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.vector_store_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vector_store_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_history_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.history_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.history_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_entity_extraction_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.entity_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.entity_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_entity_type_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.entity_type_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.entity_type_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_batch_extraction_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.batch_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.batch_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generic_entity_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.generic_entity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generic_entity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_add_scope_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.add_scope_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.add_scope_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_memory_get_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.memory_get_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_get_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_memory_type_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.memory_type_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_type_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_history_record_decision():
+    import capri_runtime.mem0_patterns as m
+    r1 = m.history_record_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.history_record_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

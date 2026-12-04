@@ -177,14 +177,14 @@ def skill_kind_decision(kind: str) -> str:
     """
     k = str(kind or "").strip().lower()
     if "creative" in k or "art" in k or "design" in k or "music" in k:
-        return "creative"
+        return {"skill_kind": "creative", "reason": "Decide the Anthropic skill kind."}
     if "document" in k or "docx" in k or "pdf" in k or "pptx" in k or "xlsx" in k:
-        return "document"
+        return {"skill_kind": "document", "reason": "Decide the Anthropic skill kind."}
     if "workflow" in k or "communication" in k or "brand" in k or "enterprise" in k:
-        return "workflow"
+        return {"skill_kind": "workflow", "reason": "Decide the Anthropic skill kind."}
     if "learn" in k or "guide" in k or "course" in k:
-        return "learning"
-    return "technical"
+        return {"skill_kind": "learning", "reason": "Decide the Anthropic skill kind."}
+    return {"skill_kind": "technical", "reason": "Decide the Anthropic skill kind."}
 
 
 def self_contained_decision(self_contained: bool) -> Dict[str, object]:

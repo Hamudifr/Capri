@@ -174,16 +174,16 @@ def trace_kind_decision(op: str) -> str:
     """
     o = str(op or "").strip().lower()
     if "retriev" in o:
-        return "retrieval"
+        return {"trace_kind": "retrieval", "reason": "Decide the Langfuse trace operation kind."}
     if "embed" in o:
-        return "embedding"
+        return {"trace_kind": "embedding", "reason": "Decide the Langfuse trace operation kind."}
     if "agent" in o:
-        return "agent_action"
+        return {"trace_kind": "agent_action", "reason": "Decide the Langfuse trace operation kind."}
     if "tool" in o:
-        return "tool_call"
+        return {"trace_kind": "tool_call", "reason": "Decide the Langfuse trace operation kind."}
     if "llm" in o or "model" in o:
-        return "llm_call"
-    return "llm_call"
+        return {"trace_kind": "llm_call", "reason": "Decide the Langfuse trace operation kind."}
+    return {"trace_kind": "llm_call", "reason": "Decide the Langfuse trace operation kind."}
 
 
 def eval_method_decision(method: str) -> str:
@@ -200,12 +200,12 @@ def eval_method_decision(method: str) -> str:
     """
     m = str(method or "").strip().lower()
     if "code" in m:
-        return "code"
+        return {"eval_method": "code", "reason": "Decide the Langfuse evaluation method."}
     if "user" in m or "feedback" in m:
-        return "user_feedback"
+        return {"eval_method": "user_feedback", "reason": "Decide the Langfuse evaluation method."}
     if "manual" in m or "label" in m:
-        return "manual_label"
-    return "llm_judge"
+        return {"eval_method": "manual_label", "reason": "Decide the Langfuse evaluation method."}
+    return {"eval_method": "llm_judge", "reason": "Decide the Langfuse evaluation method."}
 
 
 def prompt_version_decision(versioned: bool) -> Dict[str, object]:

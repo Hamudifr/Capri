@@ -380,3 +380,115 @@ def test_prefix_inference_decision():
 
 def test_prefix_inference_decision_off():
     assert m.prefix_inference_decision(False)["inferred"] is False
+
+
+def test_optimize_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.optimize_decision(True, True, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.optimize_decision(False, True, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_em_metric_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.em_metric_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.em_metric_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_f1_metric_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.f1_metric_decision(0.0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.f1_metric_decision(0.0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_signature_instruction_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.signature_instruction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.signature_instruction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_input_field_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.input_field_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.input_field_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_output_field_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.output_field_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.output_field_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lm_state_sanitize_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.lm_state_sanitize_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lm_state_sanitize_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_adapter_resolve_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.adapter_resolve_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.adapter_resolve_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compile_optimizer_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.compile_optimizer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compile_optimizer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_predict_caching_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.predict_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.predict_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evaluate_parallel_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.evaluate_parallel_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evaluate_parallel_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_signature_string_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.signature_string_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.signature_string_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_demo_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.demo_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.demo_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_teleprompt_decision():
+    import capri_runtime.dspy_patterns as m
+    r1 = m.teleprompt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.teleprompt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

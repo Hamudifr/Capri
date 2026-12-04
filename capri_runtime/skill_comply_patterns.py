@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SkillComplyReview", "review_skill_comply_code", "format_review",
-]
+"skill_comply_patterns_spec_sequence_decision", "skill_comply_patterns_scenario_prompts_decision", "skill_comply_patterns_compliance_scores_decision", "skill_comply_patterns_tool_traces_decision", "skill_comply_patterns_prompt_independence_decision", "skill_comply_patterns_hook_promotion_decision", "skill_comply_patterns_anti_no_spec_decision", "skill_comply_patterns_anti_single_scenario_decision", "skill_comply_patterns_anti_score_omitted_decision", "skill_comply_patterns_anti_trace_missing_decision", "skill_comply_patterns_anti_prompt_dependent_decision", "skill_comply_patterns_anti_promotion_missed_decision", ]
 
 AREA_SPEC = "spec_sequence"
 AREA_SCENARIOS = "scenario_prompts"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def skill_comply_patterns_spec_sequence_decision(ok: bool) -> dict:
+    """Decide the spec_sequence decision.
+
+    Grounded in the skill_comply_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"spec_sequence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"spec_sequence": True, "reason": "Generate the expected behavioral sequence as a spec before running any scenario"}
+    return {"spec_sequence": False, "reason": "the spec_sequence idiom is not satisfied"}
+def skill_comply_patterns_scenario_prompts_decision(ok: bool) -> dict:
+    """Decide the scenario_prompts decision.
+
+    Grounded in the skill_comply_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scenario_prompts": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scenario_prompts": True, "reason": "Run scenario prompts at each strictness level to test compliance"}
+    return {"scenario_prompts": False, "reason": "the scenario_prompts idiom is not satisfied"}
+def skill_comply_patterns_compliance_scores_decision(ok: bool) -> dict:
+    """Decide the compliance_scores decision.
+
+    Grounded in the skill_comply_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"compliance_scores": bool, "reason": str}``.
+    """
+    if ok:
+        return {"compliance_scores": True, "reason": "Record the compliance score for every scenario separately"}
+    return {"compliance_scores": False, "reason": "the compliance_scores idiom is not satisfied"}
+def skill_comply_patterns_tool_traces_decision(ok: bool) -> dict:
+    """Decide the tool_traces decision.
+
+    Grounded in the skill_comply_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tool_traces": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tool_traces": True, "reason": "Capture tool-call timelines and label each step with an LLM classification"}
+    return {"tool_traces": False, "reason": "the tool_traces idiom is not satisfied"}
+def skill_comply_patterns_prompt_independence_decision(ok: bool) -> dict:
+    """Decide the prompt_independence decision.
+
+    Grounded in the skill_comply_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"prompt_independence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"prompt_independence": True, "reason": "Measure whether the rule is followed even when the prompt omits support"}
+    return {"prompt_independence": False, "reason": "the prompt_independence idiom is not satisfied"}
+def skill_comply_patterns_hook_promotion_decision(ok: bool) -> dict:
+    """Decide the hook_promotion decision.
+
+    Grounded in the skill_comply_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hook_promotion": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hook_promotion": True, "reason": "Suggest hook promotion for steps whose compliance score is low"}
+    return {"hook_promotion": False, "reason": "the hook_promotion idiom is not satisfied"}
+def skill_comply_patterns_anti_no_spec_decision(clean: bool) -> dict:
+    """Decide the skill_comply_patterns anti-no_spec decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Compliance run without an expected spec"}
+    return {"clean": False, "reason": "anti-pattern present: Compliance run without an expected spec"}
+def skill_comply_patterns_anti_single_scenario_decision(clean: bool) -> dict:
+    """Decide the skill_comply_patterns anti-single_scenario decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Only one strictness level tested"}
+    return {"clean": False, "reason": "anti-pattern present: Only one strictness level tested"}
+def skill_comply_patterns_anti_score_omitted_decision(clean: bool) -> dict:
+    """Decide the skill_comply_patterns anti-score_omitted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Compliance score not reported"}
+    return {"clean": False, "reason": "anti-pattern present: Compliance score not reported"}
+def skill_comply_patterns_anti_trace_missing_decision(clean: bool) -> dict:
+    """Decide the skill_comply_patterns anti-trace_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tool trace without classification labels"}
+    return {"clean": False, "reason": "anti-pattern present: Tool trace without classification labels"}
+def skill_comply_patterns_anti_prompt_dependent_decision(clean: bool) -> dict:
+    """Decide the skill_comply_patterns anti-prompt_dependent decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Measurement assumes prompt support"}
+    return {"clean": False, "reason": "anti-pattern present: Measurement assumes prompt support"}
+def skill_comply_patterns_anti_promotion_missed_decision(clean: bool) -> dict:
+    """Decide the skill_comply_patterns anti-promotion_missed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Low compliance with no promotion suggestion"}
+    return {"clean": False, "reason": "anti-pattern present: Low compliance with no promotion suggestion"}
 
 
 @dataclass(frozen=True)

@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "OrchRefineCodeReview", "review_orch_refine_code_code", "format_review",
-]
+"orch_refine_code_patterns_green_first_decision", "orch_refine_code_patterns_phase_mask_decision", "orch_refine_code_patterns_behavior_preserved_decision", "orch_refine_code_patterns_small_steps_decision", "orch_refine_code_patterns_human_gates_decision", "orch_refine_code_patterns_refactor_commits_decision", "orch_refine_code_patterns_anti_behavior_change_decision", "orch_refine_code_patterns_anti_red_before_start_decision", "orch_refine_code_patterns_anti_no_characterization_decision", "orch_refine_code_patterns_anti_one_big_step_decision", "orch_refine_code_patterns_anti_behavior_adding_decision", "orch_refine_code_patterns_anti_non_refactor_commit_decision", "orch_refine_code_patterns_anti_skipped_gates_decision", ]
 
 AREA_GREEN = "green_first"
 AREA_PHASES = "phase_mask"
@@ -146,6 +146,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def orch_refine_code_patterns_green_first_decision(ok: bool) -> dict:
+    """Decide the green_first decision.
+
+    Grounded in the orch_refine_code_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"green_first": bool, "reason": str}``.
+    """
+    if ok:
+        return {"green_first": True, "reason": "Confirm the suite is green before starting the restructure"}
+    return {"green_first": False, "reason": "the green_first idiom is not satisfied"}
+def orch_refine_code_patterns_phase_mask_decision(ok: bool) -> dict:
+    """Decide the phase_mask decision.
+
+    Grounded in the orch_refine_code_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"phase_mask": bool, "reason": str}``.
+    """
+    if ok:
+        return {"phase_mask": True, "reason": "Run the phase mask; write no new behavior tests"}
+    return {"phase_mask": False, "reason": "the phase_mask idiom is not satisfied"}
+def orch_refine_code_patterns_behavior_preserved_decision(ok: bool) -> dict:
+    """Decide the behavior_preserved decision.
+
+    Grounded in the orch_refine_code_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"behavior_preserved": bool, "reason": str}``.
+    """
+    if ok:
+        return {"behavior_preserved": True, "reason": "Improve structure only; behavior must not change"}
+    return {"behavior_preserved": False, "reason": "the behavior_preserved idiom is not satisfied"}
+def orch_refine_code_patterns_small_steps_decision(ok: bool) -> dict:
+    """Decide the small_steps decision.
+
+    Grounded in the orch_refine_code_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"small_steps": bool, "reason": str}``.
+    """
+    if ok:
+        return {"small_steps": True, "reason": "Restructure in small steps, re-running tests after each"}
+    return {"small_steps": False, "reason": "the small_steps idiom is not satisfied"}
+def orch_refine_code_patterns_human_gates_decision(ok: bool) -> dict:
+    """Decide the human_gates decision.
+
+    Grounded in the orch_refine_code_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"human_gates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"human_gates": True, "reason": "Stop at Gate 1 for the plan and Gate 2 before commit"}
+    return {"human_gates": False, "reason": "the human_gates idiom is not satisfied"}
+def orch_refine_code_patterns_refactor_commits_decision(ok: bool) -> dict:
+    """Decide the refactor_commits decision.
+
+    Grounded in the orch_refine_code_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"refactor_commits": bool, "reason": str}``.
+    """
+    if ok:
+        return {"refactor_commits": True, "reason": "Commit as refactor: with a behavior-neutral diff"}
+    return {"refactor_commits": False, "reason": "the refactor_commits idiom is not satisfied"}
+def orch_refine_code_patterns_anti_behavior_change_decision(clean: bool) -> dict:
+    """Decide the orch_refine_code_patterns anti-behavior_change decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Refactor changes behavior instead of preserving it"}
+    return {"clean": False, "reason": "anti-pattern present: Refactor changes behavior instead of preserving it"}
+def orch_refine_code_patterns_anti_red_before_start_decision(clean: bool) -> dict:
+    """Decide the orch_refine_code_patterns anti-red_before_start decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Restructuring started with tests red"}
+    return {"clean": False, "reason": "anti-pattern present: Restructuring started with tests red"}
+def orch_refine_code_patterns_anti_no_characterization_decision(clean: bool) -> dict:
+    """Decide the orch_refine_code_patterns anti-no_characterization decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Thin coverage with no characterization tests"}
+    return {"clean": False, "reason": "anti-pattern present: Thin coverage with no characterization tests"}
+def orch_refine_code_patterns_anti_one_big_step_decision(clean: bool) -> dict:
+    """Decide the orch_refine_code_patterns anti-one_big_step decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: One massive restructure instead of small steps"}
+    return {"clean": False, "reason": "anti-pattern present: One massive restructure instead of small steps"}
+def orch_refine_code_patterns_anti_behavior_adding_decision(clean: bool) -> dict:
+    """Decide the orch_refine_code_patterns anti-behavior_adding decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Refactor silently adds new behavior"}
+    return {"clean": False, "reason": "anti-pattern present: Refactor silently adds new behavior"}
+def orch_refine_code_patterns_anti_non_refactor_commit_decision(clean: bool) -> dict:
+    """Decide the orch_refine_code_patterns anti-non_refactor_commit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Committed as feat/fix instead of refactor"}
+    return {"clean": False, "reason": "anti-pattern present: Committed as feat/fix instead of refactor"}
+def orch_refine_code_patterns_anti_skipped_gates_decision(clean: bool) -> dict:
+    """Decide the orch_refine_code_patterns anti-skipped_gates decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A refactor gate skipped or bypassed"}
+    return {"clean": False, "reason": "anti-pattern present: A refactor gate skipped or bypassed"}
 
 
 @dataclass(frozen=True)

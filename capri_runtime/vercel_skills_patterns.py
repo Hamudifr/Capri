@@ -175,14 +175,14 @@ def skill_domain_decision(domain: str) -> str:
     """
     d = str(domain or "").strip().lower()
     if "react" in d or "next" in d or "frontend" in d:
-        return "react"
+        return {"skill_domain": "react", "reason": "Decide the Vercel skill domain."}
     if "design" in d or "ui" in d or "ux" in d:
-        return "design"
+        return {"skill_domain": "design", "reason": "Decide the Vercel skill domain."}
     if "writing" in d or "docs" in d or "prose" in d:
-        return "writing"
+        return {"skill_domain": "writing", "reason": "Decide the Vercel skill domain."}
     if "deploy" in d or "deployment" in d or "cli" in d:
-        return "deployment"
-    return "optimization"
+        return {"skill_domain": "deployment", "reason": "Decide the Vercel skill domain."}
+    return {"skill_domain": "optimization", "reason": "Decide the Vercel skill domain."}
 
 
 def audit_approach_decision(metrics_first: bool) -> Dict[str, object]:

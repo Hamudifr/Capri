@@ -91,3 +91,99 @@ def test_format_review_renders_fields():
     assert "# Documentation Lookup Review" in text
     assert f"area: {AREA_RESOLVE}" in text
     assert "idiom:" in text
+
+
+def test_documentation_lookup_patterns_resolve_library_id_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_resolve_library_id_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_resolve_library_id_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_select_best_match_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_select_best_match_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_select_best_match_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_fetch_docs_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_fetch_docs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_fetch_docs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_use_documentation_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_use_documentation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_use_documentation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_query_limits_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_query_limits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_query_limits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_secret_redaction_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_secret_redaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_secret_redaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_anti_training_data_reliance_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_anti_training_data_reliance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_anti_training_data_reliance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_anti_no_library_id_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_anti_no_library_id_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_anti_no_library_id_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_anti_no_library_selection_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_anti_no_library_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_anti_no_library_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_anti_over_querying_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_anti_over_querying_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_anti_over_querying_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_anti_secrets_in_query_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_anti_secrets_in_query_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_anti_secrets_in_query_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_documentation_lookup_patterns_anti_stale_docs_decision():
+    import capri_runtime.documentation_lookup_patterns as m
+    r1 = m.documentation_lookup_patterns_anti_stale_docs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.documentation_lookup_patterns_anti_stale_docs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

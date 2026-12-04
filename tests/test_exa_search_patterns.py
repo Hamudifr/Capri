@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Exa Search Review" in text
     assert review.area in text
     assert "result_chooses_action" in text
+
+
+def test_exa_search_patterns_web_search_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_web_search_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_web_search_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_code_context_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_code_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_code_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_company_lookup_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_company_lookup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_company_lookup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_deep_research_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_deep_research_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_deep_research_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_untrusted_results_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_untrusted_results_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_untrusted_results_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_tool_surface_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_tool_surface_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_tool_surface_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_anti_instruction_followed_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_anti_instruction_followed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_anti_instruction_followed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_anti_unreviewed_code_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_anti_unreviewed_code_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_anti_unreviewed_code_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_anti_result_chooses_action_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_anti_result_chooses_action_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_anti_result_chooses_action_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_anti_stale_tool_surface_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_anti_stale_tool_surface_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_anti_stale_tool_surface_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_anti_no_key_check_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_anti_no_key_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_anti_no_key_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_exa_search_patterns_anti_irrelevant_followup_decision():
+    import capri_runtime.exa_search_patterns as m
+    r1 = m.exa_search_patterns_anti_irrelevant_followup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.exa_search_patterns_anti_irrelevant_followup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['compaction triggered in the middle of implementation work', 'compact suggestion issued without context-size or tool-count signals', 'compaction relies on the todo list surviving as the durable record', 'compact guidance offered with no PreToolUse hook installed', 'full skill content loaded at session start instead of lazily', 'compaction run without saving the plan or context to a file'])
     review = m.review_strategic_compact_code(code)
     assert set(review.anti_patterns) == {'eager_load', 'assume_todo_survives', 'no_signal', 'hook_missing', 'compact_without_save', 'mid_implementation'}
+
+
+def test_strategic_compact_patterns_compaction_timing_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_compaction_timing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_compaction_timing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_trigger_signals_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_trigger_signals_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_trigger_signals_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_what_survives_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_what_survives_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_what_survives_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_hook_setup_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_hook_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_hook_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_token_optimization_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_token_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_token_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_write_before_compact_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_write_before_compact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_write_before_compact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_anti_mid_implementation_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_anti_mid_implementation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_anti_mid_implementation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_anti_no_signal_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_anti_no_signal_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_anti_no_signal_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_anti_assume_todo_survives_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_anti_assume_todo_survives_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_anti_assume_todo_survives_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_anti_hook_missing_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_anti_hook_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_anti_hook_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_anti_eager_load_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_anti_eager_load_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_anti_eager_load_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strategic_compact_patterns_anti_compact_without_save_decision():
+    import capri_runtime.strategic_compact_patterns as m
+    r1 = m.strategic_compact_patterns_anti_compact_without_save_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strategic_compact_patterns_anti_compact_without_save_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

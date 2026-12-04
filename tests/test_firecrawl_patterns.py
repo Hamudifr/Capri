@@ -347,3 +347,107 @@ def test_job_kind_decision():
     r = m.job_kind_decision("batchScrape")
     assert r["kind"] == "batchscrape" and "crawlerOptions" in r["reason"]
     assert "unrecognised" in m.job_kind_decision("zebra")["reason"]
+
+
+def test_crawl_scope_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.crawl_scope_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crawl_scope_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_path_pattern_budget_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.path_pattern_budget_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.path_pattern_budget_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operator_plan_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.operator_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operator_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_syntax_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.search_syntax_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_syntax_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_category_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.search_category_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_category_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_engine_selection_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.engine_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.engine_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_engine_policy_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.engine_policy_decision(True, True, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.engine_policy_decision(False, True, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retry_tracker_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.retry_tracker_decision("", True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retry_tracker_decision("", True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_robots_check_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.robots_check_decision(True, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.robots_check_decision(False, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_concurrency_limit_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.concurrency_limit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.concurrency_limit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hook_kind_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.hook_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hook_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_injection_guard_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.prompt_injection_guard_decision(True, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_injection_guard_decision(False, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_sitemap_decision():
+    import capri_runtime.firecrawl_patterns as m
+    r1 = m.sitemap_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.sitemap_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2

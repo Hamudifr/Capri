@@ -28,7 +28,7 @@ __all__ = [
     "AREA_SECRETS", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DjangoSecurityReview", "review_django_security_code", "format_review",
-]
+"django_security_patterns_production_config_decision", "django_security_patterns_authentication_decision", "django_security_patterns_authorization_decision", "django_security_patterns_sql_injection_decision", "django_security_patterns_xss_csrf_decision", "django_security_patterns_secrets_sessions_decision", "django_security_patterns_anti_debug_true_decision", "django_security_patterns_anti_hardcoded_secret_key_decision", "django_security_patterns_anti_string_interpolated_sql_decision", "django_security_patterns_anti_raw_html_mark_safe_decision", "django_security_patterns_anti_disabled_csrf_decision", "django_security_patterns_anti_weak_password_hashing_decision", "django_security_patterns_anti_insecure_cookie_flags_decision", "django_security_patterns_anti_mass_assignment_decision", ]
 
 AREA_CONFIG = "production_config"
 AREA_AUTH = "authentication"
@@ -138,6 +138,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def django_security_patterns_production_config_decision(ok: bool) -> dict:
+    """Decide the production_config decision.
+
+    Grounded in the django_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"production_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"production_config": True, "reason": "Set DEBUG=False, ALLOWED_HOSTS, HSTS, and secure cookie flags in production"}
+    return {"production_config": False, "reason": "the production_config idiom is not satisfied"}
+def django_security_patterns_authentication_decision(ok: bool) -> dict:
+    """Decide the authentication decision.
+
+    Grounded in the django_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authentication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authentication": True, "reason": "Use a custom user model, strong password validators, and Argon2/PBKDF2 hashing"}
+    return {"authentication": False, "reason": "the authentication idiom is not satisfied"}
+def django_security_patterns_authorization_decision(ok: bool) -> dict:
+    """Decide the authorization decision.
+
+    Grounded in the django_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authorization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authorization": True, "reason": "Enforce permissions with mixins/policies and fail closed with raise_exception"}
+    return {"authorization": False, "reason": "the authorization idiom is not satisfied"}
+def django_security_patterns_sql_injection_decision(ok: bool) -> dict:
+    """Decide the sql_injection decision.
+
+    Grounded in the django_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sql_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sql_injection": True, "reason": "Use the ORM or parameterized raw() queries; never interpolate user input"}
+    return {"sql_injection": False, "reason": "the sql_injection idiom is not satisfied"}
+def django_security_patterns_xss_csrf_decision(ok: bool) -> dict:
+    """Decide the xss_csrf decision.
+
+    Grounded in the django_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"xss_csrf": bool, "reason": str}``.
+    """
+    if ok:
+        return {"xss_csrf": True, "reason": "Rely on auto-escaping; mark_safe only trusted content and keep CSRF on"}
+    return {"xss_csrf": False, "reason": "the xss_csrf idiom is not satisfied"}
+def django_security_patterns_secrets_sessions_decision(ok: bool) -> dict:
+    """Decide the secrets_sessions decision.
+
+    Grounded in the django_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"secrets_sessions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"secrets_sessions": True, "reason": "Load SECRET_KEY from the environment and set HttpOnly/Secure/SameSite cookies"}
+    return {"secrets_sessions": False, "reason": "the secrets_sessions idiom is not satisfied"}
+def django_security_patterns_anti_debug_true_decision(clean: bool) -> dict:
+    """Decide the django_security_patterns anti-debug_true decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: DEBUG=True in a settings file"}
+    return {"clean": False, "reason": "anti-pattern present: DEBUG=True in a settings file"}
+def django_security_patterns_anti_hardcoded_secret_key_decision(clean: bool) -> dict:
+    """Decide the django_security_patterns anti-hardcoded_secret_key decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded SECRET_KEY literal"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded SECRET_KEY literal"}
+def django_security_patterns_anti_string_interpolated_sql_decision(clean: bool) -> dict:
+    """Decide the django_security_patterns anti-string_interpolated_sql decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: string-interpolated SQL in raw/execute calls"}
+    return {"clean": False, "reason": "anti-pattern present: string-interpolated SQL in raw/execute calls"}
+def django_security_patterns_anti_raw_html_mark_safe_decision(clean: bool) -> dict:
+    """Decide the django_security_patterns anti-raw_html_mark_safe decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mark_safe or |safe applied to user input"}
+    return {"clean": False, "reason": "anti-pattern present: mark_safe or |safe applied to user input"}
+def django_security_patterns_anti_disabled_csrf_decision(clean: bool) -> dict:
+    """Decide the django_security_patterns anti-disabled_csrf decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: CSRF protection disabled or exempted"}
+    return {"clean": False, "reason": "anti-pattern present: CSRF protection disabled or exempted"}
+def django_security_patterns_anti_weak_password_hashing_decision(clean: bool) -> dict:
+    """Decide the django_security_patterns anti-weak_password_hashing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: weak or plaintext password handling"}
+    return {"clean": False, "reason": "anti-pattern present: weak or plaintext password handling"}
+def django_security_patterns_anti_insecure_cookie_flags_decision(clean: bool) -> dict:
+    """Decide the django_security_patterns anti-insecure_cookie_flags decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: cookies without Secure/HttpOnly flags"}
+    return {"clean": False, "reason": "anti-pattern present: cookies without Secure/HttpOnly flags"}
+def django_security_patterns_anti_mass_assignment_decision(clean: bool) -> dict:
+    """Decide the django_security_patterns anti-mass_assignment decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mass assignment from request data into models"}
+    return {"clean": False, "reason": "anti-pattern present: mass assignment from request data into models"}
 
 
 @dataclass(frozen=True)

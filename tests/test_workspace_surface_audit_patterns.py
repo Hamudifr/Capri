@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['audit run without inventorying the harness targets and tools', 'benchmark that lists surface names without answering what they do', 'gaps listed without a parity, primitive, or missing classification', 'recommendation that ignores the preferred ECC shape for the gap', 'audit report with no prioritized top next moves', 'company-specific connector recommended without availability'])
     review = m.review_workspace_surface_audit_code(code)
     assert set(review.anti_patterns) == {'wrong_shape', 'unordered_output', 'inventory_missing', 'gap_unclassified', 'name_only_benchmark', 'invented_connector'}
+
+
+def test_workspace_surface_audit_patterns_surface_inventory_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_surface_inventory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_surface_inventory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_surface_benchmark_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_surface_benchmark_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_surface_benchmark_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_gap_analysis_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_gap_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_gap_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_ecc_recommendation_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_ecc_recommendation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_ecc_recommendation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_output_format_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_output_format_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_output_format_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_recommendation_rules_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_recommendation_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_recommendation_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_anti_inventory_missing_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_anti_inventory_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_anti_inventory_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_anti_name_only_benchmark_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_anti_name_only_benchmark_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_anti_name_only_benchmark_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_anti_gap_unclassified_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_anti_gap_unclassified_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_anti_gap_unclassified_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_anti_wrong_shape_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_anti_wrong_shape_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_anti_wrong_shape_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_anti_unordered_output_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_anti_unordered_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_anti_unordered_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workspace_surface_audit_patterns_anti_invented_connector_decision():
+    import capri_runtime.workspace_surface_audit_patterns as m
+    r1 = m.workspace_surface_audit_patterns_anti_invented_connector_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workspace_surface_audit_patterns_anti_invented_connector_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

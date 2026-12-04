@@ -177,10 +177,10 @@ def interface_decision(agent_kind: str) -> str:
     """
     k = str(agent_kind or "").strip().lower()
     if "coding" in k or "code" in k or "token" in k or "throughput" in k:
-        return "cli"
+        return {"interface": "cli", "reason": "Decide the Playwright interface (MCP vs CLI) for an agent kind."}
     if "explor" in k or "introspection" in k or "persistent" in k or "autonomous" in k:
-        return "mcp"
-    return "cli"
+        return {"interface": "mcp", "reason": "Decide the Playwright interface (MCP vs CLI) for an agent kind."}
+    return {"interface": "cli", "reason": "Decide the Playwright interface (MCP vs CLI) for an agent kind."}
 
 
 def action_decision(action: str) -> Dict[str, object]:
@@ -478,8 +478,8 @@ def interface_mode_decision(mode: str) -> str:
     """
     m = str(mode or "").strip().lower()
     if "mcp" in m:
-        return "mcp"
-    return "cli"
+        return {"interface_mode": "mcp", "reason": "Decide the Playwright interface mode."}
+    return {"interface_mode": "cli", "reason": "Decide the Playwright interface mode."}
 
 
 def skill_install_decision(installed: bool) -> Dict[str, object]:
@@ -514,7 +514,7 @@ def install_target_decision(target: str) -> str:
         The lowercased target, or ``default`` if unspecified.
     """
     t = str(target or "").strip().lower()
-    return t if t else "default"
+    return {"install_target": t if t else "default", "reason": "Decide the Playwright install-target decision."}
 
 
 def update_gate_decision(gated: bool) -> Dict[str, object]:

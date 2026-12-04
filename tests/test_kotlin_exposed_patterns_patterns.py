@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['sql built from raw string concatenation instead of the dsl', 'database access performed without transaction boundaries', 'connection pool misconfigured with incorrect hikaricp settings', 'schema changes applied without versioned flyway migrations', 'data access performed directly without a repository abstraction', 'n plus one queries executed in dao methods'])
     review = m.review_kotlin_exposed_patterns_code(code)
     assert set(review.anti_patterns) == {'raw_sql_strings', 'unversioned_migrations', 'no_transaction_boundary', 'pool_misconfiguration', 'n_plus_one_queries', 'missing_repository'}
+
+
+def test_kotlin_exposed_patterns_patterns_dsl_queries_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_dsl_queries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_dsl_queries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_dao_pattern_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_dao_pattern_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_dao_pattern_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_transactions_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_transactions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_transactions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_connection_pooling_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_connection_pooling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_connection_pooling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_flyway_migrations_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_flyway_migrations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_flyway_migrations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_repository_pattern_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_repository_pattern_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_repository_pattern_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_anti_raw_sql_strings_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_anti_raw_sql_strings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_anti_raw_sql_strings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_anti_no_transaction_boundary_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_anti_no_transaction_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_anti_no_transaction_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_anti_pool_misconfiguration_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_anti_pool_misconfiguration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_anti_pool_misconfiguration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_anti_unversioned_migrations_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_anti_unversioned_migrations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_anti_unversioned_migrations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_anti_missing_repository_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_anti_missing_repository_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_anti_missing_repository_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_patterns_anti_n_plus_one_queries_decision():
+    import capri_runtime.kotlin_exposed_patterns_patterns as m
+    r1 = m.kotlin_exposed_patterns_patterns_anti_n_plus_one_queries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_patterns_anti_n_plus_one_queries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -89,71 +89,7 @@ MEMORY_TIERS: Dict[str, str] = {
 }
 
 # The anti-patterns: name -> (affirmation that fires it, guard that suppresses it).
-_ANTI_DEFS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
-    "core_bloated": (
-        ("core memory bloated with derivable or transient detail",
-         "core memory filled with bulk detail",
-         "core memory crowded with derivable facts",
-         "transient items in core memory"),
-        ("core memory kept lean",
-         "core memory holds behavioral rules",
-         "detail moved to deferred memory"),
-    ),
-    "index_stale": (
-        ("a stale MEMORY.md index that does not name new topics",
-         "the index is not updated when memory changes",
-         "a topic no index mentions",
-         "index goes stale as memory fills"),
-        ("the index is updated",
-         "index names every topic",
-         "index rewritten when memory changes"),
-    ),
-    "log_not_analysis": (
-        ("deferred memory storing a log of events instead of analysis",
-         "storing dated entries instead of analysis",
-         "a memory file that is just a log",
-         "appending an incident narrative"),
-        ("memory holds analysis not logs",
-         "analysis written instead of logs",
-         "the file is analysis, not a log"),
-    ),
-    "secret_stored": (
-        ("storing a secret or credential in memory",
-         "an api key written into memory",
-         "a token saved in a memory file",
-         "credentials in memory"),
-        ("secrets referenced by name only",
-         "no secrets in memory",
-         "secrets kept in the harness store"),
-    ),
-    "duplicate_context": (
-        ("duplicating context that belongs to the environment",
-         "copying the environment's own context into memory",
-         "the same fact in two core files",
-         "duplicating AGENTS.md or README content"),
-        ("context linked to its owner",
-         "only the delta kept",
-         "no duplicated context"),
-    ),
-    "depth_overflow": (
-        ("a memory file whose path has no MEMORY.md on the way",
-         "a directory without a MEMORY.md index",
-         "a file beyond the maxDepth limit",
-         "a memory file with a broken index path"),
-        ("every directory on the path has a MEMORY.md",
-         "the index chain is complete",
-         "depth within the limit"),
-    ),
-    "constraint_unvalidated": (
-        ("a memory tree committed without constraint validation",
-         "no validation before committing memory",
-         "constraints not checked",
-         "memory tree not validated"),
-        ("the memory tree is validated",
-         "constraints checked before commit",
-         "validation passed"),
-    ),
-}
+_ANTI_DEFS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {'core_bloated': {'affirm': ('core memory bloated with derivable or transient detail', 'core memory filled with bulk detail', 'core memory crowded with derivable facts', 'transient items in core memory'), 'guard': ('core memory kept lean', 'core memory holds behavioral rules', 'detail moved to deferred memory')}, 'index_stale': {'affirm': ('a stale MEMORY.md index that does not name new topics', 'the index is not updated when memory changes', 'a topic no index mentions', 'index goes stale as memory fills'), 'guard': ('the index is updated', 'index names every topic', 'index rewritten when memory changes')}, 'log_not_analysis': {'affirm': ('deferred memory storing a log of events instead of analysis', 'storing dated entries instead of analysis', 'a memory file that is just a log', 'appending an incident narrative'), 'guard': ('memory holds analysis not logs', 'analysis written instead of logs', 'the file is analysis, not a log')}, 'secret_stored': {'affirm': ('storing a secret or credential in memory', 'an api key written into memory', 'a token saved in a memory file', 'credentials in memory'), 'guard': ('secrets referenced by name only', 'no secrets in memory', 'secrets kept in the harness store')}, 'duplicate_context': {'affirm': ('duplicating context that belongs to the environment', "copying the environment's own context into memory", 'the same fact in two core files', 'duplicating AGENTS.md or README content'), 'guard': ('context linked to its owner', 'only the delta kept', 'no duplicated context')}, 'depth_overflow': {'affirm': ('a memory file whose path has no MEMORY.md on the way', 'a directory without a MEMORY.md index', 'a file beyond the maxDepth limit', 'a memory file with a broken index path'), 'guard': ('every directory on the path has a MEMORY.md', 'the index chain is complete', 'depth within the limit')}, 'constraint_unvalidated': {'affirm': ('a memory tree committed without constraint validation', 'no validation before committing memory', 'constraints not checked', 'memory tree not validated'), 'guard': ('the memory tree is validated', 'constraints checked before commit', 'validation passed')}}
 
 ANTI_PATTERNS: Dict[str, str] = {
     "core_bloated": 'Core memory bloated with derivable or transient detail that should be deferred',
@@ -193,10 +129,10 @@ def detect_anti_pattern(text: str) -> List[str]:
     """Return the anti-patterns affirmed by text (empty when none or guarded)."""
     t = text.lower()
     found: List[str] = []
-    for name, (fires, guards) in _ANTI_DEFS.items():
-        fires_l = [f.lower() for f in fires]
-        guards_l = [g.lower() for g in guards]
-        if any(f in t for f in fires_l) and not any(g in t for g in guards_l):
+    for name, defs in _ANTI_DEFS.items():
+        fires = defs["affirm"]
+        guards = defs["guard"]
+        if any(f.lower() in t for f in fires) and not any(g.lower() in t for g in guards):
             found.append(name)
     return found
 

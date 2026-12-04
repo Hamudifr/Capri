@@ -28,7 +28,7 @@ __all__ = [
     "AREA_ADVISOR", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "EccRecipesReview", "review_ecc_recipes_code", "format_review",
-]
+"ecc_recipes_patterns_family_classification_decision", "ecc_recipes_patterns_run_order_decision", "ecc_recipes_patterns_stop_condition_decision", "ecc_recipes_patterns_match_mode_decision", "ecc_recipes_patterns_catalog_mode_decision", "ecc_recipes_patterns_advisory_boundary_decision", "ecc_recipes_patterns_anti_executing_recipes_decision", "ecc_recipes_patterns_anti_stale_table_decision", "ecc_recipes_patterns_anti_no_stop_condition_decision", "ecc_recipes_patterns_anti_wrong_family_decision", "ecc_recipes_patterns_anti_no_catalog_decision", "ecc_recipes_patterns_anti_no_warning_decision", "ecc_recipes_patterns_anti_no_singleton_map_decision", "ecc_recipes_patterns_anti_order_without_rationale_decision", ]
 
 AREA_FAMILY = "family_classification"
 AREA_ORDER = "run_order"
@@ -152,6 +152,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def ecc_recipes_patterns_family_classification_decision(ok: bool) -> dict:
+    """Decide the family_classification decision.
+
+    Grounded in the ecc_recipes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"family_classification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"family_classification": True, "reason": "Group commands by prefix rule; map singletons by hand, live-read"}
+    return {"family_classification": False, "reason": "the family_classification idiom is not satisfied"}
+def ecc_recipes_patterns_run_order_decision(ok: bool) -> dict:
+    """Decide the run_order decision.
+
+    Grounded in the ecc_recipes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"run_order": bool, "reason": str}``.
+    """
+    if ok:
+        return {"run_order": True, "reason": "Give the exact command sequence for the matched family"}
+    return {"run_order": False, "reason": "the run_order idiom is not satisfied"}
+def ecc_recipes_patterns_stop_condition_decision(ok: bool) -> dict:
+    """Decide the stop_condition decision.
+
+    Grounded in the ecc_recipes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"stop_condition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"stop_condition": True, "reason": "Always state an explicit stop condition"}
+    return {"stop_condition": False, "reason": "the stop_condition idiom is not satisfied"}
+def ecc_recipes_patterns_match_mode_decision(ok: bool) -> dict:
+    """Decide the match_mode decision.
+
+    Grounded in the ecc_recipes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"match_mode": bool, "reason": str}``.
+    """
+    if ok:
+        return {"match_mode": True, "reason": "Restate the workflow, pick the best 1-2 families with reasons"}
+    return {"match_mode": False, "reason": "the match_mode idiom is not satisfied"}
+def ecc_recipes_patterns_catalog_mode_decision(ok: bool) -> dict:
+    """Decide the catalog_mode decision.
+
+    Grounded in the ecc_recipes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"catalog_mode": bool, "reason": str}``.
+    """
+    if ok:
+        return {"catalog_mode": True, "reason": "Output the family table with member count, meaning, run-order"}
+    return {"catalog_mode": False, "reason": "the catalog_mode idiom is not satisfied"}
+def ecc_recipes_patterns_advisory_boundary_decision(ok: bool) -> dict:
+    """Decide the advisory_boundary decision.
+
+    Grounded in the ecc_recipes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"advisory_boundary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"advisory_boundary": True, "reason": "Print the plan; never run the matched commands"}
+    return {"advisory_boundary": False, "reason": "the advisory_boundary idiom is not satisfied"}
+def ecc_recipes_patterns_anti_executing_recipes_decision(clean: bool) -> dict:
+    """Decide the ecc_recipes_patterns anti-executing_recipes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing the matched commands instead of advisory output"}
+    return {"clean": False, "reason": "anti-pattern present: Executing the matched commands instead of advisory output"}
+def ecc_recipes_patterns_anti_stale_table_decision(clean: bool) -> dict:
+    """Decide the ecc_recipes_patterns anti-stale_table decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hardcoded or stale family table"}
+    return {"clean": False, "reason": "anti-pattern present: Hardcoded or stale family table"}
+def ecc_recipes_patterns_anti_no_stop_condition_decision(clean: bool) -> dict:
+    """Decide the ecc_recipes_patterns anti-no_stop_condition decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Run-order without an explicit stop condition"}
+    return {"clean": False, "reason": "anti-pattern present: Run-order without an explicit stop condition"}
+def ecc_recipes_patterns_anti_wrong_family_decision(clean: bool) -> dict:
+    """Decide the ecc_recipes_patterns anti-wrong_family decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Matching a workflow to the wrong command family"}
+    return {"clean": False, "reason": "anti-pattern present: Matching a workflow to the wrong command family"}
+def ecc_recipes_patterns_anti_no_catalog_decision(clean: bool) -> dict:
+    """Decide the ecc_recipes_patterns anti-no_catalog decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Catalog mode without the family table"}
+    return {"clean": False, "reason": "anti-pattern present: Catalog mode without the family table"}
+def ecc_recipes_patterns_anti_no_warning_decision(clean: bool) -> dict:
+    """Decide the ecc_recipes_patterns anti-no_warning decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Autonomous loop recipe without a burn warning/backstop"}
+    return {"clean": False, "reason": "anti-pattern present: Autonomous loop recipe without a burn warning/backstop"}
+def ecc_recipes_patterns_anti_no_singleton_map_decision(clean: bool) -> dict:
+    """Decide the ecc_recipes_patterns anti-no_singleton_map decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Commands missing from the singleton map"}
+    return {"clean": False, "reason": "anti-pattern present: Commands missing from the singleton map"}
+def ecc_recipes_patterns_anti_order_without_rationale_decision(clean: bool) -> dict:
+    """Decide the ecc_recipes_patterns anti-order_without_rationale decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Run-order given without why it fits"}
+    return {"clean": False, "reason": "anti-pattern present: Run-order given without why it fits"}
 
 
 @dataclass(frozen=True)

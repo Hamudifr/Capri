@@ -95,3 +95,107 @@ def test_format_review_renders_fields():
     assert "# Knowledge Ops Review" in text
     assert f"area: {AREA_SOURCE}" in text
     assert "idiom:" in text
+
+
+def test_knowledge_ops_patterns_source_store_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_source_store_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_source_store_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_local_memory_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_local_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_local_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_memory_graph_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_memory_graph_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_memory_graph_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_knowledge_repo_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_knowledge_repo_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_knowledge_repo_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_external_store_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_external_store_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_external_store_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_local_archive_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_local_archive_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_local_archive_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_anti_one_store_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_anti_one_store_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_anti_one_store_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_anti_no_layer_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_anti_no_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_anti_no_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_anti_no_dedupe_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_anti_no_dedupe_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_anti_no_dedupe_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_anti_no_redaction_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_anti_no_redaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_anti_no_redaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_anti_no_routing_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_anti_no_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_anti_no_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_anti_no_index_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_anti_no_index_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_anti_no_index_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_knowledge_ops_patterns_anti_full_dump_decision():
+    import capri_runtime.knowledge_ops_patterns as m
+    r1 = m.knowledge_ops_patterns_anti_full_dump_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.knowledge_ops_patterns_anti_full_dump_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

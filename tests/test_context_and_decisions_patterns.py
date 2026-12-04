@@ -96,3 +96,107 @@ def test_format_review_renders_fields():
     assert "# Context and Decisions Review" in text
     assert f"area: {AREA_GLOSSARY}" in text
     assert "idiom:" in text
+
+
+def test_context_and_decisions_patterns_domain_glossary_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_domain_glossary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_domain_glossary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_refine_language_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_refine_language_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_refine_language_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_adr_handoff_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_adr_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_adr_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_evidence_check_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_evidence_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_evidence_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_scope_boundary_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_scope_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_scope_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_confirmation_gate_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_confirmation_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_confirmation_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_anti_empty_context_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_anti_empty_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_anti_empty_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_anti_impl_in_context_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_anti_impl_in_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_anti_impl_in_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_anti_second_adr_system_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_anti_second_adr_system_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_anti_second_adr_system_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_anti_guessed_interpretation_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_anti_guessed_interpretation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_anti_guessed_interpretation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_anti_synonym_collision_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_anti_synonym_collision_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_anti_synonym_collision_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_anti_scope_creep_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_anti_scope_creep_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_anti_scope_creep_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_and_decisions_patterns_anti_no_adr_handoff_decision():
+    import capri_runtime.context_and_decisions_patterns as m
+    r1 = m.context_and_decisions_patterns_anti_no_adr_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_and_decisions_patterns_anti_no_adr_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

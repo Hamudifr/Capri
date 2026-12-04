@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CustomsTradeComplianceReview", "review_customs_trade_compliance_code",
     "format_review",
-]
+"customs_trade_compliance_patterns_tariff_classification_decision", "customs_trade_compliance_patterns_entry_documentation_decision", "customs_trade_compliance_patterns_incoterms_decision", "customs_trade_compliance_patterns_duty_optimization_decision", "customs_trade_compliance_patterns_party_screening_decision", "customs_trade_compliance_patterns_penalty_mitigation_decision", "customs_trade_compliance_patterns_anti_guessing_classification_decision", "customs_trade_compliance_patterns_anti_skipping_documentation_decision", "customs_trade_compliance_patterns_anti_wrong_incoterm_decision", "customs_trade_compliance_patterns_anti_unclaimed_fta_decision", "customs_trade_compliance_patterns_anti_unscreened_party_decision", "customs_trade_compliance_patterns_anti_no_prior_disclosure_decision", ]
 
 AREA_CLASSIFICATION = "tariff_classification"
 AREA_DOCUMENTATION = "entry_documentation"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def customs_trade_compliance_patterns_tariff_classification_decision(ok: bool) -> dict:
+    """Decide the tariff_classification decision.
+
+    Grounded in the customs_trade_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tariff_classification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tariff_classification": True, "reason": "Apply GRI rules in strict order and document every classification decision"}
+    return {"tariff_classification": False, "reason": "the tariff_classification idiom is not satisfied"}
+def customs_trade_compliance_patterns_entry_documentation_decision(ok: bool) -> dict:
+    """Decide the entry_documentation decision.
+
+    Grounded in the customs_trade_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"entry_documentation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"entry_documentation": True, "reason": "Match entry documents to the 19 CFR 141.86 invoice elements and jurisdiction requirements"}
+    return {"entry_documentation": False, "reason": "the entry_documentation idiom is not satisfied"}
+def customs_trade_compliance_patterns_incoterms_decision(ok: bool) -> dict:
+    """Decide the incoterms decision.
+
+    Grounded in the customs_trade_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"incoterms": bool, "reason": str}``.
+    """
+    if ok:
+        return {"incoterms": True, "reason": "Pick the Incoterm by risk and valuation consequence, not by habit"}
+    return {"incoterms": False, "reason": "the incoterms idiom is not satisfied"}
+def customs_trade_compliance_patterns_duty_optimization_decision(ok: bool) -> dict:
+    """Decide the duty_optimization decision.
+
+    Grounded in the customs_trade_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"duty_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"duty_optimization": True, "reason": "Claim preferential treatment only with valid rules of origin and RVC evidence"}
+    return {"duty_optimization": False, "reason": "the duty_optimization idiom is not satisfied"}
+def customs_trade_compliance_patterns_party_screening_decision(ok: bool) -> dict:
+    """Decide the party_screening decision.
+
+    Grounded in the customs_trade_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"party_screening": bool, "reason": str}``.
+    """
+    if ok:
+        return {"party_screening": True, "reason": "Screen every transaction party before shipment and adjudicate every hit"}
+    return {"party_screening": False, "reason": "the party_screening idiom is not satisfied"}
+def customs_trade_compliance_patterns_penalty_mitigation_decision(ok: bool) -> dict:
+    """Decide the penalty_mitigation decision.
+
+    Grounded in the customs_trade_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"penalty_mitigation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"penalty_mitigation": True, "reason": "Use prior disclosure before CBP initiates an investigation to cap penalty exposure"}
+    return {"penalty_mitigation": False, "reason": "the penalty_mitigation idiom is not satisfied"}
+def customs_trade_compliance_patterns_anti_guessing_classification_decision(clean: bool) -> dict:
+    """Decide the customs_trade_compliance_patterns anti-guessing_classification decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Classifying goods from a product name alone without GRI analysis or technical specifications"}
+    return {"clean": False, "reason": "anti-pattern present: Classifying goods from a product name alone without GRI analysis or technical specifications"}
+def customs_trade_compliance_patterns_anti_skipping_documentation_decision(clean: bool) -> dict:
+    """Decide the customs_trade_compliance_patterns anti-skipping_documentation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Preparing entry or shipping without the required invoice, packing list, origin, or ISF documentation"}
+    return {"clean": False, "reason": "anti-pattern present: Preparing entry or shipping without the required invoice, packing list, origin, or ISF documentation"}
+def customs_trade_compliance_patterns_anti_wrong_incoterm_decision(clean: bool) -> dict:
+    """Decide the customs_trade_compliance_patterns anti-wrong_incoterm decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Applying FOB or an incorrect Incoterm for the carriage mode, breaking risk transfer and valuation"}
+    return {"clean": False, "reason": "anti-pattern present: Applying FOB or an incorrect Incoterm for the carriage mode, breaking risk transfer and valuation"}
+def customs_trade_compliance_patterns_anti_unclaimed_fta_decision(clean: bool) -> dict:
+    """Decide the customs_trade_compliance_patterns anti-unclaimed_fta decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Shipping eligible goods without claiming available FTA preferential treatment or duty savings"}
+    return {"clean": False, "reason": "anti-pattern present: Shipping eligible goods without claiming available FTA preferential treatment or duty savings"}
+def customs_trade_compliance_patterns_anti_unscreened_party_decision(clean: bool) -> dict:
+    """Decide the customs_trade_compliance_patterns anti-unscreened_party decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Moving goods with transaction parties that were never screened against denied-party lists"}
+    return {"clean": False, "reason": "anti-pattern present: Moving goods with transaction parties that were never screened against denied-party lists"}
+def customs_trade_compliance_patterns_anti_no_prior_disclosure_decision(clean: bool) -> dict:
+    """Decide the customs_trade_compliance_patterns anti-no_prior_disclosure decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Responding to penalty exposure without filing a prior disclosure before the investigation"}
+    return {"clean": False, "reason": "anti-pattern present: Responding to penalty exposure without filing a prior disclosure before the investigation"}
 
 
 @dataclass(frozen=True)

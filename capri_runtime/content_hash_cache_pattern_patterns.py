@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ContentHashCachePatternReview", "review_content_hash_cache_pattern_code", "format_review",
-]
+"content_hash_cache_pattern_patterns_cache_key_decision", "content_hash_cache_pattern_patterns_hash_computation_decision", "content_hash_cache_pattern_patterns_cache_entry_decision", "content_hash_cache_pattern_patterns_cache_storage_decision", "content_hash_cache_pattern_patterns_service_layer_decision", "content_hash_cache_pattern_patterns_cache_flag_decision", "content_hash_cache_pattern_patterns_anti_path_based_key_decision", "content_hash_cache_pattern_patterns_anti_whole_file_hash_decision", "content_hash_cache_pattern_patterns_anti_no_chunking_decision", "content_hash_cache_pattern_patterns_anti_no_corruption_handling_decision", "content_hash_cache_pattern_patterns_anti_no_service_layer_decision", "content_hash_cache_pattern_patterns_anti_no_cache_flag_decision", ]
 
 AREA_KEY = "cache_key"
 AREA_HASH = "hash_computation"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def content_hash_cache_pattern_patterns_cache_key_decision(ok: bool) -> dict:
+    """Decide the cache_key decision.
+
+    Grounded in the content_hash_cache_pattern_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cache_key": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cache_key": True, "reason": "Key the cache on content hash so moves and renames stay cache hits"}
+    return {"cache_key": False, "reason": "the cache_key idiom is not satisfied"}
+def content_hash_cache_pattern_patterns_hash_computation_decision(ok: bool) -> dict:
+    """Decide the hash_computation decision.
+
+    Grounded in the content_hash_cache_pattern_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hash_computation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hash_computation": True, "reason": "Hash in chunks so large files never load fully into memory"}
+    return {"hash_computation": False, "reason": "the hash_computation idiom is not satisfied"}
+def content_hash_cache_pattern_patterns_cache_entry_decision(ok: bool) -> dict:
+    """Decide the cache_entry decision.
+
+    Grounded in the content_hash_cache_pattern_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cache_entry": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cache_entry": True, "reason": "Keep the cached result in a frozen dataclass"}
+    return {"cache_entry": False, "reason": "the cache_entry idiom is not satisfied"}
+def content_hash_cache_pattern_patterns_cache_storage_decision(ok: bool) -> dict:
+    """Decide the cache_storage decision.
+
+    Grounded in the content_hash_cache_pattern_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cache_storage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cache_storage": True, "reason": "Store one JSON per hash and treat corruption as a cache miss"}
+    return {"cache_storage": False, "reason": "the cache_storage idiom is not satisfied"}
+def content_hash_cache_pattern_patterns_service_layer_decision(ok: bool) -> dict:
+    """Decide the service_layer decision.
+
+    Grounded in the content_hash_cache_pattern_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_layer": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_layer": True, "reason": "Wrap the pure processing function with a separate cache service layer"}
+    return {"service_layer": False, "reason": "the service_layer idiom is not satisfied"}
+def content_hash_cache_pattern_patterns_cache_flag_decision(ok: bool) -> dict:
+    """Decide the cache_flag decision.
+
+    Grounded in the content_hash_cache_pattern_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cache_flag": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cache_flag": True, "reason": "Expose a cache flag that disables caching explicitly"}
+    return {"cache_flag": False, "reason": "the cache_flag idiom is not satisfied"}
+def content_hash_cache_pattern_patterns_anti_path_based_key_decision(clean: bool) -> dict:
+    """Decide the content_hash_cache_pattern_patterns anti-path_based_key decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using the file path as the cache key instead of content hash"}
+    return {"clean": False, "reason": "anti-pattern present: Using the file path as the cache key instead of content hash"}
+def content_hash_cache_pattern_patterns_anti_whole_file_hash_decision(clean: bool) -> dict:
+    """Decide the content_hash_cache_pattern_patterns anti-whole_file_hash decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hashing whole files loaded into memory instead of chunked reads"}
+    return {"clean": False, "reason": "anti-pattern present: Hashing whole files loaded into memory instead of chunked reads"}
+def content_hash_cache_pattern_patterns_anti_no_chunking_decision(clean: bool) -> dict:
+    """Decide the content_hash_cache_pattern_patterns anti-no_chunking decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping chunked reads for large files"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping chunked reads for large files"}
+def content_hash_cache_pattern_patterns_anti_no_corruption_handling_decision(clean: bool) -> dict:
+    """Decide the content_hash_cache_pattern_patterns anti-no_corruption_handling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Raising on corrupt cache entries instead of treating them as misses"}
+    return {"clean": False, "reason": "anti-pattern present: Raising on corrupt cache entries instead of treating them as misses"}
+def content_hash_cache_pattern_patterns_anti_no_service_layer_decision(clean: bool) -> dict:
+    """Decide the content_hash_cache_pattern_patterns anti-no_service_layer decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mixing cache logic into the processing function instead of a service layer"}
+    return {"clean": False, "reason": "anti-pattern present: Mixing cache logic into the processing function instead of a service layer"}
+def content_hash_cache_pattern_patterns_anti_no_cache_flag_decision(clean: bool) -> dict:
+    """Decide the content_hash_cache_pattern_patterns anti-no_cache_flag decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting the --cache/--no-cache option"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting the --cache/--no-cache option"}
 
 
 @dataclass(frozen=True)

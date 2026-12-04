@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['wrong data structure chosen for the use case', 'cache entries set without ttl expiry', 'cache invalidation performed without tag grouping', 'session keys stored without expiry ttl', 'rate limit counters updated without pipeline atomicity', 'pub sub used for durable events instead of streams'])
     review = m.review_redis_patterns_code(code)
     assert set(review.anti_patterns) == {'pubsub_for_durable', 'race_condition_limit', 'session_no_ttl', 'wrong_structure', 'no_ttl', 'ungrouped_invalidation'}
+
+
+def test_redis_patterns_patterns_data_structures_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_data_structures_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_data_structures_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_caching_strategies_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_caching_strategies_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_caching_strategies_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_cache_invalidation_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_cache_invalidation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_cache_invalidation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_session_storage_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_session_storage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_session_storage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_rate_limiting_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_rate_limiting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_rate_limiting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_pubsub_streams_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_pubsub_streams_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_pubsub_streams_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_anti_wrong_structure_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_anti_wrong_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_anti_wrong_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_anti_no_ttl_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_anti_no_ttl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_anti_no_ttl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_anti_ungrouped_invalidation_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_anti_ungrouped_invalidation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_anti_ungrouped_invalidation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_anti_session_no_ttl_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_anti_session_no_ttl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_anti_session_no_ttl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_anti_race_condition_limit_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_anti_race_condition_limit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_anti_race_condition_limit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_patterns_anti_pubsub_for_durable_decision():
+    import capri_runtime.redis_patterns_patterns as m
+    r1 = m.redis_patterns_patterns_anti_pubsub_for_durable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_patterns_anti_pubsub_for_durable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

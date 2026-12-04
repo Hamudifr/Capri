@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_generating_python_installer_patterns_param_confirmation_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_param_confirmation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_param_confirmation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_build_check_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_build_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_build_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_compile_optimization_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_compile_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_compile_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_module_exclusion_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_module_exclusion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_module_exclusion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_dist_slimming_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_dist_slimming_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_dist_slimming_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_installer_packaging_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_installer_packaging_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_installer_packaging_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_anti_default_params_used_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_anti_default_params_used_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_anti_default_params_used_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_anti_black_window_kept_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_anti_black_window_kept_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_anti_black_window_kept_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_anti_bloat_included_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_anti_bloat_included_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_anti_bloat_included_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_anti_upx_compression_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_anti_upx_compression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_anti_upx_compression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_anti_arch_mismatch_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_anti_arch_mismatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_anti_arch_mismatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generating_python_installer_patterns_anti_dll_unchecked_decision():
+    import capri_runtime.generating_python_installer_patterns as m
+    r1 = m.generating_python_installer_patterns_anti_dll_unchecked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generating_python_installer_patterns_anti_dll_unchecked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

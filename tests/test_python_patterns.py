@@ -133,3 +133,115 @@ class TestFrozen:
         review = review_python_code("x = 1")
         with pytest.raises(dataclasses.FrozenInstanceError):
             review.area = "changed"
+
+
+def test_python_patterns_exceptions_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_exceptions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_exceptions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_resource_management_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_resource_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_resource_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_comprehensions_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_comprehensions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_comprehensions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_typing_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_typing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_typing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_data_classes_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_data_classes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_data_classes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_concurrency_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_concurrency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_concurrency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_package_organization_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_package_organization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_package_organization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_memory_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_readability_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_readability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_readability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_anti_mutable_default_arg_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_anti_mutable_default_arg_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_anti_mutable_default_arg_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_anti_type_check_with_type_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_anti_type_check_with_type_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_anti_type_check_with_type_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_anti_compare_none_with_eq_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_anti_compare_none_with_eq_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_anti_compare_none_with_eq_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_anti_star_import_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_anti_star_import_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_anti_star_import_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_patterns_anti_bare_except_decision():
+    import capri_runtime.python_patterns as m
+    r1 = m.python_patterns_anti_bare_except_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_patterns_anti_bare_except_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

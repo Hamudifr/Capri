@@ -86,3 +86,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_ai_first_engineering_patterns_process_shifts_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_process_shifts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_process_shifts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_architecture_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_architecture_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_architecture_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_code_review_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_code_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_code_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_eval_coverage_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_eval_coverage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_eval_coverage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_acceptance_criteria_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_acceptance_criteria_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_acceptance_criteria_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_testing_standard_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_testing_standard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_testing_standard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_anti_implicit_behavior_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_anti_implicit_behavior_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_anti_implicit_behavior_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_anti_style_only_review_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_anti_style_only_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_anti_style_only_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_anti_no_eval_coverage_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_anti_no_eval_coverage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_anti_no_eval_coverage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_anti_no_acceptance_criteria_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_anti_no_acceptance_criteria_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_anti_no_acceptance_criteria_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_anti_weak_decomposition_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_anti_weak_decomposition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_anti_weak_decomposition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_anti_no_regression_coverage_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_anti_no_regression_coverage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_anti_no_regression_coverage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_first_engineering_patterns_anti_no_integration_checks_decision():
+    import capri_runtime.ai_first_engineering_patterns as m
+    r1 = m.ai_first_engineering_patterns_anti_no_integration_checks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_first_engineering_patterns_anti_no_integration_checks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

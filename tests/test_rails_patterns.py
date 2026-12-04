@@ -191,3 +191,123 @@ class TestFormatReview:
         text = format_review(review)
         assert "anti-patterns: none" in text
         assert ".call" in text
+
+
+def test_rails_patterns_directory_contract_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_directory_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_directory_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_skinny_controllers_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_skinny_controllers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_skinny_controllers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_service_objects_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_service_objects_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_service_objects_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_form_objects_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_form_objects_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_form_objects_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_query_objects_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_query_objects_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_query_objects_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_active_record_idioms_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_active_record_idioms_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_active_record_idioms_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_background_jobs_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_background_jobs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_background_jobs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_views_hotwire_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_views_hotwire_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_views_hotwire_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_anti_god_controller_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_anti_god_controller_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_anti_god_controller_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_anti_fat_model_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_anti_fat_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_anti_fat_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_anti_callback_chain_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_anti_callback_chain_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_anti_callback_chain_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_anti_nested_attributes_complex_form_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_anti_nested_attributes_complex_form_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_anti_nested_attributes_complex_form_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_anti_default_scope_critical_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_anti_default_scope_critical_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_anti_default_scope_critical_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_anti_model_named_after_db_concept_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_anti_model_named_after_db_concept_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_anti_model_named_after_db_concept_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_anti_js_before_hotwire_decision():
+    import capri_runtime.rails_patterns as m
+    r1 = m.rails_patterns_anti_js_before_hotwire_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_anti_js_before_hotwire_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

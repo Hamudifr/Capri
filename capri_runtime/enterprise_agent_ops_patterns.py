@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "EnterpriseAgentOpsReview", "review_enterprise_agent_ops_code",
     "format_review",
-]
+"enterprise_agent_ops_patterns_runtime_lifecycle_decision", "enterprise_agent_ops_patterns_observability_decision", "enterprise_agent_ops_patterns_safety_controls_decision", "enterprise_agent_ops_patterns_change_management_decision", "enterprise_agent_ops_patterns_metrics_decision", "enterprise_agent_ops_patterns_incident_response_decision", "enterprise_agent_ops_patterns_anti_mutable_artifact_decision", "enterprise_agent_ops_patterns_anti_overprivileged_credentials_decision", "enterprise_agent_ops_patterns_anti_no_timeout_budget_decision", "enterprise_agent_ops_patterns_anti_no_audit_log_decision", "enterprise_agent_ops_patterns_anti_no_rollback_decision", "enterprise_agent_ops_patterns_anti_no_failure_freeze_decision", ]
 
 AREA_LIFECYCLE = "runtime_lifecycle"
 AREA_OBSERVABILITY = "observability"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def enterprise_agent_ops_patterns_runtime_lifecycle_decision(ok: bool) -> dict:
+    """Decide the runtime_lifecycle decision.
+
+    Grounded in the enterprise_agent_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"runtime_lifecycle": bool, "reason": str}``.
+    """
+    if ok:
+        return {"runtime_lifecycle": True, "reason": "Expose explicit start, pause, stop, and restart controls for every agent"}
+    return {"runtime_lifecycle": False, "reason": "the runtime_lifecycle idiom is not satisfied"}
+def enterprise_agent_ops_patterns_observability_decision(ok: bool) -> dict:
+    """Decide the observability decision.
+
+    Grounded in the enterprise_agent_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"observability": bool, "reason": str}``.
+    """
+    if ok:
+        return {"observability": True, "reason": "Instrument logs, metrics, and traces from day one"}
+    return {"observability": False, "reason": "the observability idiom is not satisfied"}
+def enterprise_agent_ops_patterns_safety_controls_decision(ok: bool) -> dict:
+    """Decide the safety_controls decision.
+
+    Grounded in the enterprise_agent_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"safety_controls": bool, "reason": str}``.
+    """
+    if ok:
+        return {"safety_controls": True, "reason": "Scope agents to least privilege and keep a tested kill switch"}
+    return {"safety_controls": False, "reason": "the safety_controls idiom is not satisfied"}
+def enterprise_agent_ops_patterns_change_management_decision(ok: bool) -> dict:
+    """Decide the change_management decision.
+
+    Grounded in the enterprise_agent_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"change_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"change_management": True, "reason": "Roll out with immutable artifacts and a rehearsed rollback"}
+    return {"change_management": False, "reason": "the change_management idiom is not satisfied"}
+def enterprise_agent_ops_patterns_metrics_decision(ok: bool) -> dict:
+    """Decide the metrics decision.
+
+    Grounded in the enterprise_agent_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"metrics": bool, "reason": str}``.
+    """
+    if ok:
+        return {"metrics": True, "reason": "Track success, retries, recovery time, and cost per successful task"}
+    return {"metrics": False, "reason": "the metrics idiom is not satisfied"}
+def enterprise_agent_ops_patterns_incident_response_decision(ok: bool) -> dict:
+    """Decide the incident_response decision.
+
+    Grounded in the enterprise_agent_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"incident_response": bool, "reason": str}``.
+    """
+    if ok:
+        return {"incident_response": True, "reason": "Freeze rollouts, capture traces, and resume gradually after the fix"}
+    return {"incident_response": False, "reason": "the incident_response idiom is not satisfied"}
+def enterprise_agent_ops_patterns_anti_mutable_artifact_decision(clean: bool) -> dict:
+    """Decide the enterprise_agent_ops_patterns anti-mutable_artifact decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deploying mutable, non-immutable artifacts instead of pinned builds"}
+    return {"clean": False, "reason": "anti-pattern present: Deploying mutable, non-immutable artifacts instead of pinned builds"}
+def enterprise_agent_ops_patterns_anti_overprivileged_credentials_decision(clean: bool) -> dict:
+    """Decide the enterprise_agent_ops_patterns anti-overprivileged_credentials decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Granting agent credentials beyond least-privilege scopes"}
+    return {"clean": False, "reason": "anti-pattern present: Granting agent credentials beyond least-privilege scopes"}
+def enterprise_agent_ops_patterns_anti_no_timeout_budget_decision(clean: bool) -> dict:
+    """Decide the enterprise_agent_ops_patterns anti-no_timeout_budget decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running agents without hard timeout and retry budgets"}
+    return {"clean": False, "reason": "anti-pattern present: Running agents without hard timeout and retry budgets"}
+def enterprise_agent_ops_patterns_anti_no_audit_log_decision(clean: bool) -> dict:
+    """Decide the enterprise_agent_ops_patterns anti-no_audit_log decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing high-risk actions without an audit log"}
+    return {"clean": False, "reason": "anti-pattern present: Executing high-risk actions without an audit log"}
+def enterprise_agent_ops_patterns_anti_no_rollback_decision(clean: bool) -> dict:
+    """Decide the enterprise_agent_ops_patterns anti-no_rollback decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Rolling out changes with no rollback plan"}
+    return {"clean": False, "reason": "anti-pattern present: Rolling out changes with no rollback plan"}
+def enterprise_agent_ops_patterns_anti_no_failure_freeze_decision(clean: bool) -> dict:
+    """Decide the enterprise_agent_ops_patterns anti-no_failure_freeze decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Not freezing new rollouts when a failure spike begins"}
+    return {"clean": False, "reason": "anti-pattern present: Not freezing new rollouts when a failure spike begins"}
 
 
 @dataclass(frozen=True)

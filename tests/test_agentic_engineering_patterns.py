@@ -87,3 +87,115 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_agentic_engineering_patterns_completion_criteria_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_completion_criteria_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_completion_criteria_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_eval_first_loop_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_eval_first_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_eval_first_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_task_decomposition_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_task_decomposition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_task_decomposition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_model_routing_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_model_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_model_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_review_focus_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_review_focus_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_review_focus_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_tool_result_interpretation_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_tool_result_interpretation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_tool_result_interpretation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_cost_discipline_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_cost_discipline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_cost_discipline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_anti_no_completion_criteria_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_anti_no_completion_criteria_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_anti_no_completion_criteria_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_anti_no_eval_first_loop_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_anti_no_eval_first_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_anti_no_eval_first_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_anti_unbounded_units_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_anti_unbounded_units_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_anti_unbounded_units_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_anti_no_model_routing_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_anti_no_model_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_anti_no_model_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_anti_style_only_review_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_anti_style_only_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_anti_style_only_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_anti_misread_tool_result_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_anti_misread_tool_result_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_anti_misread_tool_result_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_engineering_patterns_anti_no_cost_discipline_decision():
+    import capri_runtime.agentic_engineering_patterns as m
+    r1 = m.agentic_engineering_patterns_anti_no_cost_discipline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_engineering_patterns_anti_no_cost_discipline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

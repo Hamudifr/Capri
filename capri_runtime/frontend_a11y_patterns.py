@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FrontendA11yReview", "review_frontend_a11y_code", "format_review",
-]
+"frontend_a11y_patterns_form_accessibility_decision", "frontend_a11y_patterns_semantic_html_decision", "frontend_a11y_patterns_aria_usage_decision", "frontend_a11y_patterns_keyboard_navigation_decision", "frontend_a11y_patterns_focus_management_decision", "frontend_a11y_patterns_reduced_motion_decision", "frontend_a11y_patterns_anti_disconnected_label_decision", "frontend_a11y_patterns_anti_visual_only_error_decision", "frontend_a11y_patterns_anti_div_onclick_decision", "frontend_a11y_patterns_anti_aria_on_div_decision", "frontend_a11y_patterns_anti_placeholder_label_decision", "frontend_a11y_patterns_anti_no_reduced_motion_decision", ]
 
 AREA_FORMS = "form_accessibility"
 AREA_SEMANTIC = "semantic_html"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def frontend_a11y_patterns_form_accessibility_decision(ok: bool) -> dict:
+    """Decide the form_accessibility decision.
+
+    Grounded in the frontend_a11y_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"form_accessibility": bool, "reason": str}``.
+    """
+    if ok:
+        return {"form_accessibility": True, "reason": "Connect every label to its input and link errors with aria-describedby"}
+    return {"form_accessibility": False, "reason": "the form_accessibility idiom is not satisfied"}
+def frontend_a11y_patterns_semantic_html_decision(ok: bool) -> dict:
+    """Decide the semantic_html decision.
+
+    Grounded in the frontend_a11y_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"semantic_html": bool, "reason": str}``.
+    """
+    if ok:
+        return {"semantic_html": True, "reason": "Use native semantics before adding ARIA or custom roles"}
+    return {"semantic_html": False, "reason": "the semantic_html idiom is not satisfied"}
+def frontend_a11y_patterns_aria_usage_decision(ok: bool) -> dict:
+    """Decide the aria_usage decision.
+
+    Grounded in the frontend_a11y_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"aria_usage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"aria_usage": True, "reason": "Add ARIA only when native semantics are insufficient"}
+    return {"aria_usage": False, "reason": "the aria_usage idiom is not satisfied"}
+def frontend_a11y_patterns_keyboard_navigation_decision(ok: bool) -> dict:
+    """Decide the keyboard_navigation decision.
+
+    Grounded in the frontend_a11y_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"keyboard_navigation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"keyboard_navigation": True, "reason": "Handle arrow, Enter, Space, and Escape keys on every custom control"}
+    return {"keyboard_navigation": False, "reason": "the keyboard_navigation idiom is not satisfied"}
+def frontend_a11y_patterns_focus_management_decision(ok: bool) -> dict:
+    """Decide the focus_management decision.
+
+    Grounded in the frontend_a11y_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"focus_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"focus_management": True, "reason": "Save, move, and restore focus around modals and route transitions"}
+    return {"focus_management": False, "reason": "the focus_management idiom is not satisfied"}
+def frontend_a11y_patterns_reduced_motion_decision(ok: bool) -> dict:
+    """Decide the reduced_motion decision.
+
+    Grounded in the frontend_a11y_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reduced_motion": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reduced_motion": True, "reason": "Gate animations on the reduced-motion media query"}
+    return {"reduced_motion": False, "reason": "the reduced_motion idiom is not satisfied"}
+def frontend_a11y_patterns_anti_disconnected_label_decision(clean: bool) -> dict:
+    """Decide the frontend_a11y_patterns anti-disconnected_label decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using a label with no htmlFor/id connection to its input"}
+    return {"clean": False, "reason": "anti-pattern present: Using a label with no htmlFor/id connection to its input"}
+def frontend_a11y_patterns_anti_visual_only_error_decision(clean: bool) -> dict:
+    """Decide the frontend_a11y_patterns anti-visual_only_error decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Showing error text visually without aria-describedby and role=alert"}
+    return {"clean": False, "reason": "anti-pattern present: Showing error text visually without aria-describedby and role=alert"}
+def frontend_a11y_patterns_anti_div_onclick_decision(clean: bool) -> dict:
+    """Decide the frontend_a11y_patterns anti-div_onclick decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Putting onClick on a div or span without role and keyboard support"}
+    return {"clean": False, "reason": "anti-pattern present: Putting onClick on a div or span without role and keyboard support"}
+def frontend_a11y_patterns_anti_aria_on_div_decision(clean: bool) -> dict:
+    """Decide the frontend_a11y_patterns anti-aria_on_div decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Putting aria-label on a div that has no role"}
+    return {"clean": False, "reason": "anti-pattern present: Putting aria-label on a div that has no role"}
+def frontend_a11y_patterns_anti_placeholder_label_decision(clean: bool) -> dict:
+    """Decide the frontend_a11y_patterns anti-placeholder_label decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using a placeholder as a substitute for a real label"}
+    return {"clean": False, "reason": "anti-pattern present: Using a placeholder as a substitute for a real label"}
+def frontend_a11y_patterns_anti_no_reduced_motion_decision(clean: bool) -> dict:
+    """Decide the frontend_a11y_patterns anti-no_reduced_motion decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Animating without respecting prefers-reduced-motion"}
+    return {"clean": False, "reason": "anti-pattern present: Animating without respecting prefers-reduced-motion"}
 
 
 @dataclass(frozen=True)

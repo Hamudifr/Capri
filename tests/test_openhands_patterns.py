@@ -264,19 +264,19 @@ def test_repo_ref_empty():
 # --- Anvil standard deepening (S800) -----------------
 
 def test_backend_kind_cloud():
-    assert m.backend_kind_decision("cloud") == "cloud"
+    assert m.backend_kind_decision("cloud")["backend_kind"] == "cloud"
 
 
 def test_backend_kind_local():
-    assert m.backend_kind_decision("local") == "local"
+    assert m.backend_kind_decision("local")["backend_kind"] == "local"
 
 
 def test_backend_auth_cookie():
-    assert m.backend_auth_decision("cookie") == "cookie"
+    assert m.backend_auth_decision("cookie")["backend_auth"] == "cookie"
 
 
 def test_backend_auth_apikey():
-    assert m.backend_auth_decision("api-key") == "api-key"
+    assert m.backend_auth_decision("api-key")["backend_auth"] == "api-key"
 
 
 def test_backend_selection():
@@ -288,11 +288,11 @@ def test_sandbox_status():
 
 
 def test_message_role_tool():
-    assert m.message_role_decision("tool") == "tool"
+    assert m.message_role_decision("tool")["message_role"] == "tool"
 
 
 def test_message_content_image():
-    assert m.message_content_decision("image png") == "image"
+    assert m.message_content_decision("image png")["message_content"] == "image"
 
 
 def test_agent_server():
@@ -306,7 +306,7 @@ def test_automation_backend():
 # --- Anvil standard round 4 (S801) -----------------
 
 def test_conversation_trigger():
-    assert m.conversation_trigger_decision("schedule") == "schedule"
+    assert m.conversation_trigger_decision("schedule")["conversation_trigger"] == "schedule"
 
 
 def test_execution_status():
@@ -365,3 +365,99 @@ def test_runtime_metrics_decision():
 
 def test_runtime_metrics_decision_off():
     assert m.runtime_metrics_decision(False)["snapshotted"] is False
+
+
+def test_automation_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.automation_decision(None, None, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_decision(None, None, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_kind_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.backend_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_auth_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.backend_auth_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_auth_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_selection_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.backend_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_sandbox_status_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.sandbox_status_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.sandbox_status_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_message_role_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.message_role_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.message_role_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_message_content_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.message_content_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.message_content_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_server_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.agent_server_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_server_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_automation_backend_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.automation_backend_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.automation_backend_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conversation_trigger_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.conversation_trigger_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conversation_trigger_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_execution_status_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.execution_status_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.execution_status_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plugin_conversation_decision():
+    import capri_runtime.openhands_patterns as m
+    r1 = m.plugin_conversation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plugin_conversation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

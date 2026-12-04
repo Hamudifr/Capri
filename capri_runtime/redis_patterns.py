@@ -47,10 +47,13 @@ __all__ = [
     "validate_key",
     "suggest_ttl",
     "detect_anti_pattern",
+    "PATTERN_AREAS", "IDIOMS",
+    "classify_pattern_area", "select_idiom",
+    "RedisReview", "format_review",
     "RedisPlan",
     "plan_redis_usage",
     "format_plan",
-]
+"redis_patterns_data_structures_decision", "redis_patterns_caching_decision", "redis_patterns_rate_limiting_decision", "redis_patterns_eviction_decision", "redis_patterns_key_naming_decision", "redis_patterns_ttl_decision", "redis_patterns_planning_decision", "redis_patterns_anti_keys_without_ttl_decision", "redis_patterns_anti_keys_star_in_production_decision", "redis_patterns_anti_large_blob_decision", "redis_patterns_anti_single_redis_for_everything_decision", "redis_patterns_anti_flushall_decision", ]
 
 # Use case -> Redis data structure.
 DATA_STRUCTURE_MAP: Dict[str, str] = {
@@ -187,6 +190,242 @@ def detect_anti_pattern(usage: str) -> Optional[str]:
         if any(sig in u for sig in signals):
             return name
     return None
+
+
+
+AREA_DATA_STRUCTURES = "data_structures"
+AREA_CACHING = "caching"
+AREA_RATE_LIMITING = "rate_limiting"
+AREA_EVICTION = "eviction"
+AREA_KEY_NAMING = "key_naming"
+AREA_TTL = "ttl"
+AREA_PLANNING = "planning"
+
+PATTERN_AREAS: Dict[str, str] = {
+    AREA_DATA_STRUCTURES: "Pick the Redis data structure for the use case (string/hash/sorted set/set/list/stream/HLL)",
+    AREA_CACHING: "Choose cache-aside vs write-through from the consistency requirement",
+    AREA_RATE_LIMITING: "Choose fixed window vs sliding window from the throttling need",
+    AREA_EVICTION: "Pick the maxmemory-policy best fit for the workload",
+    AREA_KEY_NAMING: "Validate keys against the namespace:resource:id conventions",
+    AREA_TTL: "Suggest a TTL per data type, or match the window for rate limits",
+    AREA_PLANNING: "Compose a full Redis usage plan from the selections",
+}
+
+IDIOMS: Dict[str, str] = {
+    AREA_DATA_STRUCTURES: "Select the structure via select_structure; default to string for unknown cases",
+    AREA_CACHING: "Use write_through when strong consistency is required, cache_aside otherwise",
+    AREA_RATE_LIMITING: "Use sliding_window for accurate per-user throttling, fixed_window for simple low-traffic",
+    AREA_EVICTION: "Match the policy to the workload: noeviction for queues, allkeys_lfu for skewed access",
+    AREA_KEY_NAMING: "Validate every key against the namespace:resource:id pattern before use",
+    AREA_TTL: "Set a TTL per data type; leave rate-limit keys without a fixed TTL to match the window",
+    AREA_PLANNING: "Compose structure, cache, rate-limit, eviction, TTL, and key checks into one plan",
+}
+
+_CLASSIFY_SIGNALS = {
+    AREA_DATA_STRUCTURES: ("structure", "data structure", "sorted set", "hyperloglog", "stream"),
+    AREA_CACHING: ("cache", "cache-aside", "write-through", "consistency"),
+    AREA_RATE_LIMITING: ("rate limit", "throttle", "window", "per-user"),
+    AREA_EVICTION: ("eviction", "maxmemory", "lru", "lfu", "policy"),
+    AREA_KEY_NAMING: ("key", "naming", "namespace", "validate key"),
+    AREA_TTL: ("ttl", "expiry", "expire", "lifetime"),
+    AREA_PLANNING: ("plan", "usage plan", "compose"),
+}
+
+
+def classify_pattern_area(concern: str) -> str:
+    """Classify a Redis concern into a Redis pattern area."""
+    c = concern.strip().lower()
+    for area in (AREA_DATA_STRUCTURES, AREA_CACHING, AREA_RATE_LIMITING,
+                 AREA_EVICTION, AREA_KEY_NAMING, AREA_TTL, AREA_PLANNING):
+        if any(sig in c for sig in _CLASSIFY_SIGNALS[area]):
+            return area
+    return AREA_DATA_STRUCTURES
+
+
+def select_idiom(area: str) -> str:
+    """Return the recommended technique for a Redis pattern area."""
+    return IDIOMS.get(area, IDIOMS[AREA_DATA_STRUCTURES])
+
+
+def redis_patterns_data_structures_decision(ok: bool) -> dict:
+    """Decide the data_structures decision.
+
+    Grounded in the redis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_structures": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_structures": True, "reason": "Select the structure via select_structure; default to string for unknown cases"}
+    return {"data_structures": False, "reason": "the data_structures idiom is not satisfied"}
+def redis_patterns_caching_decision(ok: bool) -> dict:
+    """Decide the caching decision.
+
+    Grounded in the redis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"caching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"caching": True, "reason": "Use write_through when strong consistency is required, cache_aside otherwise"}
+    return {"caching": False, "reason": "the caching idiom is not satisfied"}
+def redis_patterns_rate_limiting_decision(ok: bool) -> dict:
+    """Decide the rate_limiting decision.
+
+    Grounded in the redis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rate_limiting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rate_limiting": True, "reason": "Use sliding_window for accurate per-user throttling, fixed_window for simple low-traffic"}
+    return {"rate_limiting": False, "reason": "the rate_limiting idiom is not satisfied"}
+def redis_patterns_eviction_decision(ok: bool) -> dict:
+    """Decide the eviction decision.
+
+    Grounded in the redis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"eviction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"eviction": True, "reason": "Match the policy to the workload: noeviction for queues, allkeys_lfu for skewed access"}
+    return {"eviction": False, "reason": "the eviction idiom is not satisfied"}
+def redis_patterns_key_naming_decision(ok: bool) -> dict:
+    """Decide the key_naming decision.
+
+    Grounded in the redis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"key_naming": bool, "reason": str}``.
+    """
+    if ok:
+        return {"key_naming": True, "reason": "Validate every key against the namespace:resource:id pattern before use"}
+    return {"key_naming": False, "reason": "the key_naming idiom is not satisfied"}
+def redis_patterns_ttl_decision(ok: bool) -> dict:
+    """Decide the ttl decision.
+
+    Grounded in the redis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ttl": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ttl": True, "reason": "Set a TTL per data type; leave rate-limit keys without a fixed TTL to match the window"}
+    return {"ttl": False, "reason": "the ttl idiom is not satisfied"}
+def redis_patterns_planning_decision(ok: bool) -> dict:
+    """Decide the planning decision.
+
+    Grounded in the redis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"planning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"planning": True, "reason": "Compose structure, cache, rate-limit, eviction, TTL, and key checks into one plan"}
+    return {"planning": False, "reason": "the planning idiom is not satisfied"}
+def redis_patterns_anti_keys_without_ttl_decision(clean: bool) -> dict:
+    """Decide the redis_patterns anti-keys_without_ttl decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: memory grows unbounded"}
+    return {"clean": False, "reason": "anti-pattern present: memory grows unbounded"}
+def redis_patterns_anti_keys_star_in_production_decision(clean: bool) -> dict:
+    """Decide the redis_patterns anti-keys_star_in_production decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: blocks the server (O(N))"}
+    return {"clean": False, "reason": "anti-pattern present: blocks the server (O(N))"}
+def redis_patterns_anti_large_blob_decision(clean: bool) -> dict:
+    """Decide the redis_patterns anti-large_blob decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: slow serialization, memory pressure"}
+    return {"clean": False, "reason": "anti-pattern present: slow serialization, memory pressure"}
+def redis_patterns_anti_single_redis_for_everything_decision(clean: bool) -> dict:
+    """Decide the redis_patterns anti-single_redis_for_everything decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: no isolation between cache & queue"}
+    return {"clean": False, "reason": "anti-pattern present: no isolation between cache & queue"}
+def redis_patterns_anti_flushall_decision(clean: bool) -> dict:
+    """Decide the redis_patterns anti-flushall decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: wipes entire instance"}
+    return {"clean": False, "reason": "anti-pattern present: wipes entire instance"}
+
+
+@dataclass(frozen=True)
+class RedisReview:
+    """A deterministic Redis code review."""
+
+    area: str
+    anti_patterns: Tuple[str, ...]
+    idiom: str
+
+
+def format_review(review: RedisReview) -> str:
+    """Render the Redis code review report."""
+    lines = ["# Redis Pattern Review", ""]
+    lines.append(f"- area: {review.area}")
+    lines.append(f"- idiom: {review.idiom}")
+    if review.anti_patterns:
+        lines.append(f"- anti-patterns: {', '.join(review.anti_patterns)}")
+    else:
+        lines.append("- anti-patterns: none")
+    return "\n".join(lines) + "\n"
 
 
 @dataclass(frozen=True)

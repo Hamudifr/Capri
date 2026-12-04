@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "WindowsDesktopE2EReview", "review_windows_desktop_e2e_code", "format_review",
-]
+"windows_desktop_e2e_patterns_ui_automation_decision", "windows_desktop_e2e_patterns_testability_setup_decision", "windows_desktop_e2e_patterns_page_object_model_decision", "windows_desktop_e2e_patterns_framework_coverage_decision", "windows_desktop_e2e_patterns_ci_integration_decision", "windows_desktop_e2e_patterns_test_debugging_decision", "windows_desktop_e2e_patterns_anti_no_automationid_decision", "windows_desktop_e2e_patterns_anti_text_matching_decision", "windows_desktop_e2e_patterns_anti_no_page_object_decision", "windows_desktop_e2e_patterns_anti_qt_accessibility_off_decision", "windows_desktop_e2e_patterns_anti_no_ci_decision", "windows_desktop_e2e_patterns_anti_no_diagnosis_decision", ]
 
 AREA_UIA = "ui_automation"
 AREA_TESTABILITY = "testability_setup"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def windows_desktop_e2e_patterns_ui_automation_decision(ok: bool) -> dict:
+    """Decide the ui_automation decision.
+
+    Grounded in the windows_desktop_e2e_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ui_automation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ui_automation": True, "reason": "Drive tests through the pywinauto UIA backend against the element tree"}
+    return {"ui_automation": False, "reason": "the ui_automation idiom is not satisfied"}
+def windows_desktop_e2e_patterns_testability_setup_decision(ok: bool) -> dict:
+    """Decide the testability_setup decision.
+
+    Grounded in the windows_desktop_e2e_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testability_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testability_setup": True, "reason": "Give every interactive control a stable AutomationId before writing tests"}
+    return {"testability_setup": False, "reason": "the testability_setup idiom is not satisfied"}
+def windows_desktop_e2e_patterns_page_object_model_decision(ok: bool) -> dict:
+    """Decide the page_object_model decision.
+
+    Grounded in the windows_desktop_e2e_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"page_object_model": bool, "reason": str}``.
+    """
+    if ok:
+        return {"page_object_model": True, "reason": "Wrap locators and waits in a base page with failure screenshots"}
+    return {"page_object_model": False, "reason": "the page_object_model idiom is not satisfied"}
+def windows_desktop_e2e_patterns_framework_coverage_decision(ok: bool) -> dict:
+    """Decide the framework_coverage decision.
+
+    Grounded in the windows_desktop_e2e_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"framework_coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"framework_coverage": True, "reason": "Follow the framework-specific guidance for WPF, WinForms, Win32, and Qt"}
+    return {"framework_coverage": False, "reason": "the framework_coverage idiom is not satisfied"}
+def windows_desktop_e2e_patterns_ci_integration_decision(ok: bool) -> dict:
+    """Decide the ci_integration decision.
+
+    Grounded in the windows_desktop_e2e_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ci_integration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ci_integration": True, "reason": "Run the desktop suite on windows-latest with pytest in CI"}
+    return {"ci_integration": False, "reason": "the ci_integration idiom is not satisfied"}
+def windows_desktop_e2e_patterns_test_debugging_decision(ok: bool) -> dict:
+    """Decide the test_debugging decision.
+
+    Grounded in the windows_desktop_e2e_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_debugging": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_debugging": True, "reason": "Diagnose flaky tests with Accessibility Insights and capture artifacts"}
+    return {"test_debugging": False, "reason": "the test_debugging idiom is not satisfied"}
+def windows_desktop_e2e_patterns_anti_no_automationid_decision(clean: bool) -> dict:
+    """Decide the windows_desktop_e2e_patterns anti-no_automationid decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Controls without a stable AutomationId"}
+    return {"clean": False, "reason": "anti-pattern present: Controls without a stable AutomationId"}
+def windows_desktop_e2e_patterns_anti_text_matching_decision(clean: bool) -> dict:
+    """Decide the windows_desktop_e2e_patterns anti-text_matching decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Reliance on fragile text matching"}
+    return {"clean": False, "reason": "anti-pattern present: Reliance on fragile text matching"}
+def windows_desktop_e2e_patterns_anti_no_page_object_decision(clean: bool) -> dict:
+    """Decide the windows_desktop_e2e_patterns anti-no_page_object decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Locators scattered without a page object"}
+    return {"clean": False, "reason": "anti-pattern present: Locators scattered without a page object"}
+def windows_desktop_e2e_patterns_anti_qt_accessibility_off_decision(clean: bool) -> dict:
+    """Decide the windows_desktop_e2e_patterns anti-qt_accessibility_off decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Qt accessibility left disabled"}
+    return {"clean": False, "reason": "anti-pattern present: Qt accessibility left disabled"}
+def windows_desktop_e2e_patterns_anti_no_ci_decision(clean: bool) -> dict:
+    """Decide the windows_desktop_e2e_patterns anti-no_ci decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Desktop suite not run in CI"}
+    return {"clean": False, "reason": "anti-pattern present: Desktop suite not run in CI"}
+def windows_desktop_e2e_patterns_anti_no_diagnosis_decision(clean: bool) -> dict:
+    """Decide the windows_desktop_e2e_patterns anti-no_diagnosis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Flaky tests without diagnosis"}
+    return {"clean": False, "reason": "anti-pattern present: Flaky tests without diagnosis"}
 
 
 @dataclass(frozen=True)

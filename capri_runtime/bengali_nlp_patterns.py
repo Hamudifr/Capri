@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BengaliNlpReview", "review_bengali_nlp_code", "format_review",
-]
+"bengali_nlp_patterns_unicode_normalization_decision", "bengali_nlp_patterns_grapheme_counting_decision", "bengali_nlp_patterns_digit_handling_decision", "bengali_nlp_patterns_collation_sorting_decision", "bengali_nlp_patterns_zero_width_hygiene_decision", "bengali_nlp_patterns_storage_encoding_decision", "bengali_nlp_patterns_anti_ascii_transliteration_decision", "bengali_nlp_patterns_anti_code_point_counting_decision", "bengali_nlp_patterns_anti_isdigit_ascii_decision", "bengali_nlp_patterns_anti_zwnj_stripped_decision", "bengali_nlp_patterns_anti_no_nfc_decision", "bengali_nlp_patterns_anti_latin_storage_decision", ]
 
 AREA_NORMALIZE = "unicode_normalization"
 AREA_COUNTING = "grapheme_counting"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def bengali_nlp_patterns_unicode_normalization_decision(ok: bool) -> dict:
+    """Decide the unicode_normalization decision.
+
+    Grounded in the bengali_nlp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"unicode_normalization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"unicode_normalization": True, "reason": "Normalize to NFC at every boundary so equal strings compare equal"}
+    return {"unicode_normalization": False, "reason": "the unicode_normalization idiom is not satisfied"}
+def bengali_nlp_patterns_grapheme_counting_decision(ok: bool) -> dict:
+    """Decide the grapheme_counting decision.
+
+    Grounded in the bengali_nlp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"grapheme_counting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"grapheme_counting": True, "reason": "Count grapheme clusters whenever a length is shown or used to truncate"}
+    return {"grapheme_counting": False, "reason": "the grapheme_counting idiom is not satisfied"}
+def bengali_nlp_patterns_digit_handling_decision(ok: bool) -> dict:
+    """Decide the digit_handling decision.
+
+    Grounded in the bengali_nlp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"digit_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"digit_handling": True, "reason": "Use explicit digit allowlists instead of relying on isdigit"}
+    return {"digit_handling": False, "reason": "the digit_handling idiom is not satisfied"}
+def bengali_nlp_patterns_collation_sorting_decision(ok: bool) -> dict:
+    """Decide the collation_sorting decision.
+
+    Grounded in the bengali_nlp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"collation_sorting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"collation_sorting": True, "reason": "Sort with an ICU Bengali collator and verify the provider and locale first"}
+    return {"collation_sorting": False, "reason": "the collation_sorting idiom is not satisfied"}
+def bengali_nlp_patterns_zero_width_hygiene_decision(ok: bool) -> dict:
+    """Decide the zero_width_hygiene decision.
+
+    Grounded in the bengali_nlp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"zero_width_hygiene": bool, "reason": str}``.
+    """
+    if ok:
+        return {"zero_width_hygiene": True, "reason": "Preserve ZWNJ and ZWJ; strip only ZWSP and BOM"}
+    return {"zero_width_hygiene": False, "reason": "the zero_width_hygiene idiom is not satisfied"}
+def bengali_nlp_patterns_storage_encoding_decision(ok: bool) -> dict:
+    """Decide the storage_encoding decision.
+
+    Grounded in the bengali_nlp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"storage_encoding": bool, "reason": str}``.
+    """
+    if ok:
+        return {"storage_encoding": True, "reason": "Store text as utf8mb4 / UTF-8, never utf8 or latin1"}
+    return {"storage_encoding": False, "reason": "the storage_encoding idiom is not satisfied"}
+def bengali_nlp_patterns_anti_ascii_transliteration_decision(clean: bool) -> dict:
+    """Decide the bengali_nlp_patterns anti-ascii_transliteration decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using ASCII transliteration when proper Unicode is available"}
+    return {"clean": False, "reason": "anti-pattern present: Using ASCII transliteration when proper Unicode is available"}
+def bengali_nlp_patterns_anti_code_point_counting_decision(clean: bool) -> dict:
+    """Decide the bengali_nlp_patterns anti-code_point_counting decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Counting code points instead of grapheme clusters for display or truncation"}
+    return {"clean": False, "reason": "anti-pattern present: Counting code points instead of grapheme clusters for display or truncation"}
+def bengali_nlp_patterns_anti_isdigit_ascii_decision(clean: bool) -> dict:
+    """Decide the bengali_nlp_patterns anti-isdigit_ascii decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using isdigit as if it meant ASCII digit without an explicit allowlist"}
+    return {"clean": False, "reason": "anti-pattern present: Using isdigit as if it meant ASCII digit without an explicit allowlist"}
+def bengali_nlp_patterns_anti_zwnj_stripped_decision(clean: bool) -> dict:
+    """Decide the bengali_nlp_patterns anti-zwnj_stripped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Stripping ZWNJ or ZWJ which change conjunct rendering"}
+    return {"clean": False, "reason": "anti-pattern present: Stripping ZWNJ or ZWJ which change conjunct rendering"}
+def bengali_nlp_patterns_anti_no_nfc_decision(clean: bool) -> dict:
+    """Decide the bengali_nlp_patterns anti-no_nfc decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping NFC normalization at input, storage, or query boundaries"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping NFC normalization at input, storage, or query boundaries"}
+def bengali_nlp_patterns_anti_latin_storage_decision(clean: bool) -> dict:
+    """Decide the bengali_nlp_patterns anti-latin_storage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing Bengali text in utf8/latin1 instead of utf8mb4 or UTF-8"}
+    return {"clean": False, "reason": "anti-pattern present: Storing Bengali text in utf8/latin1 instead of utf8mb4 or UTF-8"}
 
 
 @dataclass(frozen=True)

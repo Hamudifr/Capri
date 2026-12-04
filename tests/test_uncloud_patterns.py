@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['the caddyfile is edited directly on the running host', 'raw docker commands run instead of uc-managed operations', 'a port range is published with unsupported syntax', 'a mutable tag is redeployed to the service', 'the required x-ports extension is omitted from the compose file', 'dns placeholder substitution missing leaving empty domains'])
     review = m.review_uncloud_code(code)
     assert set(review.anti_patterns) == {'missing_extensions', 'dns_placeholder_missing', 'bad_port_syntax', 'immutable_redeploy', 'raw_docker_commands', 'caddyfile_edited_directly'}
+
+
+def test_uncloud_patterns_cli_entrypoints_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_cli_entrypoints_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_cli_entrypoints_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_machine_lifecycle_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_machine_lifecycle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_machine_lifecycle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_service_lifecycle_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_service_lifecycle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_service_lifecycle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_network_exposure_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_network_exposure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_network_exposure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_compose_extensions_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_compose_extensions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_compose_extensions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_dns_provisioning_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_dns_provisioning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_dns_provisioning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_anti_caddyfile_edited_directly_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_anti_caddyfile_edited_directly_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_anti_caddyfile_edited_directly_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_anti_raw_docker_commands_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_anti_raw_docker_commands_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_anti_raw_docker_commands_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_anti_bad_port_syntax_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_anti_bad_port_syntax_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_anti_bad_port_syntax_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_anti_immutable_redeploy_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_anti_immutable_redeploy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_anti_immutable_redeploy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_anti_missing_extensions_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_anti_missing_extensions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_anti_missing_extensions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_uncloud_patterns_anti_dns_placeholder_missing_decision():
+    import capri_runtime.uncloud_patterns as m
+    r1 = m.uncloud_patterns_anti_dns_placeholder_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.uncloud_patterns_anti_dns_placeholder_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

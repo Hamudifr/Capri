@@ -88,3 +88,115 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_coding_standards_patterns_naming_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_naming_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_naming_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_immutability_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_immutability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_immutability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_error_handling_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_react_hooks_state_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_react_hooks_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_react_hooks_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_api_conventions_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_api_conventions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_api_conventions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_input_validation_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_input_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_input_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_anti_object_mutation_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_anti_object_mutation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_anti_object_mutation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_anti_direct_dom_access_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_anti_direct_dom_access_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_anti_direct_dom_access_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_anti_inline_hooks_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_anti_inline_hooks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_anti_inline_hooks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_anti_unvalidated_input_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_anti_unvalidated_input_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_anti_unvalidated_input_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_anti_swallowed_rejections_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_anti_swallowed_rejections_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_anti_swallowed_rejections_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_anti_raw_fetch_error_handling_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_anti_raw_fetch_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_anti_raw_fetch_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_anti_default_mutating_params_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_anti_default_mutating_params_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_anti_default_mutating_params_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coding_standards_patterns_anti_unclear_naming_decision():
+    import capri_runtime.coding_standards_patterns as m
+    r1 = m.coding_standards_patterns_anti_unclear_naming_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coding_standards_patterns_anti_unclear_naming_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

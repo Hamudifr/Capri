@@ -85,3 +85,99 @@ def test_format_review_contains_fields():
     assert "Homelab Pi-hole DNS Review" in text
     assert review.area in text
     assert "dhcp_without_disable" in text
+
+
+def test_homelab_pihole_dns_patterns_installation_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_installation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_installation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_dhcp_integration_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_dhcp_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_dhcp_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_blocklist_management_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_blocklist_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_blocklist_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_doh_upstream_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_doh_upstream_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_doh_upstream_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_local_dns_records_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_local_dns_records_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_local_dns_records_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_troubleshooting_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_troubleshooting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_troubleshooting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_anti_single_pihole_no_recovery_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_anti_single_pihole_no_recovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_anti_single_pihole_no_recovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_anti_install_no_static_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_anti_install_no_static_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_anti_install_no_static_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_anti_dhcp_without_disable_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_anti_dhcp_without_disable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_anti_dhcp_without_disable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_anti_never_update_gravity_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_anti_never_update_gravity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_anti_never_update_gravity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_area_classify_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_pihole_dns_patterns_idiom_select_decision():
+    import capri_runtime.homelab_pihole_dns_patterns as m
+    r1 = m.homelab_pihole_dns_patterns_idiom_select_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_pihole_dns_patterns_idiom_select_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PyTorchPatternsReview", "review_pytorch_patterns_code", "format_review",
-]
+"pytorch_patterns_patterns_device_handling_decision", "pytorch_patterns_patterns_reproducibility_decision", "pytorch_patterns_patterns_model_architecture_decision", "pytorch_patterns_patterns_training_loop_decision", "pytorch_patterns_patterns_data_pipeline_decision", "pytorch_patterns_patterns_performance_optimization_decision", "pytorch_patterns_patterns_anti_hardcoded_device_decision", "pytorch_patterns_patterns_anti_no_seed_control_decision", "pytorch_patterns_patterns_anti_eval_mode_missing_decision", "pytorch_patterns_patterns_anti_inplace_autograd_decision", "pytorch_patterns_patterns_anti_item_before_backward_decision", "pytorch_patterns_patterns_anti_full_model_save_decision", ]
 
 AREA_DEVICE = "device_handling"
 AREA_REPRO = "reproducibility"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def pytorch_patterns_patterns_device_handling_decision(ok: bool) -> dict:
+    """Decide the device_handling decision.
+
+    Grounded in the pytorch_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"device_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"device_handling": True, "reason": "Write device-agnostic code and move model and data to the device once"}
+    return {"device_handling": False, "reason": "the device_handling idiom is not satisfied"}
+def pytorch_patterns_patterns_reproducibility_decision(ok: bool) -> dict:
+    """Decide the reproducibility decision.
+
+    Grounded in the pytorch_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reproducibility": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reproducibility": True, "reason": "Set all random seeds and deterministic backends before training"}
+    return {"reproducibility": False, "reason": "the reproducibility idiom is not satisfied"}
+def pytorch_patterns_patterns_model_architecture_decision(ok: bool) -> dict:
+    """Decide the model_architecture decision.
+
+    Grounded in the pytorch_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"model_architecture": bool, "reason": str}``.
+    """
+    if ok:
+        return {"model_architecture": True, "reason": "Structure nn.Module with initialized weights and documented tensor shapes"}
+    return {"model_architecture": False, "reason": "the model_architecture idiom is not satisfied"}
+def pytorch_patterns_patterns_training_loop_decision(ok: bool) -> dict:
+    """Decide the training_loop decision.
+
+    Grounded in the pytorch_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"training_loop": bool, "reason": str}``.
+    """
+    if ok:
+        return {"training_loop": True, "reason": "Set train and eval modes use zero_grad with set_to_none and clip gradients"}
+    return {"training_loop": False, "reason": "the training_loop idiom is not satisfied"}
+def pytorch_patterns_patterns_data_pipeline_decision(ok: bool) -> dict:
+    """Decide the data_pipeline decision.
+
+    Grounded in the pytorch_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_pipeline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_pipeline": True, "reason": "Configure DataLoader with workers pin_memory and persistent_workers"}
+    return {"data_pipeline": False, "reason": "the data_pipeline idiom is not satisfied"}
+def pytorch_patterns_patterns_performance_optimization_decision(ok: bool) -> dict:
+    """Decide the performance_optimization decision.
+
+    Grounded in the pytorch_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance_optimization": True, "reason": "Use mixed precision gradient checkpointing and torch.compile for speed"}
+    return {"performance_optimization": False, "reason": "the performance_optimization idiom is not satisfied"}
+def pytorch_patterns_patterns_anti_hardcoded_device_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns_patterns anti-hardcoded_device decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hardcoded CUDA device calls"}
+    return {"clean": False, "reason": "anti-pattern present: Hardcoded CUDA device calls"}
+def pytorch_patterns_patterns_anti_no_seed_control_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns_patterns anti-no_seed_control decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No seed or reproducibility control"}
+    return {"clean": False, "reason": "anti-pattern present: No seed or reproducibility control"}
+def pytorch_patterns_patterns_anti_eval_mode_missing_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns_patterns anti-eval_mode_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Validation in train mode"}
+    return {"clean": False, "reason": "anti-pattern present: Validation in train mode"}
+def pytorch_patterns_patterns_anti_inplace_autograd_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns_patterns anti-inplace_autograd decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: In-place ops breaking autograd"}
+    return {"clean": False, "reason": "anti-pattern present: In-place ops breaking autograd"}
+def pytorch_patterns_patterns_anti_item_before_backward_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns_patterns anti-item_before_backward decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: .item() called before backward"}
+    return {"clean": False, "reason": "anti-pattern present: .item() called before backward"}
+def pytorch_patterns_patterns_anti_full_model_save_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns_patterns anti-full_model_save decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Saving entire model instead of state_dict"}
+    return {"clean": False, "reason": "anti-pattern present: Saving entire model instead of state_dict"}
 
 
 @dataclass(frozen=True)

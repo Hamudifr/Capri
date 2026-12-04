@@ -29,7 +29,7 @@ __all__ = [
     "AREA_COMMITS", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "OrchPipelineReview", "review_orch_pipeline_code", "format_review",
-]
+"orch_pipeline_patterns_phase_flow_decision", "orch_pipeline_patterns_size_classifier_decision", "orch_pipeline_patterns_human_gates_decision", "orch_pipeline_patterns_agent_map_decision", "orch_pipeline_patterns_security_trigger_decision", "orch_pipeline_patterns_handoff_artifacts_decision", "orch_pipeline_patterns_conventional_commits_decision", "orch_pipeline_patterns_anti_skipped_gate_decision", "orch_pipeline_patterns_anti_no_size_classifier_decision", "orch_pipeline_patterns_anti_unbounded_scope_decision", "orch_pipeline_patterns_anti_skipped_security_decision", "orch_pipeline_patterns_anti_hand_rolled_phases_decision", "orch_pipeline_patterns_anti_missing_handoff_decision", "orch_pipeline_patterns_anti_bad_commits_decision", ]
 
 AREA_PHASES = "phase_flow"
 AREA_SIZE = "size_classifier"
@@ -149,6 +149,190 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def orch_pipeline_patterns_phase_flow_decision(ok: bool) -> dict:
+    """Decide the phase_flow decision.
+
+    Grounded in the orch_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"phase_flow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"phase_flow": True, "reason": "Run phases in order; each phase delegates to its agent"}
+    return {"phase_flow": False, "reason": "the phase_flow idiom is not satisfied"}
+def orch_pipeline_patterns_size_classifier_decision(ok: bool) -> dict:
+    """Decide the size_classifier decision.
+
+    Grounded in the orch_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"size_classifier": bool, "reason": str}``.
+    """
+    if ok:
+        return {"size_classifier": True, "reason": "Score size on three signals and take the highest tier"}
+    return {"size_classifier": False, "reason": "the size_classifier idiom is not satisfied"}
+def orch_pipeline_patterns_human_gates_decision(ok: bool) -> dict:
+    """Decide the human_gates decision.
+
+    Grounded in the orch_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"human_gates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"human_gates": True, "reason": "Stop at both gates; the pipeline is gated, not autonomous"}
+    return {"human_gates": False, "reason": "the human_gates idiom is not satisfied"}
+def orch_pipeline_patterns_agent_map_decision(ok: bool) -> dict:
+    """Decide the agent_map decision.
+
+    Grounded in the orch_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"agent_map": bool, "reason": str}``.
+    """
+    if ok:
+        return {"agent_map": True, "reason": "Delegate each phase to the matching ECC agent"}
+    return {"agent_map": False, "reason": "the agent_map idiom is not satisfied"}
+def orch_pipeline_patterns_security_trigger_decision(ok: bool) -> dict:
+    """Decide the security_trigger decision.
+
+    Grounded in the orch_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security_trigger": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security_trigger": True, "reason": "Pull in security-reviewer on any security-trigger touch"}
+    return {"security_trigger": False, "reason": "the security_trigger idiom is not satisfied"}
+def orch_pipeline_patterns_handoff_artifacts_decision(ok: bool) -> dict:
+    """Decide the handoff_artifacts decision.
+
+    Grounded in the orch_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"handoff_artifacts": bool, "reason": str}``.
+    """
+    if ok:
+        return {"handoff_artifacts": True, "reason": "Carry no hidden state; planning docs are the handoff"}
+    return {"handoff_artifacts": False, "reason": "the handoff_artifacts idiom is not satisfied"}
+def orch_pipeline_patterns_conventional_commits_decision(ok: bool) -> dict:
+    """Decide the conventional_commits decision.
+
+    Grounded in the orch_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"conventional_commits": bool, "reason": str}``.
+    """
+    if ok:
+        return {"conventional_commits": True, "reason": "Commit conventionally, one logical change per commit"}
+    return {"conventional_commits": False, "reason": "the conventional_commits idiom is not satisfied"}
+def orch_pipeline_patterns_anti_skipped_gate_decision(clean: bool) -> dict:
+    """Decide the orch_pipeline_patterns anti-skipped_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A human gate skipped or bypassed"}
+    return {"clean": False, "reason": "anti-pattern present: A human gate skipped or bypassed"}
+def orch_pipeline_patterns_anti_no_size_classifier_decision(clean: bool) -> dict:
+    """Decide the orch_pipeline_patterns anti-no_size_classifier decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Work proceeds without a size tier"}
+    return {"clean": False, "reason": "anti-pattern present: Work proceeds without a size tier"}
+def orch_pipeline_patterns_anti_unbounded_scope_decision(clean: bool) -> dict:
+    """Decide the orch_pipeline_patterns anti-unbounded_scope decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scope or phases left unbounded"}
+    return {"clean": False, "reason": "anti-pattern present: Scope or phases left unbounded"}
+def orch_pipeline_patterns_anti_skipped_security_decision(clean: bool) -> dict:
+    """Decide the orch_pipeline_patterns anti-skipped_security decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Security trigger touched without security-reviewer"}
+    return {"clean": False, "reason": "anti-pattern present: Security trigger touched without security-reviewer"}
+def orch_pipeline_patterns_anti_hand_rolled_phases_decision(clean: bool) -> dict:
+    """Decide the orch_pipeline_patterns anti-hand_rolled_phases decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Phase work done inline instead of delegated"}
+    return {"clean": False, "reason": "anti-pattern present: Phase work done inline instead of delegated"}
+def orch_pipeline_patterns_anti_missing_handoff_decision(clean: bool) -> dict:
+    """Decide the orch_pipeline_patterns anti-missing_handoff decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No handoff artifacts; hidden pipeline state"}
+    return {"clean": False, "reason": "anti-pattern present: No handoff artifacts; hidden pipeline state"}
+def orch_pipeline_patterns_anti_bad_commits_decision(clean: bool) -> dict:
+    """Decide the orch_pipeline_patterns anti-bad_commits decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Non-conventional commits or missing commit messages"}
+    return {"clean": False, "reason": "anti-pattern present: Non-conventional commits or missing commit messages"}
 
 
 @dataclass(frozen=True)

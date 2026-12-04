@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NodejsKeccak256Review", "review_nodejs_keccak256_code", "format_review",
-]
+"nodejs_keccak256_patterns_keccak_hashing_decision", "nodejs_keccak256_patterns_address_derivation_decision", "nodejs_keccak256_patterns_message_signing_decision", "nodejs_keccak256_patterns_storage_slots_decision", "nodejs_keccak256_patterns_library_selection_decision", "nodejs_keccak256_patterns_input_validation_decision", "nodejs_keccak256_patterns_anti_sha3_instead_decision", "nodejs_keccak256_patterns_anti_wrong_library_decision", "nodejs_keccak256_patterns_anti_hardcoded_secret_decision", "nodejs_keccak256_patterns_anti_unverified_pubkey_decision", "nodejs_keccak256_patterns_anti_pubkey_no_validation_decision", "nodejs_keccak256_patterns_anti_no_selector_check_decision", "nodejs_keccak256_patterns_anti_keccak_no_padding_decision", ]
 
 AREA_HASH = "keccak_hashing"
 AREA_ADDRESS = "address_derivation"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def nodejs_keccak256_patterns_keccak_hashing_decision(ok: bool) -> dict:
+    """Decide the keccak_hashing decision.
+
+    Grounded in the nodejs_keccak256_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"keccak_hashing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"keccak_hashing": True, "reason": "Use keccak256(data), not crypto sha3-256"}
+    return {"keccak_hashing": False, "reason": "the keccak_hashing idiom is not satisfied"}
+def nodejs_keccak256_patterns_address_derivation_decision(ok: bool) -> dict:
+    """Decide the address_derivation decision.
+
+    Grounded in the nodejs_keccak256_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"address_derivation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"address_derivation": True, "reason": "Derive addresses from the uncompressed public key with keccak256"}
+    return {"address_derivation": False, "reason": "the address_derivation idiom is not satisfied"}
+def nodejs_keccak256_patterns_message_signing_decision(ok: bool) -> dict:
+    """Decide the message_signing decision.
+
+    Grounded in the nodejs_keccak256_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"message_signing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"message_signing": True, "reason": "Hash the message and sign with the key"}
+    return {"message_signing": False, "reason": "the message_signing idiom is not satisfied"}
+def nodejs_keccak256_patterns_storage_slots_decision(ok: bool) -> dict:
+    """Decide the storage_slots decision.
+
+    Grounded in the nodejs_keccak256_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"storage_slots": bool, "reason": str}``.
+    """
+    if ok:
+        return {"storage_slots": True, "reason": "Compute storage slots with keccak256 of padded key and slot"}
+    return {"storage_slots": False, "reason": "the storage_slots idiom is not satisfied"}
+def nodejs_keccak256_patterns_library_selection_decision(ok: bool) -> dict:
+    """Decide the library_selection decision.
+
+    Grounded in the nodejs_keccak256_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"library_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"library_selection": True, "reason": "Choose ethers, viem, or web3, never Node crypto sha3-256"}
+    return {"library_selection": False, "reason": "the library_selection idiom is not satisfied"}
+def nodejs_keccak256_patterns_input_validation_decision(ok: bool) -> dict:
+    """Decide the input_validation decision.
+
+    Grounded in the nodejs_keccak256_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"input_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"input_validation": True, "reason": "Validate pubkeys, checksums, and selectors before use"}
+    return {"input_validation": False, "reason": "the input_validation idiom is not satisfied"}
+def nodejs_keccak256_patterns_anti_sha3_instead_decision(clean: bool) -> dict:
+    """Decide the nodejs_keccak256_patterns anti-sha3_instead decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using SHA-3-256 where Keccak-256 is required"}
+    return {"clean": False, "reason": "anti-pattern present: Using SHA-3-256 where Keccak-256 is required"}
+def nodejs_keccak256_patterns_anti_wrong_library_decision(clean: bool) -> dict:
+    """Decide the nodejs_keccak256_patterns anti-wrong_library decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using Node crypto or a wrong library for Ethereum crypto"}
+    return {"clean": False, "reason": "anti-pattern present: Using Node crypto or a wrong library for Ethereum crypto"}
+def nodejs_keccak256_patterns_anti_hardcoded_secret_decision(clean: bool) -> dict:
+    """Decide the nodejs_keccak256_patterns anti-hardcoded_secret decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hard-coding private keys or secrets in code"}
+    return {"clean": False, "reason": "anti-pattern present: Hard-coding private keys or secrets in code"}
+def nodejs_keccak256_patterns_anti_unverified_pubkey_decision(clean: bool) -> dict:
+    """Decide the nodejs_keccak256_patterns anti-unverified_pubkey decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using a public key without verification"}
+    return {"clean": False, "reason": "anti-pattern present: Using a public key without verification"}
+def nodejs_keccak256_patterns_anti_pubkey_no_validation_decision(clean: bool) -> dict:
+    """Decide the nodejs_keccak256_patterns anti-pubkey_no_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping address or public-key validation"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping address or public-key validation"}
+def nodejs_keccak256_patterns_anti_no_selector_check_decision(clean: bool) -> dict:
+    """Decide the nodejs_keccak256_patterns anti-no_selector_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping function-selector checks"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping function-selector checks"}
+def nodejs_keccak256_patterns_anti_keccak_no_padding_decision(clean: bool) -> dict:
+    """Decide the nodejs_keccak256_patterns anti-keccak_no_padding decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hashing with keccak without padding awareness"}
+    return {"clean": False, "reason": "anti-pattern present: Hashing with keccak without padding awareness"}
 
 
 @dataclass(frozen=True)

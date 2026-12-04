@@ -165,3 +165,107 @@ class TestFormatReview:
         review = ClickHouseReview(area=AREA_TABLES, anti_patterns=(), idiom="MergeTree engine")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_clickhouse_patterns_table_design_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_table_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_table_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_query_optimization_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_query_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_query_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_data_insertion_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_data_insertion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_data_insertion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_materialized_views_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_materialized_views_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_materialized_views_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_performance_monitoring_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_performance_monitoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_performance_monitoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_analytics_queries_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_analytics_queries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_analytics_queries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_data_pipelines_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_data_pipelines_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_data_pipelines_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_anti_select_all_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_anti_select_all_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_anti_select_all_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_anti_non_indexed_filter_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_anti_non_indexed_filter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_anti_non_indexed_filter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_anti_individual_insert_loop_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_anti_individual_insert_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_anti_individual_insert_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_anti_final_usage_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_anti_final_usage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_anti_final_usage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_anti_too_many_joins_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_anti_too_many_joins_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_anti_too_many_joins_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_clickhouse_patterns_anti_wrong_partition_key_decision():
+    import capri_runtime.clickhouse_patterns as m
+    r1 = m.clickhouse_patterns_anti_wrong_partition_key_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.clickhouse_patterns_anti_wrong_partition_key_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RecursiveDecisionLedgerReview", "review_recursive_decision_ledger_code", "format_review",
-]
+"recursive_decision_ledger_patterns_ledger_contract_decision", "recursive_decision_ledger_patterns_rollout_loop_decision", "recursive_decision_ledger_patterns_decision_marks_decision", "recursive_decision_ledger_patterns_coherence_marks_decision", "recursive_decision_ledger_patterns_promotion_gates_decision", "recursive_decision_ledger_patterns_summary_shape_decision", "recursive_decision_ledger_patterns_anti_no_ledger_decision", "recursive_decision_ledger_patterns_anti_certainty_claim_decision", "recursive_decision_ledger_patterns_anti_unmarked_candidates_decision", "recursive_decision_ledger_patterns_anti_stale_prior_decision", "recursive_decision_ledger_patterns_anti_live_auto_promote_decision", "recursive_decision_ledger_patterns_anti_drama_summary_decision", ]
 
 AREA_LEDGER = "ledger_contract"
 AREA_ROLLOUT = "rollout_loop"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def recursive_decision_ledger_patterns_ledger_contract_decision(ok: bool) -> dict:
+    """Decide the ledger_contract decision.
+
+    Grounded in the recursive_decision_ledger_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ledger_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ledger_contract": True, "reason": "Keep an append-only ledger with rollout ids prior winners and fresh information"}
+    return {"ledger_contract": False, "reason": "the ledger_contract idiom is not satisfied"}
+def recursive_decision_ledger_patterns_rollout_loop_decision(ok: bool) -> dict:
+    """Decide the rollout_loop decision.
+
+    Grounded in the recursive_decision_ledger_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rollout_loop": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rollout_loop": True, "reason": "Run the bounded rollout loop and append artifacts before summarizing"}
+    return {"rollout_loop": False, "reason": "the rollout_loop idiom is not satisfied"}
+def recursive_decision_ledger_patterns_decision_marks_decision(ok: bool) -> dict:
+    """Decide the decision_marks decision.
+
+    Grounded in the recursive_decision_ledger_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"decision_marks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"decision_marks": True, "reason": "Mark every candidate accept watch reject decay or needs replay"}
+    return {"decision_marks": False, "reason": "the decision_marks idiom is not satisfied"}
+def recursive_decision_ledger_patterns_coherence_marks_decision(ok: bool) -> dict:
+    """Decide the coherence_marks decision.
+
+    Grounded in the recursive_decision_ledger_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coherence_marks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coherence_marks": True, "reason": "Record coherence marks comparing ensemble and recursive results to the prior winner"}
+    return {"coherence_marks": False, "reason": "the coherence_marks idiom is not satisfied"}
+def recursive_decision_ledger_patterns_promotion_gates_decision(ok: bool) -> dict:
+    """Decide the promotion_gates decision.
+
+    Grounded in the recursive_decision_ledger_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"promotion_gates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"promotion_gates": True, "reason": "Default to paper or dry run and promote only when gates and approval pass"}
+    return {"promotion_gates": False, "reason": "the promotion_gates idiom is not satisfied"}
+def recursive_decision_ledger_patterns_summary_shape_decision(ok: bool) -> dict:
+    """Decide the summary_shape decision.
+
+    Grounded in the recursive_decision_ledger_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"summary_shape": bool, "reason": str}``.
+    """
+    if ok:
+        return {"summary_shape": True, "reason": "Lead the summary with the decision and the next gate"}
+    return {"summary_shape": False, "reason": "the summary_shape idiom is not satisfied"}
+def recursive_decision_ledger_patterns_anti_no_ledger_decision(clean: bool) -> dict:
+    """Decide the recursive_decision_ledger_patterns anti-no_ledger decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Rollouts without a ledger"}
+    return {"clean": False, "reason": "anti-pattern present: Rollouts without a ledger"}
+def recursive_decision_ledger_patterns_anti_certainty_claim_decision(clean: bool) -> dict:
+    """Decide the recursive_decision_ledger_patterns anti-certainty_claim decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recursive loop claimed as certainty"}
+    return {"clean": False, "reason": "anti-pattern present: Recursive loop claimed as certainty"}
+def recursive_decision_ledger_patterns_anti_unmarked_candidates_decision(clean: bool) -> dict:
+    """Decide the recursive_decision_ledger_patterns anti-unmarked_candidates decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Candidates left unmarked"}
+    return {"clean": False, "reason": "anti-pattern present: Candidates left unmarked"}
+def recursive_decision_ledger_patterns_anti_stale_prior_decision(clean: bool) -> dict:
+    """Decide the recursive_decision_ledger_patterns anti-stale_prior decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Stale prior winner kept without replay"}
+    return {"clean": False, "reason": "anti-pattern present: Stale prior winner kept without replay"}
+def recursive_decision_ledger_patterns_anti_live_auto_promote_decision(clean: bool) -> dict:
+    """Decide the recursive_decision_ledger_patterns anti-live_auto_promote decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Live action auto-promoted by recursion"}
+    return {"clean": False, "reason": "anti-pattern present: Live action auto-promoted by recursion"}
+def recursive_decision_ledger_patterns_anti_drama_summary_decision(clean: bool) -> dict:
+    """Decide the recursive_decision_ledger_patterns anti-drama_summary decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Summary leading with drama instead of decision"}
+    return {"clean": False, "reason": "anti-pattern present: Summary leading with drama instead of decision"}
 
 
 @dataclass(frozen=True)

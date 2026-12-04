@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['llm used for the majority of extractions instead of regex', 'regex applied to free-form variable text without pattern', 'extraction performed without text cleaning of markers and artifacts', 'extractions emitted without confidence scoring', 'all items sent to the llm validator instead of only edge cases', 'low confidence flags ignored and items emitted as is'])
     review = m.review_regex_vs_llm_structured_text_code(code)
     assert set(review.anti_patterns) == {'no_confidence', 'all_to_llm', 'ignored_flags', 'regex_for_freeform', 'no_cleaning', 'llm_for_majority'}
+
+
+def test_regex_vs_llm_structured_text_patterns_decision_framework_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_decision_framework_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_decision_framework_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_regex_parsing_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_regex_parsing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_regex_parsing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_text_cleaning_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_text_cleaning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_text_cleaning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_confidence_scoring_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_confidence_scoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_confidence_scoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_llm_validation_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_llm_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_llm_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_cost_optimization_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_cost_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_cost_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_anti_llm_for_majority_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_anti_llm_for_majority_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_anti_llm_for_majority_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_anti_regex_for_freeform_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_anti_regex_for_freeform_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_anti_regex_for_freeform_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_anti_no_cleaning_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_anti_no_cleaning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_anti_no_cleaning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_anti_no_confidence_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_anti_no_confidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_anti_no_confidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_anti_all_to_llm_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_anti_all_to_llm_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_anti_all_to_llm_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regex_vs_llm_structured_text_patterns_anti_ignored_flags_decision():
+    import capri_runtime.regex_vs_llm_structured_text_patterns as m
+    r1 = m.regex_vs_llm_structured_text_patterns_anti_ignored_flags_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regex_vs_llm_structured_text_patterns_anti_ignored_flags_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

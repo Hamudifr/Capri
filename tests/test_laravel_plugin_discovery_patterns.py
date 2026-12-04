@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_laravel_plugin_discovery_patterns_search_filters_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_search_filters_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_search_filters_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_package_evaluation_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_package_evaluation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_package_evaluation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_compatibility_check_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_compatibility_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_compatibility_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_health_assessment_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_health_assessment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_health_assessment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_vendor_review_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_vendor_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_vendor_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_selection_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_anti_health_unchecked_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_anti_health_unchecked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_anti_health_unchecked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_anti_compatibility_ignored_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_anti_compatibility_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_anti_compatibility_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_anti_vendor_risk_ignored_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_anti_vendor_risk_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_anti_vendor_risk_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_anti_stale_details_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_anti_stale_details_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_anti_stale_details_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_anti_generic_search_only_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_anti_generic_search_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_anti_generic_search_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_plugin_discovery_patterns_anti_details_skipped_decision():
+    import capri_runtime.laravel_plugin_discovery_patterns as m
+    r1 = m.laravel_plugin_discovery_patterns_anti_details_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_plugin_discovery_patterns_anti_details_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

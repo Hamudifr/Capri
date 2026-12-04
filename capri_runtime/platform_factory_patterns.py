@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PlatformFactoryReview", "review_platform_factory_code", "format_review",
-]
+"platform_factory_patterns_workflow_decision", "platform_factory_patterns_freeze_gate_decision", "platform_factory_patterns_verify_gate_decision", "platform_factory_patterns_security_decision", "platform_factory_patterns_hooks_decision", "platform_factory_patterns_authorization_decision", "platform_factory_patterns_anti_build_before_freeze_decision", "platform_factory_patterns_anti_skip_verify_decision", "platform_factory_patterns_anti_unreviewed_plugins_decision", "platform_factory_patterns_anti_ambiguity_bypass_decision", "platform_factory_patterns_anti_secrets_in_inputs_decision", "platform_factory_patterns_anti_unreviewed_hook_config_decision", "platform_factory_patterns_anti_hand_edited_lock_decision", "platform_factory_patterns_anti_unauthorized_launch_decision", "platform_factory_patterns_anti_no_dry_run_decision", ]
 
 AREA_WORKFLOW = "workflow"
 AREA_FREEZE = "freeze_gate"
@@ -161,6 +161,200 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def platform_factory_patterns_workflow_decision(ok: bool) -> dict:
+    """Decide the workflow decision.
+
+    Grounded in the platform_factory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"workflow": True, "reason": "Run the pf workflow in order: detect, plan, freeze, build, verify, run"}
+    return {"workflow": False, "reason": "the workflow idiom is not satisfied"}
+def platform_factory_patterns_freeze_gate_decision(ok: bool) -> dict:
+    """Decide the freeze_gate decision.
+
+    Grounded in the platform_factory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"freeze_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"freeze_gate": True, "reason": "Freeze dependencies before building after any manifest change"}
+    return {"freeze_gate": False, "reason": "the freeze_gate idiom is not satisfied"}
+def platform_factory_patterns_verify_gate_decision(ok: bool) -> dict:
+    """Decide the verify_gate decision.
+
+    Grounded in the platform_factory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verify_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verify_gate": True, "reason": "Treat pf verify as the release gate"}
+    return {"verify_gate": False, "reason": "the verify_gate idiom is not satisfied"}
+def platform_factory_patterns_security_decision(ok: bool) -> dict:
+    """Decide the security decision.
+
+    Grounded in the platform_factory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security": True, "reason": "Never add secrets to build inputs"}
+    return {"security": False, "reason": "the security idiom is not satisfied"}
+def platform_factory_patterns_hooks_decision(ok: bool) -> dict:
+    """Decide the hooks decision.
+
+    Grounded in the platform_factory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hooks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hooks": True, "reason": "Run callbacks only from an explicitly reviewed config file"}
+    return {"hooks": False, "reason": "the hooks idiom is not satisfied"}
+def platform_factory_patterns_authorization_decision(ok: bool) -> dict:
+    """Decide the authorization decision.
+
+    Grounded in the platform_factory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authorization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authorization": True, "reason": "Confirm target, image reference, and effects before outward-facing actions"}
+    return {"authorization": False, "reason": "the authorization idiom is not satisfied"}
+def platform_factory_patterns_anti_build_before_freeze_decision(clean: bool) -> dict:
+    """Decide the platform_factory_patterns anti-build_before_freeze decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Building after a manifest change without freezing first"}
+    return {"clean": False, "reason": "anti-pattern present: Building after a manifest change without freezing first"}
+def platform_factory_patterns_anti_skip_verify_decision(clean: bool) -> dict:
+    """Decide the platform_factory_patterns anti-skip_verify decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Shipping an image without the pf verify gate"}
+    return {"clean": False, "reason": "anti-pattern present: Shipping an image without the pf verify gate"}
+def platform_factory_patterns_anti_unreviewed_plugins_decision(clean: bool) -> dict:
+    """Decide the platform_factory_patterns anti-unreviewed_plugins decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running directory detection with unreviewed plugins"}
+    return {"clean": False, "reason": "anti-pattern present: Running directory detection with unreviewed plugins"}
+def platform_factory_patterns_anti_ambiguity_bypass_decision(clean: bool) -> dict:
+    """Decide the platform_factory_patterns anti-ambiguity_bypass decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Silencing detect ambiguity without confirming the ecosystem"}
+    return {"clean": False, "reason": "anti-pattern present: Silencing detect ambiguity without confirming the ecosystem"}
+def platform_factory_patterns_anti_secrets_in_inputs_decision(clean: bool) -> dict:
+    """Decide the platform_factory_patterns anti-secrets_in_inputs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Adding secrets to build inputs"}
+    return {"clean": False, "reason": "anti-pattern present: Adding secrets to build inputs"}
+def platform_factory_patterns_anti_unreviewed_hook_config_decision(clean: bool) -> dict:
+    """Decide the platform_factory_patterns anti-unreviewed_hook_config decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running with an unreviewed hook configuration file"}
+    return {"clean": False, "reason": "anti-pattern present: Running with an unreviewed hook configuration file"}
+def platform_factory_patterns_anti_hand_edited_lock_decision(clean: bool) -> dict:
+    """Decide the platform_factory_patterns anti-hand_edited_lock decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hand-editing the freeze lock instead of re-running pf project freeze"}
+    return {"clean": False, "reason": "anti-pattern present: Hand-editing the freeze lock instead of re-running pf project freeze"}
+def platform_factory_patterns_anti_unauthorized_launch_decision(clean: bool) -> dict:
+    """Decide the platform_factory_patterns anti-unauthorized_launch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Publishing, deploying, or launching outside the user's authorization"}
+    return {"clean": False, "reason": "anti-pattern present: Publishing, deploying, or launching outside the user's authorization"}
+def platform_factory_patterns_anti_no_dry_run_decision(clean: bool) -> dict:
+    """Decide the platform_factory_patterns anti-no_dry_run decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mutating without a dry run where available"}
+    return {"clean": False, "reason": "anti-pattern present: Mutating without a dry run where available"}
 
 
 @dataclass(frozen=True)

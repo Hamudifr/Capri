@@ -36,7 +36,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "IOSReview", "review_ios_code", "format_review",
-]
+"cisco_ios_patterns_mode_reference_decision", "cisco_ios_patterns_read_only_collection_decision", "cisco_ios_patterns_wildcard_masks_decision", "cisco_ios_patterns_acl_placement_decision", "cisco_ios_patterns_interface_hygiene_decision", "cisco_ios_patterns_change_window_verification_decision", "cisco_ios_patterns_anti_save_before_validation_decision", "cisco_ios_patterns_anti_subnet_mask_as_wildcard_decision", "cisco_ios_patterns_anti_wrong_acl_direction_decision", "cisco_ios_patterns_anti_disable_acl_troubleshoot_decision", "cisco_ios_patterns_anti_paste_full_config_decision", "cisco_ios_patterns_area_classify_decision", ]
 
 AREA_MODES = "mode_reference"
 AREA_READONLY = "read_only_collection"
@@ -144,6 +144,163 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def cisco_ios_patterns_mode_reference_decision(ok: bool) -> dict:
+    """Decide the mode_reference decision.
+
+    Grounded in the cisco_ios_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mode_reference": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mode_reference": True, "reason": "Treat running-config as active memory; validate before copy running-config startup-config"}
+    return {"mode_reference": False, "reason": "the mode_reference idiom is not satisfied"}
+def cisco_ios_patterns_read_only_collection_decision(ok: bool) -> dict:
+    """Decide the read_only_collection decision.
+
+    Grounded in the cisco_ios_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"read_only_collection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"read_only_collection": True, "reason": "Collect the specific section needed instead of dumping full config; prefer read-only show commands"}
+    return {"read_only_collection": False, "reason": "the read_only_collection idiom is not satisfied"}
+def cisco_ios_patterns_wildcard_masks_decision(ok: bool) -> dict:
+    """Decide the wildcard_masks decision.
+
+    Grounded in the cisco_ios_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"wildcard_masks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"wildcard_masks": True, "reason": "Review wildcard masks before deployment; a subnet mask as a wildcard matches far more traffic than intended"}
+    return {"wildcard_masks": False, "reason": "the wildcard_masks idiom is not satisfied"}
+def cisco_ios_patterns_acl_placement_decision(ok: bool) -> dict:
+    """Decide the acl_placement decision.
+
+    Grounded in the cisco_ios_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"acl_placement": bool, "reason": str}``.
+    """
+    if ok:
+        return {"acl_placement": True, "reason": "Confirm in/out direction, explicit permits, hit counters from a safe test source, and a rollback path"}
+    return {"acl_placement": False, "reason": "the acl_placement idiom is not satisfied"}
+def cisco_ios_patterns_interface_hygiene_decision(ok: bool) -> dict:
+    """Decide the interface_hygiene decision.
+
+    Grounded in the cisco_ios_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"interface_hygiene": bool, "reason": str}``.
+    """
+    if ok:
+        return {"interface_hygiene": True, "reason": "Use clear descriptions, explicit switchport mode, and documented native VLANs"}
+    return {"interface_hygiene": False, "reason": "the interface_hygiene idiom is not satisfied"}
+def cisco_ios_patterns_change_window_verification_decision(ok: bool) -> dict:
+    """Decide the change_window_verification decision.
+
+    Grounded in the cisco_ios_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"change_window_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"change_window_verification": True, "reason": "Re-read state, compare to baseline, and save only after post-change validation passes"}
+    return {"change_window_verification": False, "reason": "the change_window_verification idiom is not satisfied"}
+def cisco_ios_patterns_anti_save_before_validation_decision(clean: bool) -> dict:
+    """Decide the cisco_ios_patterns anti-save_before_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: saving configuration before post-change checks pass"}
+    return {"clean": False, "reason": "anti-pattern present: saving configuration before post-change checks pass"}
+def cisco_ios_patterns_anti_subnet_mask_as_wildcard_decision(clean: bool) -> dict:
+    """Decide the cisco_ios_patterns anti-subnet_mask_as_wildcard decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: subnet mask used where IOS expects a wildcard mask"}
+    return {"clean": False, "reason": "anti-pattern present: subnet mask used where IOS expects a wildcard mask"}
+def cisco_ios_patterns_anti_wrong_acl_direction_decision(clean: bool) -> dict:
+    """Decide the cisco_ios_patterns anti-wrong_acl_direction decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ACL applied to the wrong interface direction"}
+    return {"clean": False, "reason": "anti-pattern present: ACL applied to the wrong interface direction"}
+def cisco_ios_patterns_anti_disable_acl_troubleshoot_decision(clean: bool) -> dict:
+    """Decide the cisco_ios_patterns anti-disable_acl_troubleshoot decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: troubleshooting by disabling ACLs/route policies/authentication"}
+    return {"clean": False, "reason": "anti-pattern present: troubleshooting by disabling ACLs/route policies/authentication"}
+def cisco_ios_patterns_anti_paste_full_config_decision(clean: bool) -> dict:
+    """Decide the cisco_ios_patterns anti-paste_full_config decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: pasting full configs into public tools without sanitizing"}
+    return {"clean": False, "reason": "anti-pattern present: pasting full configs into public tools without sanitizing"}
+def cisco_ios_patterns_area_classify_decision(concern: str) -> dict:
+    """Decide the cisco_ios_patterns area_classify decision.
+
+    Args:
+        concern: input to the area_classify machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    area = classify_pattern_area(concern)
+    return {"area": area, "reason": f"classified into {area}"}
 
 
 @dataclass(frozen=True)

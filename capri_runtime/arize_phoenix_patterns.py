@@ -175,14 +175,14 @@ def trace_kind_decision(op: str) -> str:
     """
     o = str(op or "").strip().lower()
     if "retriev" in o:
-        return "retrieval"
+        return {"trace_kind": "retrieval", "reason": "Decide the Phoenix trace operation kind."}
     if "embed" in o:
-        return "embedding"
+        return {"trace_kind": "embedding", "reason": "Decide the Phoenix trace operation kind."}
     if "agent" in o:
-        return "agent_action"
+        return {"trace_kind": "agent_action", "reason": "Decide the Phoenix trace operation kind."}
     if "tool" in o:
-        return "tool_call"
-    return "llm_call"
+        return {"trace_kind": "tool_call", "reason": "Decide the Phoenix trace operation kind."}
+    return {"trace_kind": "llm_call", "reason": "Decide the Phoenix trace operation kind."}
 
 
 def eval_kind_decision(kind: str) -> str:
@@ -198,8 +198,8 @@ def eval_kind_decision(kind: str) -> str:
     """
     k = str(kind or "").strip().lower()
     if "retriev" in k:
-        return "retrieval"
-    return "response"
+        return {"eval_kind": "retrieval", "reason": "Decide the Phoenix eval kind."}
+    return {"eval_kind": "response", "reason": "Decide the Phoenix eval kind."}
 
 
 def dataset_version_decision(versioned: bool) -> Dict[str, object]:

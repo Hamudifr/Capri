@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ArticleWritingReview", "review_article_writing_code", "format_review",
-]
+"article_writing_patterns_voice_handling_decision", "article_writing_patterns_structure_planning_decision", "article_writing_patterns_proof_and_evidence_decision", "article_writing_patterns_section_writing_decision", "article_writing_patterns_quality_gate_decision", "article_writing_patterns_format_medium_decision", "article_writing_patterns_anti_explanation_before_example_decision", "article_writing_patterns_anti_adjectives_over_proof_decision", "article_writing_patterns_anti_banned_hype_phrases_decision", "article_writing_patterns_anti_fake_vulnerability_arc_decision", "article_writing_patterns_anti_engagement_juice_question_decision", "article_writing_patterns_anti_bio_padding_decision", "article_writing_patterns_anti_throat_clearing_decision", ]
 
 AREA_VOICE = "voice_handling"
 AREA_STRUCTURE = "structure_planning"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def article_writing_patterns_voice_handling_decision(ok: bool) -> dict:
+    """Decide the voice_handling decision.
+
+    Grounded in the article_writing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"voice_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"voice_handling": True, "reason": "Reuse the confirmed VOICE PROFILE; do not run a second style pass"}
+    return {"voice_handling": False, "reason": "the voice_handling idiom is not satisfied"}
+def article_writing_patterns_structure_planning_decision(ok: bool) -> dict:
+    """Decide the structure_planning decision.
+
+    Grounded in the article_writing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"structure_planning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"structure_planning": True, "reason": "Build a hard outline with one job per section before drafting"}
+    return {"structure_planning": False, "reason": "the structure_planning idiom is not satisfied"}
+def article_writing_patterns_proof_and_evidence_decision(ok: bool) -> dict:
+    """Decide the proof_and_evidence decision.
+
+    Grounded in the article_writing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"proof_and_evidence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"proof_and_evidence": True, "reason": "Lead with the concrete thing and use proof instead of adjectives"}
+    return {"proof_and_evidence": False, "reason": "the proof_and_evidence idiom is not satisfied"}
+def article_writing_patterns_section_writing_decision(ok: bool) -> dict:
+    """Decide the section_writing decision.
+
+    Grounded in the article_writing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"section_writing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"section_writing": True, "reason": "Explain after the example and cut anything templated"}
+    return {"section_writing": False, "reason": "the section_writing idiom is not satisfied"}
+def article_writing_patterns_quality_gate_decision(ok: bool) -> dict:
+    """Decide the quality_gate decision.
+
+    Grounded in the article_writing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"quality_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"quality_gate": True, "reason": "Gate on sourced claims, banned phrases, and voice match before delivery"}
+    return {"quality_gate": False, "reason": "the quality_gate idiom is not satisfied"}
+def article_writing_patterns_format_medium_decision(ok: bool) -> dict:
+    """Decide the format_medium decision.
+
+    Grounded in the article_writing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"format_medium": bool, "reason": str}``.
+    """
+    if ok:
+        return {"format_medium": True, "reason": "Match the format to the medium without front-loading filler"}
+    return {"format_medium": False, "reason": "the format_medium idiom is not satisfied"}
+def article_writing_patterns_anti_explanation_before_example_decision(clean: bool) -> dict:
+    """Decide the article_writing_patterns anti-explanation_before_example decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Explaining concepts before showing the concrete example or artifact"}
+    return {"clean": False, "reason": "anti-pattern present: Explaining concepts before showing the concrete example or artifact"}
+def article_writing_patterns_anti_adjectives_over_proof_decision(clean: bool) -> dict:
+    """Decide the article_writing_patterns anti-adjectives_over_proof decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using adjectives and superlatives instead of proof and numbers"}
+    return {"clean": False, "reason": "anti-pattern present: Using adjectives and superlatives instead of proof and numbers"}
+def article_writing_patterns_anti_banned_hype_phrases_decision(clean: bool) -> dict:
+    """Decide the article_writing_patterns anti-banned_hype_phrases decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Keeping banned hype phrases like 'game-changer' or 'cutting-edge'"}
+    return {"clean": False, "reason": "anti-pattern present: Keeping banned hype phrases like 'game-changer' or 'cutting-edge'"}
+def article_writing_patterns_anti_fake_vulnerability_arc_decision(clean: bool) -> dict:
+    """Decide the article_writing_patterns anti-fake_vulnerability_arc decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Inventing a fake vulnerability arc to manufacture stakes"}
+    return {"clean": False, "reason": "anti-pattern present: Inventing a fake vulnerability arc to manufacture stakes"}
+def article_writing_patterns_anti_engagement_juice_question_decision(clean: bool) -> dict:
+    """Decide the article_writing_patterns anti-engagement_juice_question decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Adding a closing question only to juice engagement"}
+    return {"clean": False, "reason": "anti-pattern present: Adding a closing question only to juice engagement"}
+def article_writing_patterns_anti_bio_padding_decision(clean: bool) -> dict:
+    """Decide the article_writing_patterns anti-bio_padding decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Bio or credential padding that does not move the argument"}
+    return {"clean": False, "reason": "anti-pattern present: Bio or credential padding that does not move the argument"}
+def article_writing_patterns_anti_throat_clearing_decision(clean: bool) -> dict:
+    """Decide the article_writing_patterns anti-throat_clearing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Generic AI throat-clearing that delays the point"}
+    return {"clean": False, "reason": "anti-pattern present: Generic AI throat-clearing that delays the point"}
 
 
 @dataclass(frozen=True)

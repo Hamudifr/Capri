@@ -16,7 +16,7 @@ __all__ = [
     "AREA_FALLBACK", "AREA_RECOVERY",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TerminalOpenerReview", "review_terminal_opener_code", "format_review",
-]
+"terminal_opener_patterns_launch_plan_decision", "terminal_opener_patterns_shell_free_spawn_decision", "terminal_opener_patterns_dry_run_json_decision", "terminal_opener_patterns_capability_detect_decision", "terminal_opener_patterns_detached_fallback_decision", "terminal_opener_patterns_recovery_mode_decision", "terminal_opener_patterns_anti_shell_interpolation_launch_decision", "terminal_opener_patterns_anti_launch_without_review_decision", "terminal_opener_patterns_anti_env_filter_assumed_decision", "terminal_opener_patterns_anti_unsupported_terminal_exec_decision", "terminal_opener_patterns_anti_mux_failure_ignored_decision", "terminal_opener_patterns_anti_plan_skipped_decision", ]
 
 AREA_PLAN = "launch_plan"
 AREA_SPAWN = "shell_free_spawn"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def terminal_opener_patterns_launch_plan_decision(ok: bool) -> dict:
+    """Decide the launch_plan decision.
+
+    Grounded in the terminal_opener_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"launch_plan": bool, "reason": str}``.
+    """
+    if ok:
+        return {"launch_plan": True, "reason": "Preserve the executable and arguments as separate entries in a reusable launch plan"}
+    return {"launch_plan": False, "reason": "the launch_plan idiom is not satisfied"}
+def terminal_opener_patterns_shell_free_spawn_decision(ok: bool) -> dict:
+    """Decide the shell_free_spawn decision.
+
+    Grounded in the terminal_opener_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"shell_free_spawn": bool, "reason": str}``.
+    """
+    if ok:
+        return {"shell_free_spawn": True, "reason": "Spawn with shell: false and never interpolate a shell command string"}
+    return {"shell_free_spawn": False, "reason": "the shell_free_spawn idiom is not satisfied"}
+def terminal_opener_patterns_dry_run_json_decision(ok: bool) -> dict:
+    """Decide the dry_run_json decision.
+
+    Grounded in the terminal_opener_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dry_run_json": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dry_run_json": True, "reason": "Inspect the exact plan with dry-run JSON before opening anything"}
+    return {"dry_run_json": False, "reason": "the dry_run_json idiom is not satisfied"}
+def terminal_opener_patterns_capability_detect_decision(ok: bool) -> dict:
+    """Decide the capability_detect decision.
+
+    Grounded in the terminal_opener_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"capability_detect": bool, "reason": str}``.
+    """
+    if ok:
+        return {"capability_detect": True, "reason": "Probe terminal availability and follow the returned action"}
+    return {"capability_detect": False, "reason": "the capability_detect idiom is not satisfied"}
+def terminal_opener_patterns_detached_fallback_decision(ok: bool) -> dict:
+    """Decide the detached_fallback decision.
+
+    Grounded in the terminal_opener_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"detached_fallback": bool, "reason": str}``.
+    """
+    if ok:
+        return {"detached_fallback": True, "reason": "Fall back to a detached start process when the mux is unavailable"}
+    return {"detached_fallback": False, "reason": "the detached_fallback idiom is not satisfied"}
+def terminal_opener_patterns_recovery_mode_decision(ok: bool) -> dict:
+    """Decide the recovery_mode decision.
+
+    Grounded in the terminal_opener_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"recovery_mode": bool, "reason": str}``.
+    """
+    if ok:
+        return {"recovery_mode": True, "reason": "Use standalone recovery mode when user config or mux state interferes"}
+    return {"recovery_mode": False, "reason": "the recovery_mode idiom is not satisfied"}
+def terminal_opener_patterns_anti_shell_interpolation_launch_decision(clean: bool) -> dict:
+    """Decide the terminal_opener_patterns anti-shell_interpolation_launch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A shell command string is interpolated instead of a shell-free spawn"}
+    return {"clean": False, "reason": "anti-pattern present: A shell command string is interpolated instead of a shell-free spawn"}
+def terminal_opener_patterns_anti_launch_without_review_decision(clean: bool) -> dict:
+    """Decide the terminal_opener_patterns anti-launch_without_review decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A real window is launched without the argv being reviewed"}
+    return {"clean": False, "reason": "anti-pattern present: A real window is launched without the argv being reviewed"}
+def terminal_opener_patterns_anti_env_filter_assumed_decision(clean: bool) -> dict:
+    """Decide the terminal_opener_patterns anti-env_filter_assumed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The launcher's environment filtering is assumed when it does not filter"}
+    return {"clean": False, "reason": "anti-pattern present: The launcher's environment filtering is assumed when it does not filter"}
+def terminal_opener_patterns_anti_unsupported_terminal_exec_decision(clean: bool) -> dict:
+    """Decide the terminal_opener_patterns anti-unsupported_terminal_exec decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An unsupported terminal adapter is executed instead of planned"}
+    return {"clean": False, "reason": "anti-pattern present: An unsupported terminal adapter is executed instead of planned"}
+def terminal_opener_patterns_anti_mux_failure_ignored_decision(clean: bool) -> dict:
+    """Decide the terminal_opener_patterns anti-mux_failure_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The mux failure is ignored without diagnosing why the mux path failed"}
+    return {"clean": False, "reason": "anti-pattern present: The mux failure is ignored without diagnosing why the mux path failed"}
+def terminal_opener_patterns_anti_plan_skipped_decision(clean: bool) -> dict:
+    """Decide the terminal_opener_patterns anti-plan_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The dry-run plan and inspection are skipped before launch"}
+    return {"clean": False, "reason": "anti-pattern present: The dry-run plan and inspection are skipped before launch"}
 
 
 @dataclass(frozen=True)

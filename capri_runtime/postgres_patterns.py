@@ -35,7 +35,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PostgresReview", "review_postgres_code", "format_review",
-]
+"postgres_patterns_query_optimization_decision", "postgres_patterns_schema_design_decision", "postgres_patterns_indexing_decision", "postgres_patterns_row_level_security_decision", "postgres_patterns_connection_pooling_decision", "postgres_patterns_configuration_decision", "postgres_patterns_anti_unindexed_fk_decision", "postgres_patterns_anti_varchar_strings_decision", "postgres_patterns_anti_timestamp_no_tz_decision", "postgres_patterns_anti_float_money_decision", "postgres_patterns_anti_offset_pagination_decision", "postgres_patterns_anti_missing_rls_decision", "postgres_patterns_anti_missing_statement_timeout_decision", ]
 
 AREA_QUERY = "query_optimization"
 AREA_SCHEMA = "schema_design"
@@ -148,6 +148,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def postgres_patterns_query_optimization_decision(ok: bool) -> dict:
+    """Decide the query_optimization decision.
+
+    Grounded in the postgres_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"query_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"query_optimization": True, "reason": "Use cursor pagination over OFFSET, UPSERT with ON CONFLICT, and FOR UPDATE SKIP LOCKED for queue processing"}
+    return {"query_optimization": False, "reason": "the query_optimization idiom is not satisfied"}
+def postgres_patterns_schema_design_decision(ok: bool) -> dict:
+    """Decide the schema_design decision.
+
+    Grounded in the postgres_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"schema_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"schema_design": True, "reason": "Use bigint IDs, text strings, timestamptz timestamps, numeric(10,2) money, and boolean flags"}
+    return {"schema_design": False, "reason": "the schema_design idiom is not satisfied"}
+def postgres_patterns_indexing_decision(ok: bool) -> dict:
+    """Decide the indexing decision.
+
+    Grounded in the postgres_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"indexing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"indexing": True, "reason": "Match the index to the query pattern: B-tree for equality/range, composite for mixed, GIN for jsonb, BRIN for time series"}
+    return {"indexing": False, "reason": "the indexing idiom is not satisfied"}
+def postgres_patterns_row_level_security_decision(ok: bool) -> dict:
+    """Decide the row_level_security decision.
+
+    Grounded in the postgres_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"row_level_security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"row_level_security": True, "reason": "Define RLS policies and wrap auth.uid() in a SELECT"}
+    return {"row_level_security": False, "reason": "the row_level_security idiom is not satisfied"}
+def postgres_patterns_connection_pooling_decision(ok: bool) -> dict:
+    """Decide the connection_pooling decision.
+
+    Grounded in the postgres_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"connection_pooling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"connection_pooling": True, "reason": "Cap connection limits to fit RAM and use a pooler for high concurrency"}
+    return {"connection_pooling": False, "reason": "the connection_pooling idiom is not satisfied"}
+def postgres_patterns_configuration_decision(ok: bool) -> dict:
+    """Decide the configuration decision.
+
+    Grounded in the postgres_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"configuration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"configuration": True, "reason": "Set work_mem, statement/idle timeouts, enable pg_stat_statements, and revoke schema public from public"}
+    return {"configuration": False, "reason": "the configuration idiom is not satisfied"}
+def postgres_patterns_anti_unindexed_fk_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns anti-unindexed_fk decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: foreign key column without a matching index"}
+    return {"clean": False, "reason": "anti-pattern present: foreign key column without a matching index"}
+def postgres_patterns_anti_varchar_strings_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns anti-varchar_strings decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using varchar(n) instead of text for strings"}
+    return {"clean": False, "reason": "anti-pattern present: using varchar(n) instead of text for strings"}
+def postgres_patterns_anti_timestamp_no_tz_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns anti-timestamp_no_tz decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using timestamp without time zone instead of timestamptz"}
+    return {"clean": False, "reason": "anti-pattern present: using timestamp without time zone instead of timestamptz"}
+def postgres_patterns_anti_float_money_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns anti-float_money decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using float/real for money instead of numeric"}
+    return {"clean": False, "reason": "anti-pattern present: using float/real for money instead of numeric"}
+def postgres_patterns_anti_offset_pagination_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns anti-offset_pagination decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using OFFSET pagination instead of cursor pagination"}
+    return {"clean": False, "reason": "anti-pattern present: using OFFSET pagination instead of cursor pagination"}
+def postgres_patterns_anti_missing_rls_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns anti-missing_rls decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: table created without a Row Level Security policy"}
+    return {"clean": False, "reason": "anti-pattern present: table created without a Row Level Security policy"}
+def postgres_patterns_anti_missing_statement_timeout_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns anti-missing_statement_timeout decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ALTER SYSTEM SET without a statement_timeout"}
+    return {"clean": False, "reason": "anti-pattern present: ALTER SYSTEM SET without a statement_timeout"}
 
 
 @dataclass(frozen=True)

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Customs Trade Compliance Review" in text
     assert review.area in text
     assert "no_prior_disclosure" in text
+
+
+def test_customs_trade_compliance_patterns_tariff_classification_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_tariff_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_tariff_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_entry_documentation_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_entry_documentation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_entry_documentation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_incoterms_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_incoterms_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_incoterms_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_duty_optimization_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_duty_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_duty_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_party_screening_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_party_screening_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_party_screening_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_penalty_mitigation_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_penalty_mitigation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_penalty_mitigation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_anti_guessing_classification_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_anti_guessing_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_anti_guessing_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_anti_skipping_documentation_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_anti_skipping_documentation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_anti_skipping_documentation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_anti_wrong_incoterm_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_anti_wrong_incoterm_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_anti_wrong_incoterm_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_anti_unclaimed_fta_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_anti_unclaimed_fta_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_anti_unclaimed_fta_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_anti_unscreened_party_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_anti_unscreened_party_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_anti_unscreened_party_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customs_trade_compliance_patterns_anti_no_prior_disclosure_decision():
+    import capri_runtime.customs_trade_compliance_patterns as m
+    r1 = m.customs_trade_compliance_patterns_anti_no_prior_disclosure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customs_trade_compliance_patterns_anti_no_prior_disclosure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

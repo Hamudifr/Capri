@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_inherit_legacy_style_patterns_mode_detection_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_mode_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_mode_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_scale_measurement_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_scale_measurement_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_scale_measurement_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_dimension_scan_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_dimension_scan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_dimension_scan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_conflict_grilling_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_conflict_grilling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_conflict_grilling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_rules_generation_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_rules_generation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_rules_generation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_enforcement_hook_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_enforcement_hook_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_enforcement_hook_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_anti_scale_skipped_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_anti_scale_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_anti_scale_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_anti_questions_stacked_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_anti_questions_stacked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_anti_questions_stacked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_anti_rules_overwritten_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_anti_rules_overwritten_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_anti_rules_overwritten_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_anti_hard_hook_default_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_anti_hard_hook_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_anti_hard_hook_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_anti_stack_quality_judged_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_anti_stack_quality_judged_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_anti_stack_quality_judged_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inherit_legacy_style_patterns_anti_bugs_copied_decision():
+    import capri_runtime.inherit_legacy_style_patterns as m
+    r1 = m.inherit_legacy_style_patterns_anti_bugs_copied_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inherit_legacy_style_patterns_anti_bugs_copied_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

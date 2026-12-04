@@ -182,12 +182,12 @@ def node_kind_decision(text: str) -> str:
     """
     t = str(text or "").strip().lower()
     if "episode" in t or "ingested" in t or "raw data" in t or "source data" in t:
-        return "episodic"
+        return {"node_kind": "episodic", "reason": "Decide the Graphiti node kind for a graph element."}
     if "community" in t or "cluster" in t or "group" in t:
-        return "community"
+        return {"node_kind": "community", "reason": "Decide the Graphiti node kind for a graph element."}
     if "saga" in t or "narrative" in t or "multi-step" in t or "multi step" in t:
-        return "saga"
-    return "entity"
+        return {"node_kind": "saga", "reason": "Decide the Graphiti node kind for a graph element."}
+    return {"node_kind": "entity", "reason": "Decide the Graphiti node kind for a graph element."}
 
 
 def edge_validity_decision(fact: str, valid_at: Optional[str] = None, invalid_at: Optional[str] = None) -> Dict[str, object]:
@@ -230,8 +230,8 @@ def temporal_query_decision(query: str) -> str:
     temporal_markers = ("when", "what was", "what did", "history", "before", "used to",
                         "as of", "in 20", "last year", "previously", "was true", "prior to")
     if any(k in q for k in temporal_markers):
-        return "temporal"
-    return "current"
+        return {"temporal_query": "temporal", "reason": "Decide whether a query is temporal (historical) or current-state."}
+    return {"temporal_query": "current", "reason": "Decide whether a query is temporal (historical) or current-state."}
 
 
 def retrieval_reranker_decision(methods: List[str]) -> Dict[str, object]:
@@ -452,10 +452,10 @@ def search_method_decision(method: str) -> str:
     """
     m = str(method or "").strip().lower()
     if "bfs" in m or "breadth" in m:
-        return "bfs"
+        return {"search_method": "bfs", "reason": "Decide the Graphiti search-method."}
     if "cosine" in m or "similarity" in m:
-        return "cosine_similarity"
-    return "default"
+        return {"search_method": "cosine_similarity", "reason": "Decide the Graphiti search-method."}
+    return {"search_method": "default", "reason": "Decide the Graphiti search-method."}
 
 
 def min_score_decision(min_score: float, default: float = 0.0) -> Dict[str, object]:
@@ -494,14 +494,14 @@ def edge_kind_decision(kind: str) -> str:
     """
     k = str(kind or "").strip().lower()
     if "community" in k:
-        return "community"
+        return {"edge_kind": "community", "reason": "Decide the Graphiti edge kind."}
     if "episodic" in k and "next" not in k:
-        return "episodic"
+        return {"edge_kind": "episodic", "reason": "Decide the Graphiti edge kind."}
     if "has_episode" in k or "has episode" in k:
-        return "has_episode"
+        return {"edge_kind": "has_episode", "reason": "Decide the Graphiti edge kind."}
     if "next" in k:
-        return "next_episode"
-    return "other"
+        return {"edge_kind": "next_episode", "reason": "Decide the Graphiti edge kind."}
+    return {"edge_kind": "other", "reason": "Decide the Graphiti edge kind."}
 
 
 def node_label_decision(labels: str) -> Dict[str, object]:

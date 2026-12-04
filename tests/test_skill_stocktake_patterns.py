@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_skill_stocktake_code("vague reason and bare reason")
     text = format_review(review)
     assert "vague_reason" in text
+
+
+def test_skill_stocktake_patterns_scan_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_scan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_scan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_evaluation_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_evaluation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_evaluation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_verdict_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_verdict_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_verdict_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_reason_quality_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_reason_quality_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_reason_quality_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_summary_table_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_summary_table_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_summary_table_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_consolidation_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_consolidation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_consolidation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_anti_skip_mtime_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_anti_skip_mtime_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_anti_skip_mtime_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_anti_blanket_verdict_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_anti_blanket_verdict_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_anti_blanket_verdict_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_anti_vague_reason_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_anti_vague_reason_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_anti_vague_reason_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_anti_no_overlap_check_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_anti_no_overlap_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_anti_no_overlap_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_anti_stale_references_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_anti_stale_references_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_anti_stale_references_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_anti_no_freshness_verify_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_anti_no_freshness_verify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_anti_no_freshness_verify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_anti_no_usage_frequency_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_anti_no_usage_frequency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_anti_no_usage_frequency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_stocktake_patterns_anti_origin_branching_decision():
+    import capri_runtime.skill_stocktake_patterns as m
+    r1 = m.skill_stocktake_patterns_anti_origin_branching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_stocktake_patterns_anti_origin_branching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

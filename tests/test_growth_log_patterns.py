@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_growth_log_patterns_entry_selection_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_entry_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_entry_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_failure_extraction_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_failure_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_failure_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_pattern_generalization_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_pattern_generalization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_pattern_generalization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_signal_naming_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_signal_naming_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_signal_naming_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_duplicate_merge_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_duplicate_merge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_duplicate_merge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_transferable_rule_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_transferable_rule_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_transferable_rule_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_anti_event_narration_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_anti_event_narration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_anti_event_narration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_anti_commit_copy_paste_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_anti_commit_copy_paste_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_anti_commit_copy_paste_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_anti_entry_per_commit_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_anti_entry_per_commit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_anti_entry_per_commit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_anti_transferable_missing_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_anti_transferable_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_anti_transferable_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_anti_duplicate_entries_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_anti_duplicate_entries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_anti_duplicate_entries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_growth_log_patterns_anti_shallow_entry_decision():
+    import capri_runtime.growth_log_patterns as m
+    r1 = m.growth_log_patterns_anti_shallow_entry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.growth_log_patterns_anti_shallow_entry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

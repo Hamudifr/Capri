@@ -31,7 +31,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HealthcareEvalHarnessReview", "review_healthcare_eval_harness_code",
     "format_review",
-]
+"healthcare_eval_harness_patterns_cdss_accuracy_decision", "healthcare_eval_harness_patterns_phi_exposure_decision", "healthcare_eval_harness_patterns_data_integrity_decision", "healthcare_eval_harness_patterns_clinical_workflow_decision", "healthcare_eval_harness_patterns_integration_decision", "healthcare_eval_harness_patterns_ci_gates_decision", "healthcare_eval_harness_patterns_anti_missing_critical_gate_decision", "healthcare_eval_harness_patterns_anti_no_bail_decision", "healthcare_eval_harness_patterns_anti_no_coverage_threshold_decision", "healthcare_eval_harness_patterns_anti_missing_test_category_decision", "healthcare_eval_harness_patterns_anti_pass_rate_below_threshold_decision", "healthcare_eval_harness_patterns_anti_no_ci_gate_decision", ]
 
 AREA_CDSS = "cdss_accuracy"
 AREA_PHI = "phi_exposure"
@@ -139,6 +139,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def healthcare_eval_harness_patterns_cdss_accuracy_decision(ok: bool) -> dict:
+    """Decide the cdss_accuracy decision.
+
+    Grounded in the healthcare_eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cdss_accuracy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cdss_accuracy": True, "reason": "Run CDSS tests with --bail; a single failure blocks deployment"}
+    return {"cdss_accuracy": False, "reason": "the cdss_accuracy idiom is not satisfied"}
+def healthcare_eval_harness_patterns_phi_exposure_decision(ok: bool) -> dict:
+    """Decide the phi_exposure decision.
+
+    Grounded in the healthcare_eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"phi_exposure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"phi_exposure": True, "reason": "Run PHI-exposure tests with --bail; 100% required"}
+    return {"phi_exposure": False, "reason": "the phi_exposure idiom is not satisfied"}
+def healthcare_eval_harness_patterns_data_integrity_decision(ok: bool) -> dict:
+    """Decide the data_integrity decision.
+
+    Grounded in the healthcare_eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_integrity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_integrity": True, "reason": "Run data-integrity tests with --bail; 100% required"}
+    return {"data_integrity": False, "reason": "the data_integrity idiom is not satisfied"}
+def healthcare_eval_harness_patterns_clinical_workflow_decision(ok: bool) -> dict:
+    """Decide the clinical_workflow decision.
+
+    Grounded in the healthcare_eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"clinical_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"clinical_workflow": True, "reason": "Run clinical workflow tests and enforce a 95%+ pass rate"}
+    return {"clinical_workflow": False, "reason": "the clinical_workflow idiom is not satisfied"}
+def healthcare_eval_harness_patterns_integration_decision(ok: bool) -> dict:
+    """Decide the integration decision.
+
+    Grounded in the healthcare_eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"integration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"integration": True, "reason": "Run integration tests and enforce a 95%+ pass rate"}
+    return {"integration": False, "reason": "the integration idiom is not satisfied"}
+def healthcare_eval_harness_patterns_ci_gates_decision(ok: bool) -> dict:
+    """Decide the ci_gates decision.
+
+    Grounded in the healthcare_eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ci_gates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ci_gates": True, "reason": "Wire CRITICAL gates with --bail and coverage thresholds into CI"}
+    return {"ci_gates": False, "reason": "the ci_gates idiom is not satisfied"}
+def healthcare_eval_harness_patterns_anti_missing_critical_gate_decision(clean: bool) -> dict:
+    """Decide the healthcare_eval_harness_patterns anti-missing_critical_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: CRITICAL safety gate not enforced"}
+    return {"clean": False, "reason": "anti-pattern present: CRITICAL safety gate not enforced"}
+def healthcare_eval_harness_patterns_anti_no_bail_decision(clean: bool) -> dict:
+    """Decide the healthcare_eval_harness_patterns anti-no_bail decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: CRITICAL gate runs without --bail"}
+    return {"clean": False, "reason": "anti-pattern present: CRITICAL gate runs without --bail"}
+def healthcare_eval_harness_patterns_anti_no_coverage_threshold_decision(clean: bool) -> dict:
+    """Decide the healthcare_eval_harness_patterns anti-no_coverage_threshold decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: coverage run without a threshold"}
+    return {"clean": False, "reason": "anti-pattern present: coverage run without a threshold"}
+def healthcare_eval_harness_patterns_anti_missing_test_category_decision(clean: bool) -> dict:
+    """Decide the healthcare_eval_harness_patterns anti-missing_test_category decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: a required eval category has no test path"}
+    return {"clean": False, "reason": "anti-pattern present: a required eval category has no test path"}
+def healthcare_eval_harness_patterns_anti_pass_rate_below_threshold_decision(clean: bool) -> dict:
+    """Decide the healthcare_eval_harness_patterns anti-pass_rate_below_threshold decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: HIGH gate pass rate below the 95% threshold"}
+    return {"clean": False, "reason": "anti-pattern present: HIGH gate pass rate below the 95% threshold"}
+def healthcare_eval_harness_patterns_anti_no_ci_gate_decision(clean: bool) -> dict:
+    """Decide the healthcare_eval_harness_patterns anti-no_ci_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: healthcare deployment lacks a CI safety gate"}
+    return {"clean": False, "reason": "anti-pattern present: healthcare deployment lacks a CI safety gate"}
 
 
 @dataclass(frozen=True)

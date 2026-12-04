@@ -15,7 +15,7 @@ __all__ = [
     "AREA_PROOF", "AREA_GUARDRAILS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TerminalOpsReview", "review_terminal_ops_code", "format_review",
-]
+"terminal_ops_patterns_resolve_surface_decision", "terminal_ops_patterns_read_failing_first_decision", "terminal_ops_patterns_narrow_fix_decision", "terminal_ops_patterns_exact_status_report_decision", "terminal_ops_patterns_verification_proof_decision", "terminal_ops_patterns_destructive_avoidance_decision", "terminal_ops_patterns_anti_stale_memory_work_decision", "terminal_ops_patterns_anti_wide_fix_churn_decision", "terminal_ops_patterns_anti_destructive_git_decision", "terminal_ops_patterns_anti_claim_without_proof_decision", "terminal_ops_patterns_anti_push_claim_unverified_decision", "terminal_ops_patterns_anti_mode_ignored_decision", ]
 
 AREA_SURFACE = "resolve_surface"
 AREA_READ_FIRST = "read_failing_first"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def terminal_ops_patterns_resolve_surface_decision(ok: bool) -> dict:
+    """Decide the resolve_surface decision.
+
+    Grounded in the terminal_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resolve_surface": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resolve_surface": True, "reason": "Settle the repo path, branch, diff state, and requested mode before acting"}
+    return {"resolve_surface": False, "reason": "the resolve_surface idiom is not satisfied"}
+def terminal_ops_patterns_read_failing_first_decision(ok: bool) -> dict:
+    """Decide the read_failing_first decision.
+
+    Grounded in the terminal_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"read_failing_first": bool, "reason": str}``.
+    """
+    if ok:
+        return {"read_failing_first": True, "reason": "Inspect the failing error, file, test, and git state before changing anything"}
+    return {"read_failing_first": False, "reason": "the read_failing_first idiom is not satisfied"}
+def terminal_ops_patterns_narrow_fix_decision(ok: bool) -> dict:
+    """Decide the narrow_fix decision.
+
+    Grounded in the terminal_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"narrow_fix": bool, "reason": str}``.
+    """
+    if ok:
+        return {"narrow_fix": True, "reason": "Solve one dominant failure at a time with the smallest proving command"}
+    return {"narrow_fix": False, "reason": "the narrow_fix idiom is not satisfied"}
+def terminal_ops_patterns_exact_status_report_decision(ok: bool) -> dict:
+    """Decide the exact_status_report decision.
+
+    Grounded in the terminal_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"exact_status_report": bool, "reason": str}``.
+    """
+    if ok:
+        return {"exact_status_report": True, "reason": "Report with exact status words for each execution state"}
+    return {"exact_status_report": False, "reason": "the exact_status_report idiom is not satisfied"}
+def terminal_ops_patterns_verification_proof_decision(ok: bool) -> dict:
+    """Decide the verification_proof decision.
+
+    Grounded in the terminal_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verification_proof": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verification_proof": True, "reason": "Rerun the proving command and name it in the response"}
+    return {"verification_proof": False, "reason": "the verification_proof idiom is not satisfied"}
+def terminal_ops_patterns_destructive_avoidance_decision(ok: bool) -> dict:
+    """Decide the destructive_avoidance decision.
+
+    Grounded in the terminal_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"destructive_avoidance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"destructive_avoidance": True, "reason": "Stay read-only for audits and avoid destructive git commands"}
+    return {"destructive_avoidance": False, "reason": "the destructive_avoidance idiom is not satisfied"}
+def terminal_ops_patterns_anti_stale_memory_work_decision(clean: bool) -> dict:
+    """Decide the terminal_ops_patterns anti-stale_memory_work decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Work proceeds from stale memory instead of the live repo state"}
+    return {"clean": False, "reason": "anti-pattern present: Work proceeds from stale memory instead of the live repo state"}
+def terminal_ops_patterns_anti_wide_fix_churn_decision(clean: bool) -> dict:
+    """Decide the terminal_ops_patterns anti-wide_fix_churn decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A narrow fix is widened into repo-wide churn"}
+    return {"clean": False, "reason": "anti-pattern present: A narrow fix is widened into repo-wide churn"}
+def terminal_ops_patterns_anti_destructive_git_decision(clean: bool) -> dict:
+    """Decide the terminal_ops_patterns anti-destructive_git decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Destructive git commands are used without care"}
+    return {"clean": False, "reason": "anti-pattern present: Destructive git commands are used without care"}
+def terminal_ops_patterns_anti_claim_without_proof_decision(clean: bool) -> dict:
+    """Decide the terminal_ops_patterns anti-claim_without_proof decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A fix is claimed without rerunning the proving command"}
+    return {"clean": False, "reason": "anti-pattern present: A fix is claimed without rerunning the proving command"}
+def terminal_ops_patterns_anti_push_claim_unverified_decision(clean: bool) -> dict:
+    """Decide the terminal_ops_patterns anti-push_claim_unverified decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A push is claimed without confirming the branch actually moved upstream"}
+    return {"clean": False, "reason": "anti-pattern present: A push is claimed without confirming the branch actually moved upstream"}
+def terminal_ops_patterns_anti_mode_ignored_decision(clean: bool) -> dict:
+    """Decide the terminal_ops_patterns anti-mode_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The requested execution mode (inspect, fix, verify, push) is ignored"}
+    return {"clean": False, "reason": "anti-pattern present: The requested execution mode (inspect, fix, verify, push) is ignored"}
 
 
 @dataclass(frozen=True)

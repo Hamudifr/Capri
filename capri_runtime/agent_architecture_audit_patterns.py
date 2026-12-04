@@ -28,7 +28,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AgentArchitectureAuditReview", "review_agent_architecture_audit_code",
     "format_review",
-]
+"agent_architecture_audit_patterns_wrapper_regression_decision", "agent_architecture_audit_patterns_memory_contamination_decision", "agent_architecture_audit_patterns_tool_discipline_decision", "agent_architecture_audit_patterns_rendering_corruption_decision", "agent_architecture_audit_patterns_hidden_agent_layers_decision", "agent_architecture_audit_patterns_evidence_gathering_decision", "agent_architecture_audit_patterns_anti_wrapper_regression_decision", "agent_architecture_audit_patterns_anti_memory_contamination_decision", "agent_architecture_audit_patterns_anti_tool_discipline_failure_decision", "agent_architecture_audit_patterns_anti_rendering_corruption_decision", "agent_architecture_audit_patterns_anti_hidden_agent_layers_decision", "agent_architecture_audit_patterns_anti_no_evidence_gathering_decision", ]
 
 AREA_WRAPPER = "wrapper_regression"
 AREA_MEMORY = "memory_contamination"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def agent_architecture_audit_patterns_wrapper_regression_decision(ok: bool) -> dict:
+    """Decide the wrapper_regression decision.
+
+    Grounded in the agent_architecture_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"wrapper_regression": bool, "reason": str}``.
+    """
+    if ok:
+        return {"wrapper_regression": True, "reason": "Compare playground answer to wrapper answer; code-first fixes, not prompt edits"}
+    return {"wrapper_regression": False, "reason": "the wrapper_regression idiom is not satisfied"}
+def agent_architecture_audit_patterns_memory_contamination_decision(ok: bool) -> dict:
+    """Decide the memory_contamination decision.
+
+    Grounded in the agent_architecture_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"memory_contamination": bool, "reason": str}``.
+    """
+    if ok:
+        return {"memory_contamination": True, "reason": "Tighten memory admission so user corrections override agent assertions"}
+    return {"memory_contamination": False, "reason": "the memory_contamination idiom is not satisfied"}
+def agent_architecture_audit_patterns_tool_discipline_decision(ok: bool) -> dict:
+    """Decide the tool_discipline decision.
+
+    Grounded in the agent_architecture_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tool_discipline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tool_discipline": True, "reason": "Code-gate tool requirements instead of expressing them only in prompt text"}
+    return {"tool_discipline": False, "reason": "the tool_discipline idiom is not satisfied"}
+def agent_architecture_audit_patterns_rendering_corruption_decision(ok: bool) -> dict:
+    """Decide the rendering_corruption decision.
+
+    Grounded in the agent_architecture_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rendering_corruption": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rendering_corruption": True, "reason": "Pass-through delivery; convert to typed JSON envelopes instead of freeform prose"}
+    return {"rendering_corruption": False, "reason": "the rendering_corruption idiom is not satisfied"}
+def agent_architecture_audit_patterns_hidden_agent_layers_decision(ok: bool) -> dict:
+    """Decide the hidden_agent_layers decision.
+
+    Grounded in the agent_architecture_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hidden_agent_layers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hidden_agent_layers": True, "reason": "Make fallback explicit with contracts; remove or narrow hidden repair agents"}
+    return {"hidden_agent_layers": False, "reason": "the hidden_agent_layers idiom is not satisfied"}
+def agent_architecture_audit_patterns_evidence_gathering_decision(ok: bool) -> dict:
+    """Decide the evidence_gathering decision.
+
+    Grounded in the agent_architecture_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence_gathering": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence_gathering": True, "reason": "Severity-rank findings with layer, mechanism, root cause, and evidence"}
+    return {"evidence_gathering": False, "reason": "the evidence_gathering idiom is not satisfied"}
+def agent_architecture_audit_patterns_anti_wrapper_regression_decision(clean: bool) -> dict:
+    """Decide the agent_architecture_audit_patterns anti-wrapper_regression decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Wrapper layers degrade base-model answers"}
+    return {"clean": False, "reason": "anti-pattern present: Wrapper layers degrade base-model answers"}
+def agent_architecture_audit_patterns_anti_memory_contamination_decision(clean: bool) -> dict:
+    """Decide the agent_architecture_audit_patterns anti-memory_contamination decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Stale/polluted memory leaks into new conversations"}
+    return {"clean": False, "reason": "anti-pattern present: Stale/polluted memory leaks into new conversations"}
+def agent_architecture_audit_patterns_anti_tool_discipline_failure_decision(clean: bool) -> dict:
+    """Decide the agent_architecture_audit_patterns anti-tool_discipline_failure decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tools declared in prompt but not enforced in code"}
+    return {"clean": False, "reason": "anti-pattern present: Tools declared in prompt but not enforced in code"}
+def agent_architecture_audit_patterns_anti_rendering_corruption_decision(clean: bool) -> dict:
+    """Decide the agent_architecture_audit_patterns anti-rendering_corruption decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Transport/rendering layer mutates a valid answer"}
+    return {"clean": False, "reason": "anti-pattern present: Transport/rendering layer mutates a valid answer"}
+def agent_architecture_audit_patterns_anti_hidden_agent_layers_decision(clean: bool) -> dict:
+    """Decide the agent_architecture_audit_patterns anti-hidden_agent_layers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hidden repair/retry agents run without explicit contracts"}
+    return {"clean": False, "reason": "anti-pattern present: Hidden repair/retry agents run without explicit contracts"}
+def agent_architecture_audit_patterns_anti_no_evidence_gathering_decision(clean: bool) -> dict:
+    """Decide the agent_architecture_audit_patterns anti-no_evidence_gathering decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Audit findings without file/log evidence references"}
+    return {"clean": False, "reason": "anti-pattern present: Audit findings without file/log evidence references"}
 
 
 @dataclass(frozen=True)

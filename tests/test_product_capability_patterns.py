@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_product_capability_code("capability with no handoff and no next lane")
     text = format_review(review)
     assert "no_handoff" in text
+
+
+def test_product_capability_patterns_restate_capability_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_restate_capability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_restate_capability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_resolve_constraints_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_resolve_constraints_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_resolve_constraints_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_implementation_contract_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_implementation_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_implementation_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_non_goals_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_non_goals_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_non_goals_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_open_questions_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_open_questions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_open_questions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_translate_handoff_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_translate_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_translate_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_anti_invented_truth_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_anti_invented_truth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_anti_invented_truth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_anti_blurred_promises_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_anti_blurred_promises_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_anti_blurred_promises_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_anti_smoothed_conflict_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_anti_smoothed_conflict_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_anti_smoothed_conflict_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_anti_scattered_notes_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_anti_scattered_notes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_anti_scattered_notes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_anti_missing_constraints_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_anti_missing_constraints_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_anti_missing_constraints_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_anti_missing_non_goals_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_anti_missing_non_goals_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_anti_missing_non_goals_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_anti_missing_open_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_anti_missing_open_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_anti_missing_open_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_capability_patterns_anti_no_handoff_decision():
+    import capri_runtime.product_capability_patterns as m
+    r1 = m.product_capability_patterns_anti_no_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_capability_patterns_anti_no_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

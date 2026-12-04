@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['a later handler call undoes an earlier state change', 'async race conditions between sequential calls ignored', 'stale closures in handlers causing wrong increments', 'a button label promises a transition the handler never performs', 'a conditional branch that is never reached left in the handler', 'a useeffect interference resetting handler state ignored'])
     review = m.review_click_path_audit_code(code)
     assert set(review.anti_patterns) == {'async_race_ignored', 'dead_path', 'sequential_undo', 'missing_transition', 'effect_interference', 'stale_closure'}
+
+
+def test_click_path_audit_patterns_store_action_map_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_store_action_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_store_action_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_handler_trace_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_handler_trace_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_handler_trace_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_sequential_undo_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_sequential_undo_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_sequential_undo_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_async_race_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_async_race_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_async_race_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_label_state_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_label_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_label_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_bug_report_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_bug_report_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_bug_report_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_anti_sequential_undo_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_anti_sequential_undo_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_anti_sequential_undo_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_anti_async_race_ignored_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_anti_async_race_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_anti_async_race_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_anti_stale_closure_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_anti_stale_closure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_anti_stale_closure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_anti_missing_transition_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_anti_missing_transition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_anti_missing_transition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_anti_dead_path_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_anti_dead_path_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_anti_dead_path_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_click_path_audit_patterns_anti_effect_interference_decision():
+    import capri_runtime.click_path_audit_patterns as m
+    r1 = m.click_path_audit_patterns_anti_effect_interference_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.click_path_audit_patterns_anti_effect_interference_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

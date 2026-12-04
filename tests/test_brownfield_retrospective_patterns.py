@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Brownfield Retrospective Review" in text
     assert review.area in text
     assert "gaps_without_evidence" in text
+
+
+def test_brownfield_retrospective_patterns_entry_point_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_entry_point_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_entry_point_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_present_state_audit_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_present_state_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_present_state_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_backward_reconstruction_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_backward_reconstruction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_backward_reconstruction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_gap_analysis_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_gap_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_gap_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_redesign_rethink_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_redesign_rethink_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_redesign_rethink_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_forward_execution_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_forward_execution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_forward_execution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_anti_whole_repo_onboarding_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_anti_whole_repo_onboarding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_anti_whole_repo_onboarding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_anti_fixes_during_baseline_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_anti_fixes_during_baseline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_anti_fixes_during_baseline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_anti_decisions_backfilled_silently_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_anti_decisions_backfilled_silently_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_anti_decisions_backfilled_silently_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_anti_gaps_without_evidence_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_anti_gaps_without_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_anti_gaps_without_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_anti_wontfix_without_reason_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_anti_wontfix_without_reason_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_anti_wontfix_without_reason_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brownfield_retrospective_patterns_anti_register_not_updated_decision():
+    import capri_runtime.brownfield_retrospective_patterns as m
+    r1 = m.brownfield_retrospective_patterns_anti_register_not_updated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brownfield_retrospective_patterns_anti_register_not_updated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

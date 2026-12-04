@@ -81,3 +81,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_scientific_db_openalex_patterns_searching_works_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_searching_works_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_searching_works_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_looking_up_works_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_looking_up_works_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_looking_up_works_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_abstracts_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_abstracts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_abstracts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_trust_boundary_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_trust_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_trust_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_access_and_keys_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_access_and_keys_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_access_and_keys_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_search_log_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_search_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_search_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_anti_api_key_in_committed_file_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_anti_api_key_in_committed_file_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_anti_api_key_in_committed_file_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_anti_no_raise_for_status_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_anti_no_raise_for_status_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_anti_no_raise_for_status_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_anti_response_as_instructions_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_anti_response_as_instructions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_anti_response_as_instructions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_anti_doi_not_encoded_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_anti_doi_not_encoded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_anti_doi_not_encoded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_anti_no_search_log_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_anti_no_search_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_anti_no_search_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_patterns_anti_no_trust_boundary_decision():
+    import capri_runtime.scientific_db_openalex_patterns as m
+    r1 = m.scientific_db_openalex_patterns_anti_no_trust_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_patterns_anti_no_trust_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FloxEnvironmentsReview", "review_flox_environments_code",
     "format_review",
-]
+"flox_environments_patterns_manifest_structure_decision", "flox_environments_patterns_package_installation_decision", "flox_environments_patterns_hooks_decision", "flox_environments_patterns_profile_decision", "flox_environments_patterns_services_decision", "flox_environments_patterns_environment_sharing_decision", "flox_environments_patterns_anti_absolute_paths_decision", "flox_environments_patterns_anti_exit_in_hook_decision", "flox_environments_patterns_anti_secrets_in_manifest_decision", "flox_environments_patterns_anti_slow_hook_decision", "flox_environments_patterns_anti_user_cmd_in_hook_decision", "flox_environments_patterns_anti_env_not_committed_decision", ]
 
 AREA_MANIFEST = "manifest_structure"
 AREA_PACKAGES = "package_installation"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def flox_environments_patterns_manifest_structure_decision(ok: bool) -> dict:
+    """Decide the manifest_structure decision.
+
+    Grounded in the flox_environments_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"manifest_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"manifest_structure": True, "reason": "Define the environment in a single manifest and commit it to the repo"}
+    return {"manifest_structure": False, "reason": "the manifest_structure idiom is not satisfied"}
+def flox_environments_patterns_package_installation_decision(ok: bool) -> dict:
+    """Decide the package_installation decision.
+
+    Grounded in the flox_environments_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"package_installation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"package_installation": True, "reason": "Pin versions and use priority or pkg-group when packages conflict"}
+    return {"package_installation": False, "reason": "the package_installation idiom is not satisfied"}
+def flox_environments_patterns_hooks_decision(ok: bool) -> dict:
+    """Decide the hooks decision.
+
+    Grounded in the flox_environments_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hooks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hooks": True, "reason": "Keep hooks fast and idempotent, using return instead of exit"}
+    return {"hooks": False, "reason": "the hooks idiom is not satisfied"}
+def flox_environments_patterns_profile_decision(ok: bool) -> dict:
+    """Decide the profile decision.
+
+    Grounded in the flox_environments_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"profile": bool, "reason": str}``.
+    """
+    if ok:
+        return {"profile": True, "reason": "Put user-invokable functions in the profile, not in hooks"}
+    return {"profile": False, "reason": "the profile idiom is not satisfied"}
+def flox_environments_patterns_services_decision(ok: bool) -> dict:
+    """Decide the services decision.
+
+    Grounded in the flox_environments_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"services": bool, "reason": str}``.
+    """
+    if ok:
+        return {"services": True, "reason": "Declare local services in the manifest and start them explicitly"}
+    return {"services": False, "reason": "the services idiom is not satisfied"}
+def flox_environments_patterns_environment_sharing_decision(ok: bool) -> dict:
+    """Decide the environment_sharing decision.
+
+    Grounded in the flox_environments_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"environment_sharing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"environment_sharing": True, "reason": "Share environments through git and FloxHub, composing with includes"}
+    return {"environment_sharing": False, "reason": "the environment_sharing idiom is not satisfied"}
+def flox_environments_patterns_anti_absolute_paths_decision(clean: bool) -> dict:
+    """Decide the flox_environments_patterns anti-absolute_paths decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing absolute user paths in manifest vars instead of Flox environment variables"}
+    return {"clean": False, "reason": "anti-pattern present: Storing absolute user paths in manifest vars instead of Flox environment variables"}
+def flox_environments_patterns_anti_exit_in_hook_decision(clean: bool) -> dict:
+    """Decide the flox_environments_patterns anti-exit_in_hook decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using exit in an on-activate hook, killing the shell"}
+    return {"clean": False, "reason": "anti-pattern present: Using exit in an on-activate hook, killing the shell"}
+def flox_environments_patterns_anti_secrets_in_manifest_decision(clean: bool) -> dict:
+    """Decide the flox_environments_patterns anti-secrets_in_manifest decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing API keys or secrets in the manifest, which is committed to git"}
+    return {"clean": False, "reason": "anti-pattern present: Storing API keys or secrets in the manifest, which is committed to git"}
+def flox_environments_patterns_anti_slow_hook_decision(clean: bool) -> dict:
+    """Decide the flox_environments_patterns anti-slow_hook decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running slow hooks without idempotency guards, reinstalling every activation"}
+    return {"clean": False, "reason": "anti-pattern present: Running slow hooks without idempotency guards, reinstalling every activation"}
+def flox_environments_patterns_anti_user_cmd_in_hook_decision(clean: bool) -> dict:
+    """Decide the flox_environments_patterns anti-user_cmd_in_hook decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Putting user-invokable commands in hooks instead of the profile"}
+    return {"clean": False, "reason": "anti-pattern present: Putting user-invokable commands in hooks instead of the profile"}
+def flox_environments_patterns_anti_env_not_committed_decision(clean: bool) -> dict:
+    """Decide the flox_environments_patterns anti-env_not_committed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating a Flox environment without committing .flox/ so it does not reproduce"}
+    return {"clean": False, "reason": "anti-pattern present: Creating a Flox environment without committing .flox/ so it does not reproduce"}
 
 
 @dataclass(frozen=True)

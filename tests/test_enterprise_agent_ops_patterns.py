@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Enterprise Agent Ops Review" in text
     assert review.area in text
     assert "no_rollback" in text
+
+
+def test_enterprise_agent_ops_patterns_runtime_lifecycle_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_runtime_lifecycle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_runtime_lifecycle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_observability_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_observability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_observability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_safety_controls_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_safety_controls_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_safety_controls_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_change_management_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_change_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_change_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_metrics_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_metrics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_metrics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_incident_response_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_incident_response_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_incident_response_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_anti_mutable_artifact_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_anti_mutable_artifact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_anti_mutable_artifact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_anti_overprivileged_credentials_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_anti_overprivileged_credentials_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_anti_overprivileged_credentials_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_anti_no_timeout_budget_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_anti_no_timeout_budget_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_anti_no_timeout_budget_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_anti_no_audit_log_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_anti_no_audit_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_anti_no_audit_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_anti_no_rollback_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_anti_no_rollback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_anti_no_rollback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_enterprise_agent_ops_patterns_anti_no_failure_freeze_decision():
+    import capri_runtime.enterprise_agent_ops_patterns as m
+    r1 = m.enterprise_agent_ops_patterns_anti_no_failure_freeze_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.enterprise_agent_ops_patterns_anti_no_failure_freeze_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

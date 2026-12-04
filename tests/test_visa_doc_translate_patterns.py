@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['ocr text extraction skipped while laying out the pdf', 'raw ocr text placed directly into the pdf', 'the pdf layout cramped with margins ignored', 'the numerals on the certificate are translated', 'names and identity details altered during translation', 'the font is missing glyphs for the characters'])
     review = m.review_visa_doc_translate_code(code)
     assert set(review.anti_patterns) == {'font_missing_supported', 'ocr_skipped_layout', 'numerals_translated', 'layout_cramped', 'names_altered', 'raw_text_placed'}
+
+
+def test_visa_doc_translate_patterns_heic_png_conversion_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_heic_png_conversion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_heic_png_conversion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_ocr_extraction_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_ocr_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_ocr_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_bilingual_translation_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_bilingual_translation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_bilingual_translation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_pdf_layout_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_pdf_layout_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_pdf_layout_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_font_embedding_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_font_embedding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_font_embedding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_professional_presentation_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_professional_presentation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_professional_presentation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_anti_ocr_skipped_layout_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_anti_ocr_skipped_layout_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_anti_ocr_skipped_layout_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_anti_raw_text_placed_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_anti_raw_text_placed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_anti_raw_text_placed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_anti_layout_cramped_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_anti_layout_cramped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_anti_layout_cramped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_anti_numerals_translated_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_anti_numerals_translated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_anti_numerals_translated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_anti_names_altered_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_anti_names_altered_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_anti_names_altered_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_visa_doc_translate_patterns_anti_font_missing_supported_decision():
+    import capri_runtime.visa_doc_translate_patterns as m
+    r1 = m.visa_doc_translate_patterns_anti_font_missing_supported_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.visa_doc_translate_patterns_anti_font_missing_supported_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

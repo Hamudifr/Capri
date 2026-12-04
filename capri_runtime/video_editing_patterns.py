@@ -16,7 +16,7 @@ __all__ = [
     "AREA_POLISH", "AREA_REFRAME",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "VideoEditingReview", "review_video_editing_code", "format_review",
-]
+"video_editing_patterns_organization_edl_decision", "video_editing_patterns_deterministic_cut_decision", "video_editing_patterns_remotion_composition_decision", "video_editing_patterns_generated_assets_decision", "video_editing_patterns_human_polish_decision", "video_editing_patterns_social_reframe_decision", "video_editing_patterns_anti_everything_generated_decision", "video_editing_patterns_anti_generate_then_edit_decision", "video_editing_patterns_anti_stream_copy_timeline_decision", "video_editing_patterns_anti_import_over_resize_decision", "video_editing_patterns_anti_one_format_for_all_decision", "video_editing_patterns_anti_silence_removal_skipped_decision", ]
 
 AREA_ORGANIZE = "organization_edl"
 AREA_CUT = "deterministic_cut"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def video_editing_patterns_organization_edl_decision(ok: bool) -> dict:
+    """Decide the organization_edl decision.
+
+    Grounded in the video_editing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"organization_edl": bool, "reason": str}``.
+    """
+    if ok:
+        return {"organization_edl": True, "reason": "Organize first: build EDLs, detect scenes, and find silences before cutting"}
+    return {"organization_edl": False, "reason": "the organization_edl idiom is not satisfied"}
+def video_editing_patterns_deterministic_cut_decision(ok: bool) -> dict:
+    """Decide the deterministic_cut decision.
+
+    Grounded in the video_editing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"deterministic_cut": bool, "reason": str}``.
+    """
+    if ok:
+        return {"deterministic_cut": True, "reason": "Cut deterministically with FFmpeg on real scene boundaries \u2014 edit, don't generate"}
+    return {"deterministic_cut": False, "reason": "the deterministic_cut idiom is not satisfied"}
+def video_editing_patterns_remotion_composition_decision(ok: bool) -> dict:
+    """Decide the remotion_composition decision.
+
+    Grounded in the video_editing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"remotion_composition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"remotion_composition": True, "reason": "Compose explainer timelines in Remotion with overlay tracks"}
+    return {"remotion_composition": False, "reason": "the remotion_composition idiom is not satisfied"}
+def video_editing_patterns_generated_assets_decision(ok: bool) -> dict:
+    """Decide the generated_assets decision.
+
+    Grounded in the video_editing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"generated_assets": bool, "reason": str}``.
+    """
+    if ok:
+        return {"generated_assets": True, "reason": "Generate assets only where regeneration is reliable, never structural cuts"}
+    return {"generated_assets": False, "reason": "the generated_assets idiom is not satisfied"}
+def video_editing_patterns_human_polish_decision(ok: bool) -> dict:
+    """Decide the human_polish decision.
+
+    Grounded in the video_editing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"human_polish": bool, "reason": str}``.
+    """
+    if ok:
+        return {"human_polish": True, "reason": "Polish with captions, music, and B-roll in human-friendly editors"}
+    return {"human_polish": False, "reason": "the human_polish idiom is not satisfied"}
+def video_editing_patterns_social_reframe_decision(ok: bool) -> dict:
+    """Decide the social_reframe decision.
+
+    Grounded in the video_editing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"social_reframe": bool, "reason": str}``.
+    """
+    if ok:
+        return {"social_reframe": True, "reason": "Reframe to each social platform with its own recipe"}
+    return {"social_reframe": False, "reason": "the social_reframe idiom is not satisfied"}
+def video_editing_patterns_anti_everything_generated_decision(clean: bool) -> dict:
+    """Decide the video_editing_patterns anti-everything_generated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Everything is generated instead of edited with the existing footage"}
+    return {"clean": False, "reason": "anti-pattern present: Everything is generated instead of edited with the existing footage"}
+def video_editing_patterns_anti_generate_then_edit_decision(clean: bool) -> dict:
+    """Decide the video_editing_patterns anti-generate_then_edit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An unscripted edit is done on generated material instead of scripting first"}
+    return {"clean": False, "reason": "anti-pattern present: An unscripted edit is done on generated material instead of scripting first"}
+def video_editing_patterns_anti_stream_copy_timeline_decision(clean: bool) -> dict:
+    """Decide the video_editing_patterns anti-stream_copy_timeline decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The timeline is stream-copied instead of re-encoded"}
+    return {"clean": False, "reason": "anti-pattern present: The timeline is stream-copied instead of re-encoded"}
+def video_editing_patterns_anti_import_over_resize_decision(clean: bool) -> dict:
+    """Decide the video_editing_patterns anti-import_over_resize decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An import step skips the required resize instead of resizing"}
+    return {"clean": False, "reason": "anti-pattern present: An import step skips the required resize instead of resizing"}
+def video_editing_patterns_anti_one_format_for_all_decision(clean: bool) -> dict:
+    """Decide the video_editing_patterns anti-one_format_for_all decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: One format is used across all social platforms instead of per-platform recipes"}
+    return {"clean": False, "reason": "anti-pattern present: One format is used across all social platforms instead of per-platform recipes"}
+def video_editing_patterns_anti_silence_removal_skipped_decision(clean: bool) -> dict:
+    """Decide the video_editing_patterns anti-silence_removal_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Trailing silence is left in the final audio instead of being removed"}
+    return {"clean": False, "reason": "anti-pattern present: Trailing silence is left in the final audio instead of being removed"}
 
 
 @dataclass(frozen=True)

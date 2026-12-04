@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['destructive command run without confirmation in careful mode', 'edits written outside the frozen directory tree', 'guard mode active with writes allowed anywhere', 'destructive pattern left out of the watched pattern list', 'advisory guard rules assumed to be enforced blocking', 'guard applied with no way to stop applying the rules'])
     review = m.review_safety_guard_code(code)
     assert set(review.anti_patterns) == {'guard_write_anywhere', 'pattern_gap', 'blocking_assumed', 'no_unlock_path', 'freeze_ignored', 'unconfirmed_destructive'}
+
+
+def test_safety_guard_patterns_careful_mode_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_careful_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_careful_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_freeze_mode_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_freeze_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_freeze_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_guard_mode_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_guard_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_guard_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_watched_patterns_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_watched_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_watched_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_enforcement_model_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_enforcement_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_enforcement_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_unlock_control_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_unlock_control_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_unlock_control_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_anti_unconfirmed_destructive_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_anti_unconfirmed_destructive_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_anti_unconfirmed_destructive_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_anti_freeze_ignored_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_anti_freeze_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_anti_freeze_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_anti_guard_write_anywhere_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_anti_guard_write_anywhere_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_anti_guard_write_anywhere_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_anti_pattern_gap_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_anti_pattern_gap_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_anti_pattern_gap_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_anti_blocking_assumed_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_anti_blocking_assumed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_anti_blocking_assumed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_safety_guard_patterns_anti_no_unlock_path_decision():
+    import capri_runtime.safety_guard_patterns as m
+    r1 = m.safety_guard_patterns_anti_no_unlock_path_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.safety_guard_patterns_anti_no_unlock_path_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

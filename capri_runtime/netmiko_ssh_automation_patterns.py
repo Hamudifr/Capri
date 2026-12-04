@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NetmikoSshAutomationReview", "review_netmiko_ssh_automation_code", "format_review",
-]
+"netmiko_ssh_automation_patterns_connection_pattern_decision", "netmiko_ssh_automation_patterns_connection_security_decision", "netmiko_ssh_automation_patterns_command_parsing_decision", "netmiko_ssh_automation_patterns_change_execution_decision", "netmiko_ssh_automation_patterns_verification_decision", "netmiko_ssh_automation_patterns_multi_device_patterns_decision", "netmiko_ssh_automation_patterns_anti_default_credentials_decision", "netmiko_ssh_automation_patterns_anti_no_read_only_default_decision", "netmiko_ssh_automation_patterns_anti_change_no_flag_decision", "netmiko_ssh_automation_patterns_anti_no_verification_decision", "netmiko_ssh_automation_patterns_anti_secret_in_repo_decision", "netmiko_ssh_automation_patterns_anti_single_device_assumption_decision", "netmiko_ssh_automation_patterns_anti_no_textfsm_fallback_decision", ]
 
 AREA_CONNECT = "connection_pattern"
 AREA_SECURITY = "connection_security"
@@ -144,6 +144,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def netmiko_ssh_automation_patterns_connection_pattern_decision(ok: bool) -> dict:
+    """Decide the connection_pattern decision.
+
+    Grounded in the netmiko_ssh_automation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"connection_pattern": bool, "reason": str}``.
+    """
+    if ok:
+        return {"connection_pattern": True, "reason": "Build ConnectHandler kwargs per device type with secret handling"}
+    return {"connection_pattern": False, "reason": "the connection_pattern idiom is not satisfied"}
+def netmiko_ssh_automation_patterns_connection_security_decision(ok: bool) -> dict:
+    """Decide the connection_security decision.
+
+    Grounded in the netmiko_ssh_automation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"connection_security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"connection_security": True, "reason": "Avoid hardcoded credentials and log sessions safely"}
+    return {"connection_security": False, "reason": "the connection_security idiom is not satisfied"}
+def netmiko_ssh_automation_patterns_command_parsing_decision(ok: bool) -> dict:
+    """Decide the command_parsing decision.
+
+    Grounded in the netmiko_ssh_automation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"command_parsing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"command_parsing": True, "reason": "Parse output with TextFSM templates and YML data files"}
+    return {"command_parsing": False, "reason": "the command_parsing idiom is not satisfied"}
+def netmiko_ssh_automation_patterns_change_execution_decision(ok: bool) -> dict:
+    """Decide the change_execution decision.
+
+    Grounded in the netmiko_ssh_automation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"change_execution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"change_execution": True, "reason": "Default to read-only commands behind an explicit change flag"}
+    return {"change_execution": False, "reason": "the change_execution idiom is not satisfied"}
+def netmiko_ssh_automation_patterns_verification_decision(ok: bool) -> dict:
+    """Decide the verification decision.
+
+    Grounded in the netmiko_ssh_automation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verification": True, "reason": "Verify with show commands after changes"}
+    return {"verification": False, "reason": "the verification idiom is not satisfied"}
+def netmiko_ssh_automation_patterns_multi_device_patterns_decision(ok: bool) -> dict:
+    """Decide the multi_device_patterns decision.
+
+    Grounded in the netmiko_ssh_automation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"multi_device_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"multi_device_patterns": True, "reason": "Batch multi-device work with ThreadPoolExecutor and device-specific params"}
+    return {"multi_device_patterns": False, "reason": "the multi_device_patterns idiom is not satisfied"}
+def netmiko_ssh_automation_patterns_anti_default_credentials_decision(clean: bool) -> dict:
+    """Decide the netmiko_ssh_automation_patterns anti-default_credentials decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using default or hardcoded device credentials"}
+    return {"clean": False, "reason": "anti-pattern present: Using default or hardcoded device credentials"}
+def netmiko_ssh_automation_patterns_anti_no_read_only_default_decision(clean: bool) -> dict:
+    """Decide the netmiko_ssh_automation_patterns anti-no_read_only_default decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Defaulting to configuration changes instead of read-only"}
+    return {"clean": False, "reason": "anti-pattern present: Defaulting to configuration changes instead of read-only"}
+def netmiko_ssh_automation_patterns_anti_change_no_flag_decision(clean: bool) -> dict:
+    """Decide the netmiko_ssh_automation_patterns anti-change_no_flag decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing changes without an explicit apply flag"}
+    return {"clean": False, "reason": "anti-pattern present: Executing changes without an explicit apply flag"}
+def netmiko_ssh_automation_patterns_anti_no_verification_decision(clean: bool) -> dict:
+    """Decide the netmiko_ssh_automation_patterns anti-no_verification decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping post-change verification"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping post-change verification"}
+def netmiko_ssh_automation_patterns_anti_secret_in_repo_decision(clean: bool) -> dict:
+    """Decide the netmiko_ssh_automation_patterns anti-secret_in_repo decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing secrets or keys in the repository"}
+    return {"clean": False, "reason": "anti-pattern present: Storing secrets or keys in the repository"}
+def netmiko_ssh_automation_patterns_anti_single_device_assumption_decision(clean: bool) -> dict:
+    """Decide the netmiko_ssh_automation_patterns anti-single_device_assumption decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Assuming a single device type without parameters"}
+    return {"clean": False, "reason": "anti-pattern present: Assuming a single device type without parameters"}
+def netmiko_ssh_automation_patterns_anti_no_textfsm_fallback_decision(clean: bool) -> dict:
+    """Decide the netmiko_ssh_automation_patterns anti-no_textfsm_fallback decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping TextFSM or template fallback for parsing"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping TextFSM or template fallback for parsing"}
 
 
 @dataclass(frozen=True)

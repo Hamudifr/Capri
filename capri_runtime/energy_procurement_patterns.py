@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "EnergyProcurementReview", "review_energy_procurement_code",
     "format_review",
-]
+"energy_procurement_patterns_load_profiling_decision", "energy_procurement_patterns_tariff_analysis_decision", "energy_procurement_patterns_strategy_selection_decision", "energy_procurement_patterns_demand_charge_management_decision", "energy_procurement_patterns_ppa_evaluation_decision", "energy_procurement_patterns_hedging_and_budget_decision", "energy_procurement_patterns_anti_single_rate_bundle_decision", "energy_procurement_patterns_anti_unhedged_index_decision", "energy_procurement_patterns_anti_ratchet_ignored_decision", "energy_procurement_patterns_anti_ppa_without_basis_decision", "energy_procurement_patterns_anti_no_demand_mitigation_decision", "energy_procurement_patterns_anti_layering_skipped_decision", ]
 
 AREA_LOAD_PROFILE = "load_profiling"
 AREA_TARIFF = "tariff_analysis"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def energy_procurement_patterns_load_profiling_decision(ok: bool) -> dict:
+    """Decide the load_profiling decision.
+
+    Grounded in the energy_procurement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"load_profiling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"load_profiling": True, "reason": "Profile each facility from 15-minute interval data before procuring"}
+    return {"load_profiling": False, "reason": "the load_profiling idiom is not satisfied"}
+def energy_procurement_patterns_tariff_analysis_decision(ok: bool) -> dict:
+    """Decide the tariff_analysis decision.
+
+    Grounded in the energy_procurement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tariff_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tariff_analysis": True, "reason": "Analyze each bill component independently instead of one bundled rate"}
+    return {"tariff_analysis": False, "reason": "the tariff_analysis idiom is not satisfied"}
+def energy_procurement_patterns_strategy_selection_decision(ok: bool) -> dict:
+    """Decide the strategy_selection decision.
+
+    Grounded in the energy_procurement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"strategy_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"strategy_selection": True, "reason": "Match the product structure to budget tolerance, price cycle, tenor, and load factor"}
+    return {"strategy_selection": False, "reason": "the strategy_selection idiom is not satisfied"}
+def energy_procurement_patterns_demand_charge_management_decision(ok: bool) -> dict:
+    """Decide the demand_charge_management decision.
+
+    Grounded in the energy_procurement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"demand_charge_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"demand_charge_management": True, "reason": "Attack the top demand intervals and check ratchet clauses before facility changes"}
+    return {"demand_charge_management": False, "reason": "the demand_charge_management idiom is not satisfied"}
+def energy_procurement_patterns_ppa_evaluation_decision(ok: bool) -> dict:
+    """Decide the ppa_evaluation decision.
+
+    Grounded in the energy_procurement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ppa_evaluation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ppa_evaluation": True, "reason": "Model strike price, basis risk, curtailment, and credit requirements before committing"}
+    return {"ppa_evaluation": False, "reason": "the ppa_evaluation idiom is not satisfied"}
+def energy_procurement_patterns_hedging_and_budget_decision(ok: bool) -> dict:
+    """Decide the hedging_and_budget decision.
+
+    Grounded in the energy_procurement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hedging_and_budget": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hedging_and_budget": True, "reason": "Buy in tranches and never try to call the bottom of the market"}
+    return {"hedging_and_budget": False, "reason": "the hedging_and_budget idiom is not satisfied"}
+def energy_procurement_patterns_anti_single_rate_bundle_decision(clean: bool) -> dict:
+    """Decide the energy_procurement_patterns anti-single_rate_bundle decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Bundling all bill components into a single rate, hiding the optimization opportunities"}
+    return {"clean": False, "reason": "anti-pattern present: Bundling all bill components into a single rate, hiding the optimization opportunities"}
+def energy_procurement_patterns_anti_unhedged_index_decision(clean: bool) -> dict:
+    """Decide the energy_procurement_patterns anti-unhedged_index decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running fully index-priced load without any hedge, cap, or financial protection"}
+    return {"clean": False, "reason": "anti-pattern present: Running fully index-priced load without any hedge, cap, or financial protection"}
+def energy_procurement_patterns_anti_ratchet_ignored_decision(clean: bool) -> dict:
+    """Decide the energy_procurement_patterns anti-ratchet_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Making facility changes without checking demand ratchet clauses"}
+    return {"clean": False, "reason": "anti-pattern present: Making facility changes without checking demand ratchet clauses"}
+def energy_procurement_patterns_anti_ppa_without_basis_decision(clean: bool) -> dict:
+    """Decide the energy_procurement_patterns anti-ppa_without_basis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accepting a PPA without basis-risk data between the project node and load zone"}
+    return {"clean": False, "reason": "anti-pattern present: Accepting a PPA without basis-risk data between the project node and load zone"}
+def energy_procurement_patterns_anti_no_demand_mitigation_decision(clean: bool) -> dict:
+    """Decide the energy_procurement_patterns anti-no_demand_mitigation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Paying demand charges with no peak identification or mitigation plan"}
+    return {"clean": False, "reason": "anti-pattern present: Paying demand charges with no peak identification or mitigation plan"}
+def energy_procurement_patterns_anti_layering_skipped_decision(clean: bool) -> dict:
+    """Decide the energy_procurement_patterns anti-layering_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Locking all volume at one point in time instead of layering in tranches"}
+    return {"clean": False, "reason": "anti-pattern present: Locking all volume at one point in time instead of layering in tranches"}
 
 
 @dataclass(frozen=True)

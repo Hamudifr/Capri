@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['updateMany result treated as records instead of a count', 'external calls placed inside the interactive transaction block', 'migrate dev used on shared staging or production databases', 'applied migration file edited after deployment', 'updatedAt left stale after updateMany bulk writes', 'deleteMany executed without a where clause'])
     review = m.review_prisma_patterns_code(code)
     assert set(review.anti_patterns) == {'migration_checksum', 'updated_at_stale', 'delete_many_unbounded', 'transaction_timeout', 'update_many_records', 'migrate_dev_reset'}
+
+
+def test_prisma_patterns_patterns_schema_design_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_schema_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_schema_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_query_patterns_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_query_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_query_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_transaction_forms_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_transaction_forms_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_transaction_forms_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_bulk_operations_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_bulk_operations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_bulk_operations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_migration_safety_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_migration_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_migration_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_serverless_connections_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_serverless_connections_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_serverless_connections_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_anti_update_many_records_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_anti_update_many_records_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_anti_update_many_records_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_anti_transaction_timeout_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_anti_transaction_timeout_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_anti_transaction_timeout_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_anti_migrate_dev_reset_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_anti_migrate_dev_reset_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_anti_migrate_dev_reset_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_anti_migration_checksum_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_anti_migration_checksum_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_anti_migration_checksum_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_anti_updated_at_stale_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_anti_updated_at_stale_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_anti_updated_at_stale_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prisma_patterns_patterns_anti_delete_many_unbounded_decision():
+    import capri_runtime.prisma_patterns_patterns as m
+    r1 = m.prisma_patterns_patterns_anti_delete_many_unbounded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prisma_patterns_patterns_anti_delete_many_unbounded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

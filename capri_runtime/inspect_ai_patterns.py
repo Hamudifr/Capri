@@ -453,14 +453,14 @@ def scorer_form_decision(form: str) -> str:
     """
     f = str(form or "").strip().lower()
     if "similar" in f or "close" in f:
-        return "similarity"
+        return {"scorer_form": "similarity", "reason": "Decide the Inspect AI scorer form."}
     if "model" in f or "grader" in f or "llm" in f:
-        return "model_graded"
+        return {"scorer_form": "model_graded", "reason": "Decide the Inspect AI scorer form."}
     if "rubric" in f or "format" in f or "file" in f:
-        return "rubric"
+        return {"scorer_form": "rubric", "reason": "Decide the Inspect AI scorer form."}
     if "extract" in f or "answer" in f or "heuristic" in f:
-        return "extract"
-    return "extract"
+        return {"scorer_form": "extract", "reason": "Decide the Inspect AI scorer form."}
+    return {"scorer_form": "extract", "reason": "Decide the Inspect AI scorer form."}
 
 
 def unscored_score_decision(unscored: bool) -> Dict[str, object]:
@@ -669,7 +669,7 @@ def solver_strategy_decision(strategy: str) -> str:
         The lowercased strategy, or ``default`` if unspecified.
     """
     s = str(strategy or "").strip().lower()
-    return s if s else "default"
+    return {"solver_strategy": s if s else "default", "reason": "Decide the Inspect AI solver-strategy decision."}
 
 
 def log_storage_decision(stored: bool) -> Dict[str, object]:

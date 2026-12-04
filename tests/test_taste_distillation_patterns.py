@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['synthetic test footage was used for tuning the grade', 'results trusted on mae alone while the frame is visibly broken', 'the chroma curve is built from the mean and std statistics', 'the compare step uses only the endpoint zones for the luminance sweep', 'the spec describes the look and the pipeline stops there without a pack', 'the static cadence threshold is picked without care'])
     review = m.review_taste_distillation_code(code)
     assert set(review.anti_patterns) == {'mean_std_chroma', 'synthetic_tuning', 'static_cadence_threshold', 'endpoint_zones_only', 'mae_alone_distill', 'describe_only'}
+
+
+def test_taste_distillation_patterns_pack_structure_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_pack_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_pack_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_chroma_by_zone_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_chroma_by_zone_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_chroma_by_zone_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_median_mad_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_median_mad_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_median_mad_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_contrast_measurement_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_contrast_measurement_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_contrast_measurement_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_background_share_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_background_share_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_background_share_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_interface_masking_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_interface_masking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_interface_masking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_anti_synthetic_tuning_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_anti_synthetic_tuning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_anti_synthetic_tuning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_anti_mae_alone_distill_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_anti_mae_alone_distill_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_anti_mae_alone_distill_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_anti_mean_std_chroma_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_anti_mean_std_chroma_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_anti_mean_std_chroma_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_anti_endpoint_zones_only_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_anti_endpoint_zones_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_anti_endpoint_zones_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_anti_describe_only_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_anti_describe_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_anti_describe_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_distillation_patterns_anti_static_cadence_threshold_decision():
+    import capri_runtime.taste_distillation_patterns as m
+    r1 = m.taste_distillation_patterns_anti_static_cadence_threshold_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_distillation_patterns_anti_static_cadence_threshold_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "WorkspaceSurfaceAuditReview", "review_workspace_surface_audit_code", "format_review",
-]
+"workspace_surface_audit_patterns_surface_inventory_decision", "workspace_surface_audit_patterns_surface_benchmark_decision", "workspace_surface_audit_patterns_gap_analysis_decision", "workspace_surface_audit_patterns_ecc_recommendation_decision", "workspace_surface_audit_patterns_output_format_decision", "workspace_surface_audit_patterns_recommendation_rules_decision", "workspace_surface_audit_patterns_anti_inventory_missing_decision", "workspace_surface_audit_patterns_anti_name_only_benchmark_decision", "workspace_surface_audit_patterns_anti_gap_unclassified_decision", "workspace_surface_audit_patterns_anti_wrong_shape_decision", "workspace_surface_audit_patterns_anti_unordered_output_decision", "workspace_surface_audit_patterns_anti_invented_connector_decision", ]
 
 AREA_INVENTORY = "surface_inventory"
 AREA_BENCHMARK = "surface_benchmark"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def workspace_surface_audit_patterns_surface_inventory_decision(ok: bool) -> dict:
+    """Decide the surface_inventory decision.
+
+    Grounded in the workspace_surface_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"surface_inventory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"surface_inventory": True, "reason": "Inventory every surface: harness targets, plugins, MCP, LSP, and env services"}
+    return {"surface_inventory": False, "reason": "the surface_inventory idiom is not satisfied"}
+def workspace_surface_audit_patterns_surface_benchmark_decision(ok: bool) -> dict:
+    """Decide the surface_benchmark decision.
+
+    Grounded in the workspace_surface_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"surface_benchmark": bool, "reason": str}``.
+    """
+    if ok:
+        return {"surface_benchmark": True, "reason": "Benchmark the workspace against official and installed surfaces"}
+    return {"surface_benchmark": False, "reason": "the surface_benchmark idiom is not satisfied"}
+def workspace_surface_audit_patterns_gap_analysis_decision(ok: bool) -> dict:
+    """Decide the gap_analysis decision.
+
+    Grounded in the workspace_surface_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"gap_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"gap_analysis": True, "reason": "Classify each gap as parity, primitive-only, or missing workflow"}
+    return {"gap_analysis": False, "reason": "the gap_analysis idiom is not satisfied"}
+def workspace_surface_audit_patterns_ecc_recommendation_decision(ok: bool) -> dict:
+    """Decide the ecc_recommendation decision.
+
+    Grounded in the workspace_surface_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ecc_recommendation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ecc_recommendation": True, "reason": "Recommend the ECC-native shape for each gap type"}
+    return {"ecc_recommendation": False, "reason": "the ecc_recommendation idiom is not satisfied"}
+def workspace_surface_audit_patterns_output_format_decision(ok: bool) -> dict:
+    """Decide the output_format decision.
+
+    Grounded in the workspace_surface_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"output_format": bool, "reason": str}``.
+    """
+    if ok:
+        return {"output_format": True, "reason": "Return the five audit sections with the top next moves ordered by impact"}
+    return {"output_format": False, "reason": "the output_format idiom is not satisfied"}
+def workspace_surface_audit_patterns_recommendation_rules_decision(ok: bool) -> dict:
+    """Decide the recommendation_rules decision.
+
+    Grounded in the workspace_surface_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"recommendation_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"recommendation_rules": True, "reason": "Recommend at most a couple of highest-value ideas per category"}
+    return {"recommendation_rules": False, "reason": "the recommendation_rules idiom is not satisfied"}
+def workspace_surface_audit_patterns_anti_inventory_missing_decision(clean: bool) -> dict:
+    """Decide the workspace_surface_audit_patterns anti-inventory_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Audit with no surface inventory"}
+    return {"clean": False, "reason": "anti-pattern present: Audit with no surface inventory"}
+def workspace_surface_audit_patterns_anti_name_only_benchmark_decision(clean: bool) -> dict:
+    """Decide the workspace_surface_audit_patterns anti-name_only_benchmark decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Benchmark listing names only"}
+    return {"clean": False, "reason": "anti-pattern present: Benchmark listing names only"}
+def workspace_surface_audit_patterns_anti_gap_unclassified_decision(clean: bool) -> dict:
+    """Decide the workspace_surface_audit_patterns anti-gap_unclassified decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Gaps left unclassified"}
+    return {"clean": False, "reason": "anti-pattern present: Gaps left unclassified"}
+def workspace_surface_audit_patterns_anti_wrong_shape_decision(clean: bool) -> dict:
+    """Decide the workspace_surface_audit_patterns anti-wrong_shape decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recommendation of the wrong ECC shape"}
+    return {"clean": False, "reason": "anti-pattern present: Recommendation of the wrong ECC shape"}
+def workspace_surface_audit_patterns_anti_unordered_output_decision(clean: bool) -> dict:
+    """Decide the workspace_surface_audit_patterns anti-unordered_output decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Audit report without prioritized next moves"}
+    return {"clean": False, "reason": "anti-pattern present: Audit report without prioritized next moves"}
+def workspace_surface_audit_patterns_anti_invented_connector_decision(clean: bool) -> dict:
+    """Decide the workspace_surface_audit_patterns anti-invented_connector decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Company-specific connector recommended"}
+    return {"clean": False, "reason": "anti-pattern present: Company-specific connector recommended"}
 
 
 @dataclass(frozen=True)

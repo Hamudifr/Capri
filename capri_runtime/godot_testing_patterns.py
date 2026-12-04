@@ -27,7 +27,7 @@ __all__ = [
     "AREA_GUT", "AREA_CI", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "GodotTestingReview", "review_godot_testing_code", "format_review",
-]
+"godot_testing_patterns_logic_tests_decision", "godot_testing_patterns_scene_tests_decision", "godot_testing_patterns_check_scene_decision", "godot_testing_patterns_gdunit4_decision", "godot_testing_patterns_gut_decision", "godot_testing_patterns_ci_headless_decision", "godot_testing_patterns_anti_logic_in_nodes_decision", "godot_testing_patterns_anti_missing_import_step_decision", "godot_testing_patterns_anti_mixing_frameworks_decision", "godot_testing_patterns_anti_non_headless_tests_decision", "godot_testing_patterns_anti_not_freeing_nodes_decision", "godot_testing_patterns_anti_mocking_class_under_test_decision", "godot_testing_patterns_anti_brittle_assertions_decision", ]
 
 AREA_LOGIC = "logic_tests"
 AREA_SCENE = "scene_tests"
@@ -141,6 +141,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def godot_testing_patterns_logic_tests_decision(ok: bool) -> dict:
+    """Decide the logic_tests decision.
+
+    Grounded in the godot_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"logic_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"logic_tests": True, "reason": "Write most tests as headless logic tests in RefCounted/Resource classes"}
+    return {"logic_tests": False, "reason": "the logic_tests idiom is not satisfied"}
+def godot_testing_patterns_scene_tests_decision(ok: bool) -> dict:
+    """Decide the scene_tests decision.
+
+    Grounded in the godot_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scene_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scene_tests": True, "reason": "Use a scene runner to load scenes, drive input, and assert on nodes"}
+    return {"scene_tests": False, "reason": "the scene_tests idiom is not satisfied"}
+def godot_testing_patterns_check_scene_decision(ok: bool) -> dict:
+    """Decide the check_scene decision.
+
+    Grounded in the godot_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"check_scene": bool, "reason": str}``.
+    """
+    if ok:
+        return {"check_scene": True, "reason": "Use a check scene that sets the process exit code for CI"}
+    return {"check_scene": False, "reason": "the check_scene idiom is not satisfied"}
+def godot_testing_patterns_gdunit4_decision(ok: bool) -> dict:
+    """Decide the gdunit4 decision.
+
+    Grounded in the godot_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"gdunit4": bool, "reason": str}``.
+    """
+    if ok:
+        return {"gdunit4": True, "reason": "Use gdUnit4 fluent assertions, monitor_signals, and auto_free"}
+    return {"gdunit4": False, "reason": "the gdunit4 idiom is not satisfied"}
+def godot_testing_patterns_gut_decision(ok: bool) -> dict:
+    """Decide the gut decision.
+
+    Grounded in the godot_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"gut": bool, "reason": str}``.
+    """
+    if ok:
+        return {"gut": True, "reason": "Use GUT with autofree and assert_eq"}
+    return {"gut": False, "reason": "the gut idiom is not satisfied"}
+def godot_testing_patterns_ci_headless_decision(ok: bool) -> dict:
+    """Decide the ci_headless decision.
+
+    Grounded in the godot_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ci_headless": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ci_headless": True, "reason": "Run --import first, then headless tests; cache the .godot folder"}
+    return {"ci_headless": False, "reason": "the ci_headless idiom is not satisfied"}
+def godot_testing_patterns_anti_logic_in_nodes_decision(clean: bool) -> dict:
+    """Decide the godot_testing_patterns anti-logic_in_nodes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: writing logic tests against Node classes"}
+    return {"clean": False, "reason": "anti-pattern present: writing logic tests against Node classes"}
+def godot_testing_patterns_anti_missing_import_step_decision(clean: bool) -> dict:
+    """Decide the godot_testing_patterns anti-missing_import_step decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: running headless tests without the --import step"}
+    return {"clean": False, "reason": "anti-pattern present: running headless tests without the --import step"}
+def godot_testing_patterns_anti_mixing_frameworks_decision(clean: bool) -> dict:
+    """Decide the godot_testing_patterns anti-mixing_frameworks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mixing gdUnit4 and GUT frameworks"}
+    return {"clean": False, "reason": "anti-pattern present: mixing gdUnit4 and GUT frameworks"}
+def godot_testing_patterns_anti_non_headless_tests_decision(clean: bool) -> dict:
+    """Decide the godot_testing_patterns anti-non_headless_tests decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: simulate_* tests without a display/xvfb"}
+    return {"clean": False, "reason": "anti-pattern present: simulate_* tests without a display/xvfb"}
+def godot_testing_patterns_anti_not_freeing_nodes_decision(clean: bool) -> dict:
+    """Decide the godot_testing_patterns anti-not_freeing_nodes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: creating nodes in tests without freeing them"}
+    return {"clean": False, "reason": "anti-pattern present: creating nodes in tests without freeing them"}
+def godot_testing_patterns_anti_mocking_class_under_test_decision(clean: bool) -> dict:
+    """Decide the godot_testing_patterns anti-mocking_class_under_test decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mocking the class under test"}
+    return {"clean": False, "reason": "anti-pattern present: mocking the class under test"}
+def godot_testing_patterns_anti_brittle_assertions_decision(clean: bool) -> dict:
+    """Decide the godot_testing_patterns anti-brittle_assertions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: brittle string-based assertions"}
+    return {"clean": False, "reason": "anti-pattern present: brittle string-based assertions"}
 
 
 @dataclass(frozen=True)

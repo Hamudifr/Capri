@@ -212,3 +212,115 @@ class TestFormatReview:
         review = ExposedReview(area=AREA_MIGRATIONS, anti_patterns=(), idiom="Run versioned Flyway migrations at startup")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_kotlin_exposed_patterns_connection_pooling_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_connection_pooling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_connection_pooling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_migrations_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_migrations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_migrations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_table_definitions_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_table_definitions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_table_definitions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_dsl_queries_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_dsl_queries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_dsl_queries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_dao_pattern_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_dao_pattern_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_dao_pattern_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_transactions_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_transactions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_transactions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_repository_pattern_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_repository_pattern_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_repository_pattern_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_json_columns_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_json_columns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_json_columns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_anti_missing_transaction_scope_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_anti_missing_transaction_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_anti_missing_transaction_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_anti_non_suspended_transaction_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_anti_non_suspended_transaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_anti_non_suspended_transaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_anti_select_all_without_pagination_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_anti_select_all_without_pagination_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_anti_select_all_without_pagination_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_anti_hardcoded_db_url_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_anti_hardcoded_db_url_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_anti_hardcoded_db_url_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_anti_inline_table_without_dao_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_anti_inline_table_without_dao_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_anti_inline_table_without_dao_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_exposed_patterns_anti_unsuspended_query_decision():
+    import capri_runtime.kotlin_exposed_patterns as m
+    r1 = m.kotlin_exposed_patterns_anti_unsuspended_query_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_exposed_patterns_anti_unsuspended_query_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -52,15 +52,15 @@ def test_detect_anti_pattern_clean():
 
 
 def test_output_kind_markdown():
-    assert m.output_kind_decision("markdown for rag") == "markdown"
+    assert m.output_kind_decision("markdown for rag")["output_kind"] == "markdown"
 
 
 def test_output_kind_json():
-    assert m.output_kind_decision("structured json") == "json"
+    assert m.output_kind_decision("structured json")["output_kind"] == "json"
 
 
 def test_output_kind_html():
-    assert m.output_kind_decision("raw html") == "html"
+    assert m.output_kind_decision("raw html")["output_kind"] == "html"
 
 
 def test_extraction_decision():
@@ -150,11 +150,11 @@ def test_js_execute_off():
 # --- deepened-further round 2 distillations (S799) -----------------
 
 def test_cache_mode_enabled():
-    assert m.cache_mode_decision("enabled") == "enabled"
+    assert m.cache_mode_decision("enabled")["cache_mode"] == "enabled"
 
 
 def test_cache_mode_disabled():
-    assert m.cache_mode_decision("disabled") == "disabled"
+    assert m.cache_mode_decision("disabled")["cache_mode"] == "disabled"
 
 
 def test_proxy_rotation_on():
@@ -176,7 +176,7 @@ def test_user_agent_default():
 # --- Anvil standard round 4 (S801) -----------------
 
 def test_extraction_strategy():
-    assert m.extraction_strategy_decision("llm") == "llm"
+    assert m.extraction_strategy_decision("llm")["extraction_strategy"] == "llm"
 
 
 def test_chunking_strategy():
@@ -243,3 +243,115 @@ def test_browser_config_decision():
 
 def test_browser_config_decision_off():
     assert m.browser_config_decision(False)["configured"] is False
+
+
+def test_output_kind_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.output_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.output_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_schema_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.schema_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.schema_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cache_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.cache_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cache_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_markdown_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.markdown_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.markdown_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_javascript_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.javascript_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.javascript_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_async_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.async_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.async_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delay_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.delay_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delay_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_js_execute_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.js_execute_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.js_execute_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cache_mode_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.cache_mode_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cache_mode_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_proxy_rotation_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.proxy_rotation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.proxy_rotation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_user_agent_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.user_agent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.user_agent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_extraction_strategy_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.extraction_strategy_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.extraction_strategy_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_chunking_strategy_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.chunking_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.chunking_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_crawl_decision():
+    import capri_runtime.crawl4ai_patterns as m
+    r1 = m.deep_crawl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_crawl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Homelab WireGuard VPN Review" in text
     assert review.area in text
     assert "shared_keypair" in text
+
+
+def test_homelab_wireguard_vpn_patterns_server_setup_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_server_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_server_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_client_config_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_client_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_client_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_tunnel_routing_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_tunnel_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_tunnel_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_key_peer_management_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_key_peer_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_key_peer_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_ddns_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_ddns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_ddns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_troubleshooting_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_troubleshooting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_troubleshooting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_anti_keys_in_vcs_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_anti_keys_in_vcs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_anti_keys_in_vcs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_anti_full_tunnel_mobile_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_anti_full_tunnel_mobile_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_anti_full_tunnel_mobile_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_anti_no_keepalive_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_anti_no_keepalive_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_anti_no_keepalive_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_anti_port_no_forwarding_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_anti_port_no_forwarding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_anti_port_no_forwarding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_anti_shared_keypair_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_anti_shared_keypair_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_anti_shared_keypair_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_wireguard_vpn_patterns_anti_broad_forward_accept_decision():
+    import capri_runtime.homelab_wireguard_vpn_patterns as m
+    r1 = m.homelab_wireguard_vpn_patterns_anti_broad_forward_accept_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_wireguard_vpn_patterns_anti_broad_forward_accept_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -86,3 +86,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_benchmark_methodology_patterns_nine_dimensions_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_nine_dimensions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_nine_dimensions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_scoring_rubric_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_scoring_rubric_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_scoring_rubric_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_tension_axes_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_tension_axes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_tension_axes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_data_collection_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_data_collection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_data_collection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_bias_controls_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_bias_controls_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_bias_controls_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_profile_card_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_profile_card_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_profile_card_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_anti_composite_score_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_anti_composite_score_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_anti_composite_score_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_anti_asserted_not_proven_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_anti_asserted_not_proven_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_anti_asserted_not_proven_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_anti_aesthetic_bias_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_anti_aesthetic_bias_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_anti_aesthetic_bias_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_anti_recency_bias_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_anti_recency_bias_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_anti_recency_bias_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_anti_no_calibration_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_anti_no_calibration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_anti_no_calibration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_anti_no_tension_plot_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_anti_no_tension_plot_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_anti_no_tension_plot_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_methodology_patterns_anti_missing_evidence_decision():
+    import capri_runtime.benchmark_methodology_patterns as m
+    r1 = m.benchmark_methodology_patterns_anti_missing_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_methodology_patterns_anti_missing_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

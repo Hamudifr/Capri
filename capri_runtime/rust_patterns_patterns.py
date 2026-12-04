@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RustPatternsReview", "review_rust_patterns_code", "format_review",
-]
+"rust_patterns_patterns_ownership_borrowing_decision", "rust_patterns_patterns_error_handling_decision", "rust_patterns_patterns_enums_patterns_decision", "rust_patterns_patterns_traits_generics_decision", "rust_patterns_patterns_safe_concurrency_decision", "rust_patterns_patterns_pub_surface_decision", "rust_patterns_patterns_anti_unnecessary_clone_decision", "rust_patterns_patterns_anti_unwrap_in_production_decision", "rust_patterns_patterns_anti_panic_errors_decision", "rust_patterns_patterns_anti_non_exhaustive_match_decision", "rust_patterns_patterns_anti_shared_mutex_abuse_decision", "rust_patterns_patterns_anti_leaky_pub_surface_decision", ]
 
 AREA_OWNERSHIP = "ownership_borrowing"
 AREA_ERRORS = "error_handling"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def rust_patterns_patterns_ownership_borrowing_decision(ok: bool) -> dict:
+    """Decide the ownership_borrowing decision.
+
+    Grounded in the rust_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ownership_borrowing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ownership_borrowing": True, "reason": "Pass references when possible and take ownership only when needed"}
+    return {"ownership_borrowing": False, "reason": "the ownership_borrowing idiom is not satisfied"}
+def rust_patterns_patterns_error_handling_decision(ok: bool) -> dict:
+    """Decide the error_handling decision.
+
+    Grounded in the rust_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_handling": True, "reason": "Propagate errors with Result and question marks and never unwrap in production"}
+    return {"error_handling": False, "reason": "the error_handling idiom is not satisfied"}
+def rust_patterns_patterns_enums_patterns_decision(ok: bool) -> dict:
+    """Decide the enums_patterns decision.
+
+    Grounded in the rust_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"enums_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"enums_patterns": True, "reason": "Use enums and exhaustive matching to make illegal states unrepresentable"}
+    return {"enums_patterns": False, "reason": "the enums_patterns idiom is not satisfied"}
+def rust_patterns_patterns_traits_generics_decision(ok: bool) -> dict:
+    """Decide the traits_generics decision.
+
+    Grounded in the rust_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"traits_generics": bool, "reason": str}``.
+    """
+    if ok:
+        return {"traits_generics": True, "reason": "Design traits for zero-cost abstraction and use generics where they fit"}
+    return {"traits_generics": False, "reason": "the traits_generics idiom is not satisfied"}
+def rust_patterns_patterns_safe_concurrency_decision(ok: bool) -> dict:
+    """Decide the safe_concurrency decision.
+
+    Grounded in the rust_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"safe_concurrency": bool, "reason": str}``.
+    """
+    if ok:
+        return {"safe_concurrency": True, "reason": "Share with Arc and Mutex pass messages through channels and use async await"}
+    return {"safe_concurrency": False, "reason": "the safe_concurrency idiom is not satisfied"}
+def rust_patterns_patterns_pub_surface_decision(ok: bool) -> dict:
+    """Decide the pub_surface decision.
+
+    Grounded in the rust_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pub_surface": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pub_surface": True, "reason": "Keep the pub surface minimal and organized by domain"}
+    return {"pub_surface": False, "reason": "the pub_surface idiom is not satisfied"}
+def rust_patterns_patterns_anti_unnecessary_clone_decision(clean: bool) -> dict:
+    """Decide the rust_patterns_patterns anti-unnecessary_clone decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unnecessary cloning to appease the borrow checker"}
+    return {"clean": False, "reason": "anti-pattern present: Unnecessary cloning to appease the borrow checker"}
+def rust_patterns_patterns_anti_unwrap_in_production_decision(clean: bool) -> dict:
+    """Decide the rust_patterns_patterns anti-unwrap_in_production decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: unwrap() in production code"}
+    return {"clean": False, "reason": "anti-pattern present: unwrap() in production code"}
+def rust_patterns_patterns_anti_panic_errors_decision(clean: bool) -> dict:
+    """Decide the rust_patterns_patterns anti-panic_errors decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Panics instead of Result"}
+    return {"clean": False, "reason": "anti-pattern present: Panics instead of Result"}
+def rust_patterns_patterns_anti_non_exhaustive_match_decision(clean: bool) -> dict:
+    """Decide the rust_patterns_patterns anti-non_exhaustive_match decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Non-exhaustive pattern matching"}
+    return {"clean": False, "reason": "anti-pattern present: Non-exhaustive pattern matching"}
+def rust_patterns_patterns_anti_shared_mutex_abuse_decision(clean: bool) -> dict:
+    """Decide the rust_patterns_patterns anti-shared_mutex_abuse decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Shared mutable state without Arc"}
+    return {"clean": False, "reason": "anti-pattern present: Shared mutable state without Arc"}
+def rust_patterns_patterns_anti_leaky_pub_surface_decision(clean: bool) -> dict:
+    """Decide the rust_patterns_patterns anti-leaky_pub_surface decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Over-exposed public API"}
+    return {"clean": False, "reason": "anti-pattern present: Over-exposed public API"}
 
 
 @dataclass(frozen=True)

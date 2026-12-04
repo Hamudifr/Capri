@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SkillHostCompatReview", "review_skill_host_compat_code", "format_review",
-]
+"skill_host_compat_patterns_frontmatter_decision", "skill_host_compat_patterns_field_semantics_decision", "skill_host_compat_patterns_field_types_decision", "skill_host_compat_patterns_host_rules_decision", "skill_host_compat_patterns_validation_gate_decision", "skill_host_compat_patterns_host_matrix_decision", "skill_host_compat_patterns_anti_no_fm_check_decision", "skill_host_compat_patterns_anti_missing_name_decision", "skill_host_compat_patterns_anti_missing_description_decision", "skill_host_compat_patterns_anti_bad_field_types_decision", "skill_host_compat_patterns_anti_unsupported_fields_decision", "skill_host_compat_patterns_anti_no_host_rules_decision", "skill_host_compat_patterns_anti_copy_without_validation_decision", "skill_host_compat_patterns_anti_stale_host_matrix_decision", ]
 
 AREA_FM = "frontmatter"
 AREA_FIELDS = "field_semantics"
@@ -152,6 +152,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def skill_host_compat_patterns_frontmatter_decision(ok: bool) -> dict:
+    """Decide the frontmatter decision.
+
+    Grounded in the skill_host_compat_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"frontmatter": bool, "reason": str}``.
+    """
+    if ok:
+        return {"frontmatter": True, "reason": "Validate YAML frontmatter on every skill before deployment"}
+    return {"frontmatter": False, "reason": "the frontmatter idiom is not satisfied"}
+def skill_host_compat_patterns_field_semantics_decision(ok: bool) -> dict:
+    """Decide the field_semantics decision.
+
+    Grounded in the skill_host_compat_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"field_semantics": bool, "reason": str}``.
+    """
+    if ok:
+        return {"field_semantics": True, "reason": "Match the host's name and description contract"}
+    return {"field_semantics": False, "reason": "the field_semantics idiom is not satisfied"}
+def skill_host_compat_patterns_field_types_decision(ok: bool) -> dict:
+    """Decide the field_types decision.
+
+    Grounded in the skill_host_compat_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"field_types": bool, "reason": str}``.
+    """
+    if ok:
+        return {"field_types": True, "reason": "Enforce string types for name and description fields"}
+    return {"field_types": False, "reason": "the field_types idiom is not satisfied"}
+def skill_host_compat_patterns_host_rules_decision(ok: bool) -> dict:
+    """Decide the host_rules decision.
+
+    Grounded in the skill_host_compat_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"host_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"host_rules": True, "reason": "Check each host's specific rules before use"}
+    return {"host_rules": False, "reason": "the host_rules idiom is not satisfied"}
+def skill_host_compat_patterns_validation_gate_decision(ok: bool) -> dict:
+    """Decide the validation_gate decision.
+
+    Grounded in the skill_host_compat_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"validation_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"validation_gate": True, "reason": "Run a frontmatter lint gate before the skill is used"}
+    return {"validation_gate": False, "reason": "the validation_gate idiom is not satisfied"}
+def skill_host_compat_patterns_host_matrix_decision(ok: bool) -> dict:
+    """Decide the host_matrix decision.
+
+    Grounded in the skill_host_compat_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"host_matrix": bool, "reason": str}``.
+    """
+    if ok:
+        return {"host_matrix": True, "reason": "Track compatibility state per host"}
+    return {"host_matrix": False, "reason": "the host_matrix idiom is not satisfied"}
+def skill_host_compat_patterns_anti_no_fm_check_decision(clean: bool) -> dict:
+    """Decide the skill_host_compat_patterns anti-no_fm_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deploying a skill with no frontmatter validation"}
+    return {"clean": False, "reason": "anti-pattern present: Deploying a skill with no frontmatter validation"}
+def skill_host_compat_patterns_anti_missing_name_decision(clean: bool) -> dict:
+    """Decide the skill_host_compat_patterns anti-missing_name decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Frontmatter without a name field"}
+    return {"clean": False, "reason": "anti-pattern present: Frontmatter without a name field"}
+def skill_host_compat_patterns_anti_missing_description_decision(clean: bool) -> dict:
+    """Decide the skill_host_compat_patterns anti-missing_description decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Frontmatter without a description field"}
+    return {"clean": False, "reason": "anti-pattern present: Frontmatter without a description field"}
+def skill_host_compat_patterns_anti_bad_field_types_decision(clean: bool) -> dict:
+    """Decide the skill_host_compat_patterns anti-bad_field_types decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Field types that do not match the host contract"}
+    return {"clean": False, "reason": "anti-pattern present: Field types that do not match the host contract"}
+def skill_host_compat_patterns_anti_unsupported_fields_decision(clean: bool) -> dict:
+    """Decide the skill_host_compat_patterns anti-unsupported_fields decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unsupported frontmatter fields without host-rule handling"}
+    return {"clean": False, "reason": "anti-pattern present: Unsupported frontmatter fields without host-rule handling"}
+def skill_host_compat_patterns_anti_no_host_rules_decision(clean: bool) -> dict:
+    """Decide the skill_host_compat_patterns anti-no_host_rules decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring host-specific rules"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring host-specific rules"}
+def skill_host_compat_patterns_anti_copy_without_validation_decision(clean: bool) -> dict:
+    """Decide the skill_host_compat_patterns anti-copy_without_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Copying or deploying a skill without linting first"}
+    return {"clean": False, "reason": "anti-pattern present: Copying or deploying a skill without linting first"}
+def skill_host_compat_patterns_anti_stale_host_matrix_decision(clean: bool) -> dict:
+    """Decide the skill_host_compat_patterns anti-stale_host_matrix decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A stale host compatibility matrix"}
+    return {"clean": False, "reason": "anti-pattern present: A stale host compatibility matrix"}
 
 
 @dataclass(frozen=True)

@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_team_agent_orchestration_code("board theater, no acceptance criteria")
     text = format_review(review)
     assert "board_theater" in text
+
+
+def test_team_agent_orchestration_patterns_teammate_contract_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_teammate_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_teammate_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_agent_kanban_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_agent_kanban_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_agent_kanban_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_orchestration_flow_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_orchestration_flow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_orchestration_flow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_control_pane_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_control_pane_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_control_pane_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_merge_gates_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_merge_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_merge_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_product_artifact_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_product_artifact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_product_artifact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_anti_agent_soup_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_anti_agent_soup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_anti_agent_soup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_anti_invisible_work_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_anti_invisible_work_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_anti_invisible_work_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_anti_board_theater_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_anti_board_theater_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_anti_board_theater_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_anti_overlapping_writes_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_anti_overlapping_writes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_anti_overlapping_writes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_anti_no_product_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_anti_no_product_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_anti_no_product_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_anti_missing_merge_gate_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_anti_missing_merge_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_anti_missing_merge_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_anti_no_control_pane_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_anti_no_control_pane_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_anti_no_control_pane_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_agent_orchestration_patterns_anti_no_skill_promotion_decision():
+    import capri_runtime.team_agent_orchestration_patterns as m
+    r1 = m.team_agent_orchestration_patterns_anti_no_skill_promotion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_agent_orchestration_patterns_anti_no_skill_promotion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

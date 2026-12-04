@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Esign Field Placement Review" in text
     assert review.area in text
     assert "drag_positioning" in text
+
+
+def test_esign_field_placement_patterns_trusted_target_gate_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_trusted_target_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_trusted_target_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_recipient_setup_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_recipient_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_recipient_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_coordinate_calibration_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_coordinate_calibration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_coordinate_calibration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_field_placement_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_field_placement_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_field_placement_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_evidence_capture_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_evidence_capture_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_evidence_capture_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_send_hard_gate_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_send_hard_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_send_hard_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_anti_unverified_origin_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_anti_unverified_origin_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_anti_unverified_origin_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_anti_degenerate_calibration_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_anti_degenerate_calibration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_anti_degenerate_calibration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_anti_drag_positioning_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_anti_drag_positioning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_anti_drag_positioning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_anti_field_wrong_owner_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_anti_field_wrong_owner_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_anti_field_wrong_owner_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_anti_evidence_missing_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_anti_evidence_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_anti_evidence_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_esign_field_placement_patterns_anti_draft_skipped_decision():
+    import capri_runtime.esign_field_placement_patterns as m
+    r1 = m.esign_field_placement_patterns_anti_draft_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.esign_field_placement_patterns_anti_draft_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

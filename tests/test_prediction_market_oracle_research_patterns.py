@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Prediction Market Oracle Research Review' in text
     assert review.area in text
     assert 'price_as_truth' in text
+
+
+def test_prediction_market_oracle_research_patterns_guardrails_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_guardrails_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_guardrails_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_workflow_definition_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_workflow_definition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_workflow_definition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_market_discovery_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_market_discovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_market_discovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_signal_quality_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_signal_quality_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_signal_quality_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_comparison_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_comparison_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_comparison_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_integration_recommendation_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_integration_recommendation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_integration_recommendation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_anti_price_as_truth_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_anti_price_as_truth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_anti_price_as_truth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_anti_investment_advice_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_anti_investment_advice_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_anti_investment_advice_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_anti_mechanics_as_signal_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_anti_mechanics_as_signal_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_anti_mechanics_as_signal_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_anti_stale_market_ignored_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_anti_stale_market_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_anti_stale_market_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_anti_manipulation_unflagged_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_anti_manipulation_unflagged_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_anti_manipulation_unflagged_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_oracle_research_patterns_anti_advice_without_disclaimer_decision():
+    import capri_runtime.prediction_market_oracle_research_patterns as m
+    r1 = m.prediction_market_oracle_research_patterns_anti_advice_without_disclaimer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_oracle_research_patterns_anti_advice_without_disclaimer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

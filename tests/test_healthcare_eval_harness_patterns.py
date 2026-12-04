@@ -78,3 +78,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_healthcare_eval_harness_patterns_cdss_accuracy_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_cdss_accuracy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_cdss_accuracy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_phi_exposure_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_phi_exposure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_phi_exposure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_data_integrity_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_data_integrity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_data_integrity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_clinical_workflow_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_clinical_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_clinical_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_integration_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_ci_gates_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_ci_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_ci_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_anti_missing_critical_gate_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_anti_missing_critical_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_anti_missing_critical_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_anti_no_bail_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_anti_no_bail_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_anti_no_bail_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_anti_no_coverage_threshold_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_anti_no_coverage_threshold_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_anti_no_coverage_threshold_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_anti_missing_test_category_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_anti_missing_test_category_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_anti_missing_test_category_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_anti_pass_rate_below_threshold_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_anti_pass_rate_below_threshold_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_anti_pass_rate_below_threshold_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_eval_harness_patterns_anti_no_ci_gate_decision():
+    import capri_runtime.healthcare_eval_harness_patterns as m
+    r1 = m.healthcare_eval_harness_patterns_anti_no_ci_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_eval_harness_patterns_anti_no_ci_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

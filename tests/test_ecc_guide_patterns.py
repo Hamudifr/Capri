@@ -100,3 +100,115 @@ def test_format_review_renders_fields():
     assert "# ECC Guide Review" in text
     assert f"area: {AREA_SOURCE}" in text
     assert "idiom:" in text
+
+
+def test_ecc_guide_patterns_live_source_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_live_source_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_live_source_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_surface_map_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_surface_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_surface_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_navigation_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_navigation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_navigation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_install_guidance_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_install_guidance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_install_guidance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_response_style_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_response_style_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_response_style_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_onboarding_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_onboarding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_onboarding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_anti_memory_answer_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_anti_memory_answer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_anti_memory_answer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_anti_full_catalog_dump_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_anti_full_catalog_dump_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_anti_full_catalog_dump_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_anti_catalog_instead_of_skill_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_anti_catalog_instead_of_skill_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_anti_catalog_instead_of_skill_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_anti_unmanaged_install_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_anti_unmanaged_install_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_anti_unmanaged_install_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_anti_unverified_component_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_anti_unverified_component_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_anti_unverified_component_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_anti_stale_catalog_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_anti_stale_catalog_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_anti_stale_catalog_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_anti_retired_shim_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_anti_retired_shim_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_anti_retired_shim_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_guide_patterns_anti_claim_without_check_decision():
+    import capri_runtime.ecc_guide_patterns as m
+    r1 = m.ecc_guide_patterns_anti_claim_without_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_guide_patterns_anti_claim_without_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

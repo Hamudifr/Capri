@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_ecc_tools_cost_audit_code("cost audit that skips tracing")
     text = format_review(review)
     assert "skip_tracing" in text
+
+
+def test_ecc_tools_cost_audit_patterns_full_path_trace_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_full_path_trace_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_full_path_trace_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_input_minimisation_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_input_minimisation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_input_minimisation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_request_width_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_request_width_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_request_width_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_fix_selection_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_fix_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_fix_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_duplicate_handling_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_duplicate_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_duplicate_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_fix_priority_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_fix_priority_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_fix_priority_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_anti_blind_invocation_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_anti_blind_invocation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_anti_blind_invocation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_anti_skip_tracing_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_anti_skip_tracing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_anti_skip_tracing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_anti_cost_only_fix_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_anti_cost_only_fix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_anti_cost_only_fix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_anti_ignore_duplicate_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_anti_ignore_duplicate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_anti_ignore_duplicate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_anti_bypass_queue_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_anti_bypass_queue_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_anti_bypass_queue_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_anti_omit_root_cause_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_anti_omit_root_cause_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_anti_omit_root_cause_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_anti_wrong_priority_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_anti_wrong_priority_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_anti_wrong_priority_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_tools_cost_audit_patterns_anti_ignore_degradation_decision():
+    import capri_runtime.ecc_tools_cost_audit_patterns as m
+    r1 = m.ecc_tools_cost_audit_patterns_anti_ignore_degradation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_tools_cost_audit_patterns_anti_ignore_degradation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

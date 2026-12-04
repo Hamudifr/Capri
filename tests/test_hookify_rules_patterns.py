@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['hookify rules written without yaml frontmatter', 'regex patterns matching too broadly and catching unintended events', 'block actions without a clear explanatory message', 'warn used when blocking is the appropriate action', 'sensitive paths exempted from hookify rules', 'hookify rules without an explicit event type'])
     review = m.review_hookify_rules_code(code)
     assert set(review.anti_patterns) == {'exempt_sensitive', 'warn_when_block', 'block_without_message', 'no_event_type', 'no_frontmatter', 'match_too_broad'}
+
+
+def test_hookify_rules_patterns_rule_creation_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_rule_creation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_rule_creation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_yaml_frontmatter_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_yaml_frontmatter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_yaml_frontmatter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_event_matching_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_event_matching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_event_matching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_warn_vs_block_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_warn_vs_block_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_warn_vs_block_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_pattern_guardrails_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_pattern_guardrails_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_pattern_guardrails_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_config_management_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_config_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_config_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_anti_no_frontmatter_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_anti_no_frontmatter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_anti_no_frontmatter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_anti_match_too_broad_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_anti_match_too_broad_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_anti_match_too_broad_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_anti_block_without_message_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_anti_block_without_message_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_anti_block_without_message_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_anti_warn_when_block_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_anti_warn_when_block_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_anti_warn_when_block_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_anti_exempt_sensitive_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_anti_exempt_sensitive_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_anti_exempt_sensitive_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hookify_rules_patterns_anti_no_event_type_decision():
+    import capri_runtime.hookify_rules_patterns as m
+    r1 = m.hookify_rules_patterns_anti_no_event_type_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hookify_rules_patterns_anti_no_event_type_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

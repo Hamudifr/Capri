@@ -394,3 +394,155 @@ def test_constraint_whitelist_decision():
 def test_noise_packet_cap_decision():
     assert m.noise_packet_cap_decision(True)["capped"] is True
     assert "packets" in m.noise_packet_cap_decision(False)["reason"]
+
+
+def test_guard_hook_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.guard_hook_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.guard_hook_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_target_only_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.target_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.target_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_noise_profile_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.noise_profile_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.noise_profile_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_discovery_wordlist_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.discovery_wordlist_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.discovery_wordlist_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_discovery_artifact_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.discovery_artifact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.discovery_artifact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_constraint_priority_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.constraint_priority_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.constraint_priority_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_capability_strict_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.capability_strict_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.capability_strict_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finding_id_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.finding_id_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finding_id_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finding_binding_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.finding_binding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finding_binding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finding_fingerprint_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.finding_fingerprint_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finding_fingerprint_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scope_deny_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.scope_deny_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scope_deny_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_task_id_validate_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.task_id_validate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.task_id_validate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_env_name_forbidden_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.env_name_forbidden_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.env_name_forbidden_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_goal_decompose_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.goal_decompose_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.goal_decompose_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hypothesis_lifecycle_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.hypothesis_lifecycle_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hypothesis_lifecycle_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coverage_toggle_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.coverage_toggle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coverage_toggle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_two_graph_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.two_graph_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.two_graph_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rsi_loop_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.rsi_loop_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rsi_loop_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_audit_entry_decision():
+    import capri_runtime.artex_patterns as m
+    r1 = m.audit_entry_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.audit_entry_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

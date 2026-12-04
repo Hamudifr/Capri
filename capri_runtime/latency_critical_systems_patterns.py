@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "LatencyCriticalSystemsReview", "review_latency_critical_systems_code", "format_review",
-]
+"latency_critical_systems_patterns_latency_metrics_decision", "latency_critical_systems_patterns_hot_path_mapping_decision", "latency_critical_systems_patterns_queue_depth_decision", "latency_critical_systems_patterns_cache_strategy_decision", "latency_critical_systems_patterns_live_readbacks_decision", "latency_critical_systems_patterns_profiling_decision", "latency_critical_systems_patterns_anti_avg_only_metrics_decision", "latency_critical_systems_patterns_anti_no_hotpath_map_decision", "latency_critical_systems_patterns_anti_unbounded_queues_decision", "latency_critical_systems_patterns_anti_stale_cache_decision", "latency_critical_systems_patterns_anti_no_readback_decision", "latency_critical_systems_patterns_anti_guess_profiling_decision", ]
 
 AREA_METRICS = "latency_metrics"
 AREA_HOTPATH = "hot_path_mapping"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def latency_critical_systems_patterns_latency_metrics_decision(ok: bool) -> dict:
+    """Decide the latency_metrics decision.
+
+    Grounded in the latency_critical_systems_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"latency_metrics": bool, "reason": str}``.
+    """
+    if ok:
+        return {"latency_metrics": True, "reason": "Track p50, p95, p99 latency and freshness age"}
+    return {"latency_metrics": False, "reason": "the latency_metrics idiom is not satisfied"}
+def latency_critical_systems_patterns_hot_path_mapping_decision(ok: bool) -> dict:
+    """Decide the hot_path_mapping decision.
+
+    Grounded in the latency_critical_systems_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hot_path_mapping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hot_path_mapping": True, "reason": "Map and optimize hot paths first"}
+    return {"hot_path_mapping": False, "reason": "the hot_path_mapping idiom is not satisfied"}
+def latency_critical_systems_patterns_queue_depth_decision(ok: bool) -> dict:
+    """Decide the queue_depth decision.
+
+    Grounded in the latency_critical_systems_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"queue_depth": bool, "reason": str}``.
+    """
+    if ok:
+        return {"queue_depth": True, "reason": "Monitor queue depth and consumer lag"}
+    return {"queue_depth": False, "reason": "the queue_depth idiom is not satisfied"}
+def latency_critical_systems_patterns_cache_strategy_decision(ok: bool) -> dict:
+    """Decide the cache_strategy decision.
+
+    Grounded in the latency_critical_systems_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cache_strategy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cache_strategy": True, "reason": "Optimize cache hit ratios and freshness"}
+    return {"cache_strategy": False, "reason": "the cache_strategy idiom is not satisfied"}
+def latency_critical_systems_patterns_live_readbacks_decision(ok: bool) -> dict:
+    """Decide the live_readbacks decision.
+
+    Grounded in the latency_critical_systems_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"live_readbacks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"live_readbacks": True, "reason": "Verify latency claims with live readbacks"}
+    return {"live_readbacks": False, "reason": "the live_readbacks idiom is not satisfied"}
+def latency_critical_systems_patterns_profiling_decision(ok: bool) -> dict:
+    """Decide the profiling decision.
+
+    Grounded in the latency_critical_systems_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"profiling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"profiling": True, "reason": "Profile CPU, memory, and I/O bottlenecks"}
+    return {"profiling": False, "reason": "the profiling idiom is not satisfied"}
+def latency_critical_systems_patterns_anti_avg_only_metrics_decision(clean: bool) -> dict:
+    """Decide the latency_critical_systems_patterns anti-avg_only_metrics decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Track only average latency"}
+    return {"clean": False, "reason": "anti-pattern present: Track only average latency"}
+def latency_critical_systems_patterns_anti_no_hotpath_map_decision(clean: bool) -> dict:
+    """Decide the latency_critical_systems_patterns anti-no_hotpath_map decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Optimize without hot path mapping"}
+    return {"clean": False, "reason": "anti-pattern present: Optimize without hot path mapping"}
+def latency_critical_systems_patterns_anti_unbounded_queues_decision(clean: bool) -> dict:
+    """Decide the latency_critical_systems_patterns anti-unbounded_queues decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unbounded queue growth"}
+    return {"clean": False, "reason": "anti-pattern present: Unbounded queue growth"}
+def latency_critical_systems_patterns_anti_stale_cache_decision(clean: bool) -> dict:
+    """Decide the latency_critical_systems_patterns anti-stale_cache decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Serving stale cache data"}
+    return {"clean": False, "reason": "anti-pattern present: Serving stale cache data"}
+def latency_critical_systems_patterns_anti_no_readback_decision(clean: bool) -> dict:
+    """Decide the latency_critical_systems_patterns anti-no_readback decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Latency claims without live verification"}
+    return {"clean": False, "reason": "anti-pattern present: Latency claims without live verification"}
+def latency_critical_systems_patterns_anti_guess_profiling_decision(clean: bool) -> dict:
+    """Decide the latency_critical_systems_patterns anti-guess_profiling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Profiling by guessing instead of measuring"}
+    return {"clean": False, "reason": "anti-pattern present: Profiling by guessing instead of measuring"}
 
 
 @dataclass(frozen=True)

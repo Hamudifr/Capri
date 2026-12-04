@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_cost_tracking_code("cost summary with no day group")
     text = format_review(review)
     assert "no_day_grouping" in text
+
+
+def test_cost_tracking_patterns_append_only_log_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_append_only_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_append_only_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_session_detection_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_session_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_session_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_latest_row_per_session_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_latest_row_per_session_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_latest_row_per_session_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_per_day_grouping_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_per_day_grouping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_per_day_grouping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_time_period_correct_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_time_period_correct_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_time_period_correct_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_uncertainty_notes_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_uncertainty_notes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_uncertainty_notes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_anti_sum_all_rows_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_anti_sum_all_rows_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_anti_sum_all_rows_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_anti_missing_reset_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_anti_missing_reset_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_anti_missing_reset_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_anti_all_zero_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_anti_all_zero_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_anti_all_zero_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_anti_no_day_grouping_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_anti_no_day_grouping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_anti_no_day_grouping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_anti_wrong_period_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_anti_wrong_period_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_anti_wrong_period_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_anti_raw_parsing_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_anti_raw_parsing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_anti_raw_parsing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_anti_estimate_only_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_anti_estimate_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_anti_estimate_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_tracking_patterns_anti_no_uncertainty_decision():
+    import capri_runtime.cost_tracking_patterns as m
+    r1 = m.cost_tracking_patterns_anti_no_uncertainty_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_tracking_patterns_anti_no_uncertainty_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

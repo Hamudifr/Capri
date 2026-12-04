@@ -31,7 +31,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "OrchBuildMvpReview", "review_orch_build_mvp_code", "format_review",
-]
+"orch_build_mvp_patterns_spec_intake_decision", "orch_build_mvp_patterns_vertical_slices_decision", "orch_build_mvp_patterns_gan_harness_decision", "orch_build_mvp_patterns_human_gates_decision", "orch_build_mvp_patterns_feat_commits_decision", "orch_build_mvp_patterns_eval_mode_decision", "orch_build_mvp_patterns_anti_breadth_first_slices_decision", "orch_build_mvp_patterns_anti_skipped_spec_read_decision", "orch_build_mvp_patterns_anti_missing_gan_harness_decision", "orch_build_mvp_patterns_anti_skipped_gate1_decision", "orch_build_mvp_patterns_anti_bad_eval_mode_decision", "orch_build_mvp_patterns_anti_commit_before_gate2_decision", ]
 
 AREA_SPEC = "spec_intake"
 AREA_SLICES = "vertical_slices"
@@ -139,6 +139,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def orch_build_mvp_patterns_spec_intake_decision(ok: bool) -> dict:
+    """Decide the spec_intake decision.
+
+    Grounded in the orch_build_mvp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"spec_intake": bool, "reason": str}``.
+    """
+    if ok:
+        return {"spec_intake": True, "reason": "Read the spec doc first; extract scope, locked decisions, and features"}
+    return {"spec_intake": False, "reason": "the spec_intake idiom is not satisfied"}
+def orch_build_mvp_patterns_vertical_slices_decision(ok: bool) -> dict:
+    """Decide the vertical_slices decision.
+
+    Grounded in the orch_build_mvp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"vertical_slices": bool, "reason": str}``.
+    """
+    if ok:
+        return {"vertical_slices": True, "reason": "Order thin vertical slices; one end-to-end path before more"}
+    return {"vertical_slices": False, "reason": "the vertical_slices idiom is not satisfied"}
+def orch_build_mvp_patterns_gan_harness_decision(ok: bool) -> dict:
+    """Decide the gan_harness decision.
+
+    Grounded in the orch_build_mvp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"gan_harness": bool, "reason": str}``.
+    """
+    if ok:
+        return {"gan_harness": True, "reason": "Reuse the GAN harness; drive generator -> evaluator until it passes"}
+    return {"gan_harness": False, "reason": "the gan_harness idiom is not satisfied"}
+def orch_build_mvp_patterns_human_gates_decision(ok: bool) -> dict:
+    """Decide the human_gates decision.
+
+    Grounded in the orch_build_mvp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"human_gates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"human_gates": True, "reason": "Stop at Gate 1 for the slice plan and Gate 2 before each commit"}
+    return {"human_gates": False, "reason": "the human_gates idiom is not satisfied"}
+def orch_build_mvp_patterns_feat_commits_decision(ok: bool) -> dict:
+    """Decide the feat_commits decision.
+
+    Grounded in the orch_build_mvp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"feat_commits": bool, "reason": str}``.
+    """
+    if ok:
+        return {"feat_commits": True, "reason": "Commit scaffold and each slice as separate feat commits"}
+    return {"feat_commits": False, "reason": "the feat_commits idiom is not satisfied"}
+def orch_build_mvp_patterns_eval_mode_decision(ok: bool) -> dict:
+    """Decide the eval_mode decision.
+
+    Grounded in the orch_build_mvp_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"eval_mode": bool, "reason": str}``.
+    """
+    if ok:
+        return {"eval_mode": True, "reason": "Pick playwright for UI slices and code-only for the rest"}
+    return {"eval_mode": False, "reason": "the eval_mode idiom is not satisfied"}
+def orch_build_mvp_patterns_anti_breadth_first_slices_decision(clean: bool) -> dict:
+    """Decide the orch_build_mvp_patterns anti-breadth_first_slices decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Slices planned breadth-first instead of thin vertical paths"}
+    return {"clean": False, "reason": "anti-pattern present: Slices planned breadth-first instead of thin vertical paths"}
+def orch_build_mvp_patterns_anti_skipped_spec_read_decision(clean: bool) -> dict:
+    """Decide the orch_build_mvp_patterns anti-skipped_spec_read decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: MVP built without reading the design/spec doc"}
+    return {"clean": False, "reason": "anti-pattern present: MVP built without reading the design/spec doc"}
+def orch_build_mvp_patterns_anti_missing_gan_harness_decision(clean: bool) -> dict:
+    """Decide the orch_build_mvp_patterns anti-missing_gan_harness decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hand-rolling the build loop instead of the GAN harness"}
+    return {"clean": False, "reason": "anti-pattern present: Hand-rolling the build loop instead of the GAN harness"}
+def orch_build_mvp_patterns_anti_skipped_gate1_decision(clean: bool) -> dict:
+    """Decide the orch_build_mvp_patterns anti-skipped_gate1 decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Building before Gate 1 slice-plan approval"}
+    return {"clean": False, "reason": "anti-pattern present: Building before Gate 1 slice-plan approval"}
+def orch_build_mvp_patterns_anti_bad_eval_mode_decision(clean: bool) -> dict:
+    """Decide the orch_build_mvp_patterns anti-bad_eval_mode decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Eval mode mismatched to the slice (playwright on non-UI)"}
+    return {"clean": False, "reason": "anti-pattern present: Eval mode mismatched to the slice (playwright on non-UI)"}
+def orch_build_mvp_patterns_anti_commit_before_gate2_decision(clean: bool) -> dict:
+    """Decide the orch_build_mvp_patterns anti-commit_before_gate2 decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Committing before Gate 2 confirmation"}
+    return {"clean": False, "reason": "anti-pattern present: Committing before Gate 2 confirmation"}
 
 
 @dataclass(frozen=True)

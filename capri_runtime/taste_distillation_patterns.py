@@ -17,7 +17,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TasteDistillationReview", "review_taste_distillation_code",
     "format_review",
-]
+"taste_distillation_patterns_pack_structure_decision", "taste_distillation_patterns_chroma_by_zone_decision", "taste_distillation_patterns_median_mad_decision", "taste_distillation_patterns_contrast_measurement_decision", "taste_distillation_patterns_background_share_decision", "taste_distillation_patterns_interface_masking_decision", "taste_distillation_patterns_anti_synthetic_tuning_decision", "taste_distillation_patterns_anti_mae_alone_distill_decision", "taste_distillation_patterns_anti_mean_std_chroma_decision", "taste_distillation_patterns_anti_endpoint_zones_only_decision", "taste_distillation_patterns_anti_describe_only_decision", "taste_distillation_patterns_anti_static_cadence_threshold_decision", ]
 
 AREA_PACK = "pack_structure"
 AREA_CHROMA = "chroma_by_zone"
@@ -125,6 +125,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def taste_distillation_patterns_pack_structure_decision(ok: bool) -> dict:
+    """Decide the pack_structure decision.
+
+    Grounded in the taste_distillation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pack_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pack_structure": True, "reason": "Build a deterministic style pack that later stages consume"}
+    return {"pack_structure": False, "reason": "the pack_structure idiom is not satisfied"}
+def taste_distillation_patterns_chroma_by_zone_decision(ok: bool) -> dict:
+    """Decide the chroma_by_zone decision.
+
+    Grounded in the taste_distillation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"chroma_by_zone": bool, "reason": str}``.
+    """
+    if ok:
+        return {"chroma_by_zone": True, "reason": "Measure chroma inside luminance zones and print the whole curve"}
+    return {"chroma_by_zone": False, "reason": "the chroma_by_zone idiom is not satisfied"}
+def taste_distillation_patterns_median_mad_decision(ok: bool) -> dict:
+    """Decide the median_mad decision.
+
+    Grounded in the taste_distillation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"median_mad": bool, "reason": str}``.
+    """
+    if ok:
+        return {"median_mad": True, "reason": "Use median and MAD instead of mean and std for chroma"}
+    return {"median_mad": False, "reason": "the median_mad idiom is not satisfied"}
+def taste_distillation_patterns_contrast_measurement_decision(ok: bool) -> dict:
+    """Decide the contrast_measurement decision.
+
+    Grounded in the taste_distillation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"contrast_measurement": bool, "reason": str}``.
+    """
+    if ok:
+        return {"contrast_measurement": True, "reason": "Measure contrast as the std of L*, not the white-minus-black range"}
+    return {"contrast_measurement": False, "reason": "the contrast_measurement idiom is not satisfied"}
+def taste_distillation_patterns_background_share_decision(ok: bool) -> dict:
+    """Decide the background_share decision.
+
+    Grounded in the taste_distillation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"background_share": bool, "reason": str}``.
+    """
+    if ok:
+        return {"background_share": True, "reason": "Record the share of pixels below L*10 as a first-class statistic"}
+    return {"background_share": False, "reason": "the background_share idiom is not satisfied"}
+def taste_distillation_patterns_interface_masking_decision(ok: bool) -> dict:
+    """Decide the interface_masking decision.
+
+    Grounded in the taste_distillation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"interface_masking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"interface_masking": True, "reason": "Mask static interface furniture with temporal variance before measuring"}
+    return {"interface_masking": False, "reason": "the interface_masking idiom is not satisfied"}
+def taste_distillation_patterns_anti_synthetic_tuning_decision(clean: bool) -> dict:
+    """Decide the taste_distillation_patterns anti-synthetic_tuning decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tuning is done against synthetic test footage instead of real material"}
+    return {"clean": False, "reason": "anti-pattern present: Tuning is done against synthetic test footage instead of real material"}
+def taste_distillation_patterns_anti_mae_alone_distill_decision(clean: bool) -> dict:
+    """Decide the taste_distillation_patterns anti-mae_alone_distill decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Results are trusted on MAE alone while the frame is visibly broken"}
+    return {"clean": False, "reason": "anti-pattern present: Results are trusted on MAE alone while the frame is visibly broken"}
+def taste_distillation_patterns_anti_mean_std_chroma_decision(clean: bool) -> dict:
+    """Decide the taste_distillation_patterns anti-mean_std_chroma decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mean and std are used for chroma instead of median and MAD"}
+    return {"clean": False, "reason": "anti-pattern present: Mean and std are used for chroma instead of median and MAD"}
+def taste_distillation_patterns_anti_endpoint_zones_only_decision(clean: bool) -> dict:
+    """Decide the taste_distillation_patterns anti-endpoint_zones_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Only the darkest and lightest zones are compared instead of the whole curve"}
+    return {"clean": False, "reason": "anti-pattern present: Only the darkest and lightest zones are compared instead of the whole curve"}
+def taste_distillation_patterns_anti_describe_only_decision(clean: bool) -> dict:
+    """Decide the taste_distillation_patterns anti-describe_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The look is described and stopped instead of measured into a pack"}
+    return {"clean": False, "reason": "anti-pattern present: The look is described and stopped instead of measured into a pack"}
+def taste_distillation_patterns_anti_static_cadence_threshold_decision(clean: bool) -> dict:
+    """Decide the taste_distillation_patterns anti-static_cadence_threshold decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A static threshold is used for cadence instead of an adaptive sweep"}
+    return {"clean": False, "reason": "anti-pattern present: A static threshold is used for cadence instead of an adaptive sweep"}
 
 
 @dataclass(frozen=True)

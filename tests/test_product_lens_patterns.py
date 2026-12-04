@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Product Lens Review' in text
     assert review.area in text
     assert 'spec_instead_of_diagnosis' in text
+
+
+def test_product_lens_patterns_product_diagnostic_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_product_diagnostic_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_product_diagnostic_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_founder_review_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_founder_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_founder_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_journey_audit_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_journey_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_journey_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_feature_prioritization_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_feature_prioritization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_feature_prioritization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_go_no_go_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_go_no_go_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_go_no_go_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_handoff_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_anti_spec_instead_of_diagnosis_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_anti_spec_instead_of_diagnosis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_anti_spec_instead_of_diagnosis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_anti_vague_idea_without_brief_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_anti_vague_idea_without_brief_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_anti_vague_idea_without_brief_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_anti_unmeasured_journey_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_anti_unmeasured_journey_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_anti_unmeasured_journey_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_anti_priority_by_vibe_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_anti_priority_by_vibe_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_anti_priority_by_vibe_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_anti_no_go_go_recommendation_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_anti_no_go_go_recommendation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_anti_no_go_go_recommendation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_lens_patterns_anti_founder_theater_decision():
+    import capri_runtime.product_lens_patterns as m
+    r1 = m.product_lens_patterns_anti_founder_theater_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_lens_patterns_anti_founder_theater_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

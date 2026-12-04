@@ -87,3 +87,99 @@ def test_format_review_contains_fields():
     assert "Homelab Network Setup Review" in text
     assert review.area in text
     assert "flat_network" in text
+
+
+def test_homelab_network_setup_patterns_device_roles_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_device_roles_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_device_roles_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_ip_plan_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_ip_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_ip_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_dhcp_dns_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_dhcp_dns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_dhcp_dns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_cabling_wifi_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_cabling_wifi_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_cabling_wifi_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_vlan_ready_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_vlan_ready_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_vlan_ready_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_troubleshooting_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_troubleshooting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_troubleshooting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_anti_double_nat_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_anti_double_nat_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_anti_double_nat_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_anti_default_subnet_vpn_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_anti_default_subnet_vpn_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_anti_default_subnet_vpn_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_anti_dynamic_service_hosts_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_anti_dynamic_service_hosts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_anti_dynamic_service_hosts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_anti_consumer_router_ap_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_anti_consumer_router_ap_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_anti_consumer_router_ap_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_anti_flat_network_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_anti_flat_network_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_anti_flat_network_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_setup_patterns_area_classify_decision():
+    import capri_runtime.homelab_network_setup_patterns as m
+    r1 = m.homelab_network_setup_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_setup_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

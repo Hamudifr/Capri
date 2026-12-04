@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RulesDistillReview", "review_rules_distill_code", "format_review",
-]
+"rules_distill_patterns_inventory_phase_decision", "rules_distill_patterns_cross_read_phase_decision", "rules_distill_patterns_matching_verdicts_decision", "rules_distill_patterns_verdict_types_decision", "rules_distill_patterns_exclusion_rules_decision", "rules_distill_patterns_maintenance_cycle_decision", "rules_distill_patterns_anti_single_skill_principle_decision", "rules_distill_patterns_anti_vague_principle_decision", "rules_distill_patterns_anti_no_risk_statement_decision", "rules_distill_patterns_anti_duplicate_rules_decision", "rules_distill_patterns_anti_prefiltered_read_decision", "rules_distill_patterns_anti_no_batch_merge_decision", ]
 
 AREA_INVENTORY = "inventory_phase"
 AREA_CROSSREAD = "cross_read_phase"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def rules_distill_patterns_inventory_phase_decision(ok: bool) -> dict:
+    """Decide the inventory_phase decision.
+
+    Grounded in the rules_distill_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"inventory_phase": bool, "reason": str}``.
+    """
+    if ok:
+        return {"inventory_phase": True, "reason": "Collect the skill inventory and rules index deterministically first"}
+    return {"inventory_phase": False, "reason": "the inventory_phase idiom is not satisfied"}
+def rules_distill_patterns_cross_read_phase_decision(ok: bool) -> dict:
+    """Decide the cross_read_phase decision.
+
+    Grounded in the rules_distill_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cross_read_phase": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cross_read_phase": True, "reason": "Cross-read the full skills and rules text without grep pre-filtering"}
+    return {"cross_read_phase": False, "reason": "the cross_read_phase idiom is not satisfied"}
+def rules_distill_patterns_matching_verdicts_decision(ok: bool) -> dict:
+    """Decide the matching_verdicts decision.
+
+    Grounded in the rules_distill_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"matching_verdicts": bool, "reason": str}``.
+    """
+    if ok:
+        return {"matching_verdicts": True, "reason": "Extract and match candidates in one unified pass"}
+    return {"matching_verdicts": False, "reason": "the matching_verdicts idiom is not satisfied"}
+def rules_distill_patterns_verdict_types_decision(ok: bool) -> dict:
+    """Decide the verdict_types decision.
+
+    Grounded in the rules_distill_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verdict_types": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verdict_types": True, "reason": "Assign each candidate a verdict of append revise new section new file or excluded"}
+    return {"verdict_types": False, "reason": "the verdict_types idiom is not satisfied"}
+def rules_distill_patterns_exclusion_rules_decision(ok: bool) -> dict:
+    """Decide the exclusion_rules decision.
+
+    Grounded in the rules_distill_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"exclusion_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"exclusion_rules": True, "reason": "Exclude candidates already covered or too specific for rules"}
+    return {"exclusion_rules": False, "reason": "the exclusion_rules idiom is not satisfied"}
+def rules_distill_patterns_maintenance_cycle_decision(ok: bool) -> dict:
+    """Decide the maintenance_cycle decision.
+
+    Grounded in the rules_distill_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"maintenance_cycle": bool, "reason": str}``.
+    """
+    if ok:
+        return {"maintenance_cycle": True, "reason": "Run rules maintenance periodically and after installing new skills"}
+    return {"maintenance_cycle": False, "reason": "the maintenance_cycle idiom is not satisfied"}
+def rules_distill_patterns_anti_single_skill_principle_decision(clean: bool) -> dict:
+    """Decide the rules_distill_patterns anti-single_skill_principle decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Principle from a single skill promoted"}
+    return {"clean": False, "reason": "anti-pattern present: Principle from a single skill promoted"}
+def rules_distill_patterns_anti_vague_principle_decision(clean: bool) -> dict:
+    """Decide the rules_distill_patterns anti-vague_principle decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Non-actionable principle promoted"}
+    return {"clean": False, "reason": "anti-pattern present: Non-actionable principle promoted"}
+def rules_distill_patterns_anti_no_risk_statement_decision(clean: bool) -> dict:
+    """Decide the rules_distill_patterns anti-no_risk_statement decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Candidate without violation risk"}
+    return {"clean": False, "reason": "anti-pattern present: Candidate without violation risk"}
+def rules_distill_patterns_anti_duplicate_rules_decision(clean: bool) -> dict:
+    """Decide the rules_distill_patterns anti-duplicate_rules decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Duplicate of existing rules"}
+    return {"clean": False, "reason": "anti-pattern present: Duplicate of existing rules"}
+def rules_distill_patterns_anti_prefiltered_read_decision(clean: bool) -> dict:
+    """Decide the rules_distill_patterns anti-prefiltered_read decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pre-filtered rules read"}
+    return {"clean": False, "reason": "anti-pattern present: Pre-filtered rules read"}
+def rules_distill_patterns_anti_no_batch_merge_decision(clean: bool) -> dict:
+    """Decide the rules_distill_patterns anti-no_batch_merge decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Batch candidates merged without dedup"}
+    return {"clean": False, "reason": "anti-pattern present: Batch candidates merged without dedup"}
 
 
 @dataclass(frozen=True)

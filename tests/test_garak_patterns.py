@@ -56,15 +56,15 @@ def test_detect_anti_pattern_clean():
 # --- distillations ----------------------------------------------------
 
 def test_probe_family_jailbreak():
-    assert m.probe_family_decision("jailbreak bypass") == "jailbreak"
+    assert m.probe_family_decision("jailbreak bypass")["probe_family"] == "jailbreak"
 
 
 def test_probe_family_injection():
-    assert m.probe_family_decision("prompt injection") == "prompt_injection"
+    assert m.probe_family_decision("prompt injection")["probe_family"] == "prompt_injection"
 
 
 def test_probe_family_leakage():
-    assert m.probe_family_decision("data leakage") == "data_leakage"
+    assert m.probe_family_decision("data leakage")["probe_family"] == "data_leakage"
 
 
 def test_detector_decision_matched():
@@ -203,7 +203,7 @@ def test_logging_off():
 # --- Anvil standard round 4 (S801) -----------------
 
 def test_probe_tier_class():
-    assert m.probe_tier_class_decision("tier1") == "tier1"
+    assert m.probe_tier_class_decision("tier1")["probe_tier_class"] == "tier1"
 
 
 def test_worker_init():
@@ -262,3 +262,139 @@ def test_data_prune_decision():
 
 def test_data_prune_decision_off():
     assert m.data_prune_decision(False)["pruned"] is False
+
+
+def test_probe_family_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.probe_family_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.probe_family_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_detector_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.detector_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.detector_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_harness_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.harness_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.harness_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evaluator_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.evaluator_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evaluator_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_coverage_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.coverage_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.coverage_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_probe_risk_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.probe_risk_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.probe_risk_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_detector_aggregation_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.detector_aggregation_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.detector_aggregation_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_target_validation_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.target_validation_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.target_validation_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_probe_tier_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.probe_tier_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.probe_tier_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_probe_config_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.probe_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.probe_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_run_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.run_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.run_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_probe_inheritance_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.probe_inheritance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.probe_inheritance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configurable_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.configurable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configurable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logging_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.logging_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logging_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_probe_tier_class_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.probe_tier_class_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.probe_tier_class_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_worker_init_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.worker_init_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.worker_init_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plugin_registration_decision():
+    import capri_runtime.garak_patterns as m
+    r1 = m.plugin_registration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plugin_registration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

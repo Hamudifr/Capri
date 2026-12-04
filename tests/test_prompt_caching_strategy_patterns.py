@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Prompt Caching Strategy Review" in text
     assert review.area in text
     assert "ignore_provider_limits" in text
+
+
+def test_prompt_caching_strategy_patterns_stable_prefix_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_stable_prefix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_stable_prefix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_provider_limits_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_provider_limits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_provider_limits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_cost_impact_measurement_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_cost_impact_measurement_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_cost_impact_measurement_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_cache_invalidation_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_cache_invalidation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_cache_invalidation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_budget_guidance_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_budget_guidance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_budget_guidance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_thinking_and_cache_order_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_thinking_and_cache_order_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_thinking_and_cache_order_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_anti_dynamic_prefix_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_anti_dynamic_prefix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_anti_dynamic_prefix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_anti_unstable_prefix_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_anti_unstable_prefix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_anti_unstable_prefix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_anti_ignore_provider_limits_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_anti_ignore_provider_limits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_anti_ignore_provider_limits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_anti_cache_no_measurement_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_anti_cache_no_measurement_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_anti_cache_no_measurement_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_anti_static_thinking_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_anti_static_thinking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_anti_static_thinking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_caching_strategy_patterns_anti_no_budget_guidance_decision():
+    import capri_runtime.prompt_caching_strategy_patterns as m
+    r1 = m.prompt_caching_strategy_patterns_anti_no_budget_guidance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_caching_strategy_patterns_anti_no_budget_guidance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

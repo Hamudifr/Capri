@@ -184,3 +184,107 @@ class TestFormatReview:
         review = PytorchReview(area=AREA_REPRO, anti_patterns=(), idiom="Set all seeds and deterministic backends for reproducibility")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_pytorch_patterns_device_management_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_device_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_device_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_reproducibility_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_reproducibility_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_reproducibility_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_model_architecture_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_model_architecture_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_model_architecture_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_training_loop_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_training_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_training_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_data_pipeline_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_data_pipeline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_data_pipeline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_checkpointing_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_checkpointing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_checkpointing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_performance_optimization_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_performance_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_performance_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_anti_hardcoded_device_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_anti_hardcoded_device_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_anti_hardcoded_device_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_anti_missing_eval_mode_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_anti_missing_eval_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_anti_missing_eval_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_anti_inplace_ops_break_autograd_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_anti_inplace_ops_break_autograd_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_anti_inplace_ops_break_autograd_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_anti_moving_model_in_loop_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_anti_moving_model_in_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_anti_moving_model_in_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_anti_item_before_backward_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_anti_item_before_backward_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_anti_item_before_backward_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_anti_saving_entire_model_decision():
+    import capri_runtime.pytorch_patterns as m
+    r1 = m.pytorch_patterns_anti_saving_entire_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_anti_saving_entire_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -305,3 +305,107 @@ def test_repl_default_decision():
 def test_source_fingerprint_decision():
     assert m.source_fingerprint_decision(True)["fingerprinted"] is True
     assert "re-process" in m.source_fingerprint_decision(False)["reason"]
+
+
+def test_backend_engine_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.backend_engine_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_engine_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_interaction_model_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.interaction_model_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.interaction_model_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_command_group_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.command_group_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.command_group_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_state_model_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.state_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.state_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_output_format_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.output_format_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.output_format_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_integration_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.backend_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_session_lock_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.session_lock_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.session_lock_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dry_run_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.dry_run_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dry_run_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_preview_role_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.preview_role_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.preview_role_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_preview_layer_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.preview_layer_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.preview_layer_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_frontmatter_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.skill_frontmatter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_frontmatter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_probe_before_mutate_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.probe_before_mutate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.probe_before_mutate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_harness_validation_decision():
+    import capri_runtime.cli_anything_patterns as m
+    r1 = m.harness_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.harness_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

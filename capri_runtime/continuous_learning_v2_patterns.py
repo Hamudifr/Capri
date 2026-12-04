@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ContinuousLearningV2Review", "review_continuous_learning_v2_code",
     "format_review",
-]
+"continuous_learning_v2_patterns_instinct_model_decision", "continuous_learning_v2_patterns_observation_hooks_decision", "continuous_learning_v2_patterns_project_scope_decision", "continuous_learning_v2_patterns_confidence_scoring_decision", "continuous_learning_v2_patterns_evolution_decision", "continuous_learning_v2_patterns_promotion_decision", "continuous_learning_v2_patterns_anti_global_only_storage_decision", "continuous_learning_v2_patterns_anti_no_confidence_decision", "continuous_learning_v2_patterns_anti_no_scope_isolation_decision", "continuous_learning_v2_patterns_anti_hook_duplication_decision", "continuous_learning_v2_patterns_anti_stale_instincts_decision", "continuous_learning_v2_patterns_anti_over_promotion_decision", "continuous_learning_v2_patterns_anti_no_evidence_decision", ]
 
 AREA_MODEL = "instinct_model"
 AREA_OBSERVATION = "observation_hooks"
@@ -146,6 +146,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def continuous_learning_v2_patterns_instinct_model_decision(ok: bool) -> dict:
+    """Decide the instinct_model decision.
+
+    Grounded in the continuous_learning_v2_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"instinct_model": bool, "reason": str}``.
+    """
+    if ok:
+        return {"instinct_model": True, "reason": "Keep instincts atomic: one trigger, one action, evidence-backed"}
+    return {"instinct_model": False, "reason": "the instinct_model idiom is not satisfied"}
+def continuous_learning_v2_patterns_observation_hooks_decision(ok: bool) -> dict:
+    """Decide the observation_hooks decision.
+
+    Grounded in the continuous_learning_v2_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"observation_hooks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"observation_hooks": True, "reason": "Capture via PreToolUse/PostToolUse hooks, never probabilistic skills"}
+    return {"observation_hooks": False, "reason": "the observation_hooks idiom is not satisfied"}
+def continuous_learning_v2_patterns_project_scope_decision(ok: bool) -> dict:
+    """Decide the project_scope decision.
+
+    Grounded in the continuous_learning_v2_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"project_scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"project_scope": True, "reason": "Isolate instincts per project; detect the project before storing"}
+    return {"project_scope": False, "reason": "the project_scope idiom is not satisfied"}
+def continuous_learning_v2_patterns_confidence_scoring_decision(ok: bool) -> dict:
+    """Decide the confidence_scoring decision.
+
+    Grounded in the continuous_learning_v2_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"confidence_scoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"confidence_scoring": True, "reason": "Weight every instinct 0.3-0.9 and decay on contradiction"}
+    return {"confidence_scoring": False, "reason": "the confidence_scoring idiom is not satisfied"}
+def continuous_learning_v2_patterns_evolution_decision(ok: bool) -> dict:
+    """Decide the evolution decision.
+
+    Grounded in the continuous_learning_v2_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evolution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evolution": True, "reason": "Cluster related instincts into skills/commands/agents via /evolve"}
+    return {"evolution": False, "reason": "the evolution idiom is not satisfied"}
+def continuous_learning_v2_patterns_promotion_decision(ok: bool) -> dict:
+    """Decide the promotion decision.
+
+    Grounded in the continuous_learning_v2_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"promotion": bool, "reason": str}``.
+    """
+    if ok:
+        return {"promotion": True, "reason": "Promote to global only when seen in 2+ projects"}
+    return {"promotion": False, "reason": "the promotion idiom is not satisfied"}
+def continuous_learning_v2_patterns_anti_global_only_storage_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_v2_patterns anti-global_only_storage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Instincts stored globally only, risking cross-project mixing"}
+    return {"clean": False, "reason": "anti-pattern present: Instincts stored globally only, risking cross-project mixing"}
+def continuous_learning_v2_patterns_anti_no_confidence_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_v2_patterns anti-no_confidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Instincts without confidence scoring"}
+    return {"clean": False, "reason": "anti-pattern present: Instincts without confidence scoring"}
+def continuous_learning_v2_patterns_anti_no_scope_isolation_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_v2_patterns anti-no_scope_isolation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Cross-project contamination with no scope isolation"}
+    return {"clean": False, "reason": "anti-pattern present: Cross-project contamination with no scope isolation"}
+def continuous_learning_v2_patterns_anti_hook_duplication_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_v2_patterns anti-hook_duplication decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Observation hooks registered twice causing double execution"}
+    return {"clean": False, "reason": "anti-pattern present: Observation hooks registered twice causing double execution"}
+def continuous_learning_v2_patterns_anti_stale_instincts_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_v2_patterns anti-stale_instincts decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Instincts left stale or contradicted without decay"}
+    return {"clean": False, "reason": "anti-pattern present: Instincts left stale or contradicted without decay"}
+def continuous_learning_v2_patterns_anti_over_promotion_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_v2_patterns anti-over_promotion decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Promoting instincts to global before the 2-project rule"}
+    return {"clean": False, "reason": "anti-pattern present: Promoting instincts to global before the 2-project rule"}
+def continuous_learning_v2_patterns_anti_no_evidence_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_v2_patterns anti-no_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Instincts created without session-observation evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Instincts created without session-observation evidence"}
 
 
 @dataclass(frozen=True)

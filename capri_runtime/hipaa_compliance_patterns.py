@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HipaaComplianceReview", "review_hipaa_compliance_code",
     "format_review",
-]
+"hipaa_compliance_patterns_phi_identification_decision", "hipaa_compliance_patterns_covered_entity_decision", "hipaa_compliance_patterns_business_associate_decision", "hipaa_compliance_patterns_minimum_necessary_decision", "hipaa_compliance_patterns_auditability_decision", "hipaa_compliance_patterns_guardrails_decision", "hipaa_compliance_patterns_anti_phi_in_logs_analytics_decision", "hipaa_compliance_patterns_anti_phi_in_urls_storage_decision", "hipaa_compliance_patterns_anti_missing_baa_decision", "hipaa_compliance_patterns_anti_no_minimum_necessary_decision", "hipaa_compliance_patterns_anti_no_audit_decision", "hipaa_compliance_patterns_anti_third_party_without_baa_decision", ]
 
 AREA_IDENTIFY = "phi_identification"
 AREA_ENTITY = "covered_entity"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def hipaa_compliance_patterns_phi_identification_decision(ok: bool) -> dict:
+    """Decide the phi_identification decision.
+
+    Grounded in the hipaa_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"phi_identification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"phi_identification": True, "reason": "Determine whether the data is PHI before any handling"}
+    return {"phi_identification": False, "reason": "the phi_identification idiom is not satisfied"}
+def hipaa_compliance_patterns_covered_entity_decision(ok: bool) -> dict:
+    """Decide the covered_entity decision.
+
+    Grounded in the hipaa_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"covered_entity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"covered_entity": True, "reason": "Classify the actor as a covered entity or business associate"}
+    return {"covered_entity": False, "reason": "the covered_entity idiom is not satisfied"}
+def hipaa_compliance_patterns_business_associate_decision(ok: bool) -> dict:
+    """Decide the business_associate decision.
+
+    Grounded in the hipaa_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"business_associate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"business_associate": True, "reason": "Require a BAA before any vendor/model provider touches PHI"}
+    return {"business_associate": False, "reason": "the business_associate idiom is not satisfied"}
+def hipaa_compliance_patterns_minimum_necessary_decision(ok: bool) -> dict:
+    """Decide the minimum_necessary decision.
+
+    Grounded in the hipaa_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"minimum_necessary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"minimum_necessary": True, "reason": "Scope access to the smallest PHI slice needed for the task"}
+    return {"minimum_necessary": False, "reason": "the minimum_necessary idiom is not satisfied"}
+def hipaa_compliance_patterns_auditability_decision(ok: bool) -> dict:
+    """Decide the auditability decision.
+
+    Grounded in the hipaa_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"auditability": bool, "reason": str}``.
+    """
+    if ok:
+        return {"auditability": True, "reason": "Make every PHI read, write, and export auditable"}
+    return {"auditability": False, "reason": "the auditability idiom is not satisfied"}
+def hipaa_compliance_patterns_guardrails_decision(ok: bool) -> dict:
+    """Decide the guardrails decision.
+
+    Grounded in the hipaa_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"guardrails": bool, "reason": str}``.
+    """
+    if ok:
+        return {"guardrails": True, "reason": "Apply HIPAA guardrails to logs, URLs, storage, and prompts"}
+    return {"guardrails": False, "reason": "the guardrails idiom is not satisfied"}
+def hipaa_compliance_patterns_anti_phi_in_logs_analytics_decision(clean: bool) -> dict:
+    """Decide the hipaa_compliance_patterns anti-phi_in_logs_analytics decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PHI placed in logs, analytics, or crash reports"}
+    return {"clean": False, "reason": "anti-pattern present: PHI placed in logs, analytics, or crash reports"}
+def hipaa_compliance_patterns_anti_phi_in_urls_storage_decision(clean: bool) -> dict:
+    """Decide the hipaa_compliance_patterns anti-phi_in_urls_storage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PHI exposed in URLs, storage, or copied payloads"}
+    return {"clean": False, "reason": "anti-pattern present: PHI exposed in URLs, storage, or copied payloads"}
+def hipaa_compliance_patterns_anti_missing_baa_decision(clean: bool) -> dict:
+    """Decide the hipaa_compliance_patterns anti-missing_baa decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: vendor/model provider touching PHI without a BAA"}
+    return {"clean": False, "reason": "anti-pattern present: vendor/model provider touching PHI without a BAA"}
+def hipaa_compliance_patterns_anti_no_minimum_necessary_decision(clean: bool) -> dict:
+    """Decide the hipaa_compliance_patterns anti-no_minimum_necessary decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PHI access not scoped to the minimum necessary"}
+    return {"clean": False, "reason": "anti-pattern present: PHI access not scoped to the minimum necessary"}
+def hipaa_compliance_patterns_anti_no_audit_decision(clean: bool) -> dict:
+    """Decide the hipaa_compliance_patterns anti-no_audit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PHI read/write/export events not auditable"}
+    return {"clean": False, "reason": "anti-pattern present: PHI read/write/export events not auditable"}
+def hipaa_compliance_patterns_anti_third_party_without_baa_decision(clean: bool) -> dict:
+    """Decide the hipaa_compliance_patterns anti-third_party_without_baa decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PHI sent to a third-party tool without BAA/redaction"}
+    return {"clean": False, "reason": "anti-pattern present: PHI sent to a third-party tool without BAA/redaction"}
 
 
 @dataclass(frozen=True)

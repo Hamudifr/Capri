@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "LogisticsExceptionManagementReview", "review_logistics_exception_management_code", "format_review",
-]
+"logistics_exception_management_patterns_delay_handling_decision", "logistics_exception_management_patterns_damage_loss_decision", "logistics_exception_management_patterns_escalation_protocols_decision", "logistics_exception_management_patterns_carrier_behaviors_decision", "logistics_exception_management_patterns_claims_procedures_decision", "logistics_exception_management_patterns_cost_vs_claim_decision", "logistics_exception_management_patterns_anti_silent_delays_decision", "logistics_exception_management_patterns_anti_undocumented_damage_decision", "logistics_exception_management_patterns_anti_no_escalation_decision", "logistics_exception_management_patterns_anti_generic_carrier_decision", "logistics_exception_management_patterns_anti_weak_claims_decision", "logistics_exception_management_patterns_anti_no_cost_judgment_decision", ]
 
 AREA_DELAYS = "delay_handling"
 AREA_DAMAGE = "damage_loss"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def logistics_exception_management_patterns_delay_handling_decision(ok: bool) -> dict:
+    """Decide the delay_handling decision.
+
+    Grounded in the logistics_exception_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"delay_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"delay_handling": True, "reason": "Track and escalate shipment delays by severity"}
+    return {"delay_handling": False, "reason": "the delay_handling idiom is not satisfied"}
+def logistics_exception_management_patterns_damage_loss_decision(ok: bool) -> dict:
+    """Decide the damage_loss decision.
+
+    Grounded in the logistics_exception_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"damage_loss": bool, "reason": str}``.
+    """
+    if ok:
+        return {"damage_loss": True, "reason": "Report cargo damage and shortages promptly"}
+    return {"damage_loss": False, "reason": "the damage_loss idiom is not satisfied"}
+def logistics_exception_management_patterns_escalation_protocols_decision(ok: bool) -> dict:
+    """Decide the escalation_protocols decision.
+
+    Grounded in the logistics_exception_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"escalation_protocols": bool, "reason": str}``.
+    """
+    if ok:
+        return {"escalation_protocols": True, "reason": "Escalate exceptions through severity-based protocols"}
+    return {"escalation_protocols": False, "reason": "the escalation_protocols idiom is not satisfied"}
+def logistics_exception_management_patterns_carrier_behaviors_decision(ok: bool) -> dict:
+    """Decide the carrier_behaviors decision.
+
+    Grounded in the logistics_exception_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"carrier_behaviors": bool, "reason": str}``.
+    """
+    if ok:
+        return {"carrier_behaviors": True, "reason": "Handle carrier disputes with mode-specific behaviors"}
+    return {"carrier_behaviors": False, "reason": "the carrier_behaviors idiom is not satisfied"}
+def logistics_exception_management_patterns_claims_procedures_decision(ok: bool) -> dict:
+    """Decide the claims_procedures decision.
+
+    Grounded in the logistics_exception_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"claims_procedures": bool, "reason": str}``.
+    """
+    if ok:
+        return {"claims_procedures": True, "reason": "File claims with complete evidence and documentation"}
+    return {"claims_procedures": False, "reason": "the claims_procedures idiom is not satisfied"}
+def logistics_exception_management_patterns_cost_vs_claim_decision(ok: bool) -> dict:
+    """Decide the cost_vs_claim decision.
+
+    Grounded in the logistics_exception_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cost_vs_claim": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cost_vs_claim": True, "reason": "Apply eat-the-cost vs fight-the-claim judgment"}
+    return {"cost_vs_claim": False, "reason": "the cost_vs_claim idiom is not satisfied"}
+def logistics_exception_management_patterns_anti_silent_delays_decision(clean: bool) -> dict:
+    """Decide the logistics_exception_management_patterns anti-silent_delays decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Silent shipment delays"}
+    return {"clean": False, "reason": "anti-pattern present: Silent shipment delays"}
+def logistics_exception_management_patterns_anti_undocumented_damage_decision(clean: bool) -> dict:
+    """Decide the logistics_exception_management_patterns anti-undocumented_damage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Undocumented cargo damage"}
+    return {"clean": False, "reason": "anti-pattern present: Undocumented cargo damage"}
+def logistics_exception_management_patterns_anti_no_escalation_decision(clean: bool) -> dict:
+    """Decide the logistics_exception_management_patterns anti-no_escalation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing escalation protocols"}
+    return {"clean": False, "reason": "anti-pattern present: Missing escalation protocols"}
+def logistics_exception_management_patterns_anti_generic_carrier_decision(clean: bool) -> dict:
+    """Decide the logistics_exception_management_patterns anti-generic_carrier decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Generic carrier handling"}
+    return {"clean": False, "reason": "anti-pattern present: Generic carrier handling"}
+def logistics_exception_management_patterns_anti_weak_claims_decision(clean: bool) -> dict:
+    """Decide the logistics_exception_management_patterns anti-weak_claims decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Weak claim filing"}
+    return {"clean": False, "reason": "anti-pattern present: Weak claim filing"}
+def logistics_exception_management_patterns_anti_no_cost_judgment_decision(clean: bool) -> dict:
+    """Decide the logistics_exception_management_patterns anti-no_cost_judgment decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No cost-vs-claim judgment"}
+    return {"clean": False, "reason": "anti-pattern present: No cost-vs-claim judgment"}
 
 
 @dataclass(frozen=True)

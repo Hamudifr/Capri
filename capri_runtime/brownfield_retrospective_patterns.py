@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BrownfieldRetrospectiveReview", "review_brownfield_retrospective_code", "format_review",
-]
+"brownfield_retrospective_patterns_entry_point_decision", "brownfield_retrospective_patterns_present_state_audit_decision", "brownfield_retrospective_patterns_backward_reconstruction_decision", "brownfield_retrospective_patterns_gap_analysis_decision", "brownfield_retrospective_patterns_redesign_rethink_decision", "brownfield_retrospective_patterns_forward_execution_decision", "brownfield_retrospective_patterns_anti_whole_repo_onboarding_decision", "brownfield_retrospective_patterns_anti_fixes_during_baseline_decision", "brownfield_retrospective_patterns_anti_decisions_backfilled_silently_decision", "brownfield_retrospective_patterns_anti_gaps_without_evidence_decision", "brownfield_retrospective_patterns_anti_wontfix_without_reason_decision", "brownfield_retrospective_patterns_anti_register_not_updated_decision", ]
 
 AREA_ENTRY = "entry_point"
 AREA_AUDIT = "present_state_audit"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def brownfield_retrospective_patterns_entry_point_decision(ok: bool) -> dict:
+    """Decide the entry_point decision.
+
+    Grounded in the brownfield_retrospective_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"entry_point": bool, "reason": str}``.
+    """
+    if ok:
+        return {"entry_point": True, "reason": "Pick the slice from the user signal and budget it before auditing"}
+    return {"entry_point": False, "reason": "the entry_point idiom is not satisfied"}
+def brownfield_retrospective_patterns_present_state_audit_decision(ok: bool) -> dict:
+    """Decide the present_state_audit decision.
+
+    Grounded in the brownfield_retrospective_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"present_state_audit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"present_state_audit": True, "reason": "Audit with evidence and file:line pointers; hold fixes for the register"}
+    return {"present_state_audit": False, "reason": "the present_state_audit idiom is not satisfied"}
+def brownfield_retrospective_patterns_backward_reconstruction_decision(ok: bool) -> dict:
+    """Decide the backward_reconstruction decision.
+
+    Grounded in the brownfield_retrospective_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"backward_reconstruction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"backward_reconstruction": True, "reason": "Reconstruct decisions and behavior from git and spec mining"}
+    return {"backward_reconstruction": False, "reason": "the backward_reconstruction idiom is not satisfied"}
+def brownfield_retrospective_patterns_gap_analysis_decision(ok: bool) -> dict:
+    """Decide the gap_analysis decision.
+
+    Grounded in the brownfield_retrospective_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"gap_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"gap_analysis": True, "reason": "Register gaps on four axes with evidence pointers"}
+    return {"gap_analysis": False, "reason": "the gap_analysis idiom is not satisfied"}
+def brownfield_retrospective_patterns_redesign_rethink_decision(ok: bool) -> dict:
+    """Decide the redesign_rethink decision.
+
+    Grounded in the brownfield_retrospective_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"redesign_rethink": bool, "reason": str}``.
+    """
+    if ok:
+        return {"redesign_rethink": True, "reason": "Redesign with retro-ADRs and explicit triage decisions"}
+    return {"redesign_rethink": False, "reason": "the redesign_rethink idiom is not satisfied"}
+def brownfield_retrospective_patterns_forward_execution_decision(ok: bool) -> dict:
+    """Decide the forward_execution decision.
+
+    Grounded in the brownfield_retrospective_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"forward_execution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"forward_execution": True, "reason": "Execute rows through the plan-TDD-review pipeline and update the register"}
+    return {"forward_execution": False, "reason": "the forward_execution idiom is not satisfied"}
+def brownfield_retrospective_patterns_anti_whole_repo_onboarding_decision(clean: bool) -> dict:
+    """Decide the brownfield_retrospective_patterns anti-whole_repo_onboarding decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mapping or onboarding the whole repo before auditing the chosen slice"}
+    return {"clean": False, "reason": "anti-pattern present: Mapping or onboarding the whole repo before auditing the chosen slice"}
+def brownfield_retrospective_patterns_anti_fixes_during_baseline_decision(clean: bool) -> dict:
+    """Decide the brownfield_retrospective_patterns anti-fixes_during_baseline decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Applying fixes during the baseline audit, corrupting the baseline"}
+    return {"clean": False, "reason": "anti-pattern present: Applying fixes during the baseline audit, corrupting the baseline"}
+def brownfield_retrospective_patterns_anti_decisions_backfilled_silently_decision(clean: bool) -> dict:
+    """Decide the brownfield_retrospective_patterns anti-decisions_backfilled_silently decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Backfilling decisions as if written at decision time"}
+    return {"clean": False, "reason": "anti-pattern present: Backfilling decisions as if written at decision time"}
+def brownfield_retrospective_patterns_anti_gaps_without_evidence_decision(clean: bool) -> dict:
+    """Decide the brownfield_retrospective_patterns anti-gaps_without_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Registering gaps without file:line evidence pointers"}
+    return {"clean": False, "reason": "anti-pattern present: Registering gaps without file:line evidence pointers"}
+def brownfield_retrospective_patterns_anti_wontfix_without_reason_decision(clean: bool) -> dict:
+    """Decide the brownfield_retrospective_patterns anti-wontfix_without_reason decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Marking wont-fix without recording its reason"}
+    return {"clean": False, "reason": "anti-pattern present: Marking wont-fix without recording its reason"}
+def brownfield_retrospective_patterns_anti_register_not_updated_decision(clean: bool) -> dict:
+    """Decide the brownfield_retrospective_patterns anti-register_not_updated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Closing rows without updating the gap register status"}
+    return {"clean": False, "reason": "anti-pattern present: Closing rows without updating the gap register status"}
 
 
 @dataclass(frozen=True)

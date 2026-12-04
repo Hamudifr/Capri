@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['buy sell hold or size recommendations included in the output', 'venue restrictions or rate limits bypassed', 'public and private data sources mixed without labels', 'private keys or api keys stored or logged in plaintext', 'excessive portfolio and financial data retained without minimization', 'execution capability added without circuit breakers or approval'])
     review = m.review_prediction_market_risk_review_code(code)
     assert set(review.anti_patterns) == {'key_exposure', 'mixed_sources', 'execution_without_approval', 'data_minimization', 'venue_bypass', 'advice_leak'}
+
+
+def test_prediction_market_risk_review_patterns_advice_boundary_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_advice_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_advice_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_venue_boundary_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_venue_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_venue_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_data_quality_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_data_quality_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_data_quality_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_security_boundary_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_security_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_security_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_privacy_boundary_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_privacy_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_privacy_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_execution_gating_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_execution_gating_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_execution_gating_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_anti_advice_leak_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_anti_advice_leak_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_anti_advice_leak_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_anti_venue_bypass_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_anti_venue_bypass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_anti_venue_bypass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_anti_mixed_sources_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_anti_mixed_sources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_anti_mixed_sources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_anti_key_exposure_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_anti_key_exposure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_anti_key_exposure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_anti_data_minimization_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_anti_data_minimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_anti_data_minimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prediction_market_risk_review_patterns_anti_execution_without_approval_decision():
+    import capri_runtime.prediction_market_risk_review_patterns as m
+    r1 = m.prediction_market_risk_review_patterns_anti_execution_without_approval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prediction_market_risk_review_patterns_anti_execution_without_approval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

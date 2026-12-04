@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['docker compose used in production without proper orchestration', 'data stored in containers without persistent volumes', 'containers running as root user', 'latest base image tags used instead of pinned versions', 'healthcheck instruction omitted from the dockerfile', 'host networking mode used in container configuration'])
     review = m.review_docker_patterns_code(code)
     assert set(review.anti_patterns) == {'ephemeral_data', 'compose_in_prod', 'latest_tag', 'root_container', 'missing_healthcheck', 'host_network'}
+
+
+def test_docker_patterns_patterns_image_build_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_image_build_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_image_build_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_compose_orchestration_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_compose_orchestration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_compose_orchestration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_volume_management_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_volume_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_volume_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_security_hardening_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_security_hardening_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_security_hardening_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_networking_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_networking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_networking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_multi_stage_builds_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_multi_stage_builds_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_multi_stage_builds_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_anti_compose_in_prod_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_anti_compose_in_prod_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_anti_compose_in_prod_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_anti_ephemeral_data_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_anti_ephemeral_data_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_anti_ephemeral_data_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_anti_root_container_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_anti_root_container_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_anti_root_container_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_anti_latest_tag_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_anti_latest_tag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_anti_latest_tag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_anti_missing_healthcheck_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_anti_missing_healthcheck_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_anti_missing_healthcheck_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_patterns_anti_host_network_decision():
+    import capri_runtime.docker_patterns_patterns as m
+    r1 = m.docker_patterns_patterns_anti_host_network_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_patterns_anti_host_network_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

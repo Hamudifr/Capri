@@ -71,11 +71,11 @@ def test_task_state_unknown():
 
 
 def test_message_role_agent():
-    assert m.message_role_decision("the agent") == "agent"
+    assert m.message_role_decision("the agent")["message_role"] == "agent"
 
 
 def test_message_role_user():
-    assert m.message_role_decision("the user") == "user"
+    assert m.message_role_decision("the user")["message_role"] == "user"
 
 
 def test_agent_card_ok():
@@ -267,3 +267,147 @@ def test_agent_skill_decision():
 
 def test_agent_skill_decision_off():
     assert m.agent_skill_decision(False)["offered"] is False
+
+
+def test_task_state_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.task_state_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.task_state_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_message_role_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.message_role_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.message_role_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_card_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.agent_card_decision(True, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_card_decision(False, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_capability_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.capability_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.capability_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scheme_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.security_scheme_decision(True, "")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scheme_decision(False, "")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_trust_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.trust_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.trust_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_artifact_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.artifact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.artifact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_streaming_mode_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.streaming_mode_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.streaming_mode_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opacity_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.opacity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opacity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_input_required_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.input_required_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.input_required_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_discovery_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.discovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.discovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_auth_required_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.auth_required_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.auth_required_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_auth_user_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.auth_user_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.auth_user_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_task_working_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.task_working_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.task_working_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_task_canceled_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.task_canceled_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.task_canceled_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_task_submitted_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.task_submitted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.task_submitted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_task_completed_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.task_completed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.task_completed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_task_failed_decision():
+    import capri_runtime.a2a_patterns as m
+    r1 = m.task_failed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.task_failed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_google_workspace_ops_code("batch actions with overreach")
     text = format_review(review)
     assert "overreach" in text
+
+
+def test_google_workspace_ops_patterns_find_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_find_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_find_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_inspect_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_inspect_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_inspect_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_understand_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_understand_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_understand_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_edit_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_edit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_edit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_clean_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_clean_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_clean_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_scope_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_anti_edits_without_confirm_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_anti_edits_without_confirm_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_anti_edits_without_confirm_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_anti_no_read_before_edit_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_anti_no_read_before_edit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_anti_no_read_before_edit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_anti_title_only_analysis_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_anti_title_only_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_anti_title_only_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_anti_raw_api_edits_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_anti_raw_api_edits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_anti_raw_api_edits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_anti_missing_confirmation_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_anti_missing_confirmation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_anti_missing_confirmation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_anti_missing_dedup_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_anti_missing_dedup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_anti_missing_dedup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_anti_missing_cleanup_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_anti_missing_cleanup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_anti_missing_cleanup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_google_workspace_ops_patterns_anti_overreach_decision():
+    import capri_runtime.google_workspace_ops_patterns as m
+    r1 = m.google_workspace_ops_patterns_anti_overreach_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.google_workspace_ops_patterns_anti_overreach_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

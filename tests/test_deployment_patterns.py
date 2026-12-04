@@ -127,3 +127,123 @@ class TestReview:
         text = format_review(rv)
         assert "Deployment Pattern Review" in text
         assert rv.area in text
+
+
+def test_deployment_patterns_rolling_deployment_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_rolling_deployment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_rolling_deployment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_blue_green_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_blue_green_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_blue_green_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_canary_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_canary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_canary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_docker_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_docker_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_docker_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_ci_cd_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_ci_cd_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_ci_cd_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_health_checks_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_health_checks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_health_checks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_rollback_strategy_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_rollback_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_rollback_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_anti_running_as_root_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_anti_running_as_root_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_anti_running_as_root_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_anti_latest_tags_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_anti_latest_tags_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_anti_latest_tags_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_anti_single_copy_layer_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_anti_single_copy_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_anti_single_copy_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_anti_dev_deps_in_prod_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_anti_dev_deps_in_prod_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_anti_dev_deps_in_prod_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_anti_secrets_in_image_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_anti_secrets_in_image_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_anti_secrets_in_image_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_anti_missing_healthcheck_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_anti_missing_healthcheck_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_anti_missing_healthcheck_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_anti_no_rollback_strategy_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_anti_no_rollback_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_anti_no_rollback_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_patterns_anti_backward_incompatible_rolling_decision():
+    import capri_runtime.deployment_patterns as m
+    r1 = m.deployment_patterns_anti_backward_incompatible_rolling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_patterns_anti_backward_incompatible_rolling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

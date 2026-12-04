@@ -28,7 +28,7 @@ __all__ = [
     "IDIOMS", "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "GoTestingReview", "review_golang_testing_code",
     "format_review",
-]
+"golang_testing_patterns_tdd_workflow_decision", "golang_testing_patterns_table_driven_tests_decision", "golang_testing_patterns_subtests_decision", "golang_testing_patterns_test_helpers_decision", "golang_testing_patterns_golden_files_decision", "golang_testing_patterns_mocking_decision", "golang_testing_patterns_benchmarks_fuzzing_decision", "golang_testing_patterns_anti_real_time_or_network_dependency_decision", "golang_testing_patterns_anti_sleeps_for_sync_decision", "golang_testing_patterns_anti_shared_state_decision", "golang_testing_patterns_anti_testing_implementation_details_decision", "golang_testing_patterns_anti_brittle_assertions_decision", "golang_testing_patterns_anti_non_deterministic_seeds_decision", ]
 
 AREA_TDD = "tdd_workflow"
 AREA_TABLE_DRIVEN = "table_driven_tests"
@@ -138,6 +138,178 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def golang_testing_patterns_tdd_workflow_decision(ok: bool) -> dict:
+    """Decide the tdd_workflow decision.
+
+    Grounded in the golang_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_workflow": True, "reason": "Follow RED-GREEN-REFACTOR: failing test first, minimal fix, then refactor"}
+    return {"tdd_workflow": False, "reason": "the tdd_workflow idiom is not satisfied"}
+def golang_testing_patterns_table_driven_tests_decision(ok: bool) -> dict:
+    """Decide the table_driven_tests decision.
+
+    Grounded in the golang_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"table_driven_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"table_driven_tests": True, "reason": "Use table-driven tests with t.Run for comprehensive coverage"}
+    return {"table_driven_tests": False, "reason": "the table_driven_tests idiom is not satisfied"}
+def golang_testing_patterns_subtests_decision(ok: bool) -> dict:
+    """Decide the subtests decision.
+
+    Grounded in the golang_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"subtests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"subtests": True, "reason": "Organize related tests into subtests; use t.Parallel() where safe"}
+    return {"subtests": False, "reason": "the subtests idiom is not satisfied"}
+def golang_testing_patterns_test_helpers_decision(ok: bool) -> dict:
+    """Decide the test_helpers decision.
+
+    Grounded in the golang_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_helpers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_helpers": True, "reason": "Mark helpers with t.Helper and clean up with t.Cleanup"}
+    return {"test_helpers": False, "reason": "the test_helpers idiom is not satisfied"}
+def golang_testing_patterns_golden_files_decision(ok: bool) -> dict:
+    """Decide the golden_files decision.
+
+    Grounded in the golang_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"golden_files": bool, "reason": str}``.
+    """
+    if ok:
+        return {"golden_files": True, "reason": "Compare against golden files in testdata with a -update flag"}
+    return {"golden_files": False, "reason": "the golden_files idiom is not satisfied"}
+def golang_testing_patterns_mocking_decision(ok: bool) -> dict:
+    """Decide the mocking decision.
+
+    Grounded in the golang_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mocking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mocking": True, "reason": "Define interfaces for dependencies and mock them in tests"}
+    return {"mocking": False, "reason": "the mocking idiom is not satisfied"}
+def golang_testing_patterns_benchmarks_fuzzing_decision(ok: bool) -> dict:
+    """Decide the benchmarks_fuzzing decision.
+
+    Grounded in the golang_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"benchmarks_fuzzing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"benchmarks_fuzzing": True, "reason": "Add Benchmark functions and Fuzz tests for input validation"}
+    return {"benchmarks_fuzzing": False, "reason": "the benchmarks_fuzzing idiom is not satisfied"}
+def golang_testing_patterns_anti_real_time_or_network_dependency_decision(clean: bool) -> dict:
+    """Decide the golang_testing_patterns anti-real_time_or_network_dependency decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: depending on real time or network in unit tests"}
+    return {"clean": False, "reason": "anti-pattern present: depending on real time or network in unit tests"}
+def golang_testing_patterns_anti_sleeps_for_sync_decision(clean: bool) -> dict:
+    """Decide the golang_testing_patterns anti-sleeps_for_sync decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using time.Sleep for synchronization"}
+    return {"clean": False, "reason": "anti-pattern present: using time.Sleep for synchronization"}
+def golang_testing_patterns_anti_shared_state_decision(clean: bool) -> dict:
+    """Decide the golang_testing_patterns anti-shared_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: shared/global test state across tests"}
+    return {"clean": False, "reason": "anti-pattern present: shared/global test state across tests"}
+def golang_testing_patterns_anti_testing_implementation_details_decision(clean: bool) -> dict:
+    """Decide the golang_testing_patterns anti-testing_implementation_details decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: testing unexported implementation details"}
+    return {"clean": False, "reason": "anti-pattern present: testing unexported implementation details"}
+def golang_testing_patterns_anti_brittle_assertions_decision(clean: bool) -> dict:
+    """Decide the golang_testing_patterns anti-brittle_assertions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: brittle assertions on log/message strings"}
+    return {"clean": False, "reason": "anti-pattern present: brittle assertions on log/message strings"}
+def golang_testing_patterns_anti_non_deterministic_seeds_decision(clean: bool) -> dict:
+    """Decide the golang_testing_patterns anti-non_deterministic_seeds decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: non-deterministic random seeds"}
+    return {"clean": False, "reason": "anti-pattern present: non-deterministic random seeds"}
 
 
 @dataclass(frozen=True)

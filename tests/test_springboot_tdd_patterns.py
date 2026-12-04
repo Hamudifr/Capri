@@ -88,3 +88,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_springboot_tdd_patterns_tdd_workflow_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_tdd_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_tdd_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_unit_tests_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_unit_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_unit_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_web_layer_tests_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_web_layer_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_web_layer_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_persistence_tests_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_persistence_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_persistence_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_testcontainers_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_testcontainers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_testcontainers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_coverage_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_coverage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_coverage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_anti_test_after_implementation_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_anti_test_after_implementation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_anti_test_after_implementation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_anti_partial_mocks_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_anti_partial_mocks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_anti_partial_mocks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_anti_h2_instead_of_testcontainers_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_anti_h2_instead_of_testcontainers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_anti_h2_instead_of_testcontainers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_anti_coverage_not_enforced_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_anti_coverage_not_enforced_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_anti_coverage_not_enforced_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_anti_implementation_detail_assertions_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_anti_implementation_detail_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_anti_implementation_detail_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_tdd_patterns_anti_slow_sequential_tests_decision():
+    import capri_runtime.springboot_tdd_patterns as m
+    r1 = m.springboot_tdd_patterns_anti_slow_sequential_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_tdd_patterns_anti_slow_sequential_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

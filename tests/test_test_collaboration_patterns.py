@@ -103,3 +103,107 @@ class TestReview:
         text = format_review(rv)
         assert "Test Collaboration Review" in text
         assert rv.area in text
+
+
+def test_test_collaboration_patterns_test_inventory_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_test_inventory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_test_inventory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_test_id_registry_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_test_id_registry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_test_id_registry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_bug_regression_protection_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_bug_regression_protection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_bug_regression_protection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_contract_testing_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_contract_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_contract_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_evidence_review_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_evidence_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_evidence_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_test_design_discipline_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_test_design_discipline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_test_design_discipline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_anti_mirror_every_test_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_anti_mirror_every_test_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_anti_mirror_every_test_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_anti_count_as_evidence_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_anti_count_as_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_anti_count_as_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_anti_delete_weaken_for_green_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_anti_delete_weaken_for_green_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_anti_delete_weaken_for_green_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_anti_guess_ambiguous_criteria_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_anti_guess_ambiguous_criteria_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_anti_guess_ambiguous_criteria_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_anti_stale_contract_assets_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_anti_stale_contract_assets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_anti_stale_contract_assets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_anti_snapshot_only_assertions_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_anti_snapshot_only_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_anti_snapshot_only_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_collaboration_patterns_anti_separate_green_no_contract_decision():
+    import capri_runtime.test_collaboration_patterns as m
+    r1 = m.test_collaboration_patterns_anti_separate_green_no_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_collaboration_patterns_anti_separate_green_no_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

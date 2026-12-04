@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_codehealth_mcp_code("commit and pr with skip the gate")
     text = format_review(review)
     assert "skipped_gate" in text
+
+
+def test_codehealth_mcp_patterns_pre_edit_review_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_pre_edit_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_pre_edit_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_post_change_score_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_post_change_score_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_post_change_score_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_commit_pr_gate_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_commit_pr_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_commit_pr_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_delta_check_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_delta_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_delta_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_baseline_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_baseline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_baseline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_unavailable_fallback_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_unavailable_fallback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_unavailable_fallback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_anti_edit_first_check_later_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_anti_edit_first_check_later_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_anti_edit_first_check_later_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_anti_ignore_score_drop_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_anti_ignore_score_drop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_anti_ignore_score_drop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_anti_broad_refactor_red_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_anti_broad_refactor_red_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_anti_broad_refactor_red_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_anti_invented_scores_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_anti_invented_scores_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_anti_invented_scores_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_anti_skipped_gate_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_anti_skipped_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_anti_skipped_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_anti_missing_baseline_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_anti_missing_baseline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_anti_missing_baseline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_anti_no_delta_check_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_anti_no_delta_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_anti_no_delta_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codehealth_mcp_patterns_anti_no_mcp_down_decision():
+    import capri_runtime.codehealth_mcp_patterns as m
+    r1 = m.codehealth_mcp_patterns_anti_no_mcp_down_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codehealth_mcp_patterns_anti_no_mcp_down_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

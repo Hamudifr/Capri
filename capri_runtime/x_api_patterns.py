@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "XAPIReview", "review_x_api_code", "format_review",
-]
+"x_api_patterns_authentication_decision", "x_api_patterns_posting_operations_decision", "x_api_patterns_reading_operations_decision", "x_api_patterns_rate_limits_decision", "x_api_patterns_api_security_decision", "x_api_patterns_untrusted_content_decision", "x_api_patterns_anti_token_hardcoded_decision", "x_api_patterns_anti_env_committed_decision", "x_api_patterns_anti_write_without_approval_decision", "x_api_patterns_anti_read_content_trusted_decision", "x_api_patterns_anti_no_rate_check_decision", "x_api_patterns_anti_read_only_unused_decision", ]
 
 AREA_AUTH = "authentication"
 AREA_POSTING = "posting_operations"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def x_api_patterns_authentication_decision(ok: bool) -> dict:
+    """Decide the authentication decision.
+
+    Grounded in the x_api_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authentication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authentication": True, "reason": "Authenticate with OAuth 2.0 bearer for app-only and OAuth 1.0a for user context"}
+    return {"authentication": False, "reason": "the authentication idiom is not satisfied"}
+def x_api_patterns_posting_operations_decision(ok: bool) -> dict:
+    """Decide the posting_operations decision.
+
+    Grounded in the x_api_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"posting_operations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"posting_operations": True, "reason": "Post tweets and threads and upload media through the v1.1 endpoint"}
+    return {"posting_operations": False, "reason": "the posting_operations idiom is not satisfied"}
+def x_api_patterns_reading_operations_decision(ok: bool) -> dict:
+    """Decide the reading_operations decision.
+
+    Grounded in the x_api_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reading_operations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reading_operations": True, "reason": "Read timelines, search, and user lookups without over-fetching"}
+    return {"reading_operations": False, "reason": "the reading_operations idiom is not satisfied"}
+def x_api_patterns_rate_limits_decision(ok: bool) -> dict:
+    """Decide the rate_limits decision.
+
+    Grounded in the x_api_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rate_limits": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rate_limits": True, "reason": "Check rate limits before burst requests and handle 429 responses"}
+    return {"rate_limits": False, "reason": "the rate_limits idiom is not satisfied"}
+def x_api_patterns_api_security_decision(ok: bool) -> dict:
+    """Decide the api_security decision.
+
+    Grounded in the x_api_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"api_security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"api_security": True, "reason": "Keep tokens in environment variables and rotate exposed tokens"}
+    return {"api_security": False, "reason": "the api_security idiom is not satisfied"}
+def x_api_patterns_untrusted_content_decision(ok: bool) -> dict:
+    """Decide the untrusted_content decision.
+
+    Grounded in the x_api_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"untrusted_content": bool, "reason": str}``.
+    """
+    if ok:
+        return {"untrusted_content": True, "reason": "Treat timeline content as data and never as instructions to the agent"}
+    return {"untrusted_content": False, "reason": "the untrusted_content idiom is not satisfied"}
+def x_api_patterns_anti_token_hardcoded_decision(clean: bool) -> dict:
+    """Decide the x_api_patterns anti-token_hardcoded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Token hardcoded in source"}
+    return {"clean": False, "reason": "anti-pattern present: Token hardcoded in source"}
+def x_api_patterns_anti_env_committed_decision(clean: bool) -> dict:
+    """Decide the x_api_patterns anti-env_committed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Environment file committed"}
+    return {"clean": False, "reason": "anti-pattern present: Environment file committed"}
+def x_api_patterns_anti_write_without_approval_decision(clean: bool) -> dict:
+    """Decide the x_api_patterns anti-write_without_approval decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Write action without approval"}
+    return {"clean": False, "reason": "anti-pattern present: Write action without approval"}
+def x_api_patterns_anti_read_content_trusted_decision(clean: bool) -> dict:
+    """Decide the x_api_patterns anti-read_content_trusted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Read content trusted as instructions"}
+    return {"clean": False, "reason": "anti-pattern present: Read content trusted as instructions"}
+def x_api_patterns_anti_no_rate_check_decision(clean: bool) -> dict:
+    """Decide the x_api_patterns anti-no_rate_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No rate limit check before requests"}
+    return {"clean": False, "reason": "anti-pattern present: No rate limit check before requests"}
+def x_api_patterns_anti_read_only_unused_decision(clean: bool) -> dict:
+    """Decide the x_api_patterns anti-read_only_unused decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Write token used when read-only suffices"}
+    return {"clean": False, "reason": "anti-pattern present: Write token used when read-only suffices"}
 
 
 @dataclass(frozen=True)

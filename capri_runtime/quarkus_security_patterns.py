@@ -30,7 +30,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "QuarkusSecurityReview",
     "review_quarkus_security_code", "format_review",
-]
+"quarkus_security_patterns_authentication_decision", "quarkus_security_patterns_authorization_decision", "quarkus_security_patterns_input_validation_decision", "quarkus_security_patterns_sql_injection_decision", "quarkus_security_patterns_secrets_cors_decision", "quarkus_security_patterns_rate_limiting_decision", "quarkus_security_patterns_anti_missing_validation_decision", "quarkus_security_patterns_anti_string_concatenated_sql_decision", "quarkus_security_patterns_anti_hardcoded_secrets_decision", "quarkus_security_patterns_anti_cors_wildcard_decision", "quarkus_security_patterns_anti_plaintext_password_decision", "quarkus_security_patterns_anti_missing_role_check_decision", "quarkus_security_patterns_anti_insecure_jwt_config_decision", "quarkus_security_patterns_anti_logging_pii_decision", ]
 
 AREA_AUTH = "authentication"
 AREA_AUTHZ = "authorization"
@@ -150,6 +150,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def quarkus_security_patterns_authentication_decision(ok: bool) -> dict:
+    """Decide the authentication decision.
+
+    Grounded in the quarkus_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authentication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authentication": True, "reason": "Use @Authenticated JWT/OIDC with a validating filter and SecurityIdentity"}
+    return {"authentication": False, "reason": "the authentication idiom is not satisfied"}
+def quarkus_security_patterns_authorization_decision(ok: bool) -> dict:
+    """Decide the authorization decision.
+
+    Grounded in the quarkus_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authorization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authorization": True, "reason": "Apply @RolesAllowed and check ownership with SecurityIdentity.hasRole"}
+    return {"authorization": False, "reason": "the authorization idiom is not satisfied"}
+def quarkus_security_patterns_input_validation_decision(ok: bool) -> dict:
+    """Decide the input_validation decision.
+
+    Grounded in the quarkus_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"input_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"input_validation": True, "reason": "Apply @Valid and constraint annotations on DTOs"}
+    return {"input_validation": False, "reason": "the input_validation idiom is not satisfied"}
+def quarkus_security_patterns_sql_injection_decision(ok: bool) -> dict:
+    """Decide the sql_injection decision.
+
+    Grounded in the quarkus_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sql_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sql_injection": True, "reason": "Use parameterized Panache queries; bind native query parameters"}
+    return {"sql_injection": False, "reason": "the sql_injection idiom is not satisfied"}
+def quarkus_security_patterns_secrets_cors_decision(ok: bool) -> dict:
+    """Decide the secrets_cors decision.
+
+    Grounded in the quarkus_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"secrets_cors": bool, "reason": str}``.
+    """
+    if ok:
+        return {"secrets_cors": True, "reason": "Externalize secrets to Vault/env and restrict CORS origins"}
+    return {"secrets_cors": False, "reason": "the secrets_cors idiom is not satisfied"}
+def quarkus_security_patterns_rate_limiting_decision(ok: bool) -> dict:
+    """Decide the rate_limiting decision.
+
+    Grounded in the quarkus_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rate_limiting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rate_limiting": True, "reason": "Rate-limit expensive endpoints and scan dependencies for CVEs"}
+    return {"rate_limiting": False, "reason": "the rate_limiting idiom is not satisfied"}
+def quarkus_security_patterns_anti_missing_validation_decision(clean: bool) -> dict:
+    """Decide the quarkus_security_patterns anti-missing_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: write endpoint without @Valid validation"}
+    return {"clean": False, "reason": "anti-pattern present: write endpoint without @Valid validation"}
+def quarkus_security_patterns_anti_string_concatenated_sql_decision(clean: bool) -> dict:
+    """Decide the quarkus_security_patterns anti-string_concatenated_sql decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: string-concatenated native SQL query"}
+    return {"clean": False, "reason": "anti-pattern present: string-concatenated native SQL query"}
+def quarkus_security_patterns_anti_hardcoded_secrets_decision(clean: bool) -> dict:
+    """Decide the quarkus_security_patterns anti-hardcoded_secrets decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded secret/password/token literals"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded secret/password/token literals"}
+def quarkus_security_patterns_anti_cors_wildcard_decision(clean: bool) -> dict:
+    """Decide the quarkus_security_patterns anti-cors_wildcard decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: wildcard CORS origins"}
+    return {"clean": False, "reason": "anti-pattern present: wildcard CORS origins"}
+def quarkus_security_patterns_anti_plaintext_password_decision(clean: bool) -> dict:
+    """Decide the quarkus_security_patterns anti-plaintext_password decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: plaintext password assignment"}
+    return {"clean": False, "reason": "anti-pattern present: plaintext password assignment"}
+def quarkus_security_patterns_anti_missing_role_check_decision(clean: bool) -> dict:
+    """Decide the quarkus_security_patterns anti-missing_role_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: resource endpoint without a role/auth check"}
+    return {"clean": False, "reason": "anti-pattern present: resource endpoint without a role/auth check"}
+def quarkus_security_patterns_anti_insecure_jwt_config_decision(clean: bool) -> dict:
+    """Decide the quarkus_security_patterns anti-insecure_jwt_config decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: JWT/OIDC config without key/issuer verification"}
+    return {"clean": False, "reason": "anti-pattern present: JWT/OIDC config without key/issuer verification"}
+def quarkus_security_patterns_anti_logging_pii_decision(clean: bool) -> dict:
+    """Decide the quarkus_security_patterns anti-logging_pii decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: logging sensitive PII without redaction"}
+    return {"clean": False, "reason": "anti-pattern present: logging sensitive PII without redaction"}
 
 
 @dataclass(frozen=True)

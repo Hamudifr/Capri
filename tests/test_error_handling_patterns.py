@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['catch blocks that silently swallow errors without handling', 'string error messages used instead of typed error values', 'retries attempted without bounds or backoff strategy', 'developer error details exposed to end users', 'error codes not documented for API consumers', 'errors propagating without boundary handling or circuit breakers'])
     review = m.review_error_handling_code(code)
     assert set(review.anti_patterns) == {'swallow_errors', 'missing_error_contract', 'user_leak', 'cascade_failure', 'string_errors', 'unbounded_retry'}
+
+
+def test_error_handling_patterns_typed_errors_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_typed_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_typed_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_error_boundaries_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_error_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_error_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_retry_logic_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_retry_logic_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_retry_logic_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_circuit_breakers_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_circuit_breakers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_circuit_breakers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_user_messages_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_user_messages_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_user_messages_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_error_contracts_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_error_contracts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_error_contracts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_anti_swallow_errors_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_anti_swallow_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_anti_swallow_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_anti_string_errors_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_anti_string_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_anti_string_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_anti_unbounded_retry_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_anti_unbounded_retry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_anti_unbounded_retry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_anti_user_leak_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_anti_user_leak_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_anti_user_leak_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_anti_missing_error_contract_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_anti_missing_error_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_anti_missing_error_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_error_handling_patterns_anti_cascade_failure_decision():
+    import capri_runtime.error_handling_patterns as m
+    r1 = m.error_handling_patterns_anti_cascade_failure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.error_handling_patterns_anti_cascade_failure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

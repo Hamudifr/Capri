@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "KtorReview", "review_ktor_code", "format_review",
-]
+"kotlin_ktor_patterns_application_structure_decision", "kotlin_ktor_patterns_routing_dsl_decision", "kotlin_ktor_patterns_serialization_decision", "kotlin_ktor_patterns_authentication_decision", "kotlin_ktor_patterns_error_handling_decision", "kotlin_ktor_patterns_dependency_injection_decision", "kotlin_ktor_patterns_websockets_decision", "kotlin_ktor_patterns_testing_decision", "kotlin_ktor_patterns_anti_logic_in_route_decision", "kotlin_ktor_patterns_anti_missing_validation_decision", "kotlin_ktor_patterns_anti_missing_auth_decision", "kotlin_ktor_patterns_anti_broad_exception_no_log_decision", "kotlin_ktor_patterns_anti_hardcoded_secret_decision", "kotlin_ktor_patterns_anti_unvalidated_route_param_decision", ]
 
 AREA_STRUCTURE = "application_structure"
 AREA_ROUTING = "routing_dsl"
@@ -164,6 +164,192 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def kotlin_ktor_patterns_application_structure_decision(ok: bool) -> dict:
+    """Decide the application_structure decision.
+
+    Grounded in the kotlin_ktor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"application_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"application_structure": True, "reason": "Keep the Application module wiring plugins in a fixed order and separate routes/services/repositories"}
+    return {"application_structure": False, "reason": "the application_structure idiom is not satisfied"}
+def kotlin_ktor_patterns_routing_dsl_decision(ok: bool) -> dict:
+    """Decide the routing_dsl decision.
+
+    Grounded in the kotlin_ktor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"routing_dsl": bool, "reason": str}``.
+    """
+    if ok:
+        return {"routing_dsl": True, "reason": "Keep routes thin; use call.receive/respond and delegate logic to services"}
+    return {"routing_dsl": False, "reason": "the routing_dsl idiom is not satisfied"}
+def kotlin_ktor_patterns_serialization_decision(ok: bool) -> dict:
+    """Decide the serialization decision.
+
+    Grounded in the kotlin_ktor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"serialization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"serialization": True, "reason": "Install ContentNegotiation with json() and mark models @Serializable"}
+    return {"serialization": False, "reason": "the serialization idiom is not satisfied"}
+def kotlin_ktor_patterns_authentication_decision(ok: bool) -> dict:
+    """Decide the authentication decision.
+
+    Grounded in the kotlin_ktor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authentication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authentication": True, "reason": "Protect routes with authenticate blocks and extract principals via JWT"}
+    return {"authentication": False, "reason": "the authentication idiom is not satisfied"}
+def kotlin_ktor_patterns_error_handling_decision(ok: bool) -> dict:
+    """Decide the error_handling decision.
+
+    Grounded in the kotlin_ktor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_handling": True, "reason": "Map exceptions to HTTP responses with StatusPages and log unexpected ones"}
+    return {"error_handling": False, "reason": "the error_handling idiom is not satisfied"}
+def kotlin_ktor_patterns_dependency_injection_decision(ok: bool) -> dict:
+    """Decide the dependency_injection decision.
+
+    Grounded in the kotlin_ktor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_injection": True, "reason": "Wire dependencies with Koin modules using single/inject"}
+    return {"dependency_injection": False, "reason": "the dependency_injection idiom is not satisfied"}
+def kotlin_ktor_patterns_websockets_decision(ok: bool) -> dict:
+    """Decide the websockets decision.
+
+    Grounded in the kotlin_ktor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"websockets": bool, "reason": str}``.
+    """
+    if ok:
+        return {"websockets": True, "reason": "Configure the WebSockets plugin with ping/timeout and handle frames in webSocket routes"}
+    return {"websockets": False, "reason": "the websockets idiom is not satisfied"}
+def kotlin_ktor_patterns_testing_decision(ok: bool) -> dict:
+    """Decide the testing decision.
+
+    Grounded in the kotlin_ktor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testing": True, "reason": "Use testApplication with a Koin test module for full integration coverage"}
+    return {"testing": False, "reason": "the testing idiom is not satisfied"}
+def kotlin_ktor_patterns_anti_logic_in_route_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns anti-logic_in_route decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: business/repository logic inside route handlers (should be in services)"}
+    return {"clean": False, "reason": "anti-pattern present: business/repository logic inside route handlers (should be in services)"}
+def kotlin_ktor_patterns_anti_missing_validation_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns anti-missing_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: call.receive without request validation"}
+    return {"clean": False, "reason": "anti-pattern present: call.receive without request validation"}
+def kotlin_ktor_patterns_anti_missing_auth_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns anti-missing_auth decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: write route without an authenticate block"}
+    return {"clean": False, "reason": "anti-pattern present: write route without an authenticate block"}
+def kotlin_ktor_patterns_anti_broad_exception_no_log_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns anti-broad_exception_no_log decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: StatusPages exception<Throwable> without logging"}
+    return {"clean": False, "reason": "anti-pattern present: StatusPages exception<Throwable> without logging"}
+def kotlin_ktor_patterns_anti_hardcoded_secret_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns anti-hardcoded_secret decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded JWT/secret value instead of a config/env value"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded JWT/secret value instead of a config/env value"}
+def kotlin_ktor_patterns_anti_unvalidated_route_param_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns anti-unvalidated_route_param decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: call.parameters used without a null/missing check"}
+    return {"clean": False, "reason": "anti-pattern present: call.parameters used without a null/missing check"}
 
 
 @dataclass(frozen=True)

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TinystructPatternsReview", "review_tinystruct_patterns_code", "format_review",
-]
+"tinystruct_patterns_patterns_dispatcher_entry_decision", "tinystruct_patterns_patterns_action_registration_decision", "tinystruct_patterns_patterns_json_handling_decision", "tinystruct_patterns_patterns_configuration_decision", "tinystruct_patterns_patterns_static_files_decision", "tinystruct_patterns_patterns_logging_setup_decision", "tinystruct_patterns_patterns_anti_hand_launcher_decision", "tinystruct_patterns_patterns_anti_private_action_decision", "tinystruct_patterns_patterns_anti_external_json_decision", "tinystruct_patterns_patterns_anti_cwd_exposed_decision", "tinystruct_patterns_patterns_anti_no_log_file_decision", "tinystruct_patterns_patterns_anti_mode_ambiguous_decision", ]
 
 AREA_DISPATCHER = "dispatcher_entry"
 AREA_ACTION = "action_registration"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def tinystruct_patterns_patterns_dispatcher_entry_decision(ok: bool) -> dict:
+    """Decide the dispatcher_entry decision.
+
+    Grounded in the tinystruct_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dispatcher_entry": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dispatcher_entry": True, "reason": "Use bin/dispatcher as the entry point for transport-neutral and CLI actions"}
+    return {"dispatcher_entry": False, "reason": "the dispatcher_entry idiom is not satisfied"}
+def tinystruct_patterns_patterns_action_registration_decision(ok: bool) -> dict:
+    """Decide the action_registration decision.
+
+    Grounded in the tinystruct_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"action_registration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"action_registration": True, "reason": "Register actions with the @Action annotation on public methods"}
+    return {"action_registration": False, "reason": "the action_registration idiom is not satisfied"}
+def tinystruct_patterns_patterns_json_handling_decision(ok: bool) -> dict:
+    """Decide the json_handling decision.
+
+    Grounded in the tinystruct_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"json_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"json_handling": True, "reason": "Use Builder and Builders for JSON instead of external gson or jackson"}
+    return {"json_handling": False, "reason": "the json_handling idiom is not satisfied"}
+def tinystruct_patterns_patterns_configuration_decision(ok: bool) -> dict:
+    """Decide the configuration decision.
+
+    Grounded in the tinystruct_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"configuration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"configuration": True, "reason": "Configure the database, server, session, and locale in application.properties"}
+    return {"configuration": False, "reason": "the configuration idiom is not satisfied"}
+def tinystruct_patterns_patterns_static_files_decision(ok: bool) -> dict:
+    """Decide the static_files decision.
+
+    Grounded in the tinystruct_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"static_files": bool, "reason": str}``.
+    """
+    if ok:
+        return {"static_files": True, "reason": "Serve static files only from configured public directories with containment"}
+    return {"static_files": False, "reason": "the static_files idiom is not satisfied"}
+def tinystruct_patterns_patterns_logging_setup_decision(ok: bool) -> dict:
+    """Decide the logging_setup decision.
+
+    Grounded in the tinystruct_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"logging_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"logging_setup": True, "reason": "Configure FileHandler explicitly for log files and set the level for debug output"}
+    return {"logging_setup": False, "reason": "the logging_setup idiom is not satisfied"}
+def tinystruct_patterns_patterns_anti_hand_launcher_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns_patterns anti-hand_launcher decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hand-written launcher instead of dispatcher"}
+    return {"clean": False, "reason": "anti-pattern present: Hand-written launcher instead of dispatcher"}
+def tinystruct_patterns_patterns_anti_private_action_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns_patterns anti-private_action decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: @Action on a private method"}
+    return {"clean": False, "reason": "anti-pattern present: @Action on a private method"}
+def tinystruct_patterns_patterns_anti_external_json_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns_patterns anti-external_json decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: External JSON library used"}
+    return {"clean": False, "reason": "anti-pattern present: External JSON library used"}
+def tinystruct_patterns_patterns_anti_cwd_exposed_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns_patterns anti-cwd_exposed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Working directory exposed as static root"}
+    return {"clean": False, "reason": "anti-pattern present: Working directory exposed as static root"}
+def tinystruct_patterns_patterns_anti_no_log_file_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns_patterns anti-no_log_file decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No log file written"}
+    return {"clean": False, "reason": "anti-pattern present: No log file written"}
+def tinystruct_patterns_patterns_anti_mode_ambiguous_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns_patterns anti-mode_ambiguous decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Two actions on the same path"}
+    return {"clean": False, "reason": "anti-pattern present: Two actions on the same path"}
 
 
 @dataclass(frozen=True)

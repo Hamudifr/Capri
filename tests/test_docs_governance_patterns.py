@@ -90,3 +90,99 @@ def test_format_review_renders_fields():
     assert "# Docs Governance Review" in text
     assert f"area: {AREA_SCOPE}" in text
     assert "idiom:" in text
+
+
+def test_docs_governance_patterns_intent_routing_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_intent_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_intent_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_read_only_audit_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_read_only_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_read_only_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_role_contract_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_role_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_role_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_intent_match_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_intent_match_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_intent_match_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_audit_scope_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_audit_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_audit_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_governance_boundary_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_governance_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_governance_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_anti_speculative_routing_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_anti_speculative_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_anti_speculative_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_anti_doc_authoritative_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_anti_doc_authoritative_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_anti_doc_authoritative_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_anti_mutating_audit_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_anti_mutating_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_anti_mutating_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_anti_missing_role_contract_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_anti_missing_role_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_anti_missing_role_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_anti_scope_misuse_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_anti_scope_misuse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_anti_scope_misuse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docs_governance_patterns_anti_duplicate_docs_decision():
+    import capri_runtime.docs_governance_patterns as m
+    r1 = m.docs_governance_patterns_anti_duplicate_docs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docs_governance_patterns_anti_duplicate_docs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

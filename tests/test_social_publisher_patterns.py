@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Social Publisher Review' in text
     assert review.area in text
     assert 'paid_only_post' in text
+
+
+def test_social_publisher_patterns_two_channel_strategy_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_two_channel_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_two_channel_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_organic_cards_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_organic_cards_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_organic_cards_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_paid_boosts_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_paid_boosts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_paid_boosts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_utm_tracking_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_utm_tracking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_utm_tracking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_cadence_scheduling_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_cadence_scheduling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_cadence_scheduling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_governance_checklist_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_governance_checklist_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_governance_checklist_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_anti_paid_only_post_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_anti_paid_only_post_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_anti_paid_only_post_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_anti_tracking_skipped_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_anti_tracking_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_anti_tracking_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_anti_cross_posted_same_cadence_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_anti_cross_posted_same_cadence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_anti_cross_posted_same_cadence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_anti_generic_hooks_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_anti_generic_hooks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_anti_generic_hooks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_anti_boost_without_organic_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_anti_boost_without_organic_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_anti_boost_without_organic_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_publisher_patterns_anti_no_governance_check_decision():
+    import capri_runtime.social_publisher_patterns as m
+    r1 = m.social_publisher_patterns_anti_no_governance_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_publisher_patterns_anti_no_governance_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

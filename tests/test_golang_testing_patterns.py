@@ -83,3 +83,107 @@ class TestFormat:
     def test_format_none(self):
         r = GoTestingReview(AREA_TDD, (), IDIOMS[AREA_TDD])
         assert "anti-patterns: none" in format_review(r)
+
+
+def test_golang_testing_patterns_tdd_workflow_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_tdd_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_tdd_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_table_driven_tests_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_table_driven_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_table_driven_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_subtests_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_subtests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_subtests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_test_helpers_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_test_helpers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_test_helpers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_golden_files_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_golden_files_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_golden_files_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_mocking_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_mocking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_mocking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_benchmarks_fuzzing_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_benchmarks_fuzzing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_benchmarks_fuzzing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_anti_real_time_or_network_dependency_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_anti_real_time_or_network_dependency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_anti_real_time_or_network_dependency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_anti_sleeps_for_sync_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_anti_sleeps_for_sync_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_anti_sleeps_for_sync_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_anti_shared_state_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_anti_shared_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_anti_shared_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_anti_testing_implementation_details_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_anti_testing_implementation_details_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_anti_testing_implementation_details_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_anti_brittle_assertions_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_anti_brittle_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_anti_brittle_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_testing_patterns_anti_non_deterministic_seeds_decision():
+    import capri_runtime.golang_testing_patterns as m
+    r1 = m.golang_testing_patterns_anti_non_deterministic_seeds_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_testing_patterns_anti_non_deterministic_seeds_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

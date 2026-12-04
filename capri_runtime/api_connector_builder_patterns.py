@@ -27,7 +27,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ApiConnectorBuilderReview", "review_api_connector_builder_code", "format_review",
-]
+"api_connector_builder_patterns_pattern_analysis_decision", "api_connector_builder_patterns_house_style_decision", "api_connector_builder_patterns_capability_parity_decision", "api_connector_builder_patterns_authentication_decision", "api_connector_builder_patterns_parameter_mapping_decision", "api_connector_builder_patterns_quality_gates_decision", "api_connector_builder_patterns_anti_no_pattern_study_decision", "api_connector_builder_patterns_anti_no_house_style_decision", "api_connector_builder_patterns_anti_parity_gaps_decision", "api_connector_builder_patterns_anti_no_guardrails_decision", "api_connector_builder_patterns_anti_error_mapping_skipped_decision", "api_connector_builder_patterns_anti_no_tests_decision", ]
 
 AREA_PATTERN = "pattern_analysis"
 AREA_STYLE = "house_style"
@@ -135,6 +135,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def api_connector_builder_patterns_pattern_analysis_decision(ok: bool) -> dict:
+    """Decide the pattern_analysis decision.
+
+    Grounded in the api_connector_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pattern_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pattern_analysis": True, "reason": "Study the host repo's existing connector pattern first"}
+    return {"pattern_analysis": False, "reason": "the pattern_analysis idiom is not satisfied"}
+def api_connector_builder_patterns_house_style_decision(ok: bool) -> dict:
+    """Decide the house_style decision.
+
+    Grounded in the api_connector_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"house_style": bool, "reason": str}``.
+    """
+    if ok:
+        return {"house_style": True, "reason": "Derive the house style from at least two reference connectors"}
+    return {"house_style": False, "reason": "the house_style idiom is not satisfied"}
+def api_connector_builder_patterns_capability_parity_decision(ok: bool) -> dict:
+    """Decide the capability_parity decision.
+
+    Grounded in the api_connector_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"capability_parity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"capability_parity": True, "reason": "Match or explicitly document parity with the official SDK"}
+    return {"capability_parity": False, "reason": "the capability_parity idiom is not satisfied"}
+def api_connector_builder_patterns_authentication_decision(ok: bool) -> dict:
+    """Decide the authentication decision.
+
+    Grounded in the api_connector_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authentication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authentication": True, "reason": "Implement the host auth mechanism without hardcoded secrets"}
+    return {"authentication": False, "reason": "the authentication idiom is not satisfied"}
+def api_connector_builder_patterns_parameter_mapping_decision(ok: bool) -> dict:
+    """Decide the parameter_mapping decision.
+
+    Grounded in the api_connector_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"parameter_mapping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"parameter_mapping": True, "reason": "Map host parameters and response fields to the tool schema"}
+    return {"parameter_mapping": False, "reason": "the parameter_mapping idiom is not satisfied"}
+def api_connector_builder_patterns_quality_gates_decision(ok: bool) -> dict:
+    """Decide the quality_gates decision.
+
+    Grounded in the api_connector_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"quality_gates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"quality_gates": True, "reason": "Pass the quality gates: tests, errors, docs, and conventions"}
+    return {"quality_gates": False, "reason": "the quality_gates idiom is not satisfied"}
+def api_connector_builder_patterns_anti_no_pattern_study_decision(clean: bool) -> dict:
+    """Decide the api_connector_builder_patterns anti-no_pattern_study decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Building a connector without studying the host pattern"}
+    return {"clean": False, "reason": "anti-pattern present: Building a connector without studying the host pattern"}
+def api_connector_builder_patterns_anti_no_house_style_decision(clean: bool) -> dict:
+    """Decide the api_connector_builder_patterns anti-no_house_style decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping house-style derivation from reference connectors"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping house-style derivation from reference connectors"}
+def api_connector_builder_patterns_anti_parity_gaps_decision(clean: bool) -> dict:
+    """Decide the api_connector_builder_patterns anti-parity_gaps decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accepting undocumented capability-parity gaps"}
+    return {"clean": False, "reason": "anti-pattern present: Accepting undocumented capability-parity gaps"}
+def api_connector_builder_patterns_anti_no_guardrails_decision(clean: bool) -> dict:
+    """Decide the api_connector_builder_patterns anti-no_guardrails decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting tool guardrails"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting tool guardrails"}
+def api_connector_builder_patterns_anti_error_mapping_skipped_decision(clean: bool) -> dict:
+    """Decide the api_connector_builder_patterns anti-error_mapping_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping error mapping"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping error mapping"}
+def api_connector_builder_patterns_anti_no_tests_decision(clean: bool) -> dict:
+    """Decide the api_connector_builder_patterns anti-no_tests decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the test and quality gates"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the test and quality gates"}
 
 
 @dataclass(frozen=True)

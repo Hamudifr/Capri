@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['web dom patterns like div and url state used in react native', 'route params used without validation', 'server data duplicated into client state stores', 'data fetching performed inside use effect instead of a cache library', 'large arrays mapped inside a scrollview instead of virtualized', 'inline style objects built in jsx on hot paths'])
     review = m.review_react_native_patterns_code(code)
     assert set(review.anti_patterns) == {'unvalidated_params', 'effect_fetching', 'map_in_scrollview', 'web_patterns_in_rn', 'inline_style_objects', 'duplicated_server_state'}
+
+
+def test_react_native_patterns_patterns_navigation_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_navigation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_navigation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_state_separation_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_state_separation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_state_separation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_data_fetching_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_data_fetching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_data_fetching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_lists_performance_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_lists_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_lists_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_styling_system_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_styling_system_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_styling_system_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_native_apis_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_native_apis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_native_apis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_anti_web_patterns_in_rn_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_anti_web_patterns_in_rn_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_anti_web_patterns_in_rn_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_anti_unvalidated_params_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_anti_unvalidated_params_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_anti_unvalidated_params_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_anti_duplicated_server_state_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_anti_duplicated_server_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_anti_duplicated_server_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_anti_effect_fetching_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_anti_effect_fetching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_anti_effect_fetching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_anti_map_in_scrollview_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_anti_map_in_scrollview_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_anti_map_in_scrollview_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_native_patterns_patterns_anti_inline_style_objects_decision():
+    import capri_runtime.react_native_patterns_patterns as m
+    r1 = m.react_native_patterns_patterns_anti_inline_style_objects_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_native_patterns_patterns_anti_inline_style_objects_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

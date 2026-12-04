@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ProductionAuditReview", "review_production_audit_code", "format_review",
-]
+"production_audit_patterns_release_surface_decision", "production_audit_patterns_security_auth_decision", "production_audit_patterns_data_integrity_decision", "production_audit_patterns_payments_webhooks_decision", "production_audit_patterns_operations_readiness_decision", "production_audit_patterns_scoring_bands_decision", "production_audit_patterns_anti_remote_scanner_default_decision", "production_audit_patterns_anti_data_upload_decision", "production_audit_patterns_anti_score_without_evidence_decision", "production_audit_patterns_anti_green_ci_assumed_decision", "production_audit_patterns_anti_generic_ending_decision", "production_audit_patterns_anti_unverified_webhook_decision", ]
 
 AREA_SURFACE = "release_surface"
 AREA_SECURITY = "security_auth"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def production_audit_patterns_release_surface_decision(ok: bool) -> dict:
+    """Decide the release_surface decision.
+
+    Grounded in the production_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"release_surface": bool, "reason": str}``.
+    """
+    if ok:
+        return {"release_surface": True, "reason": "Establish the release surface and gather local evidence before scoring"}
+    return {"release_surface": False, "reason": "the release_surface idiom is not satisfied"}
+def production_audit_patterns_security_auth_decision(ok: bool) -> dict:
+    """Decide the security_auth decision.
+
+    Grounded in the production_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security_auth": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security_auth": True, "reason": "Enforce auth server-side and keep secrets out of bundles and logs"}
+    return {"security_auth": False, "reason": "the security_auth idiom is not satisfied"}
+def production_audit_patterns_data_integrity_decision(ok: bool) -> dict:
+    """Decide the data_integrity decision.
+
+    Grounded in the production_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_integrity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_integrity": True, "reason": "Stage destructive migrations safely and make writes and webhooks idempotent"}
+    return {"data_integrity": False, "reason": "the data_integrity idiom is not satisfied"}
+def production_audit_patterns_payments_webhooks_decision(ok: bool) -> dict:
+    """Decide the payments_webhooks decision.
+
+    Grounded in the production_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"payments_webhooks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"payments_webhooks": True, "reason": "Verify webhook signatures before parsing and separate test and live credentials"}
+    return {"payments_webhooks": False, "reason": "the payments_webhooks idiom is not satisfied"}
+def production_audit_patterns_operations_readiness_decision(ok: bool) -> dict:
+    """Decide the operations_readiness decision.
+
+    Grounded in the production_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"operations_readiness": bool, "reason": str}``.
+    """
+    if ok:
+        return {"operations_readiness": True, "reason": "Prove clean-checkout startup and document deploy rollback and incident paths"}
+    return {"operations_readiness": False, "reason": "the operations_readiness idiom is not satisfied"}
+def production_audit_patterns_scoring_bands_decision(ok: bool) -> dict:
+    """Decide the scoring_bands decision.
+
+    Grounded in the production_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scoring_bands": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scoring_bands": True, "reason": "Score to force prioritization and cap the score when blockers exist"}
+    return {"scoring_bands": False, "reason": "the scoring_bands idiom is not satisfied"}
+def production_audit_patterns_anti_remote_scanner_default_decision(clean: bool) -> dict:
+    """Decide the production_audit_patterns anti-remote_scanner_default decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unpinned remote scanner as default audit path"}
+    return {"clean": False, "reason": "anti-pattern present: Unpinned remote scanner as default audit path"}
+def production_audit_patterns_anti_data_upload_decision(clean: bool) -> dict:
+    """Decide the production_audit_patterns anti-data_upload decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Uploading repo data without approval"}
+    return {"clean": False, "reason": "anti-pattern present: Uploading repo data without approval"}
+def production_audit_patterns_anti_score_without_evidence_decision(clean: bool) -> dict:
+    """Decide the production_audit_patterns anti-score_without_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Score without naming evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Score without naming evidence"}
+def production_audit_patterns_anti_green_ci_assumed_decision(clean: bool) -> dict:
+    """Decide the production_audit_patterns anti-green_ci_assumed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Green CI treated as production readiness"}
+    return {"clean": False, "reason": "anti-pattern present: Green CI treated as production readiness"}
+def production_audit_patterns_anti_generic_ending_decision(clean: bool) -> dict:
+    """Decide the production_audit_patterns anti-generic_ending decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Generic closing without next action"}
+    return {"clean": False, "reason": "anti-pattern present: Generic closing without next action"}
+def production_audit_patterns_anti_unverified_webhook_decision(clean: bool) -> dict:
+    """Decide the production_audit_patterns anti-unverified_webhook decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Webhooks parsed without signature verification"}
+    return {"clean": False, "reason": "anti-pattern present: Webhooks parsed without signature verification"}
 
 
 @dataclass(frozen=True)

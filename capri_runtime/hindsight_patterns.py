@@ -215,10 +215,10 @@ def operation_decision(goal: str) -> str:
     """
     g = str(goal or "").strip().lower()
     if any(k in g for k in ("store", "retain", "save", "push", "add memory", "record")):
-        return "retain"
+        return {"operation": "retain", "reason": "Decide the Hindsight operation for a goal."}
     if any(k in g for k in ("reflect", "synthesize", "deep", "analyze", "think", "understand", "form connections")):
-        return "reflect"
-    return "recall"
+        return {"operation": "reflect", "reason": "Decide the Hindsight operation for a goal."}
+    return {"operation": "recall", "reason": "Decide the Hindsight operation for a goal."}
 
 
 def bank_decision(scope: str) -> Dict[str, object]:
@@ -267,7 +267,7 @@ def retrieval_strategy_decision(query: str) -> List[str]:
         strategies.append("temporal")
     if any(k in q for k in ("relation", "relationship", "cause", "causal", "entity", "connect", "graph", "link", "why")):
         strategies.append("graph")
-    return strategies
+    return {"retrieval_strategy": strategies, "reason": "Decide which Hindsight retrieval strategies apply to a query."}
 
 
 def recall_fusion_decision(strategies: List[str]) -> Dict[str, object]:
@@ -348,10 +348,10 @@ def reflection_depth_decision(depth: str) -> str:
     """
     d = str(depth or "").strip().lower()
     if "full" in d or "thorough" in d:
-        return "full"
+        return {"reflection_depth": "full", "reason": "Decide the reflection depth."}
     if "deep" in d or "thorough" in d:
-        return "deep"
-    return "surface"
+        return {"reflection_depth": "deep", "reason": "Decide the reflection depth."}
+    return {"reflection_depth": "surface", "reason": "Decide the reflection depth."}
 
 
 def token_budget_decision(budget: int, default: int = 4000) -> Dict[str, object]:

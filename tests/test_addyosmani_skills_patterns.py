@@ -52,15 +52,15 @@ def test_detect_anti_pattern_clean():
 
 
 def test_skill_phase_design():
-    assert m.skill_phase_decision("design and requirements") == "design"
+    assert m.skill_phase_decision("design and requirements")["skill_phase"] == "design"
 
 
 def test_skill_phase_build():
-    assert m.skill_phase_decision("build code") == "build"
+    assert m.skill_phase_decision("build code")["skill_phase"] == "build"
 
 
 def test_skill_phase_ship():
-    assert m.skill_phase_decision("ship release") == "ship"
+    assert m.skill_phase_decision("ship release")["skill_phase"] == "ship"
 
 
 def test_quality_gate_decision():
@@ -240,3 +240,115 @@ def test_antigravity_decision():
 
 def test_antigravity_decision_off():
     assert m.antigravity_decision(False)["native"] is False
+
+
+def test_skill_phase_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.skill_phase_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_phase_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_review_axis_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.review_axis_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.review_axis_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lifecycle_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.lifecycle_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lifecycle_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_consistency_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.consistency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.consistency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_senior_practice_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.senior_practice_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.senior_practice_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_phase_gate_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.phase_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.phase_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workflow_encoded_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.workflow_encoded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workflow_encoded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_signal_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.quality_signal_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_signal_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_first_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.spec_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_slash_command_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.slash_command_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.slash_command_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gate_check_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.gate_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gate_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_atomicity_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.plan_atomicity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_atomicity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_build_incremental_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.build_incremental_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.build_incremental_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_review_merge_decision():
+    import capri_runtime.addyosmani_skills_patterns as m
+    r1 = m.review_merge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.review_merge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

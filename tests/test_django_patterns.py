@@ -229,3 +229,123 @@ class TestFormatReview:
         review = DjangoReview(area=AREA_SIGNALS, anti_patterns=(), idiom="wire receivers in ready")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_django_patterns_project_structure_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_project_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_project_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_settings_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_settings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_settings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_models_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_models_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_models_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_drf_api_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_drf_api_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_drf_api_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_service_layer_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_service_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_service_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_caching_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_signals_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_signals_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_signals_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_performance_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_anti_n_plus_one_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_anti_n_plus_one_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_anti_n_plus_one_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_anti_missing_select_related_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_anti_missing_select_related_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_anti_missing_select_related_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_anti_logic_in_view_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_anti_logic_in_view_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_anti_logic_in_view_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_anti_missing_indexes_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_anti_missing_indexes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_anti_missing_indexes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_anti_uncached_expensive_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_anti_uncached_expensive_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_anti_uncached_expensive_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_anti_broad_exception_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_anti_broad_exception_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_anti_broad_exception_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_anti_secret_in_settings_decision():
+    import capri_runtime.django_patterns as m
+    r1 = m.django_patterns_anti_secret_in_settings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_anti_secret_in_settings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

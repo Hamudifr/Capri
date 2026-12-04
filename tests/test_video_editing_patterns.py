@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['everything generated instead of edited with existing footage', 'an unscripted edit is done on a generation without a script', 'the timeline stream-copied instead of re-encoded', 'the import happens instead of a resize of the source', 'the same format is used for every platform', 'trailing silence left in the final audio'])
     review = m.review_video_editing_code(code)
     assert set(review.anti_patterns) == {'silence_removal_skipped', 'import_over_resize', 'everything_generated', 'stream_copy_timeline', 'one_format_for_all', 'generate_then_edit'}
+
+
+def test_video_editing_patterns_organization_edl_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_organization_edl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_organization_edl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_deterministic_cut_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_deterministic_cut_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_deterministic_cut_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_remotion_composition_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_remotion_composition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_remotion_composition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_generated_assets_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_generated_assets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_generated_assets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_human_polish_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_human_polish_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_human_polish_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_social_reframe_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_social_reframe_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_social_reframe_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_anti_everything_generated_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_anti_everything_generated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_anti_everything_generated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_anti_generate_then_edit_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_anti_generate_then_edit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_anti_generate_then_edit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_anti_stream_copy_timeline_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_anti_stream_copy_timeline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_anti_stream_copy_timeline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_anti_import_over_resize_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_anti_import_over_resize_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_anti_import_over_resize_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_anti_one_format_for_all_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_anti_one_format_for_all_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_anti_one_format_for_all_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_video_editing_patterns_anti_silence_removal_skipped_decision():
+    import capri_runtime.video_editing_patterns as m
+    r1 = m.video_editing_patterns_anti_silence_removal_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.video_editing_patterns_anti_silence_removal_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

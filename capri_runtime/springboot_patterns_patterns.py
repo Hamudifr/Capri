@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SpringBootPatternsReview", "review_springboot_patterns_code", "format_review",
-]
+"springboot_patterns_patterns_layer_structure_decision", "springboot_patterns_patterns_jpa_patterns_decision", "springboot_patterns_patterns_transaction_boundaries_decision", "springboot_patterns_patterns_caching_strategy_decision", "springboot_patterns_patterns_exception_handling_decision", "springboot_patterns_patterns_service_reliability_decision", "springboot_patterns_patterns_anti_thick_controller_decision", "springboot_patterns_patterns_anti_jpa_n_plus_one_decision", "springboot_patterns_patterns_anti_tx_wide_decision", "springboot_patterns_patterns_anti_cache_unbounded_decision", "springboot_patterns_patterns_anti_exception_leak_decision", "springboot_patterns_patterns_anti_untrusted_forwarded_decision", ]
 
 AREA_LAYER = "layer_structure"
 AREA_JPA = "jpa_patterns"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def springboot_patterns_patterns_layer_structure_decision(ok: bool) -> dict:
+    """Decide the layer_structure decision.
+
+    Grounded in the springboot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"layer_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"layer_structure": True, "reason": "Keep controllers thin, services transactional, and repositories focused on data access"}
+    return {"layer_structure": False, "reason": "the layer_structure idiom is not satisfied"}
+def springboot_patterns_patterns_jpa_patterns_decision(ok: bool) -> dict:
+    """Decide the jpa_patterns decision.
+
+    Grounded in the springboot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"jpa_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"jpa_patterns": True, "reason": "Map entities to repositories and control lazy loading with fetch strategies"}
+    return {"jpa_patterns": False, "reason": "the jpa_patterns idiom is not satisfied"}
+def springboot_patterns_patterns_transaction_boundaries_decision(ok: bool) -> dict:
+    """Decide the transaction_boundaries decision.
+
+    Grounded in the springboot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"transaction_boundaries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"transaction_boundaries": True, "reason": "Keep @Transactional boundaries at the service level and roll back on failure"}
+    return {"transaction_boundaries": False, "reason": "the transaction_boundaries idiom is not satisfied"}
+def springboot_patterns_patterns_caching_strategy_decision(ok: bool) -> dict:
+    """Decide the caching_strategy decision.
+
+    Grounded in the springboot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"caching_strategy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"caching_strategy": True, "reason": "Cache at the service boundary with explicit eviction and time-to-live values"}
+    return {"caching_strategy": False, "reason": "the caching_strategy idiom is not satisfied"}
+def springboot_patterns_patterns_exception_handling_decision(ok: bool) -> dict:
+    """Decide the exception_handling decision.
+
+    Grounded in the springboot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"exception_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"exception_handling": True, "reason": "Handle exceptions with a global handler and return consistent error DTOs"}
+    return {"exception_handling": False, "reason": "the exception_handling idiom is not satisfied"}
+def springboot_patterns_patterns_service_reliability_decision(ok: bool) -> dict:
+    """Decide the service_reliability decision.
+
+    Grounded in the springboot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_reliability": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_reliability": True, "reason": "Retry external calls and trust forwarded headers only behind a configured proxy"}
+    return {"service_reliability": False, "reason": "the service_reliability idiom is not satisfied"}
+def springboot_patterns_patterns_anti_thick_controller_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns_patterns anti-thick_controller decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Business logic in controller"}
+    return {"clean": False, "reason": "anti-pattern present: Business logic in controller"}
+def springboot_patterns_patterns_anti_jpa_n_plus_one_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns_patterns anti-jpa_n_plus_one decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Lazy loading causing N+1 queries"}
+    return {"clean": False, "reason": "anti-pattern present: Lazy loading causing N+1 queries"}
+def springboot_patterns_patterns_anti_tx_wide_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns_patterns anti-tx_wide decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Oversized transaction boundary"}
+    return {"clean": False, "reason": "anti-pattern present: Oversized transaction boundary"}
+def springboot_patterns_patterns_anti_cache_unbounded_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns_patterns anti-cache_unbounded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Cache without eviction policy"}
+    return {"clean": False, "reason": "anti-pattern present: Cache without eviction policy"}
+def springboot_patterns_patterns_anti_exception_leak_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns_patterns anti-exception_leak decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Exception detail leaked to client"}
+    return {"clean": False, "reason": "anti-pattern present: Exception detail leaked to client"}
+def springboot_patterns_patterns_anti_untrusted_forwarded_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns_patterns anti-untrusted_forwarded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Forwarded header trusted without proxy config"}
+    return {"clean": False, "reason": "anti-pattern present: Forwarded header trusted without proxy config"}
 
 
 @dataclass(frozen=True)

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "VerificationLoopReview", "review_verification_loop_code", "format_review",
-]
+"verification_loop_patterns_build_verification_decision", "verification_loop_patterns_type_check_decision", "verification_loop_patterns_lint_check_decision", "verification_loop_patterns_test_suite_decision", "verification_loop_patterns_security_scan_decision", "verification_loop_patterns_diff_review_report_decision", "verification_loop_patterns_anti_pipefail_missing_decision", "verification_loop_patterns_anti_type_ignored_decision", "verification_loop_patterns_anti_lint_truncated_decision", "verification_loop_patterns_anti_coverage_skipped_decision", "verification_loop_patterns_anti_secret_unscanned_decision", "verification_loop_patterns_anti_report_omitted_decision", ]
 
 AREA_BUILD = "build_verification"
 AREA_TYPES = "type_check"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def verification_loop_patterns_build_verification_decision(ok: bool) -> dict:
+    """Decide the build_verification decision.
+
+    Grounded in the verification_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"build_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"build_verification": True, "reason": "Run the build first and stop on failure before continuing"}
+    return {"build_verification": False, "reason": "the build_verification idiom is not satisfied"}
+def verification_loop_patterns_type_check_decision(ok: bool) -> dict:
+    """Decide the type_check decision.
+
+    Grounded in the verification_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"type_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"type_check": True, "reason": "Run the type checker and report every type error before continuing"}
+    return {"type_check": False, "reason": "the type_check idiom is not satisfied"}
+def verification_loop_patterns_lint_check_decision(ok: bool) -> dict:
+    """Decide the lint_check decision.
+
+    Grounded in the verification_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"lint_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"lint_check": True, "reason": "Run the linter with sed-limited output and pipefail"}
+    return {"lint_check": False, "reason": "the lint_check idiom is not satisfied"}
+def verification_loop_patterns_test_suite_decision(ok: bool) -> dict:
+    """Decide the test_suite decision.
+
+    Grounded in the verification_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_suite": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_suite": True, "reason": "Run the test suite with coverage and report the pass and fail counts"}
+    return {"test_suite": False, "reason": "the test_suite idiom is not satisfied"}
+def verification_loop_patterns_security_scan_decision(ok: bool) -> dict:
+    """Decide the security_scan decision.
+
+    Grounded in the verification_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security_scan": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security_scan": True, "reason": "Scan the source for secrets and console.log statements"}
+    return {"security_scan": False, "reason": "the security_scan idiom is not satisfied"}
+def verification_loop_patterns_diff_review_report_decision(ok: bool) -> dict:
+    """Decide the diff_review_report decision.
+
+    Grounded in the verification_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"diff_review_report": bool, "reason": str}``.
+    """
+    if ok:
+        return {"diff_review_report": True, "reason": "Review the diff and produce the final PASS-FAIL verification report"}
+    return {"diff_review_report": False, "reason": "the diff_review_report idiom is not satisfied"}
+def verification_loop_patterns_anti_pipefail_missing_decision(clean: bool) -> dict:
+    """Decide the verification_loop_patterns anti-pipefail_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Build without pipefail"}
+    return {"clean": False, "reason": "anti-pattern present: Build without pipefail"}
+def verification_loop_patterns_anti_type_ignored_decision(clean: bool) -> dict:
+    """Decide the verification_loop_patterns anti-type_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Type errors not reported"}
+    return {"clean": False, "reason": "anti-pattern present: Type errors not reported"}
+def verification_loop_patterns_anti_lint_truncated_decision(clean: bool) -> dict:
+    """Decide the verification_loop_patterns anti-lint_truncated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Lint output silently truncated"}
+    return {"clean": False, "reason": "anti-pattern present: Lint output silently truncated"}
+def verification_loop_patterns_anti_coverage_skipped_decision(clean: bool) -> dict:
+    """Decide the verification_loop_patterns anti-coverage_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Coverage not reported in tests"}
+    return {"clean": False, "reason": "anti-pattern present: Coverage not reported in tests"}
+def verification_loop_patterns_anti_secret_unscanned_decision(clean: bool) -> dict:
+    """Decide the verification_loop_patterns anti-secret_unscanned decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Source scan for secrets skipped"}
+    return {"clean": False, "reason": "anti-pattern present: Source scan for secrets skipped"}
+def verification_loop_patterns_anti_report_omitted_decision(clean: bool) -> dict:
+    """Decide the verification_loop_patterns anti-report_omitted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No final verification report"}
+    return {"clean": False, "reason": "anti-pattern present: No final verification report"}
 
 
 @dataclass(frozen=True)

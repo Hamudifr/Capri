@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ContractFirstReview", "review_contract_first_code", "format_review",
-]
+"contract_first_patterns_canonical_artifact_decision", "contract_first_patterns_consumer_jobs_decision", "contract_first_patterns_define_contract_decision", "contract_first_patterns_generate_types_decision", "contract_first_patterns_verify_provider_decision", "contract_first_patterns_integrate_decision", "contract_first_patterns_anti_provider_guesswork_decision", "contract_first_patterns_anti_duplicate_truth_decision", "contract_first_patterns_anti_types_as_only_proof_decision", "contract_first_patterns_anti_private_field_change_decision", "contract_first_patterns_anti_contract_after_impl_decision", "contract_first_patterns_anti_unsafe_ref_resolution_decision", ]
 
 AREA_CANONICAL = "canonical_artifact"
 AREA_CONSUMER = "consumer_jobs"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def contract_first_patterns_canonical_artifact_decision(ok: bool) -> dict:
+    """Decide the canonical_artifact decision.
+
+    Grounded in the contract_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"canonical_artifact": bool, "reason": str}``.
+    """
+    if ok:
+        return {"canonical_artifact": True, "reason": "Choose one canonical contract artifact per boundary"}
+    return {"canonical_artifact": False, "reason": "the canonical_artifact idiom is not satisfied"}
+def contract_first_patterns_consumer_jobs_decision(ok: bool) -> dict:
+    """Decide the consumer_jobs decision.
+
+    Grounded in the contract_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"consumer_jobs": bool, "reason": str}``.
+    """
+    if ok:
+        return {"consumer_jobs": True, "reason": "Describe consumer jobs before defining the contract"}
+    return {"consumer_jobs": False, "reason": "the consumer_jobs idiom is not satisfied"}
+def contract_first_patterns_define_contract_decision(ok: bool) -> dict:
+    """Decide the define_contract decision.
+
+    Grounded in the contract_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"define_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"define_contract": True, "reason": "Define the smallest useful contract with constraints"}
+    return {"define_contract": False, "reason": "the define_contract idiom is not satisfied"}
+def contract_first_patterns_generate_types_decision(ok: bool) -> dict:
+    """Decide the generate_types decision.
+
+    Grounded in the contract_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"generate_types": bool, "reason": str}``.
+    """
+    if ok:
+        return {"generate_types": True, "reason": "Generate consumer types from the contract"}
+    return {"generate_types": False, "reason": "the generate_types idiom is not satisfied"}
+def contract_first_patterns_verify_provider_decision(ok: bool) -> dict:
+    """Decide the verify_provider decision.
+
+    Grounded in the contract_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verify_provider": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verify_provider": True, "reason": "Verify provider responses against the contract"}
+    return {"verify_provider": False, "reason": "the verify_provider idiom is not satisfied"}
+def contract_first_patterns_integrate_decision(ok: bool) -> dict:
+    """Decide the integrate decision.
+
+    Grounded in the contract_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"integrate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"integrate": True, "reason": "Integrate by comparing both sides to the artifact"}
+    return {"integrate": False, "reason": "the integrate idiom is not satisfied"}
+def contract_first_patterns_anti_provider_guesswork_decision(clean: bool) -> dict:
+    """Decide the contract_first_patterns anti-provider_guesswork decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Leak the database shape directly to consumers"}
+    return {"clean": False, "reason": "anti-pattern present: Leak the database shape directly to consumers"}
+def contract_first_patterns_anti_duplicate_truth_decision(clean: bool) -> dict:
+    """Decide the contract_first_patterns anti-duplicate_truth decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Maintain the payload shape in multiple independent copies"}
+    return {"clean": False, "reason": "anti-pattern present: Maintain the payload shape in multiple independent copies"}
+def contract_first_patterns_anti_types_as_only_proof_decision(clean: bool) -> dict:
+    """Decide the contract_first_patterns anti-types_as_only_proof decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use compile-time types as the only proof of compatibility"}
+    return {"clean": False, "reason": "anti-pattern present: Use compile-time types as the only proof of compatibility"}
+def contract_first_patterns_anti_private_field_change_decision(clean: bool) -> dict:
+    """Decide the contract_first_patterns anti-private_field_change decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Rename a private field without changing the contract"}
+    return {"clean": False, "reason": "anti-pattern present: Rename a private field without changing the contract"}
+def contract_first_patterns_anti_contract_after_impl_decision(clean: bool) -> dict:
+    """Decide the contract_first_patterns anti-contract_after_impl decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Generate the contract only after both sides finish"}
+    return {"clean": False, "reason": "anti-pattern present: Generate the contract only after both sides finish"}
+def contract_first_patterns_anti_unsafe_ref_resolution_decision(clean: bool) -> dict:
+    """Decide the contract_first_patterns anti-unsafe_ref_resolution decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Resolve contract refs from untrusted origins"}
+    return {"clean": False, "reason": "anti-pattern present: Resolve contract refs from untrusted origins"}
 
 
 @dataclass(frozen=True)

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Competitive Platform Analysis Review" in text
     assert review.area in text
     assert "tier_weights_ignored" in text
+
+
+def test_competitive_platform_analysis_patterns_positioning_brief_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_positioning_brief_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_positioning_brief_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_set_selection_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_set_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_set_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_player_taxonomy_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_player_taxonomy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_player_taxonomy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_source_mining_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_source_mining_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_source_mining_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_tier_assignment_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_tier_assignment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_tier_assignment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_pruning_filter_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_pruning_filter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_pruning_filter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_anti_no_positioning_brief_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_anti_no_positioning_brief_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_anti_no_positioning_brief_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_anti_exhaustive_census_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_anti_exhaustive_census_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_anti_exhaustive_census_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_anti_niche_buckets_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_anti_niche_buckets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_anti_niche_buckets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_anti_single_source_profiling_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_anti_single_source_profiling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_anti_single_source_profiling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_anti_tier_weights_ignored_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_anti_tier_weights_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_anti_tier_weights_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_platform_analysis_patterns_anti_no_pruning_decision():
+    import capri_runtime.competitive_platform_analysis_patterns as m
+    r1 = m.competitive_platform_analysis_patterns_anti_no_pruning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_platform_analysis_patterns_anti_no_pruning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

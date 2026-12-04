@@ -96,3 +96,107 @@ def test_format_review_renders_fields():
     assert "# Issue Review Review" in text
     assert "area: verify" in text
     assert "idiom:" in text
+
+
+def test_issue_review_patterns_fetch_content_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_fetch_content_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_fetch_content_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_build_context_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_build_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_build_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_classify_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_classify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_classify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_verify_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_verify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_verify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_post_consent_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_post_consent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_post_consent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_untrusted_content_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_untrusted_content_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_untrusted_content_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_anti_verbatim_echo_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_anti_verbatim_echo_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_anti_verbatim_echo_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_anti_posted_without_consent_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_anti_posted_without_consent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_anti_posted_without_consent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_anti_trusting_commands_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_anti_trusting_commands_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_anti_trusting_commands_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_anti_no_verification_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_anti_no_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_anti_no_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_anti_stale_issue_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_anti_stale_issue_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_anti_stale_issue_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_anti_missing_phase_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_anti_missing_phase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_anti_missing_phase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_issue_review_patterns_anti_blocked_dispatch_ignored_decision():
+    import capri_runtime.issue_review_patterns as m
+    r1 = m.issue_review_patterns_anti_blocked_dispatch_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.issue_review_patterns_anti_blocked_dispatch_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

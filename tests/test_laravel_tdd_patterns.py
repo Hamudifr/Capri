@@ -88,3 +88,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_laravel_tdd_patterns_tdd_workflow_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_tdd_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_tdd_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_test_setup_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_test_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_test_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_factories_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_factories_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_factories_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_model_tests_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_model_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_model_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_http_tests_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_http_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_http_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_coverage_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_coverage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_coverage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_anti_test_after_implementation_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_anti_test_after_implementation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_anti_test_after_implementation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_anti_missing_refresh_database_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_anti_missing_refresh_database_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_anti_missing_refresh_database_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_anti_factory_leak_state_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_anti_factory_leak_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_anti_factory_leak_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_anti_bcrypt_rounds_not_lowered_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_anti_bcrypt_rounds_not_lowered_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_anti_bcrypt_rounds_not_lowered_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_anti_real_queue_in_tests_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_anti_real_queue_in_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_anti_real_queue_in_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_tdd_patterns_anti_coverage_not_enforced_decision():
+    import capri_runtime.laravel_tdd_patterns as m
+    r1 = m.laravel_tdd_patterns_anti_coverage_not_enforced_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_tdd_patterns_anti_coverage_not_enforced_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -28,7 +28,7 @@ __all__ = [
     "AREA_CI", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BenchmarkReview", "review_benchmark_code", "format_review",
-]
+"benchmark_patterns_page_performance_decision", "benchmark_patterns_api_performance_decision", "benchmark_patterns_build_performance_decision", "benchmark_patterns_before_after_decision", "benchmark_patterns_target_thresholds_decision", "benchmark_patterns_ci_integration_decision", "benchmark_patterns_anti_no_baseline_stored_decision", "benchmark_patterns_anti_no_before_after_decision", "benchmark_patterns_anti_no_percentiles_decision", "benchmark_patterns_anti_no_ci_gate_decision", "benchmark_patterns_anti_no_target_thresholds_decision", "benchmark_patterns_anti_untracked_baseline_decision", ]
 
 AREA_PAGE = "page_performance"
 AREA_API = "api_performance"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def benchmark_patterns_page_performance_decision(ok: bool) -> dict:
+    """Decide the page_performance decision.
+
+    Grounded in the benchmark_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"page_performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"page_performance": True, "reason": "Measure LCP/CLS/INP/FCP/TTFB and page weight against targets"}
+    return {"page_performance": False, "reason": "the page_performance idiom is not satisfied"}
+def benchmark_patterns_api_performance_decision(ok: bool) -> dict:
+    """Decide the api_performance decision.
+
+    Grounded in the benchmark_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"api_performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"api_performance": True, "reason": "Hit endpoints 100x and record p50/p95/p99 latency"}
+    return {"api_performance": False, "reason": "the api_performance idiom is not satisfied"}
+def benchmark_patterns_build_performance_decision(ok: bool) -> dict:
+    """Decide the build_performance decision.
+
+    Grounded in the benchmark_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"build_performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"build_performance": True, "reason": "Measure cold build, HMR, test, typecheck, lint, docker"}
+    return {"build_performance": False, "reason": "the build_performance idiom is not satisfied"}
+def benchmark_patterns_before_after_decision(ok: bool) -> dict:
+    """Decide the before_after decision.
+
+    Grounded in the benchmark_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"before_after": bool, "reason": str}``.
+    """
+    if ok:
+        return {"before_after": True, "reason": "Save baseline, compare against it, store JSON in .ecc/benchmarks"}
+    return {"before_after": False, "reason": "the before_after idiom is not satisfied"}
+def benchmark_patterns_target_thresholds_decision(ok: bool) -> dict:
+    """Decide the target_thresholds decision.
+
+    Grounded in the benchmark_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"target_thresholds": bool, "reason": str}``.
+    """
+    if ok:
+        return {"target_thresholds": True, "reason": "Define target thresholds (LCP < 2.5s, CLS < 0.1, INP < 200ms)"}
+    return {"target_thresholds": False, "reason": "the target_thresholds idiom is not satisfied"}
+def benchmark_patterns_ci_integration_decision(ok: bool) -> dict:
+    """Decide the ci_integration decision.
+
+    Grounded in the benchmark_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ci_integration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ci_integration": True, "reason": "Run /benchmark compare on every PR"}
+    return {"ci_integration": False, "reason": "the ci_integration idiom is not satisfied"}
+def benchmark_patterns_anti_no_baseline_stored_decision(clean: bool) -> dict:
+    """Decide the benchmark_patterns anti-no_baseline_stored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No baseline saved before measuring"}
+    return {"clean": False, "reason": "anti-pattern present: No baseline saved before measuring"}
+def benchmark_patterns_anti_no_before_after_decision(clean: bool) -> dict:
+    """Decide the benchmark_patterns anti-no_before_after decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Performance measured without before/after comparison"}
+    return {"clean": False, "reason": "anti-pattern present: Performance measured without before/after comparison"}
+def benchmark_patterns_anti_no_percentiles_decision(clean: bool) -> dict:
+    """Decide the benchmark_patterns anti-no_percentiles decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: API latency tracked without percentiles"}
+    return {"clean": False, "reason": "anti-pattern present: API latency tracked without percentiles"}
+def benchmark_patterns_anti_no_ci_gate_decision(clean: bool) -> dict:
+    """Decide the benchmark_patterns anti-no_ci_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No CI gate running the benchmark compare"}
+    return {"clean": False, "reason": "anti-pattern present: No CI gate running the benchmark compare"}
+def benchmark_patterns_anti_no_target_thresholds_decision(clean: bool) -> dict:
+    """Decide the benchmark_patterns anti-no_target_thresholds decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Metrics measured without target thresholds"}
+    return {"clean": False, "reason": "anti-pattern present: Metrics measured without target thresholds"}
+def benchmark_patterns_anti_untracked_baseline_decision(clean: bool) -> dict:
+    """Decide the benchmark_patterns anti-untracked_baseline decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Baseline not git-tracked for the team"}
+    return {"clean": False, "reason": "anti-pattern present: Baseline not git-tracked for the team"}
 
 
 @dataclass(frozen=True)

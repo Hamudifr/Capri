@@ -26,7 +26,7 @@ __all__ = [
     "AREA_AUDIT", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AgentPaymentX402Review", "review_agent_payment_x402_code", "format_review",
-]
+"agent_payment_x402_patterns_integration_path_decision", "agent_payment_x402_patterns_spending_controls_decision", "agent_payment_x402_patterns_non_custodial_wallet_decision", "agent_payment_x402_patterns_mcp_tools_decision", "agent_payment_x402_patterns_settlement_flow_decision", "agent_payment_x402_patterns_audit_trail_decision", "agent_payment_x402_patterns_anti_unpinned_package_decision", "agent_payment_x402_patterns_anti_agent_set_spending_policy_decision", "agent_payment_x402_patterns_anti_no_user_confirmation_decision", "agent_payment_x402_patterns_anti_custodial_wallet_decision", "agent_payment_x402_patterns_anti_no_audit_trail_decision", "agent_payment_x402_patterns_anti_wrong_network_default_decision", ]
 
 AREA_PATH = "integration_path"
 AREA_POLICY = "spending_controls"
@@ -134,6 +134,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def agent_payment_x402_patterns_integration_path_decision(ok: bool) -> dict:
+    """Decide the integration_path decision.
+
+    Grounded in the agent_payment_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"integration_path": bool, "reason": str}``.
+    """
+    if ok:
+        return {"integration_path": True, "reason": "Pick the integration path from the decision tree by network and role"}
+    return {"integration_path": False, "reason": "the integration_path idiom is not satisfied"}
+def agent_payment_x402_patterns_spending_controls_decision(ok: bool) -> dict:
+    """Decide the spending_controls decision.
+
+    Grounded in the agent_payment_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"spending_controls": bool, "reason": str}``.
+    """
+    if ok:
+        return {"spending_controls": True, "reason": "Enforce a SpendingPolicy with per-task budget, allowlist, and rate limits"}
+    return {"spending_controls": False, "reason": "the spending_controls idiom is not satisfied"}
+def agent_payment_x402_patterns_non_custodial_wallet_decision(ok: bool) -> dict:
+    """Decide the non_custodial_wallet decision.
+
+    Grounded in the agent_payment_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"non_custodial_wallet": bool, "reason": str}``.
+    """
+    if ok:
+        return {"non_custodial_wallet": True, "reason": "Agents hold their own keys via ERC-4337 smart accounts; no pooled funds"}
+    return {"non_custodial_wallet": False, "reason": "the non_custodial_wallet idiom is not satisfied"}
+def agent_payment_x402_patterns_mcp_tools_decision(ok: bool) -> dict:
+    """Decide the mcp_tools decision.
+
+    Grounded in the agent_payment_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mcp_tools": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mcp_tools": True, "reason": "Expose get_balance, send_payment, check_spending, list_transactions"}
+    return {"mcp_tools": False, "reason": "the mcp_tools idiom is not satisfied"}
+def agent_payment_x402_patterns_settlement_flow_decision(ok: bool) -> dict:
+    """Decide the settlement_flow decision.
+
+    Grounded in the agent_payment_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"settlement_flow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"settlement_flow": True, "reason": "Negotiate price, check budget, sign, and retry inside the policy boundary"}
+    return {"settlement_flow": False, "reason": "the settlement_flow idiom is not satisfied"}
+def agent_payment_x402_patterns_audit_trail_decision(ok: bool) -> dict:
+    """Decide the audit_trail decision.
+
+    Grounded in the agent_payment_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"audit_trail": bool, "reason": str}``.
+    """
+    if ok:
+        return {"audit_trail": True, "reason": "Record every payment in list_transactions for audit"}
+    return {"audit_trail": False, "reason": "the audit_trail idiom is not satisfied"}
+def agent_payment_x402_patterns_anti_unpinned_package_decision(clean: bool) -> dict:
+    """Decide the agent_payment_x402_patterns anti-unpinned_package decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Payment package version not pinned (supply-chain risk)"}
+    return {"clean": False, "reason": "anti-pattern present: Payment package version not pinned (supply-chain risk)"}
+def agent_payment_x402_patterns_anti_agent_set_spending_policy_decision(clean: bool) -> dict:
+    """Decide the agent_payment_x402_patterns anti-agent_set_spending_policy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Agent can set its own spending policy"}
+    return {"clean": False, "reason": "anti-pattern present: Agent can set its own spending policy"}
+def agent_payment_x402_patterns_anti_no_user_confirmation_decision(clean: bool) -> dict:
+    """Decide the agent_payment_x402_patterns anti-no_user_confirmation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Payment/signing without explicit user confirmation"}
+    return {"clean": False, "reason": "anti-pattern present: Payment/signing without explicit user confirmation"}
+def agent_payment_x402_patterns_anti_custodial_wallet_decision(clean: bool) -> dict:
+    """Decide the agent_payment_x402_patterns anti-custodial_wallet decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Custodial or pooled wallet instead of non-custodial"}
+    return {"clean": False, "reason": "anti-pattern present: Custodial or pooled wallet instead of non-custodial"}
+def agent_payment_x402_patterns_anti_no_audit_trail_decision(clean: bool) -> dict:
+    """Decide the agent_payment_x402_patterns anti-no_audit_trail decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Payments not recorded in an audit trail"}
+    return {"clean": False, "reason": "anti-pattern present: Payments not recorded in an audit trail"}
+def agent_payment_x402_patterns_anti_wrong_network_default_decision(clean: bool) -> dict:
+    """Decide the agent_payment_x402_patterns anti-wrong_network_default decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Production use of a testnet-only facilitator"}
+    return {"clean": False, "reason": "anti-pattern present: Production use of a testnet-only facilitator"}
 
 
 @dataclass(frozen=True)

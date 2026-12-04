@@ -28,7 +28,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "PerlTestingReview", "review_perl_testing_code",
     "format_review",
-]
+"perl_testing_patterns_tdd_workflow_decision", "perl_testing_patterns_assertions_decision", "perl_testing_patterns_subtests_decision", "perl_testing_patterns_mocking_decision", "perl_testing_patterns_coverage_decision", "perl_testing_patterns_test_organization_decision", "perl_testing_patterns_anti_test_implementation_decision", "perl_testing_patterns_anti_share_state_between_subtests_decision", "perl_testing_patterns_anti_missing_done_testing_decision", "perl_testing_patterns_anti_over_mocking_decision", "perl_testing_patterns_anti_test_more_new_projects_decision", "perl_testing_patterns_anti_ignore_test_failures_decision", "perl_testing_patterns_anti_brittle_string_matching_decision", "perl_testing_patterns_anti_missing_lib_flag_decision", ]
 
 AREA_TDD = "tdd_workflow"
 AREA_ASSERTIONS = "assertions"
@@ -150,6 +150,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def perl_testing_patterns_tdd_workflow_decision(ok: bool) -> dict:
+    """Decide the tdd_workflow decision.
+
+    Grounded in the perl_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_workflow": True, "reason": "Write a failing test first, implement to green, then refactor"}
+    return {"tdd_workflow": False, "reason": "the tdd_workflow idiom is not satisfied"}
+def perl_testing_patterns_assertions_decision(ok: bool) -> dict:
+    """Decide the assertions decision.
+
+    Grounded in the perl_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"assertions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"assertions": True, "reason": "Prefer Test2::V0 builders (hash/array/bag) over brittle string matching"}
+    return {"assertions": False, "reason": "the assertions idiom is not satisfied"}
+def perl_testing_patterns_subtests_decision(ok: bool) -> dict:
+    """Decide the subtests decision.
+
+    Grounded in the perl_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"subtests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"subtests": True, "reason": "Group related assertions in subtests with my-scoped state"}
+    return {"subtests": False, "reason": "the subtests idiom is not satisfied"}
+def perl_testing_patterns_mocking_decision(ok: bool) -> dict:
+    """Decide the mocking decision.
+
+    Grounded in the perl_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mocking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mocking": True, "reason": "Mock external dependencies only, and let mocks auto-restore"}
+    return {"mocking": False, "reason": "the mocking idiom is not satisfied"}
+def perl_testing_patterns_coverage_decision(ok: bool) -> dict:
+    """Decide the coverage decision.
+
+    Grounded in the perl_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage": True, "reason": "Measure with Devel::Cover and enforce an 80% business-logic threshold"}
+    return {"coverage": False, "reason": "the coverage idiom is not satisfied"}
+def perl_testing_patterns_test_organization_decision(ok: bool) -> dict:
+    """Decide the test_organization decision.
+
+    Grounded in the perl_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_organization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_organization": True, "reason": "Organize t/ by unit/integration and run with prove -l"}
+    return {"test_organization": False, "reason": "the test_organization idiom is not satisfied"}
+def perl_testing_patterns_anti_test_implementation_decision(clean: bool) -> dict:
+    """Decide the perl_testing_patterns anti-test_implementation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: testing implementation details instead of behavior"}
+    return {"clean": False, "reason": "anti-pattern present: testing implementation details instead of behavior"}
+def perl_testing_patterns_anti_share_state_between_subtests_decision(clean: bool) -> dict:
+    """Decide the perl_testing_patterns anti-share_state_between_subtests decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: shared state between subtests via our variables"}
+    return {"clean": False, "reason": "anti-pattern present: shared state between subtests via our variables"}
+def perl_testing_patterns_anti_missing_done_testing_decision(clean: bool) -> dict:
+    """Decide the perl_testing_patterns anti-missing_done_testing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: missing done_testing at the end of a test file"}
+    return {"clean": False, "reason": "anti-pattern present: missing done_testing at the end of a test file"}
+def perl_testing_patterns_anti_over_mocking_decision(clean: bool) -> dict:
+    """Decide the perl_testing_patterns anti-over_mocking decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: over-mocking the code under test"}
+    return {"clean": False, "reason": "anti-pattern present: over-mocking the code under test"}
+def perl_testing_patterns_anti_test_more_new_projects_decision(clean: bool) -> dict:
+    """Decide the perl_testing_patterns anti-test_more_new_projects decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using Test::More for new projects"}
+    return {"clean": False, "reason": "anti-pattern present: using Test::More for new projects"}
+def perl_testing_patterns_anti_ignore_test_failures_decision(clean: bool) -> dict:
+    """Decide the perl_testing_patterns anti-ignore_test_failures decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ignoring or swallowing test failures"}
+    return {"clean": False, "reason": "anti-pattern present: ignoring or swallowing test failures"}
+def perl_testing_patterns_anti_brittle_string_matching_decision(clean: bool) -> dict:
+    """Decide the perl_testing_patterns anti-brittle_string_matching decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: brittle long string equality assertions"}
+    return {"clean": False, "reason": "anti-pattern present: brittle long string equality assertions"}
+def perl_testing_patterns_anti_missing_lib_flag_decision(clean: bool) -> dict:
+    """Decide the perl_testing_patterns anti-missing_lib_flag decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: running prove without the -l flag"}
+    return {"clean": False, "reason": "anti-pattern present: running prove without the -l flag"}
 
 
 @dataclass(frozen=True)

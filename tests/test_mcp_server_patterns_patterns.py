@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['tools defined without input schemas or parameter documentation', 'raw stack traces returned in tool error responses', 'tool inputs validated without zod schemas', 'non-idempotent tools that cause problems on retry', 'transport selected without considering stdio or streamable http', 'rate limits and costs not documented in tool descriptions'])
     review = m.review_mcp_server_patterns_code(code)
     assert set(review.anti_patterns) == {'wrong_transport', 'no_rate_docs', 'no_validation', 'non_idempotent', 'no_schema', 'raw_errors'}
+
+
+def test_mcp_server_patterns_patterns_tools_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_tools_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_tools_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_resources_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_resources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_resources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_prompts_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_prompts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_prompts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_zod_validation_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_zod_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_zod_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_transport_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_transport_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_transport_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_error_handling_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_anti_no_schema_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_anti_no_schema_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_anti_no_schema_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_anti_raw_errors_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_anti_raw_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_anti_raw_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_anti_no_validation_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_anti_no_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_anti_no_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_anti_non_idempotent_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_anti_non_idempotent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_anti_non_idempotent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_anti_wrong_transport_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_anti_wrong_transport_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_anti_wrong_transport_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_patterns_anti_no_rate_docs_decision():
+    import capri_runtime.mcp_server_patterns_patterns as m
+    r1 = m.mcp_server_patterns_patterns_anti_no_rate_docs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_patterns_anti_no_rate_docs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

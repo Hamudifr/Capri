@@ -597,14 +597,14 @@ def stream_mode_decision(mode: str) -> str:
     """
     m = str(mode or "").strip().lower()
     if "message" in m:
-        return "messages"
+        return {"stream_mode": "messages", "reason": "Decide the LangGraph stream mode."}
     if "update" in m:
-        return "updates"
+        return {"stream_mode": "updates", "reason": "Decide the LangGraph stream mode."}
     if "custom" in m or "event" in m:
-        return "custom"
+        return {"stream_mode": "custom", "reason": "Decide the LangGraph stream mode."}
     if "value" in m:
-        return "values"
-    return "values"
+        return {"stream_mode": "values", "reason": "Decide the LangGraph stream mode."}
+    return {"stream_mode": "values", "reason": "Decide the LangGraph stream mode."}
 
 
 def durable_execution_decision(durable: bool) -> Dict[str, object]:

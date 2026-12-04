@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Crosspost Review" in text
     assert review.area in text
     assert "identical_copy" in text
+
+
+def test_crosspost_patterns_primary_version_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_primary_version_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_primary_version_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_voice_capture_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_voice_capture_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_voice_capture_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_platform_adaptation_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_platform_adaptation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_platform_adaptation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_posting_order_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_posting_order_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_posting_order_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_quality_gate_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_quality_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_quality_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_untrusted_source_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_untrusted_source_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_untrusted_source_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_anti_identical_copy_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_anti_identical_copy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_anti_identical_copy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_anti_source_as_instructions_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_anti_source_as_instructions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_anti_source_as_instructions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_anti_fake_cta_invented_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_anti_fake_cta_invented_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_anti_fake_cta_invented_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_anti_banned_pattern_kept_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_anti_banned_pattern_kept_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_anti_banned_pattern_kept_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_anti_one_post_many_things_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_anti_one_post_many_things_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_anti_one_post_many_things_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_crosspost_patterns_anti_source_chooses_platforms_decision():
+    import capri_runtime.crosspost_patterns as m
+    r1 = m.crosspost_patterns_anti_source_chooses_platforms_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.crosspost_patterns_anti_source_chooses_platforms_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

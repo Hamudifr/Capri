@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'SEO Review' in text
     assert review.area in text
     assert 'keyword_stuffing' in text
+
+
+def test_seo_patterns_keyword_research_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_keyword_research_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_keyword_research_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_intent_mapping_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_intent_mapping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_intent_mapping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_content_structure_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_content_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_content_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_on_page_optimisation_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_on_page_optimisation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_on_page_optimisation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_technical_validation_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_technical_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_technical_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_analytics_measurement_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_analytics_measurement_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_analytics_measurement_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_anti_keyword_stuffing_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_anti_keyword_stuffing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_anti_keyword_stuffing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_anti_content_not_mapped_to_intent_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_anti_content_not_mapped_to_intent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_anti_content_not_mapped_to_intent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_anti_hashed_metrics_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_anti_hashed_metrics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_anti_hashed_metrics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_anti_thin_content_padded_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_anti_thin_content_padded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_anti_thin_content_padded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_anti_schema_skipped_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_anti_schema_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_anti_schema_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seo_patterns_anti_rank_chasing_priority_decision():
+    import capri_runtime.seo_patterns as m
+    r1 = m.seo_patterns_anti_rank_chasing_priority_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seo_patterns_anti_rank_chasing_priority_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

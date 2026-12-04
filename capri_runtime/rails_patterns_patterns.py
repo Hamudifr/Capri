@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RailsPatternsReview", "review_rails_patterns_code", "format_review",
-]
+"rails_patterns_patterns_directory_contract_decision", "rails_patterns_patterns_skinny_controllers_decision", "rails_patterns_patterns_service_objects_decision", "rails_patterns_patterns_forms_queries_decision", "rails_patterns_patterns_background_jobs_decision", "rails_patterns_patterns_views_hotwire_decision", "rails_patterns_patterns_anti_fat_controller_decision", "rails_patterns_patterns_anti_suffix_services_decision", "rails_patterns_patterns_anti_boolean_results_decision", "rails_patterns_patterns_anti_inline_queries_decision", "rails_patterns_patterns_anti_record_passing_jobs_decision", "rails_patterns_patterns_anti_partial_debt_decision", ]
 
 AREA_DIRS = "directory_contract"
 AREA_CONTROLLERS = "skinny_controllers"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def rails_patterns_patterns_directory_contract_decision(ok: bool) -> dict:
+    """Decide the directory_contract decision.
+
+    Grounded in the rails_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"directory_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"directory_contract": True, "reason": "Follow the directory contract and add directories deliberately"}
+    return {"directory_contract": False, "reason": "the directory_contract idiom is not satisfied"}
+def rails_patterns_patterns_skinny_controllers_decision(ok: bool) -> dict:
+    """Decide the skinny_controllers decision.
+
+    Grounded in the rails_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"skinny_controllers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"skinny_controllers": True, "reason": "Keep controllers skinny and delegate business logic to service objects"}
+    return {"skinny_controllers": False, "reason": "the skinny_controllers idiom is not satisfied"}
+def rails_patterns_patterns_service_objects_decision(ok: bool) -> dict:
+    """Decide the service_objects decision.
+
+    Grounded in the rails_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_objects": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_objects": True, "reason": "Namespace services by domain with a call class method and Result objects"}
+    return {"service_objects": False, "reason": "the service_objects idiom is not satisfied"}
+def rails_patterns_patterns_forms_queries_decision(ok: bool) -> dict:
+    """Decide the forms_queries decision.
+
+    Grounded in the rails_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"forms_queries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"forms_queries": True, "reason": "Use form objects for multi-model forms and query objects for reusable scopes"}
+    return {"forms_queries": False, "reason": "the forms_queries idiom is not satisfied"}
+def rails_patterns_patterns_background_jobs_decision(ok: bool) -> dict:
+    """Decide the background_jobs decision.
+
+    Grounded in the rails_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"background_jobs": bool, "reason": str}``.
+    """
+    if ok:
+        return {"background_jobs": True, "reason": "Offload slow work to jobs pass IDs not records and set retry and discard policies"}
+    return {"background_jobs": False, "reason": "the background_jobs idiom is not satisfied"}
+def rails_patterns_patterns_views_hotwire_decision(ok: bool) -> dict:
+    """Decide the views_hotwire decision.
+
+    Grounded in the rails_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"views_hotwire": bool, "reason": str}``.
+    """
+    if ok:
+        return {"views_hotwire": True, "reason": "Prefer ViewComponent over partials and use Hotwire for server-rendered interactivity"}
+    return {"views_hotwire": False, "reason": "the views_hotwire idiom is not satisfied"}
+def rails_patterns_patterns_anti_fat_controller_decision(clean: bool) -> dict:
+    """Decide the rails_patterns_patterns anti-fat_controller decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Business logic in controllers"}
+    return {"clean": False, "reason": "anti-pattern present: Business logic in controllers"}
+def rails_patterns_patterns_anti_suffix_services_decision(clean: bool) -> dict:
+    """Decide the rails_patterns_patterns anti-suffix_services decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Services named by suffix instead of domain"}
+    return {"clean": False, "reason": "anti-pattern present: Services named by suffix instead of domain"}
+def rails_patterns_patterns_anti_boolean_results_decision(clean: bool) -> dict:
+    """Decide the rails_patterns_patterns anti-boolean_results decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Services returning booleans instead of results"}
+    return {"clean": False, "reason": "anti-pattern present: Services returning booleans instead of results"}
+def rails_patterns_patterns_anti_inline_queries_decision(clean: bool) -> dict:
+    """Decide the rails_patterns_patterns anti-inline_queries decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ActiveRecord queries in controllers and views"}
+    return {"clean": False, "reason": "anti-pattern present: ActiveRecord queries in controllers and views"}
+def rails_patterns_patterns_anti_record_passing_jobs_decision(clean: bool) -> dict:
+    """Decide the rails_patterns_patterns anti-record_passing_jobs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Jobs receiving records instead of IDs"}
+    return {"clean": False, "reason": "anti-pattern present: Jobs receiving records instead of IDs"}
+def rails_patterns_patterns_anti_partial_debt_decision(clean: bool) -> dict:
+    """Decide the rails_patterns_patterns anti-partial_debt decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deep conditional partials instead of components"}
+    return {"clean": False, "reason": "anti-pattern present: Deep conditional partials instead of components"}
 
 
 @dataclass(frozen=True)

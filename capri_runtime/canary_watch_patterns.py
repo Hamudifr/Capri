@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CanaryWatchReview", "review_canary_watch_code", "format_review",
-]
+"canary_watch_patterns_http_status_decision", "canary_watch_patterns_console_errors_decision", "canary_watch_patterns_network_health_decision", "canary_watch_patterns_performance_decision", "canary_watch_patterns_static_assets_decision", "canary_watch_patterns_sse_heartbeat_decision", "canary_watch_patterns_anti_no_baseline_compare_decision", "canary_watch_patterns_anti_silent_console_errors_decision", "canary_watch_patterns_anti_asset_status_ignored_decision", "canary_watch_patterns_anti_sse_heartbeat_ignored_decision", "canary_watch_patterns_anti_perf_regression_ignored_decision", "canary_watch_patterns_anti_watch_never_stops_decision", ]
 
 AREA_STATUS = "http_status"
 AREA_CONSOLE = "console_errors"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def canary_watch_patterns_http_status_decision(ok: bool) -> dict:
+    """Decide the http_status decision.
+
+    Grounded in the canary_watch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"http_status": bool, "reason": str}``.
+    """
+    if ok:
+        return {"http_status": True, "reason": "Compare status codes to the pre-deploy baseline"}
+    return {"http_status": False, "reason": "the http_status idiom is not satisfied"}
+def canary_watch_patterns_console_errors_decision(ok: bool) -> dict:
+    """Decide the console_errors decision.
+
+    Grounded in the canary_watch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"console_errors": bool, "reason": str}``.
+    """
+    if ok:
+        return {"console_errors": True, "reason": "Count and surface console errors after deploy"}
+    return {"console_errors": False, "reason": "the console_errors idiom is not satisfied"}
+def canary_watch_patterns_network_health_decision(ok: bool) -> dict:
+    """Decide the network_health decision.
+
+    Grounded in the canary_watch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"network_health": bool, "reason": str}``.
+    """
+    if ok:
+        return {"network_health": True, "reason": "Check API and network failures in the watch"}
+    return {"network_health": False, "reason": "the network_health idiom is not satisfied"}
+def canary_watch_patterns_performance_decision(ok: bool) -> dict:
+    """Decide the performance decision.
+
+    Grounded in the canary_watch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance": True, "reason": "Measure performance against thresholds and baseline"}
+    return {"performance": False, "reason": "the performance idiom is not satisfied"}
+def canary_watch_patterns_static_assets_decision(ok: bool) -> dict:
+    """Decide the static_assets decision.
+
+    Grounded in the canary_watch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"static_assets": bool, "reason": str}``.
+    """
+    if ok:
+        return {"static_assets": True, "reason": "Verify content and static assets load correctly"}
+    return {"static_assets": False, "reason": "the static_assets idiom is not satisfied"}
+def canary_watch_patterns_sse_heartbeat_decision(ok: bool) -> dict:
+    """Decide the sse_heartbeat decision.
+
+    Grounded in the canary_watch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sse_heartbeat": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sse_heartbeat": True, "reason": "Watch SSE heartbeats for latency and disconnects"}
+    return {"sse_heartbeat": False, "reason": "the sse_heartbeat idiom is not satisfied"}
+def canary_watch_patterns_anti_no_baseline_compare_decision(clean: bool) -> dict:
+    """Decide the canary_watch_patterns anti-no_baseline_compare decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Report deploy results without comparing to a baseline"}
+    return {"clean": False, "reason": "anti-pattern present: Report deploy results without comparing to a baseline"}
+def canary_watch_patterns_anti_silent_console_errors_decision(clean: bool) -> dict:
+    """Decide the canary_watch_patterns anti-silent_console_errors decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignore console errors during the post-deploy check"}
+    return {"clean": False, "reason": "anti-pattern present: Ignore console errors during the post-deploy check"}
+def canary_watch_patterns_anti_asset_status_ignored_decision(clean: bool) -> dict:
+    """Decide the canary_watch_patterns anti-asset_status_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignore static asset failures during the watch"}
+    return {"clean": False, "reason": "anti-pattern present: Ignore static asset failures during the watch"}
+def canary_watch_patterns_anti_sse_heartbeat_ignored_decision(clean: bool) -> dict:
+    """Decide the canary_watch_patterns anti-sse_heartbeat_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignore SSE stream heartbeats during the watch"}
+    return {"clean": False, "reason": "anti-pattern present: Ignore SSE stream heartbeats during the watch"}
+def canary_watch_patterns_anti_perf_regression_ignored_decision(clean: bool) -> dict:
+    """Decide the canary_watch_patterns anti-perf_regression_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignore performance regressions during the watch"}
+    return {"clean": False, "reason": "anti-pattern present: Ignore performance regressions during the watch"}
+def canary_watch_patterns_anti_watch_never_stops_decision(clean: bool) -> dict:
+    """Decide the canary_watch_patterns anti-watch_never_stops decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Run the watch loop without a duration bound"}
+    return {"clean": False, "reason": "anti-pattern present: Run the watch loop without a duration bound"}
 
 
 @dataclass(frozen=True)

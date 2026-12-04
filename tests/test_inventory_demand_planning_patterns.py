@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['moving averages used on seasonal items that lag trend changes', 'mape used on low-volume items where division by near-zero inflates error', 'forecast bias ignored without monitoring or intervention', 'reorders based on on-hand alone ignoring in-transit orders', 'promotional regression models overfitted on sparse promo history', 'static safety stock used without adjusting for demand variability'])
     review = m.review_inventory_demand_planning_code(code)
     assert set(review.anti_patterns) == {'bias_ignored', 'on_hand_reorder', 'mape_low_volume', 'static_safety_stock', 'moving_avg_seasonal', 'overfit_promo'}
+
+
+def test_inventory_demand_planning_patterns_forecasting_methods_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_forecasting_methods_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_forecasting_methods_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_accuracy_metrics_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_accuracy_metrics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_accuracy_metrics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_safety_stock_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_safety_stock_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_safety_stock_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_reorder_logic_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_reorder_logic_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_reorder_logic_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_promotional_planning_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_promotional_planning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_promotional_planning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_seasonal_transitions_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_seasonal_transitions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_seasonal_transitions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_anti_moving_avg_seasonal_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_anti_moving_avg_seasonal_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_anti_moving_avg_seasonal_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_anti_mape_low_volume_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_anti_mape_low_volume_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_anti_mape_low_volume_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_anti_bias_ignored_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_anti_bias_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_anti_bias_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_anti_on_hand_reorder_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_anti_on_hand_reorder_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_anti_on_hand_reorder_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_anti_overfit_promo_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_anti_overfit_promo_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_anti_overfit_promo_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_inventory_demand_planning_patterns_anti_static_safety_stock_decision():
+    import capri_runtime.inventory_demand_planning_patterns as m
+    r1 = m.inventory_demand_planning_patterns_anti_static_safety_stock_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.inventory_demand_planning_patterns_anti_static_safety_stock_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

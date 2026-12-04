@@ -111,3 +111,115 @@ def test_format_review_with_anti_patterns():
     review = review_project_flow_ops_code("item unclassified with no state")
     text = format_review(review)
     assert "unclassified" in text
+
+
+def test_project_flow_ops_patterns_public_surface_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_public_surface_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_public_surface_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_internal_lane_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_internal_lane_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_internal_lane_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_classification_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_linear_decision_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_linear_decision_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_linear_decision_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_consistency_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_consistency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_consistency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_review_rules_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_review_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_review_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_output_format_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_output_format_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_output_format_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_anti_merge_from_title_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_anti_merge_from_title_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_anti_merge_from_title_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_anti_ci_red_ignored_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_anti_ci_red_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_anti_ci_red_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_anti_mechanical_mirror_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_anti_mechanical_mirror_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_anti_mechanical_mirror_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_anti_external_not_rebuilt_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_anti_external_not_rebuilt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_anti_external_not_rebuilt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_anti_blocker_hidden_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_anti_blocker_hidden_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_anti_blocker_hidden_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_anti_unclassified_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_anti_unclassified_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_anti_unclassified_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_project_flow_ops_patterns_anti_inconsistent_decision():
+    import capri_runtime.project_flow_ops_patterns as m
+    r1 = m.project_flow_ops_patterns_anti_inconsistent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.project_flow_ops_patterns_anti_inconsistent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

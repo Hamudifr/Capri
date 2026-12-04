@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Blender Motion State Inspection Review" in text
     assert review.area in text
     assert "single_camera_proof" in text
+
+
+def test_blender_motion_state_inspection_patterns_scene_inventory_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_scene_inventory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_scene_inventory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_skeleton_identification_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_skeleton_identification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_skeleton_identification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_orientation_axes_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_orientation_axes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_orientation_axes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_frame_sampling_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_frame_sampling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_frame_sampling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_model_integrity_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_model_integrity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_model_integrity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_contact_diagnosis_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_contact_diagnosis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_contact_diagnosis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_anti_screenshot_only_judgment_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_anti_screenshot_only_judgment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_anti_screenshot_only_judgment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_anti_baseline_baked_away_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_anti_baseline_baked_away_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_anti_baseline_baked_away_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_anti_proportions_modified_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_anti_proportions_modified_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_anti_proportions_modified_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_anti_helper_deleted_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_anti_helper_deleted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_anti_helper_deleted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_anti_single_camera_proof_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_anti_single_camera_proof_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_anti_single_camera_proof_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blender_motion_state_inspection_patterns_anti_axes_assumed_decision():
+    import capri_runtime.blender_motion_state_inspection_patterns as m
+    r1 = m.blender_motion_state_inspection_patterns_anti_axes_assumed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blender_motion_state_inspection_patterns_anti_axes_assumed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

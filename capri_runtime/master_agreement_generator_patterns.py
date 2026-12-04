@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MasterAgreementGeneratorReview", "review_master_agreement_generator_code",
     "format_review",
-]
+"master_agreement_generator_patterns_template_spec_setup_decision", "master_agreement_generator_patterns_spec_validation_decision", "master_agreement_generator_patterns_draft_build_decision", "master_agreement_generator_patterns_role_clause_selection_decision", "master_agreement_generator_patterns_schedule_a_workflow_decision", "master_agreement_generator_patterns_execution_review_decision", "master_agreement_generator_patterns_anti_non_draft_label_decision", "master_agreement_generator_patterns_anti_invalid_spec_accepted_decision", "master_agreement_generator_patterns_anti_schedule_authority_ignored_decision", "master_agreement_generator_patterns_anti_execution_copy_mode_decision", "master_agreement_generator_patterns_anti_direct_file_write_decision", "master_agreement_generator_patterns_anti_missing_review_decision", ]
 
 AREA_TEMPLATE = "template_spec_setup"
 AREA_SPEC = "spec_validation"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def master_agreement_generator_patterns_template_spec_setup_decision(ok: bool) -> dict:
+    """Decide the template_spec_setup decision.
+
+    Grounded in the master_agreement_generator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"template_spec_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"template_spec_setup": True, "reason": "Keep one template and one spec per counterparty, all reproducible from tracked source"}
+    return {"template_spec_setup": False, "reason": "the template_spec_setup idiom is not satisfied"}
+def master_agreement_generator_patterns_spec_validation_decision(ok: bool) -> dict:
+    """Decide the spec_validation decision.
+
+    Grounded in the master_agreement_generator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"spec_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"spec_validation": True, "reason": "Validate the spec fully before any artifact write or converter run"}
+    return {"spec_validation": False, "reason": "the spec_validation idiom is not satisfied"}
+def master_agreement_generator_patterns_draft_build_decision(ok: bool) -> dict:
+    """Decide the draft_build decision.
+
+    Grounded in the master_agreement_generator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"draft_build": bool, "reason": str}``.
+    """
+    if ok:
+        return {"draft_build": True, "reason": "Label every build DRAFT and never leave a partial or stale artifact"}
+    return {"draft_build": False, "reason": "the draft_build idiom is not satisfied"}
+def master_agreement_generator_patterns_role_clause_selection_decision(ok: bool) -> dict:
+    """Decide the role_clause_selection decision.
+
+    Grounded in the master_agreement_generator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"role_clause_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"role_clause_selection": True, "reason": "Select clauses strictly from the role table"}
+    return {"role_clause_selection": False, "reason": "the role_clause_selection idiom is not satisfied"}
+def master_agreement_generator_patterns_schedule_a_workflow_decision(ok: bool) -> dict:
+    """Decide the schedule_a_workflow decision.
+
+    Grounded in the master_agreement_generator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"schedule_a_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"schedule_a_workflow": True, "reason": "Gate Schedule A entries on the executed agreement's notice authority and approval"}
+    return {"schedule_a_workflow": False, "reason": "the schedule_a_workflow idiom is not satisfied"}
+def master_agreement_generator_patterns_execution_review_decision(ok: bool) -> dict:
+    """Decide the execution_review decision.
+
+    Grounded in the master_agreement_generator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"execution_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"execution_review": True, "reason": "Keep the draft and the reviewed execution copy as distinct records"}
+    return {"execution_review": False, "reason": "the execution_review idiom is not satisfied"}
+def master_agreement_generator_patterns_anti_non_draft_label_decision(clean: bool) -> dict:
+    """Decide the master_agreement_generator_patterns anti-non_draft_label decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Generated output is not labelled DRAFT"}
+    return {"clean": False, "reason": "anti-pattern present: Generated output is not labelled DRAFT"}
+def master_agreement_generator_patterns_anti_invalid_spec_accepted_decision(clean: bool) -> dict:
+    """Decide the master_agreement_generator_patterns anti-invalid_spec_accepted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An invalid spec or malformed schedule cell is accepted instead of rejected"}
+    return {"clean": False, "reason": "anti-pattern present: An invalid spec or malformed schedule cell is accepted instead of rejected"}
+def master_agreement_generator_patterns_anti_schedule_authority_ignored_decision(clean: bool) -> dict:
+    """Decide the master_agreement_generator_patterns anti-schedule_authority_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A Schedule A entry is added outside the executed agreement's notice authority"}
+    return {"clean": False, "reason": "anti-pattern present: A Schedule A entry is added outside the executed agreement's notice authority"}
+def master_agreement_generator_patterns_anti_execution_copy_mode_decision(clean: bool) -> dict:
+    """Decide the master_agreement_generator_patterns anti-execution_copy_mode decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A draft is used as an execution copy instead of a separately reviewed record"}
+    return {"clean": False, "reason": "anti-pattern present: A draft is used as an execution copy instead of a separately reviewed record"}
+def master_agreement_generator_patterns_anti_direct_file_write_decision(clean: bool) -> dict:
+    """Decide the master_agreement_generator_patterns anti-direct_file_write decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Files are written directly instead of through the approved helper"}
+    return {"clean": False, "reason": "anti-pattern present: Files are written directly instead of through the approved helper"}
+def master_agreement_generator_patterns_anti_missing_review_decision(clean: bool) -> dict:
+    """Decide the master_agreement_generator_patterns anti-missing_review decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A clause or execution document ships without separate review"}
+    return {"clean": False, "reason": "anti-pattern present: A clause or execution document ships without separate review"}
 
 
 @dataclass(frozen=True)

@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['any used as a speed hack to silence the compiler', 'cast that bypasses a validation check that was never performed', 'async fan-out with no concurrency bound', 'catch block that silently swallows the error', 'single interface modeling several unrelated shapes', 'option object where every field is optional'])
     review = m.review_typescript_patterns_code(code)
     assert set(review.anti_patterns) == {'all_optional', 'lying_cast', 'god_type', 'any_speed', 'unbounded_concurrency', 'silent_catch'}
+
+
+def test_typescript_patterns_patterns_strict_mode_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_strict_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_strict_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_narrowing_safety_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_narrowing_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_narrowing_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_type_design_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_type_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_type_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_async_patterns_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_async_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_async_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_error_handling_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_type_performance_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_type_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_type_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_anti_any_speed_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_anti_any_speed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_anti_any_speed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_anti_lying_cast_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_anti_lying_cast_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_anti_lying_cast_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_anti_unbounded_concurrency_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_anti_unbounded_concurrency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_anti_unbounded_concurrency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_anti_silent_catch_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_anti_silent_catch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_anti_silent_catch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_anti_god_type_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_anti_god_type_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_anti_god_type_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_typescript_patterns_patterns_anti_all_optional_decision():
+    import capri_runtime.typescript_patterns_patterns as m
+    r1 = m.typescript_patterns_patterns_anti_all_optional_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.typescript_patterns_patterns_anti_all_optional_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

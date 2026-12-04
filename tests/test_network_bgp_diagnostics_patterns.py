@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['active neighbor state assumed to mean the remote side is down', 'vrf and address family differences ignored in diagnostics', 'broad as-path regex used without token boundaries', 'peer hard-reset before reading reset reason and logs', 'missing received-routes output treated as proof no routes arrived', 'evidence collected in a way that disrupts the network'])
     review = m.review_network_bgp_diagnostics_code(code)
     assert set(review.anti_patterns) == {'hard_reset', 'broad_aspath', 'missing_routes_proof', 'active_assumed_down', 'ignoring_vrf', 'disruptive_evidence'}
+
+
+def test_network_bgp_diagnostics_patterns_neighbor_state_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_neighbor_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_neighbor_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_route_exchange_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_route_exchange_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_route_exchange_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_prefix_policy_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_prefix_policy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_prefix_policy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_as_path_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_as_path_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_as_path_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_evidence_collection_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_evidence_collection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_evidence_collection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_reset_analysis_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_reset_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_reset_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_anti_active_assumed_down_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_anti_active_assumed_down_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_anti_active_assumed_down_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_anti_ignoring_vrf_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_anti_ignoring_vrf_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_anti_ignoring_vrf_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_anti_broad_aspath_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_anti_broad_aspath_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_anti_broad_aspath_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_anti_hard_reset_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_anti_hard_reset_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_anti_hard_reset_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_anti_missing_routes_proof_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_anti_missing_routes_proof_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_anti_missing_routes_proof_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_bgp_diagnostics_patterns_anti_disruptive_evidence_decision():
+    import capri_runtime.network_bgp_diagnostics_patterns as m
+    r1 = m.network_bgp_diagnostics_patterns_anti_disruptive_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_bgp_diagnostics_patterns_anti_disruptive_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

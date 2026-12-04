@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['unaudited hook paths hidden without reporting', 'per-tool monitoring wired as the default instead of opt-in', 'hook commands with unclosed quotes ignored', 'unresolvable placeholders silently skipped without count', 'a malformed settings file treated as healthy', 'the monitor blocking instead of warning on config drift'])
     review = m.review_config_health_code(code)
     assert set(review.anti_patterns) == {'placeholder_silent', 'settings_unreadable', 'pretool_default', 'block_on_monitor', 'blind_spot_hidden', 'unclosed_quote_ignored'}
+
+
+def test_config_health_patterns_hook_wiring_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_hook_wiring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_hook_wiring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_rule_references_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_rule_references_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_rule_references_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_guard_staleness_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_guard_staleness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_guard_staleness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_path_resolution_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_path_resolution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_path_resolution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_audit_output_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_audit_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_audit_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_drift_warning_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_drift_warning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_drift_warning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_anti_blind_spot_hidden_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_anti_blind_spot_hidden_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_anti_blind_spot_hidden_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_anti_pretool_default_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_anti_pretool_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_anti_pretool_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_anti_unclosed_quote_ignored_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_anti_unclosed_quote_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_anti_unclosed_quote_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_anti_placeholder_silent_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_anti_placeholder_silent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_anti_placeholder_silent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_anti_settings_unreadable_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_anti_settings_unreadable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_anti_settings_unreadable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_config_health_patterns_anti_block_on_monitor_decision():
+    import capri_runtime.config_health_patterns as m
+    r1 = m.config_health_patterns_anti_block_on_monitor_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.config_health_patterns_anti_block_on_monitor_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -100,3 +100,115 @@ def test_format_review_renders_fields():
     assert "# ECC Recipes Review" in text
     assert f"area: {AREA_STOP}" in text
     assert "idiom:" in text
+
+
+def test_ecc_recipes_patterns_family_classification_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_family_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_family_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_run_order_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_run_order_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_run_order_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_stop_condition_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_stop_condition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_stop_condition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_match_mode_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_match_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_match_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_catalog_mode_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_catalog_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_catalog_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_advisory_boundary_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_advisory_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_advisory_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_anti_executing_recipes_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_anti_executing_recipes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_anti_executing_recipes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_anti_stale_table_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_anti_stale_table_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_anti_stale_table_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_anti_no_stop_condition_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_anti_no_stop_condition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_anti_no_stop_condition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_anti_wrong_family_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_anti_wrong_family_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_anti_wrong_family_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_anti_no_catalog_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_anti_no_catalog_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_anti_no_catalog_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_anti_no_warning_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_anti_no_warning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_anti_no_warning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_anti_no_singleton_map_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_anti_no_singleton_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_anti_no_singleton_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_recipes_patterns_anti_order_without_rationale_decision():
+    import capri_runtime.ecc_recipes_patterns as m
+    r1 = m.ecc_recipes_patterns_anti_order_without_rationale_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_recipes_patterns_anti_order_without_rationale_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

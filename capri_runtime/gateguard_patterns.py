@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "GateGuardReview", "review_gateguard_code", "format_review",
-]
+"gateguard_patterns_pre_edit_gating_decision", "gateguard_patterns_fact_forcing_decision", "gateguard_patterns_data_schema_checks_decision", "gateguard_patterns_exemption_config_decision", "gateguard_patterns_denial_handling_decision", "gateguard_patterns_retry_flow_decision", "gateguard_patterns_anti_self_evaluation_decision", "gateguard_patterns_anti_skip_schema_check_decision", "gateguard_patterns_anti_gate_every_bash_decision", "gateguard_patterns_anti_pre_answer_decision", "gateguard_patterns_anti_wrong_exempt_glob_decision", "gateguard_patterns_anti_no_retry_decision", ]
 
 AREA_GATE = "pre_edit_gating"
 AREA_FACTS = "fact_forcing"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def gateguard_patterns_pre_edit_gating_decision(ok: bool) -> dict:
+    """Decide the pre_edit_gating decision.
+
+    Grounded in the gateguard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pre_edit_gating": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pre_edit_gating": True, "reason": "Let the gate fire naturally before the first edit"}
+    return {"pre_edit_gating": False, "reason": "the pre_edit_gating idiom is not satisfied"}
+def gateguard_patterns_fact_forcing_decision(ok: bool) -> dict:
+    """Decide the fact_forcing decision.
+
+    Grounded in the gateguard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fact_forcing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fact_forcing": True, "reason": "Present concrete facts: importers, schemas, and user instructions"}
+    return {"fact_forcing": False, "reason": "the fact_forcing idiom is not satisfied"}
+def gateguard_patterns_data_schema_checks_decision(ok: bool) -> dict:
+    """Decide the data_schema_checks decision.
+
+    Grounded in the gateguard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_schema_checks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_schema_checks": True, "reason": "Check the data schema with redacted values before editing"}
+    return {"data_schema_checks": False, "reason": "the data_schema_checks idiom is not satisfied"}
+def gateguard_patterns_exemption_config_decision(ok: bool) -> dict:
+    """Decide the exemption_config decision.
+
+    Grounded in the gateguard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"exemption_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"exemption_config": True, "reason": "Configure exemptions via environment variable globs"}
+    return {"exemption_config": False, "reason": "the exemption_config idiom is not satisfied"}
+def gateguard_patterns_denial_handling_decision(ok: bool) -> dict:
+    """Decide the denial_handling decision.
+
+    Grounded in the gateguard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"denial_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"denial_handling": True, "reason": "Block with evidence and a clear message"}
+    return {"denial_handling": False, "reason": "the denial_handling idiom is not satisfied"}
+def gateguard_patterns_retry_flow_decision(ok: bool) -> dict:
+    """Decide the retry_flow decision.
+
+    Grounded in the gateguard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"retry_flow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"retry_flow": True, "reason": "Allow retry after investigation and fact presentation"}
+    return {"retry_flow": False, "reason": "the retry_flow idiom is not satisfied"}
+def gateguard_patterns_anti_self_evaluation_decision(clean: bool) -> dict:
+    """Decide the gateguard_patterns anti-self_evaluation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use self-evaluation instead of fact forcing"}
+    return {"clean": False, "reason": "anti-pattern present: Use self-evaluation instead of fact forcing"}
+def gateguard_patterns_anti_skip_schema_check_decision(clean: bool) -> dict:
+    """Decide the gateguard_patterns anti-skip_schema_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skip data schema verification"}
+    return {"clean": False, "reason": "anti-pattern present: Skip data schema verification"}
+def gateguard_patterns_anti_gate_every_bash_decision(clean: bool) -> dict:
+    """Decide the gateguard_patterns anti-gate_every_bash decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Gate every single bash command"}
+    return {"clean": False, "reason": "anti-pattern present: Gate every single bash command"}
+def gateguard_patterns_anti_pre_answer_decision(clean: bool) -> dict:
+    """Decide the gateguard_patterns anti-pre_answer decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pre-answer gate questions instead of investigating"}
+    return {"clean": False, "reason": "anti-pattern present: Pre-answer gate questions instead of investigating"}
+def gateguard_patterns_anti_wrong_exempt_glob_decision(clean: bool) -> dict:
+    """Decide the gateguard_patterns anti-wrong_exempt_glob decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Exempt .git or broad metadata globs"}
+    return {"clean": False, "reason": "anti-pattern present: Exempt .git or broad metadata globs"}
+def gateguard_patterns_anti_no_retry_decision(clean: bool) -> dict:
+    """Decide the gateguard_patterns anti-no_retry decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Block without allowing retry after facts"}
+    return {"clean": False, "reason": "anti-pattern present: Block without allowing retry after facts"}
 
 
 @dataclass(frozen=True)

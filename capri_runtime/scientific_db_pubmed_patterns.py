@@ -29,7 +29,7 @@ __all__ = [
     "AREA_REVIEW", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PubMedReview", "review_pubmed_code", "format_review",
-]
+"scientific_db_pubmed_patterns_query_construction_decision", "scientific_db_pubmed_patterns_mesh_and_subheadings_decision", "scientific_db_pubmed_patterns_filters_decision", "scientific_db_pubmed_patterns_e_utilities_workflow_decision", "scientific_db_pubmed_patterns_output_discipline_decision", "scientific_db_pubmed_patterns_review_checklist_decision", "scientific_db_pubmed_patterns_anti_invalid_field_tags_decision", "scientific_db_pubmed_patterns_anti_mesh_without_synonyms_decision", "scientific_db_pubmed_patterns_anti_missing_date_range_decision", "scientific_db_pubmed_patterns_anti_no_search_log_decision", "scientific_db_pubmed_patterns_anti_api_key_in_committed_file_decision", "scientific_db_pubmed_patterns_anti_no_raise_for_status_decision", "scientific_db_pubmed_patterns_anti_no_rate_limit_decision", ]
 
 AREA_QUERY = "query_construction"
 AREA_MESH = "mesh_and_subheadings"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def scientific_db_pubmed_patterns_query_construction_decision(ok: bool) -> dict:
+    """Decide the query_construction decision.
+
+    Grounded in the scientific_db_pubmed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"query_construction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"query_construction": True, "reason": "Combine concepts with Boolean operators and field tags"}
+    return {"query_construction": False, "reason": "the query_construction idiom is not satisfied"}
+def scientific_db_pubmed_patterns_mesh_and_subheadings_decision(ok: bool) -> dict:
+    """Decide the mesh_and_subheadings decision.
+
+    Grounded in the scientific_db_pubmed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mesh_and_subheadings": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mesh_and_subheadings": True, "reason": "Prefer MeSH; combine with free-text synonyms for newer topics"}
+    return {"mesh_and_subheadings": False, "reason": "the mesh_and_subheadings idiom is not satisfied"}
+def scientific_db_pubmed_patterns_filters_decision(ok: bool) -> dict:
+    """Decide the filters decision.
+
+    Grounded in the scientific_db_pubmed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"filters": bool, "reason": str}``.
+    """
+    if ok:
+        return {"filters": True, "reason": "Apply publication-type, date, and availability filters"}
+    return {"filters": False, "reason": "the filters idiom is not satisfied"}
+def scientific_db_pubmed_patterns_e_utilities_workflow_decision(ok: bool) -> dict:
+    """Decide the e_utilities_workflow decision.
+
+    Grounded in the scientific_db_pubmed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"e_utilities_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"e_utilities_workflow": True, "reason": "Use esearch/esummary/efetch/elink with email and API key"}
+    return {"e_utilities_workflow": False, "reason": "the e_utilities_workflow idiom is not satisfied"}
+def scientific_db_pubmed_patterns_output_discipline_decision(ok: bool) -> dict:
+    """Decide the output_discipline decision.
+
+    Grounded in the scientific_db_pubmed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"output_discipline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"output_discipline": True, "reason": "Record the exact search string, date, filters, and result count"}
+    return {"output_discipline": False, "reason": "the output_discipline idiom is not satisfied"}
+def scientific_db_pubmed_patterns_review_checklist_decision(ok: bool) -> dict:
+    """Decide the review_checklist decision.
+
+    Grounded in the scientific_db_pubmed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"review_checklist": bool, "reason": str}``.
+    """
+    if ok:
+        return {"review_checklist": True, "reason": "Run the review checklist before finalizing a search"}
+    return {"review_checklist": False, "reason": "the review_checklist idiom is not satisfied"}
+def scientific_db_pubmed_patterns_anti_invalid_field_tags_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_patterns anti-invalid_field_tags decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PubMed field tags that are not valid tags"}
+    return {"clean": False, "reason": "anti-pattern present: PubMed field tags that are not valid tags"}
+def scientific_db_pubmed_patterns_anti_mesh_without_synonyms_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_patterns anti-mesh_without_synonyms decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: MeSH used for new topics without free-text synonyms"}
+    return {"clean": False, "reason": "anti-pattern present: MeSH used for new topics without free-text synonyms"}
+def scientific_db_pubmed_patterns_anti_missing_date_range_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_patterns anti-missing_date_range decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: search filter without an explicit date range"}
+    return {"clean": False, "reason": "anti-pattern present: search filter without an explicit date range"}
+def scientific_db_pubmed_patterns_anti_no_search_log_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_patterns anti-no_search_log decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: search pass not recorded in a reproducible log"}
+    return {"clean": False, "reason": "anti-pattern present: search pass not recorded in a reproducible log"}
+def scientific_db_pubmed_patterns_anti_api_key_in_committed_file_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_patterns anti-api_key_in_committed_file decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: NCBI API key hardcoded instead of from env"}
+    return {"clean": False, "reason": "anti-pattern present: NCBI API key hardcoded instead of from env"}
+def scientific_db_pubmed_patterns_anti_no_raise_for_status_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_patterns anti-no_raise_for_status decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: E-utilities response parsed without raise_for_status"}
+    return {"clean": False, "reason": "anti-pattern present: E-utilities response parsed without raise_for_status"}
+def scientific_db_pubmed_patterns_anti_no_rate_limit_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_patterns anti-no_rate_limit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: E-utilities calls without rate-limit/sleep handling"}
+    return {"clean": False, "reason": "anti-pattern present: E-utilities calls without rate-limit/sleep handling"}
 
 
 @dataclass(frozen=True)

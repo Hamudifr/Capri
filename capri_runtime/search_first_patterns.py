@@ -27,7 +27,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SearchFirstReview", "review_search_first_code", "format_review",
-]
+"search_first_patterns_tool_preflight_decision", "search_first_patterns_guidance_selection_decision", "search_first_patterns_domain_search_decision", "search_first_patterns_tool_verification_decision", "search_first_patterns_search_history_decision", "search_first_patterns_guidance_cases_decision", "search_first_patterns_anti_code_before_search_decision", "search_first_patterns_anti_stale_memory_decision", "search_first_patterns_anti_skip_preflight_decision", "search_first_patterns_anti_no_tool_verification_decision", "search_first_patterns_anti_guidance_undocumented_decision", "search_first_patterns_anti_package_from_memory_decision", ]
 
 AREA_PREFLIGHT = "tool_preflight"
 AREA_GUIDANCE = "guidance_selection"
@@ -135,6 +135,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def search_first_patterns_tool_preflight_decision(ok: bool) -> dict:
+    """Decide the tool_preflight decision.
+
+    Grounded in the search_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tool_preflight": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tool_preflight": True, "reason": "Confirm available tools and the task intent before starting"}
+    return {"tool_preflight": False, "reason": "the tool_preflight idiom is not satisfied"}
+def search_first_patterns_guidance_selection_decision(ok: bool) -> dict:
+    """Decide the guidance_selection decision.
+
+    Grounded in the search_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"guidance_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"guidance_selection": True, "reason": "Select adopt, extend, compose, or build with the decision logic"}
+    return {"guidance_selection": False, "reason": "the guidance_selection idiom is not satisfied"}
+def search_first_patterns_domain_search_decision(ok: bool) -> dict:
+    """Decide the domain_search decision.
+
+    Grounded in the search_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"domain_search": bool, "reason": str}``.
+    """
+    if ok:
+        return {"domain_search": True, "reason": "Search the domain for non-trivial, obscure, or risky problems"}
+    return {"domain_search": False, "reason": "the domain_search idiom is not satisfied"}
+def search_first_patterns_tool_verification_decision(ok: bool) -> dict:
+    """Decide the tool_verification decision.
+
+    Grounded in the search_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tool_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tool_verification": True, "reason": "Verify new dependencies and APIs against current documentation"}
+    return {"tool_verification": False, "reason": "the tool_verification idiom is not satisfied"}
+def search_first_patterns_search_history_decision(ok: bool) -> dict:
+    """Decide the search_history decision.
+
+    Grounded in the search_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"search_history": bool, "reason": str}``.
+    """
+    if ok:
+        return {"search_history": True, "reason": "Document tool name, query, source, and conclusion"}
+    return {"search_history": False, "reason": "the search_history idiom is not satisfied"}
+def search_first_patterns_guidance_cases_decision(ok: bool) -> dict:
+    """Decide the guidance_cases decision.
+
+    Grounded in the search_first_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"guidance_cases": bool, "reason": str}``.
+    """
+    if ok:
+        return {"guidance_cases": True, "reason": "Distinguish structured guidance from recipes and constraints"}
+    return {"guidance_cases": False, "reason": "the guidance_cases idiom is not satisfied"}
+def search_first_patterns_anti_code_before_search_decision(clean: bool) -> dict:
+    """Decide the search_first_patterns anti-code_before_search decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Writing code before researching the domain"}
+    return {"clean": False, "reason": "anti-pattern present: Writing code before researching the domain"}
+def search_first_patterns_anti_stale_memory_decision(clean: bool) -> dict:
+    """Decide the search_first_patterns anti-stale_memory decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Relying on stale memory instead of searching"}
+    return {"clean": False, "reason": "anti-pattern present: Relying on stale memory instead of searching"}
+def search_first_patterns_anti_skip_preflight_decision(clean: bool) -> dict:
+    """Decide the search_first_patterns anti-skip_preflight decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the tool preflight"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the tool preflight"}
+def search_first_patterns_anti_no_tool_verification_decision(clean: bool) -> dict:
+    """Decide the search_first_patterns anti-no_tool_verification decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping tool or dependency verification"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping tool or dependency verification"}
+def search_first_patterns_anti_guidance_undocumented_decision(clean: bool) -> dict:
+    """Decide the search_first_patterns anti-guidance_undocumented decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using guidance without documenting it"}
+    return {"clean": False, "reason": "anti-pattern present: Using guidance without documenting it"}
+def search_first_patterns_anti_package_from_memory_decision(clean: bool) -> dict:
+    """Decide the search_first_patterns anti-package_from_memory decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Selecting packages or APIs from memory without checking"}
+    return {"clean": False, "reason": "anti-pattern present: Selecting packages or APIs from memory without checking"}
 
 
 @dataclass(frozen=True)

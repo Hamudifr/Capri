@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ComposeMultiplatformPatternsReview", "review_compose_multiplatform_code", "format_review",
-]
+"compose_multiplatform_patterns_patterns_ui_state_decision", "compose_multiplatform_patterns_patterns_navigation_decision", "compose_multiplatform_patterns_patterns_composable_api_decision", "compose_multiplatform_patterns_patterns_recomposition_decision", "compose_multiplatform_patterns_patterns_material_theming_decision", "compose_multiplatform_patterns_patterns_lifecycle_effects_decision", "compose_multiplatform_patterns_patterns_anti_mutable_state_in_vm_decision", "compose_multiplatform_patterns_patterns_anti_navcontroller_deep_pass_decision", "compose_multiplatform_patterns_patterns_anti_computation_in_composable_decision", "compose_multiplatform_patterns_patterns_anti_launchedeffect_init_decision", "compose_multiplatform_patterns_patterns_anti_new_instances_in_params_decision", "compose_multiplatform_patterns_patterns_anti_unstable_recomposition_decision", ]
 
 AREA_STATE = "ui_state"
 AREA_NAV = "navigation"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def compose_multiplatform_patterns_patterns_ui_state_decision(ok: bool) -> dict:
+    """Decide the ui_state decision.
+
+    Grounded in the compose_multiplatform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ui_state": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ui_state": True, "reason": "Hold UI state in a ViewModel and expose StateFlow"}
+    return {"ui_state": False, "reason": "the ui_state idiom is not satisfied"}
+def compose_multiplatform_patterns_patterns_navigation_decision(ok: bool) -> dict:
+    """Decide the navigation decision.
+
+    Grounded in the compose_multiplatform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"navigation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"navigation": True, "reason": "Pass navigation as lambda callbacks, not deep NavController"}
+    return {"navigation": False, "reason": "the navigation idiom is not satisfied"}
+def compose_multiplatform_patterns_patterns_composable_api_decision(ok: bool) -> dict:
+    """Decide the composable_api decision.
+
+    Grounded in the compose_multiplatform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"composable_api": bool, "reason": str}``.
+    """
+    if ok:
+        return {"composable_api": True, "reason": "Design composables with slot-based parameters"}
+    return {"composable_api": False, "reason": "the composable_api idiom is not satisfied"}
+def compose_multiplatform_patterns_patterns_recomposition_decision(ok: bool) -> dict:
+    """Decide the recomposition decision.
+
+    Grounded in the compose_multiplatform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"recomposition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"recomposition": True, "reason": "Use stable types and keys to skip recomposition"}
+    return {"recomposition": False, "reason": "the recomposition idiom is not satisfied"}
+def compose_multiplatform_patterns_patterns_material_theming_decision(ok: bool) -> dict:
+    """Decide the material_theming decision.
+
+    Grounded in the compose_multiplatform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"material_theming": bool, "reason": str}``.
+    """
+    if ok:
+        return {"material_theming": True, "reason": "Apply Material 3 dynamic color in the app theme"}
+    return {"material_theming": False, "reason": "the material_theming idiom is not satisfied"}
+def compose_multiplatform_patterns_patterns_lifecycle_effects_decision(ok: bool) -> dict:
+    """Decide the lifecycle_effects decision.
+
+    Grounded in the compose_multiplatform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"lifecycle_effects": bool, "reason": str}``.
+    """
+    if ok:
+        return {"lifecycle_effects": True, "reason": "Use ViewModel init instead of LaunchedEffect for setup"}
+    return {"lifecycle_effects": False, "reason": "the lifecycle_effects idiom is not satisfied"}
+def compose_multiplatform_patterns_patterns_anti_mutable_state_in_vm_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns_patterns anti-mutable_state_in_vm decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use mutableStateOf in ViewModels instead of StateFlow"}
+    return {"clean": False, "reason": "anti-pattern present: Use mutableStateOf in ViewModels instead of StateFlow"}
+def compose_multiplatform_patterns_patterns_anti_navcontroller_deep_pass_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns_patterns anti-navcontroller_deep_pass decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pass NavController deep into composables"}
+    return {"clean": False, "reason": "anti-pattern present: Pass NavController deep into composables"}
+def compose_multiplatform_patterns_patterns_anti_computation_in_composable_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns_patterns anti-computation_in_composable decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Place heavy computation inside a composable function"}
+    return {"clean": False, "reason": "anti-pattern present: Place heavy computation inside a composable function"}
+def compose_multiplatform_patterns_patterns_anti_launchedeffect_init_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns_patterns anti-launchedeffect_init decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use LaunchedEffect as a substitute for ViewModel init"}
+    return {"clean": False, "reason": "anti-pattern present: Use LaunchedEffect as a substitute for ViewModel init"}
+def compose_multiplatform_patterns_patterns_anti_new_instances_in_params_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns_patterns anti-new_instances_in_params decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Create new object instances in composable parameters"}
+    return {"clean": False, "reason": "anti-pattern present: Create new object instances in composable parameters"}
+def compose_multiplatform_patterns_patterns_anti_unstable_recomposition_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns_patterns anti-unstable_recomposition decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use unstable types causing unnecessary recomposition"}
+    return {"clean": False, "reason": "anti-pattern present: Use unstable types causing unnecessary recomposition"}
 
 
 @dataclass(frozen=True)

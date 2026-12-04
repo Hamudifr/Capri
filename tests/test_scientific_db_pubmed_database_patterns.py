@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Scientific DB PubMed Database Review" in text
     assert review.area in text
     assert "no_rate_limit" in text
+
+
+def test_scientific_db_pubmed_database_patterns_query_construction_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_query_construction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_query_construction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_mesh_and_subheadings_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_mesh_and_subheadings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_mesh_and_subheadings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_filters_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_filters_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_filters_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_e_utilities_workflow_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_e_utilities_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_e_utilities_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_output_discipline_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_output_discipline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_output_discipline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_review_checklist_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_review_checklist_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_review_checklist_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_anti_mesh_only_new_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_anti_mesh_only_new_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_anti_mesh_only_new_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_anti_invalid_field_tags_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_anti_invalid_field_tags_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_anti_invalid_field_tags_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_anti_no_date_range_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_anti_no_date_range_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_anti_no_date_range_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_anti_no_raise_for_status_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_anti_no_raise_for_status_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_anti_no_raise_for_status_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_anti_no_rate_limit_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_anti_no_rate_limit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_anti_no_rate_limit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_pubmed_database_patterns_anti_key_in_files_decision():
+    import capri_runtime.scientific_db_pubmed_database_patterns as m
+    r1 = m.scientific_db_pubmed_database_patterns_anti_key_in_files_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_pubmed_database_patterns_anti_key_in_files_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

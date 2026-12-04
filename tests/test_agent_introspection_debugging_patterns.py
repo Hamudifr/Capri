@@ -86,3 +86,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_agent_introspection_debugging_patterns_failure_capture_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_failure_capture_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_failure_capture_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_root_cause_diagnosis_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_root_cause_diagnosis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_root_cause_diagnosis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_contained_recovery_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_contained_recovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_contained_recovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_introspection_report_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_introspection_report_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_introspection_report_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_recovery_heuristics_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_recovery_heuristics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_recovery_heuristics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_output_standard_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_output_standard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_output_standard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_anti_blind_retry_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_anti_blind_retry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_anti_blind_retry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_anti_no_failure_capture_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_anti_no_failure_capture_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_anti_no_failure_capture_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_anti_no_pattern_match_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_anti_no_pattern_match_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_anti_no_pattern_match_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_anti_speculative_recovery_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_anti_speculative_recovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_anti_speculative_recovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_anti_no_introspection_report_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_anti_no_introspection_report_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_anti_no_introspection_report_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_introspection_debugging_patterns_anti_no_evidence_standard_decision():
+    import capri_runtime.agent_introspection_debugging_patterns as m
+    r1 = m.agent_introspection_debugging_patterns_anti_no_evidence_standard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_introspection_debugging_patterns_anti_no_evidence_standard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DartReview", "review_dart_code", "format_review",
-]
+"dart_flutter_patterns_null_safety_decision", "dart_flutter_patterns_immutable_state_decision", "dart_flutter_patterns_async_composition_decision", "dart_flutter_patterns_widget_architecture_decision", "dart_flutter_patterns_state_management_decision", "dart_flutter_patterns_navigation_decision", "dart_flutter_patterns_networking_decision", "dart_flutter_patterns_error_handling_decision", "dart_flutter_patterns_testing_decision", "dart_flutter_patterns_anti_bang_operator_decision", "dart_flutter_patterns_anti_late_overuse_decision", "dart_flutter_patterns_anti_context_after_await_decision", "dart_flutter_patterns_anti_widget_as_method_decision", "dart_flutter_patterns_anti_unscoped_rebuilds_decision", ]
 
 AREA_NULL = "null_safety"
 AREA_IMMUTABLE = "immutable_state"
@@ -148,6 +148,194 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def dart_flutter_patterns_null_safety_decision(ok: bool) -> dict:
+    """Decide the null_safety decision.
+
+    Grounded in the dart_flutter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"null_safety": bool, "reason": str}``.
+    """
+    if ok:
+        return {"null_safety": True, "reason": "Prefer ?./?? and Dart 3 pattern matching over the ! bang operator; use late only when init is guaranteed"}
+    return {"null_safety": False, "reason": "the null_safety idiom is not satisfied"}
+def dart_flutter_patterns_immutable_state_decision(ok: bool) -> dict:
+    """Decide the immutable_state decision.
+
+    Grounded in the dart_flutter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"immutable_state": bool, "reason": str}``.
+    """
+    if ok:
+        return {"immutable_state": True, "reason": "Use sealed classes and Freezed with copyWith for immutable state and exhaustive switches"}
+    return {"immutable_state": False, "reason": "the immutable_state idiom is not satisfied"}
+def dart_flutter_patterns_async_composition_decision(ok: bool) -> dict:
+    """Decide the async_composition decision.
+
+    Grounded in the dart_flutter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"async_composition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"async_composition": True, "reason": "Use Future.wait for concurrent work and always guard BuildContext with mounted after await"}
+    return {"async_composition": False, "reason": "the async_composition idiom is not satisfied"}
+def dart_flutter_patterns_widget_architecture_decision(ok: bool) -> dict:
+    """Decide the widget_architecture decision.
+
+    Grounded in the dart_flutter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"widget_architecture": bool, "reason": str}``.
+    """
+    if ok:
+        return {"widget_architecture": True, "reason": "Extract widgets to classes (not methods) and propagate const to limit rebuilds"}
+    return {"widget_architecture": False, "reason": "the widget_architecture idiom is not satisfied"}
+def dart_flutter_patterns_state_management_decision(ok: bool) -> dict:
+    """Decide the state_management decision.
+
+    Grounded in the dart_flutter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"state_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"state_management": True, "reason": "Use BLoC/Cubit events or Riverpod notifiers/derived providers for state management"}
+    return {"state_management": False, "reason": "the state_management idiom is not satisfied"}
+def dart_flutter_patterns_navigation_decision(ok: bool) -> dict:
+    """Decide the navigation decision.
+
+    Grounded in the dart_flutter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"navigation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"navigation": True, "reason": "Use GoRouter with refreshListenable for reactive auth redirect guards"}
+    return {"navigation": False, "reason": "the navigation idiom is not satisfied"}
+def dart_flutter_patterns_networking_decision(ok: bool) -> dict:
+    """Decide the networking decision.
+
+    Grounded in the dart_flutter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"networking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"networking": True, "reason": "Use Dio with interceptors and a one-time token-refresh retry guard"}
+    return {"networking": False, "reason": "the networking idiom is not satisfied"}
+def dart_flutter_patterns_error_handling_decision(ok: bool) -> dict:
+    """Decide the error_handling decision.
+
+    Grounded in the dart_flutter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_handling": True, "reason": "Capture errors globally in main() and set a production ErrorWidget.builder"}
+    return {"error_handling": False, "reason": "the error_handling idiom is not satisfied"}
+def dart_flutter_patterns_testing_decision(ok: bool) -> dict:
+    """Decide the testing decision.
+
+    Grounded in the dart_flutter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testing": True, "reason": "Write unit, BLoC, and widget tests using fakes over mocks"}
+    return {"testing": False, "reason": "the testing idiom is not satisfied"}
+def dart_flutter_patterns_anti_bang_operator_decision(clean: bool) -> dict:
+    """Decide the dart_flutter_patterns anti-bang_operator decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ! bang operator crashing on null instead of ?./??/pattern matching"}
+    return {"clean": False, "reason": "anti-pattern present: ! bang operator crashing on null instead of ?./??/pattern matching"}
+def dart_flutter_patterns_anti_late_overuse_decision(clean: bool) -> dict:
+    """Decide the dart_flutter_patterns anti-late_overuse decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: late overuse deferring null errors to runtime"}
+    return {"clean": False, "reason": "anti-pattern present: late overuse deferring null errors to runtime"}
+def dart_flutter_patterns_anti_context_after_await_decision(clean: bool) -> dict:
+    """Decide the dart_flutter_patterns anti-context_after_await decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: BuildContext used after await without a mounted guard"}
+    return {"clean": False, "reason": "anti-pattern present: BuildContext used after await without a mounted guard"}
+def dart_flutter_patterns_anti_widget_as_method_decision(clean: bool) -> dict:
+    """Decide the dart_flutter_patterns anti-widget_as_method decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: widget built via a private method instead of a class (blocks const/reuse)"}
+    return {"clean": False, "reason": "anti-pattern present: widget built via a private method instead of a class (blocks const/reuse)"}
+def dart_flutter_patterns_anti_unscoped_rebuilds_decision(clean: bool) -> dict:
+    """Decide the dart_flutter_patterns anti-unscoped_rebuilds decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ref.watch in a parent widget causing unscoped rebuilds"}
+    return {"clean": False, "reason": "anti-pattern present: ref.watch in a parent widget causing unscoped rebuilds"}
 
 
 @dataclass(frozen=True)

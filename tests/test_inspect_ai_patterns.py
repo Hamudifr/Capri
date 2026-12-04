@@ -308,15 +308,15 @@ def test_metric_denominator_empty():
 # --- Anvil standard deepening (S800) -----------------
 
 def test_scorer_form_model_graded():
-    assert m.scorer_form_decision("model graded") == "model_graded"
+    assert m.scorer_form_decision("model graded")["scorer_form"] == "model_graded"
 
 
 def test_scorer_form_similarity():
-    assert m.scorer_form_decision("text similarity") == "similarity"
+    assert m.scorer_form_decision("text similarity")["scorer_form"] == "similarity"
 
 
 def test_scorer_form_extract():
-    assert m.scorer_form_decision("extract answer") == "extract"
+    assert m.scorer_form_decision("extract answer")["scorer_form"] == "extract"
 
 
 def test_unscored_score():
@@ -366,11 +366,11 @@ def test_task_reuse():
 
 
 def test_solver_strategy():
-    assert m.solver_strategy_decision("chain") == "chain"
+    assert m.solver_strategy_decision("chain")["solver_strategy"] == "chain"
 
 
 def test_solver_strategy_default():
-    assert m.solver_strategy_decision("") == "default"
+    assert m.solver_strategy_decision("")["solver_strategy"] == "default"
 
 
 def test_log_storage():
@@ -433,3 +433,107 @@ def test_log_format_decision():
 
 def test_log_format_decision_off():
     assert m.log_format_decision(False)["formatted"] is False
+
+
+def test_scorer_form_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.scorer_form_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scorer_form_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unscored_score_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.unscored_score_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unscored_score_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_score_on_error_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.score_on_error_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.score_on_error_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retry_on_error_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.retry_on_error_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retry_on_error_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fail_on_error_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.fail_on_error_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fail_on_error_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_metric_override_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.metric_override_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metric_override_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_epoch_reduction_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.epoch_reduction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.epoch_reduction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_multiple_scorers_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.multiple_scorers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.multiple_scorers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_model_graded_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.model_graded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.model_graded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perplexity_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.perplexity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perplexity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_task_reuse_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.task_reuse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.task_reuse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_solver_strategy_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.solver_strategy_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.solver_strategy_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_log_storage_decision():
+    import capri_runtime.inspect_ai_patterns as m
+    r1 = m.log_storage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.log_storage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

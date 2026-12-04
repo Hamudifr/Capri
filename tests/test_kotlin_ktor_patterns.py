@@ -206,3 +206,115 @@ class TestFormatReview:
         review = KtorReview(area=AREA_WEBSOCKETS, anti_patterns=(), idiom="configure the WebSockets plugin")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_kotlin_ktor_patterns_application_structure_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_application_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_application_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_routing_dsl_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_routing_dsl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_routing_dsl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_serialization_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_serialization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_serialization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_authentication_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_authentication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_authentication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_error_handling_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_dependency_injection_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_dependency_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_dependency_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_websockets_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_websockets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_websockets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_testing_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_anti_logic_in_route_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_anti_logic_in_route_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_anti_logic_in_route_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_anti_missing_validation_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_anti_missing_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_anti_missing_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_anti_missing_auth_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_anti_missing_auth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_anti_missing_auth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_anti_broad_exception_no_log_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_anti_broad_exception_no_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_anti_broad_exception_no_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_anti_hardcoded_secret_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_anti_hardcoded_secret_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_anti_hardcoded_secret_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_anti_unvalidated_route_param_decision():
+    import capri_runtime.kotlin_ktor_patterns as m
+    r1 = m.kotlin_ktor_patterns_anti_unvalidated_route_param_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_anti_unvalidated_route_param_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

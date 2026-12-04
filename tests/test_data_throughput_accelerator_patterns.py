@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Data Throughput Accelerator Review" in text
     assert review.area in text
     assert "destructive_speed" in text
+
+
+def test_data_throughput_accelerator_patterns_bottleneck_isolation_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_bottleneck_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_bottleneck_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_fast_path_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_fast_path_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_fast_path_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_benchmarking_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_benchmarking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_benchmarking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_accounting_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_accounting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_accounting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_guardrails_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_guardrails_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_guardrails_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_codify_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_codify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_codify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_anti_no_bottleneck_isolation_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_anti_no_bottleneck_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_anti_no_bottleneck_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_anti_missing_accounting_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_anti_missing_accounting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_anti_missing_accounting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_anti_destructive_speed_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_anti_destructive_speed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_anti_destructive_speed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_anti_silent_file_skip_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_anti_silent_file_skip_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_anti_silent_file_skip_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_anti_mixed_tail_backfill_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_anti_mixed_tail_backfill_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_anti_mixed_tail_backfill_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_throughput_accelerator_patterns_anti_no_codify_decision():
+    import capri_runtime.data_throughput_accelerator_patterns as m
+    r1 = m.data_throughput_accelerator_patterns_anti_no_codify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_throughput_accelerator_patterns_anti_no_codify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

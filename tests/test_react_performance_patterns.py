@@ -185,3 +185,115 @@ class TestFormatReview:
         review = ReactPerfReview(area=AREA_BUNDLE, anti_patterns=(), idiom="Reduce bundle size with direct imports and dynamic imports")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_react_performance_patterns_waterfalls_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_waterfalls_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_waterfalls_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_bundle_size_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_bundle_size_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_bundle_size_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_server_side_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_server_side_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_server_side_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_client_fetching_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_client_fetching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_client_fetching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_rerender_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_rerender_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_rerender_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_rendering_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_rendering_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_rendering_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_js_microperf_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_js_microperf_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_js_microperf_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_advanced_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_advanced_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_advanced_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_anti_sequential_await_waterfall_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_anti_sequential_await_waterfall_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_anti_sequential_await_waterfall_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_anti_barrel_import_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_anti_barrel_import_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_anti_barrel_import_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_anti_mutable_module_state_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_anti_mutable_module_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_anti_mutable_module_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_anti_component_defined_in_component_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_anti_component_defined_in_component_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_anti_component_defined_in_component_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_anti_nonprimitive_effect_deps_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_anti_nonprimitive_effect_deps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_anti_nonprimitive_effect_deps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_performance_patterns_anti_conditional_and_zero_render_decision():
+    import capri_runtime.react_performance_patterns as m
+    r1 = m.react_performance_patterns_anti_conditional_and_zero_render_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_performance_patterns_anti_conditional_and_zero_render_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

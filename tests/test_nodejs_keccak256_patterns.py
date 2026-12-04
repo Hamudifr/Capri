@@ -91,3 +91,107 @@ def test_format_review_contains_fields():
     assert "Node.js Keccak256 Review" in text
     assert review.area in text
     assert "sha3_instead" in text
+
+
+def test_nodejs_keccak256_patterns_keccak_hashing_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_keccak_hashing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_keccak_hashing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_address_derivation_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_address_derivation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_address_derivation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_message_signing_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_message_signing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_message_signing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_storage_slots_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_storage_slots_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_storage_slots_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_library_selection_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_library_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_library_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_input_validation_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_input_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_input_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_anti_sha3_instead_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_anti_sha3_instead_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_anti_sha3_instead_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_anti_wrong_library_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_anti_wrong_library_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_anti_wrong_library_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_anti_hardcoded_secret_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_anti_hardcoded_secret_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_anti_hardcoded_secret_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_anti_unverified_pubkey_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_anti_unverified_pubkey_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_anti_unverified_pubkey_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_anti_pubkey_no_validation_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_anti_pubkey_no_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_anti_pubkey_no_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_anti_no_selector_check_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_anti_no_selector_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_anti_no_selector_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nodejs_keccak256_patterns_anti_keccak_no_padding_decision():
+    import capri_runtime.nodejs_keccak256_patterns as m
+    r1 = m.nodejs_keccak256_patterns_anti_keccak_no_padding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nodejs_keccak256_patterns_anti_keccak_no_padding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

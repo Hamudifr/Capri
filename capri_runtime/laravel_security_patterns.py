@@ -29,7 +29,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "LaravelSecurityReview",
     "review_laravel_security_code", "format_review",
-]
+"laravel_security_patterns_production_config_decision", "laravel_security_patterns_authentication_decision", "laravel_security_patterns_authorization_decision", "laravel_security_patterns_eloquent_sql_decision", "laravel_security_patterns_xss_csrf_decision", "laravel_security_patterns_secrets_sessions_decision", "laravel_security_patterns_anti_debug_true_decision", "laravel_security_patterns_anti_committed_env_secrets_decision", "laravel_security_patterns_anti_string_interpolated_sql_decision", "laravel_security_patterns_anti_mass_assignment_decision", "laravel_security_patterns_anti_disabled_csrf_decision", "laravel_security_patterns_anti_weak_password_hashing_decision", "laravel_security_patterns_anti_insecure_cors_decision", "laravel_security_patterns_anti_session_fixation_decision", ]
 
 AREA_CONFIG = "production_config"
 AREA_AUTH = "authentication"
@@ -139,6 +139,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def laravel_security_patterns_production_config_decision(ok: bool) -> dict:
+    """Decide the production_config decision.
+
+    Grounded in the laravel_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"production_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"production_config": True, "reason": "Set APP_DEBUG=false, force HTTPS, and restrict trusted proxies to IP ranges"}
+    return {"production_config": False, "reason": "the production_config idiom is not satisfied"}
+def laravel_security_patterns_authentication_decision(ok: bool) -> dict:
+    """Decide the authentication decision.
+
+    Grounded in the laravel_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authentication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authentication": True, "reason": "Use Sanctum with abilities, Argon2id/bcrypt, and regenerate sessions on login"}
+    return {"authentication": False, "reason": "the authentication idiom is not satisfied"}
+def laravel_security_patterns_authorization_decision(ok: bool) -> dict:
+    """Decide the authorization decision.
+
+    Grounded in the laravel_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authorization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authorization": True, "reason": "Define gates/policies and authorize every mutating action"}
+    return {"authorization": False, "reason": "the authorization idiom is not satisfied"}
+def laravel_security_patterns_eloquent_sql_decision(ok: bool) -> dict:
+    """Decide the eloquent_sql decision.
+
+    Grounded in the laravel_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"eloquent_sql": bool, "reason": str}``.
+    """
+    if ok:
+        return {"eloquent_sql": True, "reason": "Use Eloquent or parameter binding; never interpolate input into SQL"}
+    return {"eloquent_sql": False, "reason": "the eloquent_sql idiom is not satisfied"}
+def laravel_security_patterns_xss_csrf_decision(ok: bool) -> dict:
+    """Decide the xss_csrf decision.
+
+    Grounded in the laravel_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"xss_csrf": bool, "reason": str}``.
+    """
+    if ok:
+        return {"xss_csrf": True, "reason": "Rely on Blade escaping; keep CSRF middleware enabled"}
+    return {"xss_csrf": False, "reason": "the xss_csrf idiom is not satisfied"}
+def laravel_security_patterns_secrets_sessions_decision(ok: bool) -> dict:
+    """Decide the secrets_sessions decision.
+
+    Grounded in the laravel_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"secrets_sessions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"secrets_sessions": True, "reason": "Keep APP_KEY in the environment, never commit .env, and set secure cookies"}
+    return {"secrets_sessions": False, "reason": "the secrets_sessions idiom is not satisfied"}
+def laravel_security_patterns_anti_debug_true_decision(clean: bool) -> dict:
+    """Decide the laravel_security_patterns anti-debug_true decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: APP_DEBUG enabled in production"}
+    return {"clean": False, "reason": "anti-pattern present: APP_DEBUG enabled in production"}
+def laravel_security_patterns_anti_committed_env_secrets_decision(clean: bool) -> dict:
+    """Decide the laravel_security_patterns anti-committed_env_secrets decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: secrets committed in .env or config"}
+    return {"clean": False, "reason": "anti-pattern present: secrets committed in .env or config"}
+def laravel_security_patterns_anti_string_interpolated_sql_decision(clean: bool) -> dict:
+    """Decide the laravel_security_patterns anti-string_interpolated_sql decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: string-interpolated SQL in DB/Eloquent calls"}
+    return {"clean": False, "reason": "anti-pattern present: string-interpolated SQL in DB/Eloquent calls"}
+def laravel_security_patterns_anti_mass_assignment_decision(clean: bool) -> dict:
+    """Decide the laravel_security_patterns anti-mass_assignment decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mass assignment from request data into models"}
+    return {"clean": False, "reason": "anti-pattern present: mass assignment from request data into models"}
+def laravel_security_patterns_anti_disabled_csrf_decision(clean: bool) -> dict:
+    """Decide the laravel_security_patterns anti-disabled_csrf decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: CSRF verification exempted or disabled"}
+    return {"clean": False, "reason": "anti-pattern present: CSRF verification exempted or disabled"}
+def laravel_security_patterns_anti_weak_password_hashing_decision(clean: bool) -> dict:
+    """Decide the laravel_security_patterns anti-weak_password_hashing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: weak or plaintext password handling"}
+    return {"clean": False, "reason": "anti-pattern present: weak or plaintext password handling"}
+def laravel_security_patterns_anti_insecure_cors_decision(clean: bool) -> dict:
+    """Decide the laravel_security_patterns anti-insecure_cors decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: wildcard CORS origins"}
+    return {"clean": False, "reason": "anti-pattern present: wildcard CORS origins"}
+def laravel_security_patterns_anti_session_fixation_decision(clean: bool) -> dict:
+    """Decide the laravel_security_patterns anti-session_fixation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: login without session regeneration"}
+    return {"clean": False, "reason": "anti-pattern present: login without session regeneration"}
 
 
 @dataclass(frozen=True)

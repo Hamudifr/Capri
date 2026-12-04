@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SkillScoutReview", "review_skill_scout_code", "format_review",
-]
+"skill_scout_patterns_search_first_decision", "skill_scout_patterns_sources_decision", "skill_scout_patterns_ranking_decision", "skill_scout_patterns_matching_decision", "skill_scout_patterns_overlap_decision", "skill_scout_patterns_decision_decision", "skill_scout_patterns_anti_create_first_decision", "skill_scout_patterns_anti_skip_local_sources_decision", "skill_scout_patterns_anti_no_ranking_decision", "skill_scout_patterns_anti_vague_match_decision", "skill_scout_patterns_anti_ignore_overlap_decision", "skill_scout_patterns_anti_no_coverage_check_decision", "skill_scout_patterns_anti_over_create_decision", "skill_scout_patterns_anti_no_justification_decision", ]
 
 AREA_SEARCH = "search_first"
 AREA_SOURCES = "sources"
@@ -152,6 +152,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def skill_scout_patterns_search_first_decision(ok: bool) -> dict:
+    """Decide the search_first decision.
+
+    Grounded in the skill_scout_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"search_first": bool, "reason": str}``.
+    """
+    if ok:
+        return {"search_first": True, "reason": "Search before creating; never create before searching"}
+    return {"search_first": False, "reason": "the search_first idiom is not satisfied"}
+def skill_scout_patterns_sources_decision(ok: bool) -> dict:
+    """Decide the sources decision.
+
+    Grounded in the skill_scout_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sources": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sources": True, "reason": "Search skills, memory, and project guidance before anything else"}
+    return {"sources": False, "reason": "the sources idiom is not satisfied"}
+def skill_scout_patterns_ranking_decision(ok: bool) -> dict:
+    """Decide the ranking decision.
+
+    Grounded in the skill_scout_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ranking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ranking": True, "reason": "Rank candidates in a table with coverage, fit, and overlap"}
+    return {"ranking": False, "reason": "the ranking idiom is not satisfied"}
+def skill_scout_patterns_matching_decision(ok: bool) -> dict:
+    """Decide the matching decision.
+
+    Grounded in the skill_scout_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"matching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"matching": True, "reason": "Search the capability requested, not a vague term"}
+    return {"matching": False, "reason": "the matching idiom is not satisfied"}
+def skill_scout_patterns_overlap_decision(ok: bool) -> dict:
+    """Decide the overlap decision.
+
+    Grounded in the skill_scout_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"overlap": bool, "reason": str}``.
+    """
+    if ok:
+        return {"overlap": True, "reason": "Identify exactly what the request adds beyond existing coverage"}
+    return {"overlap": False, "reason": "the overlap idiom is not satisfied"}
+def skill_scout_patterns_decision_decision(ok: bool) -> dict:
+    """Decide the decision decision.
+
+    Grounded in the skill_scout_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"decision": bool, "reason": str}``.
+    """
+    if ok:
+        return {"decision": True, "reason": "Decide reuse, extend, or create \u2014 and state the justification"}
+    return {"decision": False, "reason": "the decision idiom is not satisfied"}
+def skill_scout_patterns_anti_create_first_decision(clean: bool) -> dict:
+    """Decide the skill_scout_patterns anti-create_first decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating a skill before searching for existing coverage"}
+    return {"clean": False, "reason": "anti-pattern present: Creating a skill before searching for existing coverage"}
+def skill_scout_patterns_anti_skip_local_sources_decision(clean: bool) -> dict:
+    """Decide the skill_scout_patterns anti-skip_local_sources decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the skills directory, MEMORY.md, or project guidance"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the skills directory, MEMORY.md, or project guidance"}
+def skill_scout_patterns_anti_no_ranking_decision(clean: bool) -> dict:
+    """Decide the skill_scout_patterns anti-no_ranking decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A candidate list with no ranking table"}
+    return {"clean": False, "reason": "anti-pattern present: A candidate list with no ranking table"}
+def skill_scout_patterns_anti_vague_match_decision(clean: bool) -> dict:
+    """Decide the skill_scout_patterns anti-vague_match decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Searching by a vague term instead of the requested capability"}
+    return {"clean": False, "reason": "anti-pattern present: Searching by a vague term instead of the requested capability"}
+def skill_scout_patterns_anti_ignore_overlap_decision(clean: bool) -> dict:
+    """Decide the skill_scout_patterns anti-ignore_overlap decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring overlap between candidates and the request"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring overlap between candidates and the request"}
+def skill_scout_patterns_anti_no_coverage_check_decision(clean: bool) -> dict:
+    """Decide the skill_scout_patterns anti-no_coverage_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the coverage check against existing content"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the coverage check against existing content"}
+def skill_scout_patterns_anti_over_create_decision(clean: bool) -> dict:
+    """Decide the skill_scout_patterns anti-over_create decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating a new skill instead of extending an existing one"}
+    return {"clean": False, "reason": "anti-pattern present: Creating a new skill instead of extending an existing one"}
+def skill_scout_patterns_anti_no_justification_decision(clean: bool) -> dict:
+    """Decide the skill_scout_patterns anti-no_justification decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A reuse/create decision without stated justification"}
+    return {"clean": False, "reason": "anti-pattern present: A reuse/create decision without stated justification"}
 
 
 @dataclass(frozen=True)

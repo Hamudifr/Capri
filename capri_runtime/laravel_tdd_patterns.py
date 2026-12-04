@@ -28,7 +28,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "LaravelTddReview", "review_laravel_tdd_code",
     "format_review",
-]
+"laravel_tdd_patterns_tdd_workflow_decision", "laravel_tdd_patterns_test_setup_decision", "laravel_tdd_patterns_factories_decision", "laravel_tdd_patterns_model_tests_decision", "laravel_tdd_patterns_http_tests_decision", "laravel_tdd_patterns_coverage_decision", "laravel_tdd_patterns_anti_test_after_implementation_decision", "laravel_tdd_patterns_anti_missing_refresh_database_decision", "laravel_tdd_patterns_anti_factory_leak_state_decision", "laravel_tdd_patterns_anti_bcrypt_rounds_not_lowered_decision", "laravel_tdd_patterns_anti_real_queue_in_tests_decision", "laravel_tdd_patterns_anti_coverage_not_enforced_decision", ]
 
 AREA_TDD = "tdd_workflow"
 AREA_SETUP = "test_setup"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def laravel_tdd_patterns_tdd_workflow_decision(ok: bool) -> dict:
+    """Decide the tdd_workflow decision.
+
+    Grounded in the laravel_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_workflow": True, "reason": "Write a failing test first, implement to green, then refactor"}
+    return {"tdd_workflow": False, "reason": "the tdd_workflow idiom is not satisfied"}
+def laravel_tdd_patterns_test_setup_decision(ok: bool) -> dict:
+    """Decide the test_setup decision.
+
+    Grounded in the laravel_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_setup": True, "reason": "Configure PHPUnit with testing env, in-memory SQLite, and array drivers"}
+    return {"test_setup": False, "reason": "the test_setup idiom is not satisfied"}
+def laravel_tdd_patterns_factories_decision(ok: bool) -> dict:
+    """Decide the factories decision.
+
+    Grounded in the laravel_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"factories": bool, "reason": str}``.
+    """
+    if ok:
+        return {"factories": True, "reason": "Build reusable model factories with states and sequences"}
+    return {"factories": False, "reason": "the factories idiom is not satisfied"}
+def laravel_tdd_patterns_model_tests_decision(ok: bool) -> dict:
+    """Decide the model_tests decision.
+
+    Grounded in the laravel_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"model_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"model_tests": True, "reason": "Test scopes, relationships, and accessors with RefreshDatabase"}
+    return {"model_tests": False, "reason": "the model_tests idiom is not satisfied"}
+def laravel_tdd_patterns_http_tests_decision(ok: bool) -> dict:
+    """Decide the http_tests decision.
+
+    Grounded in the laravel_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"http_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"http_tests": True, "reason": "Test HTTP flows and API auth with actingAs and assertDatabaseHas"}
+    return {"http_tests": False, "reason": "the http_tests idiom is not satisfied"}
+def laravel_tdd_patterns_coverage_decision(ok: bool) -> dict:
+    """Decide the coverage decision.
+
+    Grounded in the laravel_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage": True, "reason": "Measure coverage with Xdebug and enforce a threshold"}
+    return {"coverage": False, "reason": "the coverage idiom is not satisfied"}
+def laravel_tdd_patterns_anti_test_after_implementation_decision(clean: bool) -> dict:
+    """Decide the laravel_tdd_patterns anti-test_after_implementation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: tests written without a failing-first assertion"}
+    return {"clean": False, "reason": "anti-pattern present: tests written without a failing-first assertion"}
+def laravel_tdd_patterns_anti_missing_refresh_database_decision(clean: bool) -> dict:
+    """Decide the laravel_tdd_patterns anti-missing_refresh_database decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: factory tests without RefreshDatabase"}
+    return {"clean": False, "reason": "anti-pattern present: factory tests without RefreshDatabase"}
+def laravel_tdd_patterns_anti_factory_leak_state_decision(clean: bool) -> dict:
+    """Decide the laravel_tdd_patterns anti-factory_leak_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: factory batches leaking shared state"}
+    return {"clean": False, "reason": "anti-pattern present: factory batches leaking shared state"}
+def laravel_tdd_patterns_anti_bcrypt_rounds_not_lowered_decision(clean: bool) -> dict:
+    """Decide the laravel_tdd_patterns anti-bcrypt_rounds_not_lowered decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: bcrypt rounds not lowered for test speed"}
+    return {"clean": False, "reason": "anti-pattern present: bcrypt rounds not lowered for test speed"}
+def laravel_tdd_patterns_anti_real_queue_in_tests_decision(clean: bool) -> dict:
+    """Decide the laravel_tdd_patterns anti-real_queue_in_tests decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: real queue connection configured for tests"}
+    return {"clean": False, "reason": "anti-pattern present: real queue connection configured for tests"}
+def laravel_tdd_patterns_anti_coverage_not_enforced_decision(clean: bool) -> dict:
+    """Decide the laravel_tdd_patterns anti-coverage_not_enforced decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: coverage configured without a fail-under gate"}
+    return {"clean": False, "reason": "anti-pattern present: coverage configured without a fail-under gate"}
 
 
 @dataclass(frozen=True)

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PrismaPatternsReview", "review_prisma_patterns_code", "format_review",
-]
+"prisma_patterns_patterns_schema_design_decision", "prisma_patterns_patterns_query_patterns_decision", "prisma_patterns_patterns_transaction_forms_decision", "prisma_patterns_patterns_bulk_operations_decision", "prisma_patterns_patterns_migration_safety_decision", "prisma_patterns_patterns_serverless_connections_decision", "prisma_patterns_patterns_anti_update_many_records_decision", "prisma_patterns_patterns_anti_transaction_timeout_decision", "prisma_patterns_patterns_anti_migrate_dev_reset_decision", "prisma_patterns_patterns_anti_migration_checksum_decision", "prisma_patterns_patterns_anti_updated_at_stale_decision", "prisma_patterns_patterns_anti_delete_many_unbounded_decision", ]
 
 AREA_SCHEMA = "schema_design"
 AREA_QUERY = "query_patterns"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def prisma_patterns_patterns_schema_design_decision(ok: bool) -> dict:
+    """Decide the schema_design decision.
+
+    Grounded in the prisma_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"schema_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"schema_design": True, "reason": "Choose ID strategies per use case and declare unique constraints and indexes explicitly"}
+    return {"schema_design": False, "reason": "the schema_design idiom is not satisfied"}
+def prisma_patterns_patterns_query_patterns_decision(ok: bool) -> dict:
+    """Decide the query_patterns decision.
+
+    Grounded in the prisma_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"query_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"query_patterns": True, "reason": "Map entities to response DTOs and prefer select over include on hot paths"}
+    return {"query_patterns": False, "reason": "the query_patterns idiom is not satisfied"}
+def prisma_patterns_patterns_transaction_forms_decision(ok: bool) -> dict:
+    """Decide the transaction_forms decision.
+
+    Grounded in the prisma_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"transaction_forms": bool, "reason": str}``.
+    """
+    if ok:
+        return {"transaction_forms": True, "reason": "Pick the array form for independent steps and the interactive form for dependent ones"}
+    return {"transaction_forms": False, "reason": "the transaction_forms idiom is not satisfied"}
+def prisma_patterns_patterns_bulk_operations_decision(ok: bool) -> dict:
+    """Decide the bulk_operations decision.
+
+    Grounded in the prisma_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bulk_operations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bulk_operations": True, "reason": "Capture IDs before bulk updates and set updatedAt manually on updateMany"}
+    return {"bulk_operations": False, "reason": "the bulk_operations idiom is not satisfied"}
+def prisma_patterns_patterns_migration_safety_decision(ok: bool) -> dict:
+    """Decide the migration_safety decision.
+
+    Grounded in the prisma_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"migration_safety": bool, "reason": str}``.
+    """
+    if ok:
+        return {"migration_safety": True, "reason": "Use migrate deploy everywhere and expand-and-contract for breaking changes"}
+    return {"migration_safety": False, "reason": "the migration_safety idiom is not satisfied"}
+def prisma_patterns_patterns_serverless_connections_decision(ok: bool) -> dict:
+    """Decide the serverless_connections decision.
+
+    Grounded in the prisma_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"serverless_connections": bool, "reason": str}``.
+    """
+    if ok:
+        return {"serverless_connections": True, "reason": "Instantiate a single PrismaClient and cap connection_limit to one per instance"}
+    return {"serverless_connections": False, "reason": "the serverless_connections idiom is not satisfied"}
+def prisma_patterns_patterns_anti_update_many_records_decision(clean: bool) -> dict:
+    """Decide the prisma_patterns_patterns anti-update_many_records decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: updateMany used as if it returns records"}
+    return {"clean": False, "reason": "anti-pattern present: updateMany used as if it returns records"}
+def prisma_patterns_patterns_anti_transaction_timeout_decision(clean: bool) -> dict:
+    """Decide the prisma_patterns_patterns anti-transaction_timeout decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: External calls inside interactive transactions"}
+    return {"clean": False, "reason": "anti-pattern present: External calls inside interactive transactions"}
+def prisma_patterns_patterns_anti_migrate_dev_reset_decision(clean: bool) -> dict:
+    """Decide the prisma_patterns_patterns anti-migrate_dev_reset decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: migrate dev on shared environments"}
+    return {"clean": False, "reason": "anti-pattern present: migrate dev on shared environments"}
+def prisma_patterns_patterns_anti_migration_checksum_decision(clean: bool) -> dict:
+    """Decide the prisma_patterns_patterns anti-migration_checksum decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Edited migration files breaking checksums"}
+    return {"clean": False, "reason": "anti-pattern present: Edited migration files breaking checksums"}
+def prisma_patterns_patterns_anti_updated_at_stale_decision(clean: bool) -> dict:
+    """Decide the prisma_patterns_patterns anti-updated_at_stale decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Stale updatedAt after bulk writes"}
+    return {"clean": False, "reason": "anti-pattern present: Stale updatedAt after bulk writes"}
+def prisma_patterns_patterns_anti_delete_many_unbounded_decision(clean: bool) -> dict:
+    """Decide the prisma_patterns_patterns anti-delete_many_unbounded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: deleteMany without a where clause"}
+    return {"clean": False, "reason": "anti-pattern present: deleteMany without a where clause"}
 
 
 @dataclass(frozen=True)

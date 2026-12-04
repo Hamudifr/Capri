@@ -27,7 +27,7 @@ __all__ = [
     "AREA_NARRATIVE", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CodeTourReview", "review_code_tour_code", "format_review",
-]
+"code_tour_patterns_discover_decision", "code_tour_patterns_persona_depth_decision", "code_tour_patterns_anchor_verification_decision", "code_tour_patterns_ref_field_decision", "code_tour_patterns_step_types_decision", "code_tour_patterns_narrative_shape_decision", "code_tour_patterns_anti_flat_listing_decision", "code_tour_patterns_anti_generic_description_decision", "code_tour_patterns_anti_guessed_anchors_decision", "code_tour_patterns_anti_wrong_ref_for_pr_decision", "code_tour_patterns_anti_wrong_step_depth_decision", "code_tour_patterns_anti_content_only_first_step_decision", "code_tour_patterns_anti_persona_mismatch_decision", "code_tour_patterns_anti_wrong_output_format_decision", ]
 
 AREA_DISCOVER = "discover"
 AREA_PERSONA = "persona_depth"
@@ -151,6 +151,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def code_tour_patterns_discover_decision(ok: bool) -> dict:
+    """Decide the discover decision.
+
+    Grounded in the code_tour_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"discover": bool, "reason": str}``.
+    """
+    if ok:
+        return {"discover": True, "reason": "Read README, entry points, and configs before writing"}
+    return {"discover": False, "reason": "the discover idiom is not satisfied"}
+def code_tour_patterns_persona_depth_decision(ok: bool) -> dict:
+    """Decide the persona_depth decision.
+
+    Grounded in the code_tour_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"persona_depth": bool, "reason": str}``.
+    """
+    if ok:
+        return {"persona_depth": True, "reason": "Pick the persona and depth from the request shape"}
+    return {"persona_depth": False, "reason": "the persona_depth idiom is not satisfied"}
+def code_tour_patterns_anchor_verification_decision(ok: bool) -> dict:
+    """Decide the anchor_verification decision.
+
+    Grounded in the code_tour_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"anchor_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"anchor_verification": True, "reason": "Confirm every path exists and line range is in bounds"}
+    return {"anchor_verification": False, "reason": "the anchor_verification idiom is not satisfied"}
+def code_tour_patterns_ref_field_decision(ok: bool) -> dict:
+    """Decide the ref_field decision.
+
+    Grounded in the code_tour_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ref_field": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ref_field": True, "reason": "Set ref to the PR branch for PR tours; leave out when unsure"}
+    return {"ref_field": False, "reason": "the ref_field idiom is not satisfied"}
+def code_tour_patterns_step_types_decision(ok: bool) -> dict:
+    """Decide the step_types decision.
+
+    Grounded in the code_tour_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"step_types": bool, "reason": str}``.
+    """
+    if ok:
+        return {"step_types": True, "reason": "Use directory steps for orientation, file steps for substance"}
+    return {"step_types": False, "reason": "the step_types idiom is not satisfied"}
+def code_tour_patterns_narrative_shape_decision(ok: bool) -> dict:
+    """Decide the narrative_shape decision.
+
+    Grounded in the code_tour_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"narrative_shape": bool, "reason": str}``.
+    """
+    if ok:
+        return {"narrative_shape": True, "reason": "Tell a path with dependency between steps, not an inventory"}
+    return {"narrative_shape": False, "reason": "the narrative_shape idiom is not satisfied"}
+def code_tour_patterns_anti_flat_listing_decision(clean: bool) -> dict:
+    """Decide the code_tour_patterns anti-flat_listing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Steps that list files without narrative dependency"}
+    return {"clean": False, "reason": "anti-pattern present: Steps that list files without narrative dependency"}
+def code_tour_patterns_anti_generic_description_decision(clean: bool) -> dict:
+    """Decide the code_tour_patterns anti-generic_description decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Descriptions that do not name a concrete code path"}
+    return {"clean": False, "reason": "anti-pattern present: Descriptions that do not name a concrete code path"}
+def code_tour_patterns_anti_guessed_anchors_decision(clean: bool) -> dict:
+    """Decide the code_tour_patterns anti-guessed_anchors decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Anchors guessed instead of verified"}
+    return {"clean": False, "reason": "anti-pattern present: Anchors guessed instead of verified"}
+def code_tour_patterns_anti_wrong_ref_for_pr_decision(clean: bool) -> dict:
+    """Decide the code_tour_patterns anti-wrong_ref_for_pr decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PR tour pointed at the base branch"}
+    return {"clean": False, "reason": "anti-pattern present: PR tour pointed at the base branch"}
+def code_tour_patterns_anti_wrong_step_depth_decision(clean: bool) -> dict:
+    """Decide the code_tour_patterns anti-wrong_step_depth decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Step count mismatched for the persona/repo size"}
+    return {"clean": False, "reason": "anti-pattern present: Step count mismatched for the persona/repo size"}
+def code_tour_patterns_anti_content_only_first_step_decision(clean: bool) -> dict:
+    """Decide the code_tour_patterns anti-content_only_first_step decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: First step is content-only without an anchor"}
+    return {"clean": False, "reason": "anti-pattern present: First step is content-only without an anchor"}
+def code_tour_patterns_anti_persona_mismatch_decision(clean: bool) -> dict:
+    """Decide the code_tour_patterns anti-persona_mismatch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tour written for a generic engineer, not the reader"}
+    return {"clean": False, "reason": "anti-pattern present: Tour written for a generic engineer, not the reader"}
+def code_tour_patterns_anti_wrong_output_format_decision(clean: bool) -> dict:
+    """Decide the code_tour_patterns anti-wrong_output_format decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ad-hoc markdown instead of a .tour JSON file"}
+    return {"clean": False, "reason": "anti-pattern present: Ad-hoc markdown instead of a .tour JSON file"}
 
 
 @dataclass(frozen=True)

@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_leanrea_patterns_target_copy_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_target_copy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_target_copy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_tool_selection_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_tool_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_tool_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_string_scanning_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_string_scanning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_string_scanning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_slice_extraction_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_slice_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_slice_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_evidence_classification_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_evidence_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_evidence_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_reconstruction_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_reconstruction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_reconstruction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_anti_original_target_mutated_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_anti_original_target_mutated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_anti_original_target_mutated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_anti_full_dump_context_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_anti_full_dump_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_anti_full_dump_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_anti_inferred_as_seen_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_anti_inferred_as_seen_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_anti_inferred_as_seen_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_anti_text_as_instructions_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_anti_text_as_instructions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_anti_text_as_instructions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_anti_toolchain_migrated_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_anti_toolchain_migrated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_anti_toolchain_migrated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_leanrea_patterns_anti_logic_guessed_decision():
+    import capri_runtime.leanrea_patterns as m
+    r1 = m.leanrea_patterns_anti_logic_guessed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.leanrea_patterns_anti_logic_guessed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

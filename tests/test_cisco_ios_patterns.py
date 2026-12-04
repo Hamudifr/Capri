@@ -151,3 +151,99 @@ class TestFormatReview:
         code = "ip access-list extended WEB\n 10 permit tcp 192.0.2.0 255.255.255.0 any eq 443"
         text = format_review(review_ios_code(code))
         assert "subnet_mask_as_wildcard" in text
+
+
+def test_cisco_ios_patterns_mode_reference_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_mode_reference_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_mode_reference_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_read_only_collection_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_read_only_collection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_read_only_collection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_wildcard_masks_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_wildcard_masks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_wildcard_masks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_acl_placement_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_acl_placement_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_acl_placement_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_interface_hygiene_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_interface_hygiene_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_interface_hygiene_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_change_window_verification_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_change_window_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_change_window_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_anti_save_before_validation_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_anti_save_before_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_anti_save_before_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_anti_subnet_mask_as_wildcard_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_anti_subnet_mask_as_wildcard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_anti_subnet_mask_as_wildcard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_anti_wrong_acl_direction_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_anti_wrong_acl_direction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_anti_wrong_acl_direction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_anti_disable_acl_troubleshoot_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_anti_disable_acl_troubleshoot_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_anti_disable_acl_troubleshoot_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_anti_paste_full_config_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_anti_paste_full_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_anti_paste_full_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cisco_ios_patterns_area_classify_decision():
+    import capri_runtime.cisco_ios_patterns as m
+    r1 = m.cisco_ios_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cisco_ios_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

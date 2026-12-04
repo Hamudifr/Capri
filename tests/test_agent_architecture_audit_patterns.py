@@ -88,3 +88,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_agent_architecture_audit_patterns_wrapper_regression_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_wrapper_regression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_wrapper_regression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_memory_contamination_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_memory_contamination_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_memory_contamination_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_tool_discipline_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_tool_discipline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_tool_discipline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_rendering_corruption_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_rendering_corruption_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_rendering_corruption_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_hidden_agent_layers_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_hidden_agent_layers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_hidden_agent_layers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_evidence_gathering_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_evidence_gathering_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_evidence_gathering_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_anti_wrapper_regression_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_anti_wrapper_regression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_anti_wrapper_regression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_anti_memory_contamination_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_anti_memory_contamination_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_anti_memory_contamination_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_anti_tool_discipline_failure_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_anti_tool_discipline_failure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_anti_tool_discipline_failure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_anti_rendering_corruption_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_anti_rendering_corruption_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_anti_rendering_corruption_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_anti_hidden_agent_layers_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_anti_hidden_agent_layers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_anti_hidden_agent_layers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_architecture_audit_patterns_anti_no_evidence_gathering_decision():
+    import capri_runtime.agent_architecture_audit_patterns as m
+    r1 = m.agent_architecture_audit_patterns_anti_no_evidence_gathering_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_architecture_audit_patterns_anti_no_evidence_gathering_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

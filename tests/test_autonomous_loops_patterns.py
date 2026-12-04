@@ -91,3 +91,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_autonomous_loops_patterns_sequential_pipeline_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_sequential_pipeline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_sequential_pipeline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_repl_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_repl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_repl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_infinite_agentic_loop_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_infinite_agentic_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_infinite_agentic_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_continuous_pr_loop_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_continuous_pr_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_continuous_pr_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_de_sloppify_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_de_sloppify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_de_sloppify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_rfc_driven_dag_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_rfc_driven_dag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_rfc_driven_dag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_anti_no_isolation_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_anti_no_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_anti_no_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_anti_no_exit_code_propagation_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_anti_no_exit_code_propagation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_anti_no_exit_code_propagation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_anti_negative_instructions_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_anti_negative_instructions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_anti_negative_instructions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_anti_no_cleanup_pass_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_anti_no_cleanup_pass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_anti_no_cleanup_pass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_anti_no_model_routing_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_anti_no_model_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_anti_no_model_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_anti_no_quality_gate_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_anti_no_quality_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_anti_no_quality_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_loops_patterns_anti_no_merge_coordination_decision():
+    import capri_runtime.autonomous_loops_patterns as m
+    r1 = m.autonomous_loops_patterns_anti_no_merge_coordination_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_loops_patterns_anti_no_merge_coordination_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

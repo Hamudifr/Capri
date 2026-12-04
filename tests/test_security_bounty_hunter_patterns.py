@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Security Bounty Hunter Review" in text
     assert review.area in text
     assert "skip_list_ignored" in text
+
+
+def test_security_bounty_hunter_patterns_program_scope_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_program_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_program_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_surface_discovery_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_surface_discovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_surface_discovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_attack_classes_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_attack_classes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_attack_classes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_triage_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_triage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_triage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_report_writing_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_report_writing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_report_writing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_responsible_disclosure_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_responsible_disclosure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_responsible_disclosure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_anti_skip_list_ignored_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_anti_skip_list_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_anti_skip_list_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_anti_no_program_scope_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_anti_no_program_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_anti_no_program_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_anti_semgrep_skipped_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_anti_semgrep_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_anti_semgrep_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_anti_direct_exfiltration_report_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_anti_direct_exfiltration_report_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_anti_direct_exfiltration_report_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_anti_no_severity_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_anti_no_severity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_anti_no_severity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_bounty_hunter_patterns_anti_no_reproduction_decision():
+    import capri_runtime.security_bounty_hunter_patterns as m
+    r1 = m.security_bounty_hunter_patterns_anti_no_reproduction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_bounty_hunter_patterns_anti_no_reproduction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

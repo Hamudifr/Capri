@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TeamAgentOrchestrationReview", "review_team_agent_orchestration_code",
     "format_review",
-]
+"team_agent_orchestration_patterns_teammate_contract_decision", "team_agent_orchestration_patterns_agent_kanban_decision", "team_agent_orchestration_patterns_orchestration_flow_decision", "team_agent_orchestration_patterns_control_pane_decision", "team_agent_orchestration_patterns_merge_gates_decision", "team_agent_orchestration_patterns_product_artifact_decision", "team_agent_orchestration_patterns_anti_agent_soup_decision", "team_agent_orchestration_patterns_anti_invisible_work_decision", "team_agent_orchestration_patterns_anti_board_theater_decision", "team_agent_orchestration_patterns_anti_overlapping_writes_decision", "team_agent_orchestration_patterns_anti_no_product_decision", "team_agent_orchestration_patterns_anti_missing_merge_gate_decision", "team_agent_orchestration_patterns_anti_no_control_pane_decision", "team_agent_orchestration_patterns_anti_no_skill_promotion_decision", ]
 
 AREA_CONTRACT = "teammate_contract"
 AREA_KANBAN = "agent_kanban"
@@ -154,6 +154,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def team_agent_orchestration_patterns_teammate_contract_decision(ok: bool) -> dict:
+    """Decide the teammate_contract decision.
+
+    Grounded in the team_agent_orchestration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"teammate_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"teammate_contract": True, "reason": "Give every agent a narrow contract with explicit ownership"}
+    return {"teammate_contract": False, "reason": "the teammate_contract idiom is not satisfied"}
+def team_agent_orchestration_patterns_agent_kanban_decision(ok: bool) -> dict:
+    """Decide the agent_kanban decision.
+
+    Grounded in the team_agent_orchestration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"agent_kanban": bool, "reason": str}``.
+    """
+    if ok:
+        return {"agent_kanban": True, "reason": "Track cards through the Kanban states with exit criteria"}
+    return {"agent_kanban": False, "reason": "the agent_kanban idiom is not satisfied"}
+def team_agent_orchestration_patterns_orchestration_flow_decision(ok: bool) -> dict:
+    """Decide the orchestration_flow decision.
+
+    Grounded in the team_agent_orchestration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"orchestration_flow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"orchestration_flow": True, "reason": "Shape the board, assign boundaries, run, review, merge deliberately"}
+    return {"orchestration_flow": False, "reason": "the orchestration_flow idiom is not satisfied"}
+def team_agent_orchestration_patterns_control_pane_decision(ok: bool) -> dict:
+    """Decide the control_pane decision.
+
+    Grounded in the team_agent_orchestration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"control_pane": bool, "reason": str}``.
+    """
+    if ok:
+        return {"control_pane": True, "reason": "Show owners, heartbeats, blockers, and merge readiness in the pane"}
+    return {"control_pane": False, "reason": "the control_pane idiom is not satisfied"}
+def team_agent_orchestration_patterns_merge_gates_decision(ok: bool) -> dict:
+    """Decide the merge_gates decision.
+
+    Grounded in the team_agent_orchestration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"merge_gates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"merge_gates": True, "reason": "Merge only when the gate condition passes; resolve by one integrator"}
+    return {"merge_gates": False, "reason": "the merge_gates idiom is not satisfied"}
+def team_agent_orchestration_patterns_product_artifact_decision(ok: bool) -> dict:
+    """Decide the product_artifact decision.
+
+    Grounded in the team_agent_orchestration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"product_artifact": bool, "reason": str}``.
+    """
+    if ok:
+        return {"product_artifact": True, "reason": "End each pass with a runnable or publishable artifact"}
+    return {"product_artifact": False, "reason": "the product_artifact idiom is not satisfied"}
+def team_agent_orchestration_patterns_anti_agent_soup_decision(clean: bool) -> dict:
+    """Decide the team_agent_orchestration_patterns anti-agent_soup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Many agents running with no owner or merge gate"}
+    return {"clean": False, "reason": "anti-pattern present: Many agents running with no owner or merge gate"}
+def team_agent_orchestration_patterns_anti_invisible_work_decision(clean: bool) -> dict:
+    """Decide the team_agent_orchestration_patterns anti-invisible_work decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Useful output exists only in a chat transcript"}
+    return {"clean": False, "reason": "anti-pattern present: Useful output exists only in a chat transcript"}
+def team_agent_orchestration_patterns_anti_board_theater_decision(clean: bool) -> dict:
+    """Decide the team_agent_orchestration_patterns anti-board_theater decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Kanban board exists but cards have no acceptance criteria"}
+    return {"clean": False, "reason": "anti-pattern present: Kanban board exists but cards have no acceptance criteria"}
+def team_agent_orchestration_patterns_anti_overlapping_writes_decision(clean: bool) -> dict:
+    """Decide the team_agent_orchestration_patterns anti-overlapping_writes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Parallel agents editing the same files without worktrees"}
+    return {"clean": False, "reason": "anti-pattern present: Parallel agents editing the same files without worktrees"}
+def team_agent_orchestration_patterns_anti_no_product_decision(clean: bool) -> dict:
+    """Decide the team_agent_orchestration_patterns anti-no_product decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Process produces docs but no runnable or publishable surface"}
+    return {"clean": False, "reason": "anti-pattern present: Process produces docs but no runnable or publishable surface"}
+def team_agent_orchestration_patterns_anti_missing_merge_gate_decision(clean: bool) -> dict:
+    """Decide the team_agent_orchestration_patterns anti-missing_merge_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Merge without an explicit gate condition"}
+    return {"clean": False, "reason": "anti-pattern present: Merge without an explicit gate condition"}
+def team_agent_orchestration_patterns_anti_no_control_pane_decision(clean: bool) -> dict:
+    """Decide the team_agent_orchestration_patterns anti-no_control_pane decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No control pane; ownership and gate state unanswerable"}
+    return {"clean": False, "reason": "anti-pattern present: No control pane; ownership and gate state unanswerable"}
+def team_agent_orchestration_patterns_anti_no_skill_promotion_decision(clean: bool) -> dict:
+    """Decide the team_agent_orchestration_patterns anti-no_skill_promotion decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Repeating card patterns never promoted to a shared skill"}
+    return {"clean": False, "reason": "anti-pattern present: Repeating card patterns never promoted to a shared skill"}
 
 
 @dataclass(frozen=True)

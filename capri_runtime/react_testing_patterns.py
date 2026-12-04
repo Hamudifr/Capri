@@ -29,7 +29,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "ReactTestingReview", "review_react_testing_code",
     "format_review",
-]
+"react_testing_patterns_component_tests_decision", "react_testing_patterns_custom_hook_tests_decision", "react_testing_patterns_network_mocking_decision", "react_testing_patterns_accessibility_assertions_decision", "react_testing_patterns_coverage_targets_decision", "react_testing_patterns_test_pyramid_decision", "react_testing_patterns_anti_container_query_selector_decision", "react_testing_patterns_anti_assert_render_count_decision", "react_testing_patterns_anti_mock_react_decision", "react_testing_patterns_anti_mock_child_components_decision", "react_testing_patterns_anti_ignore_act_warnings_decision", "react_testing_patterns_anti_shared_mutable_state_decision", "react_testing_patterns_anti_skipped_test_passes_decision", ]
 
 AREA_COMPONENT = "component_tests"
 AREA_HOOKS = "custom_hook_tests"
@@ -143,6 +143,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def react_testing_patterns_component_tests_decision(ok: bool) -> dict:
+    """Decide the component_tests decision.
+
+    Grounded in the react_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"component_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"component_tests": True, "reason": "Test what the user sees: render with providers, query by role/label, assert visible output"}
+    return {"component_tests": False, "reason": "the component_tests idiom is not satisfied"}
+def react_testing_patterns_custom_hook_tests_decision(ok: bool) -> dict:
+    """Decide the custom_hook_tests decision.
+
+    Grounded in the react_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"custom_hook_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"custom_hook_tests": True, "reason": "Use renderHook and wrap state changes in act; test through the public hook API only"}
+    return {"custom_hook_tests": False, "reason": "the custom_hook_tests idiom is not satisfied"}
+def react_testing_patterns_network_mocking_decision(ok: bool) -> dict:
+    """Decide the network_mocking decision.
+
+    Grounded in the react_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"network_mocking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"network_mocking": True, "reason": "Mock at the network layer with MSW; set onUnhandledRequest to error"}
+    return {"network_mocking": False, "reason": "the network_mocking idiom is not satisfied"}
+def react_testing_patterns_accessibility_assertions_decision(ok: bool) -> dict:
+    """Decide the accessibility_assertions decision.
+
+    Grounded in the react_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"accessibility_assertions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"accessibility_assertions": True, "reason": "Run axe on every interactive component and assert no violations"}
+    return {"accessibility_assertions": False, "reason": "the accessibility_assertions idiom is not satisfied"}
+def react_testing_patterns_coverage_targets_decision(ok: bool) -> dict:
+    """Decide the coverage_targets decision.
+
+    Grounded in the react_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage_targets": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage_targets": True, "reason": "Apply per-layer targets (utilities 90%, hooks 85%, components 80%) to behavior not lines"}
+    return {"coverage_targets": False, "reason": "the coverage_targets idiom is not satisfied"}
+def react_testing_patterns_test_pyramid_decision(ok: bool) -> dict:
+    """Decide the test_pyramid decision.
+
+    Grounded in the react_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_pyramid": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_pyramid": True, "reason": "Route hook/presentational to RTL, layout/browser APIs to Playwright CT, full flows to E2E"}
+    return {"test_pyramid": False, "reason": "the test_pyramid idiom is not satisfied"}
+def react_testing_patterns_anti_container_query_selector_decision(clean: bool) -> dict:
+    """Decide the react_testing_patterns anti-container_query_selector decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: querying the container instead of accessible queries"}
+    return {"clean": False, "reason": "anti-pattern present: querying the container instead of accessible queries"}
+def react_testing_patterns_anti_assert_render_count_decision(clean: bool) -> dict:
+    """Decide the react_testing_patterns anti-assert_render_count decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: asserting on the number of renders"}
+    return {"clean": False, "reason": "anti-pattern present: asserting on the number of renders"}
+def react_testing_patterns_anti_mock_react_decision(clean: bool) -> dict:
+    """Decide the react_testing_patterns anti-mock_react decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mocking React or framework hooks"}
+    return {"clean": False, "reason": "anti-pattern present: mocking React or framework hooks"}
+def react_testing_patterns_anti_mock_child_components_decision(clean: bool) -> dict:
+    """Decide the react_testing_patterns anti-mock_child_components decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mocking child components by default"}
+    return {"clean": False, "reason": "anti-pattern present: mocking child components by default"}
+def react_testing_patterns_anti_ignore_act_warnings_decision(clean: bool) -> dict:
+    """Decide the react_testing_patterns anti-ignore_act_warnings decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ignoring act() warnings"}
+    return {"clean": False, "reason": "anti-pattern present: ignoring act() warnings"}
+def react_testing_patterns_anti_shared_mutable_state_decision(clean: bool) -> dict:
+    """Decide the react_testing_patterns anti-shared_mutable_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: sharing mutable state across tests"}
+    return {"clean": False, "reason": "anti-pattern present: sharing mutable state across tests"}
+def react_testing_patterns_anti_skipped_test_passes_decision(clean: bool) -> dict:
+    """Decide the react_testing_patterns anti-skipped_test_passes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: skipped tests that still pass without real assertions"}
+    return {"clean": False, "reason": "anti-pattern present: skipped tests that still pass without real assertions"}
 
 
 @dataclass(frozen=True)

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Finance Billing Ops Review" in text
     assert review.area in text
     assert "refund_before_classify" in text
+
+
+def test_finance_billing_ops_patterns_evidence_freshness_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_evidence_freshness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_evidence_freshness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_snapshot_normalization_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_snapshot_normalization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_snapshot_normalization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_incident_classification_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_incident_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_incident_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_code_backed_truth_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_code_backed_truth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_code_backed_truth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_decision_making_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_decision_making_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_decision_making_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_product_gap_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_product_gap_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_product_gap_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_anti_stale_snapshot_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_anti_stale_snapshot_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_anti_stale_snapshot_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_anti_failed_as_revenue_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_anti_failed_as_revenue_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_anti_failed_as_revenue_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_anti_marketing_truth_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_anti_marketing_truth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_anti_marketing_truth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_anti_no_code_truth_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_anti_no_code_truth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_anti_no_code_truth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_anti_refund_before_classify_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_anti_refund_before_classify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_anti_refund_before_classify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finance_billing_ops_patterns_anti_conflated_impact_decision():
+    import capri_runtime.finance_billing_ops_patterns as m
+    r1 = m.finance_billing_ops_patterns_anti_conflated_impact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finance_billing_ops_patterns_anti_conflated_impact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

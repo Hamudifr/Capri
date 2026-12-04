@@ -111,3 +111,115 @@ def test_format_review_with_anti_patterns():
     review = review_orch_pipeline_code("commit non-conventional misc")
     text = format_review(review)
     assert "bad_commits" in text
+
+
+def test_orch_pipeline_patterns_phase_flow_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_phase_flow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_phase_flow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_size_classifier_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_size_classifier_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_size_classifier_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_human_gates_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_human_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_human_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_agent_map_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_agent_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_agent_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_security_trigger_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_security_trigger_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_security_trigger_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_handoff_artifacts_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_handoff_artifacts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_handoff_artifacts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_conventional_commits_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_conventional_commits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_conventional_commits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_anti_skipped_gate_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_anti_skipped_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_anti_skipped_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_anti_no_size_classifier_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_anti_no_size_classifier_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_anti_no_size_classifier_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_anti_unbounded_scope_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_anti_unbounded_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_anti_unbounded_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_anti_skipped_security_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_anti_skipped_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_anti_skipped_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_anti_hand_rolled_phases_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_anti_hand_rolled_phases_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_anti_hand_rolled_phases_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_anti_missing_handoff_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_anti_missing_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_anti_missing_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_pipeline_patterns_anti_bad_commits_decision():
+    import capri_runtime.orch_pipeline_patterns as m
+    r1 = m.orch_pipeline_patterns_anti_bad_commits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_pipeline_patterns_anti_bad_commits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

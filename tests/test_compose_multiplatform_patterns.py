@@ -178,3 +178,99 @@ class TestFormatReview:
         review = ComposeReview(area=AREA_THEMING, anti_patterns=(), idiom="Provide a MaterialTheme with dynamic or static color schemes")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_compose_multiplatform_patterns_state_management_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_state_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_state_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_navigation_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_navigation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_navigation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_composable_design_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_composable_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_composable_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_platform_specific_ui_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_platform_specific_ui_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_platform_specific_ui_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_performance_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_theming_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_theming_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_theming_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_anti_mutable_state_in_viewmodel_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_anti_mutable_state_in_viewmodel_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_anti_mutable_state_in_viewmodel_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_anti_navcontroller_passed_into_composable_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_anti_navcontroller_passed_into_composable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_anti_navcontroller_passed_into_composable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_anti_heavy_computation_in_composable_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_anti_heavy_computation_in_composable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_anti_heavy_computation_in_composable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_anti_launchedeffect_unit_substitute_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_anti_launchedeffect_unit_substitute_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_anti_launchedeffect_unit_substitute_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_anti_unstable_objects_in_parameters_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_anti_unstable_objects_in_parameters_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_anti_unstable_objects_in_parameters_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compose_multiplatform_patterns_area_classify_decision():
+    import capri_runtime.compose_multiplatform_patterns as m
+    r1 = m.compose_multiplatform_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compose_multiplatform_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

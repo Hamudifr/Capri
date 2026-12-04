@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_hermes_imports_patterns_workflow_identification_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_workflow_identification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_workflow_identification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_sanitization_scan_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_sanitization_scan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_sanitization_scan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_path_conversion_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_path_conversion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_path_conversion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_role_labeling_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_role_labeling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_role_labeling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_output_contract_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_output_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_output_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_risk_assessment_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_risk_assessment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_risk_assessment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_anti_raw_export_shipped_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_anti_raw_export_shipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_anti_raw_export_shipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_anti_local_paths_kept_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_anti_local_paths_kept_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_anti_local_paths_kept_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_anti_credentials_shipped_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_anti_credentials_shipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_anti_credentials_shipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_anti_private_names_kept_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_anti_private_names_kept_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_anti_private_names_kept_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_anti_no_pr_scan_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_anti_no_pr_scan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_anti_no_pr_scan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hermes_imports_patterns_anti_private_state_required_decision():
+    import capri_runtime.hermes_imports_patterns as m
+    r1 = m.hermes_imports_patterns_anti_private_state_required_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hermes_imports_patterns_anti_private_state_required_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

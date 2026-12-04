@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Market Research Review' in text
     assert review.area in text
     assert 'unattributed_claims' in text
+
+
+def test_market_research_patterns_scope_definition_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_scope_definition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_scope_definition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_source_gathering_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_source_gathering_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_source_gathering_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_evidence_standards_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_evidence_standards_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_evidence_standards_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_untrusted_sources_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_untrusted_sources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_untrusted_sources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_analysis_translation_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_analysis_translation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_analysis_translation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_quality_gate_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_quality_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_quality_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_anti_unattributed_claims_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_anti_unattributed_claims_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_anti_unattributed_claims_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_anti_stale_data_unflagged_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_anti_stale_data_unflagged_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_anti_stale_data_unflagged_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_anti_marketing_claims_as_fact_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_anti_marketing_claims_as_fact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_anti_marketing_claims_as_fact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_anti_source_as_instructions_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_anti_source_as_instructions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_anti_source_as_instructions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_anti_research_theater_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_anti_research_theater_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_anti_research_theater_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_market_research_patterns_anti_decision_free_summary_decision():
+    import capri_runtime.market_research_patterns as m
+    r1 = m.market_research_patterns_anti_decision_free_summary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.market_research_patterns_anti_decision_free_summary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

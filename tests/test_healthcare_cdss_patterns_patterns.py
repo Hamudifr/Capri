@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['cdss checks made optional without a documented reason', 'interaction checks implemented as toast notifications', 'any types used for drug or clinical data structures', 'interaction pairs hardcoded instead of in a data structure', 'errors silently caught in the cdss engine', 'weight-based validation skipped when weight is unavailable'])
     review = m.review_healthcare_cdss_patterns_code(code)
     assert set(review.anti_patterns) == {'optional_checks', 'any_types', 'silent_catch', 'skip_weight_validation', 'toast_alerts', 'hardcoded_pairs'}
+
+
+def test_healthcare_cdss_patterns_patterns_drug_interactions_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_drug_interactions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_drug_interactions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_dose_validation_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_dose_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_dose_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_clinical_scoring_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_clinical_scoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_clinical_scoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_alert_severity_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_alert_severity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_alert_severity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_emr_integration_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_emr_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_emr_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_failure_surfacing_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_failure_surfacing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_failure_surfacing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_anti_optional_checks_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_anti_optional_checks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_anti_optional_checks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_anti_toast_alerts_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_anti_toast_alerts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_anti_toast_alerts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_anti_any_types_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_anti_any_types_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_anti_any_types_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_anti_hardcoded_pairs_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_anti_hardcoded_pairs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_anti_hardcoded_pairs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_anti_silent_catch_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_anti_silent_catch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_anti_silent_catch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_cdss_patterns_patterns_anti_skip_weight_validation_decision():
+    import capri_runtime.healthcare_cdss_patterns_patterns as m
+    r1 = m.healthcare_cdss_patterns_patterns_anti_skip_weight_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_cdss_patterns_patterns_anti_skip_weight_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

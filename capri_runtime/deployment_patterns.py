@@ -30,7 +30,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "DeploymentReview", "review_deployment_code",
     "format_review",
-]
+"deployment_patterns_rolling_deployment_decision", "deployment_patterns_blue_green_decision", "deployment_patterns_canary_decision", "deployment_patterns_docker_decision", "deployment_patterns_ci_cd_decision", "deployment_patterns_health_checks_decision", "deployment_patterns_rollback_strategy_decision", "deployment_patterns_anti_running_as_root_decision", "deployment_patterns_anti_latest_tags_decision", "deployment_patterns_anti_single_copy_layer_decision", "deployment_patterns_anti_dev_deps_in_prod_decision", "deployment_patterns_anti_secrets_in_image_decision", "deployment_patterns_anti_missing_healthcheck_decision", "deployment_patterns_anti_no_rollback_strategy_decision", "deployment_patterns_anti_backward_incompatible_rolling_decision", ]
 
 AREA_ROLLING = "rolling_deployment"
 AREA_BLUE_GREEN = "blue_green"
@@ -153,6 +153,202 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def deployment_patterns_rolling_deployment_decision(ok: bool) -> dict:
+    """Decide the rolling_deployment decision.
+
+    Grounded in the deployment_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rolling_deployment": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rolling_deployment": True, "reason": "Use rolling deployment for backward-compatible changes"}
+    return {"rolling_deployment": False, "reason": "the rolling_deployment idiom is not satisfied"}
+def deployment_patterns_blue_green_decision(ok: bool) -> dict:
+    """Decide the blue_green decision.
+
+    Grounded in the deployment_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"blue_green": bool, "reason": str}``.
+    """
+    if ok:
+        return {"blue_green": True, "reason": "Use blue-green for critical services needing instant rollback"}
+    return {"blue_green": False, "reason": "the blue_green idiom is not satisfied"}
+def deployment_patterns_canary_decision(ok: bool) -> dict:
+    """Decide the canary decision.
+
+    Grounded in the deployment_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"canary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"canary": True, "reason": "Use canary for high-traffic or risky changes with feature flags"}
+    return {"canary": False, "reason": "the canary idiom is not satisfied"}
+def deployment_patterns_docker_decision(ok: bool) -> dict:
+    """Decide the docker decision.
+
+    Grounded in the deployment_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"docker": bool, "reason": str}``.
+    """
+    if ok:
+        return {"docker": True, "reason": "Use multi-stage builds, specific tags, non-root user, and HEALTHCHECK"}
+    return {"docker": False, "reason": "the docker idiom is not satisfied"}
+def deployment_patterns_ci_cd_decision(ok: bool) -> dict:
+    """Decide the ci_cd decision.
+
+    Grounded in the deployment_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ci_cd": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ci_cd": True, "reason": "Run lint/typecheck/test, build image, deploy staging, smoke test, then prod"}
+    return {"ci_cd": False, "reason": "the ci_cd idiom is not satisfied"}
+def deployment_patterns_health_checks_decision(ok: bool) -> dict:
+    """Decide the health_checks decision.
+
+    Grounded in the deployment_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"health_checks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"health_checks": True, "reason": "Expose /health and configure liveness/readiness/startup probes"}
+    return {"health_checks": False, "reason": "the health_checks idiom is not satisfied"}
+def deployment_patterns_rollback_strategy_decision(ok: bool) -> dict:
+    """Decide the rollback_strategy decision.
+
+    Grounded in the deployment_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rollback_strategy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rollback_strategy": True, "reason": "Plan a rollback path (traffic switch or image revert) before release"}
+    return {"rollback_strategy": False, "reason": "the rollback_strategy idiom is not satisfied"}
+def deployment_patterns_anti_running_as_root_decision(clean: bool) -> dict:
+    """Decide the deployment_patterns anti-running_as_root decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: running containers as root"}
+    return {"clean": False, "reason": "anti-pattern present: running containers as root"}
+def deployment_patterns_anti_latest_tags_decision(clean: bool) -> dict:
+    """Decide the deployment_patterns anti-latest_tags decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using :latest base image tags"}
+    return {"clean": False, "reason": "anti-pattern present: using :latest base image tags"}
+def deployment_patterns_anti_single_copy_layer_decision(clean: bool) -> dict:
+    """Decide the deployment_patterns anti-single_copy_layer decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: copying the entire repo in one COPY layer"}
+    return {"clean": False, "reason": "anti-pattern present: copying the entire repo in one COPY layer"}
+def deployment_patterns_anti_dev_deps_in_prod_decision(clean: bool) -> dict:
+    """Decide the deployment_patterns anti-dev_deps_in_prod decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: installing dev dependencies in the production image"}
+    return {"clean": False, "reason": "anti-pattern present: installing dev dependencies in the production image"}
+def deployment_patterns_anti_secrets_in_image_decision(clean: bool) -> dict:
+    """Decide the deployment_patterns anti-secrets_in_image decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: storing secrets in the image via ENV/ARG"}
+    return {"clean": False, "reason": "anti-pattern present: storing secrets in the image via ENV/ARG"}
+def deployment_patterns_anti_missing_healthcheck_decision(clean: bool) -> dict:
+    """Decide the deployment_patterns anti-missing_healthcheck decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dockerfile without a HEALTHCHECK instruction"}
+    return {"clean": False, "reason": "anti-pattern present: Dockerfile without a HEALTHCHECK instruction"}
+def deployment_patterns_anti_no_rollback_strategy_decision(clean: bool) -> dict:
+    """Decide the deployment_patterns anti-no_rollback_strategy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: deploy flow without a rollback plan"}
+    return {"clean": False, "reason": "anti-pattern present: deploy flow without a rollback plan"}
+def deployment_patterns_anti_backward_incompatible_rolling_decision(clean: bool) -> dict:
+    """Decide the deployment_patterns anti-backward_incompatible_rolling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: rolling deploy with backward-incompatible changes"}
+    return {"clean": False, "reason": "anti-pattern present: rolling deploy with backward-incompatible changes"}
 
 
 @dataclass(frozen=True)

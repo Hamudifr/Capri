@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SwiftActorPersistenceReview", "review_swift_actor_persistence_code",
     "format_review",
-]
+"swift_actor_persistence_patterns_actor_repository_decision", "swift_actor_persistence_patterns_in_memory_cache_decision", "swift_actor_persistence_patterns_file_persistence_decision", "swift_actor_persistence_patterns_async_api_decision", "swift_actor_persistence_patterns_observable_viewmodel_decision", "swift_actor_persistence_patterns_sendable_boundary_decision", "swift_actor_persistence_patterns_anti_dispatch_queue_instead_decision", "swift_actor_persistence_patterns_anti_cache_exposed_decision", "swift_actor_persistence_patterns_anti_unvalidated_file_url_decision", "swift_actor_persistence_patterns_anti_forget_await_decision", "swift_actor_persistence_patterns_anti_nonisolated_bypass_decision", "swift_actor_persistence_patterns_anti_partial_write_decision", ]
 
 AREA_REPOSITORY = "actor_repository"
 AREA_CACHE = "in_memory_cache"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def swift_actor_persistence_patterns_actor_repository_decision(ok: bool) -> dict:
+    """Decide the actor_repository decision.
+
+    Grounded in the swift_actor_persistence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"actor_repository": bool, "reason": str}``.
+    """
+    if ok:
+        return {"actor_repository": True, "reason": "Build an actor repository with a minimal public API of domain operations"}
+    return {"actor_repository": False, "reason": "the actor_repository idiom is not satisfied"}
+def swift_actor_persistence_patterns_in_memory_cache_decision(ok: bool) -> dict:
+    """Decide the in_memory_cache decision.
+
+    Grounded in the swift_actor_persistence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"in_memory_cache": bool, "reason": str}``.
+    """
+    if ok:
+        return {"in_memory_cache": True, "reason": "Keep an in-memory cache keyed by ID behind the actor"}
+    return {"in_memory_cache": False, "reason": "the in_memory_cache idiom is not satisfied"}
+def swift_actor_persistence_patterns_file_persistence_decision(ok: bool) -> dict:
+    """Decide the file_persistence decision.
+
+    Grounded in the swift_actor_persistence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"file_persistence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"file_persistence": True, "reason": "Persist to file with atomic writes and synchronous init loading"}
+    return {"file_persistence": False, "reason": "the file_persistence idiom is not satisfied"}
+def swift_actor_persistence_patterns_async_api_decision(ok: bool) -> dict:
+    """Decide the async_api decision.
+
+    Grounded in the swift_actor_persistence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"async_api": bool, "reason": str}``.
+    """
+    if ok:
+        return {"async_api": True, "reason": "Expose an async API and make callers handle the await context"}
+    return {"async_api": False, "reason": "the async_api idiom is not satisfied"}
+def swift_actor_persistence_patterns_observable_viewmodel_decision(ok: bool) -> dict:
+    """Decide the observable_viewmodel decision.
+
+    Grounded in the swift_actor_persistence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"observable_viewmodel": bool, "reason": str}``.
+    """
+    if ok:
+        return {"observable_viewmodel": True, "reason": "Combine with @Observable ViewModels for reactive UI updates"}
+    return {"observable_viewmodel": False, "reason": "the observable_viewmodel idiom is not satisfied"}
+def swift_actor_persistence_patterns_sendable_boundary_decision(ok: bool) -> dict:
+    """Decide the sendable_boundary decision.
+
+    Grounded in the swift_actor_persistence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sendable_boundary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sendable_boundary": True, "reason": "Use Sendable types for every value crossing actor boundaries"}
+    return {"sendable_boundary": False, "reason": "the sendable_boundary idiom is not satisfied"}
+def swift_actor_persistence_patterns_anti_dispatch_queue_instead_decision(clean: bool) -> dict:
+    """Decide the swift_actor_persistence_patterns anti-dispatch_queue_instead decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: DispatchQueue or NSLock is used instead of actors for new Swift concurrency code"}
+    return {"clean": False, "reason": "anti-pattern present: DispatchQueue or NSLock is used instead of actors for new Swift concurrency code"}
+def swift_actor_persistence_patterns_anti_cache_exposed_decision(clean: bool) -> dict:
+    """Decide the swift_actor_persistence_patterns anti-cache_exposed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The internal cache dictionary is exposed to external callers"}
+    return {"clean": False, "reason": "anti-pattern present: The internal cache dictionary is exposed to external callers"}
+def swift_actor_persistence_patterns_anti_unvalidated_file_url_decision(clean: bool) -> dict:
+    """Decide the swift_actor_persistence_patterns anti-unvalidated_file_url decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The file URL or directory is configurable without validation"}
+    return {"clean": False, "reason": "anti-pattern present: The file URL or directory is configurable without validation"}
+def swift_actor_persistence_patterns_anti_forget_await_decision(clean: bool) -> dict:
+    """Decide the swift_actor_persistence_patterns anti-forget_await decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Actor method calls forget that callers must await and handle async context"}
+    return {"clean": False, "reason": "anti-pattern present: Actor method calls forget that callers must await and handle async context"}
+def swift_actor_persistence_patterns_anti_nonisolated_bypass_decision(clean: bool) -> dict:
+    """Decide the swift_actor_persistence_patterns anti-nonisolated_bypass decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: nonisolated is used to bypass actor isolation, defeating its purpose"}
+    return {"clean": False, "reason": "anti-pattern present: nonisolated is used to bypass actor isolation, defeating its purpose"}
+def swift_actor_persistence_patterns_anti_partial_write_decision(clean: bool) -> dict:
+    """Decide the swift_actor_persistence_patterns anti-partial_write decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: File writes are not atomic and can be corrupted by a mid-write crash"}
+    return {"clean": False, "reason": "anti-pattern present: File writes are not atomic and can be corrupted by a mid-write crash"}
 
 
 @dataclass(frozen=True)

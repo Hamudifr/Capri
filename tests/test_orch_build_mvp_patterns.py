@@ -106,3 +106,99 @@ def test_format_review_with_anti_patterns():
     review = review_orch_build_mvp_code("slices planned all views breadth first")
     text = format_review(review)
     assert "breadth_first_slices" in text
+
+
+def test_orch_build_mvp_patterns_spec_intake_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_spec_intake_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_spec_intake_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_vertical_slices_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_vertical_slices_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_vertical_slices_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_gan_harness_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_gan_harness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_gan_harness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_human_gates_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_human_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_human_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_feat_commits_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_feat_commits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_feat_commits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_eval_mode_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_eval_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_eval_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_anti_breadth_first_slices_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_anti_breadth_first_slices_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_anti_breadth_first_slices_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_anti_skipped_spec_read_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_anti_skipped_spec_read_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_anti_skipped_spec_read_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_anti_missing_gan_harness_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_anti_missing_gan_harness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_anti_missing_gan_harness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_anti_skipped_gate1_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_anti_skipped_gate1_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_anti_skipped_gate1_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_anti_bad_eval_mode_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_anti_bad_eval_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_anti_bad_eval_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_build_mvp_patterns_anti_commit_before_gate2_decision():
+    import capri_runtime.orch_build_mvp_patterns as m
+    r1 = m.orch_build_mvp_patterns_anti_commit_before_gate2_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_build_mvp_patterns_anti_commit_before_gate2_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

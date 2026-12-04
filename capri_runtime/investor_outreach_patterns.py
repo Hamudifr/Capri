@@ -15,7 +15,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "InvestorOutreachReview", "review_investor_outreach_code",
     "format_review",
-]
+"investor_outreach_patterns_personalization_decision", "investor_outreach_patterns_structure_decision", "investor_outreach_patterns_ask_discipline_decision", "investor_outreach_patterns_proof_points_decision", "investor_outreach_patterns_cadence_decision", "investor_outreach_patterns_voice_reuse_decision", "investor_outreach_patterns_anti_generic_copy_decision", "investor_outreach_patterns_anti_filler_praise_decision", "investor_outreach_patterns_anti_soft_ask_decision", "investor_outreach_patterns_anti_vague_proof_decision", "investor_outreach_patterns_anti_banned_phrases_decision", "investor_outreach_patterns_anti_any_investor_copy_decision", ]
 
 AREA_PERSONALIZATION = "personalization"
 AREA_STRUCTURE = "structure"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def investor_outreach_patterns_personalization_decision(ok: bool) -> dict:
+    """Decide the personalization decision.
+
+    Grounded in the investor_outreach_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"personalization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"personalization": True, "reason": "Reference the investor's portfolio, thesis, or mutual connection in every message"}
+    return {"personalization": False, "reason": "the personalization idiom is not satisfied"}
+def investor_outreach_patterns_structure_decision(ok: bool) -> dict:
+    """Decide the structure decision.
+
+    Grounded in the investor_outreach_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"structure": True, "reason": "Follow subject, opener, pitch, ask, sign-off order"}
+    return {"structure": False, "reason": "the structure idiom is not satisfied"}
+def investor_outreach_patterns_ask_discipline_decision(ok: bool) -> dict:
+    """Decide the ask_discipline decision.
+
+    Grounded in the investor_outreach_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ask_discipline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ask_discipline": True, "reason": "Make one concrete next step the only ask"}
+    return {"ask_discipline": False, "reason": "the ask_discipline idiom is not satisfied"}
+def investor_outreach_patterns_proof_points_decision(ok: bool) -> dict:
+    """Decide the proof_points decision.
+
+    Grounded in the investor_outreach_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"proof_points": bool, "reason": str}``.
+    """
+    if ok:
+        return {"proof_points": True, "reason": "Replace adjectives with a specific, verifiable proof point"}
+    return {"proof_points": False, "reason": "the proof_points idiom is not satisfied"}
+def investor_outreach_patterns_cadence_decision(ok: bool) -> dict:
+    """Decide the cadence decision.
+
+    Grounded in the investor_outreach_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cadence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cadence": True, "reason": "Follow up at day 0, 4-5, and 10-12, then stop nudging"}
+    return {"cadence": False, "reason": "the cadence idiom is not satisfied"}
+def investor_outreach_patterns_voice_reuse_decision(ok: bool) -> dict:
+    """Decide the voice_reuse decision.
+
+    Grounded in the investor_outreach_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"voice_reuse": bool, "reason": str}``.
+    """
+    if ok:
+        return {"voice_reuse": True, "reason": "Reuse the brand-voice VOICE PROFILE instead of a parallel voice system"}
+    return {"voice_reuse": False, "reason": "the voice_reuse idiom is not satisfied"}
+def investor_outreach_patterns_anti_generic_copy_decision(clean: bool) -> dict:
+    """Decide the investor_outreach_patterns anti-generic_copy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Generic copy is sent that could go to any investor"}
+    return {"clean": False, "reason": "anti-pattern present: Generic copy is sent that could go to any investor"}
+def investor_outreach_patterns_anti_filler_praise_decision(clean: bool) -> dict:
+    """Decide the investor_outreach_patterns anti-filler_praise decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Filler praise and vague adjectives stand in for proof"}
+    return {"clean": False, "reason": "anti-pattern present: Filler praise and vague adjectives stand in for proof"}
+def investor_outreach_patterns_anti_soft_ask_decision(clean: bool) -> dict:
+    """Decide the investor_outreach_patterns anti-soft_ask decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The ask is soft or vague instead of one explicit next step"}
+    return {"clean": False, "reason": "anti-pattern present: The ask is soft or vague instead of one explicit next step"}
+def investor_outreach_patterns_anti_vague_proof_decision(clean: bool) -> dict:
+    """Decide the investor_outreach_patterns anti-vague_proof decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Proof points are vague instead of concrete and verifiable"}
+    return {"clean": False, "reason": "anti-pattern present: Proof points are vague instead of concrete and verifiable"}
+def investor_outreach_patterns_anti_banned_phrases_decision(clean: bool) -> dict:
+    """Decide the investor_outreach_patterns anti-banned_phrases decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Banned phrases like 'excited to share' survive in the draft"}
+    return {"clean": False, "reason": "anti-pattern present: Banned phrases like 'excited to share' survive in the draft"}
+def investor_outreach_patterns_anti_any_investor_copy_decision(clean: bool) -> dict:
+    """Decide the investor_outreach_patterns anti-any_investor_copy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Messages are sent without verifying investor fit"}
+    return {"clean": False, "reason": "anti-pattern present: Messages are sent without verifying investor fit"}
 
 
 @dataclass(frozen=True)

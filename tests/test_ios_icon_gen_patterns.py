@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_ios_icon_gen_patterns_source_selection_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_source_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_source_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_style_match_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_style_match_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_style_match_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_icon_search_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_icon_search_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_icon_search_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_generation_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_generation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_generation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_verification_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_integration_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_anti_style_unchecked_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_anti_style_unchecked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_anti_style_unchecked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_anti_default_colors_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_anti_default_colors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_anti_default_colors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_anti_wrong_sizes_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_anti_wrong_sizes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_anti_wrong_sizes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_anti_verification_skipped_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_anti_verification_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_anti_verification_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_anti_search_skipped_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_anti_search_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_anti_search_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ios_icon_gen_patterns_anti_output_misplaced_decision():
+    import capri_runtime.ios_icon_gen_patterns as m
+    r1 = m.ios_icon_gen_patterns_anti_output_misplaced_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ios_icon_gen_patterns_anti_output_misplaced_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

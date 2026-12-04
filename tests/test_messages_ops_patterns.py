@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_messages_ops_code("message report with no source")
     text = format_review(review)
     assert "no_source" in text
+
+
+def test_messages_ops_patterns_live_search_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_live_search_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_live_search_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_source_evidence_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_source_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_source_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_retrieve_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_retrieve_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_retrieve_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_resolve_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_resolve_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_resolve_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_fresh_retrieval_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_fresh_retrieval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_fresh_retrieval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_attribution_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_attribution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_attribution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_anti_guessed_content_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_anti_guessed_content_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_anti_guessed_content_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_anti_no_source_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_anti_no_source_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_anti_no_source_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_anti_stale_capture_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_anti_stale_capture_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_anti_stale_capture_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_anti_auto_reply_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_anti_auto_reply_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_anti_auto_reply_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_anti_snippet_only_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_anti_snippet_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_anti_snippet_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_anti_missing_dedup_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_anti_missing_dedup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_anti_missing_dedup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_anti_missing_resolution_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_anti_missing_resolution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_anti_missing_resolution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_messages_ops_patterns_anti_no_update_decision():
+    import capri_runtime.messages_ops_patterns as m
+    r1 = m.messages_ops_patterns_anti_no_update_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.messages_ops_patterns_anti_no_update_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -149,3 +149,99 @@ class TestFormatReview:
     def test_anti_patterns_listed(self):
         text = format_review(review_swiftui_code("final class M: ObservableObject {}"))
         assert "legacy_wrappers" in text
+
+
+def test_swiftui_patterns_state_management_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_state_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_state_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_view_composition_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_view_composition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_view_composition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_navigation_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_navigation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_navigation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_performance_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_previews_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_previews_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_previews_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_environment_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_environment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_environment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_anti_legacy_wrappers_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_anti_legacy_wrappers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_anti_legacy_wrappers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_anti_async_in_body_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_anti_async_in_body_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_anti_async_in_body_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_anti_viewmodel_as_state_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_anti_viewmodel_as_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_anti_viewmodel_as_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_anti_anyview_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_anti_anyview_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_anti_anyview_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_anti_ignore_sendable_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_anti_ignore_sendable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_anti_ignore_sendable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_area_classify_decision():
+    import capri_runtime.swiftui_patterns as m
+    r1 = m.swiftui_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

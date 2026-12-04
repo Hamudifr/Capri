@@ -187,16 +187,16 @@ def memory_operation_decision(goal: str) -> str:
     """
     g = str(goal or "").strip().lower()
     if any(k in g for k in ("delete", "remove", "forget")):
-        return "delete"
+        return {"memory_operation": "delete", "reason": "Decide the Mem0 memory operation for a goal."}
     if any(k in g for k in ("update", "revise", "edit", "modify")):
-        return "update"
+        return {"memory_operation": "update", "reason": "Decide the Mem0 memory operation for a goal."}
     if any(k in g for k in ("get", "fetch", "by id", "lookup id")):
-        return "get"
+        return {"memory_operation": "get", "reason": "Decide the Mem0 memory operation for a goal."}
     if any(k in g for k in ("search", "retrieve", "query", "look up", "find")):
-        return "search"
+        return {"memory_operation": "search", "reason": "Decide the Mem0 memory operation for a goal."}
     if any(k in g for k in ("add", "store", "save", "remember", "insert")):
-        return "add"
-    return "add"
+        return {"memory_operation": "add", "reason": "Decide the Mem0 memory operation for a goal."}
+    return {"memory_operation": "add", "reason": "Decide the Mem0 memory operation for a goal."}
 
 
 def extraction_strategy_decision(content: str) -> str:
@@ -215,8 +215,8 @@ def extraction_strategy_decision(content: str) -> str:
     """
     c = str(content or "").strip().lower()
     if any(k in c for k in ("overwrite", "replace", "update the memory", "delete the old", "set instead of add")):
-        return "overwrite"
-    return "additive"
+        return {"extraction_strategy": "overwrite", "reason": "Decide the Mem0 extraction strategy for content."}
+    return {"extraction_strategy": "additive", "reason": "Decide the Mem0 extraction strategy for content."}
 
 
 def entity_linking_decision(content: str) -> Dict[str, object]:
@@ -259,7 +259,7 @@ def retrieval_signal_decision(query: str) -> List[str]:
     signals: List[str] = ["semantic", "bm25"]
     if any(k in q for k in ("who", "entity", "person", "organization", "product", "which user", "which agent")):
         signals.append("entity")
-    return signals
+    return {"retrieval_signal": signals, "reason": "Decide the Mem0 retrieval signals for a query."}
 
 
 def temporal_ranking_decision(query: str) -> Dict[str, object]:
@@ -298,14 +298,14 @@ def memory_level_decision(scope: str) -> str:
     """
     s = str(scope or "").strip().lower()
     if not s or s in ("global", "shared", "all", "none"):
-        return "unscoped"
+        return {"memory_level": "unscoped", "reason": "Decide the Mem0 memory level for a scope."}
     if any(k in s for k in ("session", "conversation", "chat", "turn")):
-        return "session"
+        return {"memory_level": "session", "reason": "Decide the Mem0 memory level for a scope."}
     if any(k in s for k in ("agent", "bot", "assistant", "runtime")):
-        return "agent"
+        return {"memory_level": "agent", "reason": "Decide the Mem0 memory level for a scope."}
     if any(k in s for k in ("user", "customer", "person", "profile")):
-        return "user"
-    return "user"
+        return {"memory_level": "user", "reason": "Decide the Mem0 memory level for a scope."}
+    return {"memory_level": "user", "reason": "Decide the Mem0 memory level for a scope."}
 
 
 def update_strategy_decision(strategy: str) -> Dict[str, object]:
@@ -500,10 +500,10 @@ def add_scope_decision(scope: str) -> str:
     """
     s = str(scope or "").strip().lower()
     if "session" in s:
-        return "session"
+        return {"add_scope": "session", "reason": "Decide the Mem0 add-scope decision."}
     if "user" in s:
-        return "user"
-    return "global"
+        return {"add_scope": "user", "reason": "Decide the Mem0 add-scope decision."}
+    return {"add_scope": "global", "reason": "Decide the Mem0 add-scope decision."}
 
 
 def memory_get_decision(retrieved: bool) -> Dict[str, object]:
@@ -538,7 +538,7 @@ def memory_type_decision(memory_type: str) -> str:
         The lowercased memory type, or ``general`` if unspecified.
     """
     t = str(memory_type or "").strip().lower()
-    return t if t else "general"
+    return {"memory_type": t if t else "general", "reason": "Decide the Mem0 memory-type decision."}
 
 
 def history_record_decision(recorded: bool) -> Dict[str, object]:

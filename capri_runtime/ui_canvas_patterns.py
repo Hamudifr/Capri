@@ -16,7 +16,7 @@ __all__ = [
     "AREA_FINISH", "AREA_LOOPBACK",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "UiCanvasReview", "review_ui_canvas_code", "format_review",
-]
+"ui_canvas_patterns_mockup_write_decision", "ui_canvas_patterns_open_listen_decision", "ui_canvas_patterns_handle_feedback_decision", "ui_canvas_patterns_apply_edits_decision", "ui_canvas_patterns_finish_port_decision", "ui_canvas_patterns_loopback_rules_decision", "ui_canvas_patterns_anti_real_app_url_opened_decision", "ui_canvas_patterns_anti_framework_build_mockup_decision", "ui_canvas_patterns_anti_pending_edits_doubled_decision", "ui_canvas_patterns_anti_polling_loop_decision", "ui_canvas_patterns_anti_chat_left_unanswered_decision", "ui_canvas_patterns_anti_edited_artifacts_committed_decision", ]
 
 AREA_MOCKUP = "mockup_write"
 AREA_OPEN = "open_listen"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def ui_canvas_patterns_mockup_write_decision(ok: bool) -> dict:
+    """Decide the mockup_write decision.
+
+    Grounded in the ui_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mockup_write": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mockup_write": True, "reason": "Write one self-contained HTML mockup with the project's real tokens and states"}
+    return {"mockup_write": False, "reason": "the mockup_write idiom is not satisfied"}
+def ui_canvas_patterns_open_listen_decision(ok: bool) -> dict:
+    """Decide the open_listen decision.
+
+    Grounded in the ui_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"open_listen": bool, "reason": str}``.
+    """
+    if ok:
+        return {"open_listen": True, "reason": "Open the file with a viewport and run the await loop in the background"}
+    return {"open_listen": False, "reason": "the open_listen idiom is not satisfied"}
+def ui_canvas_patterns_handle_feedback_decision(ok: bool) -> dict:
+    """Decide the handle_feedback decision.
+
+    Grounded in the ui_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"handle_feedback": bool, "reason": str}``.
+    """
+    if ok:
+        return {"handle_feedback": True, "reason": "Answer chat requests in the canvas and acknowledge each batch by feedback ID"}
+    return {"handle_feedback": False, "reason": "the handle_feedback idiom is not satisfied"}
+def ui_canvas_patterns_apply_edits_decision(ok: bool) -> dict:
+    """Decide the apply_edits decision.
+
+    Grounded in the ui_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"apply_edits": bool, "reason": str}``.
+    """
+    if ok:
+        return {"apply_edits": True, "reason": "Apply hand edits only from edits or finish payloads, never from chat pending edits"}
+    return {"apply_edits": False, "reason": "the apply_edits idiom is not satisfied"}
+def ui_canvas_patterns_finish_port_decision(ok: bool) -> dict:
+    """Decide the finish_port decision.
+
+    Grounded in the ui_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"finish_port": bool, "reason": str}``.
+    """
+    if ok:
+        return {"finish_port": True, "reason": "Diff the export against the mockup and reproduce the look in the real component"}
+    return {"finish_port": False, "reason": "the finish_port idiom is not satisfied"}
+def ui_canvas_patterns_loopback_rules_decision(ok: bool) -> dict:
+    """Decide the loopback_rules decision.
+
+    Grounded in the ui_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"loopback_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"loopback_rules": True, "reason": "Serve local files only, keep the server loopback-only, and never commit previews"}
+    return {"loopback_rules": False, "reason": "the loopback_rules idiom is not satisfied"}
+def ui_canvas_patterns_anti_real_app_url_opened_decision(clean: bool) -> dict:
+    """Decide the ui_canvas_patterns anti-real_app_url_opened decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The real app's URL is opened instead of a local mockup"}
+    return {"clean": False, "reason": "anti-pattern present: The real app's URL is opened instead of a local mockup"}
+def ui_canvas_patterns_anti_framework_build_mockup_decision(clean: bool) -> dict:
+    """Decide the ui_canvas_patterns anti-framework_build_mockup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The mockup is built with a framework build step instead of plain HTML"}
+    return {"clean": False, "reason": "anti-pattern present: The mockup is built with a framework build step instead of plain HTML"}
+def ui_canvas_patterns_anti_pending_edits_doubled_decision(clean: bool) -> dict:
+    """Decide the ui_canvas_patterns anti-pending_edits_doubled decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pending edits from a chat item are applied by the agent, doubling the canvas edits"}
+    return {"clean": False, "reason": "anti-pattern present: Pending edits from a chat item are applied by the agent, doubling the canvas edits"}
+def ui_canvas_patterns_anti_polling_loop_decision(clean: bool) -> dict:
+    """Decide the ui_canvas_patterns anti-polling_loop decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The await is polled in a loop with a timeout instead of left running"}
+    return {"clean": False, "reason": "anti-pattern present: The await is polled in a loop with a timeout instead of left running"}
+def ui_canvas_patterns_anti_chat_left_unanswered_decision(clean: bool) -> dict:
+    """Decide the ui_canvas_patterns anti-chat_left_unanswered decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A chat request is left unanswered while the human watches the preview"}
+    return {"clean": False, "reason": "anti-pattern present: A chat request is left unanswered while the human watches the preview"}
+def ui_canvas_patterns_anti_edited_artifacts_committed_decision(clean: bool) -> dict:
+    """Decide the ui_canvas_patterns anti-edited_artifacts_committed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Exported .edited.html or .edits.json preview artifacts are committed"}
+    return {"clean": False, "reason": "anti-pattern present: Exported .edited.html or .edits.json preview artifacts are committed"}
 
 
 @dataclass(frozen=True)

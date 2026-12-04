@@ -36,7 +36,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PytorchReview", "review_pytorch_code", "format_review",
-]
+"pytorch_patterns_device_management_decision", "pytorch_patterns_reproducibility_decision", "pytorch_patterns_model_architecture_decision", "pytorch_patterns_training_loop_decision", "pytorch_patterns_data_pipeline_decision", "pytorch_patterns_checkpointing_decision", "pytorch_patterns_performance_optimization_decision", "pytorch_patterns_anti_hardcoded_device_decision", "pytorch_patterns_anti_missing_eval_mode_decision", "pytorch_patterns_anti_inplace_ops_break_autograd_decision", "pytorch_patterns_anti_moving_model_in_loop_decision", "pytorch_patterns_anti_item_before_backward_decision", "pytorch_patterns_anti_saving_entire_model_decision", ]
 
 AREA_DEVICE = "device_management"
 AREA_REPRO = "reproducibility"
@@ -156,6 +156,178 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def pytorch_patterns_device_management_decision(ok: bool) -> dict:
+    """Decide the device_management decision.
+
+    Grounded in the pytorch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"device_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"device_management": True, "reason": "Write device-agnostic code with torch.device and .to(device)"}
+    return {"device_management": False, "reason": "the device_management idiom is not satisfied"}
+def pytorch_patterns_reproducibility_decision(ok: bool) -> dict:
+    """Decide the reproducibility decision.
+
+    Grounded in the pytorch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reproducibility": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reproducibility": True, "reason": "Set all seeds and deterministic backends for reproducibility"}
+    return {"reproducibility": False, "reason": "the reproducibility idiom is not satisfied"}
+def pytorch_patterns_model_architecture_decision(ok: bool) -> dict:
+    """Decide the model_architecture decision.
+
+    Grounded in the pytorch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"model_architecture": bool, "reason": str}``.
+    """
+    if ok:
+        return {"model_architecture": True, "reason": "Structure nn.Module cleanly with explicit weight initialization"}
+    return {"model_architecture": False, "reason": "the model_architecture idiom is not satisfied"}
+def pytorch_patterns_training_loop_decision(ok: bool) -> dict:
+    """Decide the training_loop decision.
+
+    Grounded in the pytorch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"training_loop": bool, "reason": str}``.
+    """
+    if ok:
+        return {"training_loop": True, "reason": "Use model.train()/eval(), zero_grad(set_to_none=True), and gradient clipping"}
+    return {"training_loop": False, "reason": "the training_loop idiom is not satisfied"}
+def pytorch_patterns_data_pipeline_decision(ok: bool) -> dict:
+    """Decide the data_pipeline decision.
+
+    Grounded in the pytorch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_pipeline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_pipeline": True, "reason": "Build Datasets and DataLoaders with num_workers, pin_memory, and collate_fn"}
+    return {"data_pipeline": False, "reason": "the data_pipeline idiom is not satisfied"}
+def pytorch_patterns_checkpointing_decision(ok: bool) -> dict:
+    """Decide the checkpointing decision.
+
+    Grounded in the pytorch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"checkpointing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"checkpointing": True, "reason": "Save and load full state_dict checkpoints with weights_only=True"}
+    return {"checkpointing": False, "reason": "the checkpointing idiom is not satisfied"}
+def pytorch_patterns_performance_optimization_decision(ok: bool) -> dict:
+    """Decide the performance_optimization decision.
+
+    Grounded in the pytorch_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance_optimization": True, "reason": "Optimize with mixed precision, gradient checkpointing, and torch.compile"}
+    return {"performance_optimization": False, "reason": "the performance_optimization idiom is not satisfied"}
+def pytorch_patterns_anti_hardcoded_device_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns anti-hardcoded_device decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded .cuda() instead of device-agnostic .to(device)"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded .cuda() instead of device-agnostic .to(device)"}
+def pytorch_patterns_anti_missing_eval_mode_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns anti-missing_eval_mode decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: validation without model.eval() (dropout/BN active)"}
+    return {"clean": False, "reason": "anti-pattern present: validation without model.eval() (dropout/BN active)"}
+def pytorch_patterns_anti_inplace_ops_break_autograd_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns anti-inplace_ops_break_autograd decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: in-place operations that can break the autograd graph"}
+    return {"clean": False, "reason": "anti-pattern present: in-place operations that can break the autograd graph"}
+def pytorch_patterns_anti_moving_model_in_loop_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns anti-moving_model_in_loop decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: moving the model to device inside the training loop"}
+    return {"clean": False, "reason": "anti-pattern present: moving the model to device inside the training loop"}
+def pytorch_patterns_anti_item_before_backward_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns anti-item_before_backward decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: calling .item() on the loss before backward"}
+    return {"clean": False, "reason": "anti-pattern present: calling .item() on the loss before backward"}
+def pytorch_patterns_anti_saving_entire_model_decision(clean: bool) -> dict:
+    """Decide the pytorch_patterns anti-saving_entire_model decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: torch.save(model, ...) instead of saving state_dict"}
+    return {"clean": False, "reason": "anti-pattern present: torch.save(model, ...) instead of saving state_dict"}
 
 
 @dataclass(frozen=True)

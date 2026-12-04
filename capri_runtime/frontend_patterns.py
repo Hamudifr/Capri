@@ -36,7 +36,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FrontendReview", "review_frontend_code", "format_review",
-]
+"frontend_patterns_component_patterns_decision", "frontend_patterns_custom_hooks_decision", "frontend_patterns_state_management_decision", "frontend_patterns_performance_decision", "frontend_patterns_forms_decision", "frontend_patterns_error_boundary_decision", "frontend_patterns_animation_decision", "frontend_patterns_accessibility_decision", "frontend_patterns_anti_derived_state_in_effect_decision", "frontend_patterns_anti_inline_refetch_decision", "frontend_patterns_anti_unjustified_memo_decision", "frontend_patterns_anti_index_key_decision", "frontend_patterns_anti_in_place_sort_decision", "frontend_patterns_anti_uncontrolled_input_decision", ]
 
 AREA_COMPONENTS = "component_patterns"
 AREA_HOOKS = "custom_hooks"
@@ -152,6 +152,192 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def frontend_patterns_component_patterns_decision(ok: bool) -> dict:
+    """Decide the component_patterns decision.
+
+    Grounded in the frontend_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"component_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"component_patterns": True, "reason": "Compose with children, compound components, or render props instead of inheritance"}
+    return {"component_patterns": False, "reason": "the component_patterns idiom is not satisfied"}
+def frontend_patterns_custom_hooks_decision(ok: bool) -> dict:
+    """Decide the custom_hooks decision.
+
+    Grounded in the frontend_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"custom_hooks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"custom_hooks": True, "reason": "Keep custom hooks referentially stable; keep the latest fetcher/options in refs to avoid refetch loops"}
+    return {"custom_hooks": False, "reason": "the custom_hooks idiom is not satisfied"}
+def frontend_patterns_state_management_decision(ok: bool) -> dict:
+    """Decide the state_management decision.
+
+    Grounded in the frontend_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"state_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"state_management": True, "reason": "Use useState for local state, useReducer for complex state, Context + reducer for shared state"}
+    return {"state_management": False, "reason": "the state_management idiom is not satisfied"}
+def frontend_patterns_performance_decision(ok: bool) -> dict:
+    """Decide the performance decision.
+
+    Grounded in the frontend_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance": True, "reason": "Memoize only when profiled, split code with lazy + Suspense, virtualize long lists"}
+    return {"performance": False, "reason": "the performance idiom is not satisfied"}
+def frontend_patterns_forms_decision(ok: bool) -> dict:
+    """Decide the forms decision.
+
+    Grounded in the frontend_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"forms": bool, "reason": str}``.
+    """
+    if ok:
+        return {"forms": True, "reason": "Use controlled inputs with validation; prefer Zod schemas for form validation"}
+    return {"forms": False, "reason": "the forms idiom is not satisfied"}
+def frontend_patterns_error_boundary_decision(ok: bool) -> dict:
+    """Decide the error_boundary decision.
+
+    Grounded in the frontend_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_boundary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_boundary": True, "reason": "Wrap components in an error boundary with getDerivedStateFromError and componentDidCatch"}
+    return {"error_boundary": False, "reason": "the error_boundary idiom is not satisfied"}
+def frontend_patterns_animation_decision(ok: bool) -> dict:
+    """Decide the animation decision.
+
+    Grounded in the frontend_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"animation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"animation": True, "reason": "Use Framer Motion with AnimatePresence for enter/exit animations"}
+    return {"animation": False, "reason": "the animation idiom is not satisfied"}
+def frontend_patterns_accessibility_decision(ok: bool) -> dict:
+    """Decide the accessibility decision.
+
+    Grounded in the frontend_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"accessibility": bool, "reason": str}``.
+    """
+    if ok:
+        return {"accessibility": True, "reason": "Implement keyboard navigation, manage focus, and use semantic ARIA roles"}
+    return {"accessibility": False, "reason": "the accessibility idiom is not satisfied"}
+def frontend_patterns_anti_derived_state_in_effect_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns anti-derived_state_in_effect decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: derived state computed in useEffect instead of during render"}
+    return {"clean": False, "reason": "anti-pattern present: derived state computed in useEffect instead of during render"}
+def frontend_patterns_anti_inline_refetch_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns anti-inline_refetch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: inline fetcher/options not kept in refs, causing refetch to re-run each render"}
+    return {"clean": False, "reason": "anti-pattern present: inline fetcher/options not kept in refs, causing refetch to re-run each render"}
+def frontend_patterns_anti_unjustified_memo_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns anti-unjustified_memo decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: memoization without a profiled justification"}
+    return {"clean": False, "reason": "anti-pattern present: memoization without a profiled justification"}
+def frontend_patterns_anti_index_key_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns anti-index_key decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: list key set to an index instead of a stable id"}
+    return {"clean": False, "reason": "anti-pattern present: list key set to an index instead of a stable id"}
+def frontend_patterns_anti_in_place_sort_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns anti-in_place_sort decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Array.prototype.sort mutating the source array in place"}
+    return {"clean": False, "reason": "anti-pattern present: Array.prototype.sort mutating the source array in place"}
+def frontend_patterns_anti_uncontrolled_input_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns anti-uncontrolled_input decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: uncontrolled form input without value/onChange"}
+    return {"clean": False, "reason": "anti-pattern present: uncontrolled form input without value/onChange"}
 
 
 @dataclass(frozen=True)

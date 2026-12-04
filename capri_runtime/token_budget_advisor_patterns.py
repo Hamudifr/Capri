@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TokenBudgetAdvisorReview", "review_token_budget_advisor_code", "format_review",
-]
+"token_budget_advisor_patterns_input_estimation_decision", "token_budget_advisor_patterns_depth_options_decision", "token_budget_advisor_patterns_response_levels_decision", "token_budget_advisor_patterns_shortcut_detection_decision", "token_budget_advisor_patterns_precision_disclaimer_decision", "token_budget_advisor_patterns_activation_triggers_decision", "token_budget_advisor_patterns_anti_no_estimate_decision", "token_budget_advisor_patterns_anti_one_option_decision", "token_budget_advisor_patterns_anti_depth_ignored_decision", "token_budget_advisor_patterns_anti_question_repeated_decision", "token_budget_advisor_patterns_anti_disclaimer_omitted_decision", "token_budget_advisor_patterns_anti_false_trigger_decision", ]
 
 AREA_ESTIMATE = "input_estimation"
 AREA_OPTIONS = "depth_options"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def token_budget_advisor_patterns_input_estimation_decision(ok: bool) -> dict:
+    """Decide the input_estimation decision.
+
+    Grounded in the token_budget_advisor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"input_estimation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"input_estimation": True, "reason": "Estimate the input tokens, type, complexity, and language heuristically"}
+    return {"input_estimation": False, "reason": "the input_estimation idiom is not satisfied"}
+def token_budget_advisor_patterns_depth_options_decision(ok: bool) -> dict:
+    """Decide the depth_options decision.
+
+    Grounded in the token_budget_advisor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"depth_options": bool, "reason": str}``.
+    """
+    if ok:
+        return {"depth_options": True, "reason": "Present the four depth options with their token estimates before answering"}
+    return {"depth_options": False, "reason": "the depth_options idiom is not satisfied"}
+def token_budget_advisor_patterns_response_levels_decision(ok: bool) -> dict:
+    """Decide the response_levels decision.
+
+    Grounded in the token_budget_advisor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"response_levels": bool, "reason": str}``.
+    """
+    if ok:
+        return {"response_levels": True, "reason": "Respond at the chosen depth level including only what that level promises"}
+    return {"response_levels": False, "reason": "the response_levels idiom is not satisfied"}
+def token_budget_advisor_patterns_shortcut_detection_decision(ok: bool) -> dict:
+    """Decide the shortcut_detection decision.
+
+    Grounded in the token_budget_advisor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"shortcut_detection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"shortcut_detection": True, "reason": "Skip the depth question when the user already signals a level"}
+    return {"shortcut_detection": False, "reason": "the shortcut_detection idiom is not satisfied"}
+def token_budget_advisor_patterns_precision_disclaimer_decision(ok: bool) -> dict:
+    """Decide the precision_disclaimer decision.
+
+    Grounded in the token_budget_advisor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"precision_disclaimer": bool, "reason": str}``.
+    """
+    if ok:
+        return {"precision_disclaimer": True, "reason": "Show the heuristic accuracy disclaimer with the variance"}
+    return {"precision_disclaimer": False, "reason": "the precision_disclaimer idiom is not satisfied"}
+def token_budget_advisor_patterns_activation_triggers_decision(ok: bool) -> dict:
+    """Decide the activation_triggers decision.
+
+    Grounded in the token_budget_advisor_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"activation_triggers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"activation_triggers": True, "reason": "Activate on depth and token-budget requests and stay quiet on normal questions"}
+    return {"activation_triggers": False, "reason": "the activation_triggers idiom is not satisfied"}
+def token_budget_advisor_patterns_anti_no_estimate_decision(clean: bool) -> dict:
+    """Decide the token_budget_advisor_patterns anti-no_estimate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Depth options without a token estimate"}
+    return {"clean": False, "reason": "anti-pattern present: Depth options without a token estimate"}
+def token_budget_advisor_patterns_anti_one_option_decision(clean: bool) -> dict:
+    """Decide the token_budget_advisor_patterns anti-one_option decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Only one depth level offered"}
+    return {"clean": False, "reason": "anti-pattern present: Only one depth level offered"}
+def token_budget_advisor_patterns_anti_depth_ignored_decision(clean: bool) -> dict:
+    """Decide the token_budget_advisor_patterns anti-depth_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Chosen depth level ignored"}
+    return {"clean": False, "reason": "anti-pattern present: Chosen depth level ignored"}
+def token_budget_advisor_patterns_anti_question_repeated_decision(clean: bool) -> dict:
+    """Decide the token_budget_advisor_patterns anti-question_repeated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Depth question asked after a signal"}
+    return {"clean": False, "reason": "anti-pattern present: Depth question asked after a signal"}
+def token_budget_advisor_patterns_anti_disclaimer_omitted_decision(clean: bool) -> dict:
+    """Decide the token_budget_advisor_patterns anti-disclaimer_omitted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accuracy disclaimer omitted"}
+    return {"clean": False, "reason": "anti-pattern present: Accuracy disclaimer omitted"}
+def token_budget_advisor_patterns_anti_false_trigger_decision(clean: bool) -> dict:
+    """Decide the token_budget_advisor_patterns anti-false_trigger decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Advisor triggers on a normal question"}
+    return {"clean": False, "reason": "anti-pattern present: Advisor triggers on a normal question"}
 
 
 @dataclass(frozen=True)

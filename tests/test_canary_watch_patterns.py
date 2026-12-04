@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['deploy results reported without comparing to a baseline', 'console errors ignored during the post-deploy check', 'static asset failures ignored during the watch', 'sse stream heartbeats ignored during the watch', 'performance regressions ignored during the watch', 'the watch loop runs without a duration bound'])
     review = m.review_canary_watch_code(code)
     assert set(review.anti_patterns) == {'perf_regression_ignored', 'sse_heartbeat_ignored', 'no_baseline_compare', 'asset_status_ignored', 'watch_never_stops', 'silent_console_errors'}
+
+
+def test_canary_watch_patterns_http_status_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_http_status_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_http_status_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_console_errors_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_console_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_console_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_network_health_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_network_health_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_network_health_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_performance_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_static_assets_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_static_assets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_static_assets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_sse_heartbeat_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_sse_heartbeat_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_sse_heartbeat_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_anti_no_baseline_compare_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_anti_no_baseline_compare_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_anti_no_baseline_compare_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_anti_silent_console_errors_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_anti_silent_console_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_anti_silent_console_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_anti_asset_status_ignored_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_anti_asset_status_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_anti_asset_status_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_anti_sse_heartbeat_ignored_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_anti_sse_heartbeat_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_anti_sse_heartbeat_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_anti_perf_regression_ignored_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_anti_perf_regression_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_anti_perf_regression_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_canary_watch_patterns_anti_watch_never_stops_decision():
+    import capri_runtime.canary_watch_patterns as m
+    r1 = m.canary_watch_patterns_anti_watch_never_stops_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.canary_watch_patterns_anti_watch_never_stops_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

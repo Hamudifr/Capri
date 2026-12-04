@@ -293,3 +293,123 @@ class TestFormatReview:
         review = LaravelReview(area=AREA_CACHING, anti_patterns=(), idiom="cache read-heavy endpoints")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_laravel_patterns_project_structure_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_project_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_project_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_routing_controllers_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_routing_controllers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_routing_controllers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_eloquent_models_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_eloquent_models_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_eloquent_models_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_service_actions_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_service_actions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_service_actions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_validation_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_api_resources_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_api_resources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_api_resources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_queues_events_jobs_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_queues_events_jobs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_queues_events_jobs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_caching_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_anti_logic_in_controller_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_anti_logic_in_controller_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_anti_logic_in_controller_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_anti_missing_eager_loading_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_anti_missing_eager_loading_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_anti_missing_eager_loading_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_anti_missing_transactional_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_anti_missing_transactional_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_anti_missing_transactional_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_anti_missing_validation_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_anti_missing_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_anti_missing_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_anti_missing_cache_invalidation_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_anti_missing_cache_invalidation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_anti_missing_cache_invalidation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_anti_hardcoded_secret_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_anti_hardcoded_secret_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_anti_hardcoded_secret_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_anti_missing_authorization_decision():
+    import capri_runtime.laravel_patterns as m
+    r1 = m.laravel_patterns_anti_missing_authorization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_anti_missing_authorization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

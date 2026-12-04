@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CustomerBillingOpsReview", "review_customer_billing_ops_code", "format_review",
-]
+"customer_billing_ops_patterns_customer_identity_decision", "customer_billing_ops_patterns_issue_classification_decision", "customer_billing_ops_patterns_safest_action_decision", "customer_billing_ops_patterns_portal_first_decision", "customer_billing_ops_patterns_product_gaps_decision", "customer_billing_ops_patterns_operator_handoff_decision", "customer_billing_ops_patterns_anti_blind_refund_decision", "customer_billing_ops_patterns_anti_issue_not_classified_decision", "customer_billing_ops_patterns_anti_pii_exposed_decision", "customer_billing_ops_patterns_anti_portal_skipped_custom_decision", "customer_billing_ops_patterns_anti_product_gap_not_called_out_decision", "customer_billing_ops_patterns_anti_followup_omitted_decision", ]
 
 AREA_IDENTITY = "customer_identity"
 AREA_CLASSIFY = "issue_classification"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def customer_billing_ops_patterns_customer_identity_decision(ok: bool) -> dict:
+    """Decide the customer_identity decision.
+
+    Grounded in the customer_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"customer_identity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"customer_identity": True, "reason": "Resolve the customer from the strongest identifier available"}
+    return {"customer_identity": False, "reason": "the customer_identity idiom is not satisfied"}
+def customer_billing_ops_patterns_issue_classification_decision(ok: bool) -> dict:
+    """Decide the issue_classification decision.
+
+    Grounded in the customer_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"issue_classification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"issue_classification": True, "reason": "Classify the issue into a bucket before acting"}
+    return {"issue_classification": False, "reason": "the issue_classification idiom is not satisfied"}
+def customer_billing_ops_patterns_safest_action_decision(ok: bool) -> dict:
+    """Decide the safest_action decision.
+
+    Grounded in the customer_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"safest_action": bool, "reason": str}``.
+    """
+    if ok:
+        return {"safest_action": True, "reason": "Take the safest reversible action first"}
+    return {"safest_action": False, "reason": "the safest_action idiom is not satisfied"}
+def customer_billing_ops_patterns_portal_first_decision(ok: bool) -> dict:
+    """Decide the portal_first decision.
+
+    Grounded in the customer_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"portal_first": bool, "reason": str}``.
+    """
+    if ok:
+        return {"portal_first": True, "reason": "Prefer the hosted billing portal over custom code"}
+    return {"portal_first": False, "reason": "the portal_first idiom is not satisfied"}
+def customer_billing_ops_patterns_product_gaps_decision(ok: bool) -> dict:
+    """Decide the product_gaps decision.
+
+    Grounded in the customer_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"product_gaps": bool, "reason": str}``.
+    """
+    if ok:
+        return {"product_gaps": True, "reason": "Call out operator-side product gaps explicitly"}
+    return {"product_gaps": False, "reason": "the product_gaps idiom is not satisfied"}
+def customer_billing_ops_patterns_operator_handoff_decision(ok: bool) -> dict:
+    """Decide the operator_handoff decision.
+
+    Grounded in the customer_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"operator_handoff": bool, "reason": str}``.
+    """
+    if ok:
+        return {"operator_handoff": True, "reason": "End with a complete operator handoff"}
+    return {"operator_handoff": False, "reason": "the operator_handoff idiom is not satisfied"}
+def customer_billing_ops_patterns_anti_blind_refund_decision(clean: bool) -> dict:
+    """Decide the customer_billing_ops_patterns anti-blind_refund decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Refunding blindly before classifying the issue"}
+    return {"clean": False, "reason": "anti-pattern present: Refunding blindly before classifying the issue"}
+def customer_billing_ops_patterns_anti_issue_not_classified_decision(clean: bool) -> dict:
+    """Decide the customer_billing_ops_patterns anti-issue_not_classified decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Acting on a billing case without classifying it first"}
+    return {"clean": False, "reason": "anti-pattern present: Acting on a billing case without classifying it first"}
+def customer_billing_ops_patterns_anti_pii_exposed_decision(clean: bool) -> dict:
+    """Decide the customer_billing_ops_patterns anti-pii_exposed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Exposing secret keys, full card details, or unnecessary customer PII"}
+    return {"clean": False, "reason": "anti-pattern present: Exposing secret keys, full card details, or unnecessary customer PII"}
+def customer_billing_ops_patterns_anti_portal_skipped_custom_decision(clean: bool) -> dict:
+    """Decide the customer_billing_ops_patterns anti-portal_skipped_custom decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Building custom account-management code instead of using the billing portal"}
+    return {"clean": False, "reason": "anti-pattern present: Building custom account-management code instead of using the billing portal"}
+def customer_billing_ops_patterns_anti_product_gap_not_called_out_decision(clean: bool) -> dict:
+    """Decide the customer_billing_ops_patterns anti-product_gap_not_called_out decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Not calling out operator-side product gaps that caused the pain"}
+    return {"clean": False, "reason": "anti-pattern present: Not calling out operator-side product gaps that caused the pain"}
+def customer_billing_ops_patterns_anti_followup_omitted_decision(clean: bool) -> dict:
+    """Decide the customer_billing_ops_patterns anti-followup_omitted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting the customer follow-up from the operator handoff"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting the customer follow-up from the operator handoff"}
 
 
 @dataclass(frozen=True)

@@ -17,7 +17,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MakeInterfacesFeelBetterReview", "review_make_interfaces_feel_better_code",
     "format_review",
-]
+"make_interfaces_feel_better_patterns_radius_alignment_decision", "make_interfaces_feel_better_patterns_optical_alignment_decision", "make_interfaces_feel_better_patterns_shadows_borders_decision", "make_interfaces_feel_better_patterns_text_wrapping_decision", "make_interfaces_feel_better_patterns_motion_design_decision", "make_interfaces_feel_better_patterns_hit_areas_decision", "make_interfaces_feel_better_patterns_anti_transition_all_decision", "make_interfaces_feel_better_patterns_anti_will_change_all_decision", "make_interfaces_feel_better_patterns_anti_radius_mismatch_decision", "make_interfaces_feel_better_patterns_anti_tabular_nums_missing_decision", "make_interfaces_feel_better_patterns_anti_hit_area_small_decision", "make_interfaces_feel_better_patterns_anti_outline_tinted_decision", ]
 
 AREA_RADIUS = "radius_alignment"
 AREA_ALIGNMENT = "optical_alignment"
@@ -125,6 +125,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def make_interfaces_feel_better_patterns_radius_alignment_decision(ok: bool) -> dict:
+    """Decide the radius_alignment decision.
+
+    Grounded in the make_interfaces_feel_better_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"radius_alignment": bool, "reason": str}``.
+    """
+    if ok:
+        return {"radius_alignment": True, "reason": "Make the outer radius the inner radius plus padding for nested surfaces"}
+    return {"radius_alignment": False, "reason": "the radius_alignment idiom is not satisfied"}
+def make_interfaces_feel_better_patterns_optical_alignment_decision(ok: bool) -> dict:
+    """Decide the optical_alignment decision.
+
+    Grounded in the make_interfaces_feel_better_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"optical_alignment": bool, "reason": str}``.
+    """
+    if ok:
+        return {"optical_alignment": True, "reason": "Fix the SVG or adjust margins for optical centering of asymmetric icons"}
+    return {"optical_alignment": False, "reason": "the optical_alignment idiom is not satisfied"}
+def make_interfaces_feel_better_patterns_shadows_borders_decision(ok: bool) -> dict:
+    """Decide the shadows_borders decision.
+
+    Grounded in the make_interfaces_feel_better_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"shadows_borders": bool, "reason": str}``.
+    """
+    if ok:
+        return {"shadows_borders": True, "reason": "Use borders for separation and layered shadows for depth"}
+    return {"shadows_borders": False, "reason": "the shadows_borders idiom is not satisfied"}
+def make_interfaces_feel_better_patterns_text_wrapping_decision(ok: bool) -> dict:
+    """Decide the text_wrapping decision.
+
+    Grounded in the make_interfaces_feel_better_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"text_wrapping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"text_wrapping": True, "reason": "Balance headings, pretty-wrap body text, and use tabular numerals for numbers"}
+    return {"text_wrapping": False, "reason": "the text_wrapping idiom is not satisfied"}
+def make_interfaces_feel_better_patterns_motion_design_decision(ok: bool) -> dict:
+    """Decide the motion_design decision.
+
+    Grounded in the make_interfaces_feel_better_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"motion_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"motion_design": True, "reason": "Transitions for state changes, keyframes only for staged one-shot sequences"}
+    return {"motion_design": False, "reason": "the motion_design idiom is not satisfied"}
+def make_interfaces_feel_better_patterns_hit_areas_decision(ok: bool) -> dict:
+    """Decide the hit_areas decision.
+
+    Grounded in the make_interfaces_feel_better_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hit_areas": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hit_areas": True, "reason": "Expand small controls to at least a 40x40px hit area without overlap"}
+    return {"hit_areas": False, "reason": "the hit_areas idiom is not satisfied"}
+def make_interfaces_feel_better_patterns_anti_transition_all_decision(clean: bool) -> dict:
+    """Decide the make_interfaces_feel_better_patterns anti-transition_all decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: `transition: all` is used instead of explicit transition properties"}
+    return {"clean": False, "reason": "anti-pattern present: `transition: all` is used instead of explicit transition properties"}
+def make_interfaces_feel_better_patterns_anti_will_change_all_decision(clean: bool) -> dict:
+    """Decide the make_interfaces_feel_better_patterns anti-will_change_all decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: `will-change: all` is used instead of compositor-friendly properties"}
+    return {"clean": False, "reason": "anti-pattern present: `will-change: all` is used instead of compositor-friendly properties"}
+def make_interfaces_feel_better_patterns_anti_radius_mismatch_decision(clean: bool) -> dict:
+    """Decide the make_interfaces_feel_better_patterns anti-radius_mismatch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Nested rounded elements share the same radius instead of accounting for padding"}
+    return {"clean": False, "reason": "anti-pattern present: Nested rounded elements share the same radius instead of accounting for padding"}
+def make_interfaces_feel_better_patterns_anti_tabular_nums_missing_decision(clean: bool) -> dict:
+    """Decide the make_interfaces_feel_better_patterns anti-tabular_nums_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dynamic numbers shift because tabular numerals are not used"}
+    return {"clean": False, "reason": "anti-pattern present: Dynamic numbers shift because tabular numerals are not used"}
+def make_interfaces_feel_better_patterns_anti_hit_area_small_decision(clean: bool) -> dict:
+    """Decide the make_interfaces_feel_better_patterns anti-hit_area_small decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Interactive controls have hit areas below 40x40px"}
+    return {"clean": False, "reason": "anti-pattern present: Interactive controls have hit areas below 40x40px"}
+def make_interfaces_feel_better_patterns_anti_outline_tinted_decision(clean: bool) -> dict:
+    """Decide the make_interfaces_feel_better_patterns anti-outline_tinted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Image outlines are tinted with the brand palette instead of neutral alpha"}
+    return {"clean": False, "reason": "anti-pattern present: Image outlines are tinted with the brand palette instead of neutral alpha"}
 
 
 @dataclass(frozen=True)

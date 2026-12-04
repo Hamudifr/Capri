@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DmuxWorkflowsReview", "review_dmux_workflows_code", "format_review",
-]
+"dmux_workflows_patterns_pane_planning_decision", "dmux_workflows_patterns_worktree_isolation_decision", "dmux_workflows_patterns_merge_strategy_decision", "dmux_workflows_patterns_task_boundaries_decision", "dmux_workflows_patterns_resource_budget_decision", "dmux_workflows_patterns_harness_selection_decision", "dmux_workflows_patterns_anti_dependent_parallel_decision", "dmux_workflows_patterns_anti_no_worktree_decision", "dmux_workflows_patterns_anti_blind_merge_decision", "dmux_workflows_patterns_anti_too_many_panes_decision", "dmux_workflows_patterns_anti_unclear_boundaries_decision", "dmux_workflows_patterns_anti_stale_pane_decision", ]
 
 AREA_PANE_PLAN = "pane_planning"
 AREA_WORKTREE = "worktree_isolation"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def dmux_workflows_patterns_pane_planning_decision(ok: bool) -> dict:
+    """Decide the pane_planning decision.
+
+    Grounded in the dmux_workflows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pane_planning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pane_planning": True, "reason": "Plan independent tasks per pane and merge findings into the implementer's context"}
+    return {"pane_planning": False, "reason": "the pane_planning idiom is not satisfied"}
+def dmux_workflows_patterns_worktree_isolation_decision(ok: bool) -> dict:
+    """Decide the worktree_isolation decision.
+
+    Grounded in the dmux_workflows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"worktree_isolation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"worktree_isolation": True, "reason": "Isolate conflicting work in git worktrees and merge branches when done"}
+    return {"worktree_isolation": False, "reason": "the worktree_isolation idiom is not satisfied"}
+def dmux_workflows_patterns_merge_strategy_decision(ok: bool) -> dict:
+    """Decide the merge_strategy decision.
+
+    Grounded in the dmux_workflows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"merge_strategy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"merge_strategy": True, "reason": "Review each pane's output before merging it back"}
+    return {"merge_strategy": False, "reason": "the merge_strategy idiom is not satisfied"}
+def dmux_workflows_patterns_task_boundaries_decision(ok: bool) -> dict:
+    """Decide the task_boundaries decision.
+
+    Grounded in the dmux_workflows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"task_boundaries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"task_boundaries": True, "reason": "Give each pane a distinct file or concern boundary"}
+    return {"task_boundaries": False, "reason": "the task_boundaries idiom is not satisfied"}
+def dmux_workflows_patterns_resource_budget_decision(ok: bool) -> dict:
+    """Decide the resource_budget decision.
+
+    Grounded in the dmux_workflows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resource_budget": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resource_budget": True, "reason": "Cap parallel panes at 5-6 and reduce tokens when usage climbs"}
+    return {"resource_budget": False, "reason": "the resource_budget idiom is not satisfied"}
+def dmux_workflows_patterns_harness_selection_decision(ok: bool) -> dict:
+    """Decide the harness_selection decision.
+
+    Grounded in the dmux_workflows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"harness_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"harness_selection": True, "reason": "Pick the harness per task and mix them deliberately for different strengths"}
+    return {"harness_selection": False, "reason": "the harness_selection idiom is not satisfied"}
+def dmux_workflows_patterns_anti_dependent_parallel_decision(clean: bool) -> dict:
+    """Decide the dmux_workflows_patterns anti-dependent_parallel decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Parallelizing tasks that depend on each other's output"}
+    return {"clean": False, "reason": "anti-pattern present: Parallelizing tasks that depend on each other's output"}
+def dmux_workflows_patterns_anti_no_worktree_decision(clean: bool) -> dict:
+    """Decide the dmux_workflows_patterns anti-no_worktree decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running conflict-prone work without git worktree isolation"}
+    return {"clean": False, "reason": "anti-pattern present: Running conflict-prone work without git worktree isolation"}
+def dmux_workflows_patterns_anti_blind_merge_decision(clean: bool) -> dict:
+    """Decide the dmux_workflows_patterns anti-blind_merge decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Merging pane output back without reviewing it first"}
+    return {"clean": False, "reason": "anti-pattern present: Merging pane output back without reviewing it first"}
+def dmux_workflows_patterns_anti_too_many_panes_decision(clean: bool) -> dict:
+    """Decide the dmux_workflows_patterns anti-too_many_panes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running more than 5-6 parallel panes, exhausting tokens and budget"}
+    return {"clean": False, "reason": "anti-pattern present: Running more than 5-6 parallel panes, exhausting tokens and budget"}
+def dmux_workflows_patterns_anti_unclear_boundaries_decision(clean: bool) -> dict:
+    """Decide the dmux_workflows_patterns anti-unclear_boundaries decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Assigning panes overlapping file ownership or unclear boundaries"}
+    return {"clean": False, "reason": "anti-pattern present: Assigning panes overlapping file ownership or unclear boundaries"}
+def dmux_workflows_patterns_anti_stale_pane_decision(clean: bool) -> dict:
+    """Decide the dmux_workflows_patterns anti-stale_pane decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Acting on stale pane output instead of re-reading the pane"}
+    return {"clean": False, "reason": "anti-pattern present: Acting on stale pane output instead of re-reading the pane"}
 
 
 @dataclass(frozen=True)

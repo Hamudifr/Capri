@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "KotlinKtorPatternsReview", "review_kotlin_ktor_patterns_code", "format_review",
-]
+"kotlin_ktor_patterns_patterns_routing_dsl_decision", "kotlin_ktor_patterns_patterns_plugins_decision", "kotlin_ktor_patterns_patterns_authentication_decision", "kotlin_ktor_patterns_patterns_dependency_injection_decision", "kotlin_ktor_patterns_patterns_serialization_decision", "kotlin_ktor_patterns_patterns_testing_decision", "kotlin_ktor_patterns_patterns_anti_blocking_in_routing_decision", "kotlin_ktor_patterns_patterns_anti_missing_serialization_decision", "kotlin_ktor_patterns_patterns_anti_plugin_bloat_decision", "kotlin_ktor_patterns_patterns_anti_auth_bypass_decision", "kotlin_ktor_patterns_patterns_anti_di_leaks_decision", "kotlin_ktor_patterns_patterns_anti_missing_test_app_decision", ]
 
 AREA_ROUTING = "routing_dsl"
 AREA_PLUGINS = "plugins"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def kotlin_ktor_patterns_patterns_routing_dsl_decision(ok: bool) -> dict:
+    """Decide the routing_dsl decision.
+
+    Grounded in the kotlin_ktor_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"routing_dsl": bool, "reason": str}``.
+    """
+    if ok:
+        return {"routing_dsl": True, "reason": "Define routes using the routing DSL with nesting"}
+    return {"routing_dsl": False, "reason": "the routing_dsl idiom is not satisfied"}
+def kotlin_ktor_patterns_patterns_plugins_decision(ok: bool) -> dict:
+    """Decide the plugins decision.
+
+    Grounded in the kotlin_ktor_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"plugins": bool, "reason": str}``.
+    """
+    if ok:
+        return {"plugins": True, "reason": "Configure server plugins for lifecycle and behavior"}
+    return {"plugins": False, "reason": "the plugins idiom is not satisfied"}
+def kotlin_ktor_patterns_patterns_authentication_decision(ok: bool) -> dict:
+    """Decide the authentication decision.
+
+    Grounded in the kotlin_ktor_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authentication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authentication": True, "reason": "Implement authentication with auth plugins and principals"}
+    return {"authentication": False, "reason": "the authentication idiom is not satisfied"}
+def kotlin_ktor_patterns_patterns_dependency_injection_decision(ok: bool) -> dict:
+    """Decide the dependency_injection decision.
+
+    Grounded in the kotlin_ktor_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_injection": True, "reason": "Inject dependencies through Koin modules and scopes"}
+    return {"dependency_injection": False, "reason": "the dependency_injection idiom is not satisfied"}
+def kotlin_ktor_patterns_patterns_serialization_decision(ok: bool) -> dict:
+    """Decide the serialization decision.
+
+    Grounded in the kotlin_ktor_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"serialization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"serialization": True, "reason": "Use kotlinx.serialization for DTOs and JSON"}
+    return {"serialization": False, "reason": "the serialization idiom is not satisfied"}
+def kotlin_ktor_patterns_patterns_testing_decision(ok: bool) -> dict:
+    """Decide the testing decision.
+
+    Grounded in the kotlin_ktor_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testing": True, "reason": "Test with testApplication and mock clients"}
+    return {"testing": False, "reason": "the testing idiom is not satisfied"}
+def kotlin_ktor_patterns_patterns_anti_blocking_in_routing_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns_patterns anti-blocking_in_routing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Blocking calls in routing handlers"}
+    return {"clean": False, "reason": "anti-pattern present: Blocking calls in routing handlers"}
+def kotlin_ktor_patterns_patterns_anti_missing_serialization_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns_patterns anti-missing_serialization decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No typed serialization for DTOs"}
+    return {"clean": False, "reason": "anti-pattern present: No typed serialization for DTOs"}
+def kotlin_ktor_patterns_patterns_anti_plugin_bloat_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns_patterns anti-plugin_bloat decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Excessive plugins without purpose"}
+    return {"clean": False, "reason": "anti-pattern present: Excessive plugins without purpose"}
+def kotlin_ktor_patterns_patterns_anti_auth_bypass_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns_patterns anti-auth_bypass decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Authentication bypass in routes"}
+    return {"clean": False, "reason": "anti-pattern present: Authentication bypass in routes"}
+def kotlin_ktor_patterns_patterns_anti_di_leaks_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns_patterns anti-di_leaks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dependency injection scope leaks"}
+    return {"clean": False, "reason": "anti-pattern present: Dependency injection scope leaks"}
+def kotlin_ktor_patterns_patterns_anti_missing_test_app_decision(clean: bool) -> dict:
+    """Decide the kotlin_ktor_patterns_patterns anti-missing_test_app decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No testApplication for routing tests"}
+    return {"clean": False, "reason": "anti-pattern present: No testApplication for routing tests"}
 
 
 @dataclass(frozen=True)

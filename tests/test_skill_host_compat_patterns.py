@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_skill_host_compat_code("copy and deploy without validation")
     text = format_review(review)
     assert "copy_without_validation" in text
+
+
+def test_skill_host_compat_patterns_frontmatter_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_frontmatter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_frontmatter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_field_semantics_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_field_semantics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_field_semantics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_field_types_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_field_types_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_field_types_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_host_rules_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_host_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_host_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_validation_gate_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_validation_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_validation_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_host_matrix_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_host_matrix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_host_matrix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_anti_no_fm_check_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_anti_no_fm_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_anti_no_fm_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_anti_missing_name_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_anti_missing_name_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_anti_missing_name_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_anti_missing_description_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_anti_missing_description_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_anti_missing_description_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_anti_bad_field_types_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_anti_bad_field_types_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_anti_bad_field_types_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_anti_unsupported_fields_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_anti_unsupported_fields_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_anti_unsupported_fields_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_anti_no_host_rules_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_anti_no_host_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_anti_no_host_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_anti_copy_without_validation_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_anti_copy_without_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_anti_copy_without_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_host_compat_patterns_anti_stale_host_matrix_decision():
+    import capri_runtime.skill_host_compat_patterns as m
+    r1 = m.skill_host_compat_patterns_anti_stale_host_matrix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_host_compat_patterns_anti_stale_host_matrix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Perl Security Review' in text
     assert review.area in text
     assert 'permissive_untaint' in text
+
+
+def test_perl_security_patterns_taint_mode_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_taint_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_taint_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_input_validation_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_input_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_input_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_safe_regex_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_safe_regex_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_safe_regex_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_safe_file_ops_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_safe_file_ops_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_safe_file_ops_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_safe_process_exec_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_safe_process_exec_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_safe_process_exec_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_safe_sql_output_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_safe_sql_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_safe_sql_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_anti_permissive_untaint_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_anti_permissive_untaint_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_anti_permissive_untaint_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_anti_blocklist_validation_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_anti_blocklist_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_anti_blocklist_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_anti_regex_backtracking_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_anti_regex_backtracking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_anti_regex_backtracking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_anti_shell_interpolation_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_anti_shell_interpolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_anti_shell_interpolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_anti_string_interpolated_sql_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_anti_string_interpolated_sql_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_anti_string_interpolated_sql_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_security_patterns_anti_unescaped_output_decision():
+    import capri_runtime.perl_security_patterns as m
+    r1 = m.perl_security_patterns_anti_unescaped_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_security_patterns_anti_unescaped_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_dashboard_builder_code("dashboard with a generic title and wrong period")
     text = format_review(review)
     assert "generic_title" in text
+
+
+def test_dashboard_builder_patterns_operator_questions_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_operator_questions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_operator_questions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_data_sources_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_data_sources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_data_sources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_panel_layout_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_panel_layout_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_panel_layout_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_calculations_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_calculations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_calculations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_self_describing_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_self_describing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_self_describing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_data_freshness_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_data_freshness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_data_freshness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_anti_hardcoded_numbers_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_anti_hardcoded_numbers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_anti_hardcoded_numbers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_anti_missing_source_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_anti_missing_source_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_anti_missing_source_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_anti_magic_numbers_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_anti_magic_numbers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_anti_magic_numbers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_anti_raw_code_block_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_anti_raw_code_block_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_anti_raw_code_block_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_anti_generic_title_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_anti_generic_title_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_anti_generic_title_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_anti_wrong_period_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_anti_wrong_period_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_anti_wrong_period_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_anti_stale_data_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_anti_stale_data_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_anti_stale_data_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dashboard_builder_patterns_anti_no_self_description_decision():
+    import capri_runtime.dashboard_builder_patterns as m
+    r1 = m.dashboard_builder_patterns_anti_no_self_description_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dashboard_builder_patterns_anti_no_self_description_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

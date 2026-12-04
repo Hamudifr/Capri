@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "K8sReview", "review_k8s_code", "format_review",
-]
+"kubernetes_patterns_workloads_decision", "kubernetes_patterns_probes_decision", "kubernetes_patterns_resource_management_decision", "kubernetes_patterns_rbac_decision", "kubernetes_patterns_config_secrets_decision", "kubernetes_patterns_autoscaling_decision", "kubernetes_patterns_debugging_decision", "kubernetes_patterns_anti_latest_tag_decision", "kubernetes_patterns_anti_running_as_root_decision", "kubernetes_patterns_anti_no_resource_limits_decision", "kubernetes_patterns_anti_plaintext_secrets_configmap_decision", "kubernetes_patterns_anti_cluster_admin_app_decision", "kubernetes_patterns_anti_pdb_min_available_zero_decision", "kubernetes_patterns_anti_job_restart_always_decision", ]
 
 AREA_WORKLOADS = "workloads"
 AREA_PROBES = "probes"
@@ -160,6 +160,190 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def kubernetes_patterns_workloads_decision(ok: bool) -> dict:
+    """Decide the workloads decision.
+
+    Grounded in the kubernetes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"workloads": bool, "reason": str}``.
+    """
+    if ok:
+        return {"workloads": True, "reason": "Use a RollingUpdate strategy with maxUnavailable 0, pinned immutable images, and restartPolicy OnFailure for Jobs"}
+    return {"workloads": False, "reason": "the workloads idiom is not satisfied"}
+def kubernetes_patterns_probes_decision(ok: bool) -> dict:
+    """Decide the probes decision.
+
+    Grounded in the kubernetes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"probes": bool, "reason": str}``.
+    """
+    if ok:
+        return {"probes": True, "reason": "Use a startupProbe for slow starts, then liveness (restart) and readiness (endpoints) probes with threshold \u00d7 periodSeconds math"}
+    return {"probes": False, "reason": "the probes idiom is not satisfied"}
+def kubernetes_patterns_resource_management_decision(ok: bool) -> dict:
+    """Decide the resource_management decision.
+
+    Grounded in the kubernetes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resource_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resource_management": True, "reason": "Set requests and limits on every container, sizing limits 2-4x requests for web APIs"}
+    return {"resource_management": False, "reason": "the resource_management idiom is not satisfied"}
+def kubernetes_patterns_rbac_decision(ok: bool) -> dict:
+    """Decide the rbac decision.
+
+    Grounded in the kubernetes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rbac": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rbac": True, "reason": "Use a dedicated ServiceAccount per app, automountServiceAccountToken false unless the API is needed, and grant least privilege"}
+    return {"rbac": False, "reason": "the rbac idiom is not satisfied"}
+def kubernetes_patterns_config_secrets_decision(ok: bool) -> dict:
+    """Decide the config_secrets decision.
+
+    Grounded in the kubernetes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"config_secrets": bool, "reason": str}``.
+    """
+    if ok:
+        return {"config_secrets": True, "reason": "Put non-sensitive config in ConfigMaps and sensitive data in Secrets via Sealed Secrets or an external secrets operator"}
+    return {"config_secrets": False, "reason": "the config_secrets idiom is not satisfied"}
+def kubernetes_patterns_autoscaling_decision(ok: bool) -> dict:
+    """Decide the autoscaling decision.
+
+    Grounded in the kubernetes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"autoscaling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"autoscaling": True, "reason": "Configure HPA with minReplicas 2+ and a PDB with minAvailable to protect against node drain"}
+    return {"autoscaling": False, "reason": "the autoscaling idiom is not satisfied"}
+def kubernetes_patterns_debugging_decision(ok: bool) -> dict:
+    """Decide the debugging decision.
+
+    Grounded in the kubernetes_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"debugging": bool, "reason": str}``.
+    """
+    if ok:
+        return {"debugging": True, "reason": "Diagnose with describe, logs --previous, get events, and dry-run before rolling back"}
+    return {"debugging": False, "reason": "the debugging idiom is not satisfied"}
+def kubernetes_patterns_anti_latest_tag_decision(clean: bool) -> dict:
+    """Decide the kubernetes_patterns anti-latest_tag decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using the :latest image tag (non-deterministic deployments)"}
+    return {"clean": False, "reason": "anti-pattern present: using the :latest image tag (non-deterministic deployments)"}
+def kubernetes_patterns_anti_running_as_root_decision(clean: bool) -> dict:
+    """Decide the kubernetes_patterns anti-running_as_root decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: running containers as root (empty securityContext)"}
+    return {"clean": False, "reason": "anti-pattern present: running containers as root (empty securityContext)"}
+def kubernetes_patterns_anti_no_resource_limits_decision(clean: bool) -> dict:
+    """Decide the kubernetes_patterns anti-no_resource_limits decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: no resource requests/limits on containers"}
+    return {"clean": False, "reason": "anti-pattern present: no resource requests/limits on containers"}
+def kubernetes_patterns_anti_plaintext_secrets_configmap_decision(clean: bool) -> dict:
+    """Decide the kubernetes_patterns anti-plaintext_secrets_configmap decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: storing plaintext secrets in ConfigMaps"}
+    return {"clean": False, "reason": "anti-pattern present: storing plaintext secrets in ConfigMaps"}
+def kubernetes_patterns_anti_cluster_admin_app_decision(clean: bool) -> dict:
+    """Decide the kubernetes_patterns anti-cluster_admin_app decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ClusterAdmin grant to an application ServiceAccount"}
+    return {"clean": False, "reason": "anti-pattern present: ClusterAdmin grant to an application ServiceAccount"}
+def kubernetes_patterns_anti_pdb_min_available_zero_decision(clean: bool) -> dict:
+    """Decide the kubernetes_patterns anti-pdb_min_available_zero decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PDB with minAvailable: 0 (defeats the purpose)"}
+    return {"clean": False, "reason": "anti-pattern present: PDB with minAvailable: 0 (defeats the purpose)"}
+def kubernetes_patterns_anti_job_restart_always_decision(clean: bool) -> dict:
+    """Decide the kubernetes_patterns anti-job_restart_always decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: restartPolicy: Always in a Job (infinite restart loop)"}
+    return {"clean": False, "reason": "anti-pattern present: restartPolicy: Always in a Job (infinite restart loop)"}
 
 
 @dataclass(frozen=True)

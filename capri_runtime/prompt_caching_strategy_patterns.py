@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PromptCachingStrategyReview", "review_prompt_caching_strategy_code", "format_review",
-]
+"prompt_caching_strategy_patterns_stable_prefix_decision", "prompt_caching_strategy_patterns_provider_limits_decision", "prompt_caching_strategy_patterns_cost_impact_measurement_decision", "prompt_caching_strategy_patterns_cache_invalidation_decision", "prompt_caching_strategy_patterns_budget_guidance_decision", "prompt_caching_strategy_patterns_thinking_and_cache_order_decision", "prompt_caching_strategy_patterns_anti_dynamic_prefix_decision", "prompt_caching_strategy_patterns_anti_unstable_prefix_decision", "prompt_caching_strategy_patterns_anti_ignore_provider_limits_decision", "prompt_caching_strategy_patterns_anti_cache_no_measurement_decision", "prompt_caching_strategy_patterns_anti_static_thinking_decision", "prompt_caching_strategy_patterns_anti_no_budget_guidance_decision", ]
 
 AREA_PREFIX = "stable_prefix"
 AREA_PROVIDER = "provider_limits"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def prompt_caching_strategy_patterns_stable_prefix_decision(ok: bool) -> dict:
+    """Decide the stable_prefix decision.
+
+    Grounded in the prompt_caching_strategy_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"stable_prefix": bool, "reason": str}``.
+    """
+    if ok:
+        return {"stable_prefix": True, "reason": "Order the prompt so stable facts and rules precede unstable content"}
+    return {"stable_prefix": False, "reason": "the stable_prefix idiom is not satisfied"}
+def prompt_caching_strategy_patterns_provider_limits_decision(ok: bool) -> dict:
+    """Decide the provider_limits decision.
+
+    Grounded in the prompt_caching_strategy_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"provider_limits": bool, "reason": str}``.
+    """
+    if ok:
+        return {"provider_limits": True, "reason": "Account for provider min cache size, TTL, and write costs"}
+    return {"provider_limits": False, "reason": "the provider_limits idiom is not satisfied"}
+def prompt_caching_strategy_patterns_cost_impact_measurement_decision(ok: bool) -> dict:
+    """Decide the cost_impact_measurement decision.
+
+    Grounded in the prompt_caching_strategy_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cost_impact_measurement": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cost_impact_measurement": True, "reason": "Measure cached and uncached usage before and after changes"}
+    return {"cost_impact_measurement": False, "reason": "the cost_impact_measurement idiom is not satisfied"}
+def prompt_caching_strategy_patterns_cache_invalidation_decision(ok: bool) -> dict:
+    """Decide the cache_invalidation decision.
+
+    Grounded in the prompt_caching_strategy_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cache_invalidation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cache_invalidation": True, "reason": "Treat system-prompt and runtime changes as cache breakers"}
+    return {"cache_invalidation": False, "reason": "the cache_invalidation idiom is not satisfied"}
+def prompt_caching_strategy_patterns_budget_guidance_decision(ok: bool) -> dict:
+    """Decide the budget_guidance decision.
+
+    Grounded in the prompt_caching_strategy_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"budget_guidance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"budget_guidance": True, "reason": "Recommend cache settings from usage and projected spend"}
+    return {"budget_guidance": False, "reason": "the budget_guidance idiom is not satisfied"}
+def prompt_caching_strategy_patterns_thinking_and_cache_order_decision(ok: bool) -> dict:
+    """Decide the thinking_and_cache_order decision.
+
+    Grounded in the prompt_caching_strategy_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"thinking_and_cache_order": bool, "reason": str}``.
+    """
+    if ok:
+        return {"thinking_and_cache_order": True, "reason": "Account for provider thinking before assuming cache ordering"}
+    return {"thinking_and_cache_order": False, "reason": "the thinking_and_cache_order idiom is not satisfied"}
+def prompt_caching_strategy_patterns_anti_dynamic_prefix_decision(clean: bool) -> dict:
+    """Decide the prompt_caching_strategy_patterns anti-dynamic_prefix decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Designing a cache prefix around dynamic content"}
+    return {"clean": False, "reason": "anti-pattern present: Designing a cache prefix around dynamic content"}
+def prompt_caching_strategy_patterns_anti_unstable_prefix_decision(clean: bool) -> dict:
+    """Decide the prompt_caching_strategy_patterns anti-unstable_prefix decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using an unstable prefix without a stable ordering"}
+    return {"clean": False, "reason": "anti-pattern present: Using an unstable prefix without a stable ordering"}
+def prompt_caching_strategy_patterns_anti_ignore_provider_limits_decision(clean: bool) -> dict:
+    """Decide the prompt_caching_strategy_patterns anti-ignore_provider_limits decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring provider min-cache, TTL, or write limits"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring provider min-cache, TTL, or write limits"}
+def prompt_caching_strategy_patterns_anti_cache_no_measurement_decision(clean: bool) -> dict:
+    """Decide the prompt_caching_strategy_patterns anti-cache_no_measurement decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Caching without measuring cost impact"}
+    return {"clean": False, "reason": "anti-pattern present: Caching without measuring cost impact"}
+def prompt_caching_strategy_patterns_anti_static_thinking_decision(clean: bool) -> dict:
+    """Decide the prompt_caching_strategy_patterns anti-static_thinking decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treating provider thinking as statically cache-matchable"}
+    return {"clean": False, "reason": "anti-pattern present: Treating provider thinking as statically cache-matchable"}
+def prompt_caching_strategy_patterns_anti_no_budget_guidance_decision(clean: bool) -> dict:
+    """Decide the prompt_caching_strategy_patterns anti-no_budget_guidance decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting budget guidance for cache settings"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting budget guidance for cache settings"}
 
 
 @dataclass(frozen=True)

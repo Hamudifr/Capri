@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['blocking calls used in routing handlers', 'dtos serialized without kotlinx.serialization or typed config', 'excessive plugins registered without clear purpose', 'routes accessible without authentication enforcement', 'dependency injection scopes leaking across requests', 'routing tested without testApplication setup'])
     review = m.review_kotlin_ktor_patterns_code(code)
     assert set(review.anti_patterns) == {'auth_bypass', 'missing_serialization', 'plugin_bloat', 'di_leaks', 'missing_test_app', 'blocking_in_routing'}
+
+
+def test_kotlin_ktor_patterns_patterns_routing_dsl_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_routing_dsl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_routing_dsl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_plugins_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_plugins_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_plugins_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_authentication_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_authentication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_authentication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_dependency_injection_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_dependency_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_dependency_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_serialization_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_serialization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_serialization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_testing_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_anti_blocking_in_routing_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_anti_blocking_in_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_anti_blocking_in_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_anti_missing_serialization_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_anti_missing_serialization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_anti_missing_serialization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_anti_plugin_bloat_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_anti_plugin_bloat_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_anti_plugin_bloat_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_anti_auth_bypass_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_anti_auth_bypass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_anti_auth_bypass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_anti_di_leaks_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_anti_di_leaks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_anti_di_leaks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_ktor_patterns_patterns_anti_missing_test_app_decision():
+    import capri_runtime.kotlin_ktor_patterns_patterns as m
+    r1 = m.kotlin_ktor_patterns_patterns_anti_missing_test_app_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_ktor_patterns_patterns_anti_missing_test_app_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

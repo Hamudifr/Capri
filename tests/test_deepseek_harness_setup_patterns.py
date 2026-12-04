@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Deepseek Harness Setup Review" in text
     assert review.area in text
     assert "hook_bypass" in text
+
+
+def test_deepseek_harness_setup_patterns_skill_install_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_skill_install_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_skill_install_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_hook_bridge_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_hook_bridge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_hook_bridge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_patch_mount_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_patch_mount_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_patch_mount_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_validation_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_updating_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_updating_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_updating_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_surface_limits_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_surface_limits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_surface_limits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_anti_manual_conversion_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_anti_manual_conversion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_anti_manual_conversion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_anti_hook_bypass_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_anti_hook_bypass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_anti_hook_bypass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_anti_silent_drop_accept_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_anti_silent_drop_accept_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_anti_silent_drop_accept_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_anti_stale_hook_path_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_anti_stale_hook_path_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_anti_stale_hook_path_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_anti_stale_link_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_anti_stale_link_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_anti_stale_link_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deepseek_harness_setup_patterns_anti_wrong_root_priority_decision():
+    import capri_runtime.deepseek_harness_setup_patterns as m
+    r1 = m.deepseek_harness_setup_patterns_anti_wrong_root_priority_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deepseek_harness_setup_patterns_anti_wrong_root_priority_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -30,7 +30,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "MotionPatternsReview",
     "review_motion_patterns_code", "format_review",
-]
+"motion_patterns_patterns_animate_presence_decision", "motion_patterns_patterns_exit_animations_decision", "motion_patterns_patterns_page_transitions_decision", "motion_patterns_patterns_layout_animations_decision", "motion_patterns_patterns_stagger_decision", "motion_patterns_patterns_modal_a11y_decision", "motion_patterns_patterns_anti_missing_animate_presence_decision", "motion_patterns_patterns_anti_missing_exit_decision", "motion_patterns_patterns_anti_no_mode_wait_decision", "motion_patterns_patterns_anti_layout_on_large_subtree_decision", "motion_patterns_patterns_anti_stagger_out_of_range_decision", "motion_patterns_patterns_anti_modal_without_a11y_decision", "motion_patterns_patterns_anti_no_viewport_once_decision", ]
 
 AREA_PRESENCE = "animate_presence"
 AREA_EXIT = "exit_animations"
@@ -146,6 +146,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def motion_patterns_patterns_animate_presence_decision(ok: bool) -> dict:
+    """Decide the animate_presence decision.
+
+    Grounded in the motion_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"animate_presence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"animate_presence": True, "reason": "Wrap every conditional render in AnimatePresence with a key"}
+    return {"animate_presence": False, "reason": "the animate_presence idiom is not satisfied"}
+def motion_patterns_patterns_exit_animations_decision(ok: bool) -> dict:
+    """Decide the exit_animations decision.
+
+    Grounded in the motion_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"exit_animations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"exit_animations": True, "reason": "Always define exit when defining initial + animate"}
+    return {"exit_animations": False, "reason": "the exit_animations idiom is not satisfied"}
+def motion_patterns_patterns_page_transitions_decision(ok: bool) -> dict:
+    """Decide the page_transitions decision.
+
+    Grounded in the motion_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"page_transitions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"page_transitions": True, "reason": "Use mode='wait' so enter starts only after exit completes"}
+    return {"page_transitions": False, "reason": "the page_transitions idiom is not satisfied"}
+def motion_patterns_patterns_layout_animations_decision(ok: bool) -> dict:
+    """Decide the layout_animations decision.
+
+    Grounded in the motion_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"layout_animations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"layout_animations": True, "reason": "Use layout only for small isolated shifts; large subtrees get transforms"}
+    return {"layout_animations": False, "reason": "the layout_animations idiom is not satisfied"}
+def motion_patterns_patterns_stagger_decision(ok: bool) -> dict:
+    """Decide the stagger decision.
+
+    Grounded in the motion_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"stagger": bool, "reason": str}``.
+    """
+    if ok:
+        return {"stagger": True, "reason": "Keep the stagger interval between 0.05s and 0.10s"}
+    return {"stagger": False, "reason": "the stagger idiom is not satisfied"}
+def motion_patterns_patterns_modal_a11y_decision(ok: bool) -> dict:
+    """Decide the modal_a11y decision.
+
+    Grounded in the motion_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"modal_a11y": bool, "reason": str}``.
+    """
+    if ok:
+        return {"modal_a11y": True, "reason": "Modals must include focus trap, Escape close, scroll lock, role=dialog"}
+    return {"modal_a11y": False, "reason": "the modal_a11y idiom is not satisfied"}
+def motion_patterns_patterns_anti_missing_animate_presence_decision(clean: bool) -> dict:
+    """Decide the motion_patterns_patterns anti-missing_animate_presence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: conditional render not wrapped in AnimatePresence"}
+    return {"clean": False, "reason": "anti-pattern present: conditional render not wrapped in AnimatePresence"}
+def motion_patterns_patterns_anti_missing_exit_decision(clean: bool) -> dict:
+    """Decide the motion_patterns_patterns anti-missing_exit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: animation with initial+animate but no exit prop"}
+    return {"clean": False, "reason": "anti-pattern present: animation with initial+animate but no exit prop"}
+def motion_patterns_patterns_anti_no_mode_wait_decision(clean: bool) -> dict:
+    """Decide the motion_patterns_patterns anti-no_mode_wait decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: page transition without mode='wait'"}
+    return {"clean": False, "reason": "anti-pattern present: page transition without mode='wait'"}
+def motion_patterns_patterns_anti_layout_on_large_subtree_decision(clean: bool) -> dict:
+    """Decide the motion_patterns_patterns anti-layout_on_large_subtree decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: layout used on a large/nested subtree"}
+    return {"clean": False, "reason": "anti-pattern present: layout used on a large/nested subtree"}
+def motion_patterns_patterns_anti_stagger_out_of_range_decision(clean: bool) -> dict:
+    """Decide the motion_patterns_patterns anti-stagger_out_of_range decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: stagger interval outside the 0.05-0.10s range"}
+    return {"clean": False, "reason": "anti-pattern present: stagger interval outside the 0.05-0.10s range"}
+def motion_patterns_patterns_anti_modal_without_a11y_decision(clean: bool) -> dict:
+    """Decide the motion_patterns_patterns anti-modal_without_a11y decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: modal missing accessibility attributes"}
+    return {"clean": False, "reason": "anti-pattern present: modal missing accessibility attributes"}
+def motion_patterns_patterns_anti_no_viewport_once_decision(clean: bool) -> dict:
+    """Decide the motion_patterns_patterns anti-no_viewport_once decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: scroll reveal without viewport={{ once: true }}"}
+    return {"clean": False, "reason": "anti-pattern present: scroll reveal without viewport={{ once: true }}"}
 
 
 @dataclass(frozen=True)

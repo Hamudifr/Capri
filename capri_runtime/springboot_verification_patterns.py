@@ -31,7 +31,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "SpringBootVerificationReview",
     "review_springboot_verification_code", "format_review",
-]
+"springboot_verification_patterns_build_check_decision", "springboot_verification_patterns_static_analysis_decision", "springboot_verification_patterns_integration_tests_decision", "springboot_verification_patterns_api_tests_decision", "springboot_verification_patterns_security_deps_decision", "springboot_verification_patterns_hotspots_diff_decision", "springboot_verification_patterns_diff_review_decision", "springboot_verification_patterns_anti_debug_profile_in_prod_decision", "springboot_verification_patterns_anti_static_analysis_skipped_decision", "springboot_verification_patterns_anti_h2_instead_of_testcontainers_decision", "springboot_verification_patterns_anti_vulnerable_dependencies_decision", "springboot_verification_patterns_anti_hotspots_not_checked_decision", "springboot_verification_patterns_anti_security_ignored_decision", "springboot_verification_patterns_anti_missing_endpoint_tests_decision", ]
 
 AREA_BUILD = "build_check"
 AREA_STATIC = "static_analysis"
@@ -151,6 +151,190 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def springboot_verification_patterns_build_check_decision(ok: bool) -> dict:
+    """Decide the build_check decision.
+
+    Grounded in the springboot_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"build_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"build_check": True, "reason": "Run the full Maven build with default profile and test settings"}
+    return {"build_check": False, "reason": "the build_check idiom is not satisfied"}
+def springboot_verification_patterns_static_analysis_decision(ok: bool) -> dict:
+    """Decide the static_analysis decision.
+
+    Grounded in the springboot_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"static_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"static_analysis": True, "reason": "Run SpotBugs, PMD, Checkstyle, and dependency:analyze"}
+    return {"static_analysis": False, "reason": "the static_analysis idiom is not satisfied"}
+def springboot_verification_patterns_integration_tests_decision(ok: bool) -> dict:
+    """Decide the integration_tests decision.
+
+    Grounded in the springboot_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"integration_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"integration_tests": True, "reason": "Run Testcontainers integration tests against real databases"}
+    return {"integration_tests": False, "reason": "the integration_tests idiom is not satisfied"}
+def springboot_verification_patterns_api_tests_decision(ok: bool) -> dict:
+    """Decide the api_tests decision.
+
+    Grounded in the springboot_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"api_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"api_tests": True, "reason": "Run MockMvc API tests covering auth, validation, and errors"}
+    return {"api_tests": False, "reason": "the api_tests idiom is not satisfied"}
+def springboot_verification_patterns_security_deps_decision(ok: bool) -> dict:
+    """Decide the security_deps decision.
+
+    Grounded in the springboot_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security_deps": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security_deps": True, "reason": "Run OWASP dependency-check and container/image scans"}
+    return {"security_deps": False, "reason": "the security_deps idiom is not satisfied"}
+def springboot_verification_patterns_hotspots_diff_decision(ok: bool) -> dict:
+    """Decide the hotspots_diff decision.
+
+    Grounded in the springboot_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hotspots_diff": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hotspots_diff": True, "reason": "Verify coverage on JaCoCo hotspots in the diff"}
+    return {"hotspots_diff": False, "reason": "the hotspots_diff idiom is not satisfied"}
+def springboot_verification_patterns_diff_review_decision(ok: bool) -> dict:
+    """Decide the diff_review decision.
+
+    Grounded in the springboot_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"diff_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"diff_review": True, "reason": "Review the diff for debug, TODOs, and secrets"}
+    return {"diff_review": False, "reason": "the diff_review idiom is not satisfied"}
+def springboot_verification_patterns_anti_debug_profile_in_prod_decision(clean: bool) -> dict:
+    """Decide the springboot_verification_patterns anti-debug_profile_in_prod decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: debug/dev profile enabled in production"}
+    return {"clean": False, "reason": "anti-pattern present: debug/dev profile enabled in production"}
+def springboot_verification_patterns_anti_static_analysis_skipped_decision(clean: bool) -> dict:
+    """Decide the springboot_verification_patterns anti-static_analysis_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: static analysis skipped"}
+    return {"clean": False, "reason": "anti-pattern present: static analysis skipped"}
+def springboot_verification_patterns_anti_h2_instead_of_testcontainers_decision(clean: bool) -> dict:
+    """Decide the springboot_verification_patterns anti-h2_instead_of_testcontainers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: H2 used where Testcontainers is needed"}
+    return {"clean": False, "reason": "anti-pattern present: H2 used where Testcontainers is needed"}
+def springboot_verification_patterns_anti_vulnerable_dependencies_decision(clean: bool) -> dict:
+    """Decide the springboot_verification_patterns anti-vulnerable_dependencies decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: vulnerable dependencies found"}
+    return {"clean": False, "reason": "anti-pattern present: vulnerable dependencies found"}
+def springboot_verification_patterns_anti_hotspots_not_checked_decision(clean: bool) -> dict:
+    """Decide the springboot_verification_patterns anti-hotspots_not_checked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: JaCoCo hotspots not covered"}
+    return {"clean": False, "reason": "anti-pattern present: JaCoCo hotspots not covered"}
+def springboot_verification_patterns_anti_security_ignored_decision(clean: bool) -> dict:
+    """Decide the springboot_verification_patterns anti-security_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: security checks ignored or disabled"}
+    return {"clean": False, "reason": "anti-pattern present: security checks ignored or disabled"}
+def springboot_verification_patterns_anti_missing_endpoint_tests_decision(clean: bool) -> dict:
+    """Decide the springboot_verification_patterns anti-missing_endpoint_tests decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: endpoints without API tests"}
+    return {"clean": False, "reason": "anti-pattern present: endpoints without API tests"}
 
 
 @dataclass(frozen=True)

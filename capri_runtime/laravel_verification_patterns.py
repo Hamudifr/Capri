@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "LaravelVerificationReview", "review_laravel_verification_code",
     "format_review",
-]
+"laravel_verification_patterns_environment_check_decision", "laravel_verification_patterns_lint_static_decision", "laravel_verification_patterns_tests_coverage_decision", "laravel_verification_patterns_security_deps_decision", "laravel_verification_patterns_migrations_decision", "laravel_verification_patterns_deploy_readiness_decision", "laravel_verification_patterns_anti_app_debug_enabled_decision", "laravel_verification_patterns_anti_missing_static_analysis_decision", "laravel_verification_patterns_anti_vulnerable_dependencies_decision", "laravel_verification_patterns_anti_destructive_migration_decision", "laravel_verification_patterns_anti_cache_not_warmed_decision", "laravel_verification_patterns_anti_queue_not_configured_decision", ]
 
 AREA_ENV = "environment_check"
 AREA_LINT = "lint_static"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def laravel_verification_patterns_environment_check_decision(ok: bool) -> dict:
+    """Decide the environment_check decision.
+
+    Grounded in the laravel_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"environment_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"environment_check": True, "reason": "Verify PHP, Composer, artisan, and required env keys first"}
+    return {"environment_check": False, "reason": "the environment_check idiom is not satisfied"}
+def laravel_verification_patterns_lint_static_decision(ok: bool) -> dict:
+    """Decide the lint_static decision.
+
+    Grounded in the laravel_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"lint_static": bool, "reason": str}``.
+    """
+    if ok:
+        return {"lint_static": True, "reason": "Run Pint and PHPStan/Psalm before tests"}
+    return {"lint_static": False, "reason": "the lint_static idiom is not satisfied"}
+def laravel_verification_patterns_tests_coverage_decision(ok: bool) -> dict:
+    """Decide the tests_coverage decision.
+
+    Grounded in the laravel_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tests_coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tests_coverage": True, "reason": "Run artisan test with coverage"}
+    return {"tests_coverage": False, "reason": "the tests_coverage idiom is not satisfied"}
+def laravel_verification_patterns_security_deps_decision(ok: bool) -> dict:
+    """Decide the security_deps decision.
+
+    Grounded in the laravel_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security_deps": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security_deps": True, "reason": "Run composer audit for vulnerable dependencies"}
+    return {"security_deps": False, "reason": "the security_deps idiom is not satisfied"}
+def laravel_verification_patterns_migrations_decision(ok: bool) -> dict:
+    """Decide the migrations decision.
+
+    Grounded in the laravel_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"migrations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"migrations": True, "reason": "Review migrations with pretend/status and rollback safety"}
+    return {"migrations": False, "reason": "the migrations idiom is not satisfied"}
+def laravel_verification_patterns_deploy_readiness_decision(ok: bool) -> dict:
+    """Decide the deploy_readiness decision.
+
+    Grounded in the laravel_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"deploy_readiness": bool, "reason": str}``.
+    """
+    if ok:
+        return {"deploy_readiness": True, "reason": "Warm caches and verify queue/scheduler configuration"}
+    return {"deploy_readiness": False, "reason": "the deploy_readiness idiom is not satisfied"}
+def laravel_verification_patterns_anti_app_debug_enabled_decision(clean: bool) -> dict:
+    """Decide the laravel_verification_patterns anti-app_debug_enabled decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: APP_DEBUG enabled for production"}
+    return {"clean": False, "reason": "anti-pattern present: APP_DEBUG enabled for production"}
+def laravel_verification_patterns_anti_missing_static_analysis_decision(clean: bool) -> dict:
+    """Decide the laravel_verification_patterns anti-missing_static_analysis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: static analysis not actually run"}
+    return {"clean": False, "reason": "anti-pattern present: static analysis not actually run"}
+def laravel_verification_patterns_anti_vulnerable_dependencies_decision(clean: bool) -> dict:
+    """Decide the laravel_verification_patterns anti-vulnerable_dependencies decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: vulnerable dependencies found"}
+    return {"clean": False, "reason": "anti-pattern present: vulnerable dependencies found"}
+def laravel_verification_patterns_anti_destructive_migration_decision(clean: bool) -> dict:
+    """Decide the laravel_verification_patterns anti-destructive_migration decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: destructive migration without backup/rollback"}
+    return {"clean": False, "reason": "anti-pattern present: destructive migration without backup/rollback"}
+def laravel_verification_patterns_anti_cache_not_warmed_decision(clean: bool) -> dict:
+    """Decide the laravel_verification_patterns anti-cache_not_warmed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: production cache not warmed"}
+    return {"clean": False, "reason": "anti-pattern present: production cache not warmed"}
+def laravel_verification_patterns_anti_queue_not_configured_decision(clean: bool) -> dict:
+    """Decide the laravel_verification_patterns anti-queue_not_configured decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: queue/scheduler not configured for production"}
+    return {"clean": False, "reason": "anti-pattern present: queue/scheduler not configured for production"}
 
 
 @dataclass(frozen=True)

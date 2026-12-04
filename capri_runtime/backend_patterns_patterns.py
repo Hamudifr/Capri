@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BackendPatternsReview", "review_backend_patterns_code", "format_review",
-]
+"backend_patterns_patterns_resource_endpoints_decision", "backend_patterns_patterns_repository_layer_decision", "backend_patterns_patterns_service_layer_decision", "backend_patterns_patterns_middleware_decision", "backend_patterns_patterns_query_optimization_decision", "backend_patterns_patterns_caching_decision", "backend_patterns_patterns_anti_n_plus_one_decision", "backend_patterns_patterns_anti_select_star_decision", "backend_patterns_patterns_anti_per_process_rate_limit_decision", "backend_patterns_patterns_anti_leaky_repository_decision", "backend_patterns_patterns_anti_mutating_cache_state_decision", "backend_patterns_patterns_anti_unvalidated_input_decision", ]
 
 AREA_RESOURCES = "resource_endpoints"
 AREA_REPOSITORY = "repository_layer"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def backend_patterns_patterns_resource_endpoints_decision(ok: bool) -> dict:
+    """Decide the resource_endpoints decision.
+
+    Grounded in the backend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resource_endpoints": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resource_endpoints": True, "reason": "Model routes around resources and collections"}
+    return {"resource_endpoints": False, "reason": "the resource_endpoints idiom is not satisfied"}
+def backend_patterns_patterns_repository_layer_decision(ok: bool) -> dict:
+    """Decide the repository_layer decision.
+
+    Grounded in the backend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"repository_layer": bool, "reason": str}``.
+    """
+    if ok:
+        return {"repository_layer": True, "reason": "Keep data access behind a repository"}
+    return {"repository_layer": False, "reason": "the repository_layer idiom is not satisfied"}
+def backend_patterns_patterns_service_layer_decision(ok: bool) -> dict:
+    """Decide the service_layer decision.
+
+    Grounded in the backend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_layer": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_layer": True, "reason": "Put business logic in a service, not the handler"}
+    return {"service_layer": False, "reason": "the service_layer idiom is not satisfied"}
+def backend_patterns_patterns_middleware_decision(ok: bool) -> dict:
+    """Decide the middleware decision.
+
+    Grounded in the backend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"middleware": bool, "reason": str}``.
+    """
+    if ok:
+        return {"middleware": True, "reason": "Compose auth and logging as middleware"}
+    return {"middleware": False, "reason": "the middleware idiom is not satisfied"}
+def backend_patterns_patterns_query_optimization_decision(ok: bool) -> dict:
+    """Decide the query_optimization decision.
+
+    Grounded in the backend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"query_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"query_optimization": True, "reason": "Batch fetches and select only required columns"}
+    return {"query_optimization": False, "reason": "the query_optimization idiom is not satisfied"}
+def backend_patterns_patterns_caching_decision(ok: bool) -> dict:
+    """Decide the caching decision.
+
+    Grounded in the backend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"caching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"caching": True, "reason": "Cache-aside with explicit invalidation on write"}
+    return {"caching": False, "reason": "the caching idiom is not satisfied"}
+def backend_patterns_patterns_anti_n_plus_one_decision(clean: bool) -> dict:
+    """Decide the backend_patterns_patterns anti-n_plus_one decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Run queries in a loop instead of a single batch fetch"}
+    return {"clean": False, "reason": "anti-pattern present: Run queries in a loop instead of a single batch fetch"}
+def backend_patterns_patterns_anti_select_star_decision(clean: bool) -> dict:
+    """Decide the backend_patterns_patterns anti-select_star decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Select every column instead of only the needed columns"}
+    return {"clean": False, "reason": "anti-pattern present: Select every column instead of only the needed columns"}
+def backend_patterns_patterns_anti_per_process_rate_limit_decision(clean: bool) -> dict:
+    """Decide the backend_patterns_patterns anti-per_process_rate_limit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use per-process in-memory counters for rate limiting"}
+    return {"clean": False, "reason": "anti-pattern present: Use per-process in-memory counters for rate limiting"}
+def backend_patterns_patterns_anti_leaky_repository_decision(clean: bool) -> dict:
+    """Decide the backend_patterns_patterns anti-leaky_repository decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Return database rows directly to the API consumer"}
+    return {"clean": False, "reason": "anti-pattern present: Return database rows directly to the API consumer"}
+def backend_patterns_patterns_anti_mutating_cache_state_decision(clean: bool) -> dict:
+    """Decide the backend_patterns_patterns anti-mutating_cache_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skip cache invalidation after a data write"}
+    return {"clean": False, "reason": "anti-pattern present: Skip cache invalidation after a data write"}
+def backend_patterns_patterns_anti_unvalidated_input_decision(clean: bool) -> dict:
+    """Decide the backend_patterns_patterns anti-unvalidated_input decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accept API input without validation before processing"}
+    return {"clean": False, "reason": "anti-pattern present: Accept API input without validation before processing"}
 
 
 @dataclass(frozen=True)

@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AgentRuntimeGatewaySmokeTestReview", "review_agent_runtime_gateway_smoke_test_code",
     "format_review",
-]
+"agent_runtime_gateway_smoke_test_patterns_required_inputs_decision", "agent_runtime_gateway_smoke_test_patterns_authorization_cleanup_decision", "agent_runtime_gateway_smoke_test_patterns_gateway_probe_decision", "agent_runtime_gateway_smoke_test_patterns_route_switch_decision", "agent_runtime_gateway_smoke_test_patterns_tool_free_task_decision", "agent_runtime_gateway_smoke_test_patterns_route_restore_decision", "agent_runtime_gateway_smoke_test_patterns_anti_no_route_restore_decision", "agent_runtime_gateway_smoke_test_patterns_anti_no_auth_probe_decision", "agent_runtime_gateway_smoke_test_patterns_anti_no_callback_check_decision", "agent_runtime_gateway_smoke_test_patterns_anti_production_app_switched_decision", "agent_runtime_gateway_smoke_test_patterns_anti_no_cleanup_decision", "agent_runtime_gateway_smoke_test_patterns_anti_credentials_in_url_decision", ]
 
 AREA_INPUTS = "required_inputs"
 AREA_AUTH = "authorization_cleanup"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def agent_runtime_gateway_smoke_test_patterns_required_inputs_decision(ok: bool) -> dict:
+    """Decide the required_inputs decision.
+
+    Grounded in the agent_runtime_gateway_smoke_test_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"required_inputs": bool, "reason": str}``.
+    """
+    if ok:
+        return {"required_inputs": True, "reason": "Collect all required inputs; report missing ones instead of guessing"}
+    return {"required_inputs": False, "reason": "the required_inputs idiom is not satisfied"}
+def agent_runtime_gateway_smoke_test_patterns_authorization_cleanup_decision(ok: bool) -> dict:
+    """Decide the authorization_cleanup decision.
+
+    Grounded in the agent_runtime_gateway_smoke_test_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authorization_cleanup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authorization_cleanup": True, "reason": "Confirm authorization; scope tunnel access to the authenticated route"}
+    return {"authorization_cleanup": False, "reason": "the authorization_cleanup idiom is not satisfied"}
+def agent_runtime_gateway_smoke_test_patterns_gateway_probe_decision(ok: bool) -> dict:
+    """Decide the gateway_probe decision.
+
+    Grounded in the agent_runtime_gateway_smoke_test_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"gateway_probe": bool, "reason": str}``.
+    """
+    if ok:
+        return {"gateway_probe": True, "reason": "Probe anonymously and confirm the probe appears in the local API log"}
+    return {"gateway_probe": False, "reason": "the gateway_probe idiom is not satisfied"}
+def agent_runtime_gateway_smoke_test_patterns_route_switch_decision(ok: bool) -> dict:
+    """Decide the route_switch decision.
+
+    Grounded in the agent_runtime_gateway_smoke_test_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"route_switch": bool, "reason": str}``.
+    """
+    if ok:
+        return {"route_switch": True, "reason": "Switch the web app route only after both probe checks pass"}
+    return {"route_switch": False, "reason": "the route_switch idiom is not satisfied"}
+def agent_runtime_gateway_smoke_test_patterns_tool_free_task_decision(ok: bool) -> dict:
+    """Decide the tool_free_task decision.
+
+    Grounded in the agent_runtime_gateway_smoke_test_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tool_free_task": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tool_free_task": True, "reason": "Run one short tool-free task; confirm terminal state and exact answer"}
+    return {"tool_free_task": False, "reason": "the tool_free_task idiom is not satisfied"}
+def agent_runtime_gateway_smoke_test_patterns_route_restore_decision(ok: bool) -> dict:
+    """Decide the route_restore decision.
+
+    Grounded in the agent_runtime_gateway_smoke_test_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"route_restore": bool, "reason": str}``.
+    """
+    if ok:
+        return {"route_restore": True, "reason": "Restore the recorded route, verify health, then stop API and tunnel"}
+    return {"route_restore": False, "reason": "the route_restore idiom is not satisfied"}
+def agent_runtime_gateway_smoke_test_patterns_anti_no_route_restore_decision(clean: bool) -> dict:
+    """Decide the agent_runtime_gateway_smoke_test_patterns anti-no_route_restore decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Original web API route not restored after the test"}
+    return {"clean": False, "reason": "anti-pattern present: Original web API route not restored after the test"}
+def agent_runtime_gateway_smoke_test_patterns_anti_no_auth_probe_decision(clean: bool) -> dict:
+    """Decide the agent_runtime_gateway_smoke_test_patterns anti-no_auth_probe decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Gateway not probed anonymously for the documented auth response"}
+    return {"clean": False, "reason": "anti-pattern present: Gateway not probed anonymously for the documented auth response"}
+def agent_runtime_gateway_smoke_test_patterns_anti_no_callback_check_decision(clean: bool) -> dict:
+    """Decide the agent_runtime_gateway_smoke_test_patterns anti-no_callback_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No confirmation the sandbox callback reached the local API"}
+    return {"clean": False, "reason": "anti-pattern present: No confirmation the sandbox callback reached the local API"}
+def agent_runtime_gateway_smoke_test_patterns_anti_production_app_switched_decision(clean: bool) -> dict:
+    """Decide the agent_runtime_gateway_smoke_test_patterns anti-production_app_switched decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Production/shared app switched instead of an isolated one"}
+    return {"clean": False, "reason": "anti-pattern present: Production/shared app switched instead of an isolated one"}
+def agent_runtime_gateway_smoke_test_patterns_anti_no_cleanup_decision(clean: bool) -> dict:
+    """Decide the agent_runtime_gateway_smoke_test_patterns anti-no_cleanup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No cleanup path for tunnel/API processes on success or failure"}
+    return {"clean": False, "reason": "anti-pattern present: No cleanup path for tunnel/API processes on success or failure"}
+def agent_runtime_gateway_smoke_test_patterns_anti_credentials_in_url_decision(clean: bool) -> dict:
+    """Decide the agent_runtime_gateway_smoke_test_patterns anti-credentials_in_url decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Credential values placed in URLs or probe commands"}
+    return {"clean": False, "reason": "anti-pattern present: Credential values placed in URLs or probe commands"}
 
 
 @dataclass(frozen=True)

@@ -206,3 +206,115 @@ class TestFormatReview:
         review = FastAPIReview(area=AREA_DEPS, anti_patterns=(), idiom="Annotated type aliases")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_fastapi_patterns_project_structure_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_project_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_project_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_app_factory_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_app_factory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_app_factory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_configuration_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_configuration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_configuration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_pydantic_schemas_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_pydantic_schemas_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_pydantic_schemas_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_dependency_injection_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_dependency_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_dependency_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_router_endpoints_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_router_endpoints_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_router_endpoints_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_service_layer_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_service_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_service_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_testing_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_anti_logic_in_handler_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_anti_logic_in_handler_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_anti_logic_in_handler_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_anti_sync_db_in_async_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_anti_sync_db_in_async_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_anti_sync_db_in_async_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_anti_no_response_model_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_anti_no_response_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_anti_no_response_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_anti_missing_ordering_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_anti_missing_ordering_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_anti_missing_ordering_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_anti_broad_exception_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_anti_broad_exception_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_anti_broad_exception_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_anti_auth_conflation_decision():
+    import capri_runtime.fastapi_patterns as m
+    r1 = m.fastapi_patterns_anti_auth_conflation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_anti_auth_conflation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DjangoVerificationReview", "review_django_verification_code",
     "format_review",
-]
+"django_verification_patterns_environment_check_decision", "django_verification_patterns_lint_format_decision", "django_verification_patterns_migrations_decision", "django_verification_patterns_tests_coverage_decision", "django_verification_patterns_security_scan_decision", "django_verification_patterns_config_review_decision", "django_verification_patterns_diff_review_decision", "django_verification_patterns_anti_debug_in_production_config_decision", "django_verification_patterns_anti_unapplied_migrations_decision", "django_verification_patterns_anti_missing_coverage_gate_decision", "django_verification_patterns_anti_vulnerable_dependencies_decision", "django_verification_patterns_anti_hardcoded_secrets_in_diff_decision", "django_verification_patterns_anti_debug_statements_left_decision", "django_verification_patterns_anti_missing_type_hints_decision", ]
 
 AREA_ENV = "environment_check"
 AREA_LINT = "lint_format"
@@ -149,6 +149,190 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def django_verification_patterns_environment_check_decision(ok: bool) -> dict:
+    """Decide the environment_check decision.
+
+    Grounded in the django_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"environment_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"environment_check": True, "reason": "Verify Python version, venv, and required env vars before anything else"}
+    return {"environment_check": False, "reason": "the environment_check idiom is not satisfied"}
+def django_verification_patterns_lint_format_decision(ok: bool) -> dict:
+    """Decide the lint_format decision.
+
+    Grounded in the django_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"lint_format": bool, "reason": str}``.
+    """
+    if ok:
+        return {"lint_format": True, "reason": "Run mypy, ruff, black, isort, and manage.py check --deploy"}
+    return {"lint_format": False, "reason": "the lint_format idiom is not satisfied"}
+def django_verification_patterns_migrations_decision(ok: bool) -> dict:
+    """Decide the migrations decision.
+
+    Grounded in the django_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"migrations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"migrations": True, "reason": "Check for unapplied migrations and conflicts before testing"}
+    return {"migrations": False, "reason": "the migrations idiom is not satisfied"}
+def django_verification_patterns_tests_coverage_decision(ok: bool) -> dict:
+    """Decide the tests_coverage decision.
+
+    Grounded in the django_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tests_coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tests_coverage": True, "reason": "Run pytest with coverage and per-component targets"}
+    return {"tests_coverage": False, "reason": "the tests_coverage idiom is not satisfied"}
+def django_verification_patterns_security_scan_decision(ok: bool) -> dict:
+    """Decide the security_scan decision.
+
+    Grounded in the django_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security_scan": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security_scan": True, "reason": "Run pip-audit, bandit, and secret scans"}
+    return {"security_scan": False, "reason": "the security_scan idiom is not satisfied"}
+def django_verification_patterns_config_review_decision(ok: bool) -> dict:
+    """Decide the config_review decision.
+
+    Grounded in the django_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"config_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"config_review": True, "reason": "Review settings, logging, and API schema for production readiness"}
+    return {"config_review": False, "reason": "the config_review idiom is not satisfied"}
+def django_verification_patterns_diff_review_decision(ok: bool) -> dict:
+    """Decide the diff_review decision.
+
+    Grounded in the django_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"diff_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"diff_review": True, "reason": "Review the diff for debug statements, TODOs, and secrets"}
+    return {"diff_review": False, "reason": "the diff_review idiom is not satisfied"}
+def django_verification_patterns_anti_debug_in_production_config_decision(clean: bool) -> dict:
+    """Decide the django_verification_patterns anti-debug_in_production_config decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: DEBUG left enabled in a production config"}
+    return {"clean": False, "reason": "anti-pattern present: DEBUG left enabled in a production config"}
+def django_verification_patterns_anti_unapplied_migrations_decision(clean: bool) -> dict:
+    """Decide the django_verification_patterns anti-unapplied_migrations decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: unapplied or conflicting migrations"}
+    return {"clean": False, "reason": "anti-pattern present: unapplied or conflicting migrations"}
+def django_verification_patterns_anti_missing_coverage_gate_decision(clean: bool) -> dict:
+    """Decide the django_verification_patterns anti-missing_coverage_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: tests run without a coverage fail-under gate"}
+    return {"clean": False, "reason": "anti-pattern present: tests run without a coverage fail-under gate"}
+def django_verification_patterns_anti_vulnerable_dependencies_decision(clean: bool) -> dict:
+    """Decide the django_verification_patterns anti-vulnerable_dependencies decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: vulnerable dependencies found"}
+    return {"clean": False, "reason": "anti-pattern present: vulnerable dependencies found"}
+def django_verification_patterns_anti_hardcoded_secrets_in_diff_decision(clean: bool) -> dict:
+    """Decide the django_verification_patterns anti-hardcoded_secrets_in_diff decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded secrets in the diff"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded secrets in the diff"}
+def django_verification_patterns_anti_debug_statements_left_decision(clean: bool) -> dict:
+    """Decide the django_verification_patterns anti-debug_statements_left decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: debug statements left in the diff"}
+    return {"clean": False, "reason": "anti-pattern present: debug statements left in the diff"}
+def django_verification_patterns_anti_missing_type_hints_decision(clean: bool) -> dict:
+    """Decide the django_verification_patterns anti-missing_type_hints decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: missing type hints on public functions"}
+    return {"clean": False, "reason": "anti-pattern present: missing type hints on public functions"}
 
 
 @dataclass(frozen=True)

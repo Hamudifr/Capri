@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['n plus one queries executed instead of batch fetching', 'lazy loaded entities accessed outside the session context', 'database operations without transaction boundaries', 'entity changes not audited or tracked', 'unbounded queries executed without pagination limits', 'connection pool misconfigured with incorrect sizing'])
     review = m.review_jpa_patterns_code(code)
     assert set(review.anti_patterns) == {'no_audit', 'lazy_outside_session', 'unbounded_query', 'missing_transaction', 'pool_misconfiguration', 'n_plus_one'}
+
+
+def test_jpa_patterns_patterns_entity_design_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_entity_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_entity_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_relationships_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_relationships_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_relationships_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_query_optimization_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_query_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_query_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_transactions_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_transactions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_transactions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_auditing_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_auditing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_auditing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_connection_pooling_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_connection_pooling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_connection_pooling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_anti_n_plus_one_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_anti_n_plus_one_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_anti_n_plus_one_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_anti_lazy_outside_session_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_anti_lazy_outside_session_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_anti_lazy_outside_session_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_anti_missing_transaction_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_anti_missing_transaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_anti_missing_transaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_anti_no_audit_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_anti_no_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_anti_no_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_anti_unbounded_query_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_anti_unbounded_query_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_anti_unbounded_query_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_patterns_anti_pool_misconfiguration_decision():
+    import capri_runtime.jpa_patterns_patterns as m
+    r1 = m.jpa_patterns_patterns_anti_pool_misconfiguration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_patterns_anti_pool_misconfiguration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

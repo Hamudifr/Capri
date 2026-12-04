@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "VitePatternsReview", "review_vite_patterns_code", "format_review",
-]
+"vite_patterns_patterns_config_structure_decision", "vite_patterns_patterns_plugin_management_decision", "vite_patterns_patterns_env_variables_decision", "vite_patterns_patterns_proxy_setup_decision", "vite_patterns_patterns_build_optimization_decision", "vite_patterns_patterns_dependency_prebundling_decision", "vite_patterns_patterns_anti_env_exposed_decision", "vite_patterns_patterns_anti_build_no_typecheck_decision", "vite_patterns_patterns_anti_legacy_bloat_decision", "vite_patterns_patterns_anti_alias_duplication_decision", "vite_patterns_patterns_anti_unexternalized_peers_decision", "vite_patterns_patterns_anti_hot_data_reassign_decision", ]
 
 AREA_CONFIG = "config_structure"
 AREA_PLUGINS = "plugin_management"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def vite_patterns_patterns_config_structure_decision(ok: bool) -> dict:
+    """Decide the config_structure decision.
+
+    Grounded in the vite_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"config_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"config_structure": True, "reason": "Write a conditional vite.config.ts that loads env by mode and key options"}
+    return {"config_structure": False, "reason": "the config_structure idiom is not satisfied"}
+def vite_patterns_patterns_plugin_management_decision(ok: bool) -> dict:
+    """Decide the plugin_management decision.
+
+    Grounded in the vite_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"plugin_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"plugin_management": True, "reason": "Reach for essential plugins before authoring a custom one"}
+    return {"plugin_management": False, "reason": "the plugin_management idiom is not satisfied"}
+def vite_patterns_patterns_env_variables_decision(ok: bool) -> dict:
+    """Decide the env_variables decision.
+
+    Grounded in the vite_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"env_variables": bool, "reason": str}``.
+    """
+    if ok:
+        return {"env_variables": True, "reason": "Inline only VITE_ prefixed env vars and never expose unprefixed ones"}
+    return {"env_variables": False, "reason": "the env_variables idiom is not satisfied"}
+def vite_patterns_patterns_proxy_setup_decision(ok: bool) -> dict:
+    """Decide the proxy_setup decision.
+
+    Grounded in the vite_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"proxy_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"proxy_setup": True, "reason": "Proxy API backends through the Vite dev server"}
+    return {"proxy_setup": False, "reason": "the proxy_setup idiom is not satisfied"}
+def vite_patterns_patterns_build_optimization_decision(ok: bool) -> dict:
+    """Decide the build_optimization decision.
+
+    Grounded in the vite_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"build_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"build_optimization": True, "reason": "Optimize the build with code splitting and library mode externals"}
+    return {"build_optimization": False, "reason": "the build_optimization idiom is not satisfied"}
+def vite_patterns_patterns_dependency_prebundling_decision(ok: bool) -> dict:
+    """Decide the dependency_prebundling decision.
+
+    Grounded in the vite_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_prebundling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_prebundling": True, "reason": "Let dependency pre-bundling convert CJS deps to ESM with a warm cache"}
+    return {"dependency_prebundling": False, "reason": "the dependency_prebundling idiom is not satisfied"}
+def vite_patterns_patterns_anti_env_exposed_decision(clean: bool) -> dict:
+    """Decide the vite_patterns_patterns anti-env_exposed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: All env vars exposed to the client"}
+    return {"clean": False, "reason": "anti-pattern present: All env vars exposed to the client"}
+def vite_patterns_patterns_anti_build_no_typecheck_decision(clean: bool) -> dict:
+    """Decide the vite_patterns_patterns anti-build_no_typecheck decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Build assumed to type-check"}
+    return {"clean": False, "reason": "anti-pattern present: Build assumed to type-check"}
+def vite_patterns_patterns_anti_legacy_bloat_decision(clean: bool) -> dict:
+    """Decide the vite_patterns_patterns anti-legacy_bloat decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Legacy plugin shipped by default"}
+    return {"clean": False, "reason": "anti-pattern present: Legacy plugin shipped by default"}
+def vite_patterns_patterns_anti_alias_duplication_decision(clean: bool) -> dict:
+    """Decide the vite_patterns_patterns anti-alias_duplication decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Alias entries duplicating tsconfig paths"}
+    return {"clean": False, "reason": "anti-pattern present: Alias entries duplicating tsconfig paths"}
+def vite_patterns_patterns_anti_unexternalized_peers_decision(clean: bool) -> dict:
+    """Decide the vite_patterns_patterns anti-unexternalized_peers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Peer deps not externalized in library mode"}
+    return {"clean": False, "reason": "anti-pattern present: Peer deps not externalized in library mode"}
+def vite_patterns_patterns_anti_hot_data_reassign_decision(clean: bool) -> dict:
+    """Decide the vite_patterns_patterns anti-hot_data_reassign decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: HMR data reassigned instead of mutated"}
+    return {"clean": False, "reason": "anti-pattern present: HMR data reassigned instead of mutated"}
 
 
 @dataclass(frozen=True)

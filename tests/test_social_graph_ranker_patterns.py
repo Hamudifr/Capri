@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Social Graph Ranker Review' in text
     assert review.area in text
     assert 'missing_field_types' in text
+
+
+def test_social_graph_ranker_patterns_field_definition_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_field_definition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_field_definition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_seed_node_selection_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_seed_node_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_seed_node_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_crawling_walk_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_crawling_walk_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_crawling_walk_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_weight_math_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_weight_math_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_weight_math_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_score_computation_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_score_computation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_score_computation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_operational_guardrails_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_operational_guardrails_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_operational_guardrails_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_anti_missing_field_types_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_anti_missing_field_types_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_anti_missing_field_types_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_anti_crawl_without_seed_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_anti_crawl_without_seed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_anti_crawl_without_seed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_anti_unbounded_crawl_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_anti_unbounded_crawl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_anti_unbounded_crawl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_anti_unnormalized_weights_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_anti_unnormalized_weights_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_anti_unnormalized_weights_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_anti_absolute_scores_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_anti_absolute_scores_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_anti_absolute_scores_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_social_graph_ranker_patterns_anti_unlogged_evidence_decision():
+    import capri_runtime.social_graph_ranker_patterns as m
+    r1 = m.social_graph_ranker_patterns_anti_unlogged_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.social_graph_ranker_patterns_anti_unlogged_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

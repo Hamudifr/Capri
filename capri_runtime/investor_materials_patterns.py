@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "InvestorMaterialsReview", "review_investor_materials_code",
     "format_review",
-]
+"investor_materials_patterns_facts_inventory_decision", "investor_materials_patterns_assumptions_check_decision", "investor_materials_patterns_asset_selection_decision", "investor_materials_patterns_drafting_decision", "investor_materials_patterns_cross_check_decision", "investor_materials_patterns_delivery_gate_decision", "investor_materials_patterns_anti_unverifiable_claims_decision", "investor_materials_patterns_anti_fuzzy_sizing_decision", "investor_materials_patterns_anti_inconsistent_roles_decision", "investor_materials_patterns_anti_revenue_math_broken_decision", "investor_materials_patterns_anti_inflated_certainty_decision", "investor_materials_patterns_anti_source_of_truth_missing_decision", ]
 
 AREA_FACTS = "facts_inventory"
 AREA_ASSUMPTIONS = "assumptions_check"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def investor_materials_patterns_facts_inventory_decision(ok: bool) -> dict:
+    """Decide the facts_inventory decision.
+
+    Grounded in the investor_materials_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"facts_inventory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"facts_inventory": True, "reason": "Inventory the canonical facts and resolve conflicts before drafting"}
+    return {"facts_inventory": False, "reason": "the facts_inventory idiom is not satisfied"}
+def investor_materials_patterns_assumptions_check_decision(ok: bool) -> dict:
+    """Decide the assumptions_check decision.
+
+    Grounded in the investor_materials_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"assumptions_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"assumptions_check": True, "reason": "Make assumptions explicit and sensitivity-test the decisions that hinge on them"}
+    return {"assumptions_check": False, "reason": "the assumptions_check idiom is not satisfied"}
+def investor_materials_patterns_asset_selection_decision(ok: bool) -> dict:
+    """Decide the asset_selection decision.
+
+    Grounded in the investor_materials_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"asset_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"asset_selection": True, "reason": "Pick the asset type and follow its recommended flow"}
+    return {"asset_selection": False, "reason": "the asset_selection idiom is not satisfied"}
+def investor_materials_patterns_drafting_decision(ok: bool) -> dict:
+    """Decide the drafting decision.
+
+    Grounded in the investor_materials_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"drafting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"drafting": True, "reason": "Draft with explicit logic and clean, summing revenue layers"}
+    return {"drafting": False, "reason": "the drafting idiom is not satisfied"}
+def investor_materials_patterns_cross_check_decision(ok: bool) -> dict:
+    """Decide the cross_check decision.
+
+    Grounded in the investor_materials_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cross_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cross_check": True, "reason": "Cross-check every number against the single source of truth"}
+    return {"cross_check": False, "reason": "the cross_check idiom is not satisfied"}
+def investor_materials_patterns_delivery_gate_decision(ok: bool) -> dict:
+    """Decide the delivery_gate decision.
+
+    Grounded in the investor_materials_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"delivery_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"delivery_gate": True, "reason": "Deliver only assets that hold up in a partner meeting without hype"}
+    return {"delivery_gate": False, "reason": "the delivery_gate idiom is not satisfied"}
+def investor_materials_patterns_anti_unverifiable_claims_decision(clean: bool) -> dict:
+    """Decide the investor_materials_patterns anti-unverifiable_claims decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Claims appear without verifiable proof points"}
+    return {"clean": False, "reason": "anti-pattern present: Claims appear without verifiable proof points"}
+def investor_materials_patterns_anti_fuzzy_sizing_decision(clean: bool) -> dict:
+    """Decide the investor_materials_patterns anti-fuzzy_sizing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Market sizing is fuzzy and unsupported by explicit assumptions"}
+    return {"clean": False, "reason": "anti-pattern present: Market sizing is fuzzy and unsupported by explicit assumptions"}
+def investor_materials_patterns_anti_inconsistent_roles_decision(clean: bool) -> dict:
+    """Decide the investor_materials_patterns anti-inconsistent_roles decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Team roles or titles are inconsistent across assets"}
+    return {"clean": False, "reason": "anti-pattern present: Team roles or titles are inconsistent across assets"}
+def investor_materials_patterns_anti_revenue_math_broken_decision(clean: bool) -> dict:
+    """Decide the investor_materials_patterns anti-revenue_math_broken decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Revenue math does not sum cleanly across layers"}
+    return {"clean": False, "reason": "anti-pattern present: Revenue math does not sum cleanly across layers"}
+def investor_materials_patterns_anti_inflated_certainty_decision(clean: bool) -> dict:
+    """Decide the investor_materials_patterns anti-inflated_certainty decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Certainty is inflated where assumptions are fragile"}
+    return {"clean": False, "reason": "anti-pattern present: Certainty is inflated where assumptions are fragile"}
+def investor_materials_patterns_anti_source_of_truth_missing_decision(clean: bool) -> dict:
+    """Decide the investor_materials_patterns anti-source_of_truth_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No single source of truth is established before drafting"}
+    return {"clean": False, "reason": "anti-pattern present: No single source of truth is established before drafting"}
 
 
 @dataclass(frozen=True)

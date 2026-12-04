@@ -35,7 +35,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ClickHouseReview", "review_clickhouse_code", "format_review",
-]
+"clickhouse_patterns_table_design_decision", "clickhouse_patterns_query_optimization_decision", "clickhouse_patterns_data_insertion_decision", "clickhouse_patterns_materialized_views_decision", "clickhouse_patterns_performance_monitoring_decision", "clickhouse_patterns_analytics_queries_decision", "clickhouse_patterns_data_pipelines_decision", "clickhouse_patterns_anti_select_all_decision", "clickhouse_patterns_anti_non_indexed_filter_decision", "clickhouse_patterns_anti_individual_insert_loop_decision", "clickhouse_patterns_anti_final_usage_decision", "clickhouse_patterns_anti_too_many_joins_decision", "clickhouse_patterns_anti_wrong_partition_key_decision", ]
 
 AREA_TABLES = "table_design"
 AREA_QUERY = "query_optimization"
@@ -145,6 +145,178 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def clickhouse_patterns_table_design_decision(ok: bool) -> dict:
+    """Decide the table_design decision.
+
+    Grounded in the clickhouse_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"table_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"table_design": True, "reason": "Choose the right MergeTree engine, partition by time, and put frequently filtered columns first in ORDER BY"}
+    return {"table_design": False, "reason": "the table_design idiom is not satisfied"}
+def clickhouse_patterns_query_optimization_decision(ok: bool) -> dict:
+    """Decide the query_optimization decision.
+
+    Grounded in the clickhouse_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"query_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"query_optimization": True, "reason": "Filter on indexed columns first, use ClickHouse-specific aggregations, and quantile for percentiles"}
+    return {"query_optimization": False, "reason": "the query_optimization idiom is not satisfied"}
+def clickhouse_patterns_data_insertion_decision(ok: bool) -> dict:
+    """Decide the data_insertion decision.
+
+    Grounded in the clickhouse_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_insertion": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_insertion": True, "reason": "Use bulk/batch inserts and streaming inserts; avoid individual inserts in a loop"}
+    return {"data_insertion": False, "reason": "the data_insertion idiom is not satisfied"}
+def clickhouse_patterns_materialized_views_decision(ok: bool) -> dict:
+    """Decide the materialized_views decision.
+
+    Grounded in the clickhouse_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"materialized_views": bool, "reason": str}``.
+    """
+    if ok:
+        return {"materialized_views": True, "reason": "Use materialized views with sumState/countState/uniqState for real-time aggregations and sumMerge/countMerge to query"}
+    return {"materialized_views": False, "reason": "the materialized_views idiom is not satisfied"}
+def clickhouse_patterns_performance_monitoring_decision(ok: bool) -> dict:
+    """Decide the performance_monitoring decision.
+
+    Grounded in the clickhouse_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance_monitoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance_monitoring": True, "reason": "Query system.query_log for slow queries and system.parts for table sizes"}
+    return {"performance_monitoring": False, "reason": "the performance_monitoring idiom is not satisfied"}
+def clickhouse_patterns_analytics_queries_decision(ok: bool) -> dict:
+    """Decide the analytics_queries decision.
+
+    Grounded in the clickhouse_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"analytics_queries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"analytics_queries": True, "reason": "Use time-series, retention, funnel, and cohort patterns with dateDiff and window functions"}
+    return {"analytics_queries": False, "reason": "the analytics_queries idiom is not satisfied"}
+def clickhouse_patterns_data_pipelines_decision(ok: bool) -> dict:
+    """Decide the data_pipelines decision.
+
+    Grounded in the clickhouse_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_pipelines": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_pipelines": True, "reason": "Use ETL/CDC pipelines with batch loading and Kafka integration"}
+    return {"data_pipelines": False, "reason": "the data_pipelines idiom is not satisfied"}
+def clickhouse_patterns_anti_select_all_decision(clean: bool) -> dict:
+    """Decide the clickhouse_patterns anti-select_all decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: SELECT * instead of specifying columns"}
+    return {"clean": False, "reason": "anti-pattern present: SELECT * instead of specifying columns"}
+def clickhouse_patterns_anti_non_indexed_filter_decision(clean: bool) -> dict:
+    """Decide the clickhouse_patterns anti-non_indexed_filter decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: filtering on a non-indexed column with LIKE '%...%'"}
+    return {"clean": False, "reason": "anti-pattern present: filtering on a non-indexed column with LIKE '%...%'"}
+def clickhouse_patterns_anti_individual_insert_loop_decision(clean: bool) -> dict:
+    """Decide the clickhouse_patterns anti-individual_insert_loop decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: individual inserts inside a loop instead of batching"}
+    return {"clean": False, "reason": "anti-pattern present: individual inserts inside a loop instead of batching"}
+def clickhouse_patterns_anti_final_usage_decision(clean: bool) -> dict:
+    """Decide the clickhouse_patterns anti-final_usage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using FINAL to merge data instead of querying the merged table"}
+    return {"clean": False, "reason": "anti-pattern present: using FINAL to merge data instead of querying the merged table"}
+def clickhouse_patterns_anti_too_many_joins_decision(clean: bool) -> dict:
+    """Decide the clickhouse_patterns anti-too_many_joins decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: too many JOINs; denormalize for analytics instead"}
+    return {"clean": False, "reason": "anti-pattern present: too many JOINs; denormalize for analytics instead"}
+def clickhouse_patterns_anti_wrong_partition_key_decision(clean: bool) -> dict:
+    """Decide the clickhouse_patterns anti-wrong_partition_key decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: partition key not based on a time function"}
+    return {"clean": False, "reason": "anti-pattern present: partition key not based on a time function"}
 
 
 @dataclass(frozen=True)

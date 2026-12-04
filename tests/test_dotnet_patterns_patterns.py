@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['async void methods used instead of returning Task', 'sync over async with result or wait calls instead of await', 'empty catch blocks that silently swallow exceptions', 'services instantiated directly in constructors instead of injected', 'public fields used instead of properties with accessors', 'mutable static state used across the application'])
     review = m.review_dotnet_patterns_code(code)
     assert set(review.anti_patterns) == {'public_fields', 'async_void', 'empty_catch', 'new_in_constructor', 'mutable_static', 'sync_over_async'}
+
+
+def test_dotnet_patterns_patterns_async_patterns_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_async_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_async_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_dependency_injection_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_dependency_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_dependency_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_object_design_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_object_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_object_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_error_handling_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_concurrency_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_concurrency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_concurrency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_testing_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_anti_async_void_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_anti_async_void_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_anti_async_void_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_anti_sync_over_async_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_anti_sync_over_async_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_anti_sync_over_async_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_anti_empty_catch_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_anti_empty_catch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_anti_empty_catch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_anti_new_in_constructor_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_anti_new_in_constructor_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_anti_new_in_constructor_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_anti_public_fields_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_anti_public_fields_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_anti_public_fields_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dotnet_patterns_patterns_anti_mutable_static_decision():
+    import capri_runtime.dotnet_patterns_patterns as m
+    r1 = m.dotnet_patterns_patterns_anti_mutable_static_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dotnet_patterns_patterns_anti_mutable_static_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

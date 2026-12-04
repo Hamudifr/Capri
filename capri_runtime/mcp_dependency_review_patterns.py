@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MCPDependencyReviewReview", "review_mcp_dependency_review_code", "format_review",
-]
+"mcp_dependency_review_patterns_static_review_decision", "mcp_dependency_review_patterns_mutable_references_decision", "mcp_dependency_review_patterns_impact_assessment_decision", "mcp_dependency_review_patterns_version_pinning_decision", "mcp_dependency_review_patterns_config_scope_decision", "mcp_dependency_review_patterns_ci_integration_decision", "mcp_dependency_review_patterns_anti_overclaim_vulnerability_decision", "mcp_dependency_review_patterns_anti_pin_latest_decision", "mcp_dependency_review_patterns_anti_execute_servers_decision", "mcp_dependency_review_patterns_anti_no_uncertainty_record_decision", "mcp_dependency_review_patterns_anti_scope_confusion_decision", "mcp_dependency_review_patterns_anti_missing_ci_decision", ]
 
 AREA_REVIEW = "static_review"
 AREA_MUTABLE = "mutable_references"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def mcp_dependency_review_patterns_static_review_decision(ok: bool) -> dict:
+    """Decide the static_review decision.
+
+    Grounded in the mcp_dependency_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"static_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"static_review": True, "reason": "Review MCP config statically without execution"}
+    return {"static_review": False, "reason": "the static_review idiom is not satisfied"}
+def mcp_dependency_review_patterns_mutable_references_decision(ok: bool) -> dict:
+    """Decide the mutable_references decision.
+
+    Grounded in the mcp_dependency_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mutable_references": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mutable_references": True, "reason": "Identify mutable package references like @latest"}
+    return {"mutable_references": False, "reason": "the mutable_references idiom is not satisfied"}
+def mcp_dependency_review_patterns_impact_assessment_decision(ok: bool) -> dict:
+    """Decide the impact_assessment decision.
+
+    Grounded in the mcp_dependency_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"impact_assessment": bool, "reason": str}``.
+    """
+    if ok:
+        return {"impact_assessment": True, "reason": "Establish actual security impact separately from mutability"}
+    return {"impact_assessment": False, "reason": "the impact_assessment idiom is not satisfied"}
+def mcp_dependency_review_patterns_version_pinning_decision(ok: bool) -> dict:
+    """Decide the version_pinning decision.
+
+    Grounded in the mcp_dependency_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"version_pinning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"version_pinning": True, "reason": "Pin reviewed versions and record uncertainty"}
+    return {"version_pinning": False, "reason": "the version_pinning idiom is not satisfied"}
+def mcp_dependency_review_patterns_config_scope_decision(ok: bool) -> dict:
+    """Decide the config_scope decision.
+
+    Grounded in the mcp_dependency_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"config_scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"config_scope": True, "reason": "Review repo-scoped MCP config for multiple tools"}
+    return {"config_scope": False, "reason": "the config_scope idiom is not satisfied"}
+def mcp_dependency_review_patterns_ci_integration_decision(ok: bool) -> dict:
+    """Decide the ci_integration decision.
+
+    Grounded in the mcp_dependency_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ci_integration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ci_integration": True, "reason": "Integrate MCP review into CI before approval"}
+    return {"ci_integration": False, "reason": "the ci_integration idiom is not satisfied"}
+def mcp_dependency_review_patterns_anti_overclaim_vulnerability_decision(clean: bool) -> dict:
+    """Decide the mcp_dependency_review_patterns anti-overclaim_vulnerability decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Calling every mutable reference a vulnerability"}
+    return {"clean": False, "reason": "anti-pattern present: Calling every mutable reference a vulnerability"}
+def mcp_dependency_review_patterns_anti_pin_latest_decision(clean: bool) -> dict:
+    """Decide the mcp_dependency_review_patterns anti-pin_latest decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pinning whatever is latest today"}
+    return {"clean": False, "reason": "anti-pattern present: Pinning whatever is latest today"}
+def mcp_dependency_review_patterns_anti_execute_servers_decision(clean: bool) -> dict:
+    """Decide the mcp_dependency_review_patterns anti-execute_servers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing discovered MCP servers during review"}
+    return {"clean": False, "reason": "anti-pattern present: Executing discovered MCP servers during review"}
+def mcp_dependency_review_patterns_anti_no_uncertainty_record_decision(clean: bool) -> dict:
+    """Decide the mcp_dependency_review_patterns anti-no_uncertainty_record decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Not recording uncertainty when evidence unavailable"}
+    return {"clean": False, "reason": "anti-pattern present: Not recording uncertainty when evidence unavailable"}
+def mcp_dependency_review_patterns_anti_scope_confusion_decision(clean: bool) -> dict:
+    """Decide the mcp_dependency_review_patterns anti-scope_confusion decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Confusing repo-scoped config with global config"}
+    return {"clean": False, "reason": "anti-pattern present: Confusing repo-scoped config with global config"}
+def mcp_dependency_review_patterns_anti_missing_ci_decision(clean: bool) -> dict:
+    """Decide the mcp_dependency_review_patterns anti-missing_ci decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: MCP review not integrated into CI"}
+    return {"clean": False, "reason": "anti-pattern present: MCP review not integrated into CI"}
 
 
 @dataclass(frozen=True)

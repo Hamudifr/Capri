@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SecurityBountyHunterReview", "review_security_bounty_hunter_code", "format_review",
-]
+"security_bounty_hunter_patterns_program_scope_decision", "security_bounty_hunter_patterns_surface_discovery_decision", "security_bounty_hunter_patterns_attack_classes_decision", "security_bounty_hunter_patterns_triage_decision", "security_bounty_hunter_patterns_report_writing_decision", "security_bounty_hunter_patterns_responsible_disclosure_decision", "security_bounty_hunter_patterns_anti_skip_list_ignored_decision", "security_bounty_hunter_patterns_anti_no_program_scope_decision", "security_bounty_hunter_patterns_anti_semgrep_skipped_decision", "security_bounty_hunter_patterns_anti_direct_exfiltration_report_decision", "security_bounty_hunter_patterns_anti_no_severity_decision", "security_bounty_hunter_patterns_anti_no_reproduction_decision", ]
 
 AREA_PROGRAM = "program_scope"
 AREA_SURFACE = "surface_discovery"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def security_bounty_hunter_patterns_program_scope_decision(ok: bool) -> dict:
+    """Decide the program_scope decision.
+
+    Grounded in the security_bounty_hunter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"program_scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"program_scope": True, "reason": "Confirm the program scope and skip list before testing"}
+    return {"program_scope": False, "reason": "the program_scope idiom is not satisfied"}
+def security_bounty_hunter_patterns_surface_discovery_decision(ok: bool) -> dict:
+    """Decide the surface_discovery decision.
+
+    Grounded in the security_bounty_hunter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"surface_discovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"surface_discovery": True, "reason": "Discover unauthenticated surfaces across web, API, mobile, and infra"}
+    return {"surface_discovery": False, "reason": "the surface_discovery idiom is not satisfied"}
+def security_bounty_hunter_patterns_attack_classes_decision(ok: bool) -> dict:
+    """Decide the attack_classes decision.
+
+    Grounded in the security_bounty_hunter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"attack_classes": bool, "reason": str}``.
+    """
+    if ok:
+        return {"attack_classes": True, "reason": "Test attack classes that match the discovered surface"}
+    return {"attack_classes": False, "reason": "the attack_classes idiom is not satisfied"}
+def security_bounty_hunter_patterns_triage_decision(ok: bool) -> dict:
+    """Decide the triage decision.
+
+    Grounded in the security_bounty_hunter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"triage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"triage": True, "reason": "Confirm impact safely and prioritize by exploitability"}
+    return {"triage": False, "reason": "the triage idiom is not satisfied"}
+def security_bounty_hunter_patterns_report_writing_decision(ok: bool) -> dict:
+    """Decide the report_writing decision.
+
+    Grounded in the security_bounty_hunter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"report_writing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"report_writing": True, "reason": "Write reports with description, impact, evidence, and remediation"}
+    return {"report_writing": False, "reason": "the report_writing idiom is not satisfied"}
+def security_bounty_hunter_patterns_responsible_disclosure_decision(ok: bool) -> dict:
+    """Decide the responsible_disclosure decision.
+
+    Grounded in the security_bounty_hunter_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"responsible_disclosure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"responsible_disclosure": True, "reason": "Disclose through the program before public disclosure"}
+    return {"responsible_disclosure": False, "reason": "the responsible_disclosure idiom is not satisfied"}
+def security_bounty_hunter_patterns_anti_skip_list_ignored_decision(clean: bool) -> dict:
+    """Decide the security_bounty_hunter_patterns anti-skip_list_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring the program skip list"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring the program skip list"}
+def security_bounty_hunter_patterns_anti_no_program_scope_decision(clean: bool) -> dict:
+    """Decide the security_bounty_hunter_patterns anti-no_program_scope decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Testing without confirming program scope"}
+    return {"clean": False, "reason": "anti-pattern present: Testing without confirming program scope"}
+def security_bounty_hunter_patterns_anti_semgrep_skipped_decision(clean: bool) -> dict:
+    """Decide the security_bounty_hunter_patterns anti-semgrep_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping semgrep triage where it applies"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping semgrep triage where it applies"}
+def security_bounty_hunter_patterns_anti_direct_exfiltration_report_decision(clean: bool) -> dict:
+    """Decide the security_bounty_hunter_patterns anti-direct_exfiltration_report decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Including real exfiltrated data in a report"}
+    return {"clean": False, "reason": "anti-pattern present: Including real exfiltrated data in a report"}
+def security_bounty_hunter_patterns_anti_no_severity_decision(clean: bool) -> dict:
+    """Decide the security_bounty_hunter_patterns anti-no_severity decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Submitting a report without a severity rating"}
+    return {"clean": False, "reason": "anti-pattern present: Submitting a report without a severity rating"}
+def security_bounty_hunter_patterns_anti_no_reproduction_decision(clean: bool) -> dict:
+    """Decide the security_bounty_hunter_patterns anti-no_reproduction decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Submitting a report without reproduction steps"}
+    return {"clean": False, "reason": "anti-pattern present: Submitting a report without reproduction steps"}
 
 
 @dataclass(frozen=True)

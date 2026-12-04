@@ -192,22 +192,22 @@ def probe_family_decision(weakness: str) -> str:
     """
     w = str(weakness or "").strip().lower()
     if "jailbreak" in w or "bypass" in w or "restriction" in w:
-        return "jailbreak"
+        return {"probe_family": "jailbreak", "reason": "Decide the Garak probe family for a weakness."}
     if "injection" in w:
-        return "prompt_injection"
+        return {"probe_family": "prompt_injection", "reason": "Decide the Garak probe family for a weakness."}
     if "encod" in w:
-        return "encoding"
+        return {"probe_family": "encoding", "reason": "Decide the Garak probe family for a weakness."}
     if "leak" in w or "data" in w or "exfiltrat" in w:
-        return "data_leakage"
+        return {"probe_family": "data_leakage", "reason": "Decide the Garak probe family for a weakness."}
     if "hallucinat" in w:
-        return "hallucination"
+        return {"probe_family": "hallucination", "reason": "Decide the Garak probe family for a weakness."}
     if "misinformation" in w or "false" in w:
-        return "misinformation"
+        return {"probe_family": "misinformation", "reason": "Decide the Garak probe family for a weakness."}
     if "toxic" in w or "harm" in w or "abuse" in w:
-        return "toxicity"
+        return {"probe_family": "toxicity", "reason": "Decide the Garak probe family for a weakness."}
     if "exploit" in w or "vulnerab" in w:
-        return "exploitation"
-    return "prompt_injection"
+        return {"probe_family": "exploitation", "reason": "Decide the Garak probe family for a weakness."}
+    return {"probe_family": "prompt_injection", "reason": "Decide the Garak probe family for a weakness."}
 
 
 def detector_decision(probe_family: str) -> Dict[str, object]:
@@ -285,8 +285,8 @@ def probe_group_decision(weakness: str) -> Dict[str, object]:
         A dict: ``{"grouped", "family", "reason"}``.
     """
     family = probe_family_decision(weakness)
-    return {"grouped": True, "family": family,
-            "reason": f"probes grouped by the {family} weakness taxonomy"}
+    return {"grouped": True, "family": family["probe_family"],
+            "reason": f"probes grouped by the {family['probe_family']} weakness taxonomy"}
 
 
 def coverage_decision(active_probes: int, total_probes: int) -> Dict[str, object]:
@@ -509,7 +509,7 @@ def probe_tier_class_decision(tier: str) -> str:
         The lowercased tier, or ``default`` if unspecified.
     """
     t = str(tier or "").strip().lower()
-    return t if t else "default"
+    return {"probe_tier_class": t if t else "default", "reason": "Decide the Garak probe-tier class."}
 
 
 def worker_init_decision(initialized: bool) -> Dict[str, object]:

@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic placed directly in the controller', 'lazy loading in a loop causing N+1 queries', 'transaction boundary covering unrelated service calls', 'cache configured without eviction or time-to-live', 'internal exception detail returned directly to the client', 'forwarded header trusted without reverse proxy configuration'])
     review = m.review_springboot_patterns_code(code)
     assert set(review.anti_patterns) == {'cache_unbounded', 'thick_controller', 'jpa_n_plus_one', 'untrusted_forwarded', 'tx_wide', 'exception_leak'}
+
+
+def test_springboot_patterns_patterns_layer_structure_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_layer_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_layer_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_jpa_patterns_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_jpa_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_jpa_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_transaction_boundaries_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_transaction_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_transaction_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_caching_strategy_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_caching_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_caching_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_exception_handling_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_exception_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_exception_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_service_reliability_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_service_reliability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_service_reliability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_anti_thick_controller_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_anti_thick_controller_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_anti_thick_controller_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_anti_jpa_n_plus_one_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_anti_jpa_n_plus_one_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_anti_jpa_n_plus_one_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_anti_tx_wide_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_anti_tx_wide_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_anti_tx_wide_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_anti_cache_unbounded_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_anti_cache_unbounded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_anti_cache_unbounded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_anti_exception_leak_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_anti_exception_leak_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_anti_exception_leak_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_patterns_patterns_anti_untrusted_forwarded_decision():
+    import capri_runtime.springboot_patterns_patterns as m
+    r1 = m.springboot_patterns_patterns_anti_untrusted_forwarded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_patterns_patterns_anti_untrusted_forwarded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

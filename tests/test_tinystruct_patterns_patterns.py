@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['hand-written launcher script instead of the generated bin/dispatcher', 'action annotated on a private method that cannot be registered', 'com.google.gson or jackson used for JSON handling', 'working directory or ancestors exposed as a static directory root', 'no log file written because FileHandler is not configured', 'two methods on the same path with no explicit mode disambiguation'])
     review = m.review_tinystruct_patterns_code(code)
     assert set(review.anti_patterns) == {'no_log_file', 'cwd_exposed', 'hand_launcher', 'private_action', 'mode_ambiguous', 'external_json'}
+
+
+def test_tinystruct_patterns_patterns_dispatcher_entry_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_dispatcher_entry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_dispatcher_entry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_action_registration_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_action_registration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_action_registration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_json_handling_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_json_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_json_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_configuration_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_configuration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_configuration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_static_files_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_static_files_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_static_files_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_logging_setup_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_logging_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_logging_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_anti_hand_launcher_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_anti_hand_launcher_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_anti_hand_launcher_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_anti_private_action_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_anti_private_action_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_anti_private_action_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_anti_external_json_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_anti_external_json_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_anti_external_json_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_anti_cwd_exposed_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_anti_cwd_exposed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_anti_cwd_exposed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_anti_no_log_file_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_anti_no_log_file_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_anti_no_log_file_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_patterns_anti_mode_ambiguous_decision():
+    import capri_runtime.tinystruct_patterns_patterns as m
+    r1 = m.tinystruct_patterns_patterns_anti_mode_ambiguous_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_patterns_anti_mode_ambiguous_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

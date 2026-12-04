@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['compliance measured without an auto-generated expected behavioral sequence', 'compliance tested at only one strictness level', 'compliance run without reporting a score per scenario', 'tool trace captured without LLM classification labels', 'compliance assumed only when the prompt explicitly supports the rule', 'low-compliance step with no hook promotion recommendation'])
     review = m.review_skill_comply_code(code)
     assert set(review.anti_patterns) == {'no_spec', 'single_scenario', 'prompt_dependent', 'score_omitted', 'trace_missing', 'promotion_missed'}
+
+
+def test_skill_comply_patterns_spec_sequence_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_spec_sequence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_spec_sequence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_scenario_prompts_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_scenario_prompts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_scenario_prompts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_compliance_scores_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_compliance_scores_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_compliance_scores_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_tool_traces_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_tool_traces_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_tool_traces_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_prompt_independence_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_prompt_independence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_prompt_independence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_hook_promotion_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_hook_promotion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_hook_promotion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_anti_no_spec_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_anti_no_spec_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_anti_no_spec_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_anti_single_scenario_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_anti_single_scenario_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_anti_single_scenario_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_anti_score_omitted_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_anti_score_omitted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_anti_score_omitted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_anti_trace_missing_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_anti_trace_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_anti_trace_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_anti_prompt_dependent_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_anti_prompt_dependent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_anti_prompt_dependent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_comply_patterns_anti_promotion_missed_decision():
+    import capri_runtime.skill_comply_patterns as m
+    r1 = m.skill_comply_patterns_anti_promotion_missed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_comply_patterns_anti_promotion_missed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

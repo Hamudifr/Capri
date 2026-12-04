@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Story Lifecycle Review' in text
     assert review.area in text
     assert 'pilot_from_draft' in text
+
+
+def test_story_lifecycle_patterns_stage_sequence_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_stage_sequence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_stage_sequence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_first_draft_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_first_draft_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_first_draft_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_styleframe_design_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_styleframe_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_styleframe_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_proof_of_concept_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_proof_of_concept_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_proof_of_concept_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_complete_pilot_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_complete_pilot_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_complete_pilot_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_stage_gates_lore_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_stage_gates_lore_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_stage_gates_lore_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_anti_pilot_from_draft_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_anti_pilot_from_draft_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_anti_pilot_from_draft_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_anti_styleframes_skipped_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_anti_styleframes_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_anti_styleframes_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_anti_poc_skipped_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_anti_poc_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_anti_poc_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_anti_scope_creep_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_anti_scope_creep_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_anti_scope_creep_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_anti_lore_runtime_missing_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_anti_lore_runtime_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_anti_lore_runtime_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_story_lifecycle_patterns_anti_unverified_advance_decision():
+    import capri_runtime.story_lifecycle_patterns as m
+    r1 = m.story_lifecycle_patterns_anti_unverified_advance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.story_lifecycle_patterns_anti_unverified_advance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

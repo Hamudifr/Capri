@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "OrchAddFeatureReview", "review_orch_add_feature_code", "format_review",
-]
+"orch_add_feature_patterns_phase_mask_decision", "orch_add_feature_patterns_human_gates_decision", "orch_add_feature_patterns_tdd_first_decision", "orch_add_feature_patterns_gap_intake_decision", "orch_add_feature_patterns_feature_output_decision", "orch_add_feature_patterns_commit_gate_decision", "orch_add_feature_patterns_anti_skipped_gate1_decision", "orch_add_feature_patterns_anti_pre_impl_commit_decision", "orch_add_feature_patterns_anti_missing_tdd_decision", "orch_add_feature_patterns_anti_skipped_research_decision", "orch_add_feature_patterns_anti_stale_plan_decision", "orch_add_feature_patterns_anti_unscoped_phases_decision", ]
 
 AREA_PHASES = "phase_mask"
 AREA_GATES = "human_gates"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def orch_add_feature_patterns_phase_mask_decision(ok: bool) -> dict:
+    """Decide the phase_mask decision.
+
+    Grounded in the orch_add_feature_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"phase_mask": bool, "reason": str}``.
+    """
+    if ok:
+        return {"phase_mask": True, "reason": "Run the phase mask in order; skip phase 3 for existing repos"}
+    return {"phase_mask": False, "reason": "the phase_mask idiom is not satisfied"}
+def orch_add_feature_patterns_human_gates_decision(ok: bool) -> dict:
+    """Decide the human_gates decision.
+
+    Grounded in the orch_add_feature_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"human_gates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"human_gates": True, "reason": "Stop at Gate 1 for plan approval and Gate 2 before commit"}
+    return {"human_gates": False, "reason": "the human_gates idiom is not satisfied"}
+def orch_add_feature_patterns_tdd_first_decision(ok: bool) -> dict:
+    """Decide the tdd_first decision.
+
+    Grounded in the orch_add_feature_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_first": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_first": True, "reason": "Write the failing test first; implementation follows until green"}
+    return {"tdd_first": False, "reason": "the tdd_first idiom is not satisfied"}
+def orch_add_feature_patterns_gap_intake_decision(ok: bool) -> dict:
+    """Decide the gap_intake decision.
+
+    Grounded in the orch_add_feature_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"gap_intake": bool, "reason": str}``.
+    """
+    if ok:
+        return {"gap_intake": True, "reason": "Confirm a genuine gap before starting the pipeline"}
+    return {"gap_intake": False, "reason": "the gap_intake idiom is not satisfied"}
+def orch_add_feature_patterns_feature_output_decision(ok: bool) -> dict:
+    """Decide the feature_output decision.
+
+    Grounded in the orch_add_feature_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"feature_output": bool, "reason": str}``.
+    """
+    if ok:
+        return {"feature_output": True, "reason": "Ship the feature with a conventional commit and passing tests"}
+    return {"feature_output": False, "reason": "the feature_output idiom is not satisfied"}
+def orch_add_feature_patterns_commit_gate_decision(ok: bool) -> dict:
+    """Decide the commit_gate decision.
+
+    Grounded in the orch_add_feature_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"commit_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"commit_gate": True, "reason": "Never commit before Gate 2 confirmation"}
+    return {"commit_gate": False, "reason": "the commit_gate idiom is not satisfied"}
+def orch_add_feature_patterns_anti_skipped_gate1_decision(clean: bool) -> dict:
+    """Decide the orch_add_feature_patterns anti-skipped_gate1 decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Implementation started without Gate 1 plan approval"}
+    return {"clean": False, "reason": "anti-pattern present: Implementation started without Gate 1 plan approval"}
+def orch_add_feature_patterns_anti_pre_impl_commit_decision(clean: bool) -> dict:
+    """Decide the orch_add_feature_patterns anti-pre_impl_commit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Commit before implementation or before Gate 2"}
+    return {"clean": False, "reason": "anti-pattern present: Commit before implementation or before Gate 2"}
+def orch_add_feature_patterns_anti_missing_tdd_decision(clean: bool) -> dict:
+    """Decide the orch_add_feature_patterns anti-missing_tdd decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Implementation without TDD-first (failing test first)"}
+    return {"clean": False, "reason": "anti-pattern present: Implementation without TDD-first (failing test first)"}
+def orch_add_feature_patterns_anti_skipped_research_decision(clean: bool) -> dict:
+    """Decide the orch_add_feature_patterns anti-skipped_research decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Phase 1 research skipped for a non-trivial feature"}
+    return {"clean": False, "reason": "anti-pattern present: Phase 1 research skipped for a non-trivial feature"}
+def orch_add_feature_patterns_anti_stale_plan_decision(clean: bool) -> dict:
+    """Decide the orch_add_feature_patterns anti-stale_plan decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Plan modified after Gate 1 approval"}
+    return {"clean": False, "reason": "anti-pattern present: Plan modified after Gate 1 approval"}
+def orch_add_feature_patterns_anti_unscoped_phases_decision(clean: bool) -> dict:
+    """Decide the orch_add_feature_patterns anti-unscoped_phases decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Phases run out of order or without the phase mask"}
+    return {"clean": False, "reason": "anti-pattern present: Phases run out of order or without the phase mask"}
 
 
 @dataclass(frozen=True)

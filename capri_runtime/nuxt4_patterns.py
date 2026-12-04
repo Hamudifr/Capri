@@ -37,7 +37,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "Nuxt4Review", "review_nuxt4_code",
     "format_review",
-]
+"nuxt4_patterns_hydration_safety_decision", "nuxt4_patterns_data_fetching_decision", "nuxt4_patterns_route_rules_decision", "nuxt4_patterns_lazy_loading_decision", "nuxt4_patterns_review_checklist_decision", "nuxt4_patterns_anti_non_deterministic_ssr_decision", "nuxt4_patterns_anti_browser_api_in_ssr_decision", "nuxt4_patterns_anti_fullpath_drives_ssr_markup_decision", "nuxt4_patterns_anti_ssr_false_default_fix_decision", "nuxt4_patterns_anti_top_level_fetch_instead_of_usefetch_decision", "nuxt4_patterns_anti_missing_stable_key_decision", "nuxt4_patterns_anti_side_effects_in_handler_decision", ]
 
 AREA_HYDRATION = "hydration_safety"
 AREA_DATA_FETCHING = "data_fetching"
@@ -165,6 +165,162 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def nuxt4_patterns_hydration_safety_decision(ok: bool) -> dict:
+    """Decide the hydration_safety decision.
+
+    Grounded in the nuxt4_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hydration_safety": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hydration_safety": True, "reason": "Keep the first render deterministic; move browser-only logic behind onMounted or ClientOnly"}
+    return {"hydration_safety": False, "reason": "the hydration_safety idiom is not satisfied"}
+def nuxt4_patterns_data_fetching_decision(ok: bool) -> dict:
+    """Decide the data_fetching decision.
+
+    Grounded in the nuxt4_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_fetching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_fetching": True, "reason": "Prefer await useFetch() for SSR-safe reads; use useAsyncData for custom keys or composed sources"}
+    return {"data_fetching": False, "reason": "the data_fetching idiom is not satisfied"}
+def nuxt4_patterns_route_rules_decision(ok: bool) -> dict:
+    """Decide the route_rules decision.
+
+    Grounded in the nuxt4_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"route_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"route_rules": True, "reason": "Pick per-route-group rendering and caching strategies in nuxt.config routeRules"}
+    return {"route_rules": False, "reason": "the route_rules idiom is not satisfied"}
+def nuxt4_patterns_lazy_loading_decision(ok: bool) -> dict:
+    """Decide the lazy_loading decision.
+
+    Grounded in the nuxt4_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"lazy_loading": bool, "reason": str}``.
+    """
+    if ok:
+        return {"lazy_loading": True, "reason": "Use the Lazy prefix and lazy hydration for non-critical components"}
+    return {"lazy_loading": False, "reason": "the lazy_loading idiom is not satisfied"}
+def nuxt4_patterns_review_checklist_decision(ok: bool) -> dict:
+    """Decide the review_checklist decision.
+
+    Grounded in the nuxt4_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"review_checklist": bool, "reason": str}``.
+    """
+    if ok:
+        return {"review_checklist": True, "reason": "Check first SSR render, page data fetching, lazy loading, and route rules"}
+    return {"review_checklist": False, "reason": "the review_checklist idiom is not satisfied"}
+def nuxt4_patterns_anti_non_deterministic_ssr_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns anti-non_deterministic_ssr decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Date.now()/Math.random() or browser-only state in SSR-rendered markup"}
+    return {"clean": False, "reason": "anti-pattern present: Date.now()/Math.random() or browser-only state in SSR-rendered markup"}
+def nuxt4_patterns_anti_browser_api_in_ssr_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns anti-browser_api_in_ssr decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: browser-only APIs (localStorage/window/document) driving SSR render"}
+    return {"clean": False, "reason": "anti-pattern present: browser-only APIs (localStorage/window/document) driving SSR render"}
+def nuxt4_patterns_anti_fullpath_drives_ssr_markup_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns anti-fullpath_drives_ssr_markup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: route.fullPath driving SSR-rendered markup"}
+    return {"clean": False, "reason": "anti-pattern present: route.fullPath driving SSR-rendered markup"}
+def nuxt4_patterns_anti_ssr_false_default_fix_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns anti-ssr_false_default_fix decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ssr: false used as a default fix for hydration mismatches"}
+    return {"clean": False, "reason": "anti-pattern present: ssr: false used as a default fix for hydration mismatches"}
+def nuxt4_patterns_anti_top_level_fetch_instead_of_usefetch_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns anti-top_level_fetch_instead_of_usefetch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: top-level $fetch used instead of useFetch/useAsyncData"}
+    return {"clean": False, "reason": "anti-pattern present: top-level $fetch used instead of useFetch/useAsyncData"}
+def nuxt4_patterns_anti_missing_stable_key_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns anti-missing_stable_key decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: useAsyncData without a stable key for cache reuse"}
+    return {"clean": False, "reason": "anti-pattern present: useAsyncData without a stable key for cache reuse"}
+def nuxt4_patterns_anti_side_effects_in_handler_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns anti-side_effects_in_handler decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: side effects in a useAsyncData/useFetch handler"}
+    return {"clean": False, "reason": "anti-pattern present: side effects in a useAsyncData/useFetch handler"}
 
 
 @dataclass(frozen=True)

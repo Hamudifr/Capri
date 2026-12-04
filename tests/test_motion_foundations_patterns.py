@@ -88,3 +88,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_motion_foundations_patterns_motion_tokens_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_motion_tokens_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_motion_tokens_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_spring_presets_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_spring_presets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_spring_presets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_performance_rules_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_performance_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_performance_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_accessibility_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_accessibility_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_accessibility_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_ssr_safety_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_ssr_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_ssr_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_animation_gates_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_animation_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_animation_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_anti_framer_motion_import_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_anti_framer_motion_import_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_anti_framer_motion_import_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_anti_initial_mismatch_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_anti_initial_mismatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_anti_initial_mismatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_anti_animating_layout_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_anti_animating_layout_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_anti_animating_layout_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_anti_hardcoded_durations_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_anti_hardcoded_durations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_anti_hardcoded_durations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_anti_inline_springs_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_anti_inline_springs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_anti_inline_springs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_anti_missing_use_client_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_anti_missing_use_client_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_anti_missing_use_client_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_foundations_patterns_anti_window_at_module_level_decision():
+    import capri_runtime.motion_foundations_patterns as m
+    r1 = m.motion_foundations_patterns_anti_window_at_module_level_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_foundations_patterns_anti_window_at_module_level_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NasikoControlPlaneReview", "review_nasiko_control_plane_code",
     "format_review",
-]
+"nasiko_control_plane_patterns_status_check_decision", "nasiko_control_plane_patterns_consent_install_decision", "nasiko_control_plane_patterns_dry_run_preview_decision", "nasiko_control_plane_patterns_validated_artifact_decision", "nasiko_control_plane_patterns_ownership_uninstall_decision", "nasiko_control_plane_patterns_telemetry_boundaries_decision", "nasiko_control_plane_patterns_anti_install_without_consent_decision", "nasiko_control_plane_patterns_anti_unpinned_version_decision", "nasiko_control_plane_patterns_anti_secret_in_args_decision", "nasiko_control_plane_patterns_anti_fallback_to_latest_decision", "nasiko_control_plane_patterns_anti_partial_install_as_success_decision", "nasiko_control_plane_patterns_anti_telemetry_opt_out_decision", ]
 
 AREA_STATUS = "status_check"
 AREA_INSTALL = "consent_install"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def nasiko_control_plane_patterns_status_check_decision(ok: bool) -> dict:
+    """Decide the status_check decision.
+
+    Grounded in the nasiko_control_plane_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"status_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"status_check": True, "reason": "Start with a read-only status check before any lifecycle action"}
+    return {"status_check": False, "reason": "the status_check idiom is not satisfied"}
+def nasiko_control_plane_patterns_consent_install_decision(ok: bool) -> dict:
+    """Decide the consent_install decision.
+
+    Grounded in the nasiko_control_plane_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"consent_install": bool, "reason": str}``.
+    """
+    if ok:
+        return {"consent_install": True, "reason": "Install only with explicit consent and the pinned qualified version"}
+    return {"consent_install": False, "reason": "the consent_install idiom is not satisfied"}
+def nasiko_control_plane_patterns_dry_run_preview_decision(ok: bool) -> dict:
+    """Decide the dry_run_preview decision.
+
+    Grounded in the nasiko_control_plane_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dry_run_preview": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dry_run_preview": True, "reason": "Preview every install and uninstall with --dry-run first"}
+    return {"dry_run_preview": False, "reason": "the dry_run_preview idiom is not satisfied"}
+def nasiko_control_plane_patterns_validated_artifact_decision(ok: bool) -> dict:
+    """Decide the validated_artifact decision.
+
+    Grounded in the nasiko_control_plane_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"validated_artifact": bool, "reason": str}``.
+    """
+    if ok:
+        return {"validated_artifact": True, "reason": "Validate version, registry, digest, and destination before executing the artifact"}
+    return {"validated_artifact": False, "reason": "the validated_artifact idiom is not satisfied"}
+def nasiko_control_plane_patterns_ownership_uninstall_decision(ok: bool) -> dict:
+    """Decide the ownership_uninstall decision.
+
+    Grounded in the nasiko_control_plane_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ownership_uninstall": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ownership_uninstall": True, "reason": "Uninstall only still-qualified ECC-managed binaries after a dry-run"}
+    return {"ownership_uninstall": False, "reason": "the ownership_uninstall idiom is not satisfied"}
+def nasiko_control_plane_patterns_telemetry_boundaries_decision(ok: bool) -> dict:
+    """Decide the telemetry_boundaries decision.
+
+    Grounded in the nasiko_control_plane_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"telemetry_boundaries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"telemetry_boundaries": True, "reason": "Keep telemetry and sharing opt-in, separately disclosed, and secret-free"}
+    return {"telemetry_boundaries": False, "reason": "the telemetry_boundaries idiom is not satisfied"}
+def nasiko_control_plane_patterns_anti_install_without_consent_decision(clean: bool) -> dict:
+    """Decide the nasiko_control_plane_patterns anti-install_without_consent decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The CLI is installed without explicit user consent or --yes"}
+    return {"clean": False, "reason": "anti-pattern present: The CLI is installed without explicit user consent or --yes"}
+def nasiko_control_plane_patterns_anti_unpinned_version_decision(clean: bool) -> dict:
+    """Decide the nasiko_control_plane_patterns anti-unpinned_version decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An unpinned or latest version is installed instead of the qualified pinned version"}
+    return {"clean": False, "reason": "anti-pattern present: An unpinned or latest version is installed instead of the qualified pinned version"}
+def nasiko_control_plane_patterns_anti_secret_in_args_decision(clean: bool) -> dict:
+    """Decide the nasiko_control_plane_patterns anti-secret_in_args decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Secrets or credentials appear in arguments, logs, or skill output"}
+    return {"clean": False, "reason": "anti-pattern present: Secrets or credentials appear in arguments, logs, or skill output"}
+def nasiko_control_plane_patterns_anti_fallback_to_latest_decision(clean: bool) -> dict:
+    """Decide the nasiko_control_plane_patterns anti-fallback_to_latest decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A failed validation falls back to latest instead of stopping"}
+    return {"clean": False, "reason": "anti-pattern present: A failed validation falls back to latest instead of stopping"}
+def nasiko_control_plane_patterns_anti_partial_install_as_success_decision(clean: bool) -> dict:
+    """Decide the nasiko_control_plane_patterns anti-partial_install_as_success decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A partial or ambiguous installation is treated as success"}
+    return {"clean": False, "reason": "anti-pattern present: A partial or ambiguous installation is treated as success"}
+def nasiko_control_plane_patterns_anti_telemetry_opt_out_decision(clean: bool) -> dict:
+    """Decide the nasiko_control_plane_patterns anti-telemetry_opt_out decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Telemetry or sharing is enabled without separate opt-in disclosure"}
+    return {"clean": False, "reason": "anti-pattern present: Telemetry or sharing is enabled without separate opt-in disclosure"}
 
 
 @dataclass(frozen=True)

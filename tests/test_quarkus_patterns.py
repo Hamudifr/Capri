@@ -312,3 +312,123 @@ class TestFormatReview:
         review = QuarkusReview(area=AREA_CONFIG, anti_patterns=(), idiom="externalize config to YAML")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_quarkus_patterns_service_layer_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_service_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_service_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_rest_api_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_rest_api_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_rest_api_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_repository_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_repository_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_repository_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_dtos_validation_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_dtos_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_dtos_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_exception_mapping_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_exception_mapping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_exception_mapping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_caching_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_async_camel_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_async_camel_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_async_camel_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_configuration_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_configuration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_configuration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_anti_logic_in_resource_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_anti_logic_in_resource_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_anti_logic_in_resource_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_anti_missing_transactional_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_anti_missing_transactional_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_anti_missing_transactional_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_anti_missing_validation_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_anti_missing_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_anti_missing_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_anti_broad_exception_no_log_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_anti_broad_exception_no_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_anti_broad_exception_no_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_anti_field_injection_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_anti_field_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_anti_field_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_anti_hardcoded_config_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_anti_hardcoded_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_anti_hardcoded_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_anti_missing_cache_invalidation_decision():
+    import capri_runtime.quarkus_patterns as m
+    r1 = m.quarkus_patterns_anti_missing_cache_invalidation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_anti_missing_cache_invalidation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

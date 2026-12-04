@@ -29,7 +29,7 @@ __all__ = [
     "AREA_VALIDATION", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CodingStandardsReview", "review_coding_standards_code", "format_review",
-]
+"coding_standards_patterns_naming_decision", "coding_standards_patterns_immutability_decision", "coding_standards_patterns_error_handling_decision", "coding_standards_patterns_react_hooks_state_decision", "coding_standards_patterns_api_conventions_decision", "coding_standards_patterns_input_validation_decision", "coding_standards_patterns_anti_object_mutation_decision", "coding_standards_patterns_anti_direct_dom_access_decision", "coding_standards_patterns_anti_inline_hooks_decision", "coding_standards_patterns_anti_unvalidated_input_decision", "coding_standards_patterns_anti_swallowed_rejections_decision", "coding_standards_patterns_anti_raw_fetch_error_handling_decision", "coding_standards_patterns_anti_default_mutating_params_decision", "coding_standards_patterns_anti_unclear_naming_decision", ]
 
 AREA_NAMING = "naming"
 AREA_IMMUT = "immutability"
@@ -149,6 +149,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def coding_standards_patterns_naming_decision(ok: bool) -> dict:
+    """Decide the naming decision.
+
+    Grounded in the coding_standards_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"naming": bool, "reason": str}``.
+    """
+    if ok:
+        return {"naming": True, "reason": "Use meaningful, consistent, camelCase names"}
+    return {"naming": False, "reason": "the naming idiom is not satisfied"}
+def coding_standards_patterns_immutability_decision(ok: bool) -> dict:
+    """Decide the immutability decision.
+
+    Grounded in the coding_standards_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"immutability": bool, "reason": str}``.
+    """
+    if ok:
+        return {"immutability": True, "reason": "Treat data as immutable; use spread/update methods"}
+    return {"immutability": False, "reason": "the immutability idiom is not satisfied"}
+def coding_standards_patterns_error_handling_decision(ok: bool) -> dict:
+    """Decide the error_handling decision.
+
+    Grounded in the coding_standards_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_handling": True, "reason": "Catch/handle rejections and surface errors"}
+    return {"error_handling": False, "reason": "the error_handling idiom is not satisfied"}
+def coding_standards_patterns_react_hooks_state_decision(ok: bool) -> dict:
+    """Decide the react_hooks_state decision.
+
+    Grounded in the coding_standards_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"react_hooks_state": bool, "reason": str}``.
+    """
+    if ok:
+        return {"react_hooks_state": True, "reason": "Keep hooks at the top level and manage state well"}
+    return {"react_hooks_state": False, "reason": "the react_hooks_state idiom is not satisfied"}
+def coding_standards_patterns_api_conventions_decision(ok: bool) -> dict:
+    """Decide the api_conventions decision.
+
+    Grounded in the coding_standards_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"api_conventions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"api_conventions": True, "reason": "Use typed API helpers with consistent error handling"}
+    return {"api_conventions": False, "reason": "the api_conventions idiom is not satisfied"}
+def coding_standards_patterns_input_validation_decision(ok: bool) -> dict:
+    """Decide the input_validation decision.
+
+    Grounded in the coding_standards_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"input_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"input_validation": True, "reason": "Validate input with zod before using it"}
+    return {"input_validation": False, "reason": "the input_validation idiom is not satisfied"}
+def coding_standards_patterns_anti_object_mutation_decision(clean: bool) -> dict:
+    """Decide the coding_standards_patterns anti-object_mutation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: object/state mutation instead of immutability"}
+    return {"clean": False, "reason": "anti-pattern present: object/state mutation instead of immutability"}
+def coding_standards_patterns_anti_direct_dom_access_decision(clean: bool) -> dict:
+    """Decide the coding_standards_patterns anti-direct_dom_access decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: direct DOM access instead of abstraction"}
+    return {"clean": False, "reason": "anti-pattern present: direct DOM access instead of abstraction"}
+def coding_standards_patterns_anti_inline_hooks_decision(clean: bool) -> dict:
+    """Decide the coding_standards_patterns anti-inline_hooks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hooks called conditionally or inline"}
+    return {"clean": False, "reason": "anti-pattern present: hooks called conditionally or inline"}
+def coding_standards_patterns_anti_unvalidated_input_decision(clean: bool) -> dict:
+    """Decide the coding_standards_patterns anti-unvalidated_input decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: input used without validation"}
+    return {"clean": False, "reason": "anti-pattern present: input used without validation"}
+def coding_standards_patterns_anti_swallowed_rejections_decision(clean: bool) -> dict:
+    """Decide the coding_standards_patterns anti-swallowed_rejections decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: swallowed promise rejections"}
+    return {"clean": False, "reason": "anti-pattern present: swallowed promise rejections"}
+def coding_standards_patterns_anti_raw_fetch_error_handling_decision(clean: bool) -> dict:
+    """Decide the coding_standards_patterns anti-raw_fetch_error_handling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: raw fetch error handling without throwing"}
+    return {"clean": False, "reason": "anti-pattern present: raw fetch error handling without throwing"}
+def coding_standards_patterns_anti_default_mutating_params_decision(clean: bool) -> dict:
+    """Decide the coding_standards_patterns anti-default_mutating_params decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: default params mutated in place"}
+    return {"clean": False, "reason": "anti-pattern present: default params mutated in place"}
+def coding_standards_patterns_anti_unclear_naming_decision(clean: bool) -> dict:
+    """Decide the coding_standards_patterns anti-unclear_naming decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: unclear single-letter/placeholder naming"}
+    return {"clean": False, "reason": "anti-pattern present: unclear single-letter/placeholder naming"}
 
 
 @dataclass(frozen=True)

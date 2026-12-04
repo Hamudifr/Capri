@@ -300,3 +300,107 @@ def test_compat_subagent_decision():
 def test_advisor_model_resolution_decision():
     assert m.advisor_model_resolution_decision(True)["resolved"] is True
     assert "blocking" in m.advisor_model_resolution_decision(False)["reason"]
+
+
+def test_plugin_name_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.plugin_name_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plugin_name_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketplace_entry_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.marketplace_entry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketplace_entry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plugin_scope_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.plugin_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plugin_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_submission_review_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.submission_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.submission_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compatibility_workflow_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.compatibility_workflow_decision(0, 0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compatibility_workflow_decision(0, 0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_compatibility_score_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.compatibility_score_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.compatibility_score_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cli_noninteractive_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.cli_noninteractive_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cli_noninteractive_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cli_help_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.cli_help_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cli_help_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orchestrate_role_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.orchestrate_role_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orchestrate_role_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orchestrate_handoff_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.orchestrate_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orchestrate_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_advisor_consult_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.advisor_consult_decision(True, "")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.advisor_consult_decision(False, "")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_thermos_review_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.thermos_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.thermos_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_file_size_guard_decision():
+    import capri_runtime.plugins_patterns as m
+    r1 = m.file_size_guard_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.file_size_guard_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -82,3 +82,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_scientific_db_uspto_patterns_patentsearch_workflow_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_patentsearch_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_patentsearch_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_trademark_tsdr_workflow_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_trademark_tsdr_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_trademark_tsdr_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_file_wrapper_history_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_file_wrapper_history_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_file_wrapper_history_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_assignment_workflow_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_assignment_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_assignment_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_source_selection_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_source_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_source_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_auth_and_secrets_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_auth_and_secrets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_auth_and_secrets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_anti_api_key_in_committed_file_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_anti_api_key_in_committed_file_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_anti_api_key_in_committed_file_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_anti_secondary_source_only_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_anti_secondary_source_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_anti_secondary_source_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_anti_no_cross_check_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_anti_no_cross_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_anti_no_cross_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_anti_no_retrieval_log_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_anti_no_retrieval_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_anti_no_retrieval_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_anti_legal_advice_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_anti_legal_advice_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_anti_legal_advice_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_uspto_patterns_anti_no_source_selection_decision():
+    import capri_runtime.scientific_db_uspto_patterns as m
+    r1 = m.scientific_db_uspto_patterns_anti_no_source_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_uspto_patterns_anti_no_source_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

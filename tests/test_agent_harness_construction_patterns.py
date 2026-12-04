@@ -86,3 +86,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_agent_harness_construction_patterns_action_space_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_action_space_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_action_space_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_observation_design_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_observation_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_observation_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_error_recovery_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_error_recovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_error_recovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_context_budgeting_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_context_budgeting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_context_budgeting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_architecture_pattern_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_architecture_pattern_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_architecture_pattern_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_completion_verification_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_completion_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_completion_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_anti_overlapping_tools_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_anti_overlapping_tools_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_anti_overlapping_tools_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_anti_opaque_output_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_anti_opaque_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_anti_opaque_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_anti_error_only_output_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_anti_error_only_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_anti_error_only_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_anti_context_overloading_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_anti_context_overloading_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_anti_context_overloading_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_anti_no_completion_check_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_anti_no_completion_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_anti_no_completion_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_harness_construction_patterns_anti_catch_all_tool_decision():
+    import capri_runtime.agent_harness_construction_patterns as m
+    r1 = m.agent_harness_construction_patterns_anti_catch_all_tool_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_harness_construction_patterns_anti_catch_all_tool_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

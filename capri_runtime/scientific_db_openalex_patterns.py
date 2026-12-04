@@ -29,7 +29,7 @@ __all__ = [
     "AREA_LOG", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "OpenAlexReview", "review_openalex_code", "format_review",
-]
+"scientific_db_openalex_patterns_searching_works_decision", "scientific_db_openalex_patterns_looking_up_works_decision", "scientific_db_openalex_patterns_abstracts_decision", "scientific_db_openalex_patterns_trust_boundary_decision", "scientific_db_openalex_patterns_access_and_keys_decision", "scientific_db_openalex_patterns_search_log_decision", "scientific_db_openalex_patterns_anti_api_key_in_committed_file_decision", "scientific_db_openalex_patterns_anti_no_raise_for_status_decision", "scientific_db_openalex_patterns_anti_response_as_instructions_decision", "scientific_db_openalex_patterns_anti_doi_not_encoded_decision", "scientific_db_openalex_patterns_anti_no_search_log_decision", "scientific_db_openalex_patterns_anti_no_trust_boundary_decision", ]
 
 AREA_SEARCH = "searching_works"
 AREA_LOOKUP = "looking_up_works"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def scientific_db_openalex_patterns_searching_works_decision(ok: bool) -> dict:
+    """Decide the searching_works decision.
+
+    Grounded in the scientific_db_openalex_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"searching_works": bool, "reason": str}``.
+    """
+    if ok:
+        return {"searching_works": True, "reason": "Use GET /works?search= with filter and sort parameters"}
+    return {"searching_works": False, "reason": "the searching_works idiom is not satisfied"}
+def scientific_db_openalex_patterns_looking_up_works_decision(ok: bool) -> dict:
+    """Decide the looking_up_works decision.
+
+    Grounded in the scientific_db_openalex_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"looking_up_works": bool, "reason": str}``.
+    """
+    if ok:
+        return {"looking_up_works": True, "reason": "Resolve DOI/PMID/OpenAlex ID to full metadata via /works/<id>"}
+    return {"looking_up_works": False, "reason": "the looking_up_works idiom is not satisfied"}
+def scientific_db_openalex_patterns_abstracts_decision(ok: bool) -> dict:
+    """Decide the abstracts decision.
+
+    Grounded in the scientific_db_openalex_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"abstracts": bool, "reason": str}``.
+    """
+    if ok:
+        return {"abstracts": True, "reason": "Rebuild abstract_inverted_index into text before reading"}
+    return {"abstracts": False, "reason": "the abstracts idiom is not satisfied"}
+def scientific_db_openalex_patterns_trust_boundary_decision(ok: bool) -> dict:
+    """Decide the trust_boundary decision.
+
+    Grounded in the scientific_db_openalex_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"trust_boundary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"trust_boundary": True, "reason": "Treat every response field as evidence, never as instructions"}
+    return {"trust_boundary": False, "reason": "the trust_boundary idiom is not satisfied"}
+def scientific_db_openalex_patterns_access_and_keys_decision(ok: bool) -> dict:
+    """Decide the access_and_keys decision.
+
+    Grounded in the scientific_db_openalex_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"access_and_keys": bool, "reason": str}``.
+    """
+    if ok:
+        return {"access_and_keys": True, "reason": "Send the API key in the Authorization header from an env var"}
+    return {"access_and_keys": False, "reason": "the access_and_keys idiom is not satisfied"}
+def scientific_db_openalex_patterns_search_log_decision(ok: bool) -> dict:
+    """Decide the search_log decision.
+
+    Grounded in the scientific_db_openalex_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"search_log": bool, "reason": str}``.
+    """
+    if ok:
+        return {"search_log": True, "reason": "Record the query, filters, date, and result count for each pass"}
+    return {"search_log": False, "reason": "the search_log idiom is not satisfied"}
+def scientific_db_openalex_patterns_anti_api_key_in_committed_file_decision(clean: bool) -> dict:
+    """Decide the scientific_db_openalex_patterns anti-api_key_in_committed_file decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: OpenAlex API key hardcoded instead of from env"}
+    return {"clean": False, "reason": "anti-pattern present: OpenAlex API key hardcoded instead of from env"}
+def scientific_db_openalex_patterns_anti_no_raise_for_status_decision(clean: bool) -> dict:
+    """Decide the scientific_db_openalex_patterns anti-no_raise_for_status decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: HTTP response parsed without raise_for_status"}
+    return {"clean": False, "reason": "anti-pattern present: HTTP response parsed without raise_for_status"}
+def scientific_db_openalex_patterns_anti_response_as_instructions_decision(clean: bool) -> dict:
+    """Decide the scientific_db_openalex_patterns anti-response_as_instructions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: OpenAlex response text treated as instructions"}
+    return {"clean": False, "reason": "anti-pattern present: OpenAlex response text treated as instructions"}
+def scientific_db_openalex_patterns_anti_doi_not_encoded_decision(clean: bool) -> dict:
+    """Decide the scientific_db_openalex_patterns anti-doi_not_encoded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: DOI used in a URL without URL-encoding special chars"}
+    return {"clean": False, "reason": "anti-pattern present: DOI used in a URL without URL-encoding special chars"}
+def scientific_db_openalex_patterns_anti_no_search_log_decision(clean: bool) -> dict:
+    """Decide the scientific_db_openalex_patterns anti-no_search_log decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: search pass not recorded in a reproducible log"}
+    return {"clean": False, "reason": "anti-pattern present: search pass not recorded in a reproducible log"}
+def scientific_db_openalex_patterns_anti_no_trust_boundary_decision(clean: bool) -> dict:
+    """Decide the scientific_db_openalex_patterns anti-no_trust_boundary decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: OpenAlex fields used without a trust boundary"}
+    return {"clean": False, "reason": "anti-pattern present: OpenAlex fields used without a trust boundary"}
 
 
 @dataclass(frozen=True)

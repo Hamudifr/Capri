@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "i18nSyncReview", "review_i18n_sync_code", "format_review",
-]
+"i18n_sync_patterns_source_key_usage_decision", "i18n_sync_patterns_terminology_management_decision", "i18n_sync_patterns_translation_sync_decision", "i18n_sync_patterns_focused_validation_decision", "i18n_sync_patterns_missing_keys_decision", "i18n_sync_patterns_stale_translations_decision", "i18n_sync_patterns_anti_orphan_keys_decision", "i18n_sync_patterns_anti_missing_translation_decision", "i18n_sync_patterns_anti_inconsistent_terminology_decision", "i18n_sync_patterns_anti_manual_sync_decision", "i18n_sync_patterns_anti_unvalidated_source_decision", "i18n_sync_patterns_anti_stale_keys_decision", ]
 
 AREA_SOURCE = "source_key_usage"
 AREA_TERMS = "terminology_management"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def i18n_sync_patterns_source_key_usage_decision(ok: bool) -> dict:
+    """Decide the source_key_usage decision.
+
+    Grounded in the i18n_sync_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"source_key_usage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"source_key_usage": True, "reason": "Track source key usage across locale files"}
+    return {"source_key_usage": False, "reason": "the source_key_usage idiom is not satisfied"}
+def i18n_sync_patterns_terminology_management_decision(ok: bool) -> dict:
+    """Decide the terminology_management decision.
+
+    Grounded in the i18n_sync_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"terminology_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"terminology_management": True, "reason": "Maintain a glossary for consistent terminology"}
+    return {"terminology_management": False, "reason": "the terminology_management idiom is not satisfied"}
+def i18n_sync_patterns_translation_sync_decision(ok: bool) -> dict:
+    """Decide the translation_sync decision.
+
+    Grounded in the i18n_sync_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"translation_sync": bool, "reason": str}``.
+    """
+    if ok:
+        return {"translation_sync": True, "reason": "Synchronize locale files across all languages"}
+    return {"translation_sync": False, "reason": "the translation_sync idiom is not satisfied"}
+def i18n_sync_patterns_focused_validation_decision(ok: bool) -> dict:
+    """Decide the focused_validation decision.
+
+    Grounded in the i18n_sync_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"focused_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"focused_validation": True, "reason": "Validate translations with focused checks"}
+    return {"focused_validation": False, "reason": "the focused_validation idiom is not satisfied"}
+def i18n_sync_patterns_missing_keys_decision(ok: bool) -> dict:
+    """Decide the missing_keys decision.
+
+    Grounded in the i18n_sync_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"missing_keys": bool, "reason": str}``.
+    """
+    if ok:
+        return {"missing_keys": True, "reason": "Detect and report missing translation keys"}
+    return {"missing_keys": False, "reason": "the missing_keys idiom is not satisfied"}
+def i18n_sync_patterns_stale_translations_decision(ok: bool) -> dict:
+    """Decide the stale_translations decision.
+
+    Grounded in the i18n_sync_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"stale_translations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"stale_translations": True, "reason": "Prune stale translations and detect drift"}
+    return {"stale_translations": False, "reason": "the stale_translations idiom is not satisfied"}
+def i18n_sync_patterns_anti_orphan_keys_decision(clean: bool) -> dict:
+    """Decide the i18n_sync_patterns anti-orphan_keys decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unused keys in locale files"}
+    return {"clean": False, "reason": "anti-pattern present: Unused keys in locale files"}
+def i18n_sync_patterns_anti_missing_translation_decision(clean: bool) -> dict:
+    """Decide the i18n_sync_patterns anti-missing_translation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Keys without translations"}
+    return {"clean": False, "reason": "anti-pattern present: Keys without translations"}
+def i18n_sync_patterns_anti_inconsistent_terminology_decision(clean: bool) -> dict:
+    """Decide the i18n_sync_patterns anti-inconsistent_terminology decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Inconsistent translations of the same term"}
+    return {"clean": False, "reason": "anti-pattern present: Inconsistent translations of the same term"}
+def i18n_sync_patterns_anti_manual_sync_decision(clean: bool) -> dict:
+    """Decide the i18n_sync_patterns anti-manual_sync decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Manually sync locale files"}
+    return {"clean": False, "reason": "anti-pattern present: Manually sync locale files"}
+def i18n_sync_patterns_anti_unvalidated_source_decision(clean: bool) -> dict:
+    """Decide the i18n_sync_patterns anti-unvalidated_source decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Add keys without validating source"}
+    return {"clean": False, "reason": "anti-pattern present: Add keys without validating source"}
+def i18n_sync_patterns_anti_stale_keys_decision(clean: bool) -> dict:
+    """Decide the i18n_sync_patterns anti-stale_keys decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Leave stale translations"}
+    return {"clean": False, "reason": "anti-pattern present: Leave stale translations"}
 
 
 @dataclass(frozen=True)

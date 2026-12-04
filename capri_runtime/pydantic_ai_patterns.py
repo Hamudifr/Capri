@@ -385,12 +385,12 @@ def retry_strategy_decision(strategy: str) -> str:
     """
     s = str(strategy or "").strip().lower()
     if "exponential" in s or "backoff" in s:
-        return "exponential"
+        return {"retry_strategy": "exponential", "reason": "Decide the retry wait strategy."}
     if "fixed" in s or "constant" in s:
-        return "fixed"
+        return {"retry_strategy": "fixed", "reason": "Decide the retry wait strategy."}
     if "none" in s or "no wait" in s:
-        return "none"
-    return "exponential"
+        return {"retry_strategy": "none", "reason": "Decide the retry wait strategy."}
+    return {"retry_strategy": "exponential", "reason": "Decide the retry wait strategy."}
 
 
 def tool_schema_decision(has_schema: bool) -> Dict[str, object]:
@@ -464,14 +464,14 @@ def fallback_predicate_decision(predicate: str) -> str:
     """
     p = str(predicate or "").strip().lower()
     if "output" in p or "schema" in p or "validation" in p:
-        return "output"
+        return {"fallback_predicate": "output", "reason": "Decide the Pydantic AI fallback predicate."}
     if "latency" in p or "timeout" in p or "slow" in p:
-        return "latency"
+        return {"fallback_predicate": "latency", "reason": "Decide the Pydantic AI fallback predicate."}
     if "exception" in p or "error" in p or "raise" in p:
-        return "exception"
+        return {"fallback_predicate": "exception", "reason": "Decide the Pydantic AI fallback predicate."}
     if "none" in p:
-        return "none"
-    return "exception"
+        return {"fallback_predicate": "none", "reason": "Decide the Pydantic AI fallback predicate."}
+    return {"fallback_predicate": "exception", "reason": "Decide the Pydantic AI fallback predicate."}
 
 
 def retry_after_decision(retry_after: bool) -> Dict[str, object]:

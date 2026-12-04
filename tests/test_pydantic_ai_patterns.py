@@ -177,15 +177,15 @@ def test_dependency_not_injected():
 
 
 def test_retry_strategy_exponential():
-    assert m.retry_strategy_decision("exponential backoff") == "exponential"
+    assert m.retry_strategy_decision("exponential backoff")["retry_strategy"] == "exponential"
 
 
 def test_retry_strategy_fixed():
-    assert m.retry_strategy_decision("fixed wait") == "fixed"
+    assert m.retry_strategy_decision("fixed wait")["retry_strategy"] == "fixed"
 
 
 def test_retry_strategy_none():
-    assert m.retry_strategy_decision("none") == "none"
+    assert m.retry_strategy_decision("none")["retry_strategy"] == "none"
 
 
 # --- deepened-further distillations (S798) --------------------------
@@ -217,11 +217,11 @@ def test_output_validation_off():
 # --- deepened-further round 2 distillations (S799) -----------------
 
 def test_fallback_predicate_output():
-    assert m.fallback_predicate_decision("output validation") == "output"
+    assert m.fallback_predicate_decision("output validation")["fallback_predicate"] == "output"
 
 
 def test_fallback_predicate_exception():
-    assert m.fallback_predicate_decision("exception") == "exception"
+    assert m.fallback_predicate_decision("exception")["fallback_predicate"] == "exception"
 
 
 def test_retry_after_respected():
@@ -312,3 +312,131 @@ def test_choice_output_decision():
 
 def test_choice_output_decision_off():
     assert m.choice_output_decision(False)["restricted"] is False
+
+
+def test_output_mode_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.output_mode_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.output_mode_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fallback_chain_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.fallback_chain_decision(None, None)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fallback_chain_decision(None, None)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_durable_backend_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.durable_backend_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.durable_backend_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strict_mode_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.strict_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strict_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dependency_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.dependency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dependency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retry_strategy_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.retry_strategy_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retry_strategy_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tool_schema_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.tool_schema_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tool_schema_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deferred_tool_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.deferred_tool_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deferred_tool_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_output_validation_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.output_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.output_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fallback_predicate_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.fallback_predicate_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fallback_predicate_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retry_after_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.retry_after_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retry_after_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_attempt_log_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.attempt_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.attempt_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_result_model_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.result_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.result_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tool_namespace_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.tool_namespace_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tool_namespace_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_output_stream_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.output_stream_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.output_stream_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_strict_schema_decision():
+    import capri_runtime.pydantic_ai_patterns as m
+    r1 = m.strict_schema_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.strict_schema_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

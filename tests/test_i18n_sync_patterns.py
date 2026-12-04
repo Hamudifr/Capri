@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['unused keys left in locale files without cleanup', 'keys present in source but missing translations', 'same term translated inconsistently across locales', 'locale files synced manually instead of through tooling', 'keys added without validating the source string', 'stale translations left in locale files'])
     review = m.review_i18n_sync_code(code)
     assert set(review.anti_patterns) == {'stale_keys', 'manual_sync', 'inconsistent_terminology', 'missing_translation', 'orphan_keys', 'unvalidated_source'}
+
+
+def test_i18n_sync_patterns_source_key_usage_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_source_key_usage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_source_key_usage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_terminology_management_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_terminology_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_terminology_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_translation_sync_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_translation_sync_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_translation_sync_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_focused_validation_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_focused_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_focused_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_missing_keys_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_missing_keys_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_missing_keys_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_stale_translations_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_stale_translations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_stale_translations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_anti_orphan_keys_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_anti_orphan_keys_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_anti_orphan_keys_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_anti_missing_translation_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_anti_missing_translation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_anti_missing_translation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_anti_inconsistent_terminology_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_anti_inconsistent_terminology_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_anti_inconsistent_terminology_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_anti_manual_sync_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_anti_manual_sync_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_anti_manual_sync_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_anti_unvalidated_source_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_anti_unvalidated_source_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_anti_unvalidated_source_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_i18n_sync_patterns_anti_stale_keys_decision():
+    import capri_runtime.i18n_sync_patterns as m
+    r1 = m.i18n_sync_patterns_anti_stale_keys_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.i18n_sync_patterns_anti_stale_keys_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

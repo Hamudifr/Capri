@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_unified_notifications_ops_code("repeat with no dedup")
     text = format_review(review)
     assert "no_dedup" in text
+
+
+def test_unified_notifications_ops_patterns_severity_model_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_severity_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_severity_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_routing_rules_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_routing_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_routing_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_deduplication_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_deduplication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_deduplication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_suppression_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_suppression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_suppression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_quiet_hours_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_quiet_hours_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_quiet_hours_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_auditability_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_auditability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_auditability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_anti_one_severity_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_anti_one_severity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_anti_one_severity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_anti_no_routing_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_anti_no_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_anti_no_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_anti_no_dedup_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_anti_no_dedup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_anti_no_dedup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_anti_no_suppression_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_anti_no_suppression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_anti_no_suppression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_anti_no_quiet_hours_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_anti_no_quiet_hours_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_anti_no_quiet_hours_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_anti_dedup_overlong_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_anti_dedup_overlong_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_anti_dedup_overlong_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_anti_no_audit_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_anti_no_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_anti_no_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_notifications_ops_patterns_anti_no_fallback_decision():
+    import capri_runtime.unified_notifications_ops_patterns as m
+    r1 = m.unified_notifications_ops_patterns_anti_no_fallback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_notifications_ops_patterns_anti_no_fallback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

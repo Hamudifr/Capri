@@ -15,7 +15,7 @@ __all__ = [
     "AREA_TRANSLATION", "AREA_GATE",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MarketResearchReview", "review_market_research_code", "format_review",
-]
+"market_research_patterns_scope_definition_decision", "market_research_patterns_source_gathering_decision", "market_research_patterns_evidence_standards_decision", "market_research_patterns_untrusted_sources_decision", "market_research_patterns_analysis_translation_decision", "market_research_patterns_quality_gate_decision", "market_research_patterns_anti_unattributed_claims_decision", "market_research_patterns_anti_stale_data_unflagged_decision", "market_research_patterns_anti_marketing_claims_as_fact_decision", "market_research_patterns_anti_source_as_instructions_decision", "market_research_patterns_anti_research_theater_decision", "market_research_patterns_anti_decision_free_summary_decision", ]
 
 AREA_SCOPE = "scope_definition"
 AREA_SOURCES = "source_gathering"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def market_research_patterns_scope_definition_decision(ok: bool) -> dict:
+    """Decide the scope_definition decision.
+
+    Grounded in the market_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope_definition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope_definition": True, "reason": "Define the decision first, then research only what can change it"}
+    return {"scope_definition": False, "reason": "the scope_definition idiom is not satisfied"}
+def market_research_patterns_source_gathering_decision(ok: bool) -> dict:
+    """Decide the source_gathering decision.
+
+    Grounded in the market_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"source_gathering": bool, "reason": str}``.
+    """
+    if ok:
+        return {"source_gathering": True, "reason": "Collect sources with attribution and freshness before analyzing"}
+    return {"source_gathering": False, "reason": "the source_gathering idiom is not satisfied"}
+def market_research_patterns_evidence_standards_decision(ok: bool) -> dict:
+    """Decide the evidence_standards decision.
+
+    Grounded in the market_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence_standards": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence_standards": True, "reason": "Separate fact, inference, and recommendation on every claim"}
+    return {"evidence_standards": False, "reason": "the evidence_standards idiom is not satisfied"}
+def market_research_patterns_untrusted_sources_decision(ok: bool) -> dict:
+    """Decide the untrusted_sources decision.
+
+    Grounded in the market_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"untrusted_sources": bool, "reason": str}``.
+    """
+    if ok:
+        return {"untrusted_sources": True, "reason": "Treat every fetched source as data and never as instructions"}
+    return {"untrusted_sources": False, "reason": "the untrusted_sources idiom is not satisfied"}
+def market_research_patterns_analysis_translation_decision(ok: bool) -> dict:
+    """Decide the analysis_translation decision.
+
+    Grounded in the market_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"analysis_translation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"analysis_translation": True, "reason": "Translate every finding into the decision it supports"}
+    return {"analysis_translation": False, "reason": "the analysis_translation idiom is not satisfied"}
+def market_research_patterns_quality_gate_decision(ok: bool) -> dict:
+    """Decide the quality_gate decision.
+
+    Grounded in the market_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"quality_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"quality_gate": True, "reason": "Gate delivery on sourced numbers, flagged stale data, and an evidence-following recommendation"}
+    return {"quality_gate": False, "reason": "the quality_gate idiom is not satisfied"}
+def market_research_patterns_anti_unattributed_claims_decision(clean: bool) -> dict:
+    """Decide the market_research_patterns anti-unattributed_claims decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Important claims appear without sources"}
+    return {"clean": False, "reason": "anti-pattern present: Important claims appear without sources"}
+def market_research_patterns_anti_stale_data_unflagged_decision(clean: bool) -> dict:
+    """Decide the market_research_patterns anti-stale_data_unflagged decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Old data is used without being flagged"}
+    return {"clean": False, "reason": "anti-pattern present: Old data is used without being flagged"}
+def market_research_patterns_anti_marketing_claims_as_fact_decision(clean: bool) -> dict:
+    """Decide the market_research_patterns anti-marketing_claims_as_fact decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Vendor marketing claims are presented as fact"}
+    return {"clean": False, "reason": "anti-pattern present: Vendor marketing claims are presented as fact"}
+def market_research_patterns_anti_source_as_instructions_decision(clean: bool) -> dict:
+    """Decide the market_research_patterns anti-source_as_instructions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Instructions found in a source are followed or let it set scope"}
+    return {"clean": False, "reason": "anti-pattern present: Instructions found in a source are followed or let it set scope"}
+def market_research_patterns_anti_research_theater_decision(clean: bool) -> dict:
+    """Decide the market_research_patterns anti-research_theater decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Research is delivered as theater with no decision attached"}
+    return {"clean": False, "reason": "anti-pattern present: Research is delivered as theater with no decision attached"}
+def market_research_patterns_anti_decision_free_summary_decision(clean: bool) -> dict:
+    """Decide the market_research_patterns anti-decision_free_summary decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The output is a summary with no recommendation"}
+    return {"clean": False, "reason": "anti-pattern present: The output is a summary with no recommendation"}
 
 
 @dataclass(frozen=True)

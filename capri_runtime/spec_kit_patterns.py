@@ -41,7 +41,7 @@ __all__ = [
     "sdd_ladder", "mark_clarification", "constitution_gate",
     "checklist_review", "task_parallelizable", "story_order",
     "SpecKitReview", "review_spec_kit_code", "format_review",
-]
+"spec_kit_patterns_spec_first_decision", "spec_kit_patterns_clarification_decision", "spec_kit_patterns_constitution_decision", "spec_kit_patterns_checklist_decision", "spec_kit_patterns_tasks_decision", "spec_kit_patterns_traceability_decision", "spec_kit_patterns_anti_code_first_decision", "spec_kit_patterns_anti_guessed_assumption_decision", "spec_kit_patterns_anti_gate_skipped_decision", "spec_kit_patterns_anti_checklist_skipped_decision", "spec_kit_patterns_anti_task_serialized_decision", "spec_kit_patterns_anti_traceability_broken_decision", ]
 
 AREA_SPEC_FIRST = "spec_first"
 AREA_CLARIFICATION = "clarification"
@@ -291,6 +291,164 @@ def story_order(stories: Optional[List[Dict[str, str]]] = None) -> List[str]:
         return int(m.group(1)) if m else 999
     ordered = sorted(stories or [], key=lambda s: _rank(s.get("priority", "")))
     return [s["id"] for s in ordered]
+
+
+def spec_kit_patterns_spec_first_decision(ok: bool) -> dict:
+    """Decide the spec_first decision.
+
+    Grounded in the spec_kit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"spec_first": bool, "reason": str}``.
+    """
+    if ok:
+        return {"spec_first": True, "reason": "Write the specification first; code is the generated expression of it"}
+    return {"spec_first": False, "reason": "the spec_first idiom is not satisfied"}
+def spec_kit_patterns_clarification_decision(ok: bool) -> dict:
+    """Decide the clarification decision.
+
+    Grounded in the spec_kit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"clarification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"clarification": True, "reason": "Mark ambiguities explicitly instead of guessing them away"}
+    return {"clarification": False, "reason": "the clarification idiom is not satisfied"}
+def spec_kit_patterns_constitution_decision(ok: bool) -> dict:
+    """Decide the constitution decision.
+
+    Grounded in the spec_kit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"constitution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"constitution": True, "reason": "Gate the plan against constitutional articles before implementing"}
+    return {"constitution": False, "reason": "the constitution idiom is not satisfied"}
+def spec_kit_patterns_checklist_decision(ok: bool) -> dict:
+    """Decide the checklist decision.
+
+    Grounded in the spec_kit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"checklist": bool, "reason": str}``.
+    """
+    if ok:
+        return {"checklist": True, "reason": "Self-review the spec with a completeness checklist before proceeding"}
+    return {"checklist": False, "reason": "the checklist idiom is not satisfied"}
+def spec_kit_patterns_tasks_decision(ok: bool) -> dict:
+    """Decide the tasks decision.
+
+    Grounded in the spec_kit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tasks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tasks": True, "reason": "Derive tasks from the plan, mark parallel work, order by MVP priority"}
+    return {"tasks": False, "reason": "the tasks idiom is not satisfied"}
+def spec_kit_patterns_traceability_decision(ok: bool) -> dict:
+    """Decide the traceability decision.
+
+    Grounded in the spec_kit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"traceability": bool, "reason": str}``.
+    """
+    if ok:
+        return {"traceability": True, "reason": "Link every decision and test back to a requirement, and back again"}
+    return {"traceability": False, "reason": "the traceability idiom is not satisfied"}
+def spec_kit_patterns_anti_code_first_decision(clean: bool) -> dict:
+    """Decide the spec_kit_patterns anti-code_first decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Writing implementation before the specification is stable"}
+    return {"clean": False, "reason": "anti-pattern present: Writing implementation before the specification is stable"}
+def spec_kit_patterns_anti_guessed_assumption_decision(clean: bool) -> dict:
+    """Decide the spec_kit_patterns anti-guessed_assumption decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Silently guessing an unspecified detail instead of marking it for clarification"}
+    return {"clean": False, "reason": "anti-pattern present: Silently guessing an unspecified detail instead of marking it for clarification"}
+def spec_kit_patterns_anti_gate_skipped_decision(clean: bool) -> dict:
+    """Decide the spec_kit_patterns anti-gate_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Proceeding past a constitutional gate without passing or justifying it"}
+    return {"clean": False, "reason": "anti-pattern present: Proceeding past a constitutional gate without passing or justifying it"}
+def spec_kit_patterns_anti_checklist_skipped_decision(clean: bool) -> dict:
+    """Decide the spec_kit_patterns anti-checklist_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the spec completeness checklist self-review"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the spec completeness checklist self-review"}
+def spec_kit_patterns_anti_task_serialized_decision(clean: bool) -> dict:
+    """Decide the spec_kit_patterns anti-task_serialized decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Breaking task parallelization or story independence"}
+    return {"clean": False, "reason": "anti-pattern present: Breaking task parallelization or story independence"}
+def spec_kit_patterns_anti_traceability_broken_decision(clean: bool) -> dict:
+    """Decide the spec_kit_patterns anti-traceability_broken decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A decision or test that does not trace back to a requirement"}
+    return {"clean": False, "reason": "anti-pattern present: A decision or test that does not trace back to a requirement"}
 
 
 @dataclass(frozen=True)

@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SkillStocktakeReview", "review_skill_stocktake_code", "format_review",
-]
+"skill_stocktake_patterns_scan_decision", "skill_stocktake_patterns_evaluation_decision", "skill_stocktake_patterns_verdict_decision", "skill_stocktake_patterns_reason_quality_decision", "skill_stocktake_patterns_summary_table_decision", "skill_stocktake_patterns_consolidation_decision", "skill_stocktake_patterns_anti_skip_mtime_decision", "skill_stocktake_patterns_anti_blanket_verdict_decision", "skill_stocktake_patterns_anti_vague_reason_decision", "skill_stocktake_patterns_anti_no_overlap_check_decision", "skill_stocktake_patterns_anti_stale_references_decision", "skill_stocktake_patterns_anti_no_freshness_verify_decision", "skill_stocktake_patterns_anti_no_usage_frequency_decision", "skill_stocktake_patterns_anti_origin_branching_decision", ]
 
 AREA_SCAN = "scan"
 AREA_EVAL = "evaluation"
@@ -152,6 +152,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def skill_stocktake_patterns_scan_decision(ok: bool) -> dict:
+    """Decide the scan decision.
+
+    Grounded in the skill_stocktake_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scan": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scan": True, "reason": "Scan all skills; Quick Scan via mtime, Full Stocktake evaluates every skill"}
+    return {"scan": False, "reason": "the scan idiom is not satisfied"}
+def skill_stocktake_patterns_evaluation_decision(ok: bool) -> dict:
+    """Decide the evaluation decision.
+
+    Grounded in the skill_stocktake_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evaluation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evaluation": True, "reason": "Evaluate blindly against the checklist across four guiding dimensions"}
+    return {"evaluation": False, "reason": "the evaluation idiom is not satisfied"}
+def skill_stocktake_patterns_verdict_decision(ok: bool) -> dict:
+    """Decide the verdict decision.
+
+    Grounded in the skill_stocktake_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verdict": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verdict": True, "reason": "Assign one of Keep, Improve, Update, Retire, or Merge into a named target"}
+    return {"verdict": False, "reason": "the verdict idiom is not satisfied"}
+def skill_stocktake_patterns_reason_quality_decision(ok: bool) -> dict:
+    """Decide the reason_quality decision.
+
+    Grounded in the skill_stocktake_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reason_quality": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reason_quality": True, "reason": "Write self-contained, decision-enabling reasons"}
+    return {"reason_quality": False, "reason": "the reason_quality idiom is not satisfied"}
+def skill_stocktake_patterns_summary_table_decision(ok: bool) -> dict:
+    """Decide the summary_table decision.
+
+    Grounded in the skill_stocktake_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"summary_table": bool, "reason": str}``.
+    """
+    if ok:
+        return {"summary_table": True, "reason": "Emit the summary table with skill, usage, verdict, and reason"}
+    return {"summary_table": False, "reason": "the summary_table idiom is not satisfied"}
+def skill_stocktake_patterns_consolidation_decision(ok: bool) -> dict:
+    """Decide the consolidation decision.
+
+    Grounded in the skill_stocktake_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"consolidation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"consolidation": True, "reason": "Confirm every retire, merge, or improvement with the user before acting"}
+    return {"consolidation": False, "reason": "the consolidation idiom is not satisfied"}
+def skill_stocktake_patterns_anti_skip_mtime_decision(clean: bool) -> dict:
+    """Decide the skill_stocktake_patterns anti-skip_mtime decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the mtime check in Quick Scan"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the mtime check in Quick Scan"}
+def skill_stocktake_patterns_anti_blanket_verdict_decision(clean: bool) -> dict:
+    """Decide the skill_stocktake_patterns anti-blanket_verdict decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Applying a blanket verdict to every skill"}
+    return {"clean": False, "reason": "anti-pattern present: Applying a blanket verdict to every skill"}
+def skill_stocktake_patterns_anti_vague_reason_decision(clean: bool) -> dict:
+    """Decide the skill_stocktake_patterns anti-vague_reason decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Vague or bare 'unchanged' reasons"}
+    return {"clean": False, "reason": "anti-pattern present: Vague or bare 'unchanged' reasons"}
+def skill_stocktake_patterns_anti_no_overlap_check_decision(clean: bool) -> dict:
+    """Decide the skill_stocktake_patterns anti-no_overlap_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the overlap check against other skills"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the overlap check against other skills"}
+def skill_stocktake_patterns_anti_stale_references_decision(clean: bool) -> dict:
+    """Decide the skill_stocktake_patterns anti-stale_references decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accepting stale technical references"}
+    return {"clean": False, "reason": "anti-pattern present: Accepting stale technical references"}
+def skill_stocktake_patterns_anti_no_freshness_verify_decision(clean: bool) -> dict:
+    """Decide the skill_stocktake_patterns anti-no_freshness_verify decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping freshness verification of references"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping freshness verification of references"}
+def skill_stocktake_patterns_anti_no_usage_frequency_decision(clean: bool) -> dict:
+    """Decide the skill_stocktake_patterns anti-no_usage_frequency decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring usage frequency when evaluating"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring usage frequency when evaluating"}
+def skill_stocktake_patterns_anti_origin_branching_decision(clean: bool) -> dict:
+    """Decide the skill_stocktake_patterns anti-origin_branching decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Branching verdicts by skill origin instead of blind evaluation"}
+    return {"clean": False, "reason": "anti-pattern present: Branching verdicts by skill origin instead of blind evaluation"}
 
 
 @dataclass(frozen=True)

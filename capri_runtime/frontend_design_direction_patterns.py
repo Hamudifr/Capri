@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FrontendDesignDirectionReview", "review_frontend_design_direction_code",
     "format_review",
-]
+"frontend_design_direction_patterns_direction_selection_decision", "frontend_design_direction_patterns_evidence_contract_decision", "frontend_design_direction_patterns_content_states_decision", "frontend_design_direction_patterns_build_from_contract_decision", "frontend_design_direction_patterns_anti_pattern_avoidance_decision", "frontend_design_direction_patterns_finish_gate_decision", "frontend_design_direction_patterns_anti_purple_gradient_default_decision", "frontend_design_direction_patterns_anti_card_in_card_decision", "frontend_design_direction_patterns_anti_single_style_everywhere_decision", "frontend_design_direction_patterns_anti_product_hidden_decision", "frontend_design_direction_patterns_anti_dependency_flourish_decision", "frontend_design_direction_patterns_anti_features_described_decision", ]
 
 AREA_DIRECTION = "direction_selection"
 AREA_EVIDENCE = "evidence_contract"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def frontend_design_direction_patterns_direction_selection_decision(ok: bool) -> dict:
+    """Decide the direction_selection decision.
+
+    Grounded in the frontend_design_direction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"direction_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"direction_selection": True, "reason": "Choose an explicit direction \u2014 purpose, audience, tone, memorable detail, constraints"}
+    return {"direction_selection": False, "reason": "the direction_selection idiom is not satisfied"}
+def frontend_design_direction_patterns_evidence_contract_decision(ok: bool) -> dict:
+    """Decide the evidence_contract decision.
+
+    Grounded in the frontend_design_direction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence_contract": True, "reason": "Record a checkable evidence contract before implementing"}
+    return {"evidence_contract": False, "reason": "the evidence_contract idiom is not satisfied"}
+def frontend_design_direction_patterns_content_states_decision(ok: bool) -> dict:
+    """Decide the content_states decision.
+
+    Grounded in the frontend_design_direction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"content_states": bool, "reason": str}``.
+    """
+    if ok:
+        return {"content_states": True, "reason": "Give every applicable content state a trigger, feedback, and safe next action"}
+    return {"content_states": False, "reason": "the content_states idiom is not satisfied"}
+def frontend_design_direction_patterns_build_from_contract_decision(ok: bool) -> dict:
+    """Decide the build_from_contract decision.
+
+    Grounded in the frontend_design_direction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"build_from_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"build_from_contract": True, "reason": "Build from existing components and tokens before introducing a new visual system"}
+    return {"build_from_contract": False, "reason": "the build_from_contract idiom is not satisfied"}
+def frontend_design_direction_patterns_anti_pattern_avoidance_decision(ok: bool) -> dict:
+    """Decide the anti_pattern_avoidance decision.
+
+    Grounded in the frontend_design_direction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"anti_pattern_avoidance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"anti_pattern_avoidance": True, "reason": "Reject generic generated patterns that mismatch the domain"}
+    return {"anti_pattern_avoidance": False, "reason": "the anti_pattern_avoidance idiom is not satisfied"}
+def frontend_design_direction_patterns_finish_gate_decision(ok: bool) -> dict:
+    """Decide the finish_gate decision.
+
+    Grounded in the frontend_design_direction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"finish_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"finish_gate": True, "reason": "Pass the rendered finish gate at the contract's target viewports"}
+    return {"finish_gate": False, "reason": "the finish_gate idiom is not satisfied"}
+def frontend_design_direction_patterns_anti_purple_gradient_default_decision(clean: bool) -> dict:
+    """Decide the frontend_design_direction_patterns anti-purple_gradient_default decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Defaulting to common generated patterns \u2014 purple gradients, blobs, vague heroes"}
+    return {"clean": False, "reason": "anti-pattern present: Defaulting to common generated patterns \u2014 purple gradients, blobs, vague heroes"}
+def frontend_design_direction_patterns_anti_card_in_card_decision(clean: bool) -> dict:
+    """Decide the frontend_design_direction_patterns anti-card_in_card decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Adding UI cards nested inside other cards"}
+    return {"clean": False, "reason": "anti-pattern present: Adding UI cards nested inside other cards"}
+def frontend_design_direction_patterns_anti_single_style_everywhere_decision(clean: bool) -> dict:
+    """Decide the frontend_design_direction_patterns anti-single_style_everywhere decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Applying one decorative style everywhere when the domain calls for restraint"}
+    return {"clean": False, "reason": "anti-pattern present: Applying one decorative style everywhere when the domain calls for restraint"}
+def frontend_design_direction_patterns_anti_product_hidden_decision(clean: bool) -> dict:
+    """Decide the frontend_design_direction_patterns anti-product_hidden decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hiding the primary product, tool, or workflow behind generic marketing sections"}
+    return {"clean": False, "reason": "anti-pattern present: Hiding the primary product, tool, or workflow behind generic marketing sections"}
+def frontend_design_direction_patterns_anti_dependency_flourish_decision(clean: bool) -> dict:
+    """Decide the frontend_design_direction_patterns anti-dependency_flourish decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Adding a new dependency for a design flourish without justification"}
+    return {"clean": False, "reason": "anti-pattern present: Adding a new dependency for a design flourish without justification"}
+def frontend_design_direction_patterns_anti_features_described_decision(clean: bool) -> dict:
+    """Decide the frontend_design_direction_patterns anti-features_described decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Describing the UI's features inside the UI when the controls can speak for themselves"}
+    return {"clean": False, "reason": "anti-pattern present: Describing the UI's features inside the UI when the controls can speak for themselves"}
 
 
 @dataclass(frozen=True)

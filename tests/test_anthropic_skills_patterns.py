@@ -48,15 +48,15 @@ def test_detect_anti_pattern_clean():
 
 
 def test_skill_kind_creative():
-    assert m.skill_kind_decision("creative art design") == "creative"
+    assert m.skill_kind_decision("creative art design")["skill_kind"] == "creative"
 
 
 def test_skill_kind_document():
-    assert m.skill_kind_decision("document pdf") == "document"
+    assert m.skill_kind_decision("document pdf")["skill_kind"] == "document"
 
 
 def test_skill_kind_technical():
-    assert m.skill_kind_decision("technical mcp builder") == "technical"
+    assert m.skill_kind_decision("technical mcp builder")["skill_kind"] == "technical"
 
 
 def test_self_contained_decision():
@@ -231,3 +231,115 @@ def test_resource_library_decision():
 
 def test_resource_library_decision_off():
     assert m.resource_library_decision(False)["grounded"] is False
+
+
+def test_skill_kind_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.skill_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_purpose_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.purpose_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.purpose_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_trigger_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.trigger_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.trigger_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loading_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.loading_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loading_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repeatable_step_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.repeatable_step_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repeatable_step_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_task_alignment_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.task_alignment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.task_alignment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_guidance_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.guidance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.guidance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_asset_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.asset_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.asset_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_stop_check_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.stop_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.stop_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_trigger_phrase_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.trigger_phrase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.trigger_phrase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_when_not_use_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.when_not_use_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.when_not_use_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontmatter_metadata_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.frontmatter_metadata_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontmatter_metadata_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_discovery_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.dynamic_discovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_discovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_procedural_knowledge_decision():
+    import capri_runtime.anthropic_skills_patterns as m
+    r1 = m.procedural_knowledge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.procedural_knowledge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

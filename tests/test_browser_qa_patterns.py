@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Browser QA Review" in text
     assert review.area in text
     assert "no_verdict" in text
+
+
+def test_browser_qa_patterns_smoke_test_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_smoke_test_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_smoke_test_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_interaction_test_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_interaction_test_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_interaction_test_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_visual_regression_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_visual_regression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_visual_regression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_accessibility_audit_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_accessibility_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_accessibility_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_vitals_check_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_vitals_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_vitals_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_verdict_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_verdict_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_verdict_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_anti_mutating_on_prod_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_anti_mutating_on_prod_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_anti_mutating_on_prod_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_anti_real_credentials_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_anti_real_credentials_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_anti_real_credentials_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_anti_no_baseline_silent_pass_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_anti_no_baseline_silent_pass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_anti_no_baseline_silent_pass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_anti_axe_only_claim_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_anti_axe_only_claim_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_anti_axe_only_claim_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_anti_vitals_skipped_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_anti_vitals_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_anti_vitals_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_browser_qa_patterns_anti_no_verdict_decision():
+    import capri_runtime.browser_qa_patterns as m
+    r1 = m.browser_qa_patterns_anti_no_verdict_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.browser_qa_patterns_anti_no_verdict_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

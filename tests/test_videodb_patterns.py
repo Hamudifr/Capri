@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['the api key embedded in source code instead of the environment', 'scene indexing not checked after upload', 'force is used without a check on the operation', 'an invalid timestamp is inserted into the timeline', 'the code assumes direct storage access to the assets', 'a reframe or compile timeout not handled'])
     review = m.review_videodb_code(code)
     assert set(review.anti_patterns) == {'index_ignored', 'force_overuse', 'embedded_api_key', 'invalid_timestamp', 'assume_direct_access', 'timeout_not_handled'}
+
+
+def test_videodb_patterns_client_connect_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_client_connect_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_client_connect_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_upload_index_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_upload_index_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_upload_index_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_scene_search_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_scene_search_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_scene_search_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_compilation_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_compilation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_compilation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_timeline_manipulation_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_timeline_manipulation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_timeline_manipulation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_platform_pipeline_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_platform_pipeline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_platform_pipeline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_anti_embedded_api_key_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_anti_embedded_api_key_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_anti_embedded_api_key_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_anti_index_ignored_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_anti_index_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_anti_index_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_anti_force_overuse_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_anti_force_overuse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_anti_force_overuse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_anti_invalid_timestamp_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_anti_invalid_timestamp_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_anti_invalid_timestamp_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_anti_assume_direct_access_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_anti_assume_direct_access_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_anti_assume_direct_access_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_videodb_patterns_anti_timeout_not_handled_decision():
+    import capri_runtime.videodb_patterns as m
+    r1 = m.videodb_patterns_anti_timeout_not_handled_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.videodb_patterns_anti_timeout_not_handled_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

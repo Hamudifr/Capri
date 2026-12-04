@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['implementation written before any failing test', 'tests placed outside cfg test modules', 'tests run without meaningful assertions', 'unit tests run against real dependencies without mocking', 'validation covered by example only tests without property tests', 'no coverage target enforced on the test suite'])
     review = m.review_rust_testing_code(code)
     assert set(review.anti_patterns) == {'example_only_tests', 'weak_assertions', 'impl_first', 'no_coverage_check', 'no_mocking', 'no_cfg_test'}
+
+
+def test_rust_testing_patterns_tdd_workflow_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_tdd_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_tdd_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_unit_tests_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_unit_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_unit_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_assertion_macros_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_assertion_macros_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_assertion_macros_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_mocking_isolation_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_mocking_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_mocking_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_property_tests_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_property_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_property_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_coverage_checks_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_coverage_checks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_coverage_checks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_anti_impl_first_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_anti_impl_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_anti_impl_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_anti_no_cfg_test_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_anti_no_cfg_test_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_anti_no_cfg_test_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_anti_weak_assertions_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_anti_weak_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_anti_weak_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_anti_no_mocking_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_anti_no_mocking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_anti_no_mocking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_anti_example_only_tests_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_anti_example_only_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_anti_example_only_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_testing_patterns_anti_no_coverage_check_decision():
+    import capri_runtime.rust_testing_patterns as m
+    r1 = m.rust_testing_patterns_anti_no_coverage_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_testing_patterns_anti_no_coverage_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

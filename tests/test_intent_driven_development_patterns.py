@@ -308,3 +308,99 @@ def test_assumption_flag_decision():
 
 def test_assumption_flag_decision_off():
     assert m.assumption_flag_decision(False)["flagged"] is False
+
+
+def test_context_first_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.context_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_observable_ac_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.observable_ac_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.observable_ac_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_method_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.verification_method_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_method_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_in_scope_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.in_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.in_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_assumption_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.assumption_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.assumption_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_revision_marker_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.revision_marker_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.revision_marker_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_revision_increment_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.revision_increment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.revision_increment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blocker_wait_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.blocker_wait_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blocker_wait_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_handoff_artifact_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.handoff_artifact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.handoff_artifact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ceremony_guard_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.ceremony_guard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ceremony_guard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unverifiable_guard_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.unverifiable_guard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unverifiable_guard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_over_asking_guard_decision():
+    import capri_runtime.intent_driven_development_patterns as m
+    r1 = m.over_asking_guard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.over_asking_guard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

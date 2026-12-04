@@ -86,3 +86,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_autonomous_agent_harness_patterns_consent_boundaries_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_consent_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_consent_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_persistent_memory_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_persistent_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_persistent_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_scheduled_operations_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_scheduled_operations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_scheduled_operations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_dispatch_remote_agents_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_dispatch_remote_agents_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_dispatch_remote_agents_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_task_queue_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_task_queue_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_task_queue_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_dry_run_plans_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_dry_run_plans_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_dry_run_plans_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_anti_no_consent_boundary_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_anti_no_consent_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_anti_no_consent_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_anti_in_session_cron_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_anti_in_session_cron_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_anti_in_session_cron_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_anti_unauth_dispatch_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_anti_unauth_dispatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_anti_unauth_dispatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_anti_no_task_queue_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_anti_no_task_queue_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_anti_no_task_queue_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_anti_no_dry_run_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_anti_no_dry_run_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_anti_no_dry_run_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_anti_no_memory_persistence_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_anti_no_memory_persistence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_anti_no_memory_persistence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_autonomous_agent_harness_patterns_anti_computer_use_no_isolation_decision():
+    import capri_runtime.autonomous_agent_harness_patterns as m
+    r1 = m.autonomous_agent_harness_patterns_anti_computer_use_no_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.autonomous_agent_harness_patterns_anti_computer_use_no_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

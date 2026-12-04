@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "ck (Context Keeper) Review" in text
     assert review.area in text
     assert "no_approval_before_forget" in text
+
+
+def test_ck_patterns_init_register_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_init_register_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_init_register_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_save_state_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_save_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_save_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_resume_briefing_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_resume_briefing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_resume_briefing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_list_portfolio_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_list_portfolio_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_list_portfolio_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_forget_remove_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_forget_remove_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_forget_remove_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_migrate_v2_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_migrate_v2_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_migrate_v2_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_anti_hand_edited_context_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_anti_hand_edited_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_anti_hand_edited_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_anti_echo_instead_of_heredoc_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_anti_echo_instead_of_heredoc_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_anti_echo_instead_of_heredoc_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_anti_save_without_confirmation_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_anti_save_without_confirmation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_anti_save_without_confirmation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_anti_no_approval_before_forget_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_anti_no_approval_before_forget_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_anti_no_approval_before_forget_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_anti_direct_file_writes_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_anti_direct_file_writes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_anti_direct_file_writes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ck_patterns_anti_malformed_state_ignored_decision():
+    import capri_runtime.ck_patterns as m
+    r1 = m.ck_patterns_anti_malformed_state_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ck_patterns_anti_malformed_state_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

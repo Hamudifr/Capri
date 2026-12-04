@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ParallelExecutionOptimizerReview", "review_parallel_execution_optimizer_code", "format_review",
-]
+"parallel_execution_optimizer_patterns_dependency_graph_decision", "parallel_execution_optimizer_patterns_lane_matrix_decision", "parallel_execution_optimizer_patterns_batched_reads_decision", "parallel_execution_optimizer_patterns_write_isolation_decision", "parallel_execution_optimizer_patterns_verification_table_decision", "parallel_execution_optimizer_patterns_bounded_work_decision", "parallel_execution_optimizer_patterns_anti_no_graph_decision", "parallel_execution_optimizer_patterns_anti_no_lane_matrix_decision", "parallel_execution_optimizer_patterns_anti_no_batching_decision", "parallel_execution_optimizer_patterns_anti_shared_writes_decision", "parallel_execution_optimizer_patterns_anti_no_verification_decision", "parallel_execution_optimizer_patterns_anti_unbounded_work_decision", ]
 
 AREA_GRAPH = "dependency_graph"
 AREA_LANES = "lane_matrix"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def parallel_execution_optimizer_patterns_dependency_graph_decision(ok: bool) -> dict:
+    """Decide the dependency_graph decision.
+
+    Grounded in the parallel_execution_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_graph": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_graph": True, "reason": "Construct a dependency graph of parallel lanes"}
+    return {"dependency_graph": False, "reason": "the dependency_graph idiom is not satisfied"}
+def parallel_execution_optimizer_patterns_lane_matrix_decision(ok: bool) -> dict:
+    """Decide the lane_matrix decision.
+
+    Grounded in the parallel_execution_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"lane_matrix": bool, "reason": str}``.
+    """
+    if ok:
+        return {"lane_matrix": True, "reason": "Define a lane matrix with work assignments"}
+    return {"lane_matrix": False, "reason": "the lane_matrix idiom is not satisfied"}
+def parallel_execution_optimizer_patterns_batched_reads_decision(ok: bool) -> dict:
+    """Decide the batched_reads decision.
+
+    Grounded in the parallel_execution_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"batched_reads": bool, "reason": str}``.
+    """
+    if ok:
+        return {"batched_reads": True, "reason": "Batch reads and checks across lanes"}
+    return {"batched_reads": False, "reason": "the batched_reads idiom is not satisfied"}
+def parallel_execution_optimizer_patterns_write_isolation_decision(ok: bool) -> dict:
+    """Decide the write_isolation decision.
+
+    Grounded in the parallel_execution_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"write_isolation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"write_isolation": True, "reason": "Isolate write surfaces by file, worktree, branch, or service"}
+    return {"write_isolation": False, "reason": "the write_isolation idiom is not satisfied"}
+def parallel_execution_optimizer_patterns_verification_table_decision(ok: bool) -> dict:
+    """Decide the verification_table decision.
+
+    Grounded in the parallel_execution_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verification_table": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verification_table": True, "reason": "Verify all lanes with a final verification table"}
+    return {"verification_table": False, "reason": "the verification_table idiom is not satisfied"}
+def parallel_execution_optimizer_patterns_bounded_work_decision(ok: bool) -> dict:
+    """Decide the bounded_work decision.
+
+    Grounded in the parallel_execution_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bounded_work": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bounded_work": True, "reason": "Bound homogeneous work with shared preparation"}
+    return {"bounded_work": False, "reason": "the bounded_work idiom is not satisfied"}
+def parallel_execution_optimizer_patterns_anti_no_graph_decision(clean: bool) -> dict:
+    """Decide the parallel_execution_optimizer_patterns anti-no_graph decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Parallel work without a dependency graph"}
+    return {"clean": False, "reason": "anti-pattern present: Parallel work without a dependency graph"}
+def parallel_execution_optimizer_patterns_anti_no_lane_matrix_decision(clean: bool) -> dict:
+    """Decide the parallel_execution_optimizer_patterns anti-no_lane_matrix decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No lane matrix for work assignment"}
+    return {"clean": False, "reason": "anti-pattern present: No lane matrix for work assignment"}
+def parallel_execution_optimizer_patterns_anti_no_batching_decision(clean: bool) -> dict:
+    """Decide the parallel_execution_optimizer_patterns anti-no_batching decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No batched reads or checks"}
+    return {"clean": False, "reason": "anti-pattern present: No batched reads or checks"}
+def parallel_execution_optimizer_patterns_anti_shared_writes_decision(clean: bool) -> dict:
+    """Decide the parallel_execution_optimizer_patterns anti-shared_writes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Shared write surfaces causing conflicts"}
+    return {"clean": False, "reason": "anti-pattern present: Shared write surfaces causing conflicts"}
+def parallel_execution_optimizer_patterns_anti_no_verification_decision(clean: bool) -> dict:
+    """Decide the parallel_execution_optimizer_patterns anti-no_verification decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No final verification across lanes"}
+    return {"clean": False, "reason": "anti-pattern present: No final verification across lanes"}
+def parallel_execution_optimizer_patterns_anti_unbounded_work_decision(clean: bool) -> dict:
+    """Decide the parallel_execution_optimizer_patterns anti-unbounded_work decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unbounded homogeneous work"}
+    return {"clean": False, "reason": "anti-pattern present: Unbounded homogeneous work"}
 
 
 @dataclass(frozen=True)

@@ -174,3 +174,99 @@ class TestFormatReview:
         review = DockerReview(area=AREA_COMPOSE, anti_patterns=(), idiom="multi-stage targets")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_docker_patterns_compose_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_compose_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_compose_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_dockerfile_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_dockerfile_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_dockerfile_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_networking_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_networking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_networking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_volumes_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_volumes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_volumes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_security_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_debugging_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_debugging_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_debugging_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_anti_compose_in_production_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_anti_compose_in_production_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_anti_compose_in_production_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_anti_data_without_volumes_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_anti_data_without_volumes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_anti_data_without_volumes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_anti_running_as_root_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_anti_running_as_root_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_anti_running_as_root_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_anti_latest_tag_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_anti_latest_tag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_anti_latest_tag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_anti_giant_container_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_anti_giant_container_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_anti_giant_container_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_docker_patterns_anti_secrets_in_compose_decision():
+    import capri_runtime.docker_patterns as m
+    r1 = m.docker_patterns_anti_secrets_in_compose_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.docker_patterns_anti_secrets_in_compose_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

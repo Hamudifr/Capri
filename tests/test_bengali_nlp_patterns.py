@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Bengali NLP Review" in text
     assert review.area in text
     assert "no_nfc" in text
+
+
+def test_bengali_nlp_patterns_unicode_normalization_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_unicode_normalization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_unicode_normalization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_grapheme_counting_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_grapheme_counting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_grapheme_counting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_digit_handling_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_digit_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_digit_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_collation_sorting_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_collation_sorting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_collation_sorting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_zero_width_hygiene_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_zero_width_hygiene_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_zero_width_hygiene_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_storage_encoding_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_storage_encoding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_storage_encoding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_anti_ascii_transliteration_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_anti_ascii_transliteration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_anti_ascii_transliteration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_anti_code_point_counting_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_anti_code_point_counting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_anti_code_point_counting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_anti_isdigit_ascii_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_anti_isdigit_ascii_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_anti_isdigit_ascii_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_anti_zwnj_stripped_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_anti_zwnj_stripped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_anti_zwnj_stripped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_anti_no_nfc_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_anti_no_nfc_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_anti_no_nfc_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bengali_nlp_patterns_anti_latin_storage_decision():
+    import capri_runtime.bengali_nlp_patterns as m
+    r1 = m.bengali_nlp_patterns_anti_latin_storage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bengali_nlp_patterns_anti_latin_storage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

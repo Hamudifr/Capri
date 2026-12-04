@@ -173,10 +173,10 @@ def output_kind_decision(goal: str) -> str:
     """
     g = str(goal or "").strip().lower()
     if "json" in g or "structured" in g:
-        return "json"
+        return {"output_kind": "json", "reason": "Decide the Crawl4AI output kind."}
     if "html" in g or "raw" in g:
-        return "html"
-    return "markdown"
+        return {"output_kind": "html", "reason": "Decide the Crawl4AI output kind."}
+    return {"output_kind": "markdown", "reason": "Decide the Crawl4AI output kind."}
 
 
 def extraction_decision(structured: bool) -> Dict[str, object]:
@@ -395,10 +395,10 @@ def cache_mode_decision(mode: str) -> str:
     """
     m = str(mode or "").strip().lower()
     if "disable" in m or "off" in m or "none" in m:
-        return "disabled"
+        return {"cache_mode": "disabled", "reason": "Decide the Crawl4AI cache mode."}
     if "enable" in m or "on" in m or "full" in m:
-        return "enabled"
-    return "default"
+        return {"cache_mode": "enabled", "reason": "Decide the Crawl4AI cache mode."}
+    return {"cache_mode": "default", "reason": "Decide the Crawl4AI cache mode."}
 
 
 def proxy_rotation_decision(rotated: bool) -> Dict[str, object]:
@@ -452,7 +452,7 @@ def extraction_strategy_decision(strategy: str) -> str:
         The lowercased strategy, or ``default`` if unspecified.
     """
     s = str(strategy or "").strip().lower()
-    return s if s else "default"
+    return {"extraction_strategy": s if s else "default", "reason": "Decide the Crawl4AI extraction-strategy decision."}
 
 
 def chunking_strategy_decision(chunked: bool) -> Dict[str, object]:

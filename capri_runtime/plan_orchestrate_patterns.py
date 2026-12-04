@@ -30,7 +30,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "PlanOrchestrateReview",
     "review_plan_orchestrate_code", "format_review",
-]
+"plan_orchestrate_patterns_fail_closed_gate_decision", "plan_orchestrate_patterns_scope_command_map_decision", "plan_orchestrate_patterns_step_prompt_text_decision", "plan_orchestrate_patterns_per_step_execution_decision", "plan_orchestrate_patterns_plan_source_decision", "plan_orchestrate_patterns_blocked_steps_decision", "plan_orchestrate_patterns_anti_unscoped_command_decision", "plan_orchestrate_patterns_anti_wrong_command_map_decision", "plan_orchestrate_patterns_anti_bare_step_text_decision", "plan_orchestrate_patterns_anti_non_plan_step_decision", "plan_orchestrate_patterns_anti_unprompted_freeform_decision", "plan_orchestrate_patterns_anti_no_plan_source_decision", "plan_orchestrate_patterns_anti_plan_without_step_ids_decision", "plan_orchestrate_patterns_anti_ignores_blocked_steps_decision", ]
 
 AREA_GATE = "fail_closed_gate"
 AREA_SCOPE_MAP = "scope_command_map"
@@ -154,6 +154,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def plan_orchestrate_patterns_fail_closed_gate_decision(ok: bool) -> dict:
+    """Decide the fail_closed_gate decision.
+
+    Grounded in the plan_orchestrate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fail_closed_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fail_closed_gate": True, "reason": "Only scope-carrying commands pass; everything else fails closed"}
+    return {"fail_closed_gate": False, "reason": "the fail_closed_gate idiom is not satisfied"}
+def plan_orchestrate_patterns_scope_command_map_decision(ok: bool) -> dict:
+    """Decide the scope_command_map decision.
+
+    Grounded in the plan_orchestrate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope_command_map": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope_command_map": True, "reason": "Map step scope to the matching orch command and flag ambiguity"}
+    return {"scope_command_map": False, "reason": "the scope_command_map idiom is not satisfied"}
+def plan_orchestrate_patterns_step_prompt_text_decision(ok: bool) -> dict:
+    """Decide the step_prompt_text decision.
+
+    Grounded in the plan_orchestrate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"step_prompt_text": bool, "reason": str}``.
+    """
+    if ok:
+        return {"step_prompt_text": True, "reason": "Preserve exact step text with the [Plan: path#step-id] prefix"}
+    return {"step_prompt_text": False, "reason": "the step_prompt_text idiom is not satisfied"}
+def plan_orchestrate_patterns_per_step_execution_decision(ok: bool) -> dict:
+    """Decide the per_step_execution decision.
+
+    Grounded in the plan_orchestrate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"per_step_execution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"per_step_execution": True, "reason": "Run one command per step, waiting for completion"}
+    return {"per_step_execution": False, "reason": "the per_step_execution idiom is not satisfied"}
+def plan_orchestrate_patterns_plan_source_decision(ok: bool) -> dict:
+    """Decide the plan_source decision.
+
+    Grounded in the plan_orchestrate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"plan_source": bool, "reason": str}``.
+    """
+    if ok:
+        return {"plan_source": True, "reason": "Read the plan from its artifact and steps with ids"}
+    return {"plan_source": False, "reason": "the plan_source idiom is not satisfied"}
+def plan_orchestrate_patterns_blocked_steps_decision(ok: bool) -> dict:
+    """Decide the blocked_steps decision.
+
+    Grounded in the plan_orchestrate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"blocked_steps": bool, "reason": str}``.
+    """
+    if ok:
+        return {"blocked_steps": True, "reason": "Return BLOCKED with the reason and continue with next step"}
+    return {"blocked_steps": False, "reason": "the blocked_steps idiom is not satisfied"}
+def plan_orchestrate_patterns_anti_unscoped_command_decision(clean: bool) -> dict:
+    """Decide the plan_orchestrate_patterns anti-unscoped_command decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing commands that are not scope-carrying"}
+    return {"clean": False, "reason": "anti-pattern present: Executing commands that are not scope-carrying"}
+def plan_orchestrate_patterns_anti_wrong_command_map_decision(clean: bool) -> dict:
+    """Decide the plan_orchestrate_patterns anti-wrong_command_map decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mapping steps to commands outside the scope-carrying set"}
+    return {"clean": False, "reason": "anti-pattern present: Mapping steps to commands outside the scope-carrying set"}
+def plan_orchestrate_patterns_anti_bare_step_text_decision(clean: bool) -> dict:
+    """Decide the plan_orchestrate_patterns anti-bare_step_text decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Step descriptions without the [Plan: path#step-id] prefix"}
+    return {"clean": False, "reason": "anti-pattern present: Step descriptions without the [Plan: path#step-id] prefix"}
+def plan_orchestrate_patterns_anti_non_plan_step_decision(clean: bool) -> dict:
+    """Decide the plan_orchestrate_patterns anti-non_plan_step decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing a step that carries no plan context"}
+    return {"clean": False, "reason": "anti-pattern present: Executing a step that carries no plan context"}
+def plan_orchestrate_patterns_anti_unprompted_freeform_decision(clean: bool) -> dict:
+    """Decide the plan_orchestrate_patterns anti-unprompted_freeform decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing free-form prompts without a command"}
+    return {"clean": False, "reason": "anti-pattern present: Executing free-form prompts without a command"}
+def plan_orchestrate_patterns_anti_no_plan_source_decision(clean: bool) -> dict:
+    """Decide the plan_orchestrate_patterns anti-no_plan_source decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Orchestrating from memory instead of a written plan"}
+    return {"clean": False, "reason": "anti-pattern present: Orchestrating from memory instead of a written plan"}
+def plan_orchestrate_patterns_anti_plan_without_step_ids_decision(clean: bool) -> dict:
+    """Decide the plan_orchestrate_patterns anti-plan_without_step_ids decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Plan steps without step IDs"}
+    return {"clean": False, "reason": "anti-pattern present: Plan steps without step IDs"}
+def plan_orchestrate_patterns_anti_ignores_blocked_steps_decision(clean: bool) -> dict:
+    """Decide the plan_orchestrate_patterns anti-ignores_blocked_steps decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Blocked steps ignored instead of reported and continued"}
+    return {"clean": False, "reason": "anti-pattern present: Blocked steps ignored instead of reported and continued"}
 
 
 @dataclass(frozen=True)

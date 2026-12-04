@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['commits made directly to the main branch', 'secrets committed to the repository without protection', 'merge conflict markers committed to the repository', 'force push used on shared branches', 'changes merged without pull request review', 'already-pushed shared branches rebased with history rewrite'])
     review = m.review_git_workflow_code(code)
     assert set(review.anti_patterns) == {'secrets_in_repo', 'force_push_shared', 'direct_main', 'rebase_public', 'merge_conflict_commit', 'no_pr_review'}
+
+
+def test_git_workflow_patterns_branching_strategy_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_branching_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_branching_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_commit_conventions_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_commit_conventions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_commit_conventions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_history_cleanup_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_history_cleanup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_history_cleanup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_merge_vs_rebase_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_merge_vs_rebase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_merge_vs_rebase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_conflict_resolution_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_conflict_resolution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_conflict_resolution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_collaborative_flow_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_collaborative_flow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_collaborative_flow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_anti_direct_main_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_anti_direct_main_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_anti_direct_main_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_anti_secrets_in_repo_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_anti_secrets_in_repo_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_anti_secrets_in_repo_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_anti_merge_conflict_commit_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_anti_merge_conflict_commit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_anti_merge_conflict_commit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_anti_force_push_shared_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_anti_force_push_shared_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_anti_force_push_shared_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_anti_no_pr_review_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_anti_no_pr_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_anti_no_pr_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_git_workflow_patterns_anti_rebase_public_decision():
+    import capri_runtime.git_workflow_patterns as m
+    r1 = m.git_workflow_patterns_anti_rebase_public_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.git_workflow_patterns_anti_rebase_public_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

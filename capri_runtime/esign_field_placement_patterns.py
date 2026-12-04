@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "EsignFieldPlacementReview", "review_esign_field_placement_code",
     "format_review",
-]
+"esign_field_placement_patterns_trusted_target_gate_decision", "esign_field_placement_patterns_recipient_setup_decision", "esign_field_placement_patterns_coordinate_calibration_decision", "esign_field_placement_patterns_field_placement_decision", "esign_field_placement_patterns_evidence_capture_decision", "esign_field_placement_patterns_send_hard_gate_decision", "esign_field_placement_patterns_anti_unverified_origin_decision", "esign_field_placement_patterns_anti_degenerate_calibration_decision", "esign_field_placement_patterns_anti_drag_positioning_decision", "esign_field_placement_patterns_anti_field_wrong_owner_decision", "esign_field_placement_patterns_anti_evidence_missing_decision", "esign_field_placement_patterns_anti_draft_skipped_decision", ]
 
 AREA_TARGET_GATE = "trusted_target_gate"
 AREA_RECIPIENTS = "recipient_setup"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def esign_field_placement_patterns_trusted_target_gate_decision(ok: bool) -> dict:
+    """Decide the trusted_target_gate decision.
+
+    Grounded in the esign_field_placement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"trusted_target_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"trusted_target_gate": True, "reason": "Revalidate the trusted origin and identity immediately before every read and mutation"}
+    return {"trusted_target_gate": False, "reason": "the trusted_target_gate idiom is not satisfied"}
+def esign_field_placement_patterns_recipient_setup_decision(ok: bool) -> dict:
+    """Decide the recipient_setup decision.
+
+    Grounded in the esign_field_placement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"recipient_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"recipient_setup": True, "reason": "Enable signing order and assign fields to the owning recipient before placing them"}
+    return {"recipient_setup": False, "reason": "the recipient_setup idiom is not satisfied"}
+def esign_field_placement_patterns_coordinate_calibration_decision(ok: bool) -> dict:
+    """Decide the coordinate_calibration decision.
+
+    Grounded in the esign_field_placement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coordinate_calibration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coordinate_calibration": True, "reason": "Solve origin and scale from independent references on each axis, never guess"}
+    return {"coordinate_calibration": False, "reason": "the coordinate_calibration idiom is not satisfied"}
+def esign_field_placement_patterns_field_placement_decision(ok: bool) -> dict:
+    """Decide the field_placement decision.
+
+    Grounded in the esign_field_placement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"field_placement": bool, "reason": str}``.
+    """
+    if ok:
+        return {"field_placement": True, "reason": "Enter coordinates through numeric inputs \u2014 never nudge by drag"}
+    return {"field_placement": False, "reason": "the field_placement idiom is not satisfied"}
+def esign_field_placement_patterns_evidence_capture_decision(ok: bool) -> dict:
+    """Decide the evidence_capture decision.
+
+    Grounded in the esign_field_placement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence_capture": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence_capture": True, "reason": "Capture an operator-reviewed screenshot bound to the envelope before any send decision"}
+    return {"evidence_capture": False, "reason": "the evidence_capture idiom is not satisfied"}
+def esign_field_placement_patterns_send_hard_gate_decision(ok: bool) -> dict:
+    """Decide the send_hard_gate decision.
+
+    Grounded in the esign_field_placement_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"send_hard_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"send_hard_gate": True, "reason": "Save as draft by default and treat send as an explicit, bound, expiring approval"}
+    return {"send_hard_gate": False, "reason": "the send_hard_gate idiom is not satisfied"}
+def esign_field_placement_patterns_anti_unverified_origin_decision(clean: bool) -> dict:
+    """Decide the esign_field_placement_patterns anti-unverified_origin decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Performing reads or mutations without validating the trusted browser origin and identity"}
+    return {"clean": False, "reason": "anti-pattern present: Performing reads or mutations without validating the trusted browser origin and identity"}
+def esign_field_placement_patterns_anti_degenerate_calibration_decision(clean: bool) -> dict:
+    """Decide the esign_field_placement_patterns anti-degenerate_calibration decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Calibrating coordinates from a degenerate or single-point reference"}
+    return {"clean": False, "reason": "anti-pattern present: Calibrating coordinates from a degenerate or single-point reference"}
+def esign_field_placement_patterns_anti_drag_positioning_decision(clean: bool) -> dict:
+    """Decide the esign_field_placement_patterns anti-drag_positioning decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Positioning fields by drag instead of numeric Location panel inputs"}
+    return {"clean": False, "reason": "anti-pattern present: Positioning fields by drag instead of numeric Location panel inputs"}
+def esign_field_placement_patterns_anti_field_wrong_owner_decision(clean: bool) -> dict:
+    """Decide the esign_field_placement_patterns anti-field_wrong_owner decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Placing a field while the wrong recipient is selected, misassigning ownership"}
+    return {"clean": False, "reason": "anti-pattern present: Placing a field while the wrong recipient is selected, misassigning ownership"}
+def esign_field_placement_patterns_anti_evidence_missing_decision(clean: bool) -> dict:
+    """Decide the esign_field_placement_patterns anti-evidence_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Making a send decision without an operator-reviewed screenshot"}
+    return {"clean": False, "reason": "anti-pattern present: Making a send decision without an operator-reviewed screenshot"}
+def esign_field_placement_patterns_anti_draft_skipped_decision(clean: bool) -> dict:
+    """Decide the esign_field_placement_patterns anti-draft_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Sending an envelope without the save-as-draft default and explicit operator approval"}
+    return {"clean": False, "reason": "anti-pattern present: Sending an envelope without the save-as-draft default and explicit operator approval"}
 
 
 @dataclass(frozen=True)

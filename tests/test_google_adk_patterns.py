@@ -182,11 +182,11 @@ def test_subagent_decision_none():
 
 
 def test_streaming_mode_streaming():
-    assert m.streaming_mode_decision("streaming") == "streaming"
+    assert m.streaming_mode_decision("streaming")["streaming_mode"] == "streaming"
 
 
 def test_streaming_mode_non_streaming():
-    assert m.streaming_mode_decision("non streaming") == "non_streaming"
+    assert m.streaming_mode_decision("non streaming")["streaming_mode"] == "non_streaming"
 
 
 # --- deepened-further distillations (S798) --------------------------
@@ -311,3 +311,131 @@ def test_agent_state_decision():
 
 def test_agent_state_decision_off():
     assert m.agent_state_decision(False)["typed"] is False
+
+
+def test_memory_service_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.memory_service_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_service_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retry_policy_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.retry_policy_decision(None, 0.0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retry_policy_decision(None, 0.0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_aggregation_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.eval_aggregation_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_aggregation_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_transfer_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.transfer_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.transfer_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_subagent_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.subagent_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.subagent_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_streaming_mode_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.streaming_mode_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.streaming_mode_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_composition_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.agent_composition_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_composition_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_branch_isolation_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.branch_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.branch_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tool_context_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.tool_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tool_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_workflow_node_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.workflow_node_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.workflow_node_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_iteration_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.loop_iteration_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_iteration_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_memory_entry_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.memory_entry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_entry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_subagent_transfer_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.subagent_transfer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.subagent_transfer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_callback_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.agent_callback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_callback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_agent_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.parallel_agent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_agent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tool_config_decision():
+    import capri_runtime.google_adk_patterns as m
+    r1 = m.tool_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tool_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "EVMTokenDecimalsReview", "review_evm_token_decimals_code", "format_review",
-]
+"evm_token_decimals_patterns_runtime_lookup_decision", "evm_token_decimals_patterns_chain_aware_caching_decision", "evm_token_decimals_patterns_decimal_math_decision", "evm_token_decimals_patterns_bridged_tokens_decision", "evm_token_decimals_patterns_normalization_decision", "evm_token_decimals_patterns_defensive_handling_decision", "evm_token_decimals_patterns_anti_hardcoded_decimals_decision", "evm_token_decimals_patterns_anti_wrong_decimals_decision", "evm_token_decimals_patterns_anti_integer_math_decision", "evm_token_decimals_patterns_anti_uncached_lookup_decision", "evm_token_decimals_patterns_anti_silent_default_decision", "evm_token_decimals_patterns_anti_bridge_drift_decision", ]
 
 AREA_LOOKUP = "runtime_lookup"
 AREA_CACHE = "chain_aware_caching"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def evm_token_decimals_patterns_runtime_lookup_decision(ok: bool) -> dict:
+    """Decide the runtime_lookup decision.
+
+    Grounded in the evm_token_decimals_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"runtime_lookup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"runtime_lookup": True, "reason": "Query decimals at runtime for every token"}
+    return {"runtime_lookup": False, "reason": "the runtime_lookup idiom is not satisfied"}
+def evm_token_decimals_patterns_chain_aware_caching_decision(ok: bool) -> dict:
+    """Decide the chain_aware_caching decision.
+
+    Grounded in the evm_token_decimals_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"chain_aware_caching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"chain_aware_caching": True, "reason": "Cache decimals by chain and token address"}
+    return {"chain_aware_caching": False, "reason": "the chain_aware_caching idiom is not satisfied"}
+def evm_token_decimals_patterns_decimal_math_decision(ok: bool) -> dict:
+    """Decide the decimal_math decision.
+
+    Grounded in the evm_token_decimals_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"decimal_math": bool, "reason": str}``.
+    """
+    if ok:
+        return {"decimal_math": True, "reason": "Use Decimal for all token value calculations"}
+    return {"decimal_math": False, "reason": "the decimal_math idiom is not satisfied"}
+def evm_token_decimals_patterns_bridged_tokens_decision(ok: bool) -> dict:
+    """Decide the bridged_tokens decision.
+
+    Grounded in the evm_token_decimals_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bridged_tokens": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bridged_tokens": True, "reason": "Handle bridged token precision drift explicitly"}
+    return {"bridged_tokens": False, "reason": "the bridged_tokens idiom is not satisfied"}
+def evm_token_decimals_patterns_normalization_decision(ok: bool) -> dict:
+    """Decide the normalization decision.
+
+    Grounded in the evm_token_decimals_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"normalization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"normalization": True, "reason": "Normalize amounts to a common decimal before comparison"}
+    return {"normalization": False, "reason": "the normalization idiom is not satisfied"}
+def evm_token_decimals_patterns_defensive_handling_decision(ok: bool) -> dict:
+    """Decide the defensive_handling decision.
+
+    Grounded in the evm_token_decimals_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"defensive_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"defensive_handling": True, "reason": "Catch decimals reverts and log warnings before defaulting"}
+    return {"defensive_handling": False, "reason": "the defensive_handling idiom is not satisfied"}
+def evm_token_decimals_patterns_anti_hardcoded_decimals_decision(clean: bool) -> dict:
+    """Decide the evm_token_decimals_patterns anti-hardcoded_decimals decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hardcode decimals instead of runtime lookup"}
+    return {"clean": False, "reason": "anti-pattern present: Hardcode decimals instead of runtime lookup"}
+def evm_token_decimals_patterns_anti_wrong_decimals_decision(clean: bool) -> dict:
+    """Decide the evm_token_decimals_patterns anti-wrong_decimals decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Assume same decimals across chains"}
+    return {"clean": False, "reason": "anti-pattern present: Assume same decimals across chains"}
+def evm_token_decimals_patterns_anti_integer_math_decision(clean: bool) -> dict:
+    """Decide the evm_token_decimals_patterns anti-integer_math decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use integer or float math for token values"}
+    return {"clean": False, "reason": "anti-pattern present: Use integer or float math for token values"}
+def evm_token_decimals_patterns_anti_uncached_lookup_decision(clean: bool) -> dict:
+    """Decide the evm_token_decimals_patterns anti-uncached_lookup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No caching for repeated decimal lookups"}
+    return {"clean": False, "reason": "anti-pattern present: No caching for repeated decimal lookups"}
+def evm_token_decimals_patterns_anti_silent_default_decision(clean: bool) -> dict:
+    """Decide the evm_token_decimals_patterns anti-silent_default decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Silently default decimals without logging"}
+    return {"clean": False, "reason": "anti-pattern present: Silently default decimals without logging"}
+def evm_token_decimals_patterns_anti_bridge_drift_decision(clean: bool) -> dict:
+    """Decide the evm_token_decimals_patterns anti-bridge_drift decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignore bridged token precision drift"}
+    return {"clean": False, "reason": "anti-pattern present: Ignore bridged token precision drift"}
 
 
 @dataclass(frozen=True)

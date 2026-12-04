@@ -82,3 +82,99 @@ class TestFormat:
     def test_format_none(self):
         r = FSharpTestingReview(AREA_UNIT, (), IDIOMS[AREA_UNIT])
         assert "anti-patterns: none" in format_review(r)
+
+
+def test_fsharp_testing_patterns_unit_tests_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_unit_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_unit_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_assertions_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_property_based_testing_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_property_based_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_property_based_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_mocking_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_mocking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_mocking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_integration_tests_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_integration_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_integration_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_test_organization_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_test_organization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_test_organization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_anti_testing_implementation_details_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_anti_testing_implementation_details_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_anti_testing_implementation_details_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_anti_mutable_shared_state_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_anti_mutable_shared_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_anti_mutable_shared_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_anti_thread_sleep_in_async_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_anti_thread_sleep_in_async_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_anti_thread_sleep_in_async_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_anti_asserting_sprintf_output_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_anti_asserting_sprintf_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_anti_asserting_sprintf_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_anti_ignoring_cancellation_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_anti_ignoring_cancellation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_anti_ignoring_cancellation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fsharp_testing_patterns_anti_skipped_property_tests_decision():
+    import capri_runtime.fsharp_testing_patterns as m
+    r1 = m.fsharp_testing_patterns_anti_skipped_property_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fsharp_testing_patterns_anti_skipped_property_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

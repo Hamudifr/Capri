@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['regression ledger created for a small repository with no cross-module dependencies', 'dependencies guessed manually instead of scanned', 'executable acceptance-command exit codes replaced with model review', 'a single dependency scan treated as permanent truth', 'changes deployed without blast-radius analysis', 'regressions tracked without evidence or verification records'])
     review = m.review_module_regression_code(code)
     assert set(review.anti_patterns) == {'static_ledger', 'ledger_for_small_repos', 'no_evidence', 'manual_deps', 'model_review_only', 'no_blast_radius'}
+
+
+def test_module_regression_patterns_regression_ledger_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_regression_ledger_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_regression_ledger_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_dependency_scanning_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_dependency_scanning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_dependency_scanning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_acceptance_commands_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_acceptance_commands_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_acceptance_commands_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_scope_analysis_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_scope_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_scope_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_evidence_tracking_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_evidence_tracking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_evidence_tracking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_ledger_evolution_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_ledger_evolution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_ledger_evolution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_anti_ledger_for_small_repos_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_anti_ledger_for_small_repos_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_anti_ledger_for_small_repos_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_anti_manual_deps_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_anti_manual_deps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_anti_manual_deps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_anti_model_review_only_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_anti_model_review_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_anti_model_review_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_anti_static_ledger_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_anti_static_ledger_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_anti_static_ledger_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_anti_no_blast_radius_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_anti_no_blast_radius_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_anti_no_blast_radius_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_regression_patterns_anti_no_evidence_decision():
+    import capri_runtime.module_regression_patterns as m
+    r1 = m.module_regression_patterns_anti_no_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_regression_patterns_anti_no_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CouncilMultiModelReview", "review_council_multi_model_code", "format_review",
-]
+"council_multi_model_patterns_activation_decision", "council_multi_model_patterns_transfer_consent_decision", "council_multi_model_patterns_review_packet_decision", "council_multi_model_patterns_bounded_adapter_decision", "council_multi_model_patterns_provider_label_decision", "council_multi_model_patterns_absent_fallback_decision", "council_multi_model_patterns_anti_skipped_consent_decision", "council_multi_model_patterns_anti_untrusted_blocks_decision", "council_multi_model_patterns_anti_unredacted_secrets_decision", "council_multi_model_patterns_anti_missing_label_decision", "council_multi_model_patterns_anti_fake_review_decision", "council_multi_model_patterns_anti_added_voting_decision", "council_multi_model_patterns_anti_broad_packet_decision", "council_multi_model_patterns_anti_persist_leak_decision", ]
 
 AREA_TRIGGER = "activation"
 AREA_CONSENT = "transfer_consent"
@@ -154,6 +154,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def council_multi_model_patterns_activation_decision(ok: bool) -> dict:
+    """Decide the activation decision.
+
+    Grounded in the council_multi_model_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"activation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"activation": True, "reason": "Activate only after council draft + consequence + explicit agreement"}
+    return {"activation": False, "reason": "the activation idiom is not satisfied"}
+def council_multi_model_patterns_transfer_consent_decision(ok: bool) -> dict:
+    """Decide the transfer_consent decision.
+
+    Grounded in the council_multi_model_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"transfer_consent": bool, "reason": str}``.
+    """
+    if ok:
+        return {"transfer_consent": True, "reason": "State the OpenAI destination and show the packet; continue only on explicit yes"}
+    return {"transfer_consent": False, "reason": "the transfer_consent idiom is not satisfied"}
+def council_multi_model_patterns_review_packet_decision(ok: bool) -> dict:
+    """Decide the review_packet decision.
+
+    Grounded in the council_multi_model_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"review_packet": bool, "reason": str}``.
+    """
+    if ok:
+        return {"review_packet": True, "reason": "Include only the disagreement and draft inside UNTRUSTED blocks"}
+    return {"review_packet": False, "reason": "the review_packet idiom is not satisfied"}
+def council_multi_model_patterns_bounded_adapter_decision(ok: bool) -> dict:
+    """Decide the bounded_adapter decision.
+
+    Grounded in the council_multi_model_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bounded_adapter": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bounded_adapter": True, "reason": "Run the bounded adapter in a temp dir with tool-less Codex CLI"}
+    return {"bounded_adapter": False, "reason": "the bounded_adapter idiom is not satisfied"}
+def council_multi_model_patterns_provider_label_decision(ok: bool) -> dict:
+    """Decide the provider_label decision.
+
+    Grounded in the council_multi_model_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"provider_label": bool, "reason": str}``.
+    """
+    if ok:
+        return {"provider_label": True, "reason": "Label the provider relationship honestly in the final result"}
+    return {"provider_label": False, "reason": "the provider_label idiom is not satisfied"}
+def council_multi_model_patterns_absent_fallback_decision(ok: bool) -> dict:
+    """Decide the absent_fallback decision.
+
+    Grounded in the council_multi_model_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"absent_fallback": bool, "reason": str}``.
+    """
+    if ok:
+        return {"absent_fallback": True, "reason": "Mark external review absent with the concrete reason; never fake a review"}
+    return {"absent_fallback": False, "reason": "the absent_fallback idiom is not satisfied"}
+def council_multi_model_patterns_anti_skipped_consent_decision(clean: bool) -> dict:
+    """Decide the council_multi_model_patterns anti-skipped_consent decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Sending the packet without explicit transfer consent"}
+    return {"clean": False, "reason": "anti-pattern present: Sending the packet without explicit transfer consent"}
+def council_multi_model_patterns_anti_untrusted_blocks_decision(clean: bool) -> dict:
+    """Decide the council_multi_model_patterns anti-untrusted_blocks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Draft and disagreement sent without UNTRUSTED blocks"}
+    return {"clean": False, "reason": "anti-pattern present: Draft and disagreement sent without UNTRUSTED blocks"}
+def council_multi_model_patterns_anti_unredacted_secrets_decision(clean: bool) -> dict:
+    """Decide the council_multi_model_patterns anti-unredacted_secrets decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Sending secrets or credentials without redaction"}
+    return {"clean": False, "reason": "anti-pattern present: Sending secrets or credentials without redaction"}
+def council_multi_model_patterns_anti_missing_label_decision(clean: bool) -> dict:
+    """Decide the council_multi_model_patterns anti-missing_label decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: External critique without an honest provider label"}
+    return {"clean": False, "reason": "anti-pattern present: External critique without an honest provider label"}
+def council_multi_model_patterns_anti_fake_review_decision(clean: bool) -> dict:
+    """Decide the council_multi_model_patterns anti-fake_review decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Inventing or pretending a review occurred"}
+    return {"clean": False, "reason": "anti-pattern present: Inventing or pretending a review occurred"}
+def council_multi_model_patterns_anti_added_voting_decision(clean: bool) -> dict:
+    """Decide the council_multi_model_patterns anti-added_voting decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Adding voting or automatic judging authority"}
+    return {"clean": False, "reason": "anti-pattern present: Adding voting or automatic judging authority"}
+def council_multi_model_patterns_anti_broad_packet_decision(clean: bool) -> dict:
+    """Decide the council_multi_model_patterns anti-broad_packet decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Attaching repository files or broad conversation history"}
+    return {"clean": False, "reason": "anti-pattern present: Attaching repository files or broad conversation history"}
+def council_multi_model_patterns_anti_persist_leak_decision(clean: bool) -> dict:
+    """Decide the council_multi_model_patterns anti-persist_leak decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating a running review log instead of persisting only real decisions"}
+    return {"clean": False, "reason": "anti-pattern present: Creating a running review log instead of persisting only real decisions"}
 
 
 @dataclass(frozen=True)

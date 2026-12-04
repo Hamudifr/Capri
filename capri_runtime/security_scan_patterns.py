@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SecurityScanReview", "review_security_scan_code", "format_review",
-]
+"security_scan_patterns_scan_scope_decision", "security_scan_patterns_secret_exposure_decision", "security_scan_patterns_permission_risks_decision", "security_scan_patterns_hook_injection_decision", "security_scan_patterns_agent_surface_decision", "security_scan_patterns_report_formats_decision", "security_scan_patterns_anti_secret_hardcoded_decision", "security_scan_patterns_anti_wildcard_allow_decision", "security_scan_patterns_anti_hook_injection_decision", "security_scan_patterns_anti_agent_overreach_decision", "security_scan_patterns_anti_silent_suppression_decision", "security_scan_patterns_anti_no_autofix_audit_decision", ]
 
 AREA_SCOPE = "scan_scope"
 AREA_SECRETS = "secret_exposure"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def security_scan_patterns_scan_scope_decision(ok: bool) -> dict:
+    """Decide the scan_scope decision.
+
+    Grounded in the security_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scan_scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scan_scope": True, "reason": "Audit every config surface: CLAUDE.md, settings, MCP, hooks, and agent definitions"}
+    return {"scan_scope": False, "reason": "the scan_scope idiom is not satisfied"}
+def security_scan_patterns_secret_exposure_decision(ok: bool) -> dict:
+    """Decide the secret_exposure decision.
+
+    Grounded in the security_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"secret_exposure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"secret_exposure": True, "reason": "Replace hardcoded secrets with environment variable references before anything else"}
+    return {"secret_exposure": False, "reason": "the secret_exposure idiom is not satisfied"}
+def security_scan_patterns_permission_risks_decision(ok: bool) -> dict:
+    """Decide the permission_risks decision.
+
+    Grounded in the security_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"permission_risks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"permission_risks": True, "reason": "Tighten wildcard permissions to scoped allow lists and deny lists"}
+    return {"permission_risks": False, "reason": "the permission_risks idiom is not satisfied"}
+def security_scan_patterns_hook_injection_decision(ok: bool) -> dict:
+    """Decide the hook_injection decision.
+
+    Grounded in the security_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hook_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hook_injection": True, "reason": "Check hooks for command injection, exfiltration, and silent error suppression"}
+    return {"hook_injection": False, "reason": "the hook_injection idiom is not satisfied"}
+def security_scan_patterns_agent_surface_decision(ok: bool) -> dict:
+    """Decide the agent_surface decision.
+
+    Grounded in the security_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"agent_surface": bool, "reason": str}``.
+    """
+    if ok:
+        return {"agent_surface": True, "reason": "Restrict agent tool access and close prompt injection surface with explicit model specs"}
+    return {"agent_surface": False, "reason": "the agent_surface idiom is not satisfied"}
+def security_scan_patterns_report_formats_decision(ok: bool) -> dict:
+    """Decide the report_formats decision.
+
+    Grounded in the security_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"report_formats": bool, "reason": str}``.
+    """
+    if ok:
+        return {"report_formats": True, "reason": "Emit the scan report in terminal, JSON, Markdown, or HTML depending on the consumer"}
+    return {"report_formats": False, "reason": "the report_formats idiom is not satisfied"}
+def security_scan_patterns_anti_secret_hardcoded_decision(clean: bool) -> dict:
+    """Decide the security_scan_patterns anti-secret_hardcoded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hardcoded secret in config"}
+    return {"clean": False, "reason": "anti-pattern present: Hardcoded secret in config"}
+def security_scan_patterns_anti_wildcard_allow_decision(clean: bool) -> dict:
+    """Decide the security_scan_patterns anti-wildcard_allow decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Wildcard permission allow list"}
+    return {"clean": False, "reason": "anti-pattern present: Wildcard permission allow list"}
+def security_scan_patterns_anti_hook_injection_decision(clean: bool) -> dict:
+    """Decide the security_scan_patterns anti-hook_injection decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Command injection in hook"}
+    return {"clean": False, "reason": "anti-pattern present: Command injection in hook"}
+def security_scan_patterns_anti_agent_overreach_decision(clean: bool) -> dict:
+    """Decide the security_scan_patterns anti-agent_overreach decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Agent with unrestricted tool access"}
+    return {"clean": False, "reason": "anti-pattern present: Agent with unrestricted tool access"}
+def security_scan_patterns_anti_silent_suppression_decision(clean: bool) -> dict:
+    """Decide the security_scan_patterns anti-silent_suppression decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Silent error suppression in hook"}
+    return {"clean": False, "reason": "anti-pattern present: Silent error suppression in hook"}
+def security_scan_patterns_anti_no_autofix_audit_decision(clean: bool) -> dict:
+    """Decide the security_scan_patterns anti-no_autofix_audit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scan report with no actionable output"}
+    return {"clean": False, "reason": "anti-pattern present: Scan report with no actionable output"}
 
 
 @dataclass(frozen=True)

@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['code pushed to github without user approval', 'sanitizer skipped during the open source pipeline', 'pipeline proceeds after sanitizer failure without fixing critical findings', 'pushed with multiple commits or uncommitted changes', 'env files pem files or credentials left in the staging directory', 'secrets deleted instead of parameterized preserving functionality'])
     review = m.review_opensource_pipeline_code(code)
     assert set(review.anti_patterns) == {'proceed_after_fail', 'push_without_approval', 'delete_secrets', 'skip_sanitizer', 'multi_commit_push', 'leftover_secrets'}
+
+
+def test_opensource_pipeline_patterns_forking_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_forking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_forking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_sanitization_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_sanitization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_sanitization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_packaging_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_packaging_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_packaging_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_user_approval_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_user_approval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_user_approval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_secret_handling_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_secret_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_secret_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_staging_review_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_staging_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_staging_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_anti_push_without_approval_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_anti_push_without_approval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_anti_push_without_approval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_anti_skip_sanitizer_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_anti_skip_sanitizer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_anti_skip_sanitizer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_anti_proceed_after_fail_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_anti_proceed_after_fail_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_anti_proceed_after_fail_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_anti_multi_commit_push_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_anti_multi_commit_push_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_anti_multi_commit_push_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_anti_leftover_secrets_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_anti_leftover_secrets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_anti_leftover_secrets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_opensource_pipeline_patterns_anti_delete_secrets_decision():
+    import capri_runtime.opensource_pipeline_patterns as m
+    r1 = m.opensource_pipeline_patterns_anti_delete_secrets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.opensource_pipeline_patterns_anti_delete_secrets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

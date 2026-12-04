@@ -101,3 +101,115 @@ def test_format_review_renders_fields():
     assert "# Eval Harness Review" in text
     assert f"area: {AREA_ISOLATION}" in text
     assert "idiom:" in text
+
+
+def test_eval_harness_patterns_edd_framework_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_edd_framework_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_edd_framework_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_capability_eval_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_capability_eval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_capability_eval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_regression_eval_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_regression_eval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_regression_eval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_grading_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_grading_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_grading_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_statistics_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_statistics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_statistics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_isolation_gate_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_isolation_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_isolation_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_anti_uncalibrated_grading_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_anti_uncalibrated_grading_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_anti_uncalibrated_grading_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_anti_missing_eval_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_anti_missing_eval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_anti_missing_eval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_anti_unsandboxed_execution_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_anti_unsandboxed_execution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_anti_unsandboxed_execution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_anti_no_discriminating_power_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_anti_no_discriminating_power_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_anti_no_discriminating_power_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_anti_stale_evals_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_anti_stale_evals_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_anti_stale_evals_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_anti_candidate_exec_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_anti_candidate_exec_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_anti_candidate_exec_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_anti_mixed_graders_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_anti_mixed_graders_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_anti_mixed_graders_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_harness_patterns_anti_weak_baseline_decision():
+    import capri_runtime.eval_harness_patterns as m
+    r1 = m.eval_harness_patterns_anti_weak_baseline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_harness_patterns_anti_weak_baseline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

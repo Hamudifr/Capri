@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['taste direction decided only at the end after generations and edits', 'many looks used instead of one style across the piece', 'a cut lands off the beat in the tempo section', 'the pipeline keeps every generation and generates extra material instead of editing', 'ui chrome and status bars left in the final frame', 'mixed aspect ratios used in one timeline'])
     review = m.review_taste_code(code)
     assert set(review.anti_patterns) == {'coherence_broken', 'mixed_aspect', 'cut_not_on_beat', 'generate_not_edit', 'taste_decided_last', 'chrome_uncropped'}
+
+
+def test_taste_patterns_genre_selection_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_genre_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_genre_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_mood_system_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_mood_system_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_mood_system_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_palette_light_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_palette_light_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_palette_light_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_editing_grammar_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_editing_grammar_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_editing_grammar_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_beat_math_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_beat_math_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_beat_math_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_pipeline_chain_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_pipeline_chain_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_pipeline_chain_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_anti_taste_decided_last_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_anti_taste_decided_last_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_anti_taste_decided_last_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_anti_coherence_broken_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_anti_coherence_broken_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_anti_coherence_broken_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_anti_cut_not_on_beat_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_anti_cut_not_on_beat_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_anti_cut_not_on_beat_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_anti_generate_not_edit_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_anti_generate_not_edit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_anti_generate_not_edit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_anti_chrome_uncropped_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_anti_chrome_uncropped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_anti_chrome_uncropped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_taste_patterns_anti_mixed_aspect_decision():
+    import capri_runtime.taste_patterns as m
+    r1 = m.taste_patterns_anti_mixed_aspect_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.taste_patterns_anti_mixed_aspect_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

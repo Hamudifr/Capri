@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['clinical data stored in browser localstorage', 'drug interaction checking failures silently ignored', 'critical clinical alerts shown as dismissable toasts', 'tab-based encounter uis fragmenting the clinical workflow', 'edits allowed on signed or locked encounters', 'clinical data displayed without an audit trail'])
     review = m.review_healthcare_emr_patterns_code(code)
     assert set(review.anti_patterns) == {'no_audit', 'edit_signed', 'localstorage_clinical', 'silent_failures', 'tab_fragmentation', 'dismissable_critical'}
+
+
+def test_healthcare_emr_patterns_patterns_clinical_safety_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_clinical_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_clinical_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_encounter_workflows_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_encounter_workflows_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_encounter_workflows_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_prescription_generation_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_prescription_generation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_prescription_generation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_cdss_integration_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_cdss_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_cdss_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_data_entry_ui_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_data_entry_ui_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_data_entry_ui_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_audit_trail_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_audit_trail_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_audit_trail_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_anti_localstorage_clinical_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_anti_localstorage_clinical_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_anti_localstorage_clinical_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_anti_silent_failures_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_anti_silent_failures_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_anti_silent_failures_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_anti_dismissable_critical_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_anti_dismissable_critical_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_anti_dismissable_critical_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_anti_tab_fragmentation_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_anti_tab_fragmentation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_anti_tab_fragmentation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_anti_edit_signed_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_anti_edit_signed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_anti_edit_signed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_patterns_anti_no_audit_decision():
+    import capri_runtime.healthcare_emr_patterns_patterns as m
+    r1 = m.healthcare_emr_patterns_patterns_anti_no_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patterns_anti_no_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -186,3 +186,155 @@ class TestFormatReview:
         review = SecurityReviewResult(area=AREA_SECRETS, anti_patterns=(), idiom="env vars only")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_security_review_patterns_secrets_management_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_secrets_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_secrets_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_input_validation_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_input_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_input_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_sql_injection_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_sql_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_sql_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_auth_authz_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_auth_authz_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_auth_authz_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_xss_prevention_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_xss_prevention_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_xss_prevention_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_csrf_protection_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_csrf_protection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_csrf_protection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_rate_limiting_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_rate_limiting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_rate_limiting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_sensitive_data_exposure_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_sensitive_data_exposure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_sensitive_data_exposure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_blockchain_security_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_blockchain_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_blockchain_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_dependency_security_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_dependency_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_dependency_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_anti_hardcoded_secret_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_anti_hardcoded_secret_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_anti_hardcoded_secret_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_anti_unvalidated_input_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_anti_unvalidated_input_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_anti_unvalidated_input_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_anti_concatenated_sql_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_anti_concatenated_sql_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_anti_concatenated_sql_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_anti_token_in_localstorage_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_anti_token_in_localstorage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_anti_token_in_localstorage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_anti_unsanitized_html_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_anti_unsanitized_html_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_anti_unsanitized_html_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_anti_missing_csrf_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_anti_missing_csrf_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_anti_missing_csrf_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_anti_missing_rate_limit_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_anti_missing_rate_limit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_anti_missing_rate_limit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_anti_sensitive_in_logs_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_anti_sensitive_in_logs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_anti_sensitive_in_logs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_review_patterns_anti_exposed_error_details_decision():
+    import capri_runtime.security_review_patterns as m
+    r1 = m.security_review_patterns_anti_exposed_error_details_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_review_patterns_anti_exposed_error_details_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

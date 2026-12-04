@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Nutrient Document Processing Review' in text
     assert review.area in text
     assert 'key_hardcoded' in text
+
+
+def test_nutrient_document_processing_patterns_api_setup_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_api_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_api_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_conversion_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_conversion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_conversion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_extraction_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_ocr_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_ocr_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_ocr_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_redaction_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_redaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_redaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_signing_filling_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_signing_filling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_signing_filling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_anti_key_hardcoded_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_anti_key_hardcoded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_anti_key_hardcoded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_anti_key_in_args_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_anti_key_in_args_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_anti_key_in_args_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_anti_unredacted_pii_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_anti_unredacted_pii_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_anti_unredacted_pii_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_anti_unvalidated_ocr_output_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_anti_unvalidated_ocr_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_anti_unvalidated_ocr_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_anti_missing_auth_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_anti_missing_auth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_anti_missing_auth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nutrient_document_processing_patterns_anti_untrusted_instructions_decision():
+    import capri_runtime.nutrient_document_processing_patterns as m
+    r1 = m.nutrient_document_processing_patterns_anti_untrusted_instructions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nutrient_document_processing_patterns_anti_untrusted_instructions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

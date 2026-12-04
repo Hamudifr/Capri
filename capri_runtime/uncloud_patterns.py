@@ -16,7 +16,7 @@ __all__ = [
     "AREA_COMPOSE", "AREA_DNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "UncloudReview", "review_uncloud_code", "format_review",
-]
+"uncloud_patterns_cli_entrypoints_decision", "uncloud_patterns_machine_lifecycle_decision", "uncloud_patterns_service_lifecycle_decision", "uncloud_patterns_network_exposure_decision", "uncloud_patterns_compose_extensions_decision", "uncloud_patterns_dns_provisioning_decision", "uncloud_patterns_anti_caddyfile_edited_directly_decision", "uncloud_patterns_anti_raw_docker_commands_decision", "uncloud_patterns_anti_bad_port_syntax_decision", "uncloud_patterns_anti_immutable_redeploy_decision", "uncloud_patterns_anti_missing_extensions_decision", "uncloud_patterns_anti_dns_placeholder_missing_decision", ]
 
 AREA_CLI = "cli_entrypoints"
 AREA_MACHINES = "machine_lifecycle"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def uncloud_patterns_cli_entrypoints_decision(ok: bool) -> dict:
+    """Decide the cli_entrypoints decision.
+
+    Grounded in the uncloud_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cli_entrypoints": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cli_entrypoints": True, "reason": "Use the uc CLI for every resource operation instead of direct host manipulation"}
+    return {"cli_entrypoints": False, "reason": "the cli_entrypoints idiom is not satisfied"}
+def uncloud_patterns_machine_lifecycle_decision(ok: bool) -> dict:
+    """Decide the machine_lifecycle decision.
+
+    Grounded in the uncloud_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"machine_lifecycle": bool, "reason": str}``.
+    """
+    if ok:
+        return {"machine_lifecycle": True, "reason": "Peer, connect, and inventory clusters before deploying services"}
+    return {"machine_lifecycle": False, "reason": "the machine_lifecycle idiom is not satisfied"}
+def uncloud_patterns_service_lifecycle_decision(ok: bool) -> dict:
+    """Decide the service_lifecycle decision.
+
+    Grounded in the uncloud_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_lifecycle": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_lifecycle": True, "reason": "Publish and manage services through uc and service names"}
+    return {"service_lifecycle": False, "reason": "the service_lifecycle idiom is not satisfied"}
+def uncloud_patterns_network_exposure_decision(ok: bool) -> dict:
+    """Decide the network_exposure decision.
+
+    Grounded in the uncloud_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"network_exposure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"network_exposure": True, "reason": "Publish ports via uc with exact [host:]port/proto syntax"}
+    return {"network_exposure": False, "reason": "the network_exposure idiom is not satisfied"}
+def uncloud_patterns_compose_extensions_decision(ok: bool) -> dict:
+    """Decide the compose_extensions decision.
+
+    Grounded in the uncloud_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"compose_extensions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"compose_extensions": True, "reason": "Declare x-ports, x-caddy, and x-machines for a single deployable unit"}
+    return {"compose_extensions": False, "reason": "the compose_extensions idiom is not satisfied"}
+def uncloud_patterns_dns_provisioning_decision(ok: bool) -> dict:
+    """Decide the dns_provisioning decision.
+
+    Grounded in the uncloud_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dns_provisioning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dns_provisioning": True, "reason": "Generate Caddyfile templates with placeholders; never hand-write Caddy configs"}
+    return {"dns_provisioning": False, "reason": "the dns_provisioning idiom is not satisfied"}
+def uncloud_patterns_anti_caddyfile_edited_directly_decision(clean: bool) -> dict:
+    """Decide the uncloud_patterns anti-caddyfile_edited_directly decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The Caddyfile is edited directly instead of using generated templates"}
+    return {"clean": False, "reason": "anti-pattern present: The Caddyfile is edited directly instead of using generated templates"}
+def uncloud_patterns_anti_raw_docker_commands_decision(clean: bool) -> dict:
+    """Decide the uncloud_patterns anti-raw_docker_commands decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Raw docker commands run instead of uc-managed operations"}
+    return {"clean": False, "reason": "anti-pattern present: Raw docker commands run instead of uc-managed operations"}
+def uncloud_patterns_anti_bad_port_syntax_decision(clean: bool) -> dict:
+    """Decide the uncloud_patterns anti-bad_port_syntax decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Port publishing uses a range or bad syntax instead of one port/proto per flag"}
+    return {"clean": False, "reason": "anti-pattern present: Port publishing uses a range or bad syntax instead of one port/proto per flag"}
+def uncloud_patterns_anti_immutable_redeploy_decision(clean: bool) -> dict:
+    """Decide the uncloud_patterns anti-immutable_redeploy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A mutable image tag is redeployed instead of immutable tags or digests"}
+    return {"clean": False, "reason": "anti-pattern present: A mutable image tag is redeployed instead of immutable tags or digests"}
+def uncloud_patterns_anti_missing_extensions_decision(clean: bool) -> dict:
+    """Decide the uncloud_patterns anti-missing_extensions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The compose file omits the required x-ports, x-caddy, or x-machines extensions"}
+    return {"clean": False, "reason": "anti-pattern present: The compose file omits the required x-ports, x-caddy, or x-machines extensions"}
+def uncloud_patterns_anti_dns_placeholder_missing_decision(clean: bool) -> dict:
+    """Decide the uncloud_patterns anti-dns_placeholder_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: DNS placeholder substitution is missing, leaving empty domain values"}
+    return {"clean": False, "reason": "anti-pattern present: DNS placeholder substitution is missing, leaving empty domain values"}
 
 
 @dataclass(frozen=True)

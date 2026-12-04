@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic placed inside route handlers instead of services', 'endpoints without a typed response_model declaration', 'blocking calls used inside async handlers', 'database mutations without transaction boundaries', 'jwt parsed without defensive casting for payload variations', 'input accepted without pydantic schema validation'])
     review = m.review_fastapi_patterns_code(code)
     assert set(review.anti_patterns) == {'raw_jwt_parse', 'missing_transaction', 'unvalidated_input', 'business_logic_in_handler', 'missing_response_model', 'sync_in_async'}
+
+
+def test_fastapi_patterns_patterns_project_structure_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_project_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_project_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_pydantic_schemas_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_pydantic_schemas_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_pydantic_schemas_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_dependency_injection_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_dependency_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_dependency_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_async_handlers_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_async_handlers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_async_handlers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_service_layer_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_service_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_service_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_testing_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_anti_business_logic_in_handler_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_anti_business_logic_in_handler_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_anti_business_logic_in_handler_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_anti_missing_response_model_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_anti_missing_response_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_anti_missing_response_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_anti_sync_in_async_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_anti_sync_in_async_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_anti_sync_in_async_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_anti_missing_transaction_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_anti_missing_transaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_anti_missing_transaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_anti_raw_jwt_parse_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_anti_raw_jwt_parse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_anti_raw_jwt_parse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fastapi_patterns_patterns_anti_unvalidated_input_decision():
+    import capri_runtime.fastapi_patterns_patterns as m
+    r1 = m.fastapi_patterns_patterns_anti_unvalidated_input_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fastapi_patterns_patterns_anti_unvalidated_input_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

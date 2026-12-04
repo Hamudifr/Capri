@@ -82,3 +82,99 @@ class TestFormat:
     def test_format_none(self):
         r = PythonTestingReview(AREA_TDD, (), IDIOMS[AREA_TDD])
         assert "anti-patterns: none" in format_review(r)
+
+
+def test_python_testing_patterns_tdd_workflow_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_tdd_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_tdd_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_fixtures_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_fixtures_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_fixtures_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_parametrization_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_parametrization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_parametrization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_mocking_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_mocking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_mocking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_markers_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_markers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_markers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_coverage_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_coverage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_coverage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_anti_testing_implementation_details_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_anti_testing_implementation_details_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_anti_testing_implementation_details_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_anti_shared_mutable_state_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_anti_shared_mutable_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_anti_shared_mutable_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_anti_sleeps_for_sync_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_anti_sleeps_for_sync_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_anti_sleeps_for_sync_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_anti_real_time_or_network_dependency_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_anti_real_time_or_network_dependency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_anti_real_time_or_network_dependency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_anti_over_mocking_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_anti_over_mocking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_anti_over_mocking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_python_testing_patterns_anti_brittle_assertions_decision():
+    import capri_runtime.python_testing_patterns as m
+    r1 = m.python_testing_patterns_anti_brittle_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.python_testing_patterns_anti_brittle_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

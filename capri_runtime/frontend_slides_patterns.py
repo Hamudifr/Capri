@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FrontendSlidesReview", "review_frontend_slides_code", "format_review",
-]
+"frontend_slides_patterns_mode_detection_decision", "frontend_slides_patterns_style_discovery_decision", "frontend_slides_patterns_viewport_fit_decision", "frontend_slides_patterns_density_limits_decision", "frontend_slides_patterns_validation_decision", "frontend_slides_patterns_delivery_decision", "frontend_slides_patterns_anti_scroll_in_slide_decision", "frontend_slides_patterns_anti_generic_gradient_decision", "frontend_slides_patterns_anti_density_overflow_decision", "frontend_slides_patterns_anti_code_scroll_decision", "frontend_slides_patterns_anti_fixed_height_boxes_decision", "frontend_slides_patterns_anti_no_validate_decision", ]
 
 AREA_MODE = "mode_detection"
 AREA_STYLE = "style_discovery"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def frontend_slides_patterns_mode_detection_decision(ok: bool) -> dict:
+    """Decide the mode_detection decision.
+
+    Grounded in the frontend_slides_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mode_detection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mode_detection": True, "reason": "Detect the build mode and make the requested slide count explicit"}
+    return {"mode_detection": False, "reason": "the mode_detection idiom is not satisfied"}
+def frontend_slides_patterns_style_discovery_decision(ok: bool) -> dict:
+    """Decide the style_discovery decision.
+
+    Grounded in the frontend_slides_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"style_discovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"style_discovery": True, "reason": "Discover style through visual previews, not abstract choices"}
+    return {"style_discovery": False, "reason": "the style_discovery idiom is not satisfied"}
+def frontend_slides_patterns_viewport_fit_decision(ok: bool) -> dict:
+    """Decide the viewport_fit decision.
+
+    Grounded in the frontend_slides_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"viewport_fit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"viewport_fit": True, "reason": "Enforce viewport fit with clamp-scaled type and split overflow into slides"}
+    return {"viewport_fit": False, "reason": "the viewport_fit idiom is not satisfied"}
+def frontend_slides_patterns_density_limits_decision(ok: bool) -> dict:
+    """Decide the density_limits decision.
+
+    Grounded in the frontend_slides_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"density_limits": bool, "reason": str}``.
+    """
+    if ok:
+        return {"density_limits": True, "reason": "Honor per-slide density maxima unless the user asks for denser"}
+    return {"density_limits": False, "reason": "the density_limits idiom is not satisfied"}
+def frontend_slides_patterns_validation_decision(ok: bool) -> dict:
+    """Decide the validation decision.
+
+    Grounded in the frontend_slides_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"validation": True, "reason": "Validate the deck at every contract viewport before delivery"}
+    return {"validation": False, "reason": "the validation idiom is not satisfied"}
+def frontend_slides_patterns_delivery_decision(ok: bool) -> dict:
+    """Decide the delivery decision.
+
+    Grounded in the frontend_slides_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"delivery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"delivery": True, "reason": "Deliver with a summary of path, preset, count, and customization points"}
+    return {"delivery": False, "reason": "the delivery idiom is not satisfied"}
+def frontend_slides_patterns_anti_scroll_in_slide_decision(clean: bool) -> dict:
+    """Decide the frontend_slides_patterns anti-scroll_in_slide decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Allowing content to scroll inside a slide instead of splitting into more slides"}
+    return {"clean": False, "reason": "anti-pattern present: Allowing content to scroll inside a slide instead of splitting into more slides"}
+def frontend_slides_patterns_anti_generic_gradient_decision(clean: bool) -> dict:
+    """Decide the frontend_slides_patterns anti-generic_gradient decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Building a generic purple-gradient, template-looking deck with no visual identity"}
+    return {"clean": False, "reason": "anti-pattern present: Building a generic purple-gradient, template-looking deck with no visual identity"}
+def frontend_slides_patterns_anti_density_overflow_decision(clean: bool) -> dict:
+    """Decide the frontend_slides_patterns anti-density_overflow decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Putting more content per slide than the density limits allow"}
+    return {"clean": False, "reason": "anti-pattern present: Putting more content per slide than the density limits allow"}
+def frontend_slides_patterns_anti_code_scroll_decision(clean: bool) -> dict:
+    """Decide the frontend_slides_patterns anti-code_scroll decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Including code blocks that need scrolling on a slide"}
+    return {"clean": False, "reason": "anti-pattern present: Including code blocks that need scrolling on a slide"}
+def frontend_slides_patterns_anti_fixed_height_boxes_decision(clean: bool) -> dict:
+    """Decide the frontend_slides_patterns anti-fixed_height_boxes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using fixed-height content boxes that break on short screens"}
+    return {"clean": False, "reason": "anti-pattern present: Using fixed-height content boxes that break on short screens"}
+def frontend_slides_patterns_anti_no_validate_decision(clean: bool) -> dict:
+    """Decide the frontend_slides_patterns anti-no_validate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Delivering a deck without validating it at the contract viewports"}
+    return {"clean": False, "reason": "anti-pattern present: Delivering a deck without validating it at the contract viewports"}
 
 
 @dataclass(frozen=True)

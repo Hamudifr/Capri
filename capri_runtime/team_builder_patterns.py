@@ -30,7 +30,7 @@ __all__ = [
     "AREA_RULES", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TeamBuilderReview", "review_team_builder_code", "format_review",
-]
+"team_builder_patterns_dynamic_discovery_decision", "team_builder_patterns_domain_grouping_decision", "team_builder_patterns_selection_decision", "team_builder_patterns_parallel_dispatch_decision", "team_builder_patterns_synthesis_decision", "team_builder_patterns_rules_decision", "team_builder_patterns_anti_hardcoded_list_decision", "team_builder_patterns_anti_over_five_decision", "team_builder_patterns_anti_sequential_dispatch_decision", "team_builder_patterns_anti_no_one_agent_synthesis_decision", "team_builder_patterns_anti_teamcreate_misuse_decision", "team_builder_patterns_anti_no_failure_note_decision", "team_builder_patterns_anti_static_domain_guess_decision", ]
 
 AREA_DISCOVERY = "dynamic_discovery"
 AREA_DOMAINS = "domain_grouping"
@@ -146,6 +146,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def team_builder_patterns_dynamic_discovery_decision(ok: bool) -> dict:
+    """Decide the dynamic_discovery decision.
+
+    Grounded in the team_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dynamic_discovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dynamic_discovery": True, "reason": "Discover agents dynamically; never hardcode the agent list"}
+    return {"dynamic_discovery": False, "reason": "the dynamic_discovery idiom is not satisfied"}
+def team_builder_patterns_domain_grouping_decision(ok: bool) -> dict:
+    """Decide the domain_grouping decision.
+
+    Grounded in the team_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"domain_grouping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"domain_grouping": True, "reason": "Group agents by subdirectory or shared filename prefix"}
+    return {"domain_grouping": False, "reason": "the domain_grouping idiom is not satisfied"}
+def team_builder_patterns_selection_decision(ok: bool) -> dict:
+    """Decide the selection decision.
+
+    Grounded in the team_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"selection": True, "reason": "Accept flexible input and enforce the five-agent maximum"}
+    return {"selection": False, "reason": "the selection idiom is not satisfied"}
+def team_builder_patterns_parallel_dispatch_decision(ok: bool) -> dict:
+    """Decide the parallel_dispatch decision.
+
+    Grounded in the team_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"parallel_dispatch": bool, "reason": str}``.
+    """
+    if ok:
+        return {"parallel_dispatch": True, "reason": "Spawn all selected agents in parallel, not sequentially"}
+    return {"parallel_dispatch": False, "reason": "the parallel_dispatch idiom is not satisfied"}
+def team_builder_patterns_synthesis_decision(ok: bool) -> dict:
+    """Decide the synthesis decision.
+
+    Grounded in the team_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"synthesis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"synthesis": True, "reason": "Synthesize agreements, conflicts, and next steps"}
+    return {"synthesis": False, "reason": "the synthesis idiom is not satisfied"}
+def team_builder_patterns_rules_decision(ok: bool) -> dict:
+    """Decide the rules decision.
+
+    Grounded in the team_builder_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rules": True, "reason": "Use parallel Agent calls; TeamCreate only for agent debate"}
+    return {"rules": False, "reason": "the rules idiom is not satisfied"}
+def team_builder_patterns_anti_hardcoded_list_decision(clean: bool) -> dict:
+    """Decide the team_builder_patterns anti-hardcoded_list decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hardcoding an agent list instead of dynamic discovery"}
+    return {"clean": False, "reason": "anti-pattern present: Hardcoding an agent list instead of dynamic discovery"}
+def team_builder_patterns_anti_over_five_decision(clean: bool) -> dict:
+    """Decide the team_builder_patterns anti-over_five decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Selecting more than five agents per team"}
+    return {"clean": False, "reason": "anti-pattern present: Selecting more than five agents per team"}
+def team_builder_patterns_anti_sequential_dispatch_decision(clean: bool) -> dict:
+    """Decide the team_builder_patterns anti-sequential_dispatch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dispatching agents sequentially instead of in parallel"}
+    return {"clean": False, "reason": "anti-pattern present: Dispatching agents sequentially instead of in parallel"}
+def team_builder_patterns_anti_no_one_agent_synthesis_decision(clean: bool) -> dict:
+    """Decide the team_builder_patterns anti-no_one_agent_synthesis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running synthesis logic when only one agent was selected"}
+    return {"clean": False, "reason": "anti-pattern present: Running synthesis logic when only one agent was selected"}
+def team_builder_patterns_anti_teamcreate_misuse_decision(clean: bool) -> dict:
+    """Decide the team_builder_patterns anti-teamcreate_misuse decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using TeamCreate for independent work instead of parallel Agent calls"}
+    return {"clean": False, "reason": "anti-pattern present: Using TeamCreate for independent work instead of parallel Agent calls"}
+def team_builder_patterns_anti_no_failure_note_decision(clean: bool) -> dict:
+    """Decide the team_builder_patterns anti-no_failure_note decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Silently ignoring agent failures without an inline note"}
+    return {"clean": False, "reason": "anti-pattern present: Silently ignoring agent failures without an inline note"}
+def team_builder_patterns_anti_static_domain_guess_decision(clean: bool) -> dict:
+    """Decide the team_builder_patterns anti-static_domain_guess decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Guessing domains statically instead of inferring from layout"}
+    return {"clean": False, "reason": "anti-pattern present: Guessing domains statically instead of inferring from layout"}
 
 
 @dataclass(frozen=True)

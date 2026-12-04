@@ -28,7 +28,7 @@ __all__ = [
     "AREA_REVIEW", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "GgetReview", "review_gget_code", "format_review",
-]
+"scientific_pkg_gget_patterns_installation_decision", "scientific_pkg_gget_patterns_cli_patterns_decision", "scientific_pkg_gget_patterns_python_patterns_decision", "scientific_pkg_gget_patterns_common_modules_decision", "scientific_pkg_gget_patterns_reproducibility_log_decision", "scientific_pkg_gget_patterns_review_checklist_decision", "scientific_pkg_gget_patterns_anti_gget_not_upgraded_decision", "scientific_pkg_gget_patterns_anti_docs_not_checked_decision", "scientific_pkg_gget_patterns_anti_no_species_assembly_decision", "scientific_pkg_gget_patterns_anti_lost_identifier_prefixes_decision", "scientific_pkg_gget_patterns_anti_clinical_interpretation_decision", "scientific_pkg_gget_patterns_anti_no_reproducibility_log_decision", ]
 
 AREA_INSTALL = "installation"
 AREA_CLI = "cli_patterns"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def scientific_pkg_gget_patterns_installation_decision(ok: bool) -> dict:
+    """Decide the installation decision.
+
+    Grounded in the scientific_pkg_gget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"installation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"installation": True, "reason": "Install/upgrade gget in a clean venv before relying on it"}
+    return {"installation": False, "reason": "the installation idiom is not satisfied"}
+def scientific_pkg_gget_patterns_cli_patterns_decision(ok: bool) -> dict:
+    """Decide the cli_patterns decision.
+
+    Grounded in the scientific_pkg_gget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cli_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cli_patterns": True, "reason": "Use gget <module> [arguments] [options] with explicit output files"}
+    return {"cli_patterns": False, "reason": "the cli_patterns idiom is not satisfied"}
+def scientific_pkg_gget_patterns_python_patterns_decision(ok: bool) -> dict:
+    """Decide the python_patterns decision.
+
+    Grounded in the scientific_pkg_gget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"python_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"python_patterns": True, "reason": "Call gget.search/info/seq with species and explicit identifiers"}
+    return {"python_patterns": False, "reason": "the python_patterns idiom is not satisfied"}
+def scientific_pkg_gget_patterns_common_modules_decision(ok: bool) -> dict:
+    """Decide the common_modules decision.
+
+    Grounded in the scientific_pkg_gget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"common_modules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"common_modules": True, "reason": "Pick the right module (search, info, seq, ref, blast, blat) for the task"}
+    return {"common_modules": False, "reason": "the common_modules idiom is not satisfied"}
+def scientific_pkg_gget_patterns_reproducibility_log_decision(ok: bool) -> dict:
+    """Decide the reproducibility_log decision.
+
+    Grounded in the scientific_pkg_gget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reproducibility_log": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reproducibility_log": True, "reason": "Record module, version, query, species, and output for replay"}
+    return {"reproducibility_log": False, "reason": "the reproducibility_log idiom is not satisfied"}
+def scientific_pkg_gget_patterns_review_checklist_decision(ok: bool) -> dict:
+    """Decide the review_checklist decision.
+
+    Grounded in the scientific_pkg_gget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"review_checklist": bool, "reason": str}``.
+    """
+    if ok:
+        return {"review_checklist": True, "reason": "Run the review checklist before treating output as evidence"}
+    return {"review_checklist": False, "reason": "the review_checklist idiom is not satisfied"}
+def scientific_pkg_gget_patterns_anti_gget_not_upgraded_decision(clean: bool) -> dict:
+    """Decide the scientific_pkg_gget_patterns anti-gget_not_upgraded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: gget not upgraded/verified before use"}
+    return {"clean": False, "reason": "anti-pattern present: gget not upgraded/verified before use"}
+def scientific_pkg_gget_patterns_anti_docs_not_checked_decision(clean: bool) -> dict:
+    """Decide the scientific_pkg_gget_patterns anti-docs_not_checked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: gget module arguments used without checking docs"}
+    return {"clean": False, "reason": "anti-pattern present: gget module arguments used without checking docs"}
+def scientific_pkg_gget_patterns_anti_no_species_assembly_decision(clean: bool) -> dict:
+    """Decide the scientific_pkg_gget_patterns anti-no_species_assembly decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: gget query without an explicit species/assembly"}
+    return {"clean": False, "reason": "anti-pattern present: gget query without an explicit species/assembly"}
+def scientific_pkg_gget_patterns_anti_lost_identifier_prefixes_decision(clean: bool) -> dict:
+    """Decide the scientific_pkg_gget_patterns anti-lost_identifier_prefixes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ensembl/UniProt identifier prefixes stripped"}
+    return {"clean": False, "reason": "anti-pattern present: Ensembl/UniProt identifier prefixes stripped"}
+def scientific_pkg_gget_patterns_anti_clinical_interpretation_decision(clean: bool) -> dict:
+    """Decide the scientific_pkg_gget_patterns anti-clinical_interpretation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: gget output treated as clinical interpretation"}
+    return {"clean": False, "reason": "anti-pattern present: gget output treated as clinical interpretation"}
+def scientific_pkg_gget_patterns_anti_no_reproducibility_log_decision(clean: bool) -> dict:
+    """Decide the scientific_pkg_gget_patterns anti-no_reproducibility_log decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: gget query not recorded in a reproducibility log"}
+    return {"clean": False, "reason": "anti-pattern present: gget query not recorded in a reproducibility log"}
 
 
 @dataclass(frozen=True)

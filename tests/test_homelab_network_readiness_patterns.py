@@ -91,3 +91,107 @@ def test_format_review_contains_fields():
     assert "Homelab Network Readiness Review" in text
     assert review.area in text
     assert "allow_all_firewall" in text
+
+
+def test_homelab_network_readiness_patterns_inventory_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_inventory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_inventory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_vlan_trust_zones_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_vlan_trust_zones_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_vlan_trust_zones_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_dns_filtering_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_dns_filtering_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_dns_filtering_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_remote_access_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_remote_access_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_remote_access_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_change_sequence_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_change_sequence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_change_sequence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_review_checklist_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_review_checklist_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_review_checklist_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_anti_segment_before_mapping_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_anti_segment_before_mapping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_anti_segment_before_mapping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_anti_admin_off_mgmt_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_anti_admin_off_mgmt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_anti_admin_off_mgmt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_anti_dhcp_pihole_before_fallback_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_anti_dhcp_pihole_before_fallback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_anti_dhcp_pihole_before_fallback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_anti_mgmt_to_internet_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_anti_mgmt_to_internet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_anti_mgmt_to_internet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_anti_vpn_full_lan_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_anti_vpn_full_lan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_anti_vpn_full_lan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_anti_allow_all_firewall_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_anti_allow_all_firewall_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_anti_allow_all_firewall_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_network_readiness_patterns_anti_copy_vendor_commands_decision():
+    import capri_runtime.homelab_network_readiness_patterns as m
+    r1 = m.homelab_network_readiness_patterns_anti_copy_vendor_commands_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_network_readiness_patterns_anti_copy_vendor_commands_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

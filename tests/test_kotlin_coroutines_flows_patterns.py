@@ -181,3 +181,99 @@ class TestFormatReview:
         review = CoroutineReview(area=AREA_TESTING, anti_patterns=(), idiom="Test coroutines and Flows with runTest, Turbine, and TestDispatcher")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_kotlin_coroutines_flows_patterns_structured_concurrency_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_structured_concurrency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_structured_concurrency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_flow_patterns_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_flow_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_flow_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_dispatchers_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_dispatchers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_dispatchers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_cancellation_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_cancellation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_cancellation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_testing_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_anti_globalscope_usage_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_anti_globalscope_usage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_anti_globalscope_usage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_anti_collect_in_init_without_scope_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_anti_collect_in_init_without_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_anti_collect_in_init_without_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_anti_mutable_stateflow_mutable_collections_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_anti_mutable_stateflow_mutable_collections_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_anti_mutable_stateflow_mutable_collections_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_anti_catching_cancellation_exception_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_anti_catching_cancellation_exception_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_anti_catching_cancellation_exception_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_anti_flowon_main_collect_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_anti_flowon_main_collect_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_anti_flowon_main_collect_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_anti_flow_in_composable_without_remember_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_anti_flow_in_composable_without_remember_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_anti_flow_in_composable_without_remember_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_coroutines_flows_patterns_area_classify_decision():
+    import capri_runtime.kotlin_coroutines_flows_patterns as m
+    r1 = m.kotlin_coroutines_flows_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_coroutines_flows_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

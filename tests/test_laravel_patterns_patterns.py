@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic placed inside controllers instead of a service layer', 'n plus one queries executed in eloquent relationships', 'queue jobs processed synchronously in production', 'cache entries stored without invalidation tags', 'models accessed directly in views without controller mediation', 'logic coupled without event dispatching'])
     review = m.review_laravel_patterns_code(code)
     assert set(review.anti_patterns) == {'sync_queue_processing', 'direct_model_access', 'fat_controllers', 'missing_events', 'missing_cache_tags', 'n_plus_one_queries'}
+
+
+def test_laravel_patterns_patterns_routing_controllers_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_routing_controllers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_routing_controllers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_eloquent_orm_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_eloquent_orm_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_eloquent_orm_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_service_layer_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_service_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_service_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_queues_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_queues_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_queues_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_events_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_events_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_events_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_caching_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_anti_fat_controllers_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_anti_fat_controllers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_anti_fat_controllers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_anti_n_plus_one_queries_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_anti_n_plus_one_queries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_anti_n_plus_one_queries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_anti_sync_queue_processing_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_anti_sync_queue_processing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_anti_sync_queue_processing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_anti_missing_cache_tags_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_anti_missing_cache_tags_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_anti_missing_cache_tags_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_anti_direct_model_access_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_anti_direct_model_access_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_anti_direct_model_access_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_patterns_patterns_anti_missing_events_decision():
+    import capri_runtime.laravel_patterns_patterns as m
+    r1 = m.laravel_patterns_patterns_anti_missing_events_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_patterns_patterns_anti_missing_events_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

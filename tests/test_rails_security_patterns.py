@@ -107,3 +107,115 @@ class TestReview:
         text = format_review(rv)
         assert "Rails Security Review" in text
         assert rv.area in text
+
+
+def test_rails_security_patterns_production_config_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_production_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_production_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_authentication_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_authentication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_authentication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_authorization_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_authorization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_authorization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_sql_injection_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_sql_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_sql_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_xss_csrf_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_xss_csrf_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_xss_csrf_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_secrets_uploads_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_secrets_uploads_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_secrets_uploads_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_anti_raw_params_mass_assignment_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_anti_raw_params_mass_assignment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_anti_raw_params_mass_assignment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_anti_string_interpolated_sql_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_anti_string_interpolated_sql_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_anti_string_interpolated_sql_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_anti_html_safe_raw_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_anti_html_safe_raw_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_anti_html_safe_raw_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_anti_disabled_csrf_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_anti_disabled_csrf_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_anti_disabled_csrf_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_anti_unfiltered_logs_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_anti_unfiltered_logs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_anti_unfiltered_logs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_anti_insecure_host_header_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_anti_insecure_host_header_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_anti_insecure_host_header_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_anti_unvalidated_uploads_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_anti_unvalidated_uploads_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_anti_unvalidated_uploads_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_security_patterns_anti_debug_in_production_decision():
+    import capri_runtime.rails_security_patterns as m
+    r1 = m.rails_security_patterns_anti_debug_in_production_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_security_patterns_anti_debug_in_production_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -106,3 +106,115 @@ class TestReview:
         text = format_review(rv)
         assert "Perl Testing Pattern Review" in text
         assert rv.area in text
+
+
+def test_perl_testing_patterns_tdd_workflow_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_tdd_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_tdd_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_assertions_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_subtests_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_subtests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_subtests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_mocking_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_mocking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_mocking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_coverage_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_coverage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_coverage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_test_organization_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_test_organization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_test_organization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_anti_test_implementation_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_anti_test_implementation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_anti_test_implementation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_anti_share_state_between_subtests_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_anti_share_state_between_subtests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_anti_share_state_between_subtests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_anti_missing_done_testing_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_anti_missing_done_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_anti_missing_done_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_anti_over_mocking_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_anti_over_mocking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_anti_over_mocking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_anti_test_more_new_projects_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_anti_test_more_new_projects_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_anti_test_more_new_projects_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_anti_ignore_test_failures_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_anti_ignore_test_failures_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_anti_ignore_test_failures_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_anti_brittle_string_matching_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_anti_brittle_string_matching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_anti_brittle_string_matching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_testing_patterns_anti_missing_lib_flag_decision():
+    import capri_runtime.perl_testing_patterns as m
+    r1 = m.perl_testing_patterns_anti_missing_lib_flag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_testing_patterns_anti_missing_lib_flag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

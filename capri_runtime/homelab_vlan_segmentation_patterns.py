@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HomelabVlanSegmentationReview", "review_homelab_vlan_segmentation_code", "format_review",
-]
+"homelab_vlan_segmentation_patterns_vlan_design_decision", "homelab_vlan_segmentation_patterns_unifi_config_decision", "homelab_vlan_segmentation_patterns_pfsense_config_decision", "homelab_vlan_segmentation_patterns_mikrotik_config_decision", "homelab_vlan_segmentation_patterns_trunk_access_ports_decision", "homelab_vlan_segmentation_patterns_firewall_rules_decision", "homelab_vlan_segmentation_patterns_anti_vlans_no_firewall_decision", "homelab_vlan_segmentation_patterns_anti_pihole_in_iot_decision", "homelab_vlan_segmentation_patterns_anti_native_vlan_mgmt_decision", "homelab_vlan_segmentation_patterns_anti_same_wifi_password_decision", "homelab_vlan_segmentation_patterns_area_classify_decision", "homelab_vlan_segmentation_patterns_idiom_select_decision", ]
 
 AREA_DESIGN = "vlan_design"
 AREA_UNIFI = "unifi_config"
@@ -120,6 +120,162 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def homelab_vlan_segmentation_patterns_vlan_design_decision(ok: bool) -> dict:
+    """Decide the vlan_design decision.
+
+    Grounded in the homelab_vlan_segmentation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"vlan_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"vlan_design": True, "reason": "Design VLANs by zone with subnets and gateways before vendor syntax"}
+    return {"vlan_design": False, "reason": "the vlan_design idiom is not satisfied"}
+def homelab_vlan_segmentation_patterns_unifi_config_decision(ok: bool) -> dict:
+    """Decide the unifi_config decision.
+
+    Grounded in the homelab_vlan_segmentation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"unifi_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"unifi_config": True, "reason": "Configure UniFi networks, SSID mapping, and traffic rules for isolation"}
+    return {"unifi_config": False, "reason": "the unifi_config idiom is not satisfied"}
+def homelab_vlan_segmentation_patterns_pfsense_config_decision(ok: bool) -> dict:
+    """Decide the pfsense_config decision.
+
+    Grounded in the homelab_vlan_segmentation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pfsense_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pfsense_config": True, "reason": "Configure pfSense VLAN interfaces, DHCP, and ordered firewall rules"}
+    return {"pfsense_config": False, "reason": "the pfsense_config idiom is not satisfied"}
+def homelab_vlan_segmentation_patterns_mikrotik_config_decision(ok: bool) -> dict:
+    """Decide the mikrotik_config decision.
+
+    Grounded in the homelab_vlan_segmentation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mikrotik_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mikrotik_config": True, "reason": "Configure MikroTik bridge VLAN filtering, ports, and firewall"}
+    return {"mikrotik_config": False, "reason": "the mikrotik_config idiom is not satisfied"}
+def homelab_vlan_segmentation_patterns_trunk_access_ports_decision(ok: bool) -> dict:
+    """Decide the trunk_access_ports decision.
+
+    Grounded in the homelab_vlan_segmentation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"trunk_access_ports": bool, "reason": str}``.
+    """
+    if ok:
+        return {"trunk_access_ports": True, "reason": "Set trunk ports for tagged VLANs and access ports for untagged devices"}
+    return {"trunk_access_ports": False, "reason": "the trunk_access_ports idiom is not satisfied"}
+def homelab_vlan_segmentation_patterns_firewall_rules_decision(ok: bool) -> dict:
+    """Decide the firewall_rules decision.
+
+    Grounded in the homelab_vlan_segmentation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"firewall_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"firewall_rules": True, "reason": "Apply default-deny firewall rules with named exceptions between zones"}
+    return {"firewall_rules": False, "reason": "the firewall_rules idiom is not satisfied"}
+def homelab_vlan_segmentation_patterns_anti_vlans_no_firewall_decision(clean: bool) -> dict:
+    """Decide the homelab_vlan_segmentation_patterns anti-vlans_no_firewall decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating VLANs without adding firewall rules"}
+    return {"clean": False, "reason": "anti-pattern present: Creating VLANs without adding firewall rules"}
+def homelab_vlan_segmentation_patterns_anti_pihole_in_iot_decision(clean: bool) -> dict:
+    """Decide the homelab_vlan_segmentation_patterns anti-pihole_in_iot decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Putting the Pi-hole in the IoT VLAN"}
+    return {"clean": False, "reason": "anti-pattern present: Putting the Pi-hole in the IoT VLAN"}
+def homelab_vlan_segmentation_patterns_anti_native_vlan_mgmt_decision(clean: bool) -> dict:
+    """Decide the homelab_vlan_segmentation_patterns anti-native_vlan_mgmt decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Native VLAN equal to the management VLAN"}
+    return {"clean": False, "reason": "anti-pattern present: Native VLAN equal to the management VLAN"}
+def homelab_vlan_segmentation_patterns_anti_same_wifi_password_decision(clean: bool) -> dict:
+    """Decide the homelab_vlan_segmentation_patterns anti-same_wifi_password decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Same Wi-Fi password for IoT SSID and trusted SSID"}
+    return {"clean": False, "reason": "anti-pattern present: Same Wi-Fi password for IoT SSID and trusted SSID"}
+def homelab_vlan_segmentation_patterns_area_classify_decision(concern: str) -> dict:
+    """Decide the homelab_vlan_segmentation_patterns area_classify decision.
+
+    Args:
+        concern: input to the area_classify machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    area = classify_pattern_area(concern)
+    return {"area": area, "reason": f"classified into {area}"}
+def homelab_vlan_segmentation_patterns_idiom_select_decision(area: str) -> dict:
+    """Decide the homelab_vlan_segmentation_patterns idiom_select decision.
+
+    Args:
+        area: input to the idiom_select machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    idiom = select_idiom(area)
+    return {"idiom": idiom, "reason": f"selected idiom for {area}"}
 
 
 @dataclass(frozen=True)

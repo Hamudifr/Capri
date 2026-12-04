@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AgentSecurityHardeningReview", "review_agent_security_hardening_code",
     "format_review",
-]
+"agent_security_hardening_patterns_trust_boundaries_decision", "agent_security_hardening_patterns_identifier_validation_decision", "agent_security_hardening_patterns_filesystem_containment_decision", "agent_security_hardening_patterns_credential_protection_decision", "agent_security_hardening_patterns_fail_closed_decision", "agent_security_hardening_patterns_enforcement_evidence_decision", "agent_security_hardening_patterns_anti_untrusted_input_trusted_decision", "agent_security_hardening_patterns_anti_default_write_access_decision", "agent_security_hardening_patterns_anti_no_action_boundary_validation_decision", "agent_security_hardening_patterns_anti_unbounded_identifier_decision", "agent_security_hardening_patterns_anti_path_traversal_decision", "agent_security_hardening_patterns_anti_secrets_in_logs_decision", "agent_security_hardening_patterns_anti_no_fail_closed_decision", ]
 
 AREA_TRUST = "trust_boundaries"
 AREA_VALIDATE = "identifier_validation"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def agent_security_hardening_patterns_trust_boundaries_decision(ok: bool) -> dict:
+    """Decide the trust_boundaries decision.
+
+    Grounded in the agent_security_hardening_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"trust_boundaries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"trust_boundaries": True, "reason": "Treat model output, tool output, memory, and cross-agent messages as untrusted"}
+    return {"trust_boundaries": False, "reason": "the trust_boundaries idiom is not satisfied"}
+def agent_security_hardening_patterns_identifier_validation_decision(ok: bool) -> dict:
+    """Decide the identifier_validation decision.
+
+    Grounded in the agent_security_hardening_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"identifier_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"identifier_validation": True, "reason": "Allowlist identifiers; reject malformed, traversal-shaped, credential-bearing values"}
+    return {"identifier_validation": False, "reason": "the identifier_validation idiom is not satisfied"}
+def agent_security_hardening_patterns_filesystem_containment_decision(ok: bool) -> dict:
+    """Decide the filesystem_containment decision.
+
+    Grounded in the agent_security_hardening_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"filesystem_containment": bool, "reason": str}``.
+    """
+    if ok:
+        return {"filesystem_containment": True, "reason": "Resolve and prove workspace containment; reject absolute and reserved-name paths"}
+    return {"filesystem_containment": False, "reason": "the filesystem_containment idiom is not satisfied"}
+def agent_security_hardening_patterns_credential_protection_decision(ok: bool) -> dict:
+    """Decide the credential_protection decision.
+
+    Grounded in the agent_security_hardening_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"credential_protection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"credential_protection": True, "reason": "Use 0o600/0o700, secret stores, and scoped env injection"}
+    return {"credential_protection": False, "reason": "the credential_protection idiom is not satisfied"}
+def agent_security_hardening_patterns_fail_closed_decision(ok: bool) -> dict:
+    """Decide the fail_closed decision.
+
+    Grounded in the agent_security_hardening_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fail_closed": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fail_closed": True, "reason": "Fail closed before delete/publish/rotate when authorization is unproven"}
+    return {"fail_closed": False, "reason": "the fail_closed idiom is not satisfied"}
+def agent_security_hardening_patterns_enforcement_evidence_decision(ok: bool) -> dict:
+    """Decide the enforcement_evidence decision.
+
+    Grounded in the agent_security_hardening_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"enforcement_evidence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"enforcement_evidence": True, "reason": "Every control backed by tests rejecting bad values before side effects"}
+    return {"enforcement_evidence": False, "reason": "the enforcement_evidence idiom is not satisfied"}
+def agent_security_hardening_patterns_anti_untrusted_input_trusted_decision(clean: bool) -> dict:
+    """Decide the agent_security_hardening_patterns anti-untrusted_input_trusted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Model/tool/memory output treated as trusted input"}
+    return {"clean": False, "reason": "anti-pattern present: Model/tool/memory output treated as trusted input"}
+def agent_security_hardening_patterns_anti_default_write_access_decision(clean: bool) -> dict:
+    """Decide the agent_security_hardening_patterns anti-default_write_access decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: External integrations granted write access by default"}
+    return {"clean": False, "reason": "anti-pattern present: External integrations granted write access by default"}
+def agent_security_hardening_patterns_anti_no_action_boundary_validation_decision(clean: bool) -> dict:
+    """Decide the agent_security_hardening_patterns anti-no_action_boundary_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No validation at the action boundary"}
+    return {"clean": False, "reason": "anti-pattern present: No validation at the action boundary"}
+def agent_security_hardening_patterns_anti_unbounded_identifier_decision(clean: bool) -> dict:
+    """Decide the agent_security_hardening_patterns anti-unbounded_identifier decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Identifiers accepted without a hard length/allowlist bound"}
+    return {"clean": False, "reason": "anti-pattern present: Identifiers accepted without a hard length/allowlist bound"}
+def agent_security_hardening_patterns_anti_path_traversal_decision(clean: bool) -> dict:
+    """Decide the agent_security_hardening_patterns anti-path_traversal decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Filesystem access without containment or traversal rejection"}
+    return {"clean": False, "reason": "anti-pattern present: Filesystem access without containment or traversal rejection"}
+def agent_security_hardening_patterns_anti_secrets_in_logs_decision(clean: bool) -> dict:
+    """Decide the agent_security_hardening_patterns anti-secrets_in_logs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Secrets logged or traced without redaction"}
+    return {"clean": False, "reason": "anti-pattern present: Secrets logged or traced without redaction"}
+def agent_security_hardening_patterns_anti_no_fail_closed_decision(clean: bool) -> dict:
+    """Decide the agent_security_hardening_patterns anti-no_fail_closed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Irreversible actions proceed without proven authorization"}
+    return {"clean": False, "reason": "anti-pattern present: Irreversible actions proceed without proven authorization"}
 
 
 @dataclass(frozen=True)

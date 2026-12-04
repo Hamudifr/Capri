@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "API Connector Builder Review" in text
     assert review.area in text
     assert "error_mapping_skipped" in text
+
+
+def test_api_connector_builder_patterns_pattern_analysis_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_pattern_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_pattern_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_house_style_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_house_style_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_house_style_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_capability_parity_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_capability_parity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_capability_parity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_authentication_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_authentication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_authentication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_parameter_mapping_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_parameter_mapping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_parameter_mapping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_quality_gates_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_quality_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_quality_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_anti_no_pattern_study_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_anti_no_pattern_study_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_anti_no_pattern_study_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_anti_no_house_style_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_anti_no_house_style_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_anti_no_house_style_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_anti_parity_gaps_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_anti_parity_gaps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_anti_parity_gaps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_anti_no_guardrails_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_anti_no_guardrails_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_anti_no_guardrails_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_anti_error_mapping_skipped_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_anti_error_mapping_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_anti_error_mapping_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_api_connector_builder_patterns_anti_no_tests_decision():
+    import capri_runtime.api_connector_builder_patterns as m
+    r1 = m.api_connector_builder_patterns_anti_no_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.api_connector_builder_patterns_anti_no_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

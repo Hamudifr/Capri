@@ -17,7 +17,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "OsintInvestigationReview", "review_osint_investigation_code",
     "format_review",
-]
+"osint_investigation_patterns_question_definition_decision", "osint_investigation_patterns_originals_vs_hypotheses_decision", "osint_investigation_patterns_decisive_test_decision", "osint_investigation_patterns_strategy_change_decision", "osint_investigation_patterns_lineage_verification_decision", "osint_investigation_patterns_convergence_stop_decision", "osint_investigation_patterns_anti_theory_from_first_clue_decision", "osint_investigation_patterns_anti_mirror_counting_decision", "osint_investigation_patterns_anti_repeated_searches_decision", "osint_investigation_patterns_anti_tool_success_as_proof_decision", "osint_investigation_patterns_anti_confidence_spillover_decision", "osint_investigation_patterns_anti_hidden_contradictions_decision", ]
 
 AREA_QUESTION = "question_definition"
 AREA_ORIGINALS = "originals_vs_hypotheses"
@@ -125,6 +125,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def osint_investigation_patterns_question_definition_decision(ok: bool) -> dict:
+    """Decide the question_definition decision.
+
+    Grounded in the osint_investigation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"question_definition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"question_definition": True, "reason": "Record the exact question, scope, and stop condition before acting"}
+    return {"question_definition": False, "reason": "the question_definition idiom is not satisfied"}
+def osint_investigation_patterns_originals_vs_hypotheses_decision(ok: bool) -> dict:
+    """Decide the originals_vs_hypotheses decision.
+
+    Grounded in the osint_investigation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"originals_vs_hypotheses": bool, "reason": str}``.
+    """
+    if ok:
+        return {"originals_vs_hypotheses": True, "reason": "Keep originals and hypotheses in separate records at all times"}
+    return {"originals_vs_hypotheses": False, "reason": "the originals_vs_hypotheses idiom is not satisfied"}
+def osint_investigation_patterns_decisive_test_decision(ok: bool) -> dict:
+    """Decide the decisive_test decision.
+
+    Grounded in the osint_investigation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"decisive_test": bool, "reason": str}``.
+    """
+    if ok:
+        return {"decisive_test": True, "reason": "Execute the cheapest decisive falsifier before deepening the leading explanation"}
+    return {"decisive_test": False, "reason": "the decisive_test idiom is not satisfied"}
+def osint_investigation_patterns_strategy_change_decision(ok: bool) -> dict:
+    """Decide the strategy_change decision.
+
+    Grounded in the osint_investigation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"strategy_change": bool, "reason": str}``.
+    """
+    if ok:
+        return {"strategy_change": True, "reason": "Change strategy when successive actions leave evidence unchanged"}
+    return {"strategy_change": False, "reason": "the strategy_change idiom is not satisfied"}
+def osint_investigation_patterns_lineage_verification_decision(ok: bool) -> dict:
+    """Decide the lineage_verification decision.
+
+    Grounded in the osint_investigation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"lineage_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"lineage_verification": True, "reason": "Track evidence lineage, dates, and contradictions for every material finding"}
+    return {"lineage_verification": False, "reason": "the lineage_verification idiom is not satisfied"}
+def osint_investigation_patterns_convergence_stop_decision(ok: bool) -> dict:
+    """Decide the convergence_stop decision.
+
+    Grounded in the osint_investigation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"convergence_stop": bool, "reason": str}``.
+    """
+    if ok:
+        return {"convergence_stop": True, "reason": "Converge or stop with the best provisional answer and its unresolved items"}
+    return {"convergence_stop": False, "reason": "the convergence_stop idiom is not satisfied"}
+def osint_investigation_patterns_anti_theory_from_first_clue_decision(clean: bool) -> dict:
+    """Decide the osint_investigation_patterns anti-theory_from_first_clue decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A theory is built around the first distinctive clue without testing it"}
+    return {"clean": False, "reason": "anti-pattern present: A theory is built around the first distinctive clue without testing it"}
+def osint_investigation_patterns_anti_mirror_counting_decision(clean: bool) -> dict:
+    """Decide the osint_investigation_patterns anti-mirror_counting decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mirrors, reposts, or wrappers around one database are counted as corroboration"}
+    return {"clean": False, "reason": "anti-pattern present: Mirrors, reposts, or wrappers around one database are counted as corroboration"}
+def osint_investigation_patterns_anti_repeated_searches_decision(clean: bool) -> dict:
+    """Decide the osint_investigation_patterns anti-repeated_searches decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Searches repeat without changing evidence or testing the leading anchor"}
+    return {"clean": False, "reason": "anti-pattern present: Searches repeat without changing evidence or testing the leading anchor"}
+def osint_investigation_patterns_anti_tool_success_as_proof_decision(clean: bool) -> dict:
+    """Decide the osint_investigation_patterns anti-tool_success_as_proof decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tool success or a score is treated as proof"}
+    return {"clean": False, "reason": "anti-pattern present: Tool success or a score is treated as proof"}
+def osint_investigation_patterns_anti_confidence_spillover_decision(clean: bool) -> dict:
+    """Decide the osint_investigation_patterns anti-confidence_spillover decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Location confidence spills into a separate date, identity, or event claim"}
+    return {"clean": False, "reason": "anti-pattern present: Location confidence spills into a separate date, identity, or event claim"}
+def osint_investigation_patterns_anti_hidden_contradictions_decision(clean: bool) -> dict:
+    """Decide the osint_investigation_patterns anti-hidden_contradictions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Contradictions or provisional results are withheld from the report"}
+    return {"clean": False, "reason": "anti-pattern present: Contradictions or provisional results are withheld from the report"}
 
 
 @dataclass(frozen=True)

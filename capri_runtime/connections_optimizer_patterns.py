@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ConnectionsOptimizerReview", "review_connections_optimizer_code", "format_review",
-]
+"connections_optimizer_patterns_capture_constraints_decision", "connections_optimizer_patterns_pull_inventory_decision", "connections_optimizer_patterns_score_prune_decision", "connections_optimizer_patterns_score_keep_decision", "connections_optimizer_patterns_rank_expand_decision", "connections_optimizer_patterns_match_channel_decision", "connections_optimizer_patterns_anti_blind_auto_prune_decision", "connections_optimizer_patterns_anti_followers_pruned_decision", "connections_optimizer_patterns_anti_auto_send_outreach_decision", "connections_optimizer_patterns_anti_follower_count_over_signal_decision", "connections_optimizer_patterns_anti_one_way_penalty_ignored_decision", "connections_optimizer_patterns_anti_channel_forced_decision", ]
 
 AREA_INPUT = "capture_constraints"
 AREA_INVENTORY = "pull_inventory"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def connections_optimizer_patterns_capture_constraints_decision(ok: bool) -> dict:
+    """Decide the capture_constraints decision.
+
+    Grounded in the connections_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"capture_constraints": bool, "reason": str}``.
+    """
+    if ok:
+        return {"capture_constraints": True, "reason": "Capture priorities and do-not-touch constraints first"}
+    return {"capture_constraints": False, "reason": "the capture_constraints idiom is not satisfied"}
+def connections_optimizer_patterns_pull_inventory_decision(ok: bool) -> dict:
+    """Decide the pull_inventory decision.
+
+    Grounded in the connections_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pull_inventory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pull_inventory": True, "reason": "Pull the full following and connection inventory"}
+    return {"pull_inventory": False, "reason": "the pull_inventory idiom is not satisfied"}
+def connections_optimizer_patterns_score_prune_decision(ok: bool) -> dict:
+    """Decide the score_prune decision.
+
+    Grounded in the connections_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"score_prune": bool, "reason": str}``.
+    """
+    if ok:
+        return {"score_prune": True, "reason": "Score prune candidates with explicit reasons"}
+    return {"score_prune": False, "reason": "the score_prune idiom is not satisfied"}
+def connections_optimizer_patterns_score_keep_decision(ok: bool) -> dict:
+    """Decide the score_keep decision.
+
+    Grounded in the connections_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"score_keep": bool, "reason": str}``.
+    """
+    if ok:
+        return {"score_keep": True, "reason": "Score keep candidates with explicit reasons"}
+    return {"score_keep": False, "reason": "the score_keep idiom is not satisfied"}
+def connections_optimizer_patterns_rank_expand_decision(ok: bool) -> dict:
+    """Decide the rank_expand decision.
+
+    Grounded in the connections_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rank_expand": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rank_expand": True, "reason": "Rank expansion candidates by warm paths"}
+    return {"rank_expand": False, "reason": "the rank_expand idiom is not satisfied"}
+def connections_optimizer_patterns_match_channel_decision(ok: bool) -> dict:
+    """Decide the match_channel decision.
+
+    Grounded in the connections_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"match_channel": bool, "reason": str}``.
+    """
+    if ok:
+        return {"match_channel": True, "reason": "Match the channel to the warmth and context"}
+    return {"match_channel": False, "reason": "the match_channel idiom is not satisfied"}
+def connections_optimizer_patterns_anti_blind_auto_prune_decision(clean: bool) -> dict:
+    """Decide the connections_optimizer_patterns anti-blind_auto_prune decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Prune connections automatically without review"}
+    return {"clean": False, "reason": "anti-pattern present: Prune connections automatically without review"}
+def connections_optimizer_patterns_anti_followers_pruned_decision(clean: bool) -> dict:
+    """Decide the connections_optimizer_patterns anti-followers_pruned decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Prune followers instead of only accounts the user follows"}
+    return {"clean": False, "reason": "anti-pattern present: Prune followers instead of only accounts the user follows"}
+def connections_optimizer_patterns_anti_auto_send_outreach_decision(clean: bool) -> dict:
+    """Decide the connections_optimizer_patterns anti-auto_send_outreach decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Auto-send drafts without explicit user action"}
+    return {"clean": False, "reason": "anti-pattern present: Auto-send drafts without explicit user action"}
+def connections_optimizer_patterns_anti_follower_count_over_signal_decision(clean: bool) -> dict:
+    """Decide the connections_optimizer_patterns anti-follower_count_over_signal decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Drive decisions by raw follower count over signal quality"}
+    return {"clean": False, "reason": "anti-pattern present: Drive decisions by raw follower count over signal quality"}
+def connections_optimizer_patterns_anti_one_way_penalty_ignored_decision(clean: bool) -> dict:
+    """Decide the connections_optimizer_patterns anti-one_way_penalty_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Penalize one-way follows equally with mutuals"}
+    return {"clean": False, "reason": "anti-pattern present: Penalize one-way follows equally with mutuals"}
+def connections_optimizer_patterns_anti_channel_forced_decision(clean: bool) -> dict:
+    """Decide the connections_optimizer_patterns anti-channel_forced decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Force a DM when email or no outreach is the right move"}
+    return {"clean": False, "reason": "anti-pattern present: Force a DM when email or no outreach is the right move"}
 
 
 @dataclass(frozen=True)

@@ -86,3 +86,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_agent_security_hardening_patterns_trust_boundaries_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_trust_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_trust_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_identifier_validation_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_identifier_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_identifier_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_filesystem_containment_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_filesystem_containment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_filesystem_containment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_credential_protection_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_credential_protection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_credential_protection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_fail_closed_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_fail_closed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_fail_closed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_enforcement_evidence_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_enforcement_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_enforcement_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_anti_untrusted_input_trusted_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_anti_untrusted_input_trusted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_anti_untrusted_input_trusted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_anti_default_write_access_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_anti_default_write_access_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_anti_default_write_access_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_anti_no_action_boundary_validation_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_anti_no_action_boundary_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_anti_no_action_boundary_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_anti_unbounded_identifier_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_anti_unbounded_identifier_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_anti_unbounded_identifier_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_anti_path_traversal_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_anti_path_traversal_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_anti_path_traversal_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_anti_secrets_in_logs_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_anti_secrets_in_logs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_anti_secrets_in_logs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_security_hardening_patterns_anti_no_fail_closed_decision():
+    import capri_runtime.agent_security_hardening_patterns as m
+    r1 = m.agent_security_hardening_patterns_anti_no_fail_closed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_security_hardening_patterns_anti_no_fail_closed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['envPrefix set to empty string exposing all env vars to the client', 'build assumed to type-check when it only transpiles', 'legacy plugin shipped by default bloating the bundle', 'hand-rolled alias entries duplicating tsconfig.json paths', 'peer dependencies not externalized in library mode build', 'import.meta.hot.data reassigned instead of mutated'])
     review = m.review_vite_patterns_code(code)
     assert set(review.anti_patterns) == {'legacy_bloat', 'unexternalized_peers', 'env_exposed', 'hot_data_reassign', 'build_no_typecheck', 'alias_duplication'}
+
+
+def test_vite_patterns_patterns_config_structure_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_config_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_config_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_plugin_management_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_plugin_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_plugin_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_env_variables_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_env_variables_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_env_variables_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_proxy_setup_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_proxy_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_proxy_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_build_optimization_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_build_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_build_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_dependency_prebundling_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_dependency_prebundling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_dependency_prebundling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_anti_env_exposed_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_anti_env_exposed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_anti_env_exposed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_anti_build_no_typecheck_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_anti_build_no_typecheck_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_anti_build_no_typecheck_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_anti_legacy_bloat_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_anti_legacy_bloat_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_anti_legacy_bloat_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_anti_alias_duplication_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_anti_alias_duplication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_anti_alias_duplication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_anti_unexternalized_peers_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_anti_unexternalized_peers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_anti_unexternalized_peers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vite_patterns_patterns_anti_hot_data_reassign_decision():
+    import capri_runtime.vite_patterns_patterns as m
+    r1 = m.vite_patterns_patterns_anti_hot_data_reassign_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vite_patterns_patterns_anti_hot_data_reassign_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

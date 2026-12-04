@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ScientificThinkingLiteratureReviewReview", "review_scientific_thinking_literature_review_code", "format_review",
-]
+"scientific_thinking_literature_review_patterns_review_type_decision", "scientific_thinking_literature_review_patterns_define_question_decision", "scientific_thinking_literature_review_patterns_plan_search_decision", "scientific_thinking_literature_review_patterns_screen_sources_decision", "scientific_thinking_literature_review_patterns_synthesize_decision", "scientific_thinking_literature_review_patterns_verify_citations_decision", "scientific_thinking_literature_review_patterns_anti_snippets_as_evidence_decision", "scientific_thinking_literature_review_patterns_anti_unlabeled_mixed_decision", "scientific_thinking_literature_review_patterns_anti_omitted_negative_decision", "scientific_thinking_literature_review_patterns_anti_fake_systematic_decision", "scientific_thinking_literature_review_patterns_anti_single_db_broad_decision", "scientific_thinking_literature_review_patterns_area_classify_decision", ]
 
 AREA_TYPE = "review_type"
 AREA_QUESTION = "define_question"
@@ -130,6 +130,163 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def scientific_thinking_literature_review_patterns_review_type_decision(ok: bool) -> dict:
+    """Decide the review_type decision.
+
+    Grounded in the scientific_thinking_literature_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"review_type": bool, "reason": str}``.
+    """
+    if ok:
+        return {"review_type": True, "reason": "Choose the review type by the rigor the work needs"}
+    return {"review_type": False, "reason": "the review_type idiom is not satisfied"}
+def scientific_thinking_literature_review_patterns_define_question_decision(ok: bool) -> dict:
+    """Decide the define_question decision.
+
+    Grounded in the scientific_thinking_literature_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"define_question": bool, "reason": str}``.
+    """
+    if ok:
+        return {"define_question": True, "reason": "Define a searchable research question with PICO or technical framing"}
+    return {"define_question": False, "reason": "the define_question idiom is not satisfied"}
+def scientific_thinking_literature_review_patterns_plan_search_decision(ok: bool) -> dict:
+    """Decide the plan_search decision.
+
+    Grounded in the scientific_thinking_literature_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"plan_search": bool, "reason": str}``.
+    """
+    if ok:
+        return {"plan_search": True, "reason": "Plan the search across multiple databases with explicit strings and criteria"}
+    return {"plan_search": False, "reason": "the plan_search idiom is not satisfied"}
+def scientific_thinking_literature_review_patterns_screen_sources_decision(ok: bool) -> dict:
+    """Decide the screen_sources decision.
+
+    Grounded in the scientific_thinking_literature_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"screen_sources": bool, "reason": str}``.
+    """
+    if ok:
+        return {"screen_sources": True, "reason": "Screen in stages with recorded exclusion reasons"}
+    return {"screen_sources": False, "reason": "the screen_sources idiom is not satisfied"}
+def scientific_thinking_literature_review_patterns_synthesize_decision(ok: bool) -> dict:
+    """Decide the synthesize decision.
+
+    Grounded in the scientific_thinking_literature_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"synthesize": bool, "reason": str}``.
+    """
+    if ok:
+        return {"synthesize": True, "reason": "Synthesize by theme and separate claims by confidence"}
+    return {"synthesize": False, "reason": "the synthesize idiom is not satisfied"}
+def scientific_thinking_literature_review_patterns_verify_citations_decision(ok: bool) -> dict:
+    """Decide the verify_citations decision.
+
+    Grounded in the scientific_thinking_literature_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verify_citations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verify_citations": True, "reason": "Verify citations and label preprints and reviews"}
+    return {"verify_citations": False, "reason": "the verify_citations idiom is not satisfied"}
+def scientific_thinking_literature_review_patterns_anti_snippets_as_evidence_decision(clean: bool) -> dict:
+    """Decide the scientific_thinking_literature_review_patterns anti-snippets_as_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treating search snippets as evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Treating search snippets as evidence"}
+def scientific_thinking_literature_review_patterns_anti_unlabeled_mixed_decision(clean: bool) -> dict:
+    """Decide the scientific_thinking_literature_review_patterns anti-unlabeled_mixed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mixing preprints, reviews, and primary studies without labeling them"}
+    return {"clean": False, "reason": "anti-pattern present: Mixing preprints, reviews, and primary studies without labeling them"}
+def scientific_thinking_literature_review_patterns_anti_omitted_negative_decision(clean: bool) -> dict:
+    """Decide the scientific_thinking_literature_review_patterns anti-omitted_negative decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting negative or conflicting findings"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting negative or conflicting findings"}
+def scientific_thinking_literature_review_patterns_anti_fake_systematic_decision(clean: bool) -> dict:
+    """Decide the scientific_thinking_literature_review_patterns anti-fake_systematic decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Claiming systematic-review rigor without a reproducible protocol"}
+    return {"clean": False, "reason": "anti-pattern present: Claiming systematic-review rigor without a reproducible protocol"}
+def scientific_thinking_literature_review_patterns_anti_single_db_broad_decision(clean: bool) -> dict:
+    """Decide the scientific_thinking_literature_review_patterns anti-single_db_broad decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using a single database for a broad claim without explicit scope limits"}
+    return {"clean": False, "reason": "anti-pattern present: Using a single database for a broad claim without explicit scope limits"}
+def scientific_thinking_literature_review_patterns_area_classify_decision(concern: str) -> dict:
+    """Decide the scientific_thinking_literature_review_patterns area_classify decision.
+
+    Args:
+        concern: input to the area_classify machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    area = classify_pattern_area(concern)
+    return {"area": area, "reason": f"classified into {area}"}
 
 
 @dataclass(frozen=True)

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "Nuxt4PatternsReview", "review_nuxt4_patterns_code", "format_review",
-]
+"nuxt4_patterns_patterns_hydration_safety_decision", "nuxt4_patterns_patterns_performance_decision", "nuxt4_patterns_patterns_route_rules_decision", "nuxt4_patterns_patterns_lazy_loading_decision", "nuxt4_patterns_patterns_data_fetching_decision", "nuxt4_patterns_patterns_ssr_safety_decision", "nuxt4_patterns_patterns_anti_hydration_mismatch_decision", "nuxt4_patterns_patterns_anti_missing_lazy_decision", "nuxt4_patterns_patterns_anti_unsafe_fetch_decision", "nuxt4_patterns_patterns_anti_client_only_ssr_decision", "nuxt4_patterns_patterns_anti_missing_route_rules_decision", "nuxt4_patterns_patterns_anti_no_bundle_opt_decision", ]
 
 AREA_HYDRATION = "hydration_safety"
 AREA_PERFORMANCE = "performance"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def nuxt4_patterns_patterns_hydration_safety_decision(ok: bool) -> dict:
+    """Decide the hydration_safety decision.
+
+    Grounded in the nuxt4_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hydration_safety": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hydration_safety": True, "reason": "Ensure hydration safety with consistent server and client output"}
+    return {"hydration_safety": False, "reason": "the hydration_safety idiom is not satisfied"}
+def nuxt4_patterns_patterns_performance_decision(ok: bool) -> dict:
+    """Decide the performance decision.
+
+    Grounded in the nuxt4_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance": True, "reason": "Optimize performance with lazy loading and code splitting"}
+    return {"performance": False, "reason": "the performance idiom is not satisfied"}
+def nuxt4_patterns_patterns_route_rules_decision(ok: bool) -> dict:
+    """Decide the route_rules decision.
+
+    Grounded in the nuxt4_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"route_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"route_rules": True, "reason": "Configure route rules for proxy and redirects"}
+    return {"route_rules": False, "reason": "the route_rules idiom is not satisfied"}
+def nuxt4_patterns_patterns_lazy_loading_decision(ok: bool) -> dict:
+    """Decide the lazy_loading decision.
+
+    Grounded in the nuxt4_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"lazy_loading": bool, "reason": str}``.
+    """
+    if ok:
+        return {"lazy_loading": True, "reason": "Use lazy loading for components and routes"}
+    return {"lazy_loading": False, "reason": "the lazy_loading idiom is not satisfied"}
+def nuxt4_patterns_patterns_data_fetching_decision(ok: bool) -> dict:
+    """Decide the data_fetching decision.
+
+    Grounded in the nuxt4_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_fetching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_fetching": True, "reason": "Fetch data SSR-safely with useFetch and useAsyncData"}
+    return {"data_fetching": False, "reason": "the data_fetching idiom is not satisfied"}
+def nuxt4_patterns_patterns_ssr_safety_decision(ok: bool) -> dict:
+    """Decide the ssr_safety decision.
+
+    Grounded in the nuxt4_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ssr_safety": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ssr_safety": True, "reason": "Use SSR-safe patterns and client-only guards"}
+    return {"ssr_safety": False, "reason": "the ssr_safety idiom is not satisfied"}
+def nuxt4_patterns_patterns_anti_hydration_mismatch_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns_patterns anti-hydration_mismatch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hydration mismatches between server and client"}
+    return {"clean": False, "reason": "anti-pattern present: Hydration mismatches between server and client"}
+def nuxt4_patterns_patterns_anti_missing_lazy_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns_patterns anti-missing_lazy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing lazy loading for heavy components"}
+    return {"clean": False, "reason": "anti-pattern present: Missing lazy loading for heavy components"}
+def nuxt4_patterns_patterns_anti_unsafe_fetch_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns_patterns anti-unsafe_fetch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unsafe data fetching causing SSR issues"}
+    return {"clean": False, "reason": "anti-pattern present: Unsafe data fetching causing SSR issues"}
+def nuxt4_patterns_patterns_anti_client_only_ssr_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns_patterns anti-client_only_ssr decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Client-only code running during SSR"}
+    return {"clean": False, "reason": "anti-pattern present: Client-only code running during SSR"}
+def nuxt4_patterns_patterns_anti_missing_route_rules_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns_patterns anti-missing_route_rules decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing route rule configuration"}
+    return {"clean": False, "reason": "anti-pattern present: Missing route rule configuration"}
+def nuxt4_patterns_patterns_anti_no_bundle_opt_decision(clean: bool) -> dict:
+    """Decide the nuxt4_patterns_patterns anti-no_bundle_opt decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No bundle optimization"}
+    return {"clean": False, "reason": "anti-pattern present: No bundle optimization"}
 
 
 @dataclass(frozen=True)

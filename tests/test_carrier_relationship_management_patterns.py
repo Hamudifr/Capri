@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Carrier Relationship Management Review" in text
     assert review.area in text
     assert "trial_skipped" in text
+
+
+def test_carrier_relationship_management_patterns_carrier_qualification_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_carrier_qualification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_carrier_qualification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_carrier_selection_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_carrier_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_carrier_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_contract_spot_decision_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_contract_spot_decision_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_contract_spot_decision_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_performance_review_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_performance_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_performance_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_carrier_exit_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_carrier_exit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_carrier_exit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_escalation_protocols_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_escalation_protocols_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_escalation_protocols_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_anti_unverified_insurance_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_anti_unverified_insurance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_anti_unverified_insurance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_anti_unrated_accepted_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_anti_unrated_accepted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_anti_unrated_accepted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_anti_no_service_history_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_anti_no_service_history_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_anti_no_service_history_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_anti_trial_skipped_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_anti_trial_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_anti_trial_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_anti_exit_criteria_ignored_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_anti_exit_criteria_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_anti_exit_criteria_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_carrier_relationship_management_patterns_anti_double_brokering_accepted_decision():
+    import capri_runtime.carrier_relationship_management_patterns as m
+    r1 = m.carrier_relationship_management_patterns_anti_double_brokering_accepted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.carrier_relationship_management_patterns_anti_double_brokering_accepted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

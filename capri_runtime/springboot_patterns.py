@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SpringBootReview", "review_springboot_code", "format_review",
-]
+"springboot_patterns_rest_api_decision", "springboot_patterns_repository_decision", "springboot_patterns_service_layer_decision", "springboot_patterns_dtos_validation_decision", "springboot_patterns_caching_decision", "springboot_patterns_async_processing_decision", "springboot_patterns_logging_decision", "springboot_patterns_production_defaults_decision", "springboot_patterns_anti_logic_in_controller_decision", "springboot_patterns_anti_field_injection_decision", "springboot_patterns_anti_missing_transactional_decision", "springboot_patterns_anti_trust_forwarded_for_decision", "springboot_patterns_anti_broad_exception_no_log_decision", "springboot_patterns_anti_missing_validation_decision", "springboot_patterns_anti_missing_cache_evict_decision", ]
 
 AREA_REST = "rest_api"
 AREA_REPOSITORY = "repository"
@@ -186,6 +186,204 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def springboot_patterns_rest_api_decision(ok: bool) -> dict:
+    """Decide the rest_api decision.
+
+    Grounded in the springboot_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rest_api": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rest_api": True, "reason": "Keep controllers thin, use @Validated, and map DTOs with ResponseEntity"}
+    return {"rest_api": False, "reason": "the rest_api idiom is not satisfied"}
+def springboot_patterns_repository_decision(ok: bool) -> dict:
+    """Decide the repository decision.
+
+    Grounded in the springboot_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"repository": bool, "reason": str}``.
+    """
+    if ok:
+        return {"repository": True, "reason": "Extend JpaRepository, write explicit @Query methods, and use Pageable for pagination"}
+    return {"repository": False, "reason": "the repository idiom is not satisfied"}
+def springboot_patterns_service_layer_decision(ok: bool) -> dict:
+    """Decide the service_layer decision.
+
+    Grounded in the springboot_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_layer": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_layer": True, "reason": "Put business logic in @Service classes and mark write methods @Transactional"}
+    return {"service_layer": False, "reason": "the service_layer idiom is not satisfied"}
+def springboot_patterns_dtos_validation_decision(ok: bool) -> dict:
+    """Decide the dtos_validation decision.
+
+    Grounded in the springboot_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dtos_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dtos_validation": True, "reason": "Use records with bean validation annotations for request/response DTOs"}
+    return {"dtos_validation": False, "reason": "the dtos_validation idiom is not satisfied"}
+def springboot_patterns_caching_decision(ok: bool) -> dict:
+    """Decide the caching decision.
+
+    Grounded in the springboot_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"caching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"caching": True, "reason": "Use @Cacheable for reads and @CacheEvict on writes, with @EnableCaching"}
+    return {"caching": False, "reason": "the caching idiom is not satisfied"}
+def springboot_patterns_async_processing_decision(ok: bool) -> dict:
+    """Decide the async_processing decision.
+
+    Grounded in the springboot_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"async_processing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"async_processing": True, "reason": "Use @Async with CompletableFuture and keep handlers idempotent and observable"}
+    return {"async_processing": False, "reason": "the async_processing idiom is not satisfied"}
+def springboot_patterns_logging_decision(ok: bool) -> dict:
+    """Decide the logging decision.
+
+    Grounded in the springboot_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"logging": bool, "reason": str}``.
+    """
+    if ok:
+        return {"logging": True, "reason": "Use SLF4J parameterized logging and a request-logging filter for observability"}
+    return {"logging": False, "reason": "the logging idiom is not satisfied"}
+def springboot_patterns_production_defaults_decision(ok: bool) -> dict:
+    """Decide the production_defaults decision.
+
+    Grounded in the springboot_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"production_defaults": bool, "reason": str}``.
+    """
+    if ok:
+        return {"production_defaults": True, "reason": "Prefer constructor injection, enable problem details, size pools, and use readOnly transactions"}
+    return {"production_defaults": False, "reason": "the production_defaults idiom is not satisfied"}
+def springboot_patterns_anti_logic_in_controller_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns anti-logic_in_controller decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: business logic inside controllers (should be in the service layer)"}
+    return {"clean": False, "reason": "anti-pattern present: business logic inside controllers (should be in the service layer)"}
+def springboot_patterns_anti_field_injection_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns anti-field_injection decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: field injection instead of constructor injection"}
+    return {"clean": False, "reason": "anti-pattern present: field injection instead of constructor injection"}
+def springboot_patterns_anti_missing_transactional_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns anti-missing_transactional decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: write method in a service without @Transactional"}
+    return {"clean": False, "reason": "anti-pattern present: write method in a service without @Transactional"}
+def springboot_patterns_anti_trust_forwarded_for_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns anti-trust_forwarded_for decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: trusting X-Forwarded-For without trusted proxy configuration"}
+    return {"clean": False, "reason": "anti-pattern present: trusting X-Forwarded-For without trusted proxy configuration"}
+def springboot_patterns_anti_broad_exception_no_log_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns anti-broad_exception_no_log decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: broad exception catch without logging"}
+    return {"clean": False, "reason": "anti-pattern present: broad exception catch without logging"}
+def springboot_patterns_anti_missing_validation_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns anti-missing_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: @RequestBody without validation annotations"}
+    return {"clean": False, "reason": "anti-pattern present: @RequestBody without validation annotations"}
+def springboot_patterns_anti_missing_cache_evict_decision(clean: bool) -> dict:
+    """Decide the springboot_patterns anti-missing_cache_evict decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: cacheable reads without cache eviction on writes"}
+    return {"clean": False, "reason": "anti-pattern present: cacheable reads without cache eviction on writes"}
 
 
 @dataclass(frozen=True)

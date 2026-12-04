@@ -107,65 +107,7 @@ SPEAKER_STRATEGIES: Dict[str, str] = {
 }
 
 # The anti-patterns: name -> (affirmation that fires it, guard that suppresses it).
-_ANTI_DEFS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
-    "termination_missing": (
-        ("running a team without a termination condition",
-         "team with no termination condition",
-         "termination condition not set",
-         "without termination"),
-        ("termination condition set",
-         "termination configured",
-         "with a termination condition",
-         "stopping condition defined"),
-    ),
-    "termination_not_reset": (
-        ("reusing a termination condition without resetting it",
-         "termination condition not reset",
-         "without calling reset",
-         "reused without reset"),
-        ("termination condition reset",
-         "reset before reuse",
-         "condition is reset"),
-    ),
-    "handoff_unvalidated": (
-        ("handoff to a target that is not one of the participants",
-         "handoff target not in participants",
-         "handoff to an unknown agent",
-         "invalid handoff target"),
-        ("handoff target validated",
-         "target is a participant",
-         "handoff target within participants"),
-    ),
-    "speaker_starved": (
-        ("selector with an empty candidate set",
-         "candidate list is empty",
-         "no valid speaker to select",
-         "selector returns no participant"),
-        ("non-empty candidate set",
-         "candidate set populated",
-         "at least one speaker available"),
-    ),
-    "topology_unvalidated": (
-        ("a cycle in the topology with no conditional edge",
-         "cycle without a conditional edge",
-         "unconditional cycle in the graph",
-         "topology not validated",
-         "cycle with no conditional edge",
-         "cycle lacking a conditional edge"),
-        ("conditional edge in the cycle",
-         "cycle has a conditional edge",
-         "topology validated"),
-    ),
-    "context_unbounded": (
-        ("unbounded model context with no buffering",
-         "model context never bounded",
-         "context grows without a buffer policy",
-         "unbounded context"),
-        ("buffered context policy",
-         "context is buffered",
-         "bounded with a buffer"),
-    ),
-}
+_ANTI_DEFS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {'termination_missing': {'affirm': ('running a team without a termination condition', 'team with no termination condition', 'termination condition not set', 'without termination'), 'guard': ('termination condition set', 'termination configured', 'with a termination condition', 'stopping condition defined')}, 'termination_not_reset': {'affirm': ('reusing a termination condition without resetting it', 'termination condition not reset', 'without calling reset', 'reused without reset'), 'guard': ('termination condition reset', 'reset before reuse', 'condition is reset')}, 'handoff_unvalidated': {'affirm': ('handoff to a target that is not one of the participants', 'handoff target not in participants', 'handoff to an unknown agent', 'invalid handoff target'), 'guard': ('handoff target validated', 'target is a participant', 'handoff target within participants')}, 'speaker_starved': {'affirm': ('selector with an empty candidate set', 'candidate list is empty', 'no valid speaker to select', 'selector returns no participant'), 'guard': ('non-empty candidate set', 'candidate set populated', 'at least one speaker available')}, 'topology_unvalidated': {'affirm': ('a cycle in the topology with no conditional edge', 'cycle without a conditional edge', 'unconditional cycle in the graph', 'topology not validated', 'cycle with no conditional edge', 'cycle lacking a conditional edge'), 'guard': ('conditional edge in the cycle', 'cycle has a conditional edge', 'topology validated')}, 'context_unbounded': {'affirm': ('unbounded model context with no buffering', 'model context never bounded', 'context grows without a buffer policy', 'unbounded context'), 'guard': ('buffered context policy', 'context is buffered', 'bounded with a buffer')}}
 
 ANTI_PATTERNS: Dict[str, str] = {
     "termination_missing": 'Running a team with no termination condition, so the conversation never ends',
@@ -205,8 +147,10 @@ def detect_anti_pattern(text: str) -> List[str]:
     """Return the anti-patterns affirmed by text (empty when none or guarded)."""
     t = text.lower()
     found: List[str] = []
-    for name, (fires, guards) in _ANTI_DEFS.items():
-        if any(f in t for f in fires) and not any(g in t for g in guards):
+    for name, defs in _ANTI_DEFS.items():
+        fires = defs["affirm"]
+        guards = defs["guard"]
+        if any(f.lower() in t for f in fires) and not any(g.lower() in t for g in guards):
             found.append(name)
     return found
 
@@ -626,10 +570,10 @@ def message_type_decision(mtype: str) -> str:
     """
     t = str(mtype or "").strip().lower()
     if "handoff" in t or "transfer" in t:
-        return "handoff"
+        return {"message_type": "handoff", "reason": "Decide the AutoGen message type."}
     if "stop" in t:
-        return "stop"
-    return "text"
+        return {"message_type": "stop", "reason": "Decide the AutoGen message type."}
+    return {"message_type": "text", "reason": "Decide the AutoGen message type."}
 
 
 def group_chat_termination_decision(terminated: bool) -> Dict[str, object]:

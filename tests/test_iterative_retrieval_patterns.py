@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['initial queries over-specified instead of starting broad', 'missing context not tracked to drive refinement', 'retrieval continued past good enough with diminishing returns', 'low-relevance files kept in the retrieval set', 'retrieval performed in a single pass without refinement', 'irrelevant files not excluded from the retrieval set'])
     review = m.review_iterative_retrieval_code(code)
     assert set(review.anti_patterns) == {'over_specified_query', 'no_gap_tracking', 'keep_low_relevance', 'no_exclusion', 'single_pass', 'never_stop'}
+
+
+def test_iterative_retrieval_patterns_broad_start_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_broad_start_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_broad_start_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_terminology_learning_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_terminology_learning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_terminology_learning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_gap_tracking_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_gap_tracking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_gap_tracking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_relevance_stopping_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_relevance_stopping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_relevance_stopping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_exclusion_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_exclusion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_exclusion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_refinement_cycles_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_refinement_cycles_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_refinement_cycles_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_anti_over_specified_query_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_anti_over_specified_query_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_anti_over_specified_query_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_anti_no_gap_tracking_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_anti_no_gap_tracking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_anti_no_gap_tracking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_anti_never_stop_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_anti_never_stop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_anti_never_stop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_anti_keep_low_relevance_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_anti_keep_low_relevance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_anti_keep_low_relevance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_anti_single_pass_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_anti_single_pass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_anti_single_pass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_iterative_retrieval_patterns_anti_no_exclusion_decision():
+    import capri_runtime.iterative_retrieval_patterns as m
+    r1 = m.iterative_retrieval_patterns_anti_no_exclusion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.iterative_retrieval_patterns_anti_no_exclusion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

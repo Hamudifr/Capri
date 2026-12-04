@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RemotionVideoCreationReview", "review_remotion_video_creation_code",
     "format_review",
-]
+"remotion_video_creation_patterns_rule_lookup_decision", "remotion_video_creation_patterns_composition_setup_decision", "remotion_video_creation_patterns_animation_timing_decision", "remotion_video_creation_patterns_media_handling_decision", "remotion_video_creation_patterns_captions_charts_decision", "remotion_video_creation_patterns_x_3d_advanced_decision", "remotion_video_creation_patterns_anti_unread_rules_decision", "remotion_video_creation_patterns_anti_manual_timing_guesses_decision", "remotion_video_creation_patterns_anti_unencoded_assets_decision", "remotion_video_creation_patterns_anti_caption_overflow_decision", "remotion_video_creation_patterns_anti_unsupported_media_decision", "remotion_video_creation_patterns_anti_missing_font_handling_decision", ]
 
 AREA_RULES = "rule_lookup"
 AREA_COMPOSITION = "composition_setup"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def remotion_video_creation_patterns_rule_lookup_decision(ok: bool) -> dict:
+    """Decide the rule_lookup decision.
+
+    Grounded in the remotion_video_creation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rule_lookup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rule_lookup": True, "reason": "Read the domain rule files before writing any Remotion code"}
+    return {"rule_lookup": False, "reason": "the rule_lookup idiom is not satisfied"}
+def remotion_video_creation_patterns_composition_setup_decision(ok: bool) -> dict:
+    """Decide the composition_setup decision.
+
+    Grounded in the remotion_video_creation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"composition_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"composition_setup": True, "reason": "Define compositions with explicit default props and metadata"}
+    return {"composition_setup": False, "reason": "the composition_setup idiom is not satisfied"}
+def remotion_video_creation_patterns_animation_timing_decision(ok: bool) -> dict:
+    """Decide the animation_timing decision.
+
+    Grounded in the remotion_video_creation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"animation_timing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"animation_timing": True, "reason": "Use timing curves and sequencing rather than hand-rolled timing guesses"}
+    return {"animation_timing": False, "reason": "the animation_timing idiom is not satisfied"}
+def remotion_video_creation_patterns_media_handling_decision(ok: bool) -> dict:
+    """Decide the media_handling decision.
+
+    Grounded in the remotion_video_creation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"media_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"media_handling": True, "reason": "Import media through the supported Remotion mechanisms"}
+    return {"media_handling": False, "reason": "the media_handling idiom is not satisfied"}
+def remotion_video_creation_patterns_captions_charts_decision(ok: bool) -> dict:
+    """Decide the captions_charts decision.
+
+    Grounded in the remotion_video_creation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"captions_charts": bool, "reason": str}``.
+    """
+    if ok:
+        return {"captions_charts": True, "reason": "Render captions with proper highlighting and fit text to containers"}
+    return {"captions_charts": False, "reason": "the captions_charts idiom is not satisfied"}
+def remotion_video_creation_patterns_x_3d_advanced_decision(ok: bool) -> dict:
+    """Decide the 3d_advanced decision.
+
+    Grounded in the remotion_video_creation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"3d_advanced": bool, "reason": str}``.
+    """
+    if ok:
+        return {"3d_advanced": True, "reason": "Use the dedicated 3D, Lottie, and styling integrations for advanced content"}
+    return {"3d_advanced": False, "reason": "the 3d_advanced idiom is not satisfied"}
+def remotion_video_creation_patterns_anti_unread_rules_decision(clean: bool) -> dict:
+    """Decide the remotion_video_creation_patterns anti-unread_rules decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Remotion code is written without reading the domain rule files"}
+    return {"clean": False, "reason": "anti-pattern present: Remotion code is written without reading the domain rule files"}
+def remotion_video_creation_patterns_anti_manual_timing_guesses_decision(clean: bool) -> dict:
+    """Decide the remotion_video_creation_patterns anti-manual_timing_guesses decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Animation timing is hardcoded instead of using timing curves"}
+    return {"clean": False, "reason": "anti-pattern present: Animation timing is hardcoded instead of using timing curves"}
+def remotion_video_creation_patterns_anti_unencoded_assets_decision(clean: bool) -> dict:
+    """Decide the remotion_video_creation_patterns anti-unencoded_assets decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Assets or media are not encoded or imported correctly"}
+    return {"clean": False, "reason": "anti-pattern present: Assets or media are not encoded or imported correctly"}
+def remotion_video_creation_patterns_anti_caption_overflow_decision(clean: bool) -> dict:
+    """Decide the remotion_video_creation_patterns anti-caption_overflow decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Captions or text overflow their containers"}
+    return {"clean": False, "reason": "anti-pattern present: Captions or text overflow their containers"}
+def remotion_video_creation_patterns_anti_unsupported_media_decision(clean: bool) -> dict:
+    """Decide the remotion_video_creation_patterns anti-unsupported_media decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unsupported or undecodable media is used without checking"}
+    return {"clean": False, "reason": "anti-pattern present: Unsupported or undecodable media is used without checking"}
+def remotion_video_creation_patterns_anti_missing_font_handling_decision(clean: bool) -> dict:
+    """Decide the remotion_video_creation_patterns anti-missing_font_handling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Font loading and typography handling are skipped"}
+    return {"clean": False, "reason": "anti-pattern present: Font loading and typography handling are skipped"}
 
 
 @dataclass(frozen=True)

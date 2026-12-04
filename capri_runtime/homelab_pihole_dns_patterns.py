@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HomelabPiholeDnsReview", "review_homelab_pihole_dns_code", "format_review",
-]
+"homelab_pihole_dns_patterns_installation_decision", "homelab_pihole_dns_patterns_dhcp_integration_decision", "homelab_pihole_dns_patterns_blocklist_management_decision", "homelab_pihole_dns_patterns_doh_upstream_decision", "homelab_pihole_dns_patterns_local_dns_records_decision", "homelab_pihole_dns_patterns_troubleshooting_decision", "homelab_pihole_dns_patterns_anti_single_pihole_no_recovery_decision", "homelab_pihole_dns_patterns_anti_install_no_static_decision", "homelab_pihole_dns_patterns_anti_dhcp_without_disable_decision", "homelab_pihole_dns_patterns_anti_never_update_gravity_decision", "homelab_pihole_dns_patterns_area_classify_decision", "homelab_pihole_dns_patterns_idiom_select_decision", ]
 
 AREA_INSTALL = "installation"
 AREA_INTEGRATE = "dhcp_integration"
@@ -120,6 +120,162 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def homelab_pihole_dns_patterns_installation_decision(ok: bool) -> dict:
+    """Decide the installation decision.
+
+    Grounded in the homelab_pihole_dns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"installation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"installation": True, "reason": "Install Pi-hole with a static IP and a pinned release tag"}
+    return {"installation": False, "reason": "the installation idiom is not satisfied"}
+def homelab_pihole_dns_patterns_dhcp_integration_decision(ok: bool) -> dict:
+    """Decide the dhcp_integration decision.
+
+    Grounded in the homelab_pihole_dns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dhcp_integration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dhcp_integration": True, "reason": "Integrate Pi-hole via router DHCP or disable the router DHCP before enabling Pi-hole DHCP"}
+    return {"dhcp_integration": False, "reason": "the dhcp_integration idiom is not satisfied"}
+def homelab_pihole_dns_patterns_blocklist_management_decision(ok: bool) -> dict:
+    """Decide the blocklist_management decision.
+
+    Grounded in the homelab_pihole_dns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"blocklist_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"blocklist_management": True, "reason": "Manage blocklists with gravity updates and whitelist false positives"}
+    return {"blocklist_management": False, "reason": "the blocklist_management idiom is not satisfied"}
+def homelab_pihole_dns_patterns_doh_upstream_decision(ok: bool) -> dict:
+    """Decide the doh_upstream decision.
+
+    Grounded in the homelab_pihole_dns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"doh_upstream": bool, "reason": str}``.
+    """
+    if ok:
+        return {"doh_upstream": True, "reason": "Set up DNS-over-HTTPS with a verified cloudflared proxy"}
+    return {"doh_upstream": False, "reason": "the doh_upstream idiom is not satisfied"}
+def homelab_pihole_dns_patterns_local_dns_records_decision(ok: bool) -> dict:
+    """Decide the local_dns_records decision.
+
+    Grounded in the homelab_pihole_dns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"local_dns_records": bool, "reason": str}``.
+    """
+    if ok:
+        return {"local_dns_records": True, "reason": "Create home.arpa DNS records for local services"}
+    return {"local_dns_records": False, "reason": "the local_dns_records idiom is not satisfied"}
+def homelab_pihole_dns_patterns_troubleshooting_decision(ok: bool) -> dict:
+    """Decide the troubleshooting decision.
+
+    Grounded in the homelab_pihole_dns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"troubleshooting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"troubleshooting": True, "reason": "Troubleshoot blocking and resolution with pihole commands"}
+    return {"troubleshooting": False, "reason": "the troubleshooting idiom is not satisfied"}
+def homelab_pihole_dns_patterns_anti_single_pihole_no_recovery_decision(clean: bool) -> dict:
+    """Decide the homelab_pihole_dns_patterns anti-single_pihole_no_recovery decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Depending on one Pi-hole without a recovery path"}
+    return {"clean": False, "reason": "anti-pattern present: Depending on one Pi-hole without a recovery path"}
+def homelab_pihole_dns_patterns_anti_install_no_static_decision(clean: bool) -> dict:
+    """Decide the homelab_pihole_dns_patterns anti-install_no_static decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Installing Pi-hole without a static IP"}
+    return {"clean": False, "reason": "anti-pattern present: Installing Pi-hole without a static IP"}
+def homelab_pihole_dns_patterns_anti_dhcp_without_disable_decision(clean: bool) -> dict:
+    """Decide the homelab_pihole_dns_patterns anti-dhcp_without_disable decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Enabling Pi-hole DHCP without disabling the router's DHCP first"}
+    return {"clean": False, "reason": "anti-pattern present: Enabling Pi-hole DHCP without disabling the router's DHCP first"}
+def homelab_pihole_dns_patterns_anti_never_update_gravity_decision(clean: bool) -> dict:
+    """Decide the homelab_pihole_dns_patterns anti-never_update_gravity decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Never updating gravity (blocklists)"}
+    return {"clean": False, "reason": "anti-pattern present: Never updating gravity (blocklists)"}
+def homelab_pihole_dns_patterns_area_classify_decision(concern: str) -> dict:
+    """Decide the homelab_pihole_dns_patterns area_classify decision.
+
+    Args:
+        concern: input to the area_classify machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    area = classify_pattern_area(concern)
+    return {"area": area, "reason": f"classified into {area}"}
+def homelab_pihole_dns_patterns_idiom_select_decision(area: str) -> dict:
+    """Decide the homelab_pihole_dns_patterns idiom_select decision.
+
+    Args:
+        area: input to the idiom_select machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    idiom = select_idiom(area)
+    return {"idiom": idiom, "reason": f"selected idiom for {area}"}
 
 
 @dataclass(frozen=True)

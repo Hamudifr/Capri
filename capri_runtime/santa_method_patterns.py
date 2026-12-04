@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SantaMethodReview", "review_santa_method_code", "format_review",
-]
+"santa_method_patterns_dual_review_decision", "santa_method_patterns_verdict_gate_decision", "santa_method_patterns_fix_cycle_decision", "santa_method_patterns_rubric_design_decision", "santa_method_patterns_reviewer_independence_decision", "santa_method_patterns_escalation_limit_decision", "santa_method_patterns_anti_single_reviewer_decision", "santa_method_patterns_anti_verdict_bypass_decision", "santa_method_patterns_anti_partial_fix_decision", "santa_method_patterns_anti_rubric_gap_decision", "santa_method_patterns_anti_shared_context_decision", "santa_method_patterns_anti_unbounded_loop_decision", ]
 
 AREA_DUAL = "dual_review"
 AREA_VERDICT = "verdict_gate"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def santa_method_patterns_dual_review_decision(ok: bool) -> dict:
+    """Decide the dual_review decision.
+
+    Grounded in the santa_method_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dual_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dual_review": True, "reason": "Spawn two independent reviewers on the same task with no shared context between them"}
+    return {"dual_review": False, "reason": "the dual_review idiom is not satisfied"}
+def santa_method_patterns_verdict_gate_decision(ok: bool) -> dict:
+    """Decide the verdict_gate decision.
+
+    Grounded in the santa_method_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verdict_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verdict_gate": True, "reason": "Require both reviewers to pass before the output is considered nice, with no exceptions"}
+    return {"verdict_gate": False, "reason": "the verdict_gate idiom is not satisfied"}
+def santa_method_patterns_fix_cycle_decision(ok: bool) -> dict:
+    """Decide the fix_cycle decision.
+
+    Grounded in the santa_method_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fix_cycle": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fix_cycle": True, "reason": "Collect every flagged issue, fix them all together, and re-run both reviewers"}
+    return {"fix_cycle": False, "reason": "the fix_cycle idiom is not satisfied"}
+def santa_method_patterns_rubric_design_decision(ok: bool) -> dict:
+    """Decide the rubric_design decision.
+
+    Grounded in the santa_method_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rubric_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rubric_design": True, "reason": "Design the evaluation rubric first and add domain-specific extensions where relevant"}
+    return {"rubric_design": False, "reason": "the rubric_design idiom is not satisfied"}
+def santa_method_patterns_reviewer_independence_decision(ok: bool) -> dict:
+    """Decide the reviewer_independence decision.
+
+    Grounded in the santa_method_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reviewer_independence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reviewer_independence": True, "reason": "Keep the two reviewers fully independent with no shared context or prior conclusions"}
+    return {"reviewer_independence": False, "reason": "the reviewer_independence idiom is not satisfied"}
+def santa_method_patterns_escalation_limit_decision(ok: bool) -> dict:
+    """Decide the escalation_limit decision.
+
+    Grounded in the santa_method_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"escalation_limit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"escalation_limit": True, "reason": "Stop the fix loop when the maximum iteration count is exceeded and escalate to the user"}
+    return {"escalation_limit": False, "reason": "the escalation_limit idiom is not satisfied"}
+def santa_method_patterns_anti_single_reviewer_decision(clean: bool) -> dict:
+    """Decide the santa_method_patterns anti-single_reviewer decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Only one reviewer checks the output"}
+    return {"clean": False, "reason": "anti-pattern present: Only one reviewer checks the output"}
+def santa_method_patterns_anti_verdict_bypass_decision(clean: bool) -> dict:
+    """Decide the santa_method_patterns anti-verdict_bypass decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Verdict gate bypassed with one-sided approval"}
+    return {"clean": False, "reason": "anti-pattern present: Verdict gate bypassed with one-sided approval"}
+def santa_method_patterns_anti_partial_fix_decision(clean: bool) -> dict:
+    """Decide the santa_method_patterns anti-partial_fix decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Only some flagged issues fixed before re-review"}
+    return {"clean": False, "reason": "anti-pattern present: Only some flagged issues fixed before re-review"}
+def santa_method_patterns_anti_rubric_gap_decision(clean: bool) -> dict:
+    """Decide the santa_method_patterns anti-rubric_gap decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Rubric missing domain-specific checks"}
+    return {"clean": False, "reason": "anti-pattern present: Rubric missing domain-specific checks"}
+def santa_method_patterns_anti_shared_context_decision(clean: bool) -> dict:
+    """Decide the santa_method_patterns anti-shared_context decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Reviewers share context defeating independence"}
+    return {"clean": False, "reason": "anti-pattern present: Reviewers share context defeating independence"}
+def santa_method_patterns_anti_unbounded_loop_decision(clean: bool) -> dict:
+    """Decide the santa_method_patterns anti-unbounded_loop decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fix loop runs without an iteration limit"}
+    return {"clean": False, "reason": "anti-pattern present: Fix loop runs without an iteration limit"}
 
 
 @dataclass(frozen=True)

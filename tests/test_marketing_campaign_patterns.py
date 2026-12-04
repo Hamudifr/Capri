@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Marketing Campaign Review' in text
     assert review.area in text
     assert 'copy_before_positioning' in text
+
+
+def test_marketing_campaign_patterns_audience_research_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_audience_research_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_audience_research_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_positioning_first_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_positioning_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_positioning_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_content_production_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_content_production_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_content_production_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_voice_consistency_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_voice_consistency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_voice_consistency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_copy_quality_gate_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_copy_quality_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_copy_quality_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_hard_bans_removal_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_hard_bans_removal_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_hard_bans_removal_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_anti_copy_before_positioning_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_anti_copy_before_positioning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_anti_copy_before_positioning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_anti_generic_cta_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_anti_generic_cta_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_anti_generic_cta_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_anti_banned_superlatives_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_anti_banned_superlatives_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_anti_banned_superlatives_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_anti_fake_urgency_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_anti_fake_urgency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_anti_fake_urgency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_anti_cross_channel_duplication_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_anti_cross_channel_duplication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_anti_cross_channel_duplication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_marketing_campaign_patterns_anti_hollow_social_proof_decision():
+    import capri_runtime.marketing_campaign_patterns as m
+    r1 = m.marketing_campaign_patterns_anti_hollow_social_proof_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.marketing_campaign_patterns_anti_hollow_social_proof_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

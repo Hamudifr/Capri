@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['work proceeds from stale memory instead of the live repo state', 'the fix is widened into repo-wide churn across many files', 'destructive git commands used without care', 'a fix claimed without rerunning the proving command', 'the push is claimed unverified without checking the upstream', 'the requested execution mode ignored during the run'])
     review = m.review_terminal_ops_code(code)
     assert set(review.anti_patterns) == {'push_claim_unverified', 'wide_fix_churn', 'mode_ignored', 'claim_without_proof', 'destructive_git', 'stale_memory_work'}
+
+
+def test_terminal_ops_patterns_resolve_surface_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_resolve_surface_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_resolve_surface_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_read_failing_first_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_read_failing_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_read_failing_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_narrow_fix_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_narrow_fix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_narrow_fix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_exact_status_report_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_exact_status_report_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_exact_status_report_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_verification_proof_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_verification_proof_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_verification_proof_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_destructive_avoidance_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_destructive_avoidance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_destructive_avoidance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_anti_stale_memory_work_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_anti_stale_memory_work_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_anti_stale_memory_work_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_anti_wide_fix_churn_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_anti_wide_fix_churn_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_anti_wide_fix_churn_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_anti_destructive_git_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_anti_destructive_git_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_anti_destructive_git_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_anti_claim_without_proof_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_anti_claim_without_proof_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_anti_claim_without_proof_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_anti_push_claim_unverified_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_anti_push_claim_unverified_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_anti_push_claim_unverified_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_ops_patterns_anti_mode_ignored_decision():
+    import capri_runtime.terminal_ops_patterns as m
+    r1 = m.terminal_ops_patterns_anti_mode_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_ops_patterns_anti_mode_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

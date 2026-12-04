@@ -27,7 +27,7 @@ __all__ = [
     "AREA_ASSERTIONS", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "QuarkusTddReview", "review_quarkus_tdd_code", "format_review",
-]
+"quarkus_tdd_patterns_tdd_workflow_decision", "quarkus_tdd_patterns_unit_tests_decision", "quarkus_tdd_patterns_camel_route_tests_decision", "quarkus_tdd_patterns_integration_tests_decision", "quarkus_tdd_patterns_coverage_decision", "quarkus_tdd_patterns_assertions_decision", "quarkus_tdd_patterns_anti_test_after_implementation_decision", "quarkus_tdd_patterns_anti_missing_nested_grouping_decision", "quarkus_tdd_patterns_anti_verify_without_never_decision", "quarkus_tdd_patterns_anti_coverage_below_threshold_decision", "quarkus_tdd_patterns_anti_blocking_in_test_decision", "quarkus_tdd_patterns_anti_partial_mocks_decision", ]
 
 AREA_TDD = "tdd_workflow"
 AREA_UNIT = "unit_tests"
@@ -135,6 +135,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def quarkus_tdd_patterns_tdd_workflow_decision(ok: bool) -> dict:
+    """Decide the tdd_workflow decision.
+
+    Grounded in the quarkus_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_workflow": True, "reason": "Write a failing test first, implement to green, then refactor"}
+    return {"tdd_workflow": False, "reason": "the tdd_workflow idiom is not satisfied"}
+def quarkus_tdd_patterns_unit_tests_decision(ok: bool) -> dict:
+    """Decide the unit_tests decision.
+
+    Grounded in the quarkus_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"unit_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"unit_tests": True, "reason": "Group tests with @Nested and @DisplayName; use AAA comments"}
+    return {"unit_tests": False, "reason": "the unit_tests idiom is not satisfied"}
+def quarkus_tdd_patterns_camel_route_tests_decision(ok: bool) -> dict:
+    """Decide the camel_route_tests decision.
+
+    Grounded in the quarkus_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"camel_route_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"camel_route_tests": True, "reason": "Mock endpoints with AdviceWith and assert on MockEndpoint"}
+    return {"camel_route_tests": False, "reason": "the camel_route_tests idiom is not satisfied"}
+def quarkus_tdd_patterns_integration_tests_decision(ok: bool) -> dict:
+    """Decide the integration_tests decision.
+
+    Grounded in the quarkus_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"integration_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"integration_tests": True, "reason": "Use @QuarkusTest with real databases via Testcontainers"}
+    return {"integration_tests": False, "reason": "the integration_tests idiom is not satisfied"}
+def quarkus_tdd_patterns_coverage_decision(ok: bool) -> dict:
+    """Decide the coverage decision.
+
+    Grounded in the quarkus_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage": True, "reason": "Enforce 80%+ coverage with JaCoCo check"}
+    return {"coverage": False, "reason": "the coverage idiom is not satisfied"}
+def quarkus_tdd_patterns_assertions_decision(ok: bool) -> dict:
+    """Decide the assertions decision.
+
+    Grounded in the quarkus_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"assertions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"assertions": True, "reason": "Use AssertJ assertThat and verify()/never() for interactions"}
+    return {"assertions": False, "reason": "the assertions idiom is not satisfied"}
+def quarkus_tdd_patterns_anti_test_after_implementation_decision(clean: bool) -> dict:
+    """Decide the quarkus_tdd_patterns anti-test_after_implementation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: tests written without a failing-first assertion"}
+    return {"clean": False, "reason": "anti-pattern present: tests written without a failing-first assertion"}
+def quarkus_tdd_patterns_anti_missing_nested_grouping_decision(clean: bool) -> dict:
+    """Decide the quarkus_tdd_patterns anti-missing_nested_grouping decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: tests without @Nested grouping"}
+    return {"clean": False, "reason": "anti-pattern present: tests without @Nested grouping"}
+def quarkus_tdd_patterns_anti_verify_without_never_decision(clean: bool) -> dict:
+    """Decide the quarkus_tdd_patterns anti-verify_without_never decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: error-path verify without a never() guard"}
+    return {"clean": False, "reason": "anti-pattern present: error-path verify without a never() guard"}
+def quarkus_tdd_patterns_anti_coverage_below_threshold_decision(clean: bool) -> dict:
+    """Decide the quarkus_tdd_patterns anti-coverage_below_threshold decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: coverage check without an explicit threshold"}
+    return {"clean": False, "reason": "anti-pattern present: coverage check without an explicit threshold"}
+def quarkus_tdd_patterns_anti_blocking_in_test_decision(clean: bool) -> dict:
+    """Decide the quarkus_tdd_patterns anti-blocking_in_test decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: blocking calls in tests"}
+    return {"clean": False, "reason": "anti-pattern present: blocking calls in tests"}
+def quarkus_tdd_patterns_anti_partial_mocks_decision(clean: bool) -> dict:
+    """Decide the quarkus_tdd_patterns anti-partial_mocks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: partial mocks/spies instead of explicit stubs"}
+    return {"clean": False, "reason": "anti-pattern present: partial mocks/spies instead of explicit stubs"}
 
 
 @dataclass(frozen=True)

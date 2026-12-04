@@ -15,7 +15,7 @@ __all__ = [
     "AREA_NODES",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ItoComputeReview", "review_ito_compute_code", "format_review",
-]
+"ito_compute_patterns_cli_install_decision", "ito_compute_patterns_device_login_decision", "ito_compute_patterns_auth_validation_decision", "ito_compute_patterns_rfq_authority_decision", "ito_compute_patterns_status_check_decision", "ito_compute_patterns_node_qualification_decision", "ito_compute_patterns_anti_unverified_package_decision", "ito_compute_patterns_anti_key_in_args_decision", "ito_compute_patterns_anti_authority_missing_decision", "ito_compute_patterns_anti_topology_derived_decision", "ito_compute_patterns_anti_accept_unauthorized_decision", "ito_compute_patterns_anti_token_deleted_manually_decision", ]
 
 AREA_INSTALL = "cli_install"
 AREA_LOGIN = "device_login"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def ito_compute_patterns_cli_install_decision(ok: bool) -> dict:
+    """Decide the cli_install decision.
+
+    Grounded in the ito_compute_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cli_install": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cli_install": True, "reason": "Build the canonical CLI from its repository and set the explicit executable path"}
+    return {"cli_install": False, "reason": "the cli_install idiom is not satisfied"}
+def ito_compute_patterns_device_login_decision(ok: bool) -> dict:
+    """Decide the device_login decision.
+
+    Grounded in the ito_compute_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"device_login": bool, "reason": str}``.
+    """
+    if ok:
+        return {"device_login": True, "reason": "Log in through device authorization before any operation"}
+    return {"device_login": False, "reason": "the device_login idiom is not satisfied"}
+def ito_compute_patterns_auth_validation_decision(ok: bool) -> dict:
+    """Decide the auth_validation decision.
+
+    Grounded in the ito_compute_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"auth_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"auth_validation": True, "reason": "Validate credentials with auth without starting a login"}
+    return {"auth_validation": False, "reason": "the auth_validation idiom is not satisfied"}
+def ito_compute_patterns_rfq_authority_decision(ok: bool) -> dict:
+    """Decide the rfq_authority decision.
+
+    Grounded in the ito_compute_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rfq_authority": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rfq_authority": True, "reason": "Require explicit buyer authority and validate count == nodes times gpus-per-node before an RFQ"}
+    return {"rfq_authority": False, "reason": "the rfq_authority idiom is not satisfied"}
+def ito_compute_patterns_status_check_decision(ok: bool) -> dict:
+    """Decide the status_check decision.
+
+    Grounded in the ito_compute_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"status_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"status_check": True, "reason": "Check status by ticket before repeating find after a transport failure"}
+    return {"status_check": False, "reason": "the status_check idiom is not satisfied"}
+def ito_compute_patterns_node_qualification_decision(ok: bool) -> dict:
+    """Decide the node_qualification decision.
+
+    Grounded in the ito_compute_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"node_qualification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"node_qualification": True, "reason": "Gate live node qualification behind authorization, the env flag, the live flag, and an explicit node list"}
+    return {"node_qualification": False, "reason": "the node_qualification idiom is not satisfied"}
+def ito_compute_patterns_anti_unverified_package_decision(clean: bool) -> dict:
+    """Decide the ito_compute_patterns anti-unverified_package decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The CLI is installed via npx or an unverified package instead of the canonical repository"}
+    return {"clean": False, "reason": "anti-pattern present: The CLI is installed via npx or an unverified package instead of the canonical repository"}
+def ito_compute_patterns_anti_key_in_args_decision(clean: bool) -> dict:
+    """Decide the ito_compute_patterns anti-key_in_args decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An API key or token appears in arguments, tracked files, MCP results, or chat"}
+    return {"clean": False, "reason": "anti-pattern present: An API key or token appears in arguments, tracked files, MCP results, or chat"}
+def ito_compute_patterns_anti_authority_missing_decision(clean: bool) -> dict:
+    """Decide the ito_compute_patterns anti-authority_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An RFQ is submitted without explicit buyer authority"}
+    return {"clean": False, "reason": "anti-pattern present: An RFQ is submitted without explicit buyer authority"}
+def ito_compute_patterns_anti_topology_derived_decision(clean: bool) -> dict:
+    """Decide the ito_compute_patterns anti-topology_derived decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: GPU topology or count is derived or guessed instead of validated"}
+    return {"clean": False, "reason": "anti-pattern present: GPU topology or count is derived or guessed instead of validated"}
+def ito_compute_patterns_anti_accept_unauthorized_decision(clean: bool) -> dict:
+    """Decide the ito_compute_patterns anti-accept_unauthorized decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A quote is accepted without explicit buyer approval"}
+    return {"clean": False, "reason": "anti-pattern present: A quote is accepted without explicit buyer approval"}
+def ito_compute_patterns_anti_token_deleted_manually_decision(clean: bool) -> dict:
+    """Decide the ito_compute_patterns anti-token_deleted_manually decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The device token is deleted manually instead of using ecc ito logout"}
+    return {"clean": False, "reason": "anti-pattern present: The device token is deleted manually instead of using ecc ito logout"}
 
 
 @dataclass(frozen=True)

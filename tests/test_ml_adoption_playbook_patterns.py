@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'ML Adoption Playbook Review' in text
     assert review.area in text
     assert 'heuristic_skipped' in text
+
+
+def test_ml_adoption_playbook_patterns_problem_framing_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_problem_framing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_problem_framing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_data_readiness_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_data_readiness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_data_readiness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_architecture_decoupling_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_architecture_decoupling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_architecture_decoupling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_model_implementation_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_model_implementation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_model_implementation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_handoff_mlops_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_handoff_mlops_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_handoff_mlops_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_agent_workflow_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_agent_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_agent_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_anti_heuristic_skipped_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_anti_heuristic_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_anti_heuristic_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_anti_leakage_unchecked_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_anti_leakage_unchecked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_anti_leakage_unchecked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_anti_tight_coupling_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_anti_tight_coupling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_anti_tight_coupling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_anti_pseudocode_only_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_anti_pseudocode_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_anti_pseudocode_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_anti_no_evaluation_script_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_anti_no_evaluation_script_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_anti_no_evaluation_script_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ml_adoption_playbook_patterns_anti_skip_clarification_decision():
+    import capri_runtime.ml_adoption_playbook_patterns as m
+    r1 = m.ml_adoption_playbook_patterns_anti_skip_clarification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ml_adoption_playbook_patterns_anti_skip_clarification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

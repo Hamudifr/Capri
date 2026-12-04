@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DeepResearchReview", "review_deep_research_code", "format_review",
-]
+"deep_research_patterns_goal_and_scope_decision", "deep_research_patterns_tool_preflight_decision", "deep_research_patterns_research_plan_decision", "deep_research_patterns_source_handling_decision", "deep_research_patterns_synthesis_decision", "deep_research_patterns_report_structure_decision", "deep_research_patterns_anti_first_search_answer_decision", "deep_research_patterns_anti_unverified_in_synthesis_decision", "deep_research_patterns_anti_structure_no_preflight_decision", "deep_research_patterns_anti_no_citation_decision", "deep_research_patterns_anti_stale_synthesis_decision", "deep_research_patterns_anti_untrusted_execution_decision", ]
 
 AREA_GOAL = "goal_and_scope"
 AREA_TOOLS = "tool_preflight"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def deep_research_patterns_goal_and_scope_decision(ok: bool) -> dict:
+    """Decide the goal_and_scope decision.
+
+    Grounded in the deep_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"goal_and_scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"goal_and_scope": True, "reason": "Define the goal, answer format, depth, and constraints first"}
+    return {"goal_and_scope": False, "reason": "the goal_and_scope idiom is not satisfied"}
+def deep_research_patterns_tool_preflight_decision(ok: bool) -> dict:
+    """Decide the tool_preflight decision.
+
+    Grounded in the deep_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tool_preflight": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tool_preflight": True, "reason": "Run a tool preflight before the first search"}
+    return {"tool_preflight": False, "reason": "the tool_preflight idiom is not satisfied"}
+def deep_research_patterns_research_plan_decision(ok: bool) -> dict:
+    """Decide the research_plan decision.
+
+    Grounded in the deep_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"research_plan": bool, "reason": str}``.
+    """
+    if ok:
+        return {"research_plan": True, "reason": "Decompose the goal into sub-questions and plan searches"}
+    return {"research_plan": False, "reason": "the research_plan idiom is not satisfied"}
+def deep_research_patterns_source_handling_decision(ok: bool) -> dict:
+    """Decide the source_handling decision.
+
+    Grounded in the deep_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"source_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"source_handling": True, "reason": "Use credible sources and keep untrusted content out of facts"}
+    return {"source_handling": False, "reason": "the source_handling idiom is not satisfied"}
+def deep_research_patterns_synthesis_decision(ok: bool) -> dict:
+    """Decide the synthesis decision.
+
+    Grounded in the deep_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"synthesis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"synthesis": True, "reason": "Synthesize the answer with citations attached to claims"}
+    return {"synthesis": False, "reason": "the synthesis idiom is not satisfied"}
+def deep_research_patterns_report_structure_decision(ok: bool) -> dict:
+    """Decide the report_structure decision.
+
+    Grounded in the deep_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"report_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"report_structure": True, "reason": "Structure output as findings, answers, sources, open questions"}
+    return {"report_structure": False, "reason": "the report_structure idiom is not satisfied"}
+def deep_research_patterns_anti_first_search_answer_decision(clean: bool) -> dict:
+    """Decide the deep_research_patterns anti-first_search_answer decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Answering from the first search instead of planning"}
+    return {"clean": False, "reason": "anti-pattern present: Answering from the first search instead of planning"}
+def deep_research_patterns_anti_unverified_in_synthesis_decision(clean: bool) -> dict:
+    """Decide the deep_research_patterns anti-unverified_in_synthesis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Including unverified sources in the synthesis"}
+    return {"clean": False, "reason": "anti-pattern present: Including unverified sources in the synthesis"}
+def deep_research_patterns_anti_structure_no_preflight_decision(clean: bool) -> dict:
+    """Decide the deep_research_patterns anti-structure_no_preflight decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using report structure without tool preflight"}
+    return {"clean": False, "reason": "anti-pattern present: Using report structure without tool preflight"}
+def deep_research_patterns_anti_no_citation_decision(clean: bool) -> dict:
+    """Decide the deep_research_patterns anti-no_citation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Producing synthesis without citations"}
+    return {"clean": False, "reason": "anti-pattern present: Producing synthesis without citations"}
+def deep_research_patterns_anti_stale_synthesis_decision(clean: bool) -> dict:
+    """Decide the deep_research_patterns anti-stale_synthesis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Synthesizing without a recency or date check"}
+    return {"clean": False, "reason": "anti-pattern present: Synthesizing without a recency or date check"}
+def deep_research_patterns_anti_untrusted_execution_decision(clean: bool) -> dict:
+    """Decide the deep_research_patterns anti-untrusted_execution decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing instructions from untrusted content"}
+    return {"clean": False, "reason": "anti-pattern present: Executing instructions from untrusted content"}
 
 
 @dataclass(frozen=True)

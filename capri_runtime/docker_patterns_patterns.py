@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DockerPatternsReview", "review_docker_patterns_code", "format_review",
-]
+"docker_patterns_patterns_image_build_decision", "docker_patterns_patterns_compose_orchestration_decision", "docker_patterns_patterns_volume_management_decision", "docker_patterns_patterns_security_hardening_decision", "docker_patterns_patterns_networking_decision", "docker_patterns_patterns_multi_stage_builds_decision", "docker_patterns_patterns_anti_compose_in_prod_decision", "docker_patterns_patterns_anti_ephemeral_data_decision", "docker_patterns_patterns_anti_root_container_decision", "docker_patterns_patterns_anti_latest_tag_decision", "docker_patterns_patterns_anti_missing_healthcheck_decision", "docker_patterns_patterns_anti_host_network_decision", ]
 
 AREA_IMAGE = "image_build"
 AREA_COMPOSE = "compose_orchestration"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def docker_patterns_patterns_image_build_decision(ok: bool) -> dict:
+    """Decide the image_build decision.
+
+    Grounded in the docker_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"image_build": bool, "reason": str}``.
+    """
+    if ok:
+        return {"image_build": True, "reason": "Build multi-stage images with slim base images"}
+    return {"image_build": False, "reason": "the image_build idiom is not satisfied"}
+def docker_patterns_patterns_compose_orchestration_decision(ok: bool) -> dict:
+    """Decide the compose_orchestration decision.
+
+    Grounded in the docker_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"compose_orchestration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"compose_orchestration": True, "reason": "Define compose services with explicit dependencies and healthchecks"}
+    return {"compose_orchestration": False, "reason": "the compose_orchestration idiom is not satisfied"}
+def docker_patterns_patterns_volume_management_decision(ok: bool) -> dict:
+    """Decide the volume_management decision.
+
+    Grounded in the docker_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"volume_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"volume_management": True, "reason": "Use named volumes for persistent data"}
+    return {"volume_management": False, "reason": "the volume_management idiom is not satisfied"}
+def docker_patterns_patterns_security_hardening_decision(ok: bool) -> dict:
+    """Decide the security_hardening decision.
+
+    Grounded in the docker_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security_hardening": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security_hardening": True, "reason": "Run containers as non-root with distroless runtime images"}
+    return {"security_hardening": False, "reason": "the security_hardening idiom is not satisfied"}
+def docker_patterns_patterns_networking_decision(ok: bool) -> dict:
+    """Decide the networking decision.
+
+    Grounded in the docker_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"networking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"networking": True, "reason": "Use custom compose networks for service isolation"}
+    return {"networking": False, "reason": "the networking idiom is not satisfied"}
+def docker_patterns_patterns_multi_stage_builds_decision(ok: bool) -> dict:
+    """Decide the multi_stage_builds decision.
+
+    Grounded in the docker_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"multi_stage_builds": bool, "reason": str}``.
+    """
+    if ok:
+        return {"multi_stage_builds": True, "reason": "Separate build and runtime stages to minimize image size"}
+    return {"multi_stage_builds": False, "reason": "the multi_stage_builds idiom is not satisfied"}
+def docker_patterns_patterns_anti_compose_in_prod_decision(clean: bool) -> dict:
+    """Decide the docker_patterns_patterns anti-compose_in_prod decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use docker compose in production without orchestration"}
+    return {"clean": False, "reason": "anti-pattern present: Use docker compose in production without orchestration"}
+def docker_patterns_patterns_anti_ephemeral_data_decision(clean: bool) -> dict:
+    """Decide the docker_patterns_patterns anti-ephemeral_data decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Store data in containers without volumes"}
+    return {"clean": False, "reason": "anti-pattern present: Store data in containers without volumes"}
+def docker_patterns_patterns_anti_root_container_decision(clean: bool) -> dict:
+    """Decide the docker_patterns_patterns anti-root_container decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Run containers as root"}
+    return {"clean": False, "reason": "anti-pattern present: Run containers as root"}
+def docker_patterns_patterns_anti_latest_tag_decision(clean: bool) -> dict:
+    """Decide the docker_patterns_patterns anti-latest_tag decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use latest base image tags"}
+    return {"clean": False, "reason": "anti-pattern present: Use latest base image tags"}
+def docker_patterns_patterns_anti_missing_healthcheck_decision(clean: bool) -> dict:
+    """Decide the docker_patterns_patterns anti-missing_healthcheck decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omit healthcheck from the Dockerfile"}
+    return {"clean": False, "reason": "anti-pattern present: Omit healthcheck from the Dockerfile"}
+def docker_patterns_patterns_anti_host_network_decision(clean: bool) -> dict:
+    """Decide the docker_patterns_patterns anti-host_network decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use host networking mode"}
+    return {"clean": False, "reason": "anti-pattern present: Use host networking mode"}
 
 
 @dataclass(frozen=True)

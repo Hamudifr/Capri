@@ -185,3 +185,107 @@ class TestFormatReview:
         text = format_review(review)
         assert "anti-patterns: none" in text
         assert "formatter" in text
+
+
+def test_ui_to_vue_patterns_page_grouping_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_page_grouping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_page_grouping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_ui_library_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_ui_library_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_ui_library_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_asset_priority_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_asset_priority_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_asset_priority_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_component_extraction_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_component_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_component_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_output_review_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_output_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_output_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_security_privacy_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_security_privacy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_security_privacy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_anti_committing_api_keys_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_anti_committing_api_keys_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_anti_committing_api_keys_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_anti_committing_config_file_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_anti_committing_config_file_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_anti_committing_config_file_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_anti_missing_ui_library_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_anti_missing_ui_library_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_anti_missing_ui_library_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_anti_extract_shared_without_reuse_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_anti_extract_shared_without_reuse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_anti_extract_shared_without_reuse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_anti_committing_customer_screenshots_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_anti_committing_customer_screenshots_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_anti_committing_customer_screenshots_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_anti_unpinned_converter_version_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_anti_unpinned_converter_version_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_anti_unpinned_converter_version_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_to_vue_patterns_anti_mismatched_units_decision():
+    import capri_runtime.ui_to_vue_patterns as m
+    r1 = m.ui_to_vue_patterns_anti_mismatched_units_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_to_vue_patterns_anti_mismatched_units_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

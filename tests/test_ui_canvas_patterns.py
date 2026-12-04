@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(["the real app's url opened instead of a local mockup", 'the mockup built with a framework build step', 'pending edits from a chat item applied by the agent', 'a polling loop runs with a timeout rather than awaiting', 'a chat request left unanswered while the human watches', 'exported edited artifacts committed to the repository'])
     review = m.review_ui_canvas_code(code)
     assert set(review.anti_patterns) == {'polling_loop', 'edited_artifacts_committed', 'framework_build_mockup', 'chat_left_unanswered', 'pending_edits_doubled', 'real_app_url_opened'}
+
+
+def test_ui_canvas_patterns_mockup_write_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_mockup_write_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_mockup_write_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_open_listen_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_open_listen_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_open_listen_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_handle_feedback_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_handle_feedback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_handle_feedback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_apply_edits_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_apply_edits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_apply_edits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_finish_port_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_finish_port_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_finish_port_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_loopback_rules_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_loopback_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_loopback_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_anti_real_app_url_opened_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_anti_real_app_url_opened_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_anti_real_app_url_opened_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_anti_framework_build_mockup_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_anti_framework_build_mockup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_anti_framework_build_mockup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_anti_pending_edits_doubled_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_anti_pending_edits_doubled_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_anti_pending_edits_doubled_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_anti_polling_loop_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_anti_polling_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_anti_polling_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_anti_chat_left_unanswered_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_anti_chat_left_unanswered_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_anti_chat_left_unanswered_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_canvas_patterns_anti_edited_artifacts_committed_decision():
+    import capri_runtime.ui_canvas_patterns as m
+    r1 = m.ui_canvas_patterns_anti_edited_artifacts_committed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_canvas_patterns_anti_edited_artifacts_committed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

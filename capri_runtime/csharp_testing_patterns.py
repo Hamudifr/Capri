@@ -28,7 +28,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "CSharpTestingReview", "review_csharp_testing_code",
     "format_review",
-]
+"csharp_testing_patterns_arrange_act_assert_decision", "csharp_testing_patterns_parameterized_tests_decision", "csharp_testing_patterns_mocking_decision", "csharp_testing_patterns_integration_tests_decision", "csharp_testing_patterns_test_data_builders_decision", "csharp_testing_patterns_test_organization_decision", "csharp_testing_patterns_anti_testing_implementation_details_decision", "csharp_testing_patterns_anti_shared_mutable_state_decision", "csharp_testing_patterns_anti_thread_sleep_in_async_decision", "csharp_testing_patterns_anti_ignoring_cancellation_decision", "csharp_testing_patterns_anti_over_mocking_decision", "csharp_testing_patterns_anti_brittle_assertions_decision", ]
 
 AREA_AAA = "arrange_act_assert"
 AREA_PARAMETERIZED = "parameterized_tests"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def csharp_testing_patterns_arrange_act_assert_decision(ok: bool) -> dict:
+    """Decide the arrange_act_assert decision.
+
+    Grounded in the csharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"arrange_act_assert": bool, "reason": str}``.
+    """
+    if ok:
+        return {"arrange_act_assert": True, "reason": "Structure tests as Arrange-Act-Assert with readable assertions"}
+    return {"arrange_act_assert": False, "reason": "the arrange_act_assert idiom is not satisfied"}
+def csharp_testing_patterns_parameterized_tests_decision(ok: bool) -> dict:
+    """Decide the parameterized_tests decision.
+
+    Grounded in the csharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"parameterized_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"parameterized_tests": True, "reason": "Use Theory/InlineData for parameterized coverage"}
+    return {"parameterized_tests": False, "reason": "the parameterized_tests idiom is not satisfied"}
+def csharp_testing_patterns_mocking_decision(ok: bool) -> dict:
+    """Decide the mocking decision.
+
+    Grounded in the csharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mocking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mocking": True, "reason": "Mock dependencies with NSubstitute and verify received calls"}
+    return {"mocking": False, "reason": "the mocking idiom is not satisfied"}
+def csharp_testing_patterns_integration_tests_decision(ok: bool) -> dict:
+    """Decide the integration_tests decision.
+
+    Grounded in the csharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"integration_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"integration_tests": True, "reason": "Use WebApplicationFactory/Testcontainers for real infrastructure"}
+    return {"integration_tests": False, "reason": "the integration_tests idiom is not satisfied"}
+def csharp_testing_patterns_test_data_builders_decision(ok: bool) -> dict:
+    """Decide the test_data_builders decision.
+
+    Grounded in the csharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_data_builders": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_data_builders": True, "reason": "Build test data with fluent builders for readability"}
+    return {"test_data_builders": False, "reason": "the test_data_builders idiom is not satisfied"}
+def csharp_testing_patterns_test_organization_decision(ok: bool) -> dict:
+    """Decide the test_organization decision.
+
+    Grounded in the csharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_organization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_organization": True, "reason": "Split unit and integration tests into separate projects"}
+    return {"test_organization": False, "reason": "the test_organization idiom is not satisfied"}
+def csharp_testing_patterns_anti_testing_implementation_details_decision(clean: bool) -> dict:
+    """Decide the csharp_testing_patterns anti-testing_implementation_details decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: testing implementation details instead of behavior"}
+    return {"clean": False, "reason": "anti-pattern present: testing implementation details instead of behavior"}
+def csharp_testing_patterns_anti_shared_mutable_state_decision(clean: bool) -> dict:
+    """Decide the csharp_testing_patterns anti-shared_mutable_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: shared mutable test state across tests"}
+    return {"clean": False, "reason": "anti-pattern present: shared mutable test state across tests"}
+def csharp_testing_patterns_anti_thread_sleep_in_async_decision(clean: bool) -> dict:
+    """Decide the csharp_testing_patterns anti-thread_sleep_in_async decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Thread.Sleep in async tests"}
+    return {"clean": False, "reason": "anti-pattern present: Thread.Sleep in async tests"}
+def csharp_testing_patterns_anti_ignoring_cancellation_decision(clean: bool) -> dict:
+    """Decide the csharp_testing_patterns anti-ignoring_cancellation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ignoring CancellationToken in async tests"}
+    return {"clean": False, "reason": "anti-pattern present: ignoring CancellationToken in async tests"}
+def csharp_testing_patterns_anti_over_mocking_decision(clean: bool) -> dict:
+    """Decide the csharp_testing_patterns anti-over_mocking decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: over-mocking simple value objects"}
+    return {"clean": False, "reason": "anti-pattern present: over-mocking simple value objects"}
+def csharp_testing_patterns_anti_brittle_assertions_decision(clean: bool) -> dict:
+    """Decide the csharp_testing_patterns anti-brittle_assertions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: brittle assertions on message/log strings"}
+    return {"clean": False, "reason": "anti-pattern present: brittle assertions on message/log strings"}
 
 
 @dataclass(frozen=True)

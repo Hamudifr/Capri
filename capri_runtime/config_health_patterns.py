@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ConfigHealthReview", "review_config_health_code", "format_review",
-]
+"config_health_patterns_hook_wiring_decision", "config_health_patterns_rule_references_decision", "config_health_patterns_guard_staleness_decision", "config_health_patterns_path_resolution_decision", "config_health_patterns_audit_output_decision", "config_health_patterns_drift_warning_decision", "config_health_patterns_anti_blind_spot_hidden_decision", "config_health_patterns_anti_pretool_default_decision", "config_health_patterns_anti_unclosed_quote_ignored_decision", "config_health_patterns_anti_placeholder_silent_decision", "config_health_patterns_anti_settings_unreadable_decision", "config_health_patterns_anti_block_on_monitor_decision", ]
 
 AREA_HOOKS = "hook_wiring"
 AREA_RULES = "rule_references"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def config_health_patterns_hook_wiring_decision(ok: bool) -> dict:
+    """Decide the hook_wiring decision.
+
+    Grounded in the config_health_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hook_wiring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hook_wiring": True, "reason": "Audit hook wiring against the files on disk"}
+    return {"hook_wiring": False, "reason": "the hook_wiring idiom is not satisfied"}
+def config_health_patterns_rule_references_decision(ok: bool) -> dict:
+    """Decide the rule_references decision.
+
+    Grounded in the config_health_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rule_references": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rule_references": True, "reason": "Check that every referenced rule file exists"}
+    return {"rule_references": False, "reason": "the rule_references idiom is not satisfied"}
+def config_health_patterns_guard_staleness_decision(ok: bool) -> dict:
+    """Decide the guard_staleness decision.
+
+    Grounded in the config_health_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"guard_staleness": bool, "reason": str}``.
+    """
+    if ok:
+        return {"guard_staleness": True, "reason": "Detect guard staleness from the health log"}
+    return {"guard_staleness": False, "reason": "the guard_staleness idiom is not satisfied"}
+def config_health_patterns_path_resolution_decision(ok: bool) -> dict:
+    """Decide the path_resolution decision.
+
+    Grounded in the config_health_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"path_resolution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"path_resolution": True, "reason": "Resolve hook paths across all audited roots"}
+    return {"path_resolution": False, "reason": "the path_resolution idiom is not satisfied"}
+def config_health_patterns_audit_output_decision(ok: bool) -> dict:
+    """Decide the audit_output decision.
+
+    Grounded in the config_health_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"audit_output": bool, "reason": str}``.
+    """
+    if ok:
+        return {"audit_output": True, "reason": "Report unaudited paths in the check output"}
+    return {"audit_output": False, "reason": "the audit_output idiom is not satisfied"}
+def config_health_patterns_drift_warning_decision(ok: bool) -> dict:
+    """Decide the drift_warning decision.
+
+    Grounded in the config_health_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"drift_warning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"drift_warning": True, "reason": "Warn on config drift without blocking"}
+    return {"drift_warning": False, "reason": "the drift_warning idiom is not satisfied"}
+def config_health_patterns_anti_blind_spot_hidden_decision(clean: bool) -> dict:
+    """Decide the config_health_patterns anti-blind_spot_hidden decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hide unaudited hook paths without reporting"}
+    return {"clean": False, "reason": "anti-pattern present: Hide unaudited hook paths without reporting"}
+def config_health_patterns_anti_pretool_default_decision(clean: bool) -> dict:
+    """Decide the config_health_patterns anti-pretool_default decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Wire per-tool monitoring as the default instead of opt-in"}
+    return {"clean": False, "reason": "anti-pattern present: Wire per-tool monitoring as the default instead of opt-in"}
+def config_health_patterns_anti_unclosed_quote_ignored_decision(clean: bool) -> dict:
+    """Decide the config_health_patterns anti-unclosed_quote_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignore hook commands with unclosed quotes"}
+    return {"clean": False, "reason": "anti-pattern present: Ignore hook commands with unclosed quotes"}
+def config_health_patterns_anti_placeholder_silent_decision(clean: bool) -> dict:
+    """Decide the config_health_patterns anti-placeholder_silent decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skip unresolvable placeholders silently without count"}
+    return {"clean": False, "reason": "anti-pattern present: Skip unresolvable placeholders silently without count"}
+def config_health_patterns_anti_settings_unreadable_decision(clean: bool) -> dict:
+    """Decide the config_health_patterns anti-settings_unreadable decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treat a malformed settings file as healthy"}
+    return {"clean": False, "reason": "anti-pattern present: Treat a malformed settings file as healthy"}
+def config_health_patterns_anti_block_on_monitor_decision(clean: bool) -> dict:
+    """Decide the config_health_patterns anti-block_on_monitor decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The monitor blocks instead of warning on config drift"}
+    return {"clean": False, "reason": "anti-pattern present: The monitor blocks instead of warning on config drift"}
 
 
 @dataclass(frozen=True)

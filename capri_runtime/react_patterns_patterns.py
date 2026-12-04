@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ReactPatternsReview", "review_react_patterns_code", "format_review",
-]
+"react_patterns_patterns_render_purity_decision", "react_patterns_patterns_hooks_discipline_decision", "react_patterns_patterns_state_location_decision", "react_patterns_patterns_rsc_boundaries_decision", "react_patterns_patterns_suspense_boundaries_decision", "react_patterns_patterns_form_actions_decision", "react_patterns_patterns_anti_derived_state_effect_decision", "react_patterns_patterns_anti_conditional_hooks_decision", "react_patterns_patterns_anti_premature_memoization_decision", "react_patterns_patterns_anti_client_import_server_decision", "react_patterns_patterns_anti_root_suspense_decision", "react_patterns_patterns_anti_uncontrolled_form_state_decision", ]
 
 AREA_RENDER = "render_purity"
 AREA_HOOKS = "hooks_discipline"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def react_patterns_patterns_render_purity_decision(ok: bool) -> dict:
+    """Decide the render_purity decision.
+
+    Grounded in the react_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"render_purity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"render_purity": True, "reason": "Derive values during render and keep render a pure function of props and state"}
+    return {"render_purity": False, "reason": "the render_purity idiom is not satisfied"}
+def react_patterns_patterns_hooks_discipline_decision(ok: bool) -> dict:
+    """Decide the hooks_discipline decision.
+
+    Grounded in the react_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hooks_discipline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hooks_discipline": True, "reason": "Call hooks at the top level clean up every subscription and memoize only when proven"}
+    return {"hooks_discipline": False, "reason": "the hooks_discipline idiom is not satisfied"}
+def react_patterns_patterns_state_location_decision(ok: bool) -> dict:
+    """Decide the state_location decision.
+
+    Grounded in the react_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"state_location": bool, "reason": str}``.
+    """
+    if ok:
+        return {"state_location": True, "reason": "Place state by the decision tree and resist context or stores until duplication appears"}
+    return {"state_location": False, "reason": "the state_location idiom is not satisfied"}
+def react_patterns_patterns_rsc_boundaries_decision(ok: bool) -> dict:
+    """Decide the rsc_boundaries decision.
+
+    Grounded in the react_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rsc_boundaries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rsc_boundaries": True, "reason": "Compose server and client components via children and pass serializable props"}
+    return {"rsc_boundaries": False, "reason": "the rsc_boundaries idiom is not satisfied"}
+def react_patterns_patterns_suspense_boundaries_decision(ok: bool) -> dict:
+    """Decide the suspense_boundaries decision.
+
+    Grounded in the react_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"suspense_boundaries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"suspense_boundaries": True, "reason": "Place Suspense close to the data and wrap with error boundaries"}
+    return {"suspense_boundaries": False, "reason": "the suspense_boundaries idiom is not satisfied"}
+def react_patterns_patterns_form_actions_decision(ok: bool) -> dict:
+    """Decide the form_actions decision.
+
+    Grounded in the react_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"form_actions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"form_actions": True, "reason": "Use React 19 form actions with useActionState for new forms"}
+    return {"form_actions": False, "reason": "the form_actions idiom is not satisfied"}
+def react_patterns_patterns_anti_derived_state_effect_decision(clean: bool) -> dict:
+    """Decide the react_patterns_patterns anti-derived_state_effect decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Derived state synced in useEffect"}
+    return {"clean": False, "reason": "anti-pattern present: Derived state synced in useEffect"}
+def react_patterns_patterns_anti_conditional_hooks_decision(clean: bool) -> dict:
+    """Decide the react_patterns_patterns anti-conditional_hooks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hooks called conditionally"}
+    return {"clean": False, "reason": "anti-pattern present: Hooks called conditionally"}
+def react_patterns_patterns_anti_premature_memoization_decision(clean: bool) -> dict:
+    """Decide the react_patterns_patterns anti-premature_memoization decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Premature memoization without profiling"}
+    return {"clean": False, "reason": "anti-pattern present: Premature memoization without profiling"}
+def react_patterns_patterns_anti_client_import_server_decision(clean: bool) -> dict:
+    """Decide the react_patterns_patterns anti-client_import_server decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Client component importing a server component"}
+    return {"clean": False, "reason": "anti-pattern present: Client component importing a server component"}
+def react_patterns_patterns_anti_root_suspense_decision(clean: bool) -> dict:
+    """Decide the react_patterns_patterns anti-root_suspense decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Suspense boundary at the route root"}
+    return {"clean": False, "reason": "anti-pattern present: Suspense boundary at the route root"}
+def react_patterns_patterns_anti_uncontrolled_form_state_decision(clean: bool) -> dict:
+    """Decide the react_patterns_patterns anti-uncontrolled_form_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Form state outside form actions"}
+    return {"clean": False, "reason": "anti-pattern present: Form state outside form actions"}
 
 
 @dataclass(frozen=True)

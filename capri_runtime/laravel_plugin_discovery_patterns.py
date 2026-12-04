@@ -15,7 +15,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "LaravelPluginDiscoveryReview", "review_laravel_plugin_discovery_code",
     "format_review",
-]
+"laravel_plugin_discovery_patterns_search_filters_decision", "laravel_plugin_discovery_patterns_package_evaluation_decision", "laravel_plugin_discovery_patterns_compatibility_check_decision", "laravel_plugin_discovery_patterns_health_assessment_decision", "laravel_plugin_discovery_patterns_vendor_review_decision", "laravel_plugin_discovery_patterns_selection_decision", "laravel_plugin_discovery_patterns_anti_health_unchecked_decision", "laravel_plugin_discovery_patterns_anti_compatibility_ignored_decision", "laravel_plugin_discovery_patterns_anti_vendor_risk_ignored_decision", "laravel_plugin_discovery_patterns_anti_stale_details_decision", "laravel_plugin_discovery_patterns_anti_generic_search_only_decision", "laravel_plugin_discovery_patterns_anti_details_skipped_decision", ]
 
 AREA_SEARCH = "search_filters"
 AREA_EVALUATION = "package_evaluation"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def laravel_plugin_discovery_patterns_search_filters_decision(ok: bool) -> dict:
+    """Decide the search_filters decision.
+
+    Grounded in the laravel_plugin_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"search_filters": bool, "reason": str}``.
+    """
+    if ok:
+        return {"search_filters": True, "reason": "Search with keyword and version filters instead of unfiltered browsing"}
+    return {"search_filters": False, "reason": "the search_filters idiom is not satisfied"}
+def laravel_plugin_discovery_patterns_package_evaluation_decision(ok: bool) -> dict:
+    """Decide the package_evaluation decision.
+
+    Grounded in the laravel_plugin_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"package_evaluation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"package_evaluation": True, "reason": "Pull package details before recommending anything"}
+    return {"package_evaluation": False, "reason": "the package_evaluation idiom is not satisfied"}
+def laravel_plugin_discovery_patterns_compatibility_check_decision(ok: bool) -> dict:
+    """Decide the compatibility_check decision.
+
+    Grounded in the laravel_plugin_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"compatibility_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"compatibility_check": True, "reason": "Verify Laravel and PHP compatibility against the project's versions"}
+    return {"compatibility_check": False, "reason": "the compatibility_check idiom is not satisfied"}
+def laravel_plugin_discovery_patterns_health_assessment_decision(ok: bool) -> dict:
+    """Decide the health_assessment decision.
+
+    Grounded in the laravel_plugin_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"health_assessment": bool, "reason": str}``.
+    """
+    if ok:
+        return {"health_assessment": True, "reason": "Check the health score and last-updated date for every candidate"}
+    return {"health_assessment": False, "reason": "the health_assessment idiom is not satisfied"}
+def laravel_plugin_discovery_patterns_vendor_review_decision(ok: bool) -> dict:
+    """Decide the vendor_review decision.
+
+    Grounded in the laravel_plugin_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"vendor_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"vendor_review": True, "reason": "Review vendor reputation and risk indicators before choosing"}
+    return {"vendor_review": False, "reason": "the vendor_review idiom is not satisfied"}
+def laravel_plugin_discovery_patterns_selection_decision(ok: bool) -> dict:
+    """Decide the selection decision.
+
+    Grounded in the laravel_plugin_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"selection": True, "reason": "Choose the healthy, compatible package that fits the feature"}
+    return {"selection": False, "reason": "the selection idiom is not satisfied"}
+def laravel_plugin_discovery_patterns_anti_health_unchecked_decision(clean: bool) -> dict:
+    """Decide the laravel_plugin_discovery_patterns anti-health_unchecked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Package health is not checked before choosing"}
+    return {"clean": False, "reason": "anti-pattern present: Package health is not checked before choosing"}
+def laravel_plugin_discovery_patterns_anti_compatibility_ignored_decision(clean: bool) -> dict:
+    """Decide the laravel_plugin_discovery_patterns anti-compatibility_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Laravel or PHP version compatibility is ignored"}
+    return {"clean": False, "reason": "anti-pattern present: Laravel or PHP version compatibility is ignored"}
+def laravel_plugin_discovery_patterns_anti_vendor_risk_ignored_decision(clean: bool) -> dict:
+    """Decide the laravel_plugin_discovery_patterns anti-vendor_risk_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Vendor reputation and risk indicators are not reviewed"}
+    return {"clean": False, "reason": "anti-pattern present: Vendor reputation and risk indicators are not reviewed"}
+def laravel_plugin_discovery_patterns_anti_stale_details_decision(clean: bool) -> dict:
+    """Decide the laravel_plugin_discovery_patterns anti-stale_details decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Package details, last-updated date, or version history are not checked"}
+    return {"clean": False, "reason": "anti-pattern present: Package details, last-updated date, or version history are not checked"}
+def laravel_plugin_discovery_patterns_anti_generic_search_only_decision(clean: bool) -> dict:
+    """Decide the laravel_plugin_discovery_patterns anti-generic_search_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Only an unfiltered generic search is used with no health or version filters"}
+    return {"clean": False, "reason": "anti-pattern present: Only an unfiltered generic search is used with no health or version filters"}
+def laravel_plugin_discovery_patterns_anti_details_skipped_decision(clean: bool) -> dict:
+    """Decide the laravel_plugin_discovery_patterns anti-details_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A package is chosen without pulling its details first"}
+    return {"clean": False, "reason": "anti-pattern present: A package is chosen without pulling its details first"}
 
 
 @dataclass(frozen=True)

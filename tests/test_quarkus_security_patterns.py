@@ -116,3 +116,115 @@ class TestReview:
         text = format_review(rv)
         assert "Quarkus Security Review" in text
         assert rv.area in text
+
+
+def test_quarkus_security_patterns_authentication_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_authentication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_authentication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_authorization_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_authorization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_authorization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_input_validation_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_input_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_input_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_sql_injection_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_sql_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_sql_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_secrets_cors_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_secrets_cors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_secrets_cors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_rate_limiting_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_rate_limiting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_rate_limiting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_anti_missing_validation_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_anti_missing_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_anti_missing_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_anti_string_concatenated_sql_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_anti_string_concatenated_sql_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_anti_string_concatenated_sql_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_anti_hardcoded_secrets_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_anti_hardcoded_secrets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_anti_hardcoded_secrets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_anti_cors_wildcard_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_anti_cors_wildcard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_anti_cors_wildcard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_anti_plaintext_password_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_anti_plaintext_password_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_anti_plaintext_password_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_anti_missing_role_check_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_anti_missing_role_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_anti_missing_role_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_anti_insecure_jwt_config_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_anti_insecure_jwt_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_anti_insecure_jwt_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_security_patterns_anti_logging_pii_decision():
+    import capri_runtime.quarkus_security_patterns as m
+    r1 = m.quarkus_security_patterns_anti_logging_pii_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_security_patterns_anti_logging_pii_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

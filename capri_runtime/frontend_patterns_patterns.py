@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FrontendPatternsReview", "review_frontend_patterns_code", "format_review",
-]
+"frontend_patterns_patterns_component_composition_decision", "frontend_patterns_patterns_state_management_decision", "frontend_patterns_patterns_data_fetching_decision", "frontend_patterns_patterns_performance_decision", "frontend_patterns_patterns_forms_validation_decision", "frontend_patterns_patterns_accessibility_decision", "frontend_patterns_patterns_anti_prop_drilling_decision", "frontend_patterns_patterns_anti_unnecessary_rerender_decision", "frontend_patterns_patterns_anti_client_fetch_heavy_decision", "frontend_patterns_patterns_anti_unvalidated_forms_decision", "frontend_patterns_patterns_anti_inline_styles_decision", "frontend_patterns_patterns_anti_a11y_missing_decision", ]
 
 AREA_COMPOSITION = "component_composition"
 AREA_STATE = "state_management"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def frontend_patterns_patterns_component_composition_decision(ok: bool) -> dict:
+    """Decide the component_composition decision.
+
+    Grounded in the frontend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"component_composition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"component_composition": True, "reason": "Use composition over inheritance with compound components"}
+    return {"component_composition": False, "reason": "the component_composition idiom is not satisfied"}
+def frontend_patterns_patterns_state_management_decision(ok: bool) -> dict:
+    """Decide the state_management decision.
+
+    Grounded in the frontend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"state_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"state_management": True, "reason": "Choose the right state management approach for the scope"}
+    return {"state_management": False, "reason": "the state_management idiom is not satisfied"}
+def frontend_patterns_patterns_data_fetching_decision(ok: bool) -> dict:
+    """Decide the data_fetching decision.
+
+    Grounded in the frontend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_fetching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_fetching": True, "reason": "Use SWR or React Query for data fetching and caching"}
+    return {"data_fetching": False, "reason": "the data_fetching idiom is not satisfied"}
+def frontend_patterns_patterns_performance_decision(ok: bool) -> dict:
+    """Decide the performance decision.
+
+    Grounded in the frontend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance": True, "reason": "Optimize with memoization, virtualization, and code splitting"}
+    return {"performance": False, "reason": "the performance idiom is not satisfied"}
+def frontend_patterns_patterns_forms_validation_decision(ok: bool) -> dict:
+    """Decide the forms_validation decision.
+
+    Grounded in the frontend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"forms_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"forms_validation": True, "reason": "Validate forms with Zod schemas and controlled inputs"}
+    return {"forms_validation": False, "reason": "the forms_validation idiom is not satisfied"}
+def frontend_patterns_patterns_accessibility_decision(ok: bool) -> dict:
+    """Decide the accessibility decision.
+
+    Grounded in the frontend_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"accessibility": bool, "reason": str}``.
+    """
+    if ok:
+        return {"accessibility": True, "reason": "Build accessible UI with semantic HTML and ARIA"}
+    return {"accessibility": False, "reason": "the accessibility idiom is not satisfied"}
+def frontend_patterns_patterns_anti_prop_drilling_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns_patterns anti-prop_drilling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pass props through many levels instead of context"}
+    return {"clean": False, "reason": "anti-pattern present: Pass props through many levels instead of context"}
+def frontend_patterns_patterns_anti_unnecessary_rerender_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns_patterns anti-unnecessary_rerender decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing memoization causing unnecessary rerenders"}
+    return {"clean": False, "reason": "anti-pattern present: Missing memoization causing unnecessary rerenders"}
+def frontend_patterns_patterns_anti_client_fetch_heavy_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns_patterns anti-client_fetch_heavy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fetch on client when server components work"}
+    return {"clean": False, "reason": "anti-pattern present: Fetch on client when server components work"}
+def frontend_patterns_patterns_anti_unvalidated_forms_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns_patterns anti-unvalidated_forms decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Forms without schema validation"}
+    return {"clean": False, "reason": "anti-pattern present: Forms without schema validation"}
+def frontend_patterns_patterns_anti_inline_styles_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns_patterns anti-inline_styles decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Inline styles instead of CSS modules"}
+    return {"clean": False, "reason": "anti-pattern present: Inline styles instead of CSS modules"}
+def frontend_patterns_patterns_anti_a11y_missing_decision(clean: bool) -> dict:
+    """Decide the frontend_patterns_patterns anti-a11y_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing accessibility attributes"}
+    return {"clean": False, "reason": "anti-pattern present: Missing accessibility attributes"}
 
 
 @dataclass(frozen=True)

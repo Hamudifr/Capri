@@ -110,3 +110,107 @@ def test_format_review_with_anti_patterns():
     review = review_team_builder_code("select more than five agents and no limit")
     text = format_review(review)
     assert "over_five" in text
+
+
+def test_team_builder_patterns_dynamic_discovery_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_dynamic_discovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_dynamic_discovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_domain_grouping_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_domain_grouping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_domain_grouping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_selection_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_parallel_dispatch_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_parallel_dispatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_parallel_dispatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_synthesis_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_synthesis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_synthesis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_rules_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_anti_hardcoded_list_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_anti_hardcoded_list_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_anti_hardcoded_list_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_anti_over_five_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_anti_over_five_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_anti_over_five_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_anti_sequential_dispatch_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_anti_sequential_dispatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_anti_sequential_dispatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_anti_no_one_agent_synthesis_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_anti_no_one_agent_synthesis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_anti_no_one_agent_synthesis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_anti_teamcreate_misuse_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_anti_teamcreate_misuse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_anti_teamcreate_misuse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_anti_no_failure_note_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_anti_no_failure_note_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_anti_no_failure_note_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_builder_patterns_anti_static_domain_guess_decision():
+    import capri_runtime.team_builder_patterns as m
+    r1 = m.team_builder_patterns_anti_static_domain_guess_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_builder_patterns_anti_static_domain_guess_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

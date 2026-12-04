@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['hydration mismatches between server and client output', 'heavy components loaded eagerly without lazy loading', 'data fetched unsafely causing ssr issues', 'client-only code executed during server-side rendering', 'route rules not configured for proxy or redirects', 'bundle unoptimized without code splitting or lazy loading'])
     review = m.review_nuxt4_patterns_code(code)
     assert set(review.anti_patterns) == {'missing_lazy', 'missing_route_rules', 'no_bundle_opt', 'client_only_ssr', 'unsafe_fetch', 'hydration_mismatch'}
+
+
+def test_nuxt4_patterns_patterns_hydration_safety_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_hydration_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_hydration_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_performance_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_route_rules_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_route_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_route_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_lazy_loading_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_lazy_loading_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_lazy_loading_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_data_fetching_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_data_fetching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_data_fetching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_ssr_safety_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_ssr_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_ssr_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_anti_hydration_mismatch_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_anti_hydration_mismatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_anti_hydration_mismatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_anti_missing_lazy_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_anti_missing_lazy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_anti_missing_lazy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_anti_unsafe_fetch_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_anti_unsafe_fetch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_anti_unsafe_fetch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_anti_client_only_ssr_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_anti_client_only_ssr_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_anti_client_only_ssr_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_anti_missing_route_rules_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_anti_missing_route_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_anti_missing_route_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_patterns_anti_no_bundle_opt_decision():
+    import capri_runtime.nuxt4_patterns_patterns as m
+    r1 = m.nuxt4_patterns_patterns_anti_no_bundle_opt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_patterns_anti_no_bundle_opt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -110,3 +110,107 @@ def test_format_review_with_anti_patterns():
     review = review_devfleet_code("mission completes with no report")
     text = format_review(review)
     assert "missing_reports" in text
+
+
+def test_devfleet_patterns_plan_approval_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_plan_approval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_plan_approval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_mission_dag_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_mission_dag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_mission_dag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_dispatch_chain_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_dispatch_chain_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_dispatch_chain_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_worktree_isolation_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_worktree_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_worktree_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_monitoring_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_monitoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_monitoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_structured_reports_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_structured_reports_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_structured_reports_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_anti_dispatch_no_plan_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_anti_dispatch_no_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_anti_dispatch_no_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_anti_circular_dag_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_anti_circular_dag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_anti_circular_dag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_anti_no_worktree_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_anti_no_worktree_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_anti_no_worktree_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_anti_missing_reports_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_anti_missing_reports_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_anti_missing_reports_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_anti_blocking_wait_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_anti_blocking_wait_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_anti_blocking_wait_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_anti_draft_missions_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_anti_draft_missions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_anti_draft_missions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_devfleet_patterns_anti_untrusted_mcp_decision():
+    import capri_runtime.devfleet_patterns as m
+    r1 = m.devfleet_patterns_anti_untrusted_mcp_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.devfleet_patterns_anti_untrusted_mcp_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

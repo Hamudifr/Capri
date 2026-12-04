@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Remotion Video Creation Review' in text
     assert review.area in text
     assert 'unread_rules' in text
+
+
+def test_remotion_video_creation_patterns_rule_lookup_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_rule_lookup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_rule_lookup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_composition_setup_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_composition_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_composition_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_animation_timing_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_animation_timing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_animation_timing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_media_handling_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_media_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_media_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_captions_charts_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_captions_charts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_captions_charts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_x_3d_advanced_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_x_3d_advanced_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_x_3d_advanced_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_anti_unread_rules_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_anti_unread_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_anti_unread_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_anti_manual_timing_guesses_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_anti_manual_timing_guesses_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_anti_manual_timing_guesses_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_anti_unencoded_assets_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_anti_unencoded_assets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_anti_unencoded_assets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_anti_caption_overflow_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_anti_caption_overflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_anti_caption_overflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_anti_unsupported_media_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_anti_unsupported_media_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_anti_unsupported_media_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remotion_video_creation_patterns_anti_missing_font_handling_decision():
+    import capri_runtime.remotion_video_creation_patterns as m
+    r1 = m.remotion_video_creation_patterns_anti_missing_font_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remotion_video_creation_patterns_anti_missing_font_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

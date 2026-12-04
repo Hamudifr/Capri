@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PostgresPatternsReview", "review_postgres_patterns_code", "format_review",
-]
+"postgres_patterns_patterns_indexing_strategy_decision", "postgres_patterns_patterns_query_optimization_decision", "postgres_patterns_patterns_schema_design_decision", "postgres_patterns_patterns_row_security_decision", "postgres_patterns_patterns_connection_pooling_decision", "postgres_patterns_patterns_migration_config_decision", "postgres_patterns_patterns_anti_missing_index_decision", "postgres_patterns_patterns_anti_offset_pagination_decision", "postgres_patterns_patterns_anti_wrong_data_type_decision", "postgres_patterns_patterns_anti_rls_bypass_decision", "postgres_patterns_patterns_anti_pool_overload_decision", "postgres_patterns_patterns_anti_unversioned_migration_decision", ]
 
 AREA_INDEXING = "indexing_strategy"
 AREA_QUERY = "query_optimization"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def postgres_patterns_patterns_indexing_strategy_decision(ok: bool) -> dict:
+    """Decide the indexing_strategy decision.
+
+    Grounded in the postgres_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"indexing_strategy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"indexing_strategy": True, "reason": "Choose index types from the query pattern cheat sheet and order composite index columns equality first"}
+    return {"indexing_strategy": False, "reason": "the indexing_strategy idiom is not satisfied"}
+def postgres_patterns_patterns_query_optimization_decision(ok: bool) -> dict:
+    """Decide the query_optimization decision.
+
+    Grounded in the postgres_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"query_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"query_optimization": True, "reason": "Analyze execution plans with pg_stat_statements and use cursor pagination over OFFSET"}
+    return {"query_optimization": False, "reason": "the query_optimization idiom is not satisfied"}
+def postgres_patterns_patterns_schema_design_decision(ok: bool) -> dict:
+    """Decide the schema_design decision.
+
+    Grounded in the postgres_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"schema_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"schema_design": True, "reason": "Pick correct data types such as bigint text timestamptz and numeric and declare constraints explicitly"}
+    return {"schema_design": False, "reason": "the schema_design idiom is not satisfied"}
+def postgres_patterns_patterns_row_security_decision(ok: bool) -> dict:
+    """Decide the row_security decision.
+
+    Grounded in the postgres_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"row_security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"row_security": True, "reason": "Revoke schema privileges from public and enforce row level security with wrapped auth policies"}
+    return {"row_security": False, "reason": "the row_security idiom is not satisfied"}
+def postgres_patterns_patterns_connection_pooling_decision(ok: bool) -> dict:
+    """Decide the connection_pooling decision.
+
+    Grounded in the postgres_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"connection_pooling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"connection_pooling": True, "reason": "Size the connection pool for available memory and set idle and statement timeouts"}
+    return {"connection_pooling": False, "reason": "the connection_pooling idiom is not satisfied"}
+def postgres_patterns_patterns_migration_config_decision(ok: bool) -> dict:
+    """Decide the migration_config decision.
+
+    Grounded in the postgres_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"migration_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"migration_config": True, "reason": "Apply versioned migrations in CI and reload configuration after changes"}
+    return {"migration_config": False, "reason": "the migration_config idiom is not satisfied"}
+def postgres_patterns_patterns_anti_missing_index_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns_patterns anti-missing_index decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing index on queried columns"}
+    return {"clean": False, "reason": "anti-pattern present: Missing index on queried columns"}
+def postgres_patterns_patterns_anti_offset_pagination_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns_patterns anti-offset_pagination decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: OFFSET pagination on large tables"}
+    return {"clean": False, "reason": "anti-pattern present: OFFSET pagination on large tables"}
+def postgres_patterns_patterns_anti_wrong_data_type_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns_patterns anti-wrong_data_type decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Wrong data types for columns"}
+    return {"clean": False, "reason": "anti-pattern present: Wrong data types for columns"}
+def postgres_patterns_patterns_anti_rls_bypass_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns_patterns anti-rls_bypass decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Row level security bypass"}
+    return {"clean": False, "reason": "anti-pattern present: Row level security bypass"}
+def postgres_patterns_patterns_anti_pool_overload_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns_patterns anti-pool_overload decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unbounded connection pool"}
+    return {"clean": False, "reason": "anti-pattern present: Unbounded connection pool"}
+def postgres_patterns_patterns_anti_unversioned_migration_decision(clean: bool) -> dict:
+    """Decide the postgres_patterns_patterns anti-unversioned_migration decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Schema changes without versioned migrations"}
+    return {"clean": False, "reason": "anti-pattern present: Schema changes without versioned migrations"}
 
 
 @dataclass(frozen=True)

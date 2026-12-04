@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BlueprintReview", "review_blueprint_code", "format_review",
-]
+"blueprint_patterns_scope_selection_decision", "blueprint_patterns_step_breakdown_decision", "blueprint_patterns_context_briefs_decision", "blueprint_patterns_dependency_graph_decision", "blueprint_patterns_review_gate_decision", "blueprint_patterns_mutation_protocol_decision", "blueprint_patterns_anti_single_pr_scope_decision", "blueprint_patterns_anti_no_context_brief_decision", "blueprint_patterns_anti_no_review_gate_decision", "blueprint_patterns_anti_no_dependency_graph_decision", "blueprint_patterns_anti_no_rollback_plan_decision", "blueprint_patterns_anti_no_mutation_protocol_decision", ]
 
 AREA_SCOPE = "scope_selection"
 AREA_STEPS = "step_breakdown"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def blueprint_patterns_scope_selection_decision(ok: bool) -> dict:
+    """Decide the scope_selection decision.
+
+    Grounded in the blueprint_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope_selection": True, "reason": "Confirm the objective spans multiple PRs before planning"}
+    return {"scope_selection": False, "reason": "the scope_selection idiom is not satisfied"}
+def blueprint_patterns_step_breakdown_decision(ok: bool) -> dict:
+    """Decide the step_breakdown decision.
+
+    Grounded in the blueprint_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"step_breakdown": bool, "reason": str}``.
+    """
+    if ok:
+        return {"step_breakdown": True, "reason": "Break the objective into one-PR-sized steps with exit criteria"}
+    return {"step_breakdown": False, "reason": "the step_breakdown idiom is not satisfied"}
+def blueprint_patterns_context_briefs_decision(ok: bool) -> dict:
+    """Decide the context_briefs decision.
+
+    Grounded in the blueprint_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"context_briefs": bool, "reason": str}``.
+    """
+    if ok:
+        return {"context_briefs": True, "reason": "Give every step a self-contained context brief"}
+    return {"context_briefs": False, "reason": "the context_briefs idiom is not satisfied"}
+def blueprint_patterns_dependency_graph_decision(ok: bool) -> dict:
+    """Decide the dependency_graph decision.
+
+    Grounded in the blueprint_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_graph": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_graph": True, "reason": "Model dependencies and parallel steps explicitly"}
+    return {"dependency_graph": False, "reason": "the dependency_graph idiom is not satisfied"}
+def blueprint_patterns_review_gate_decision(ok: bool) -> dict:
+    """Decide the review_gate decision.
+
+    Grounded in the blueprint_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"review_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"review_gate": True, "reason": "Run an adversarial review gate before finalizing the plan"}
+    return {"review_gate": False, "reason": "the review_gate idiom is not satisfied"}
+def blueprint_patterns_mutation_protocol_decision(ok: bool) -> dict:
+    """Decide the mutation_protocol decision.
+
+    Grounded in the blueprint_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mutation_protocol": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mutation_protocol": True, "reason": "Mutate plans through a formal protocol with an audit trail"}
+    return {"mutation_protocol": False, "reason": "the mutation_protocol idiom is not satisfied"}
+def blueprint_patterns_anti_single_pr_scope_decision(clean: bool) -> dict:
+    """Decide the blueprint_patterns anti-single_pr_scope decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using blueprint for a task completable in a single PR"}
+    return {"clean": False, "reason": "anti-pattern present: Using blueprint for a task completable in a single PR"}
+def blueprint_patterns_anti_no_context_brief_decision(clean: bool) -> dict:
+    """Decide the blueprint_patterns anti-no_context_brief decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Producing steps without self-contained context briefs"}
+    return {"clean": False, "reason": "anti-pattern present: Producing steps without self-contained context briefs"}
+def blueprint_patterns_anti_no_review_gate_decision(clean: bool) -> dict:
+    """Decide the blueprint_patterns anti-no_review_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Finalizing a plan without the adversarial review gate"}
+    return {"clean": False, "reason": "anti-pattern present: Finalizing a plan without the adversarial review gate"}
+def blueprint_patterns_anti_no_dependency_graph_decision(clean: bool) -> dict:
+    """Decide the blueprint_patterns anti-no_dependency_graph decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting the dependency graph and parallel step detection"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting the dependency graph and parallel step detection"}
+def blueprint_patterns_anti_no_rollback_plan_decision(clean: bool) -> dict:
+    """Decide the blueprint_patterns anti-no_rollback_plan decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Assigning steps without a rollback strategy"}
+    return {"clean": False, "reason": "anti-pattern present: Assigning steps without a rollback strategy"}
+def blueprint_patterns_anti_no_mutation_protocol_decision(clean: bool) -> dict:
+    """Decide the blueprint_patterns anti-no_mutation_protocol decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mutating the plan without a formal protocol and audit trail"}
+    return {"clean": False, "reason": "anti-pattern present: Mutating the plan without a formal protocol and audit trail"}
 
 
 @dataclass(frozen=True)

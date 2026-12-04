@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['dependencies injected via fields instead of constructor injection', 'writes to the database performed without transactional boundaries', 'events created with null or blank payloads', 'log context scope left open across unrelated operations', 'async message publishing performed without event tracking', 'configuration values hardcoded instead of profile-driven yaml'])
     review = m.review_quarkus_patterns_code(code)
     assert set(review.anti_patterns) == {'config_hardcoded', 'field_injection', 'log_context_leak', 'missing_transaction', 'async_fire_and_forget', 'event_payload_null'}
+
+
+def test_quarkus_patterns_patterns_service_layer_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_service_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_service_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_cdi_injection_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_cdi_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_cdi_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_panache_data_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_panache_data_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_panache_data_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_event_tracking_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_event_tracking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_event_tracking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_profile_config_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_profile_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_profile_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_native_async_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_native_async_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_native_async_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_anti_field_injection_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_anti_field_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_anti_field_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_anti_missing_transaction_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_anti_missing_transaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_anti_missing_transaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_anti_event_payload_null_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_anti_event_payload_null_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_anti_event_payload_null_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_anti_log_context_leak_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_anti_log_context_leak_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_anti_log_context_leak_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_anti_async_fire_and_forget_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_anti_async_fire_and_forget_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_anti_async_fire_and_forget_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_patterns_patterns_anti_config_hardcoded_decision():
+    import capri_runtime.quarkus_patterns_patterns as m
+    r1 = m.quarkus_patterns_patterns_anti_config_hardcoded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_patterns_patterns_anti_config_hardcoded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

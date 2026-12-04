@@ -227,3 +227,99 @@ def test_format_review_no_anti():
     review = m.SpecKitReview(area=m.AREA_TASKS, anti_patterns=(), idiom=m.IDIOMS[m.AREA_TASKS])
     out = m.format_review(review)
     assert "anti-patterns: none" in out
+
+
+def test_spec_kit_patterns_spec_first_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_spec_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_spec_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_clarification_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_clarification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_clarification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_constitution_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_constitution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_constitution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_checklist_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_checklist_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_checklist_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_tasks_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_tasks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_tasks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_traceability_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_traceability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_traceability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_anti_code_first_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_anti_code_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_anti_code_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_anti_guessed_assumption_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_anti_guessed_assumption_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_anti_guessed_assumption_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_anti_gate_skipped_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_anti_gate_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_anti_gate_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_anti_checklist_skipped_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_anti_checklist_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_anti_checklist_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_anti_task_serialized_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_anti_task_serialized_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_anti_task_serialized_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_spec_kit_patterns_anti_traceability_broken_decision():
+    import capri_runtime.spec_kit_patterns as m
+    r1 = m.spec_kit_patterns_anti_traceability_broken_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.spec_kit_patterns_anti_traceability_broken_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

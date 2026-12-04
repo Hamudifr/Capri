@@ -28,7 +28,7 @@ __all__ = [
     "AREA_SCHEDULE", "AREA_STATE", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AgenticOsReview", "review_agentic_os_code", "format_review",
-]
+"agentic_os_patterns_kernel_decision", "agentic_os_patterns_specialist_agents_decision", "agentic_os_patterns_slash_commands_decision", "agentic_os_patterns_file_memory_decision", "agentic_os_patterns_scheduled_automation_decision", "agentic_os_patterns_state_management_decision", "agentic_os_patterns_anti_non_declarative_kernel_decision", "agentic_os_patterns_anti_no_routing_rules_decision", "agentic_os_patterns_anti_missing_agent_registry_decision", "agentic_os_patterns_anti_db_memory_decision", "agentic_os_patterns_anti_inline_long_docs_decision", "agentic_os_patterns_anti_no_slash_commands_decision", "agentic_os_patterns_anti_state_not_tracked_decision", ]
 
 AREA_KERNEL = "kernel"
 AREA_AGENTS = "specialist_agents"
@@ -144,6 +144,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def agentic_os_patterns_kernel_decision(ok: bool) -> dict:
+    """Decide the kernel decision.
+
+    Grounded in the agentic_os_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"kernel": bool, "reason": str}``.
+    """
+    if ok:
+        return {"kernel": True, "reason": "Small declarative kernel with markdown routing tables, not code"}
+    return {"kernel": False, "reason": "the kernel idiom is not satisfied"}
+def agentic_os_patterns_specialist_agents_decision(ok: bool) -> dict:
+    """Decide the specialist_agents decision.
+
+    Grounded in the agentic_os_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"specialist_agents": bool, "reason": str}``.
+    """
+    if ok:
+        return {"specialist_agents": True, "reason": "Each specialist is a standalone markdown file with scoped memory"}
+    return {"specialist_agents": False, "reason": "the specialist_agents idiom is not satisfied"}
+def agentic_os_patterns_slash_commands_decision(ok: bool) -> dict:
+    """Decide the slash_commands decision.
+
+    Grounded in the agentic_os_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"slash_commands": bool, "reason": str}``.
+    """
+    if ok:
+        return {"slash_commands": True, "reason": "Slash commands as markdown files in .claude/commands/"}
+    return {"slash_commands": False, "reason": "the slash_commands idiom is not satisfied"}
+def agentic_os_patterns_file_memory_decision(ok: bool) -> dict:
+    """Decide the file_memory decision.
+
+    Grounded in the agentic_os_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"file_memory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"file_memory": True, "reason": "JSON/markdown files in data/ are the database"}
+    return {"file_memory": False, "reason": "the file_memory idiom is not satisfied"}
+def agentic_os_patterns_scheduled_automation_decision(ok: bool) -> dict:
+    """Decide the scheduled_automation decision.
+
+    Grounded in the agentic_os_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scheduled_automation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scheduled_automation": True, "reason": "External cron/LaunchAgent, not the built-in session cron"}
+    return {"scheduled_automation": False, "reason": "the scheduled_automation idiom is not satisfied"}
+def agentic_os_patterns_state_management_decision(ok: bool) -> dict:
+    """Decide the state_management decision.
+
+    Grounded in the agentic_os_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"state_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"state_management": True, "reason": "Append-only logs and ADR-style decision records"}
+    return {"state_management": False, "reason": "the state_management idiom is not satisfied"}
+def agentic_os_patterns_anti_non_declarative_kernel_decision(clean: bool) -> dict:
+    """Decide the agentic_os_patterns anti-non_declarative_kernel decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Kernel implemented as code instead of declarative markdown"}
+    return {"clean": False, "reason": "anti-pattern present: Kernel implemented as code instead of declarative markdown"}
+def agentic_os_patterns_anti_no_routing_rules_decision(clean: bool) -> dict:
+    """Decide the agentic_os_patterns anti-no_routing_rules decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No routing rules matching intent to agents"}
+    return {"clean": False, "reason": "anti-pattern present: No routing rules matching intent to agents"}
+def agentic_os_patterns_anti_missing_agent_registry_decision(clean: bool) -> dict:
+    """Decide the agentic_os_patterns anti-missing_agent_registry decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No agent registry with roles and triggers"}
+    return {"clean": False, "reason": "anti-pattern present: No agent registry with roles and triggers"}
+def agentic_os_patterns_anti_db_memory_decision(clean: bool) -> dict:
+    """Decide the agentic_os_patterns anti-db_memory decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Memory/state backed by an external DB instead of files"}
+    return {"clean": False, "reason": "anti-pattern present: Memory/state backed by an external DB instead of files"}
+def agentic_os_patterns_anti_inline_long_docs_decision(clean: bool) -> dict:
+    """Decide the agentic_os_patterns anti-inline_long_docs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Long guidance inlined instead of file references"}
+    return {"clean": False, "reason": "anti-pattern present: Long guidance inlined instead of file references"}
+def agentic_os_patterns_anti_no_slash_commands_decision(clean: bool) -> dict:
+    """Decide the agentic_os_patterns anti-no_slash_commands decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No slash commands for reusable workflows"}
+    return {"clean": False, "reason": "anti-pattern present: No slash commands for reusable workflows"}
+def agentic_os_patterns_anti_state_not_tracked_decision(clean: bool) -> dict:
+    """Decide the agentic_os_patterns anti-state_not_tracked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: State not git-tracked or append-only"}
+    return {"clean": False, "reason": "anti-pattern present: State not git-tracked or append-only"}
 
 
 @dataclass(frozen=True)

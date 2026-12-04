@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BenchmarkMethodologyReview", "review_benchmark_methodology_code",
     "format_review",
-]
+"benchmark_methodology_patterns_nine_dimensions_decision", "benchmark_methodology_patterns_scoring_rubric_decision", "benchmark_methodology_patterns_tension_axes_decision", "benchmark_methodology_patterns_data_collection_decision", "benchmark_methodology_patterns_bias_controls_decision", "benchmark_methodology_patterns_profile_card_decision", "benchmark_methodology_patterns_anti_composite_score_decision", "benchmark_methodology_patterns_anti_asserted_not_proven_decision", "benchmark_methodology_patterns_anti_aesthetic_bias_decision", "benchmark_methodology_patterns_anti_recency_bias_decision", "benchmark_methodology_patterns_anti_no_calibration_decision", "benchmark_methodology_patterns_anti_no_tension_plot_decision", "benchmark_methodology_patterns_anti_missing_evidence_decision", ]
 
 AREA_DIMENSIONS = "nine_dimensions"
 AREA_RUBRIC = "scoring_rubric"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def benchmark_methodology_patterns_nine_dimensions_decision(ok: bool) -> dict:
+    """Decide the nine_dimensions decision.
+
+    Grounded in the benchmark_methodology_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"nine_dimensions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"nine_dimensions": True, "reason": "Score each competitor on the same nine weighted dimensions"}
+    return {"nine_dimensions": False, "reason": "the nine_dimensions idiom is not satisfied"}
+def benchmark_methodology_patterns_scoring_rubric_decision(ok: bool) -> dict:
+    """Decide the scoring_rubric decision.
+
+    Grounded in the benchmark_methodology_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scoring_rubric": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scoring_rubric": True, "reason": "Anchor every score to observable evidence; keep level meaning constant"}
+    return {"scoring_rubric": False, "reason": "the scoring_rubric idiom is not satisfied"}
+def benchmark_methodology_patterns_tension_axes_decision(ok: bool) -> dict:
+    """Decide the tension_axes decision.
+
+    Grounded in the benchmark_methodology_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tension_axes": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tension_axes": True, "reason": "Score both tension poles separately; plot the 2x2, never average"}
+    return {"tension_axes": False, "reason": "the tension_axes idiom is not satisfied"}
+def benchmark_methodology_patterns_data_collection_decision(ok: bool) -> dict:
+    """Decide the data_collection decision.
+
+    Grounded in the benchmark_methodology_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_collection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_collection": True, "reason": "Collect cheapest signal first; record score, justification, and source"}
+    return {"data_collection": False, "reason": "the data_collection idiom is not satisfied"}
+def benchmark_methodology_patterns_bias_controls_decision(ok: bool) -> dict:
+    """Decide the bias_controls decision.
+
+    Grounded in the benchmark_methodology_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bias_controls": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bias_controls": True, "reason": "Report dimensions separately; downgrade uncorroborated assertions; calibrate"}
+    return {"bias_controls": False, "reason": "the bias_controls idiom is not satisfied"}
+def benchmark_methodology_patterns_profile_card_decision(ok: bool) -> dict:
+    """Decide the profile_card decision.
+
+    Grounded in the benchmark_methodology_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"profile_card": bool, "reason": str}``.
+    """
+    if ok:
+        return {"profile_card": True, "reason": "Produce one profile card per competitor with dimension scores"}
+    return {"profile_card": False, "reason": "the profile_card idiom is not satisfied"}
+def benchmark_methodology_patterns_anti_composite_score_decision(clean: bool) -> dict:
+    """Decide the benchmark_methodology_patterns anti-composite_score decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A single weighted composite hides the asymmetry that matters"}
+    return {"clean": False, "reason": "anti-pattern present: A single weighted composite hides the asymmetry that matters"}
+def benchmark_methodology_patterns_anti_asserted_not_proven_decision(clean: bool) -> dict:
+    """Decide the benchmark_methodology_patterns anti-asserted_not_proven decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Credibility scored on self-reported claims without corroboration"}
+    return {"clean": False, "reason": "anti-pattern present: Credibility scored on self-reported claims without corroboration"}
+def benchmark_methodology_patterns_anti_aesthetic_bias_decision(clean: bool) -> dict:
+    """Decide the benchmark_methodology_patterns anti-aesthetic_bias decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Craft and credibility not scored independently"}
+    return {"clean": False, "reason": "anti-pattern present: Craft and credibility not scored independently"}
+def benchmark_methodology_patterns_anti_recency_bias_decision(clean: bool) -> dict:
+    """Decide the benchmark_methodology_patterns anti-recency_bias decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Showpiece work scored without verifying commercial depth"}
+    return {"clean": False, "reason": "anti-pattern present: Showpiece work scored without verifying commercial depth"}
+def benchmark_methodology_patterns_anti_no_calibration_decision(clean: bool) -> dict:
+    """Decide the benchmark_methodology_patterns anti-no_calibration decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scores not calibrated side-by-side across the set"}
+    return {"clean": False, "reason": "anti-pattern present: Scores not calibrated side-by-side across the set"}
+def benchmark_methodology_patterns_anti_no_tension_plot_decision(clean: bool) -> dict:
+    """Decide the benchmark_methodology_patterns anti-no_tension_plot decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tension axes not plotted on a 2x2"}
+    return {"clean": False, "reason": "anti-pattern present: Tension axes not plotted on a 2x2"}
+def benchmark_methodology_patterns_anti_missing_evidence_decision(clean: bool) -> dict:
+    """Decide the benchmark_methodology_patterns anti-missing_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scores without a source/justification recorded"}
+    return {"clean": False, "reason": "anti-pattern present: Scores without a source/justification recorded"}
 
 
 @dataclass(frozen=True)

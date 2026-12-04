@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CodebaseOnboardingReview", "review_codebase_onboarding_code",
     "format_review",
-]
+"codebase_onboarding_patterns_reconnaissance_decision", "codebase_onboarding_patterns_architecture_mapping_decision", "codebase_onboarding_patterns_convention_detection_decision", "codebase_onboarding_patterns_onboarding_guide_decision", "codebase_onboarding_patterns_starter_claude_md_decision", "codebase_onboarding_patterns_request_lifecycle_decision", "codebase_onboarding_patterns_anti_read_everything_decision", "codebase_onboarding_patterns_anti_guessed_stack_decision", "codebase_onboarding_patterns_anti_replaced_claude_md_decision", "codebase_onboarding_patterns_anti_verbose_guide_decision", "codebase_onboarding_patterns_anti_listing_all_deps_decision", "codebase_onboarding_patterns_anti_obvious_dirs_decision", "codebase_onboarding_patterns_anti_readme_copy_decision", "codebase_onboarding_patterns_anti_unverified_convention_decision", "codebase_onboarding_patterns_anti_no_artifact_decision", ]
 
 AREA_RECON = "reconnaissance"
 AREA_ARCH = "architecture_mapping"
@@ -162,6 +162,200 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def codebase_onboarding_patterns_reconnaissance_decision(ok: bool) -> dict:
+    """Decide the reconnaissance decision.
+
+    Grounded in the codebase_onboarding_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reconnaissance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reconnaissance": True, "reason": "Use glob/grep reconnaissance in parallel; read selectively"}
+    return {"reconnaissance": False, "reason": "the reconnaissance idiom is not satisfied"}
+def codebase_onboarding_patterns_architecture_mapping_decision(ok: bool) -> dict:
+    """Decide the architecture_mapping decision.
+
+    Grounded in the codebase_onboarding_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"architecture_mapping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"architecture_mapping": True, "reason": "Map stack, pattern, directories, and one request's data flow"}
+    return {"architecture_mapping": False, "reason": "the architecture_mapping idiom is not satisfied"}
+def codebase_onboarding_patterns_convention_detection_decision(ok: bool) -> dict:
+    """Decide the convention_detection decision.
+
+    Grounded in the codebase_onboarding_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"convention_detection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"convention_detection": True, "reason": "Detect conventions from actual files and git history"}
+    return {"convention_detection": False, "reason": "the convention_detection idiom is not satisfied"}
+def codebase_onboarding_patterns_onboarding_guide_decision(ok: bool) -> dict:
+    """Decide the onboarding_guide decision.
+
+    Grounded in the codebase_onboarding_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"onboarding_guide": bool, "reason": str}``.
+    """
+    if ok:
+        return {"onboarding_guide": True, "reason": "Produce a scannable guide with stack, map, lifecycle, tasks"}
+    return {"onboarding_guide": False, "reason": "the onboarding_guide idiom is not satisfied"}
+def codebase_onboarding_patterns_starter_claude_md_decision(ok: bool) -> dict:
+    """Decide the starter_claude_md decision.
+
+    Grounded in the codebase_onboarding_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"starter_claude_md": bool, "reason": str}``.
+    """
+    if ok:
+        return {"starter_claude_md": True, "reason": "Enhance an existing CLAUDE.md; call out what was added"}
+    return {"starter_claude_md": False, "reason": "the starter_claude_md idiom is not satisfied"}
+def codebase_onboarding_patterns_request_lifecycle_decision(ok: bool) -> dict:
+    """Decide the request_lifecycle decision.
+
+    Grounded in the codebase_onboarding_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"request_lifecycle": bool, "reason": str}``.
+    """
+    if ok:
+        return {"request_lifecycle": True, "reason": "Trace one request end-to-end and document its lifecycle"}
+    return {"request_lifecycle": False, "reason": "the request_lifecycle idiom is not satisfied"}
+def codebase_onboarding_patterns_anti_read_everything_decision(clean: bool) -> dict:
+    """Decide the codebase_onboarding_patterns anti-read_everything decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Reading every file instead of glob/grep reconnaissance"}
+    return {"clean": False, "reason": "anti-pattern present: Reading every file instead of glob/grep reconnaissance"}
+def codebase_onboarding_patterns_anti_guessed_stack_decision(clean: bool) -> dict:
+    """Decide the codebase_onboarding_patterns anti-guessed_stack decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Stack guessed instead of verified against the code"}
+    return {"clean": False, "reason": "anti-pattern present: Stack guessed instead of verified against the code"}
+def codebase_onboarding_patterns_anti_replaced_claude_md_decision(clean: bool) -> dict:
+    """Decide the codebase_onboarding_patterns anti-replaced_claude_md decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Replacing an existing CLAUDE.md instead of enhancing"}
+    return {"clean": False, "reason": "anti-pattern present: Replacing an existing CLAUDE.md instead of enhancing"}
+def codebase_onboarding_patterns_anti_verbose_guide_decision(clean: bool) -> dict:
+    """Decide the codebase_onboarding_patterns anti-verbose_guide decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Onboarding guide too long to scan"}
+    return {"clean": False, "reason": "anti-pattern present: Onboarding guide too long to scan"}
+def codebase_onboarding_patterns_anti_listing_all_deps_decision(clean: bool) -> dict:
+    """Decide the codebase_onboarding_patterns anti-listing_all_deps decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Listing every dependency instead of high-value ones"}
+    return {"clean": False, "reason": "anti-pattern present: Listing every dependency instead of high-value ones"}
+def codebase_onboarding_patterns_anti_obvious_dirs_decision(clean: bool) -> dict:
+    """Decide the codebase_onboarding_patterns anti-obvious_dirs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Explaining self-explanatory directory names"}
+    return {"clean": False, "reason": "anti-pattern present: Explaining self-explanatory directory names"}
+def codebase_onboarding_patterns_anti_readme_copy_decision(clean: bool) -> dict:
+    """Decide the codebase_onboarding_patterns anti-readme_copy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Guide that repeats the README without structural insight"}
+    return {"clean": False, "reason": "anti-pattern present: Guide that repeats the README without structural insight"}
+def codebase_onboarding_patterns_anti_unverified_convention_decision(clean: bool) -> dict:
+    """Decide the codebase_onboarding_patterns anti-unverified_convention decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Conventions stated without detection evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Conventions stated without detection evidence"}
+def codebase_onboarding_patterns_anti_no_artifact_decision(clean: bool) -> dict:
+    """Decide the codebase_onboarding_patterns anti-no_artifact decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Onboarding without producing a guide or CLAUDE.md"}
+    return {"clean": False, "reason": "anti-pattern present: Onboarding without producing a guide or CLAUDE.md"}
 
 
 @dataclass(frozen=True)

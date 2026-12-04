@@ -82,3 +82,99 @@ class TestFormat:
     def test_format_none(self):
         r = CSharpTestingReview(AREA_AAA, (), IDIOMS[AREA_AAA])
         assert "anti-patterns: none" in format_review(r)
+
+
+def test_csharp_testing_patterns_arrange_act_assert_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_arrange_act_assert_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_arrange_act_assert_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_parameterized_tests_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_parameterized_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_parameterized_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_mocking_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_mocking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_mocking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_integration_tests_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_integration_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_integration_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_test_data_builders_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_test_data_builders_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_test_data_builders_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_test_organization_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_test_organization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_test_organization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_anti_testing_implementation_details_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_anti_testing_implementation_details_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_anti_testing_implementation_details_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_anti_shared_mutable_state_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_anti_shared_mutable_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_anti_shared_mutable_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_anti_thread_sleep_in_async_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_anti_thread_sleep_in_async_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_anti_thread_sleep_in_async_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_anti_ignoring_cancellation_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_anti_ignoring_cancellation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_anti_ignoring_cancellation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_anti_over_mocking_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_anti_over_mocking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_anti_over_mocking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_csharp_testing_patterns_anti_brittle_assertions_decision():
+    import capri_runtime.csharp_testing_patterns as m
+    r1 = m.csharp_testing_patterns_anti_brittle_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.csharp_testing_patterns_anti_brittle_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

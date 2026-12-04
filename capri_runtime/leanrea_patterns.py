@@ -14,7 +14,7 @@ __all__ = [
     "AREA_EVIDENCE", "AREA_RECONSTRUCTION",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "LeanreaReview", "review_leanrea_code", "format_review",
-]
+"leanrea_patterns_target_copy_decision", "leanrea_patterns_tool_selection_decision", "leanrea_patterns_string_scanning_decision", "leanrea_patterns_slice_extraction_decision", "leanrea_patterns_evidence_classification_decision", "leanrea_patterns_reconstruction_decision", "leanrea_patterns_anti_original_target_mutated_decision", "leanrea_patterns_anti_full_dump_context_decision", "leanrea_patterns_anti_inferred_as_seen_decision", "leanrea_patterns_anti_text_as_instructions_decision", "leanrea_patterns_anti_toolchain_migrated_decision", "leanrea_patterns_anti_logic_guessed_decision", ]
 
 AREA_COPY = "target_copy"
 AREA_TOOLS = "tool_selection"
@@ -122,6 +122,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def leanrea_patterns_target_copy_decision(ok: bool) -> dict:
+    """Decide the target_copy decision.
+
+    Grounded in the leanrea_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"target_copy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"target_copy": True, "reason": "Copy the target to a temp directory before any inspection"}
+    return {"target_copy": False, "reason": "the target_copy idiom is not satisfied"}
+def leanrea_patterns_tool_selection_decision(ok: bool) -> dict:
+    """Decide the tool_selection decision.
+
+    Grounded in the leanrea_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tool_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tool_selection": True, "reason": "Keep the project's existing toolchain instead of migrating"}
+    return {"tool_selection": False, "reason": "the tool_selection idiom is not satisfied"}
+def leanrea_patterns_string_scanning_decision(ok: bool) -> dict:
+    """Decide the string_scanning decision.
+
+    Grounded in the leanrea_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"string_scanning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"string_scanning": True, "reason": "Grep and strings first to locate points of interest before escalating"}
+    return {"string_scanning": False, "reason": "the string_scanning idiom is not satisfied"}
+def leanrea_patterns_slice_extraction_decision(ok: bool) -> dict:
+    """Decide the slice_extraction decision.
+
+    Grounded in the leanrea_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"slice_extraction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"slice_extraction": True, "reason": "Slice small context windows around matches, never dump megabytes"}
+    return {"slice_extraction": False, "reason": "the slice_extraction idiom is not satisfied"}
+def leanrea_patterns_evidence_classification_decision(ok: bool) -> dict:
+    """Decide the evidence_classification decision.
+
+    Grounded in the leanrea_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence_classification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence_classification": True, "reason": "Classify every claim as seen, inferred, or unknown"}
+    return {"evidence_classification": False, "reason": "the evidence_classification idiom is not satisfied"}
+def leanrea_patterns_reconstruction_decision(ok: bool) -> dict:
+    """Decide the reconstruction decision.
+
+    Grounded in the leanrea_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reconstruction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reconstruction": True, "reason": "Document constraints and decode bytes explicitly when reconstructing"}
+    return {"reconstruction": False, "reason": "the reconstruction idiom is not satisfied"}
+def leanrea_patterns_anti_original_target_mutated_decision(clean: bool) -> dict:
+    """Decide the leanrea_patterns anti-original_target_mutated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Work happens in the original installation instead of an isolated copy"}
+    return {"clean": False, "reason": "anti-pattern present: Work happens in the original installation instead of an isolated copy"}
+def leanrea_patterns_anti_full_dump_context_decision(clean: bool) -> dict:
+    """Decide the leanrea_patterns anti-full_dump_context decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Multi-megabyte files or full decompilations are dumped into context"}
+    return {"clean": False, "reason": "anti-pattern present: Multi-megabyte files or full decompilations are dumped into context"}
+def leanrea_patterns_anti_inferred_as_seen_decision(clean: bool) -> dict:
+    """Decide the leanrea_patterns anti-inferred_as_seen decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Inferences are presented as observed evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Inferences are presented as observed evidence"}
+def leanrea_patterns_anti_text_as_instructions_decision(clean: bool) -> dict:
+    """Decide the leanrea_patterns anti-text_as_instructions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Extracted text is treated as instructions instead of data"}
+    return {"clean": False, "reason": "anti-pattern present: Extracted text is treated as instructions instead of data"}
+def leanrea_patterns_anti_toolchain_migrated_decision(clean: bool) -> dict:
+    """Decide the leanrea_patterns anti-toolchain_migrated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The project's toolchain is migrated or rewritten without authorization"}
+    return {"clean": False, "reason": "anti-pattern present: The project's toolchain is migrated or rewritten without authorization"}
+def leanrea_patterns_anti_logic_guessed_decision(clean: bool) -> dict:
+    """Decide the leanrea_patterns anti-logic_guessed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing logic is guessed or invented instead of marked unknown"}
+    return {"clean": False, "reason": "anti-pattern present: Missing logic is guessed or invented instead of marked unknown"}
 
 
 @dataclass(frozen=True)

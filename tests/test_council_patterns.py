@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_council_code("four positions presented with no synthesis")
     text = format_review(review)
     assert "no_synthesis" in text
+
+
+def test_council_patterns_four_voices_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_four_voices_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_four_voices_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_area_anti_anchoring_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_area_anti_anchoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_area_anti_anchoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_bias_guardrails_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_bias_guardrails_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_bias_guardrails_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_compact_verdict_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_compact_verdict_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_compact_verdict_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_persistence_rule_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_persistence_rule_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_persistence_rule_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_when_to_use_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_when_to_use_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_when_to_use_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_anti_code_review_use_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_anti_code_review_use_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_anti_code_review_use_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_anti_impl_planning_use_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_anti_impl_planning_use_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_anti_impl_planning_use_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_anti_transcript_dump_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_anti_transcript_dump_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_anti_transcript_dump_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_anti_hidden_disagreement_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_anti_hidden_disagreement_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_anti_hidden_disagreement_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_anti_over_persist_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_anti_over_persist_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_anti_over_persist_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_anti_anchoring_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_anti_anchoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_anti_anchoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_anti_no_premise_check_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_anti_no_premise_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_anti_no_premise_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_patterns_anti_no_synthesis_decision():
+    import capri_runtime.council_patterns as m
+    r1 = m.council_patterns_anti_no_synthesis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_patterns_anti_no_synthesis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

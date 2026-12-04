@@ -88,3 +88,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_cpp_coding_standards_patterns_raii_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_raii_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_raii_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_immutability_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_immutability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_immutability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_f_functions_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_f_functions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_f_functions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_c_types_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_c_types_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_c_types_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_r_resources_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_r_resources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_r_resources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_constants_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_constants_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_constants_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_anti_raw_pointer_ownership_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_anti_raw_pointer_ownership_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_anti_raw_pointer_ownership_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_anti_manual_delete_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_anti_manual_delete_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_anti_manual_delete_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_anti_c_style_casts_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_anti_c_style_casts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_anti_c_style_casts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_anti_non_raii_resource_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_anti_non_raii_resource_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_anti_non_raii_resource_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_anti_mutable_global_state_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_anti_mutable_global_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_anti_mutable_global_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_anti_exception_safety_issues_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_anti_exception_safety_issues_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_anti_exception_safety_issues_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cpp_coding_standards_patterns_anti_valueless_returns_decision():
+    import capri_runtime.cpp_coding_standards_patterns as m
+    r1 = m.cpp_coding_standards_patterns_anti_valueless_returns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cpp_coding_standards_patterns_anti_valueless_returns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

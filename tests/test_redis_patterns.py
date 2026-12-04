@@ -177,3 +177,99 @@ class TestFrozen:
         plan = plan_redis_usage("leaderboard")
         with pytest.raises(dataclasses.FrozenInstanceError):
             plan.structure = "string"
+
+
+def test_redis_patterns_data_structures_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_data_structures_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_data_structures_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_caching_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_rate_limiting_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_rate_limiting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_rate_limiting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_eviction_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_eviction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_eviction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_key_naming_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_key_naming_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_key_naming_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_ttl_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_ttl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_ttl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_planning_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_planning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_planning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_anti_keys_without_ttl_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_anti_keys_without_ttl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_anti_keys_without_ttl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_anti_keys_star_in_production_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_anti_keys_star_in_production_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_anti_keys_star_in_production_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_anti_large_blob_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_anti_large_blob_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_anti_large_blob_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_anti_single_redis_for_everything_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_anti_single_redis_for_everything_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_anti_single_redis_for_everything_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redis_patterns_anti_flushall_decision():
+    import capri_runtime.redis_patterns as m
+    r1 = m.redis_patterns_anti_flushall_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redis_patterns_anti_flushall_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -111,3 +111,115 @@ def test_format_review_with_anti_patterns():
     review = review_loop_design_check_code("self-judging verifier looks ok")
     text = format_review(review)
     assert "self_judging" in text
+
+
+def test_loop_design_check_patterns_build_gate_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_build_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_build_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_decidable_goal_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_decidable_goal_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_decidable_goal_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_loop_type_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_loop_type_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_loop_type_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_skeleton_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_skeleton_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_skeleton_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_damping_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_damping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_damping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_landing_stages_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_landing_stages_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_landing_stages_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_failure_review_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_failure_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_failure_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_anti_vague_goal_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_anti_vague_goal_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_anti_vague_goal_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_anti_self_judging_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_anti_self_judging_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_anti_self_judging_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_anti_no_damping_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_anti_no_damping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_anti_no_damping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_anti_wrong_loop_type_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_anti_wrong_loop_type_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_anti_wrong_loop_type_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_anti_skip_hand_run_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_anti_skip_hand_run_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_anti_skip_hand_run_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_anti_acceptance_editing_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_anti_acceptance_editing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_anti_acceptance_editing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_loop_design_check_patterns_anti_no_boundaries_decision():
+    import capri_runtime.loop_design_check_patterns as m
+    r1 = m.loop_design_check_patterns_anti_no_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.loop_design_check_patterns_anti_no_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

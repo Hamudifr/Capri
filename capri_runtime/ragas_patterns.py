@@ -203,8 +203,8 @@ def metric_kind_decision(goal: str) -> str:
     g = str(goal or "").strip().lower()
     for key, kind in _METRIC_FOR.items():
         if key in g:
-            return kind
-    return "answer_relevancy"
+            return {"metric_kind": kind, "reason": "Decide the Ragas metric kind for a quality goal."}
+    return {"metric_kind": "answer_relevancy", "reason": "Decide the Ragas metric kind for a quality goal."}
 
 
 def metric_engine_decision(metric: str) -> str:
@@ -221,8 +221,8 @@ def metric_engine_decision(metric: str) -> str:
     """
     m = str(metric or "").strip().lower()
     if m in ("bleu", "rouge", "answer_similarity", "chrf"):
-        return "traditional"
-    return "llm_based"
+        return {"metric_engine": "traditional", "reason": "Decide the Ragas metric engine."}
+    return {"metric_engine": "llm_based", "reason": "Decide the Ragas metric engine."}
 
 
 def turn_kind_decision(conversation: bool) -> str:
@@ -236,7 +236,7 @@ def turn_kind_decision(conversation: bool) -> str:
     Returns:
         ``"multi_turn"`` or ``"single_turn"``.
     """
-    return "multi_turn" if conversation else "single_turn"
+    return {"turn_kind": "multi_turn" if conversation else "single_turn", "reason": "Decide the Ragas turn kind."}
 
 
 def ground_truth_decision(requires_truth: bool, provided: bool) -> Dict[str, object]:
@@ -448,12 +448,12 @@ def metric_loss_decision(loss: str) -> str:
     """
     l = str(loss or "").strip().lower()
     if "binary" in l:
-        return "binary"
+        return {"metric_loss": "binary", "reason": "Decide the Ragas metric-loss decision."}
     if "mse" in l or "mean" in l or "squared" in l:
-        return "mse"
+        return {"metric_loss": "mse", "reason": "Decide the Ragas metric-loss decision."}
     if "none" in l:
-        return "none"
-    return "binary"
+        return {"metric_loss": "none", "reason": "Decide the Ragas metric-loss decision."}
+    return {"metric_loss": "binary", "reason": "Decide the Ragas metric-loss decision."}
 
 
 def allowed_values_decision(allowed: bool) -> Dict[str, object]:
@@ -489,8 +489,8 @@ def metric_output_decision(output: str) -> str:
     """
     o = str(output or "").strip().lower()
     if "bool" in o or "verdict" in o or "true" in o or "false" in o:
-        return "verdict"
-    return "score"
+        return {"metric_output": "verdict", "reason": "Decide the Ragas metric-output decision."}
+    return {"metric_output": "score", "reason": "Decide the Ragas metric-output decision."}
 
 
 def metric_type_decision(metric_type: str) -> str:
@@ -506,7 +506,7 @@ def metric_type_decision(metric_type: str) -> str:
         The lowercased metric type, or ``general`` if unspecified.
     """
     t = str(metric_type or "").strip().lower()
-    return t if t else "general"
+    return {"metric_type": t if t else "general", "reason": "Decide the Ragas metric-type decision."}
 
 
 def sample_turn_decision(turn: str) -> str:
@@ -523,8 +523,8 @@ def sample_turn_decision(turn: str) -> str:
     """
     t = str(turn or "").strip().lower()
     if "multi" in t or "multiple" in t:
-        return "multi"
-    return "single"
+        return {"sample_turn": "multi", "reason": "Decide the Ragas sample-turn decision."}
+    return {"sample_turn": "single", "reason": "Decide the Ragas sample-turn decision."}
 
 
 def context_field_decision(field: str) -> str:
@@ -541,10 +541,10 @@ def context_field_decision(field: str) -> str:
     """
     f = str(field or "").strip().lower()
     if "reference" in f:
-        return "reference"
+        return {"context_field": "reference", "reason": "Decide the Ragas context-field decision."}
     if "retriev" in f:
-        return "retrieved"
-    return "other"
+        return {"context_field": "retrieved", "reason": "Decide the Ragas context-field decision."}
+    return {"context_field": "other", "reason": "Decide the Ragas context-field decision."}
 
 
 def evaluation_mode_decision(async_mode: bool) -> Dict[str, object]:

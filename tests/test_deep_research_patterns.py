@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Deep Research Review" in text
     assert review.area in text
     assert "first_search_answer" in text
+
+
+def test_deep_research_patterns_goal_and_scope_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_goal_and_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_goal_and_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_tool_preflight_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_tool_preflight_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_tool_preflight_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_research_plan_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_research_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_research_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_source_handling_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_source_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_source_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_synthesis_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_synthesis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_synthesis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_report_structure_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_report_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_report_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_anti_first_search_answer_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_anti_first_search_answer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_anti_first_search_answer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_anti_unverified_in_synthesis_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_anti_unverified_in_synthesis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_anti_unverified_in_synthesis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_anti_structure_no_preflight_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_anti_structure_no_preflight_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_anti_structure_no_preflight_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_anti_no_citation_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_anti_no_citation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_anti_no_citation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_anti_stale_synthesis_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_anti_stale_synthesis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_anti_stale_synthesis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deep_research_patterns_anti_untrusted_execution_decision():
+    import capri_runtime.deep_research_patterns as m
+    r1 = m.deep_research_patterns_anti_untrusted_execution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deep_research_patterns_anti_untrusted_execution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

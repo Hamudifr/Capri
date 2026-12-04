@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "LaravelReview", "review_laravel_code", "format_review",
-]
+"laravel_patterns_project_structure_decision", "laravel_patterns_routing_controllers_decision", "laravel_patterns_eloquent_models_decision", "laravel_patterns_service_actions_decision", "laravel_patterns_validation_decision", "laravel_patterns_api_resources_decision", "laravel_patterns_queues_events_jobs_decision", "laravel_patterns_caching_decision", "laravel_patterns_anti_logic_in_controller_decision", "laravel_patterns_anti_missing_eager_loading_decision", "laravel_patterns_anti_missing_transactional_decision", "laravel_patterns_anti_missing_validation_decision", "laravel_patterns_anti_missing_cache_invalidation_decision", "laravel_patterns_anti_hardcoded_secret_decision", "laravel_patterns_anti_missing_authorization_decision", ]
 
 AREA_STRUCTURE = "project_structure"
 AREA_ROUTING = "routing_controllers"
@@ -192,6 +192,204 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def laravel_patterns_project_structure_decision(ok: bool) -> dict:
+    """Decide the project_structure decision.
+
+    Grounded in the laravel_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"project_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"project_structure": True, "reason": "Use the conventional app/ layout with clear layer boundaries (Http, Services/Actions, Models)"}
+    return {"project_structure": False, "reason": "the project_structure idiom is not satisfied"}
+def laravel_patterns_routing_controllers_decision(ok: bool) -> dict:
+    """Decide the routing_controllers decision.
+
+    Grounded in the laravel_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"routing_controllers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"routing_controllers": True, "reason": "Prefer route-model binding and resource controllers with scoped bindings for nesting"}
+    return {"routing_controllers": False, "reason": "the routing_controllers idiom is not satisfied"}
+def laravel_patterns_eloquent_models_decision(ok: bool) -> dict:
+    """Decide the eloquent_models decision.
+
+    Grounded in the laravel_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"eloquent_models": bool, "reason": str}``.
+    """
+    if ok:
+        return {"eloquent_models": True, "reason": "Use typed casts, scopes, and with() eager loading to keep Eloquent domain logic consistent"}
+    return {"eloquent_models": False, "reason": "the eloquent_models idiom is not satisfied"}
+def laravel_patterns_service_actions_decision(ok: bool) -> dict:
+    """Decide the service_actions decision.
+
+    Grounded in the laravel_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_actions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_actions": True, "reason": "Keep controllers thin and orchestrate via services/actions with DB::transaction for multi-step writes"}
+    return {"service_actions": False, "reason": "the service_actions idiom is not satisfied"}
+def laravel_patterns_validation_decision(ok: bool) -> dict:
+    """Decide the validation decision.
+
+    Grounded in the laravel_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"validation": True, "reason": "Keep validation in FormRequest rules and transform validated input to DTOs"}
+    return {"validation": False, "reason": "the validation idiom is not satisfied"}
+def laravel_patterns_api_resources_decision(ok: bool) -> dict:
+    """Decide the api_resources decision.
+
+    Grounded in the laravel_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"api_resources": bool, "reason": str}``.
+    """
+    if ok:
+        return {"api_resources": True, "reason": "Wrap API responses in resources with consistent shape and pagination meta"}
+    return {"api_resources": False, "reason": "the api_resources idiom is not satisfied"}
+def laravel_patterns_queues_events_jobs_decision(ok: bool) -> dict:
+    """Decide the queues_events_jobs decision.
+
+    Grounded in the laravel_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"queues_events_jobs": bool, "reason": str}``.
+    """
+    if ok:
+        return {"queues_events_jobs": True, "reason": "Emit domain events for side effects and dispatch idempotent queued jobs with retries"}
+    return {"queues_events_jobs": False, "reason": "the queues_events_jobs idiom is not satisfied"}
+def laravel_patterns_caching_decision(ok: bool) -> dict:
+    """Decide the caching decision.
+
+    Grounded in the laravel_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"caching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"caching": True, "reason": "Cache read-heavy endpoints and invalidate on model events, using tags for related data"}
+    return {"caching": False, "reason": "the caching idiom is not satisfied"}
+def laravel_patterns_anti_logic_in_controller_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns anti-logic_in_controller decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: business/DB logic inside controllers (should be in services/actions)"}
+    return {"clean": False, "reason": "anti-pattern present: business/DB logic inside controllers (should be in services/actions)"}
+def laravel_patterns_anti_missing_eager_loading_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns anti-missing_eager_loading decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Eloquent get/paginate without with() eager loading (N+1 risk)"}
+    return {"clean": False, "reason": "anti-pattern present: Eloquent get/paginate without with() eager loading (N+1 risk)"}
+def laravel_patterns_anti_missing_transactional_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns anti-missing_transactional decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: multi-step writes without DB::transaction"}
+    return {"clean": False, "reason": "anti-pattern present: multi-step writes without DB::transaction"}
+def laravel_patterns_anti_missing_validation_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns anti-missing_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: controller write method without form request validation"}
+    return {"clean": False, "reason": "anti-pattern present: controller write method without form request validation"}
+def laravel_patterns_anti_missing_cache_invalidation_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns anti-missing_cache_invalidation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: cached reads without cache invalidation on writes"}
+    return {"clean": False, "reason": "anti-pattern present: cached reads without cache invalidation on writes"}
+def laravel_patterns_anti_hardcoded_secret_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns anti-hardcoded_secret decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded secret/token value in source"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded secret/token value in source"}
+def laravel_patterns_anti_missing_authorization_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns anti-missing_authorization decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: read/update/destroy controller method without authorization"}
+    return {"clean": False, "reason": "anti-pattern present: read/update/destroy controller method without authorization"}
 
 
 @dataclass(frozen=True)

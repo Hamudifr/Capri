@@ -109,3 +109,107 @@ class TestReview:
         text = format_review(rv)
         assert "Godot Testing Pattern Review" in text
         assert rv.area in text
+
+
+def test_godot_testing_patterns_logic_tests_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_logic_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_logic_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_scene_tests_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_scene_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_scene_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_check_scene_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_check_scene_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_check_scene_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_gdunit4_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_gdunit4_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_gdunit4_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_gut_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_gut_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_gut_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_ci_headless_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_ci_headless_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_ci_headless_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_anti_logic_in_nodes_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_anti_logic_in_nodes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_anti_logic_in_nodes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_anti_missing_import_step_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_anti_missing_import_step_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_anti_missing_import_step_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_anti_mixing_frameworks_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_anti_mixing_frameworks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_anti_mixing_frameworks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_anti_non_headless_tests_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_anti_non_headless_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_anti_non_headless_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_anti_not_freeing_nodes_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_anti_not_freeing_nodes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_anti_not_freeing_nodes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_anti_mocking_class_under_test_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_anti_mocking_class_under_test_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_anti_mocking_class_under_test_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_testing_patterns_anti_brittle_assertions_decision():
+    import capri_runtime.godot_testing_patterns as m
+    r1 = m.godot_testing_patterns_anti_brittle_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_testing_patterns_anti_brittle_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

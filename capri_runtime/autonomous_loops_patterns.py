@@ -27,7 +27,7 @@ __all__ = [
     "AREA_DAG", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AutonomousLoopsReview", "review_autonomous_loops_code", "format_review",
-]
+"autonomous_loops_patterns_sequential_pipeline_decision", "autonomous_loops_patterns_repl_decision", "autonomous_loops_patterns_infinite_agentic_loop_decision", "autonomous_loops_patterns_continuous_pr_loop_decision", "autonomous_loops_patterns_de_sloppify_decision", "autonomous_loops_patterns_rfc_driven_dag_decision", "autonomous_loops_patterns_anti_no_isolation_decision", "autonomous_loops_patterns_anti_no_exit_code_propagation_decision", "autonomous_loops_patterns_anti_negative_instructions_decision", "autonomous_loops_patterns_anti_no_cleanup_pass_decision", "autonomous_loops_patterns_anti_no_model_routing_decision", "autonomous_loops_patterns_anti_no_quality_gate_decision", "autonomous_loops_patterns_anti_no_merge_coordination_decision", ]
 
 AREA_SEQ = "sequential_pipeline"
 AREA_REPL = "repl"
@@ -143,6 +143,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def autonomous_loops_patterns_sequential_pipeline_decision(ok: bool) -> dict:
+    """Decide the sequential_pipeline decision.
+
+    Grounded in the autonomous_loops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sequential_pipeline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sequential_pipeline": True, "reason": "Each step isolated in a fresh context; order matters; set -e propagates"}
+    return {"sequential_pipeline": False, "reason": "the sequential_pipeline idiom is not satisfied"}
+def autonomous_loops_patterns_repl_decision(ok: bool) -> dict:
+    """Decide the repl decision.
+
+    Grounded in the autonomous_loops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"repl": bool, "reason": str}``.
+    """
+    if ok:
+        return {"repl": True, "reason": "REPL appends responses to a session file (markdown-as-database)"}
+    return {"repl": False, "reason": "the repl idiom is not satisfied"}
+def autonomous_loops_patterns_infinite_agentic_loop_decision(ok: bool) -> dict:
+    """Decide the infinite_agentic_loop decision.
+
+    Grounded in the autonomous_loops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"infinite_agentic_loop": bool, "reason": str}``.
+    """
+    if ok:
+        return {"infinite_agentic_loop": True, "reason": "Orchestrator plans waves; each sub-agent gets a unique direction"}
+    return {"infinite_agentic_loop": False, "reason": "the infinite_agentic_loop idiom is not satisfied"}
+def autonomous_loops_patterns_continuous_pr_loop_decision(ok: bool) -> dict:
+    """Decide the continuous_pr_loop decision.
+
+    Grounded in the autonomous_loops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"continuous_pr_loop": bool, "reason": str}``.
+    """
+    if ok:
+        return {"continuous_pr_loop": True, "reason": "Iterate across days with CI gates between PRs"}
+    return {"continuous_pr_loop": False, "reason": "the continuous_pr_loop idiom is not satisfied"}
+def autonomous_loops_patterns_de_sloppify_decision(ok: bool) -> dict:
+    """Decide the de_sloppify decision.
+
+    Grounded in the autonomous_loops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"de_sloppify": bool, "reason": str}``.
+    """
+    if ok:
+        return {"de_sloppify": True, "reason": "Separate cleanup step instead of negative instructions"}
+    return {"de_sloppify": False, "reason": "the de_sloppify idiom is not satisfied"}
+def autonomous_loops_patterns_rfc_driven_dag_decision(ok: bool) -> dict:
+    """Decide the rfc_driven_dag decision.
+
+    Grounded in the autonomous_loops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rfc_driven_dag": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rfc_driven_dag": True, "reason": "RFC-driven DAG with a merge queue for parallel units"}
+    return {"rfc_driven_dag": False, "reason": "the rfc_driven_dag idiom is not satisfied"}
+def autonomous_loops_patterns_anti_no_isolation_decision(clean: bool) -> dict:
+    """Decide the autonomous_loops_patterns anti-no_isolation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Loop steps share context instead of fresh isolated contexts"}
+    return {"clean": False, "reason": "anti-pattern present: Loop steps share context instead of fresh isolated contexts"}
+def autonomous_loops_patterns_anti_no_exit_code_propagation_decision(clean: bool) -> dict:
+    """Decide the autonomous_loops_patterns anti-no_exit_code_propagation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pipeline does not propagate exit codes to stop on failure"}
+    return {"clean": False, "reason": "anti-pattern present: Pipeline does not propagate exit codes to stop on failure"}
+def autonomous_loops_patterns_anti_negative_instructions_decision(clean: bool) -> dict:
+    """Decide the autonomous_loops_patterns anti-negative_instructions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Negative instructions in prompts instead of a cleanup step"}
+    return {"clean": False, "reason": "anti-pattern present: Negative instructions in prompts instead of a cleanup step"}
+def autonomous_loops_patterns_anti_no_cleanup_pass_decision(clean: bool) -> dict:
+    """Decide the autonomous_loops_patterns anti-no_cleanup_pass decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No quality cleanup pass after an Implementer step"}
+    return {"clean": False, "reason": "anti-pattern present: No quality cleanup pass after an Implementer step"}
+def autonomous_loops_patterns_anti_no_model_routing_decision(clean: bool) -> dict:
+    """Decide the autonomous_loops_patterns anti-no_model_routing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No model routing for different step types"}
+    return {"clean": False, "reason": "anti-pattern present: No model routing for different step types"}
+def autonomous_loops_patterns_anti_no_quality_gate_decision(clean: bool) -> dict:
+    """Decide the autonomous_loops_patterns anti-no_quality_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Autonomous loop without a quality/verification gate"}
+    return {"clean": False, "reason": "anti-pattern present: Autonomous loop without a quality/verification gate"}
+def autonomous_loops_patterns_anti_no_merge_coordination_decision(clean: bool) -> dict:
+    """Decide the autonomous_loops_patterns anti-no_merge_coordination decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Parallel DAG without merge coordination"}
+    return {"clean": False, "reason": "anti-pattern present: Parallel DAG without merge coordination"}
 
 
 @dataclass(frozen=True)

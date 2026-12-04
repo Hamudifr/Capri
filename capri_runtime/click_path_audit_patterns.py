@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ClickPathAuditReview", "review_click_path_audit_code", "format_review",
-]
+"click_path_audit_patterns_store_action_map_decision", "click_path_audit_patterns_handler_trace_decision", "click_path_audit_patterns_sequential_undo_decision", "click_path_audit_patterns_async_race_decision", "click_path_audit_patterns_label_state_decision", "click_path_audit_patterns_bug_report_decision", "click_path_audit_patterns_anti_sequential_undo_decision", "click_path_audit_patterns_anti_async_race_ignored_decision", "click_path_audit_patterns_anti_stale_closure_decision", "click_path_audit_patterns_anti_missing_transition_decision", "click_path_audit_patterns_anti_dead_path_decision", "click_path_audit_patterns_anti_effect_interference_decision", ]
 
 AREA_MAP = "store_action_map"
 AREA_TRACE = "handler_trace"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def click_path_audit_patterns_store_action_map_decision(ok: bool) -> dict:
+    """Decide the store_action_map decision.
+
+    Grounded in the click_path_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"store_action_map": bool, "reason": str}``.
+    """
+    if ok:
+        return {"store_action_map": True, "reason": "Map every store action and the state it resets"}
+    return {"store_action_map": False, "reason": "the store_action_map idiom is not satisfied"}
+def click_path_audit_patterns_handler_trace_decision(ok: bool) -> dict:
+    """Decide the handler_trace decision.
+
+    Grounded in the click_path_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"handler_trace": bool, "reason": str}``.
+    """
+    if ok:
+        return {"handler_trace": True, "reason": "Trace each handler call in execution order"}
+    return {"handler_trace": False, "reason": "the handler_trace idiom is not satisfied"}
+def click_path_audit_patterns_sequential_undo_decision(ok: bool) -> dict:
+    """Decide the sequential_undo decision.
+
+    Grounded in the click_path_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sequential_undo": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sequential_undo": True, "reason": "Check whether a later call undoes an earlier change"}
+    return {"sequential_undo": False, "reason": "the sequential_undo idiom is not satisfied"}
+def click_path_audit_patterns_async_race_decision(ok: bool) -> dict:
+    """Decide the async_race decision.
+
+    Grounded in the click_path_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"async_race": bool, "reason": str}``.
+    """
+    if ok:
+        return {"async_race": True, "reason": "Check async resolution order for races"}
+    return {"async_race": False, "reason": "the async_race idiom is not satisfied"}
+def click_path_audit_patterns_label_state_decision(ok: bool) -> dict:
+    """Decide the label_state decision.
+
+    Grounded in the click_path_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"label_state": bool, "reason": str}``.
+    """
+    if ok:
+        return {"label_state": True, "reason": "Verify the final state matches the button label"}
+    return {"label_state": False, "reason": "the label_state idiom is not satisfied"}
+def click_path_audit_patterns_bug_report_decision(ok: bool) -> dict:
+    """Decide the bug_report decision.
+
+    Grounded in the click_path_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bug_report": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bug_report": True, "reason": "Report each bug with its pattern and fix"}
+    return {"bug_report": False, "reason": "the bug_report idiom is not satisfied"}
+def click_path_audit_patterns_anti_sequential_undo_decision(clean: bool) -> dict:
+    """Decide the click_path_audit_patterns anti-sequential_undo decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Let a later handler call undo an earlier state change"}
+    return {"clean": False, "reason": "anti-pattern present: Let a later handler call undo an earlier state change"}
+def click_path_audit_patterns_anti_async_race_ignored_decision(clean: bool) -> dict:
+    """Decide the click_path_audit_patterns anti-async_race_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignore async race conditions between sequential calls"}
+    return {"clean": False, "reason": "anti-pattern present: Ignore async race conditions between sequential calls"}
+def click_path_audit_patterns_anti_stale_closure_decision(clean: bool) -> dict:
+    """Decide the click_path_audit_patterns anti-stale_closure decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use stale closures in handlers causing wrong increments"}
+    return {"clean": False, "reason": "anti-pattern present: Use stale closures in handlers causing wrong increments"}
+def click_path_audit_patterns_anti_missing_transition_decision(clean: bool) -> dict:
+    """Decide the click_path_audit_patterns anti-missing_transition decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Have a button label promise a transition the handler never performs"}
+    return {"clean": False, "reason": "anti-pattern present: Have a button label promise a transition the handler never performs"}
+def click_path_audit_patterns_anti_dead_path_decision(clean: bool) -> dict:
+    """Decide the click_path_audit_patterns anti-dead_path decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Leave a conditional branch that is never reached"}
+    return {"clean": False, "reason": "anti-pattern present: Leave a conditional branch that is never reached"}
+def click_path_audit_patterns_anti_effect_interference_decision(clean: bool) -> dict:
+    """Decide the click_path_audit_patterns anti-effect_interference decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignore a useEffect interference resetting handler state"}
+    return {"clean": False, "reason": "anti-pattern present: Ignore a useEffect interference resetting handler state"}
 
 
 @dataclass(frozen=True)

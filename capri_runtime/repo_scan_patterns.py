@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RepoScanReview", "review_repo_scan_code", "format_review",
-]
+"repo_scan_patterns_cross_stack_scan_decision", "repo_scan_patterns_file_classification_decision", "repo_scan_patterns_library_detection_decision", "repo_scan_patterns_module_scoring_decision", "repo_scan_patterns_report_generation_decision", "repo_scan_patterns_depth_selection_decision", "repo_scan_patterns_anti_single_ecosystem_decision", "repo_scan_patterns_anti_unclassified_files_decision", "repo_scan_patterns_anti_missed_libraries_decision", "repo_scan_patterns_anti_no_verdicts_decision", "repo_scan_patterns_anti_summary_only_decision", "repo_scan_patterns_anti_full_depth_default_decision", ]
 
 AREA_SCAN = "cross_stack_scan"
 AREA_CLASSIFY = "file_classification"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def repo_scan_patterns_cross_stack_scan_decision(ok: bool) -> dict:
+    """Decide the cross_stack_scan decision.
+
+    Grounded in the repo_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cross_stack_scan": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cross_stack_scan": True, "reason": "Scan all ecosystems in one pass before judging the repo"}
+    return {"cross_stack_scan": False, "reason": "the cross_stack_scan idiom is not satisfied"}
+def repo_scan_patterns_file_classification_decision(ok: bool) -> dict:
+    """Decide the file_classification decision.
+
+    Grounded in the repo_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"file_classification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"file_classification": True, "reason": "Tag every file as project code third-party or build artifact"}
+    return {"file_classification": False, "reason": "the file_classification idiom is not satisfied"}
+def repo_scan_patterns_library_detection_decision(ok: bool) -> dict:
+    """Decide the library_detection decision.
+
+    Grounded in the repo_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"library_detection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"library_detection": True, "reason": "Detect embedded libraries from headers licenses and version markers"}
+    return {"library_detection": False, "reason": "the library_detection idiom is not satisfied"}
+def repo_scan_patterns_module_scoring_decision(ok: bool) -> dict:
+    """Decide the module_scoring decision.
+
+    Grounded in the repo_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"module_scoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"module_scoring": True, "reason": "Score each module with a four-level verdict from ownership and duplication"}
+    return {"module_scoring": False, "reason": "the module_scoring idiom is not satisfied"}
+def repo_scan_patterns_report_generation_decision(ok: bool) -> dict:
+    """Decide the report_generation decision.
+
+    Grounded in the repo_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"report_generation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"report_generation": True, "reason": "Produce a concise summary plus the interactive HTML report"}
+    return {"report_generation": False, "reason": "the report_generation idiom is not satisfied"}
+def repo_scan_patterns_depth_selection_decision(ok: bool) -> dict:
+    """Decide the depth_selection decision.
+
+    Grounded in the repo_scan_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"depth_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"depth_selection": True, "reason": "Start with standard depth and escalate to deep on flagged modules"}
+    return {"depth_selection": False, "reason": "the depth_selection idiom is not satisfied"}
+def repo_scan_patterns_anti_single_ecosystem_decision(clean: bool) -> dict:
+    """Decide the repo_scan_patterns anti-single_ecosystem decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Single ecosystem scan"}
+    return {"clean": False, "reason": "anti-pattern present: Single ecosystem scan"}
+def repo_scan_patterns_anti_unclassified_files_decision(clean: bool) -> dict:
+    """Decide the repo_scan_patterns anti-unclassified_files decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Files left unclassified"}
+    return {"clean": False, "reason": "anti-pattern present: Files left unclassified"}
+def repo_scan_patterns_anti_missed_libraries_decision(clean: bool) -> dict:
+    """Decide the repo_scan_patterns anti-missed_libraries decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Embedded libraries missed"}
+    return {"clean": False, "reason": "anti-pattern present: Embedded libraries missed"}
+def repo_scan_patterns_anti_no_verdicts_decision(clean: bool) -> dict:
+    """Decide the repo_scan_patterns anti-no_verdicts decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Modules without verdicts"}
+    return {"clean": False, "reason": "anti-pattern present: Modules without verdicts"}
+def repo_scan_patterns_anti_summary_only_decision(clean: bool) -> dict:
+    """Decide the repo_scan_patterns anti-summary_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Summary without the HTML report"}
+    return {"clean": False, "reason": "anti-pattern present: Summary without the HTML report"}
+def repo_scan_patterns_anti_full_depth_default_decision(clean: bool) -> dict:
+    """Decide the repo_scan_patterns anti-full_depth_default decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Full depth used as the default"}
+    return {"clean": False, "reason": "anti-pattern present: Full depth used as the default"}
 
 
 @dataclass(frozen=True)

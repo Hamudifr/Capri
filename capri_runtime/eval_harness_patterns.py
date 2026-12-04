@@ -30,7 +30,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "EvalHarnessReview", "review_eval_harness_code",
     "format_review",
-]
+"eval_harness_patterns_edd_framework_decision", "eval_harness_patterns_capability_eval_decision", "eval_harness_patterns_regression_eval_decision", "eval_harness_patterns_grading_decision", "eval_harness_patterns_statistics_decision", "eval_harness_patterns_isolation_gate_decision", "eval_harness_patterns_anti_uncalibrated_grading_decision", "eval_harness_patterns_anti_missing_eval_decision", "eval_harness_patterns_anti_unsandboxed_execution_decision", "eval_harness_patterns_anti_no_discriminating_power_decision", "eval_harness_patterns_anti_stale_evals_decision", "eval_harness_patterns_anti_candidate_exec_decision", "eval_harness_patterns_anti_mixed_graders_decision", "eval_harness_patterns_anti_weak_baseline_decision", ]
 
 AREA_EDD = "edd_framework"
 AREA_CAPABILITY = "capability_eval"
@@ -154,6 +154,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def eval_harness_patterns_edd_framework_decision(ok: bool) -> dict:
+    """Decide the edd_framework decision.
+
+    Grounded in the eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"edd_framework": bool, "reason": str}``.
+    """
+    if ok:
+        return {"edd_framework": True, "reason": "Write EDD before executing: evidence, discriminating tests, desired behavior"}
+    return {"edd_framework": False, "reason": "the edd_framework idiom is not satisfied"}
+def eval_harness_patterns_capability_eval_decision(ok: bool) -> dict:
+    """Decide the capability_eval decision.
+
+    Grounded in the eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"capability_eval": bool, "reason": str}``.
+    """
+    if ok:
+        return {"capability_eval": True, "reason": "Define capability evals with canonical prompts and components"}
+    return {"capability_eval": False, "reason": "the capability_eval idiom is not satisfied"}
+def eval_harness_patterns_regression_eval_decision(ok: bool) -> dict:
+    """Decide the regression_eval decision.
+
+    Grounded in the eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"regression_eval": bool, "reason": str}``.
+    """
+    if ok:
+        return {"regression_eval": True, "reason": "Run regression evals to gate every change"}
+    return {"regression_eval": False, "reason": "the regression_eval idiom is not satisfied"}
+def eval_harness_patterns_grading_decision(ok: bool) -> dict:
+    """Decide the grading decision.
+
+    Grounded in the eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"grading": bool, "reason": str}``.
+    """
+    if ok:
+        return {"grading": True, "reason": "Pick a grader type per check; keep it deterministic where possible"}
+    return {"grading": False, "reason": "the grading idiom is not satisfied"}
+def eval_harness_patterns_statistics_decision(ok: bool) -> dict:
+    """Decide the statistics decision.
+
+    Grounded in the eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"statistics": bool, "reason": str}``.
+    """
+    if ok:
+        return {"statistics": True, "reason": "Report pass@k / pass^k; require enough trials for the metric"}
+    return {"statistics": False, "reason": "the statistics idiom is not satisfied"}
+def eval_harness_patterns_isolation_gate_decision(ok: bool) -> dict:
+    """Decide the isolation_gate decision.
+
+    Grounded in the eval_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"isolation_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"isolation_gate": True, "reason": "Execute candidates only in isolated mode; refuse unsandboxed runs"}
+    return {"isolation_gate": False, "reason": "the isolation_gate idiom is not satisfied"}
+def eval_harness_patterns_anti_uncalibrated_grading_decision(clean: bool) -> dict:
+    """Decide the eval_harness_patterns anti-uncalibrated_grading decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Grading without calibration or a threshold"}
+    return {"clean": False, "reason": "anti-pattern present: Grading without calibration or a threshold"}
+def eval_harness_patterns_anti_missing_eval_decision(clean: bool) -> dict:
+    """Decide the eval_harness_patterns anti-missing_eval decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A capability/regression change without an eval"}
+    return {"clean": False, "reason": "anti-pattern present: A capability/regression change without an eval"}
+def eval_harness_patterns_anti_unsandboxed_execution_decision(clean: bool) -> dict:
+    """Decide the eval_harness_patterns anti-unsandboxed_execution decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing candidates without isolation"}
+    return {"clean": False, "reason": "anti-pattern present: Executing candidates without isolation"}
+def eval_harness_patterns_anti_no_discriminating_power_decision(clean: bool) -> dict:
+    """Decide the eval_harness_patterns anti-no_discriminating_power decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Eval checks with no discriminating power"}
+    return {"clean": False, "reason": "anti-pattern present: Eval checks with no discriminating power"}
+def eval_harness_patterns_anti_stale_evals_decision(clean: bool) -> dict:
+    """Decide the eval_harness_patterns anti-stale_evals decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Eval set stale and not refreshed"}
+    return {"clean": False, "reason": "anti-pattern present: Eval set stale and not refreshed"}
+def eval_harness_patterns_anti_candidate_exec_decision(clean: bool) -> dict:
+    """Decide the eval_harness_patterns anti-candidate_exec decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Candidate execution enabled instead of disabled"}
+    return {"clean": False, "reason": "anti-pattern present: Candidate execution enabled instead of disabled"}
+def eval_harness_patterns_anti_mixed_graders_decision(clean: bool) -> dict:
+    """Decide the eval_harness_patterns anti-mixed_graders decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Graders mixed inconsistently across checks"}
+    return {"clean": False, "reason": "anti-pattern present: Graders mixed inconsistently across checks"}
+def eval_harness_patterns_anti_weak_baseline_decision(clean: bool) -> dict:
+    """Decide the eval_harness_patterns anti-weak_baseline decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Weak or missing baseline for comparison"}
+    return {"clean": False, "reason": "anti-pattern present: Weak or missing baseline for comparison"}
 
 
 @dataclass(frozen=True)

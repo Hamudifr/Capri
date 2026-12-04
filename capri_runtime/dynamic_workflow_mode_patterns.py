@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DynamicWorkflowModeReview", "review_dynamic_workflow_mode_code",
     "format_review",
-]
+"dynamic_workflow_mode_patterns_harness_template_decision", "dynamic_workflow_mode_patterns_action_bindings_decision", "dynamic_workflow_mode_patterns_entity_scope_decision", "dynamic_workflow_mode_patterns_eval_gate_decision", "dynamic_workflow_mode_patterns_eval_check_decision", "dynamic_workflow_mode_patterns_handoff_decision", "dynamic_workflow_mode_patterns_anti_memory_built_decision", "dynamic_workflow_mode_patterns_anti_non_eval_gate_decision", "dynamic_workflow_mode_patterns_anti_action_not_bound_decision", "dynamic_workflow_mode_patterns_anti_scope_mismatch_decision", "dynamic_workflow_mode_patterns_anti_template_drift_decision", "dynamic_workflow_mode_patterns_anti_prompt_copy_decision", "dynamic_workflow_mode_patterns_anti_no_deterministic_pass_decision", "dynamic_workflow_mode_patterns_anti_stale_bindings_decision", ]
 
 AREA_TEMPLATE = "harness_template"
 AREA_ACTIONS = "action_bindings"
@@ -154,6 +154,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def dynamic_workflow_mode_patterns_harness_template_decision(ok: bool) -> dict:
+    """Decide the harness_template decision.
+
+    Grounded in the dynamic_workflow_mode_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"harness_template": bool, "reason": str}``.
+    """
+    if ok:
+        return {"harness_template": True, "reason": "Write the task-local template in full before acting"}
+    return {"harness_template": False, "reason": "the harness_template idiom is not satisfied"}
+def dynamic_workflow_mode_patterns_action_bindings_decision(ok: bool) -> dict:
+    """Decide the action_bindings decision.
+
+    Grounded in the dynamic_workflow_mode_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"action_bindings": bool, "reason": str}``.
+    """
+    if ok:
+        return {"action_bindings": True, "reason": "Bind every action to a specific tool"}
+    return {"action_bindings": False, "reason": "the action_bindings idiom is not satisfied"}
+def dynamic_workflow_mode_patterns_entity_scope_decision(ok: bool) -> dict:
+    """Decide the entity_scope decision.
+
+    Grounded in the dynamic_workflow_mode_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"entity_scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"entity_scope": True, "reason": "Restrict the task to the declared entity scope"}
+    return {"entity_scope": False, "reason": "the entity_scope idiom is not satisfied"}
+def dynamic_workflow_mode_patterns_eval_gate_decision(ok: bool) -> dict:
+    """Decide the eval_gate decision.
+
+    Grounded in the dynamic_workflow_mode_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"eval_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"eval_gate": True, "reason": "Gate completion on the eval check table"}
+    return {"eval_gate": False, "reason": "the eval_gate idiom is not satisfied"}
+def dynamic_workflow_mode_patterns_eval_check_decision(ok: bool) -> dict:
+    """Decide the eval_check decision.
+
+    Grounded in the dynamic_workflow_mode_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"eval_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"eval_check": True, "reason": "Define eval checks with a deterministic pass condition"}
+    return {"eval_check": False, "reason": "the eval_check idiom is not satisfied"}
+def dynamic_workflow_mode_patterns_handoff_decision(ok: bool) -> dict:
+    """Decide the handoff decision.
+
+    Grounded in the dynamic_workflow_mode_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"handoff": bool, "reason": str}``.
+    """
+    if ok:
+        return {"handoff": True, "reason": "Hand off concisely: owner, next action, deferred items"}
+    return {"handoff": False, "reason": "the handoff idiom is not satisfied"}
+def dynamic_workflow_mode_patterns_anti_memory_built_decision(clean: bool) -> dict:
+    """Decide the dynamic_workflow_mode_patterns anti-memory_built decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Template built from memory instead of a written task-local one"}
+    return {"clean": False, "reason": "anti-pattern present: Template built from memory instead of a written task-local one"}
+def dynamic_workflow_mode_patterns_anti_non_eval_gate_decision(clean: bool) -> dict:
+    """Decide the dynamic_workflow_mode_patterns anti-non_eval_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Completion gated without an eval check"}
+    return {"clean": False, "reason": "anti-pattern present: Completion gated without an eval check"}
+def dynamic_workflow_mode_patterns_anti_action_not_bound_decision(clean: bool) -> dict:
+    """Decide the dynamic_workflow_mode_patterns anti-action_not_bound decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Actions not bound to tools"}
+    return {"clean": False, "reason": "anti-pattern present: Actions not bound to tools"}
+def dynamic_workflow_mode_patterns_anti_scope_mismatch_decision(clean: bool) -> dict:
+    """Decide the dynamic_workflow_mode_patterns anti-scope_mismatch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Task acts outside its declared entity scope"}
+    return {"clean": False, "reason": "anti-pattern present: Task acts outside its declared entity scope"}
+def dynamic_workflow_mode_patterns_anti_template_drift_decision(clean: bool) -> dict:
+    """Decide the dynamic_workflow_mode_patterns anti-template_drift decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Template drifts stale against the task"}
+    return {"clean": False, "reason": "anti-pattern present: Template drifts stale against the task"}
+def dynamic_workflow_mode_patterns_anti_prompt_copy_decision(clean: bool) -> dict:
+    """Decide the dynamic_workflow_mode_patterns anti-prompt_copy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Copying full prompts instead of delegating concisely"}
+    return {"clean": False, "reason": "anti-pattern present: Copying full prompts instead of delegating concisely"}
+def dynamic_workflow_mode_patterns_anti_no_deterministic_pass_decision(clean: bool) -> dict:
+    """Decide the dynamic_workflow_mode_patterns anti-no_deterministic_pass decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Eval gate without a deterministic pass condition"}
+    return {"clean": False, "reason": "anti-pattern present: Eval gate without a deterministic pass condition"}
+def dynamic_workflow_mode_patterns_anti_stale_bindings_decision(clean: bool) -> dict:
+    """Decide the dynamic_workflow_mode_patterns anti-stale_bindings decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Action-to-tool bindings stale or wrong"}
+    return {"clean": False, "reason": "anti-pattern present: Action-to-tool bindings stale or wrong"}
 
 
 @dataclass(frozen=True)

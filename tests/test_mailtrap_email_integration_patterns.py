@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_mailtrap_email_integration_patterns_environment_separation_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_environment_separation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_environment_separation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_authentication_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_authentication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_authentication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_domain_verification_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_domain_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_domain_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_send_implementation_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_send_implementation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_send_implementation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_error_handling_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_delivery_debugging_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_delivery_debugging_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_delivery_debugging_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_anti_prod_endpoint_in_dev_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_anti_prod_endpoint_in_dev_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_anti_prod_endpoint_in_dev_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_anti_token_hardcoded_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_anti_token_hardcoded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_anti_token_hardcoded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_anti_send_before_verification_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_anti_send_before_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_anti_send_before_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_anti_no_retry_handling_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_anti_no_retry_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_anti_no_retry_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_anti_shared_token_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_anti_shared_token_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_anti_shared_token_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mailtrap_email_integration_patterns_anti_no_failure_logging_decision():
+    import capri_runtime.mailtrap_email_integration_patterns as m
+    r1 = m.mailtrap_email_integration_patterns_anti_no_failure_logging_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mailtrap_email_integration_patterns_anti_no_failure_logging_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

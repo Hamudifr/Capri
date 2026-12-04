@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SwiftUIPatternsReview", "review_swiftui_patterns_code", "format_review",
-]
+"swiftui_patterns_patterns_state_management_decision", "swiftui_patterns_patterns_navigation_design_decision", "swiftui_patterns_patterns_view_composition_decision", "swiftui_patterns_patterns_performance_optimization_decision", "swiftui_patterns_patterns_preview_patterns_decision", "swiftui_patterns_patterns_environment_injection_decision", "swiftui_patterns_patterns_anti_old_wrappers_decision", "swiftui_patterns_patterns_anti_async_in_body_decision", "swiftui_patterns_patterns_anti_any_view_decision", "swiftui_patterns_patterns_anti_index_keys_decision", "swiftui_patterns_patterns_anti_expensive_body_decision", "swiftui_patterns_patterns_anti_state_in_child_decision", ]
 
 AREA_STATE = "state_management"
 AREA_NAVIGATION = "navigation_design"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def swiftui_patterns_patterns_state_management_decision(ok: bool) -> dict:
+    """Decide the state_management decision.
+
+    Grounded in the swiftui_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"state_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"state_management": True, "reason": "Adopt @Observable for new view models and migrate away from ObservableObject"}
+    return {"state_management": False, "reason": "the state_management idiom is not satisfied"}
+def swiftui_patterns_patterns_navigation_design_decision(ok: bool) -> dict:
+    """Decide the navigation_design decision.
+
+    Grounded in the swiftui_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"navigation_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"navigation_design": True, "reason": "Use a type-safe NavigationStack with explicit navigation paths"}
+    return {"navigation_design": False, "reason": "the navigation_design idiom is not satisfied"}
+def swiftui_patterns_patterns_view_composition_decision(ok: bool) -> dict:
+    """Decide the view_composition decision.
+
+    Grounded in the swiftui_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"view_composition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"view_composition": True, "reason": "Extract subviews to limit invalidation and reuse styling with a ViewModifier"}
+    return {"view_composition": False, "reason": "the view_composition idiom is not satisfied"}
+def swiftui_patterns_patterns_performance_optimization_decision(ok: bool) -> dict:
+    """Decide the performance_optimization decision.
+
+    Grounded in the swiftui_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance_optimization": True, "reason": "Use lazy containers for large collections and keep expensive work out of body"}
+    return {"performance_optimization": False, "reason": "the performance_optimization idiom is not satisfied"}
+def swiftui_patterns_patterns_preview_patterns_decision(ok: bool) -> dict:
+    """Decide the preview_patterns decision.
+
+    Grounded in the swiftui_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"preview_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"preview_patterns": True, "reason": "Build fast previews so view changes are iterated without a running app"}
+    return {"preview_patterns": False, "reason": "the preview_patterns idiom is not satisfied"}
+def swiftui_patterns_patterns_environment_injection_decision(ok: bool) -> dict:
+    """Decide the environment_injection decision.
+
+    Grounded in the swiftui_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"environment_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"environment_injection": True, "reason": "Propagate dependencies through @Environment instead of passing them down"}
+    return {"environment_injection": False, "reason": "the environment_injection idiom is not satisfied"}
+def swiftui_patterns_patterns_anti_old_wrappers_decision(clean: bool) -> dict:
+    """Decide the swiftui_patterns_patterns anti-old_wrappers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ObservableObject used in new code"}
+    return {"clean": False, "reason": "anti-pattern present: ObservableObject used in new code"}
+def swiftui_patterns_patterns_anti_async_in_body_decision(clean: bool) -> dict:
+    """Decide the swiftui_patterns_patterns anti-async_in_body decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Async work in body or init"}
+    return {"clean": False, "reason": "anti-pattern present: Async work in body or init"}
+def swiftui_patterns_patterns_anti_any_view_decision(clean: bool) -> dict:
+    """Decide the swiftui_patterns_patterns anti-any_view decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: AnyView type erasure"}
+    return {"clean": False, "reason": "anti-pattern present: AnyView type erasure"}
+def swiftui_patterns_patterns_anti_index_keys_decision(clean: bool) -> dict:
+    """Decide the swiftui_patterns_patterns anti-index_keys decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Index used as list key"}
+    return {"clean": False, "reason": "anti-pattern present: Index used as list key"}
+def swiftui_patterns_patterns_anti_expensive_body_decision(clean: bool) -> dict:
+    """Decide the swiftui_patterns_patterns anti-expensive_body decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Expensive work in body"}
+    return {"clean": False, "reason": "anti-pattern present: Expensive work in body"}
+def swiftui_patterns_patterns_anti_state_in_child_decision(clean: bool) -> dict:
+    """Decide the swiftui_patterns_patterns anti-state_in_child decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: State owned in a child view"}
+    return {"clean": False, "reason": "anti-pattern present: State owned in a child view"}
 
 
 @dataclass(frozen=True)

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NestJSPatternsReview", "review_nestjs_patterns_code", "format_review",
-]
+"nestjs_patterns_patterns_modules_decision", "nestjs_patterns_patterns_controllers_decision", "nestjs_patterns_patterns_providers_decision", "nestjs_patterns_patterns_dto_validation_decision", "nestjs_patterns_patterns_guards_decision", "nestjs_patterns_patterns_interceptors_decision", "nestjs_patterns_patterns_anti_fat_controllers_decision", "nestjs_patterns_patterns_anti_no_dto_validation_decision", "nestjs_patterns_patterns_anti_no_guards_decision", "nestjs_patterns_patterns_anti_direct_provider_access_decision", "nestjs_patterns_patterns_anti_missing_interceptors_decision", "nestjs_patterns_patterns_anti_module_bloat_decision", ]
 
 AREA_MODULES = "modules"
 AREA_CONTROLLERS = "controllers"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def nestjs_patterns_patterns_modules_decision(ok: bool) -> dict:
+    """Decide the modules decision.
+
+    Grounded in the nestjs_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"modules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"modules": True, "reason": "Organize features into modules with proper imports"}
+    return {"modules": False, "reason": "the modules idiom is not satisfied"}
+def nestjs_patterns_patterns_controllers_decision(ok: bool) -> dict:
+    """Decide the controllers decision.
+
+    Grounded in the nestjs_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"controllers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"controllers": True, "reason": "Design controllers with clear route handling"}
+    return {"controllers": False, "reason": "the controllers idiom is not satisfied"}
+def nestjs_patterns_patterns_providers_decision(ok: bool) -> dict:
+    """Decide the providers decision.
+
+    Grounded in the nestjs_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"providers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"providers": True, "reason": "Inject providers through NestJS DI"}
+    return {"providers": False, "reason": "the providers idiom is not satisfied"}
+def nestjs_patterns_patterns_dto_validation_decision(ok: bool) -> dict:
+    """Decide the dto_validation decision.
+
+    Grounded in the nestjs_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dto_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dto_validation": True, "reason": "Validate inputs through DTO classes and pipes"}
+    return {"dto_validation": False, "reason": "the dto_validation idiom is not satisfied"}
+def nestjs_patterns_patterns_guards_decision(ok: bool) -> dict:
+    """Decide the guards decision.
+
+    Grounded in the nestjs_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"guards": bool, "reason": str}``.
+    """
+    if ok:
+        return {"guards": True, "reason": "Protect routes with guards for access control"}
+    return {"guards": False, "reason": "the guards idiom is not satisfied"}
+def nestjs_patterns_patterns_interceptors_decision(ok: bool) -> dict:
+    """Decide the interceptors decision.
+
+    Grounded in the nestjs_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"interceptors": bool, "reason": str}``.
+    """
+    if ok:
+        return {"interceptors": True, "reason": "Use interceptors for logging and transformation"}
+    return {"interceptors": False, "reason": "the interceptors idiom is not satisfied"}
+def nestjs_patterns_patterns_anti_fat_controllers_decision(clean: bool) -> dict:
+    """Decide the nestjs_patterns_patterns anti-fat_controllers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Business logic in controllers"}
+    return {"clean": False, "reason": "anti-pattern present: Business logic in controllers"}
+def nestjs_patterns_patterns_anti_no_dto_validation_decision(clean: bool) -> dict:
+    """Decide the nestjs_patterns_patterns anti-no_dto_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing DTO validation"}
+    return {"clean": False, "reason": "anti-pattern present: Missing DTO validation"}
+def nestjs_patterns_patterns_anti_no_guards_decision(clean: bool) -> dict:
+    """Decide the nestjs_patterns_patterns anti-no_guards decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing route guards"}
+    return {"clean": False, "reason": "anti-pattern present: Missing route guards"}
+def nestjs_patterns_patterns_anti_direct_provider_access_decision(clean: bool) -> dict:
+    """Decide the nestjs_patterns_patterns anti-direct_provider_access decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Direct provider instantiation"}
+    return {"clean": False, "reason": "anti-pattern present: Direct provider instantiation"}
+def nestjs_patterns_patterns_anti_missing_interceptors_decision(clean: bool) -> dict:
+    """Decide the nestjs_patterns_patterns anti-missing_interceptors decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing interceptor-based logging"}
+    return {"clean": False, "reason": "anti-pattern present: Missing interceptor-based logging"}
+def nestjs_patterns_patterns_anti_module_bloat_decision(clean: bool) -> dict:
+    """Decide the nestjs_patterns_patterns anti-module_bloat decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Module organization without feature scoping"}
+    return {"clean": False, "reason": "anti-pattern present: Module organization without feature scoping"}
 
 
 @dataclass(frozen=True)

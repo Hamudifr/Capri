@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Energy Procurement Review" in text
     assert review.area in text
     assert "layering_skipped" in text
+
+
+def test_energy_procurement_patterns_load_profiling_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_load_profiling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_load_profiling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_tariff_analysis_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_tariff_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_tariff_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_strategy_selection_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_strategy_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_strategy_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_demand_charge_management_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_demand_charge_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_demand_charge_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_ppa_evaluation_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_ppa_evaluation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_ppa_evaluation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_hedging_and_budget_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_hedging_and_budget_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_hedging_and_budget_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_anti_single_rate_bundle_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_anti_single_rate_bundle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_anti_single_rate_bundle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_anti_unhedged_index_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_anti_unhedged_index_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_anti_unhedged_index_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_anti_ratchet_ignored_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_anti_ratchet_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_anti_ratchet_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_anti_ppa_without_basis_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_anti_ppa_without_basis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_anti_ppa_without_basis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_anti_no_demand_mitigation_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_anti_no_demand_mitigation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_anti_no_demand_mitigation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_energy_procurement_patterns_anti_layering_skipped_decision():
+    import capri_runtime.energy_procurement_patterns as m
+    r1 = m.energy_procurement_patterns_anti_layering_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.energy_procurement_patterns_anti_layering_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

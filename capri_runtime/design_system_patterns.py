@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DesignSystemReview", "review_design_system_code", "format_review",
-]
+"design_system_patterns_generation_decision", "design_system_patterns_token_extraction_decision", "design_system_patterns_visual_audit_decision", "design_system_patterns_slop_detection_decision", "design_system_patterns_preview_decision", "design_system_patterns_token_rationale_decision", "design_system_patterns_anti_random_hex_decision", "design_system_patterns_anti_skipped_audit_decision", "design_system_patterns_anti_slop_defaults_decision", "design_system_patterns_anti_no_preview_decision", "design_system_patterns_anti_tokenless_css_decision", "design_system_patterns_anti_unexplained_tokens_decision", ]
 
 AREA_GENERATE = "generation"
 AREA_TOKENS = "token_extraction"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def design_system_patterns_generation_decision(ok: bool) -> dict:
+    """Decide the generation decision.
+
+    Grounded in the design_system_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"generation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"generation": True, "reason": "Generate the system from the codebase patterns, not from abstract choices"}
+    return {"generation": False, "reason": "the generation idiom is not satisfied"}
+def design_system_patterns_token_extraction_decision(ok: bool) -> dict:
+    """Decide the token_extraction decision.
+
+    Grounded in the design_system_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"token_extraction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"token_extraction": True, "reason": "Extract every token family into design-tokens.json and CSS custom properties"}
+    return {"token_extraction": False, "reason": "the token_extraction idiom is not satisfied"}
+def design_system_patterns_visual_audit_decision(ok: bool) -> dict:
+    """Decide the visual_audit decision.
+
+    Grounded in the design_system_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"visual_audit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"visual_audit": True, "reason": "Score each of the 10 audit dimensions with specific examples and file:line fixes"}
+    return {"visual_audit": False, "reason": "the visual_audit idiom is not satisfied"}
+def design_system_patterns_slop_detection_decision(ok: bool) -> dict:
+    """Decide the slop_detection decision.
+
+    Grounded in the design_system_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"slop_detection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"slop_detection": True, "reason": "Flag generic AI-slop patterns explicitly instead of shipping them"}
+    return {"slop_detection": False, "reason": "the slop_detection idiom is not satisfied"}
+def design_system_patterns_preview_decision(ok: bool) -> dict:
+    """Decide the preview decision.
+
+    Grounded in the design_system_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"preview": bool, "reason": str}``.
+    """
+    if ok:
+        return {"preview": True, "reason": "Produce a self-contained interactive preview of the token set"}
+    return {"preview": False, "reason": "the preview idiom is not satisfied"}
+def design_system_patterns_token_rationale_decision(ok: bool) -> dict:
+    """Decide the token_rationale decision.
+
+    Grounded in the design_system_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"token_rationale": bool, "reason": str}``.
+    """
+    if ok:
+        return {"token_rationale": True, "reason": "Document the rationale behind every token decision in DESIGN.md"}
+    return {"token_rationale": False, "reason": "the token_rationale idiom is not satisfied"}
+def design_system_patterns_anti_random_hex_decision(clean: bool) -> dict:
+    """Decide the design_system_patterns anti-random_hex decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using random or arbitrary hex color values instead of the extracted palette"}
+    return {"clean": False, "reason": "anti-pattern present: Using random or arbitrary hex color values instead of the extracted palette"}
+def design_system_patterns_anti_skipped_audit_decision(clean: bool) -> dict:
+    """Decide the design_system_patterns anti-skipped_audit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Shipping a visual audit without scoring the UI dimensions"}
+    return {"clean": False, "reason": "anti-pattern present: Shipping a visual audit without scoring the UI dimensions"}
+def design_system_patterns_anti_slop_defaults_decision(clean: bool) -> dict:
+    """Decide the design_system_patterns anti-slop_defaults decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Defaulting to purple-to-blue gradients and glass-morphism slop patterns"}
+    return {"clean": False, "reason": "anti-pattern present: Defaulting to purple-to-blue gradients and glass-morphism slop patterns"}
+def design_system_patterns_anti_no_preview_decision(clean: bool) -> dict:
+    """Decide the design_system_patterns anti-no_preview decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Generating a token set without a self-contained interactive preview"}
+    return {"clean": False, "reason": "anti-pattern present: Generating a token set without a self-contained interactive preview"}
+def design_system_patterns_anti_tokenless_css_decision(clean: bool) -> dict:
+    """Decide the design_system_patterns anti-tokenless_css decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Writing styling with hardcoded values instead of design tokens or CSS custom properties"}
+    return {"clean": False, "reason": "anti-pattern present: Writing styling with hardcoded values instead of design tokens or CSS custom properties"}
+def design_system_patterns_anti_unexplained_tokens_decision(clean: bool) -> dict:
+    """Decide the design_system_patterns anti-unexplained_tokens decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Defining tokens without documenting the rationale in DESIGN.md"}
+    return {"clean": False, "reason": "anti-pattern present: Defining tokens without documenting the rationale in DESIGN.md"}
 
 
 @dataclass(frozen=True)

@@ -31,7 +31,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AngularDeveloperReview", "review_angular_developer_code", "format_review",
-]
+"angular_developer_patterns_project_setup_decision", "angular_developer_patterns_code_generation_decision", "angular_developer_patterns_reactivity_decision", "angular_developer_patterns_forms_decision", "angular_developer_patterns_dependency_injection_decision", "angular_developer_patterns_routing_ssr_decision", "angular_developer_patterns_cli_tooling_decision", "angular_developer_patterns_anti_no_version_analysis_decision", "angular_developer_patterns_anti_no_build_check_decision", "angular_developer_patterns_anti_non_cli_scaffold_decision", "angular_developer_patterns_anti_version_pinned_without_prompt_decision", "angular_developer_patterns_anti_css_inlined_without_styles_decision", "angular_developer_patterns_anti_signal_forms_old_version_decision", ]
 
 AREA_PROJECT = "project_setup"
 AREA_GENERATION = "code_generation"
@@ -143,6 +143,178 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def angular_developer_patterns_project_setup_decision(ok: bool) -> dict:
+    """Decide the project_setup decision.
+
+    Grounded in the angular_developer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"project_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"project_setup": True, "reason": "Analyze the installed Angular version before choosing guidance or commands"}
+    return {"project_setup": False, "reason": "the project_setup idiom is not satisfied"}
+def angular_developer_patterns_code_generation_decision(ok: bool) -> dict:
+    """Decide the code_generation decision.
+
+    Grounded in the angular_developer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"code_generation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"code_generation": True, "reason": "Scaffold with the Angular CLI and run ng build to verify"}
+    return {"code_generation": False, "reason": "the code_generation idiom is not satisfied"}
+def angular_developer_patterns_reactivity_decision(ok: bool) -> dict:
+    """Decide the reactivity decision.
+
+    Grounded in the angular_developer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reactivity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reactivity": True, "reason": "Use signals where the version supports them and verify version compatibility"}
+    return {"reactivity": False, "reason": "the reactivity idiom is not satisfied"}
+def angular_developer_patterns_forms_decision(ok: bool) -> dict:
+    """Decide the forms decision.
+
+    Grounded in the angular_developer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"forms": bool, "reason": str}``.
+    """
+    if ok:
+        return {"forms": True, "reason": "Pick the form style the target version actually supports"}
+    return {"forms": False, "reason": "the forms idiom is not satisfied"}
+def angular_developer_patterns_dependency_injection_decision(ok: bool) -> dict:
+    """Decide the dependency_injection decision.
+
+    Grounded in the angular_developer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_injection": True, "reason": "Provide dependencies at the right boundary with injectable services"}
+    return {"dependency_injection": False, "reason": "the dependency_injection idiom is not satisfied"}
+def angular_developer_patterns_routing_ssr_decision(ok: bool) -> dict:
+    """Decide the routing_ssr decision.
+
+    Grounded in the angular_developer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"routing_ssr": bool, "reason": str}``.
+    """
+    if ok:
+        return {"routing_ssr": True, "reason": "Lazy-load routes and guard them before enabling SSR"}
+    return {"routing_ssr": False, "reason": "the routing_ssr idiom is not satisfied"}
+def angular_developer_patterns_cli_tooling_decision(ok: bool) -> dict:
+    """Decide the cli_tooling decision.
+
+    Grounded in the angular_developer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cli_tooling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cli_tooling": True, "reason": "Drive everything through the Angular CLI and verify builds"}
+    return {"cli_tooling": False, "reason": "the cli_tooling idiom is not satisfied"}
+def angular_developer_patterns_anti_no_version_analysis_decision(clean: bool) -> dict:
+    """Decide the angular_developer_patterns anti-no_version_analysis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Providing Angular guidance without analyzing the project version"}
+    return {"clean": False, "reason": "anti-pattern present: Providing Angular guidance without analyzing the project version"}
+def angular_developer_patterns_anti_no_build_check_decision(clean: bool) -> dict:
+    """Decide the angular_developer_patterns anti-no_build_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Finishing code generation without running ng build to verify"}
+    return {"clean": False, "reason": "anti-pattern present: Finishing code generation without running ng build to verify"}
+def angular_developer_patterns_anti_non_cli_scaffold_decision(clean: bool) -> dict:
+    """Decide the angular_developer_patterns anti-non_cli_scaffold decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hand-writing components or scaffolding instead of using the Angular CLI"}
+    return {"clean": False, "reason": "anti-pattern present: Hand-writing components or scaffolding instead of using the Angular CLI"}
+def angular_developer_patterns_anti_version_pinned_without_prompt_decision(clean: bool) -> dict:
+    """Decide the angular_developer_patterns anti-version_pinned_without_prompt decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pinning an Angular version when the user never requested one"}
+    return {"clean": False, "reason": "anti-pattern present: Pinning an Angular version when the user never requested one"}
+def angular_developer_patterns_anti_css_inlined_without_styles_decision(clean: bool) -> dict:
+    """Decide the angular_developer_patterns anti-css_inlined_without_styles decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using global CSS or inline styles without component styles"}
+    return {"clean": False, "reason": "anti-pattern present: Using global CSS or inline styles without component styles"}
+def angular_developer_patterns_anti_signal_forms_old_version_decision(clean: bool) -> dict:
+    """Decide the angular_developer_patterns anti-signal_forms_old_version decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using signal forms on an Angular version that does not support them"}
+    return {"clean": False, "reason": "anti-pattern present: Using signal forms on an Angular version that does not support them"}
 
 
 @dataclass(frozen=True)

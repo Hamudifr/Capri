@@ -87,3 +87,99 @@ def test_format_review_contains_fields():
     assert "Scientific Thinking Literature Review Review" in text
     assert review.area in text
     assert "omitted_negative" in text
+
+
+def test_scientific_thinking_literature_review_patterns_review_type_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_review_type_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_review_type_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_define_question_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_define_question_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_define_question_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_plan_search_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_plan_search_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_plan_search_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_screen_sources_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_screen_sources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_screen_sources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_synthesize_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_synthesize_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_synthesize_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_verify_citations_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_verify_citations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_verify_citations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_anti_snippets_as_evidence_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_anti_snippets_as_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_anti_snippets_as_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_anti_unlabeled_mixed_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_anti_unlabeled_mixed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_anti_unlabeled_mixed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_anti_omitted_negative_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_anti_omitted_negative_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_anti_omitted_negative_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_anti_fake_systematic_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_anti_fake_systematic_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_anti_fake_systematic_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_anti_single_db_broad_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_anti_single_db_broad_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_anti_single_db_broad_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_literature_review_patterns_area_classify_decision():
+    import capri_runtime.scientific_thinking_literature_review_patterns as m
+    r1 = m.scientific_thinking_literature_review_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_literature_review_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

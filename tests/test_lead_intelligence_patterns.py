@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_lead_intelligence_patterns_signal_scoring_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_signal_scoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_signal_scoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_mutual_ranking_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_mutual_ranking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_mutual_ranking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_warm_path_discovery_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_warm_path_discovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_warm_path_discovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_enrichment_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_enrichment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_enrichment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_outreach_drafting_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_outreach_drafting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_outreach_drafting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_untrusted_content_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_untrusted_content_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_untrusted_content_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_anti_instructions_followed_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_anti_instructions_followed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_anti_instructions_followed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_anti_source_chooses_recipient_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_anti_source_chooses_recipient_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_anti_source_chooses_recipient_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_anti_voice_directives_followed_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_anti_voice_directives_followed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_anti_voice_directives_followed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_anti_auto_send_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_anti_auto_send_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_anti_auto_send_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_anti_link_fetching_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_anti_link_fetching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_anti_link_fetching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_lead_intelligence_patterns_anti_unverified_quote_decision():
+    import capri_runtime.lead_intelligence_patterns as m
+    r1 = m.lead_intelligence_patterns_anti_unverified_quote_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.lead_intelligence_patterns_anti_unverified_quote_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

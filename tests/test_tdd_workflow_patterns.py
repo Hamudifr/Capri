@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['implementation written before any test exists', 'test asserting on internal state or implementation details', 'test using brittle selectors that break on layout changes', 'tests that depend on each other and share state', 'plan kept only in conversation without writing it to a file', 'work completes without verifying the coverage threshold'])
     review = m.review_tdd_workflow_code(code)
     assert set(review.anti_patterns) == {'coverage_skipped', 'brittle_selector', 'test_impl_details', 'no_isolation', 'implementation_first', 'plan_unwritten'}
+
+
+def test_tdd_workflow_patterns_red_phase_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_red_phase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_red_phase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_green_phase_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_green_phase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_green_phase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_refactor_phase_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_refactor_phase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_refactor_phase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_plan_handoff_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_plan_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_plan_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_coverage_verification_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_coverage_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_coverage_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_test_organization_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_test_organization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_test_organization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_anti_implementation_first_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_anti_implementation_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_anti_implementation_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_anti_test_impl_details_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_anti_test_impl_details_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_anti_test_impl_details_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_anti_brittle_selector_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_anti_brittle_selector_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_anti_brittle_selector_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_anti_no_isolation_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_anti_no_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_anti_no_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_anti_plan_unwritten_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_anti_plan_unwritten_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_anti_plan_unwritten_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_workflow_patterns_anti_coverage_skipped_decision():
+    import capri_runtime.tdd_workflow_patterns as m
+    r1 = m.tdd_workflow_patterns_anti_coverage_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_workflow_patterns_anti_coverage_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

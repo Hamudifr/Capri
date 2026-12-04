@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['two-arg open used with insecure file operations', 'indirect object syntax used with ambiguous parsing', 'excessive reliance on underscore default variable', 'errors not checked with die warn or eval', 'modules designed with poor package or export structure', 'legacy syntax used instead of modern perl 5.36 features'])
     review = m.review_perl_patterns_code(code)
     assert set(review.anti_patterns) == {'bad_module_design', 'excessive_underscore', 'no_error_check', 'legacy_syntax', 'two_arg_open', 'indirect_syntax'}
+
+
+def test_perl_patterns_patterns_file_handling_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_file_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_file_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_object_orientation_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_object_orientation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_object_orientation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_error_handling_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_collections_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_collections_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_collections_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_modules_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_modules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_modules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_modern_syntax_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_modern_syntax_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_modern_syntax_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_anti_two_arg_open_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_anti_two_arg_open_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_anti_two_arg_open_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_anti_indirect_syntax_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_anti_indirect_syntax_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_anti_indirect_syntax_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_anti_excessive_underscore_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_anti_excessive_underscore_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_anti_excessive_underscore_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_anti_no_error_check_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_anti_no_error_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_anti_no_error_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_anti_bad_module_design_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_anti_bad_module_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_anti_bad_module_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_perl_patterns_patterns_anti_legacy_syntax_decision():
+    import capri_runtime.perl_patterns_patterns as m
+    r1 = m.perl_patterns_patterns_anti_legacy_syntax_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.perl_patterns_patterns_anti_legacy_syntax_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

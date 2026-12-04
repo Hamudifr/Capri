@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['regex validation treated as a device parser for configuration', 'generated config applied without a dry-run diff', 'snmpv2 community strings recommended as monitoring requirement', 'regex checking vty blocks that spans unrelated config sections', 'firewall behavior tested by disabling acls instead of reading counters', 'stale references and dangling config not detected'])
     review = m.review_network_config_validation_code(code)
     assert set(review.anti_patterns) == {'snmpv2_recommended', 'regex_as_parser', 'spanning_regex', 'acl_disable', 'no_dryrun', 'missing_stale_check'}
+
+
+def test_network_config_validation_patterns_dangerous_commands_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_dangerous_commands_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_dangerous_commands_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_duplicate_addresses_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_duplicate_addresses_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_duplicate_addresses_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_subnet_overlaps_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_subnet_overlaps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_subnet_overlaps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_stale_references_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_stale_references_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_stale_references_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_management_plane_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_management_plane_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_management_plane_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_dry_run_diff_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_dry_run_diff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_dry_run_diff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_anti_regex_as_parser_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_anti_regex_as_parser_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_anti_regex_as_parser_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_anti_no_dryrun_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_anti_no_dryrun_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_anti_no_dryrun_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_anti_snmpv2_recommended_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_anti_snmpv2_recommended_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_anti_snmpv2_recommended_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_anti_spanning_regex_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_anti_spanning_regex_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_anti_spanning_regex_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_anti_acl_disable_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_anti_acl_disable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_anti_acl_disable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_config_validation_patterns_anti_missing_stale_check_decision():
+    import capri_runtime.network_config_validation_patterns as m
+    r1 = m.network_config_validation_patterns_anti_missing_stale_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_config_validation_patterns_anti_missing_stale_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

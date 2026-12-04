@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NetworkBGPDiagnosticsReview", "review_network_bgp_diagnostics_code", "format_review",
-]
+"network_bgp_diagnostics_patterns_neighbor_state_decision", "network_bgp_diagnostics_patterns_route_exchange_decision", "network_bgp_diagnostics_patterns_prefix_policy_decision", "network_bgp_diagnostics_patterns_as_path_decision", "network_bgp_diagnostics_patterns_evidence_collection_decision", "network_bgp_diagnostics_patterns_reset_analysis_decision", "network_bgp_diagnostics_patterns_anti_active_assumed_down_decision", "network_bgp_diagnostics_patterns_anti_ignoring_vrf_decision", "network_bgp_diagnostics_patterns_anti_broad_aspath_decision", "network_bgp_diagnostics_patterns_anti_hard_reset_decision", "network_bgp_diagnostics_patterns_anti_missing_routes_proof_decision", "network_bgp_diagnostics_patterns_anti_disruptive_evidence_decision", ]
 
 AREA_NEIGHBOR = "neighbor_state"
 AREA_ROUTES = "route_exchange"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def network_bgp_diagnostics_patterns_neighbor_state_decision(ok: bool) -> dict:
+    """Decide the neighbor_state decision.
+
+    Grounded in the network_bgp_diagnostics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"neighbor_state": bool, "reason": str}``.
+    """
+    if ok:
+        return {"neighbor_state": True, "reason": "Diagnose BGP neighbor state transitions"}
+    return {"neighbor_state": False, "reason": "the neighbor_state idiom is not satisfied"}
+def network_bgp_diagnostics_patterns_route_exchange_decision(ok: bool) -> dict:
+    """Decide the route_exchange decision.
+
+    Grounded in the network_bgp_diagnostics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"route_exchange": bool, "reason": str}``.
+    """
+    if ok:
+        return {"route_exchange": True, "reason": "Inspect route exchange and advertisement"}
+    return {"route_exchange": False, "reason": "the route_exchange idiom is not satisfied"}
+def network_bgp_diagnostics_patterns_prefix_policy_decision(ok: bool) -> dict:
+    """Decide the prefix_policy decision.
+
+    Grounded in the network_bgp_diagnostics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"prefix_policy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"prefix_policy": True, "reason": "Apply prefix policy and filtering"}
+    return {"prefix_policy": False, "reason": "the prefix_policy idiom is not satisfied"}
+def network_bgp_diagnostics_patterns_as_path_decision(ok: bool) -> dict:
+    """Decide the as_path decision.
+
+    Grounded in the network_bgp_diagnostics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"as_path": bool, "reason": str}``.
+    """
+    if ok:
+        return {"as_path": True, "reason": "Inspect AS paths with token boundaries"}
+    return {"as_path": False, "reason": "the as_path idiom is not satisfied"}
+def network_bgp_diagnostics_patterns_evidence_collection_decision(ok: bool) -> dict:
+    """Decide the evidence_collection decision.
+
+    Grounded in the network_bgp_diagnostics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence_collection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence_collection": True, "reason": "Collect evidence safely without disruption"}
+    return {"evidence_collection": False, "reason": "the evidence_collection idiom is not satisfied"}
+def network_bgp_diagnostics_patterns_reset_analysis_decision(ok: bool) -> dict:
+    """Decide the reset_analysis decision.
+
+    Grounded in the network_bgp_diagnostics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reset_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reset_analysis": True, "reason": "Analyze reset reasons from logs before action"}
+    return {"reset_analysis": False, "reason": "the reset_analysis idiom is not satisfied"}
+def network_bgp_diagnostics_patterns_anti_active_assumed_down_decision(clean: bool) -> dict:
+    """Decide the network_bgp_diagnostics_patterns anti-active_assumed_down decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Assuming Active means remote is down"}
+    return {"clean": False, "reason": "anti-pattern present: Assuming Active means remote is down"}
+def network_bgp_diagnostics_patterns_anti_ignoring_vrf_decision(clean: bool) -> dict:
+    """Decide the network_bgp_diagnostics_patterns anti-ignoring_vrf decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring VRF and address family differences"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring VRF and address family differences"}
+def network_bgp_diagnostics_patterns_anti_broad_aspath_decision(clean: bool) -> dict:
+    """Decide the network_bgp_diagnostics_patterns anti-broad_aspath decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Broad AS-path regex without boundaries"}
+    return {"clean": False, "reason": "anti-pattern present: Broad AS-path regex without boundaries"}
+def network_bgp_diagnostics_patterns_anti_hard_reset_decision(clean: bool) -> dict:
+    """Decide the network_bgp_diagnostics_patterns anti-hard_reset decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hard-resetting peer before reading logs"}
+    return {"clean": False, "reason": "anti-pattern present: Hard-resetting peer before reading logs"}
+def network_bgp_diagnostics_patterns_anti_missing_routes_proof_decision(clean: bool) -> dict:
+    """Decide the network_bgp_diagnostics_patterns anti-missing_routes_proof decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treating missing received-routes as proof"}
+    return {"clean": False, "reason": "anti-pattern present: Treating missing received-routes as proof"}
+def network_bgp_diagnostics_patterns_anti_disruptive_evidence_decision(clean: bool) -> dict:
+    """Decide the network_bgp_diagnostics_patterns anti-disruptive_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Disruptive evidence collection"}
+    return {"clean": False, "reason": "anti-pattern present: Disruptive evidence collection"}
 
 
 @dataclass(frozen=True)

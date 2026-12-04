@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Counterparty Channel Discipline Review" in text
     assert review.area in text
     assert "raw_error_interpolated" in text
+
+
+def test_counterparty_channel_discipline_patterns_audience_classification_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_audience_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_audience_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_mention_gating_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_mention_gating_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_mention_gating_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_output_boundary_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_output_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_output_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_autonomy_policy_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_autonomy_policy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_autonomy_policy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_leakage_check_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_leakage_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_leakage_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_safe_failure_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_safe_failure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_safe_failure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_anti_trusted_display_name_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_anti_trusted_display_name_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_anti_trusted_display_name_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_anti_unsolicited_reply_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_anti_unsolicited_reply_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_anti_unsolicited_reply_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_anti_internal_context_leaked_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_anti_internal_context_leaked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_anti_internal_context_leaked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_anti_raw_error_interpolated_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_anti_raw_error_interpolated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_anti_raw_error_interpolated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_anti_attachments_authorize_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_anti_attachments_authorize_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_anti_attachments_authorize_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_counterparty_channel_discipline_patterns_anti_autonomy_without_consent_decision():
+    import capri_runtime.counterparty_channel_discipline_patterns as m
+    r1 = m.counterparty_channel_discipline_patterns_anti_autonomy_without_consent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.counterparty_channel_discipline_patterns_anti_autonomy_without_consent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Short-Video Distribution Review' in text
     assert review.area in text
     assert 'one_spec_per_channel_rewritten' in text
+
+
+def test_short_video_distribution_patterns_channel_tier_routing_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_channel_tier_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_channel_tier_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_one_spec_one_master_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_one_spec_one_master_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_one_spec_one_master_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_interaction_calendar_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_interaction_calendar_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_interaction_calendar_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_format_clipping_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_format_clipping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_format_clipping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_account_strategy_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_account_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_account_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_feedback_evaluation_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_feedback_evaluation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_feedback_evaluation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_anti_one_spec_per_channel_rewritten_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_anti_one_spec_per_channel_rewritten_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_anti_one_spec_per_channel_rewritten_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_anti_no_crowdsourced_interaction_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_anti_no_crowdsourced_interaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_anti_no_crowdsourced_interaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_anti_per_format_shoots_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_anti_per_format_shoots_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_anti_per_format_shoots_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_anti_same_post_all_accounts_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_anti_same_post_all_accounts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_anti_same_post_all_accounts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_anti_tier_ignored_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_anti_tier_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_anti_tier_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_short_video_distribution_patterns_anti_no_feedback_loop_decision():
+    import capri_runtime.short_video_distribution_patterns as m
+    r1 = m.short_video_distribution_patterns_anti_no_feedback_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.short_video_distribution_patterns_anti_no_feedback_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

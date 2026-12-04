@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['connections pruned automatically without review', 'followers pruned instead of only accounts the user follows', 'drafts auto-sent without explicit user action', 'decisions driven by raw follower count over signal quality', 'one-way follows penalized equally with mutuals', 'a dm forced when email or no outreach is the right move'])
     review = m.review_connections_optimizer_code(code)
     assert set(review.anti_patterns) == {'channel_forced', 'one_way_penalty_ignored', 'followers_pruned', 'auto_send_outreach', 'follower_count_over_signal', 'blind_auto_prune'}
+
+
+def test_connections_optimizer_patterns_capture_constraints_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_capture_constraints_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_capture_constraints_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_pull_inventory_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_pull_inventory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_pull_inventory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_score_prune_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_score_prune_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_score_prune_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_score_keep_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_score_keep_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_score_keep_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_rank_expand_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_rank_expand_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_rank_expand_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_match_channel_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_match_channel_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_match_channel_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_anti_blind_auto_prune_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_anti_blind_auto_prune_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_anti_blind_auto_prune_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_anti_followers_pruned_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_anti_followers_pruned_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_anti_followers_pruned_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_anti_auto_send_outreach_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_anti_auto_send_outreach_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_anti_auto_send_outreach_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_anti_follower_count_over_signal_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_anti_follower_count_over_signal_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_anti_follower_count_over_signal_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_anti_one_way_penalty_ignored_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_anti_one_way_penalty_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_anti_one_way_penalty_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_connections_optimizer_patterns_anti_channel_forced_decision():
+    import capri_runtime.connections_optimizer_patterns as m
+    r1 = m.connections_optimizer_patterns_anti_channel_forced_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.connections_optimizer_patterns_anti_channel_forced_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

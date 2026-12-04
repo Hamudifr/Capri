@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_investor_outreach_patterns_personalization_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_personalization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_personalization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_structure_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_ask_discipline_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_ask_discipline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_ask_discipline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_proof_points_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_proof_points_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_proof_points_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_cadence_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_cadence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_cadence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_voice_reuse_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_voice_reuse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_voice_reuse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_anti_generic_copy_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_anti_generic_copy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_anti_generic_copy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_anti_filler_praise_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_anti_filler_praise_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_anti_filler_praise_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_anti_soft_ask_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_anti_soft_ask_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_anti_soft_ask_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_anti_vague_proof_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_anti_vague_proof_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_anti_vague_proof_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_anti_banned_phrases_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_anti_banned_phrases_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_anti_banned_phrases_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_outreach_patterns_anti_any_investor_copy_decision():
+    import capri_runtime.investor_outreach_patterns as m
+    r1 = m.investor_outreach_patterns_anti_any_investor_copy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_outreach_patterns_anti_any_investor_copy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

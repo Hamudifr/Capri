@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['the command string is interpolated and passed to the shell', 'the launch happens without reviewing the argv plan', 'the env is filtered by the launcher before spawning', 'an unsupported terminal adapter executed instead of planned', 'mux failure ignored without diagnosing why the mux path failed', 'the dry-run plan and inspection skipped before launch'])
     review = m.review_terminal_opener_code(code)
     assert set(review.anti_patterns) == {'mux_failure_ignored', 'unsupported_terminal_exec', 'env_filter_assumed', 'plan_skipped', 'launch_without_review', 'shell_interpolation_launch'}
+
+
+def test_terminal_opener_patterns_launch_plan_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_launch_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_launch_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_shell_free_spawn_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_shell_free_spawn_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_shell_free_spawn_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_dry_run_json_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_dry_run_json_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_dry_run_json_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_capability_detect_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_capability_detect_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_capability_detect_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_detached_fallback_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_detached_fallback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_detached_fallback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_recovery_mode_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_recovery_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_recovery_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_anti_shell_interpolation_launch_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_anti_shell_interpolation_launch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_anti_shell_interpolation_launch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_anti_launch_without_review_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_anti_launch_without_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_anti_launch_without_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_anti_env_filter_assumed_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_anti_env_filter_assumed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_anti_env_filter_assumed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_anti_unsupported_terminal_exec_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_anti_unsupported_terminal_exec_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_anti_unsupported_terminal_exec_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_anti_mux_failure_ignored_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_anti_mux_failure_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_anti_mux_failure_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terminal_opener_patterns_anti_plan_skipped_decision():
+    import capri_runtime.terminal_opener_patterns as m
+    r1 = m.terminal_opener_patterns_anti_plan_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terminal_opener_patterns_anti_plan_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

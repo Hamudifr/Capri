@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FlutterDartCodeReviewReview", "review_flutter_dart_code_review_code",
     "format_review",
-]
+"flutter_dart_code_review_patterns_widget_practices_decision", "flutter_dart_code_review_patterns_dart_idioms_decision", "flutter_dart_code_review_patterns_state_management_decision", "flutter_dart_code_review_patterns_performance_decision", "flutter_dart_code_review_patterns_testing_decision", "flutter_dart_code_review_patterns_security_decision", "flutter_dart_code_review_patterns_anti_build_logic_decision", "flutter_dart_code_review_patterns_anti_boolean_flags_decision", "flutter_dart_code_review_patterns_anti_root_setstate_decision", "flutter_dart_code_review_patterns_anti_no_dispose_decision", "flutter_dart_code_review_patterns_anti_unkeyed_list_decision", "flutter_dart_code_review_patterns_anti_unsafe_storage_decision", ]
 
 AREA_WIDGETS = "widget_practices"
 AREA_DART = "dart_idioms"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def flutter_dart_code_review_patterns_widget_practices_decision(ok: bool) -> dict:
+    """Decide the widget_practices decision.
+
+    Grounded in the flutter_dart_code_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"widget_practices": bool, "reason": str}``.
+    """
+    if ok:
+        return {"widget_practices": True, "reason": "Decompose widgets by rebuild boundary and keep build methods presentational"}
+    return {"widget_practices": False, "reason": "the widget_practices idiom is not satisfied"}
+def flutter_dart_code_review_patterns_dart_idioms_decision(ok: bool) -> dict:
+    """Decide the dart_idioms decision.
+
+    Grounded in the flutter_dart_code_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dart_idioms": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dart_idioms": True, "reason": "Enable strict analyzer settings and fix Dart language pitfalls at the source"}
+    return {"dart_idioms": False, "reason": "the dart_idioms idiom is not satisfied"}
+def flutter_dart_code_review_patterns_state_management_decision(ok: bool) -> dict:
+    """Decide the state_management decision.
+
+    Grounded in the flutter_dart_code_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"state_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"state_management": True, "reason": "Keep business logic out of widgets and manage state with explicit, disposable lifecycles"}
+    return {"state_management": False, "reason": "the state_management idiom is not satisfied"}
+def flutter_dart_code_review_patterns_performance_decision(ok: bool) -> dict:
+    """Decide the performance decision.
+
+    Grounded in the flutter_dart_code_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance": True, "reason": "Localize rebuilds and keep expensive work out of build methods"}
+    return {"performance": False, "reason": "the performance idiom is not satisfied"}
+def flutter_dart_code_review_patterns_testing_decision(ok: bool) -> dict:
+    """Decide the testing decision.
+
+    Grounded in the flutter_dart_code_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testing": True, "reason": "Test behavior with isolated, focused suites across unit, widget, and integration levels"}
+    return {"testing": False, "reason": "the testing idiom is not satisfied"}
+def flutter_dart_code_review_patterns_security_decision(ok: bool) -> dict:
+    """Decide the security decision.
+
+    Grounded in the flutter_dart_code_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security": True, "reason": "Store secrets in platform-secure storage and validate all input"}
+    return {"security": False, "reason": "the security idiom is not satisfied"}
+def flutter_dart_code_review_patterns_anti_build_logic_decision(clean: bool) -> dict:
+    """Decide the flutter_dart_code_review_patterns anti-build_logic decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Putting business logic, network calls, or heavy computation in build methods"}
+    return {"clean": False, "reason": "anti-pattern present: Putting business logic, network calls, or heavy computation in build methods"}
+def flutter_dart_code_review_patterns_anti_boolean_flags_decision(clean: bool) -> dict:
+    """Decide the flutter_dart_code_review_patterns anti-boolean_flags decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Modeling state with boolean flag soup instead of sealed types or explicit states"}
+    return {"clean": False, "reason": "anti-pattern present: Modeling state with boolean flag soup instead of sealed types or explicit states"}
+def flutter_dart_code_review_patterns_anti_root_setstate_decision(clean: bool) -> dict:
+    """Decide the flutter_dart_code_review_patterns anti-root_setstate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Calling setState at the root widget instead of localizing state changes"}
+    return {"clean": False, "reason": "anti-pattern present: Calling setState at the root widget instead of localizing state changes"}
+def flutter_dart_code_review_patterns_anti_no_dispose_decision(clean: bool) -> dict:
+    """Decide the flutter_dart_code_review_patterns anti-no_dispose decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Leaving subscriptions, timers, or controllers uncancelled in dispose"}
+    return {"clean": False, "reason": "anti-pattern present: Leaving subscriptions, timers, or controllers uncancelled in dispose"}
+def flutter_dart_code_review_patterns_anti_unkeyed_list_decision(clean: bool) -> dict:
+    """Decide the flutter_dart_code_review_patterns anti-unkeyed_list decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Building lists or grids without ValueKey, breaking state across reorders"}
+    return {"clean": False, "reason": "anti-pattern present: Building lists or grids without ValueKey, breaking state across reorders"}
+def flutter_dart_code_review_patterns_anti_unsafe_storage_decision(clean: bool) -> dict:
+    """Decide the flutter_dart_code_review_patterns anti-unsafe_storage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing secrets or tokens in plaintext instead of platform-secure storage"}
+    return {"clean": False, "reason": "anti-pattern present: Storing secrets or tokens in plaintext instead of platform-secure storage"}
 
 
 @dataclass(frozen=True)

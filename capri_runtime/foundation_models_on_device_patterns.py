@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FoundationModelsOnDeviceReview", "review_foundation_models_on_device_code",
     "format_review",
-]
+"foundation_models_on_device_patterns_availability_check_decision", "foundation_models_on_device_patterns_session_management_decision", "foundation_models_on_device_patterns_guided_generation_decision", "foundation_models_on_device_patterns_tool_calling_decision", "foundation_models_on_device_patterns_snapshot_streaming_decision", "foundation_models_on_device_patterns_context_budget_decision", "foundation_models_on_device_patterns_anti_no_availability_check_decision", "foundation_models_on_device_patterns_anti_context_overflow_decision", "foundation_models_on_device_patterns_anti_concurrent_session_decision", "foundation_models_on_device_patterns_anti_wrong_output_access_decision", "foundation_models_on_device_patterns_anti_raw_string_parse_decision", "foundation_models_on_device_patterns_anti_giant_prompt_decision", ]
 
 AREA_AVAILABILITY = "availability_check"
 AREA_SESSION = "session_management"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def foundation_models_on_device_patterns_availability_check_decision(ok: bool) -> dict:
+    """Decide the availability_check decision.
+
+    Grounded in the foundation_models_on_device_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"availability_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"availability_check": True, "reason": "Always check model.availability and branch on every unavailability case"}
+    return {"availability_check": False, "reason": "the availability_check idiom is not satisfied"}
+def foundation_models_on_device_patterns_session_management_decision(ok: bool) -> dict:
+    """Decide the session_management decision.
+
+    Grounded in the foundation_models_on_device_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"session_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"session_management": True, "reason": "Reuse sessions for conversation context and set instructions that guide behavior"}
+    return {"session_management": False, "reason": "the session_management idiom is not satisfied"}
+def foundation_models_on_device_patterns_guided_generation_decision(ok: bool) -> dict:
+    """Decide the guided_generation decision.
+
+    Grounded in the foundation_models_on_device_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"guided_generation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"guided_generation": True, "reason": "Generate @Generable Swift types for structured output instead of raw strings"}
+    return {"guided_generation": False, "reason": "the guided_generation idiom is not satisfied"}
+def foundation_models_on_device_patterns_tool_calling_decision(ok: bool) -> dict:
+    """Decide the tool_calling decision.
+
+    Grounded in the foundation_models_on_device_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tool_calling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tool_calling": True, "reason": "Define tools with @Generable arguments and handle ToolCallError cases"}
+    return {"tool_calling": False, "reason": "the tool_calling idiom is not satisfied"}
+def foundation_models_on_device_patterns_snapshot_streaming_decision(ok: bool) -> dict:
+    """Decide the snapshot_streaming decision.
+
+    Grounded in the foundation_models_on_device_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"snapshot_streaming": bool, "reason": str}``.
+    """
+    if ok:
+        return {"snapshot_streaming": True, "reason": "Stream PartiallyGenerated snapshots for real-time UI updates"}
+    return {"snapshot_streaming": False, "reason": "the snapshot_streaming idiom is not satisfied"}
+def foundation_models_on_device_patterns_context_budget_decision(ok: bool) -> dict:
+    """Decide the context_budget decision.
+
+    Grounded in the foundation_models_on_device_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"context_budget": bool, "reason": str}``.
+    """
+    if ok:
+        return {"context_budget": True, "reason": "Chunk large inputs to respect the 4,096-token context window"}
+    return {"context_budget": False, "reason": "the context_budget idiom is not satisfied"}
+def foundation_models_on_device_patterns_anti_no_availability_check_decision(clean: bool) -> dict:
+    """Decide the foundation_models_on_device_patterns anti-no_availability_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating a LanguageModelSession without checking model.availability first"}
+    return {"clean": False, "reason": "anti-pattern present: Creating a LanguageModelSession without checking model.availability first"}
+def foundation_models_on_device_patterns_anti_context_overflow_decision(clean: bool) -> dict:
+    """Decide the foundation_models_on_device_patterns anti-context_overflow decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Sending inputs that exceed the 4,096-token context window"}
+    return {"clean": False, "reason": "anti-pattern present: Sending inputs that exceed the 4,096-token context window"}
+def foundation_models_on_device_patterns_anti_concurrent_session_decision(clean: bool) -> dict:
+    """Decide the foundation_models_on_device_patterns anti-concurrent_session decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Sending concurrent requests on a single session without checking isResponding"}
+    return {"clean": False, "reason": "anti-pattern present: Sending concurrent requests on a single session without checking isResponding"}
+def foundation_models_on_device_patterns_anti_wrong_output_access_decision(clean: bool) -> dict:
+    """Decide the foundation_models_on_device_patterns anti-wrong_output_access decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accessing response.output instead of response.content"}
+    return {"clean": False, "reason": "anti-pattern present: Accessing response.output instead of response.content"}
+def foundation_models_on_device_patterns_anti_raw_string_parse_decision(clean: bool) -> dict:
+    """Decide the foundation_models_on_device_patterns anti-raw_string_parse decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Parsing raw string responses when @Generable structured output applies"}
+    return {"clean": False, "reason": "anti-pattern present: Parsing raw string responses when @Generable structured output applies"}
+def foundation_models_on_device_patterns_anti_giant_prompt_decision(clean: bool) -> dict:
+    """Decide the foundation_models_on_device_patterns anti-giant_prompt decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Building complex multi-step logic into a single prompt instead of focused prompts"}
+    return {"clean": False, "reason": "anti-pattern present: Building complex multi-step logic into a single prompt instead of focused prompts"}
 
 
 @dataclass(frozen=True)

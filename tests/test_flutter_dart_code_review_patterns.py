@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Flutter Dart Code Review Review" in text
     assert review.area in text
     assert "unkeyed_list" in text
+
+
+def test_flutter_dart_code_review_patterns_widget_practices_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_widget_practices_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_widget_practices_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_dart_idioms_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_dart_idioms_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_dart_idioms_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_state_management_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_state_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_state_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_performance_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_testing_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_security_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_anti_build_logic_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_anti_build_logic_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_anti_build_logic_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_anti_boolean_flags_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_anti_boolean_flags_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_anti_boolean_flags_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_anti_root_setstate_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_anti_root_setstate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_anti_root_setstate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_anti_no_dispose_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_anti_no_dispose_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_anti_no_dispose_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_anti_unkeyed_list_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_anti_unkeyed_list_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_anti_unkeyed_list_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flutter_dart_code_review_patterns_anti_unsafe_storage_decision():
+    import capri_runtime.flutter_dart_code_review_patterns as m
+    r1 = m.flutter_dart_code_review_patterns_anti_unsafe_storage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flutter_dart_code_review_patterns_anti_unsafe_storage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

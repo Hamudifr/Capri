@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['root cause analysis stopping at symptoms like operator error', 'corrective action limited to retraining the operator alone', 'capa closed at verification without validation of effectiveness', 'process adjusted for common cause variation causing tampering', 'certificates of conformance relied on without audit verification', 'skip lot inspection applied without formal qualification criteria'])
     review = m.review_quality_nonconformance_code(code)
     assert set(review.anti_patterns) == {'retrain_only', 'capa_verification_only', 'coc_reliance', 'common_cause_adjustment', 'symptom_rca', 'skip_lot_unqualified'}
+
+
+def test_quality_nonconformance_patterns_ncr_lifecycle_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_ncr_lifecycle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_ncr_lifecycle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_root_cause_analysis_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_root_cause_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_root_cause_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_capa_system_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_capa_system_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_capa_system_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_spc_interpretation_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_spc_interpretation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_spc_interpretation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_inspection_plans_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_inspection_plans_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_inspection_plans_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_supplier_quality_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_supplier_quality_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_supplier_quality_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_anti_symptom_rca_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_anti_symptom_rca_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_anti_symptom_rca_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_anti_retrain_only_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_anti_retrain_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_anti_retrain_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_anti_capa_verification_only_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_anti_capa_verification_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_anti_capa_verification_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_anti_common_cause_adjustment_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_anti_common_cause_adjustment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_anti_common_cause_adjustment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_anti_coc_reliance_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_anti_coc_reliance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_anti_coc_reliance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quality_nonconformance_patterns_anti_skip_lot_unqualified_decision():
+    import capri_runtime.quality_nonconformance_patterns as m
+    r1 = m.quality_nonconformance_patterns_anti_skip_lot_unqualified_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quality_nonconformance_patterns_anti_skip_lot_unqualified_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

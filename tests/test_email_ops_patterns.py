@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Email Ops Review" in text
     assert review.area in text
     assert "unverified_send" in text
+
+
+def test_email_ops_patterns_surface_resolution_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_surface_resolution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_surface_resolution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_thread_reading_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_thread_reading_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_thread_reading_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_draft_verification_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_draft_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_draft_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_send_verification_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_send_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_send_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_status_reporting_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_status_reporting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_status_reporting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_untrusted_inbound_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_untrusted_inbound_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_untrusted_inbound_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_anti_unverified_send_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_anti_unverified_send_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_anti_unverified_send_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_anti_thread_ignored_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_anti_thread_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_anti_thread_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_anti_instruction_followed_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_anti_instruction_followed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_anti_instruction_followed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_anti_account_switched_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_anti_account_switched_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_anti_account_switched_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_anti_uncertain_delete_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_anti_uncertain_delete_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_anti_uncertain_delete_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_email_ops_patterns_anti_send_without_approval_decision():
+    import capri_runtime.email_ops_patterns as m
+    r1 = m.email_ops_patterns_anti_send_without_approval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.email_ops_patterns_anti_send_without_approval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

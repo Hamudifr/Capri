@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ConfigGCReview", "review_config_gc_code", "format_review",
-]
+"config_gc_patterns_scan_channels_decision", "config_gc_patterns_rank_candidates_decision", "config_gc_patterns_confirm_each_decision", "config_gc_patterns_soft_delete_decision", "config_gc_patterns_gc_log_decision", "config_gc_patterns_report_run_decision", "config_gc_patterns_anti_bulk_approval_decision", "config_gc_patterns_anti_hard_delete_first_decision", "config_gc_patterns_anti_old_means_dead_decision", "config_gc_patterns_anti_memory_by_truncation_decision", "config_gc_patterns_anti_outside_scope_touch_decision", "config_gc_patterns_anti_no_gc_log_decision", ]
 
 AREA_SCAN = "scan_channels"
 AREA_RANK = "rank_candidates"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def config_gc_patterns_scan_channels_decision(ok: bool) -> dict:
+    """Decide the scan_channels decision.
+
+    Grounded in the config_gc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scan_channels": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scan_channels": True, "reason": "Scan every channel for stale and redundant items"}
+    return {"scan_channels": False, "reason": "the scan_channels idiom is not satisfied"}
+def config_gc_patterns_rank_candidates_decision(ok: bool) -> dict:
+    """Decide the rank_candidates decision.
+
+    Grounded in the config_gc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rank_candidates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rank_candidates": True, "reason": "Rank candidates by confidence and present a table"}
+    return {"rank_candidates": False, "reason": "the rank_candidates idiom is not satisfied"}
+def config_gc_patterns_confirm_each_decision(ok: bool) -> dict:
+    """Decide the confirm_each decision.
+
+    Grounded in the config_gc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"confirm_each": bool, "reason": str}``.
+    """
+    if ok:
+        return {"confirm_each": True, "reason": "Confirm each candidate deletion one by one"}
+    return {"confirm_each": False, "reason": "the confirm_each idiom is not satisfied"}
+def config_gc_patterns_soft_delete_decision(ok: bool) -> dict:
+    """Decide the soft_delete decision.
+
+    Grounded in the config_gc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"soft_delete": bool, "reason": str}``.
+    """
+    if ok:
+        return {"soft_delete": True, "reason": "Soft-delete before hard-deleting, always"}
+    return {"soft_delete": False, "reason": "the soft_delete idiom is not satisfied"}
+def config_gc_patterns_gc_log_decision(ok: bool) -> dict:
+    """Decide the gc_log decision.
+
+    Grounded in the config_gc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"gc_log": bool, "reason": str}``.
+    """
+    if ok:
+        return {"gc_log": True, "reason": "Log every GC action with its undo instruction"}
+    return {"gc_log": False, "reason": "the gc_log idiom is not satisfied"}
+def config_gc_patterns_report_run_decision(ok: bool) -> dict:
+    """Decide the report_run decision.
+
+    Grounded in the config_gc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"report_run": bool, "reason": str}``.
+    """
+    if ok:
+        return {"report_run": True, "reason": "Report reclaimed size and suggest the next review"}
+    return {"report_run": False, "reason": "the report_run idiom is not satisfied"}
+def config_gc_patterns_anti_bulk_approval_decision(clean: bool) -> dict:
+    """Decide the config_gc_patterns anti-bulk_approval decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Approve deletion in bulk for many items at once"}
+    return {"clean": False, "reason": "anti-pattern present: Approve deletion in bulk for many items at once"}
+def config_gc_patterns_anti_hard_delete_first_decision(clean: bool) -> dict:
+    """Decide the config_gc_patterns anti-hard_delete_first decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hard-delete items on the first pass without an undo path"}
+    return {"clean": False, "reason": "anti-pattern present: Hard-delete items on the first pass without an undo path"}
+def config_gc_patterns_anti_old_means_dead_decision(clean: bool) -> dict:
+    """Decide the config_gc_patterns anti-old_means_dead decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treat old items as dead without human confirmation"}
+    return {"clean": False, "reason": "anti-pattern present: Treat old items as dead without human confirmation"}
+def config_gc_patterns_anti_memory_by_truncation_decision(clean: bool) -> dict:
+    """Decide the config_gc_patterns anti-memory_by_truncation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Merge contradicting memory files by deleting the longer one"}
+    return {"clean": False, "reason": "anti-pattern present: Merge contradicting memory files by deleting the longer one"}
+def config_gc_patterns_anti_outside_scope_touch_decision(clean: bool) -> dict:
+    """Decide the config_gc_patterns anti-outside_scope_touch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Cleanup touching files outside the config scope"}
+    return {"clean": False, "reason": "anti-pattern present: Cleanup touching files outside the config scope"}
+def config_gc_patterns_anti_no_gc_log_decision(clean: bool) -> dict:
+    """Decide the config_gc_patterns anti-no_gc_log decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Perform a cleanup run without logging the actions taken"}
+    return {"clean": False, "reason": "anti-pattern present: Perform a cleanup run without logging the actions taken"}
 
 
 @dataclass(frozen=True)

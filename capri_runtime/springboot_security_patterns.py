@@ -29,7 +29,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "SpringBootSecurityReview",
     "review_springboot_security_code", "format_review",
-]
+"springboot_security_patterns_authentication_decision", "springboot_security_patterns_authorization_decision", "springboot_security_patterns_input_validation_decision", "springboot_security_patterns_sql_injection_decision", "springboot_security_patterns_secrets_csrf_decision", "springboot_security_patterns_headers_cors_decision", "springboot_security_patterns_anti_missing_validation_decision", "springboot_security_patterns_anti_string_concatenated_sql_decision", "springboot_security_patterns_anti_hardcoded_secrets_decision", "springboot_security_patterns_anti_disabled_csrf_browser_decision", "springboot_security_patterns_anti_cors_wildcard_decision", "springboot_security_patterns_anti_plaintext_password_decision", "springboot_security_patterns_anti_missing_method_security_decision", "springboot_security_patterns_anti_logging_pii_decision", ]
 
 AREA_AUTH = "authentication"
 AREA_AUTHZ = "authorization"
@@ -145,6 +145,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def springboot_security_patterns_authentication_decision(ok: bool) -> dict:
+    """Decide the authentication decision.
+
+    Grounded in the springboot_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authentication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authentication": True, "reason": "Use stateless JWT/opaque tokens with revocation and httpOnly Secure cookies"}
+    return {"authentication": False, "reason": "the authentication idiom is not satisfied"}
+def springboot_security_patterns_authorization_decision(ok: bool) -> dict:
+    """Decide the authorization decision.
+
+    Grounded in the springboot_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authorization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authorization": True, "reason": "Enable @EnableMethodSecurity and deny by default with @PreAuthorize"}
+    return {"authorization": False, "reason": "the authorization idiom is not satisfied"}
+def springboot_security_patterns_input_validation_decision(ok: bool) -> dict:
+    """Decide the input_validation decision.
+
+    Grounded in the springboot_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"input_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"input_validation": True, "reason": "Apply @Valid and DTO constraints on every controller input"}
+    return {"input_validation": False, "reason": "the input_validation idiom is not satisfied"}
+def springboot_security_patterns_sql_injection_decision(ok: bool) -> dict:
+    """Decide the sql_injection decision.
+
+    Grounded in the springboot_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sql_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sql_injection": True, "reason": "Use Spring Data repositories or :param bindings; never concatenate SQL"}
+    return {"sql_injection": False, "reason": "the sql_injection idiom is not satisfied"}
+def springboot_security_patterns_secrets_csrf_decision(ok: bool) -> dict:
+    """Decide the secrets_csrf decision.
+
+    Grounded in the springboot_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"secrets_csrf": bool, "reason": str}``.
+    """
+    if ok:
+        return {"secrets_csrf": True, "reason": "Externalize secrets to env/Vault and match CSRF to the app type"}
+    return {"secrets_csrf": False, "reason": "the secrets_csrf idiom is not satisfied"}
+def springboot_security_patterns_headers_cors_decision(ok: bool) -> dict:
+    """Decide the headers_cors decision.
+
+    Grounded in the springboot_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"headers_cors": bool, "reason": str}``.
+    """
+    if ok:
+        return {"headers_cors": True, "reason": "Configure CORS at the filter level, set headers, and rate-limit APIs"}
+    return {"headers_cors": False, "reason": "the headers_cors idiom is not satisfied"}
+def springboot_security_patterns_anti_missing_validation_decision(clean: bool) -> dict:
+    """Decide the springboot_security_patterns anti-missing_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: @RequestBody without @Valid validation"}
+    return {"clean": False, "reason": "anti-pattern present: @RequestBody without @Valid validation"}
+def springboot_security_patterns_anti_string_concatenated_sql_decision(clean: bool) -> dict:
+    """Decide the springboot_security_patterns anti-string_concatenated_sql decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: string-concatenated native SQL query"}
+    return {"clean": False, "reason": "anti-pattern present: string-concatenated native SQL query"}
+def springboot_security_patterns_anti_hardcoded_secrets_decision(clean: bool) -> dict:
+    """Decide the springboot_security_patterns anti-hardcoded_secrets decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded password/secret/token literals"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded password/secret/token literals"}
+def springboot_security_patterns_anti_disabled_csrf_browser_decision(clean: bool) -> dict:
+    """Decide the springboot_security_patterns anti-disabled_csrf_browser decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: CSRF disabled for a browser/session app"}
+    return {"clean": False, "reason": "anti-pattern present: CSRF disabled for a browser/session app"}
+def springboot_security_patterns_anti_cors_wildcard_decision(clean: bool) -> dict:
+    """Decide the springboot_security_patterns anti-cors_wildcard decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: wildcard CORS origins"}
+    return {"clean": False, "reason": "anti-pattern present: wildcard CORS origins"}
+def springboot_security_patterns_anti_plaintext_password_decision(clean: bool) -> dict:
+    """Decide the springboot_security_patterns anti-plaintext_password decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: plaintext password assignment"}
+    return {"clean": False, "reason": "anti-pattern present: plaintext password assignment"}
+def springboot_security_patterns_anti_missing_method_security_decision(clean: bool) -> dict:
+    """Decide the springboot_security_patterns anti-missing_method_security decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: method security annotations without @EnableMethodSecurity"}
+    return {"clean": False, "reason": "anti-pattern present: method security annotations without @EnableMethodSecurity"}
+def springboot_security_patterns_anti_logging_pii_decision(clean: bool) -> dict:
+    """Decide the springboot_security_patterns anti-logging_pii decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: logging sensitive PII without redaction"}
+    return {"clean": False, "reason": "anti-pattern present: logging sensitive PII without redaction"}
 
 
 @dataclass(frozen=True)

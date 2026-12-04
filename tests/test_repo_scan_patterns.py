@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['repo scanned within a single ecosystem instead of cross stack', 'files left without project third-party or artifact classification', 'embedded third-party libraries missed during detection', 'modules scored without a four level verdict', 'audit delivered as summary only without the html report', 'full depth scan used as the default for every audit'])
     review = m.review_repo_scan_code(code)
     assert set(review.anti_patterns) == {'full_depth_default', 'single_ecosystem', 'unclassified_files', 'missed_libraries', 'summary_only', 'no_verdicts'}
+
+
+def test_repo_scan_patterns_cross_stack_scan_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_cross_stack_scan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_cross_stack_scan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_file_classification_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_file_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_file_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_library_detection_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_library_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_library_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_module_scoring_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_module_scoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_module_scoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_report_generation_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_report_generation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_report_generation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_depth_selection_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_depth_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_depth_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_anti_single_ecosystem_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_anti_single_ecosystem_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_anti_single_ecosystem_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_anti_unclassified_files_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_anti_unclassified_files_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_anti_unclassified_files_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_anti_missed_libraries_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_anti_missed_libraries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_anti_missed_libraries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_anti_no_verdicts_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_anti_no_verdicts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_anti_no_verdicts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_anti_summary_only_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_anti_summary_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_anti_summary_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_repo_scan_patterns_anti_full_depth_default_decision():
+    import capri_runtime.repo_scan_patterns as m
+    r1 = m.repo_scan_patterns_anti_full_depth_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.repo_scan_patterns_anti_full_depth_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

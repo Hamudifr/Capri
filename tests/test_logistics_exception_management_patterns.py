@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['shipment delays not reported or escalated', 'cargo damage reported without evidence or documentation', 'exceptions handled without severity-based escalation', 'carrier disputes handled with generic approaches ignoring mode', 'claims filed without complete evidence or documentation', 'cost decisions made without eat-the-cost vs fight-the-claim analysis'])
     review = m.review_logistics_exception_management_code(code)
     assert set(review.anti_patterns) == {'no_escalation', 'weak_claims', 'no_cost_judgment', 'generic_carrier', 'undocumented_damage', 'silent_delays'}
+
+
+def test_logistics_exception_management_patterns_delay_handling_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_delay_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_delay_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_damage_loss_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_damage_loss_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_damage_loss_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_escalation_protocols_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_escalation_protocols_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_escalation_protocols_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_carrier_behaviors_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_carrier_behaviors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_carrier_behaviors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_claims_procedures_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_claims_procedures_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_claims_procedures_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_cost_vs_claim_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_cost_vs_claim_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_cost_vs_claim_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_anti_silent_delays_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_anti_silent_delays_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_anti_silent_delays_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_anti_undocumented_damage_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_anti_undocumented_damage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_anti_undocumented_damage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_anti_no_escalation_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_anti_no_escalation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_anti_no_escalation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_anti_generic_carrier_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_anti_generic_carrier_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_anti_generic_carrier_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_anti_weak_claims_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_anti_weak_claims_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_anti_weak_claims_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_logistics_exception_management_patterns_anti_no_cost_judgment_decision():
+    import capri_runtime.logistics_exception_management_patterns as m
+    r1 = m.logistics_exception_management_patterns_anti_no_cost_judgment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.logistics_exception_management_patterns_anti_no_cost_judgment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

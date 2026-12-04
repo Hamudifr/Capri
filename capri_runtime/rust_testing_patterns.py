@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RustTestingReview", "review_rust_testing_code", "format_review",
-]
+"rust_testing_patterns_tdd_workflow_decision", "rust_testing_patterns_unit_tests_decision", "rust_testing_patterns_assertion_macros_decision", "rust_testing_patterns_mocking_isolation_decision", "rust_testing_patterns_property_tests_decision", "rust_testing_patterns_coverage_checks_decision", "rust_testing_patterns_anti_impl_first_decision", "rust_testing_patterns_anti_no_cfg_test_decision", "rust_testing_patterns_anti_weak_assertions_decision", "rust_testing_patterns_anti_no_mocking_decision", "rust_testing_patterns_anti_example_only_tests_decision", "rust_testing_patterns_anti_no_coverage_check_decision", ]
 
 AREA_TDD = "tdd_workflow"
 AREA_UNIT = "unit_tests"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def rust_testing_patterns_tdd_workflow_decision(ok: bool) -> dict:
+    """Decide the tdd_workflow decision.
+
+    Grounded in the rust_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_workflow": True, "reason": "Write the failing test first and implement minimally to green"}
+    return {"tdd_workflow": False, "reason": "the tdd_workflow idiom is not satisfied"}
+def rust_testing_patterns_unit_tests_decision(ok: bool) -> dict:
+    """Decide the unit_tests decision.
+
+    Grounded in the rust_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"unit_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"unit_tests": True, "reason": "Organize unit tests in cfg test modules next to the code"}
+    return {"unit_tests": False, "reason": "the unit_tests idiom is not satisfied"}
+def rust_testing_patterns_assertion_macros_decision(ok: bool) -> dict:
+    """Decide the assertion_macros decision.
+
+    Grounded in the rust_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"assertion_macros": bool, "reason": str}``.
+    """
+    if ok:
+        return {"assertion_macros": True, "reason": "Use assert_eq and assert macros for clear failure messages"}
+    return {"assertion_macros": False, "reason": "the assertion_macros idiom is not satisfied"}
+def rust_testing_patterns_mocking_isolation_decision(ok: bool) -> dict:
+    """Decide the mocking_isolation decision.
+
+    Grounded in the rust_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mocking_isolation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mocking_isolation": True, "reason": "Isolate the unit under test with mockall trait mocks"}
+    return {"mocking_isolation": False, "reason": "the mocking_isolation idiom is not satisfied"}
+def rust_testing_patterns_property_tests_decision(ok: bool) -> dict:
+    """Decide the property_tests decision.
+
+    Grounded in the rust_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"property_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"property_tests": True, "reason": "Add proptest property tests for input validation"}
+    return {"property_tests": False, "reason": "the property_tests idiom is not satisfied"}
+def rust_testing_patterns_coverage_checks_decision(ok: bool) -> dict:
+    """Decide the coverage_checks decision.
+
+    Grounded in the rust_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage_checks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage_checks": True, "reason": "Check coverage with cargo-llvm-cov and target eighty percent"}
+    return {"coverage_checks": False, "reason": "the coverage_checks idiom is not satisfied"}
+def rust_testing_patterns_anti_impl_first_decision(clean: bool) -> dict:
+    """Decide the rust_testing_patterns anti-impl_first decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Implementation before tests"}
+    return {"clean": False, "reason": "anti-pattern present: Implementation before tests"}
+def rust_testing_patterns_anti_no_cfg_test_decision(clean: bool) -> dict:
+    """Decide the rust_testing_patterns anti-no_cfg_test decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tests outside cfg(test)"}
+    return {"clean": False, "reason": "anti-pattern present: Tests outside cfg(test)"}
+def rust_testing_patterns_anti_weak_assertions_decision(clean: bool) -> dict:
+    """Decide the rust_testing_patterns anti-weak_assertions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Weak or missing assertions"}
+    return {"clean": False, "reason": "anti-pattern present: Weak or missing assertions"}
+def rust_testing_patterns_anti_no_mocking_decision(clean: bool) -> dict:
+    """Decide the rust_testing_patterns anti-no_mocking decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unit tests without isolation"}
+    return {"clean": False, "reason": "anti-pattern present: Unit tests without isolation"}
+def rust_testing_patterns_anti_example_only_tests_decision(clean: bool) -> dict:
+    """Decide the rust_testing_patterns anti-example_only_tests decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Example-only tests without properties"}
+    return {"clean": False, "reason": "anti-pattern present: Example-only tests without properties"}
+def rust_testing_patterns_anti_no_coverage_check_decision(clean: bool) -> dict:
+    """Decide the rust_testing_patterns anti-no_coverage_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No coverage target enforced"}
+    return {"clean": False, "reason": "anti-pattern present: No coverage target enforced"}
 
 
 @dataclass(frozen=True)

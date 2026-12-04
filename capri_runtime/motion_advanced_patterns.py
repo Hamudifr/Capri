@@ -31,7 +31,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MotionAdvancedReview", "review_motion_advanced_code",
     "format_review",
-]
+"motion_advanced_patterns_drag_and_drop_decision", "motion_advanced_patterns_gestures_decision", "motion_advanced_patterns_text_animations_decision", "motion_advanced_patterns_svg_animation_decision", "motion_advanced_patterns_custom_hooks_decision", "motion_advanced_patterns_use_animate_decision", "motion_advanced_patterns_anti_drag_not_touch_tested_decision", "motion_advanced_patterns_anti_infinite_not_paused_decision", "motion_advanced_patterns_anti_inferred_swipe_decision", "motion_advanced_patterns_anti_scope_ref_not_attached_decision", "motion_advanced_patterns_anti_motion_value_recreated_decision", "motion_advanced_patterns_anti_no_hook_cleanup_decision", "motion_advanced_patterns_anti_unequal_path_commands_decision", ]
 
 AREA_DRAG = "drag_and_drop"
 AREA_GESTURES = "gestures"
@@ -147,6 +147,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def motion_advanced_patterns_drag_and_drop_decision(ok: bool) -> dict:
+    """Decide the drag_and_drop decision.
+
+    Grounded in the motion_advanced_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"drag_and_drop": bool, "reason": str}``.
+    """
+    if ok:
+        return {"drag_and_drop": True, "reason": "Use drag + dragTransition: springs.release; test on touch devices"}
+    return {"drag_and_drop": False, "reason": "the drag_and_drop idiom is not satisfied"}
+def motion_advanced_patterns_gestures_decision(ok: bool) -> dict:
+    """Decide the gestures decision.
+
+    Grounded in the motion_advanced_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"gestures": bool, "reason": str}``.
+    """
+    if ok:
+        return {"gestures": True, "reason": "Combine offset + velocity checks for explicit swipe thresholds"}
+    return {"gestures": False, "reason": "the gestures idiom is not satisfied"}
+def motion_advanced_patterns_text_animations_decision(ok: bool) -> dict:
+    """Decide the text_animations decision.
+
+    Grounded in the motion_advanced_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"text_animations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"text_animations": True, "reason": "Stagger inline-block spans for word/character reveal"}
+    return {"text_animations": False, "reason": "the text_animations idiom is not satisfied"}
+def motion_advanced_patterns_svg_animation_decision(ok: bool) -> dict:
+    """Decide the svg_animation decision.
+
+    Grounded in the motion_advanced_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"svg_animation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"svg_animation": True, "reason": "Animate pathLength 0->1 or tween d with equal command counts"}
+    return {"svg_animation": False, "reason": "the svg_animation idiom is not satisfied"}
+def motion_advanced_patterns_custom_hooks_decision(ok: bool) -> dict:
+    """Decide the custom_hooks decision.
+
+    Grounded in the motion_advanced_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"custom_hooks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"custom_hooks": True, "reason": "Every addEventListener needs a matching removeEventListener cleanup"}
+    return {"custom_hooks": False, "reason": "the custom_hooks idiom is not satisfied"}
+def motion_advanced_patterns_use_animate_decision(ok: bool) -> dict:
+    """Decide the use_animate decision.
+
+    Grounded in the motion_advanced_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"use_animate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"use_animate": True, "reason": "useAnimate scope ref attached to a mounted element; interrupt-safe async/await"}
+    return {"use_animate": False, "reason": "the use_animate idiom is not satisfied"}
+def motion_advanced_patterns_anti_drag_not_touch_tested_decision(clean: bool) -> dict:
+    """Decide the motion_advanced_patterns anti-drag_not_touch_tested decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: drag interaction not tested on touch devices"}
+    return {"clean": False, "reason": "anti-pattern present: drag interaction not tested on touch devices"}
+def motion_advanced_patterns_anti_infinite_not_paused_decision(clean: bool) -> dict:
+    """Decide the motion_advanced_patterns anti-infinite_not_paused decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: infinite animation not paused when the tab is hidden"}
+    return {"clean": False, "reason": "anti-pattern present: infinite animation not paused when the tab is hidden"}
+def motion_advanced_patterns_anti_inferred_swipe_decision(clean: bool) -> dict:
+    """Decide the motion_advanced_patterns anti-inferred_swipe decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: swipe intent inferred from velocity without an offset threshold"}
+    return {"clean": False, "reason": "anti-pattern present: swipe intent inferred from velocity without an offset threshold"}
+def motion_advanced_patterns_anti_scope_ref_not_attached_decision(clean: bool) -> dict:
+    """Decide the motion_advanced_patterns anti-scope_ref_not_attached decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: useAnimate scope ref not attached to a mounted element"}
+    return {"clean": False, "reason": "anti-pattern present: useAnimate scope ref not attached to a mounted element"}
+def motion_advanced_patterns_anti_motion_value_recreated_decision(clean: bool) -> dict:
+    """Decide the motion_advanced_patterns anti-motion_value_recreated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: MotionValue recreated on every render"}
+    return {"clean": False, "reason": "anti-pattern present: MotionValue recreated on every render"}
+def motion_advanced_patterns_anti_no_hook_cleanup_decision(clean: bool) -> dict:
+    """Decide the motion_advanced_patterns anti-no_hook_cleanup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: custom hook missing removeEventListener cleanup"}
+    return {"clean": False, "reason": "anti-pattern present: custom hook missing removeEventListener cleanup"}
+def motion_advanced_patterns_anti_unequal_path_commands_decision(clean: bool) -> dict:
+    """Decide the motion_advanced_patterns anti-unequal_path_commands decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: SVG morph without equal path command counts"}
+    return {"clean": False, "reason": "anti-pattern present: SVG morph without equal path command counts"}
 
 
 @dataclass(frozen=True)

@@ -114,3 +114,107 @@ class TestReview:
         text = format_review(rv)
         assert "Hexagonal Architecture Review" in text
         assert rv.area in text
+
+
+def test_hexagonal_architecture_patterns_domain_model_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_domain_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_domain_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_use_cases_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_use_cases_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_use_cases_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_inbound_ports_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_inbound_ports_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_inbound_ports_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_outbound_ports_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_outbound_ports_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_outbound_ports_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_adapters_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_adapters_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_adapters_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_composition_root_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_composition_root_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_composition_root_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_testing_per_boundary_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_testing_per_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_testing_per_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_anti_domain_framework_dependency_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_anti_domain_framework_dependency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_anti_domain_framework_dependency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_anti_transport_in_usecase_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_anti_transport_in_usecase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_anti_transport_in_usecase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_anti_logic_split_across_layers_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_anti_logic_split_across_layers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_anti_logic_split_across_layers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_anti_hidden_service_locator_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_anti_hidden_service_locator_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_anti_hidden_service_locator_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_anti_missing_outbound_port_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_anti_missing_outbound_port_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_anti_missing_outbound_port_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hexagonal_architecture_patterns_anti_e2e_only_testing_decision():
+    import capri_runtime.hexagonal_architecture_patterns as m
+    r1 = m.hexagonal_architecture_patterns_anti_e2e_only_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hexagonal_architecture_patterns_anti_e2e_only_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

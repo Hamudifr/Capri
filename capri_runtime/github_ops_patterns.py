@@ -27,7 +27,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "GitHubOpsReview", "review_github_ops_code", "format_review",
-]
+"github_ops_patterns_triage_decision", "github_ops_patterns_hygiene_decision", "github_ops_patterns_ci_health_decision", "github_ops_patterns_releases_decision", "github_ops_patterns_security_decision", "github_ops_patterns_attribution_decision", "github_ops_patterns_anti_markdown_rendered_decision", "github_ops_patterns_anti_blind_marking_decision", "github_ops_patterns_anti_scripted_comment_decision", "github_ops_patterns_anti_unsanitized_output_decision", "github_ops_patterns_anti_disabled_permissions_decision", "github_ops_patterns_anti_missing_destructive_decision", "github_ops_patterns_anti_broken_pagination_decision", "github_ops_patterns_anti_missing_attribution_decision", ]
 
 AREA_TRIAGE = "triage"
 AREA_HYGIENE = "hygiene"
@@ -151,6 +151,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def github_ops_patterns_triage_decision(ok: bool) -> dict:
+    """Decide the triage decision.
+
+    Grounded in the github_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"triage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"triage": True, "reason": "Triage with a label queue; group repeats; never auto-close"}
+    return {"triage": False, "reason": "the triage idiom is not satisfied"}
+def github_ops_patterns_hygiene_decision(ok: bool) -> dict:
+    """Decide the hygiene decision.
+
+    Grounded in the github_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hygiene": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hygiene": True, "reason": "Delete merged branches and rebase PRs instead of stacking"}
+    return {"hygiene": False, "reason": "the hygiene idiom is not satisfied"}
+def github_ops_patterns_ci_health_decision(ok: bool) -> dict:
+    """Decide the ci_health decision.
+
+    Grounded in the github_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ci_health": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ci_health": True, "reason": "Check required checks and approvals before declaring CI green"}
+    return {"ci_health": False, "reason": "the ci_health idiom is not satisfied"}
+def github_ops_patterns_releases_decision(ok: bool) -> dict:
+    """Decide the releases decision.
+
+    Grounded in the github_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"releases": bool, "reason": str}``.
+    """
+    if ok:
+        return {"releases": True, "reason": "Cut releases from the mainline tag with an ordered checklist"}
+    return {"releases": False, "reason": "the releases idiom is not satisfied"}
+def github_ops_patterns_security_decision(ok: bool) -> dict:
+    """Decide the security decision.
+
+    Grounded in the github_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security": True, "reason": "Review and classify findings; never disable repository protections"}
+    return {"security": False, "reason": "the security idiom is not satisfied"}
+def github_ops_patterns_attribution_decision(ok: bool) -> dict:
+    """Decide the attribution decision.
+
+    Grounded in the github_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"attribution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"attribution": True, "reason": "Attribute robot actions with identity, trigger, and reason"}
+    return {"attribution": False, "reason": "the attribution idiom is not satisfied"}
+def github_ops_patterns_anti_markdown_rendered_decision(clean: bool) -> dict:
+    """Decide the github_ops_patterns anti-markdown_rendered decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Rendering gh CLI output as markdown in places that do not render it"}
+    return {"clean": False, "reason": "anti-pattern present: Rendering gh CLI output as markdown in places that do not render it"}
+def github_ops_patterns_anti_blind_marking_decision(clean: bool) -> dict:
+    """Decide the github_ops_patterns anti-blind_marking decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Marking or labelling without reading the issue or PR first"}
+    return {"clean": False, "reason": "anti-pattern present: Marking or labelling without reading the issue or PR first"}
+def github_ops_patterns_anti_scripted_comment_decision(clean: bool) -> dict:
+    """Decide the github_ops_patterns anti-scripted_comment decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Posting scripted comments without informed content"}
+    return {"clean": False, "reason": "anti-pattern present: Posting scripted comments without informed content"}
+def github_ops_patterns_anti_unsanitized_output_decision(clean: bool) -> dict:
+    """Decide the github_ops_patterns anti-unsanitized_output decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Inserting unsanitized gh output into text"}
+    return {"clean": False, "reason": "anti-pattern present: Inserting unsanitized gh output into text"}
+def github_ops_patterns_anti_disabled_permissions_decision(clean: bool) -> dict:
+    """Decide the github_ops_patterns anti-disabled_permissions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Disabling repository permissions or protections"}
+    return {"clean": False, "reason": "anti-pattern present: Disabling repository permissions or protections"}
+def github_ops_patterns_anti_missing_destructive_decision(clean: bool) -> dict:
+    """Decide the github_ops_patterns anti-missing_destructive decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running destructive actions without a check"}
+    return {"clean": False, "reason": "anti-pattern present: Running destructive actions without a check"}
+def github_ops_patterns_anti_broken_pagination_decision(clean: bool) -> dict:
+    """Decide the github_ops_patterns anti-broken_pagination decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing or broken pagination when listing items"}
+    return {"clean": False, "reason": "anti-pattern present: Missing or broken pagination when listing items"}
+def github_ops_patterns_anti_missing_attribution_decision(clean: bool) -> dict:
+    """Decide the github_ops_patterns anti-missing_attribution decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Robot actions without identity or trigger attribution"}
+    return {"clean": False, "reason": "anti-pattern present: Robot actions without identity or trigger attribution"}
 
 
 @dataclass(frozen=True)

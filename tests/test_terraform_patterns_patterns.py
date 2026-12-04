@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['apply run directly without a saved and reviewed plan', 'auto-approve used in a workflow that needs human approval', 'local state used for shared infrastructure without locking', 'secret value defined directly in Terraform code or tfvars', 'count used for a list of named things causing index shifts', 'state edited manually without a backup'])
     review = m.review_terraform_patterns_code(code)
     assert set(review.anti_patterns) == {'apply_no_plan', 'secret_in_code', 'count_over_each', 'hand_edit_state', 'auto_approve', 'local_state'}
+
+
+def test_terraform_patterns_patterns_project_layout_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_project_layout_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_project_layout_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_remote_state_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_remote_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_remote_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_module_versioning_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_module_versioning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_module_versioning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_secrets_handling_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_secrets_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_secrets_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_safe_workflow_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_safe_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_safe_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_refactor_without_destroy_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_refactor_without_destroy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_refactor_without_destroy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_anti_apply_no_plan_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_anti_apply_no_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_anti_apply_no_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_anti_auto_approve_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_anti_auto_approve_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_anti_auto_approve_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_anti_local_state_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_anti_local_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_anti_local_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_anti_secret_in_code_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_anti_secret_in_code_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_anti_secret_in_code_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_anti_count_over_each_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_anti_count_over_each_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_anti_count_over_each_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_terraform_patterns_patterns_anti_hand_edit_state_decision():
+    import capri_runtime.terraform_patterns_patterns as m
+    r1 = m.terraform_patterns_patterns_anti_hand_edit_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.terraform_patterns_patterns_anti_hand_edit_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

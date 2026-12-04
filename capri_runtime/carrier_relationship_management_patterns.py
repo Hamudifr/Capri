@@ -31,7 +31,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CarrierRelationshipManagementReview", "review_carrier_relationship_management_code", "format_review",
-]
+"carrier_relationship_management_patterns_carrier_qualification_decision", "carrier_relationship_management_patterns_carrier_selection_decision", "carrier_relationship_management_patterns_contract_spot_decision_decision", "carrier_relationship_management_patterns_performance_review_decision", "carrier_relationship_management_patterns_carrier_exit_decision", "carrier_relationship_management_patterns_escalation_protocols_decision", "carrier_relationship_management_patterns_anti_unverified_insurance_decision", "carrier_relationship_management_patterns_anti_unrated_accepted_decision", "carrier_relationship_management_patterns_anti_no_service_history_decision", "carrier_relationship_management_patterns_anti_trial_skipped_decision", "carrier_relationship_management_patterns_anti_exit_criteria_ignored_decision", "carrier_relationship_management_patterns_anti_double_brokering_accepted_decision", ]
 
 AREA_QUALIFY = "carrier_qualification"
 AREA_SELECT = "carrier_selection"
@@ -139,6 +139,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def carrier_relationship_management_patterns_carrier_qualification_decision(ok: bool) -> dict:
+    """Decide the carrier_qualification decision.
+
+    Grounded in the carrier_relationship_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"carrier_qualification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"carrier_qualification": True, "reason": "Verify authority, insurance, rating, and bond before any commitment"}
+    return {"carrier_qualification": False, "reason": "the carrier_qualification idiom is not satisfied"}
+def carrier_relationship_management_patterns_carrier_selection_decision(ok: bool) -> dict:
+    """Decide the carrier_selection decision.
+
+    Grounded in the carrier_relationship_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"carrier_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"carrier_selection": True, "reason": "Try incumbents first and compare total cost, not just linehaul"}
+    return {"carrier_selection": False, "reason": "the carrier_selection idiom is not satisfied"}
+def carrier_relationship_management_patterns_contract_spot_decision_decision(ok: bool) -> dict:
+    """Decide the contract_spot_decision decision.
+
+    Grounded in the carrier_relationship_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"contract_spot_decision": bool, "reason": str}``.
+    """
+    if ok:
+        return {"contract_spot_decision": True, "reason": "Decide contract vs spot from spread, volume, and lane criticality"}
+    return {"contract_spot_decision": False, "reason": "the contract_spot_decision idiom is not satisfied"}
+def carrier_relationship_management_patterns_performance_review_decision(ok: bool) -> dict:
+    """Decide the performance_review decision.
+
+    Grounded in the carrier_relationship_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance_review": True, "reason": "Review carriers against scorecard KPIs, not impressions"}
+    return {"performance_review": False, "reason": "the performance_review idiom is not satisfied"}
+def carrier_relationship_management_patterns_carrier_exit_decision(ok: bool) -> dict:
+    """Decide the carrier_exit decision.
+
+    Grounded in the carrier_relationship_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"carrier_exit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"carrier_exit": True, "reason": "Exit only against documented thresholds after corrective action fails"}
+    return {"carrier_exit": False, "reason": "the carrier_exit idiom is not satisfied"}
+def carrier_relationship_management_patterns_escalation_protocols_decision(ok: bool) -> dict:
+    """Decide the escalation_protocols decision.
+
+    Grounded in the carrier_relationship_management_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"escalation_protocols": bool, "reason": str}``.
+    """
+    if ok:
+        return {"escalation_protocols": True, "reason": "Escalate on automatic triggers with a defined action and timeline"}
+    return {"escalation_protocols": False, "reason": "the escalation_protocols idiom is not satisfied"}
+def carrier_relationship_management_patterns_anti_unverified_insurance_decision(clean: bool) -> dict:
+    """Decide the carrier_relationship_management_patterns anti-unverified_insurance decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accepting a carrier without verifying FMCSA insurance through the insurance tab"}
+    return {"clean": False, "reason": "anti-pattern present: Accepting a carrier without verifying FMCSA insurance through the insurance tab"}
+def carrier_relationship_management_patterns_anti_unrated_accepted_decision(clean: bool) -> dict:
+    """Decide the carrier_relationship_management_patterns anti-unrated_accepted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accepting an unrated carrier without using CSA scores"}
+    return {"clean": False, "reason": "anti-pattern present: Accepting an unrated carrier without using CSA scores"}
+def carrier_relationship_management_patterns_anti_no_service_history_decision(clean: bool) -> dict:
+    """Decide the carrier_relationship_management_patterns anti-no_service_history decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Onboarding a carrier without 12-month lane service history"}
+    return {"clean": False, "reason": "anti-pattern present: Onboarding a carrier without 12-month lane service history"}
+def carrier_relationship_management_patterns_anti_trial_skipped_decision(clean: bool) -> dict:
+    """Decide the carrier_relationship_management_patterns anti-trial_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Awarding a 12-month commitment without a 30-day trial period"}
+    return {"clean": False, "reason": "anti-pattern present: Awarding a 12-month commitment without a 30-day trial period"}
+def carrier_relationship_management_patterns_anti_exit_criteria_ignored_decision(clean: bool) -> dict:
+    """Decide the carrier_relationship_management_patterns anti-exit_criteria_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Keeping a carrier below documented exit thresholds"}
+    return {"clean": False, "reason": "anti-pattern present: Keeping a carrier below documented exit thresholds"}
+def carrier_relationship_management_patterns_anti_double_brokering_accepted_decision(clean: bool) -> dict:
+    """Decide the carrier_relationship_management_patterns anti-double_brokering_accepted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accepting a load with a double-brokered BOL mismatch"}
+    return {"clean": False, "reason": "anti-pattern present: Accepting a load with a double-brokered BOL mismatch"}
 
 
 @dataclass(frozen=True)

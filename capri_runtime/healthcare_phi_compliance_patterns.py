@@ -29,7 +29,7 @@ __all__ = [
     "AREA_SCHEMA", "AREA_DEPLOY", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HealthcarePhiReview", "review_healthcare_phi_code", "format_review",
-]
+"healthcare_phi_compliance_patterns_data_classification_decision", "healthcare_phi_compliance_patterns_access_control_decision", "healthcare_phi_compliance_patterns_audit_trail_decision", "healthcare_phi_compliance_patterns_leak_vectors_decision", "healthcare_phi_compliance_patterns_schema_tagging_decision", "healthcare_phi_compliance_patterns_deployment_checklist_decision", "healthcare_phi_compliance_patterns_anti_phi_in_logs_decision", "healthcare_phi_compliance_patterns_anti_phi_in_urls_decision", "healthcare_phi_compliance_patterns_anti_phi_in_browser_storage_decision", "healthcare_phi_compliance_patterns_anti_service_role_in_client_decision", "healthcare_phi_compliance_patterns_anti_missing_rls_decision", "healthcare_phi_compliance_patterns_anti_missing_audit_decision", "healthcare_phi_compliance_patterns_anti_unsanitized_errors_decision", ]
 
 AREA_CLASSIFICATION = "data_classification"
 AREA_ACCESS = "access_control"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def healthcare_phi_compliance_patterns_data_classification_decision(ok: bool) -> dict:
+    """Decide the data_classification decision.
+
+    Grounded in the healthcare_phi_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_classification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_classification": True, "reason": "Classify every field as PHI or PII before use"}
+    return {"data_classification": False, "reason": "the data_classification idiom is not satisfied"}
+def healthcare_phi_compliance_patterns_access_control_decision(ok: bool) -> dict:
+    """Decide the access_control decision.
+
+    Grounded in the healthcare_phi_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"access_control": bool, "reason": str}``.
+    """
+    if ok:
+        return {"access_control": True, "reason": "Scope access by facility via Row-Level Security policies"}
+    return {"access_control": False, "reason": "the access_control idiom is not satisfied"}
+def healthcare_phi_compliance_patterns_audit_trail_decision(ok: bool) -> dict:
+    """Decide the audit_trail decision.
+
+    Grounded in the healthcare_phi_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"audit_trail": bool, "reason": str}``.
+    """
+    if ok:
+        return {"audit_trail": True, "reason": "Log every PHI read/write/export as an insert-only audit entry"}
+    return {"audit_trail": False, "reason": "the audit_trail idiom is not satisfied"}
+def healthcare_phi_compliance_patterns_leak_vectors_decision(ok: bool) -> dict:
+    """Decide the leak_vectors decision.
+
+    Grounded in the healthcare_phi_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"leak_vectors": bool, "reason": str}``.
+    """
+    if ok:
+        return {"leak_vectors": True, "reason": "Keep PHI out of logs, URLs, browser storage, and client keys"}
+    return {"leak_vectors": False, "reason": "the leak_vectors idiom is not satisfied"}
+def healthcare_phi_compliance_patterns_schema_tagging_decision(ok: bool) -> dict:
+    """Decide the schema_tagging decision.
+
+    Grounded in the healthcare_phi_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"schema_tagging": bool, "reason": str}``.
+    """
+    if ok:
+        return {"schema_tagging": True, "reason": "Tag PHI/PII columns at the schema level with comments"}
+    return {"schema_tagging": False, "reason": "the schema_tagging idiom is not satisfied"}
+def healthcare_phi_compliance_patterns_deployment_checklist_decision(ok: bool) -> dict:
+    """Decide the deployment_checklist decision.
+
+    Grounded in the healthcare_phi_compliance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"deployment_checklist": bool, "reason": str}``.
+    """
+    if ok:
+        return {"deployment_checklist": True, "reason": "Run the deployment checklist before every release"}
+    return {"deployment_checklist": False, "reason": "the deployment_checklist idiom is not satisfied"}
+def healthcare_phi_compliance_patterns_anti_phi_in_logs_decision(clean: bool) -> dict:
+    """Decide the healthcare_phi_compliance_patterns anti-phi_in_logs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PHI/patient data written to logs"}
+    return {"clean": False, "reason": "anti-pattern present: PHI/patient data written to logs"}
+def healthcare_phi_compliance_patterns_anti_phi_in_urls_decision(clean: bool) -> dict:
+    """Decide the healthcare_phi_compliance_patterns anti-phi_in_urls decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PHI/patient identifiers in URL parameters"}
+    return {"clean": False, "reason": "anti-pattern present: PHI/patient identifiers in URL parameters"}
+def healthcare_phi_compliance_patterns_anti_phi_in_browser_storage_decision(clean: bool) -> dict:
+    """Decide the healthcare_phi_compliance_patterns anti-phi_in_browser_storage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PHI stored in browser storage"}
+    return {"clean": False, "reason": "anti-pattern present: PHI stored in browser storage"}
+def healthcare_phi_compliance_patterns_anti_service_role_in_client_decision(clean: bool) -> dict:
+    """Decide the healthcare_phi_compliance_patterns anti-service_role_in_client decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: service-role key used in client-side code"}
+    return {"clean": False, "reason": "anti-pattern present: service-role key used in client-side code"}
+def healthcare_phi_compliance_patterns_anti_missing_rls_decision(clean: bool) -> dict:
+    """Decide the healthcare_phi_compliance_patterns anti-missing_rls decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PHI tables without Row-Level Security"}
+    return {"clean": False, "reason": "anti-pattern present: PHI tables without Row-Level Security"}
+def healthcare_phi_compliance_patterns_anti_missing_audit_decision(clean: bool) -> dict:
+    """Decide the healthcare_phi_compliance_patterns anti-missing_audit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PHI access/modification without an audit trail"}
+    return {"clean": False, "reason": "anti-pattern present: PHI access/modification without an audit trail"}
+def healthcare_phi_compliance_patterns_anti_unsanitized_errors_decision(clean: bool) -> dict:
+    """Decide the healthcare_phi_compliance_patterns anti-unsanitized_errors decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: unsanitized patient data in error messages"}
+    return {"clean": False, "reason": "anti-pattern present: unsanitized patient data in error messages"}
 
 
 @dataclass(frozen=True)

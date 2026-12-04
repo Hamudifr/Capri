@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CostTrackingReview", "review_cost_tracking_code", "format_review",
-]
+"cost_tracking_patterns_append_only_log_decision", "cost_tracking_patterns_session_detection_decision", "cost_tracking_patterns_latest_row_per_session_decision", "cost_tracking_patterns_per_day_grouping_decision", "cost_tracking_patterns_time_period_correct_decision", "cost_tracking_patterns_uncertainty_notes_decision", "cost_tracking_patterns_anti_sum_all_rows_decision", "cost_tracking_patterns_anti_missing_reset_decision", "cost_tracking_patterns_anti_all_zero_decision", "cost_tracking_patterns_anti_no_day_grouping_decision", "cost_tracking_patterns_anti_wrong_period_decision", "cost_tracking_patterns_anti_raw_parsing_decision", "cost_tracking_patterns_anti_estimate_only_decision", "cost_tracking_patterns_anti_no_uncertainty_decision", ]
 
 AREA_LOG = "append_only_log"
 AREA_DETECT = "session_detection"
@@ -153,6 +153,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def cost_tracking_patterns_append_only_log_decision(ok: bool) -> dict:
+    """Decide the append_only_log decision.
+
+    Grounded in the cost_tracking_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"append_only_log": bool, "reason": str}``.
+    """
+    if ok:
+        return {"append_only_log": True, "reason": "Read the append-only costs.jsonl log as the source of truth"}
+    return {"append_only_log": False, "reason": "the append_only_log idiom is not satisfied"}
+def cost_tracking_patterns_session_detection_decision(ok: bool) -> dict:
+    """Decide the session_detection decision.
+
+    Grounded in the cost_tracking_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"session_detection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"session_detection": True, "reason": "Identify sessions from the row's session identifier"}
+    return {"session_detection": False, "reason": "the session_detection idiom is not satisfied"}
+def cost_tracking_patterns_latest_row_per_session_decision(ok: bool) -> dict:
+    """Decide the latest_row_per_session decision.
+
+    Grounded in the cost_tracking_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"latest_row_per_session": bool, "reason": str}``.
+    """
+    if ok:
+        return {"latest_row_per_session": True, "reason": "Sum only the latest row per session"}
+    return {"latest_row_per_session": False, "reason": "the latest_row_per_session idiom is not satisfied"}
+def cost_tracking_patterns_per_day_grouping_decision(ok: bool) -> dict:
+    """Decide the per_day_grouping decision.
+
+    Grounded in the cost_tracking_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"per_day_grouping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"per_day_grouping": True, "reason": "Group totals per day before reporting"}
+    return {"per_day_grouping": False, "reason": "the per_day_grouping idiom is not satisfied"}
+def cost_tracking_patterns_time_period_correct_decision(ok: bool) -> dict:
+    """Decide the time_period_correct decision.
+
+    Grounded in the cost_tracking_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"time_period_correct": bool, "reason": str}``.
+    """
+    if ok:
+        return {"time_period_correct": True, "reason": "State and honour the exact requested period"}
+    return {"time_period_correct": False, "reason": "the time_period_correct idiom is not satisfied"}
+def cost_tracking_patterns_uncertainty_notes_decision(ok: bool) -> dict:
+    """Decide the uncertainty_notes decision.
+
+    Grounded in the cost_tracking_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"uncertainty_notes": bool, "reason": str}``.
+    """
+    if ok:
+        return {"uncertainty_notes": True, "reason": "Label any estimate and state its uncertainty"}
+    return {"uncertainty_notes": False, "reason": "the uncertainty_notes idiom is not satisfied"}
+def cost_tracking_patterns_anti_sum_all_rows_decision(clean: bool) -> dict:
+    """Decide the cost_tracking_patterns anti-sum_all_rows decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Summing every snapshot row per session instead of the latest"}
+    return {"clean": False, "reason": "anti-pattern present: Summing every snapshot row per session instead of the latest"}
+def cost_tracking_patterns_anti_missing_reset_decision(clean: bool) -> dict:
+    """Decide the cost_tracking_patterns anti-missing_reset decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing session-reset handling when a reset occurs"}
+    return {"clean": False, "reason": "anti-pattern present: Missing session-reset handling when a reset occurs"}
+def cost_tracking_patterns_anti_all_zero_decision(clean: bool) -> dict:
+    """Decide the cost_tracking_patterns anti-all_zero decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Forcing or assuming all cost values are zero"}
+    return {"clean": False, "reason": "anti-pattern present: Forcing or assuming all cost values are zero"}
+def cost_tracking_patterns_anti_no_day_grouping_decision(clean: bool) -> dict:
+    """Decide the cost_tracking_patterns anti-no_day_grouping decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Summing costs without grouping per day"}
+    return {"clean": False, "reason": "anti-pattern present: Summing costs without grouping per day"}
+def cost_tracking_patterns_anti_wrong_period_decision(clean: bool) -> dict:
+    """Decide the cost_tracking_patterns anti-wrong_period decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Reporting a cost over the wrong period"}
+    return {"clean": False, "reason": "anti-pattern present: Reporting a cost over the wrong period"}
+def cost_tracking_patterns_anti_raw_parsing_decision(clean: bool) -> dict:
+    """Decide the cost_tracking_patterns anti-raw_parsing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Parsing costs.jsonl without handling the row schema"}
+    return {"clean": False, "reason": "anti-pattern present: Parsing costs.jsonl without handling the row schema"}
+def cost_tracking_patterns_anti_estimate_only_decision(clean: bool) -> dict:
+    """Decide the cost_tracking_patterns anti-estimate_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Presenting an estimate as the actual cost"}
+    return {"clean": False, "reason": "anti-pattern present: Presenting an estimate as the actual cost"}
+def cost_tracking_patterns_anti_no_uncertainty_decision(clean: bool) -> dict:
+    """Decide the cost_tracking_patterns anti-no_uncertainty decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting the uncertainty of an estimate"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting the uncertainty of an estimate"}
 
 
 @dataclass(frozen=True)

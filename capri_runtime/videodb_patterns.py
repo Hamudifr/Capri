@@ -16,7 +16,7 @@ __all__ = [
     "AREA_TIMELINE", "AREA_PLATFORM",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "VideodbReview", "review_videodb_code", "format_review",
-]
+"videodb_patterns_client_connect_decision", "videodb_patterns_upload_index_decision", "videodb_patterns_scene_search_decision", "videodb_patterns_compilation_decision", "videodb_patterns_timeline_manipulation_decision", "videodb_patterns_platform_pipeline_decision", "videodb_patterns_anti_embedded_api_key_decision", "videodb_patterns_anti_index_ignored_decision", "videodb_patterns_anti_force_overuse_decision", "videodb_patterns_anti_invalid_timestamp_decision", "videodb_patterns_anti_assume_direct_access_decision", "videodb_patterns_anti_timeout_not_handled_decision", ]
 
 AREA_CONNECT = "client_connect"
 AREA_UPLOAD = "upload_index"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def videodb_patterns_client_connect_decision(ok: bool) -> dict:
+    """Decide the client_connect decision.
+
+    Grounded in the videodb_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"client_connect": bool, "reason": str}``.
+    """
+    if ok:
+        return {"client_connect": True, "reason": "Create a VideoDB client from the API key in the environment"}
+    return {"client_connect": False, "reason": "the client_connect idiom is not satisfied"}
+def videodb_patterns_upload_index_decision(ok: bool) -> dict:
+    """Decide the upload_index decision.
+
+    Grounded in the videodb_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"upload_index": bool, "reason": str}``.
+    """
+    if ok:
+        return {"upload_index": True, "reason": "Upload with a collection and wait for scene indexing to complete"}
+    return {"upload_index": False, "reason": "the upload_index idiom is not satisfied"}
+def videodb_patterns_scene_search_decision(ok: bool) -> dict:
+    """Decide the scene_search decision.
+
+    Grounded in the videodb_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scene_search": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scene_search": True, "reason": "Search over indexed scenes and extract scene IDs from error messages"}
+    return {"scene_search": False, "reason": "the scene_search idiom is not satisfied"}
+def videodb_patterns_compilation_decision(ok: bool) -> dict:
+    """Decide the compilation decision.
+
+    Grounded in the videodb_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"compilation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"compilation": True, "reason": "Build or compile videos from scene segments with per-collection sources"}
+    return {"compilation": False, "reason": "the compilation idiom is not satisfied"}
+def videodb_patterns_timeline_manipulation_decision(ok: bool) -> dict:
+    """Decide the timeline_manipulation decision.
+
+    Grounded in the videodb_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"timeline_manipulation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"timeline_manipulation": True, "reason": "Insert, remove, and trim with validated start, end, and duration values"}
+    return {"timeline_manipulation": False, "reason": "the timeline_manipulation idiom is not satisfied"}
+def videodb_patterns_platform_pipeline_decision(ok: bool) -> dict:
+    """Decide the platform_pipeline decision.
+
+    Grounded in the videodb_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"platform_pipeline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"platform_pipeline": True, "reason": "Use the Python SDK, API endpoints, and prebuilt UI components"}
+    return {"platform_pipeline": False, "reason": "the platform_pipeline idiom is not satisfied"}
+def videodb_patterns_anti_embedded_api_key_decision(clean: bool) -> dict:
+    """Decide the videodb_patterns anti-embedded_api_key decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The API key is embedded in source code instead of read from the environment"}
+    return {"clean": False, "reason": "anti-pattern present: The API key is embedded in source code instead of read from the environment"}
+def videodb_patterns_anti_index_ignored_decision(clean: bool) -> dict:
+    """Decide the videodb_patterns anti-index_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scene indexing is not checked after upload"}
+    return {"clean": False, "reason": "anti-pattern present: Scene indexing is not checked after upload"}
+def videodb_patterns_anti_force_overuse_decision(clean: bool) -> dict:
+    """Decide the videodb_patterns anti-force_overuse decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: force=True is used to skip normal operation checks"}
+    return {"clean": False, "reason": "anti-pattern present: force=True is used to skip normal operation checks"}
+def videodb_patterns_anti_invalid_timestamp_decision(clean: bool) -> dict:
+    """Decide the videodb_patterns anti-invalid_timestamp decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Timeline timestamps are invalid or unvalidated"}
+    return {"clean": False, "reason": "anti-pattern present: Timeline timestamps are invalid or unvalidated"}
+def videodb_patterns_anti_assume_direct_access_decision(clean: bool) -> dict:
+    """Decide the videodb_patterns anti-assume_direct_access decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Direct storage access is assumed instead of letting the platform manage it"}
+    return {"clean": False, "reason": "anti-pattern present: Direct storage access is assumed instead of letting the platform manage it"}
+def videodb_patterns_anti_timeout_not_handled_decision(clean: bool) -> dict:
+    """Decide the videodb_patterns anti-timeout_not_handled decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A reframe or compile timeout is not handled"}
+    return {"clean": False, "reason": "anti-pattern present: A reframe or compile timeout is not handled"}
 
 
 @dataclass(frozen=True)

@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['output reviewed by a single reviewer instead of two independent reviewers', 'verdict declared nice with only one reviewer passing', 'only some of the flagged issues fixed before re-review', 'rubric lacks domain-specific extensions for the task', 'reviewers share context or prior conclusions with each other', 'fix loop continues without a maximum iteration count'])
     review = m.review_santa_method_code(code)
     assert set(review.anti_patterns) == {'shared_context', 'partial_fix', 'rubric_gap', 'single_reviewer', 'unbounded_loop', 'verdict_bypass'}
+
+
+def test_santa_method_patterns_dual_review_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_dual_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_dual_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_verdict_gate_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_verdict_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_verdict_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_fix_cycle_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_fix_cycle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_fix_cycle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_rubric_design_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_rubric_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_rubric_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_reviewer_independence_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_reviewer_independence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_reviewer_independence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_escalation_limit_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_escalation_limit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_escalation_limit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_anti_single_reviewer_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_anti_single_reviewer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_anti_single_reviewer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_anti_verdict_bypass_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_anti_verdict_bypass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_anti_verdict_bypass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_anti_partial_fix_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_anti_partial_fix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_anti_partial_fix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_anti_rubric_gap_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_anti_rubric_gap_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_anti_rubric_gap_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_anti_shared_context_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_anti_shared_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_anti_shared_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_santa_method_patterns_anti_unbounded_loop_decision():
+    import capri_runtime.santa_method_patterns as m
+    r1 = m.santa_method_patterns_anti_unbounded_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.santa_method_patterns_anti_unbounded_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

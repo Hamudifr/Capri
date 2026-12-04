@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_gan_style_harness_patterns_planner_spec_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_planner_spec_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_planner_spec_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_generator_sprint_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_generator_sprint_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_generator_sprint_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_evaluator_criteria_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_evaluator_criteria_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_evaluator_criteria_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_scoring_threshold_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_scoring_threshold_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_scoring_threshold_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_iteration_loop_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_iteration_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_iteration_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_mode_selection_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_mode_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_mode_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_anti_lenient_evaluator_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_anti_lenient_evaluator_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_anti_lenient_evaluator_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_anti_feedback_ignored_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_anti_feedback_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_anti_feedback_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_anti_infinite_loop_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_anti_infinite_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_anti_infinite_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_anti_superficial_evaluation_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_anti_superficial_evaluation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_anti_superficial_evaluation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_anti_evaluator_fixing_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_anti_evaluator_fixing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_anti_evaluator_fixing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gan_style_harness_patterns_anti_context_exhaustion_decision():
+    import capri_runtime.gan_style_harness_patterns as m
+    r1 = m.gan_style_harness_patterns_anti_context_exhaustion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gan_style_harness_patterns_anti_context_exhaustion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

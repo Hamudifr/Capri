@@ -28,7 +28,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AiFirstEngineeringReview", "review_ai_first_engineering_code",
     "format_review",
-]
+"ai_first_engineering_patterns_process_shifts_decision", "ai_first_engineering_patterns_architecture_decision", "ai_first_engineering_patterns_code_review_decision", "ai_first_engineering_patterns_eval_coverage_decision", "ai_first_engineering_patterns_acceptance_criteria_decision", "ai_first_engineering_patterns_testing_standard_decision", "ai_first_engineering_patterns_anti_implicit_behavior_decision", "ai_first_engineering_patterns_anti_style_only_review_decision", "ai_first_engineering_patterns_anti_no_eval_coverage_decision", "ai_first_engineering_patterns_anti_no_acceptance_criteria_decision", "ai_first_engineering_patterns_anti_weak_decomposition_decision", "ai_first_engineering_patterns_anti_no_regression_coverage_decision", "ai_first_engineering_patterns_anti_no_integration_checks_decision", ]
 
 AREA_PROCESS = "process_shifts"
 AREA_ARCH = "architecture"
@@ -144,6 +144,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def ai_first_engineering_patterns_process_shifts_decision(ok: bool) -> dict:
+    """Decide the process_shifts decision.
+
+    Grounded in the ai_first_engineering_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"process_shifts": bool, "reason": str}``.
+    """
+    if ok:
+        return {"process_shifts": True, "reason": "Prioritize planning quality and eval coverage over typing speed"}
+    return {"process_shifts": False, "reason": "the process_shifts idiom is not satisfied"}
+def ai_first_engineering_patterns_architecture_decision(ok: bool) -> dict:
+    """Decide the architecture decision.
+
+    Grounded in the ai_first_engineering_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"architecture": bool, "reason": str}``.
+    """
+    if ok:
+        return {"architecture": True, "reason": "Prefer explicit boundaries, stable contracts, typed interfaces, deterministic tests"}
+    return {"architecture": False, "reason": "the architecture idiom is not satisfied"}
+def ai_first_engineering_patterns_code_review_decision(ok: bool) -> dict:
+    """Decide the code_review decision.
+
+    Grounded in the ai_first_engineering_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"code_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"code_review": True, "reason": "Review behavior regressions, security, data integrity, rollout safety"}
+    return {"code_review": False, "reason": "the code_review idiom is not satisfied"}
+def ai_first_engineering_patterns_eval_coverage_decision(ok: bool) -> dict:
+    """Decide the eval_coverage decision.
+
+    Grounded in the ai_first_engineering_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"eval_coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"eval_coverage": True, "reason": "Measure with evals and regression checks, not anecdote"}
+    return {"eval_coverage": False, "reason": "the eval_coverage idiom is not satisfied"}
+def ai_first_engineering_patterns_acceptance_criteria_decision(ok: bool) -> dict:
+    """Decide the acceptance_criteria decision.
+
+    Grounded in the ai_first_engineering_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"acceptance_criteria": bool, "reason": str}``.
+    """
+    if ok:
+        return {"acceptance_criteria": True, "reason": "Define measurable acceptance criteria before execution"}
+    return {"acceptance_criteria": False, "reason": "the acceptance_criteria idiom is not satisfied"}
+def ai_first_engineering_patterns_testing_standard_decision(ok: bool) -> dict:
+    """Decide the testing_standard decision.
+
+    Grounded in the ai_first_engineering_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testing_standard": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testing_standard": True, "reason": "Require regression coverage, edge-case assertions, interface checks"}
+    return {"testing_standard": False, "reason": "the testing_standard idiom is not satisfied"}
+def ai_first_engineering_patterns_anti_implicit_behavior_decision(clean: bool) -> dict:
+    """Decide the ai_first_engineering_patterns anti-implicit_behavior decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Behavior spread across hidden implicit conventions"}
+    return {"clean": False, "reason": "anti-pattern present: Behavior spread across hidden implicit conventions"}
+def ai_first_engineering_patterns_anti_style_only_review_decision(clean: bool) -> dict:
+    """Decide the ai_first_engineering_patterns anti-style_only_review decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Review focused on style instead of system behavior"}
+    return {"clean": False, "reason": "anti-pattern present: Review focused on style instead of system behavior"}
+def ai_first_engineering_patterns_anti_no_eval_coverage_decision(clean: bool) -> dict:
+    """Decide the ai_first_engineering_patterns anti-no_eval_coverage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Confidence without eval coverage"}
+    return {"clean": False, "reason": "anti-pattern present: Confidence without eval coverage"}
+def ai_first_engineering_patterns_anti_no_acceptance_criteria_decision(clean: bool) -> dict:
+    """Decide the ai_first_engineering_patterns anti-no_acceptance_criteria decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ambiguous work without measurable acceptance criteria"}
+    return {"clean": False, "reason": "anti-pattern present: Ambiguous work without measurable acceptance criteria"}
+def ai_first_engineering_patterns_anti_weak_decomposition_decision(clean: bool) -> dict:
+    """Decide the ai_first_engineering_patterns anti-weak_decomposition decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Work not cleanly decomposed"}
+    return {"clean": False, "reason": "anti-pattern present: Work not cleanly decomposed"}
+def ai_first_engineering_patterns_anti_no_regression_coverage_decision(clean: bool) -> dict:
+    """Decide the ai_first_engineering_patterns anti-no_regression_coverage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Generated code without required regression coverage"}
+    return {"clean": False, "reason": "anti-pattern present: Generated code without required regression coverage"}
+def ai_first_engineering_patterns_anti_no_integration_checks_decision(clean: bool) -> dict:
+    """Decide the ai_first_engineering_patterns anti-no_integration_checks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Interface boundaries without integration checks"}
+    return {"clean": False, "reason": "anti-pattern present: Interface boundaries without integration checks"}
 
 
 @dataclass(frozen=True)

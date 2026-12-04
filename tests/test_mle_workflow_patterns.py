@@ -115,3 +115,123 @@ def test_format_review_with_anti_patterns():
     review = review_mle_workflow_code("model as notebook only")
     text = format_review(review)
     assert "notebook_only" in text
+
+
+def test_mle_workflow_patterns_data_contract_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_data_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_data_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_reproducible_training_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_reproducible_training_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_reproducible_training_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_model_evaluation_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_model_evaluation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_model_evaluation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_deployment_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_deployment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_deployment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_monitoring_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_monitoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_monitoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_rollback_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_rollback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_rollback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_scope_calibration_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_scope_calibration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_scope_calibration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_anti_notebook_only_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_anti_notebook_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_anti_notebook_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_anti_missing_contract_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_anti_missing_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_anti_missing_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_anti_no_rollback_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_anti_no_rollback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_anti_no_rollback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_anti_no_monitoring_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_anti_no_monitoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_anti_no_monitoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_anti_leakage_unchecked_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_anti_leakage_unchecked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_anti_leakage_unchecked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_anti_baseline_skipped_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_anti_baseline_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_anti_baseline_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_anti_heavy_mlops_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_anti_heavy_mlops_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_anti_heavy_mlops_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mle_workflow_patterns_anti_unexplicit_assumptions_decision():
+    import capri_runtime.mle_workflow_patterns as m
+    r1 = m.mle_workflow_patterns_anti_unexplicit_assumptions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mle_workflow_patterns_anti_unexplicit_assumptions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -96,3 +96,115 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_springboot_verification_patterns_build_check_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_build_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_build_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_static_analysis_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_static_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_static_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_integration_tests_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_integration_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_integration_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_api_tests_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_api_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_api_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_security_deps_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_security_deps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_security_deps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_hotspots_diff_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_hotspots_diff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_hotspots_diff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_diff_review_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_diff_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_diff_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_anti_debug_profile_in_prod_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_anti_debug_profile_in_prod_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_anti_debug_profile_in_prod_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_anti_static_analysis_skipped_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_anti_static_analysis_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_anti_static_analysis_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_anti_h2_instead_of_testcontainers_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_anti_h2_instead_of_testcontainers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_anti_h2_instead_of_testcontainers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_anti_vulnerable_dependencies_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_anti_vulnerable_dependencies_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_anti_vulnerable_dependencies_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_anti_hotspots_not_checked_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_anti_hotspots_not_checked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_anti_hotspots_not_checked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_anti_security_ignored_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_anti_security_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_anti_security_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_springboot_verification_patterns_anti_missing_endpoint_tests_decision():
+    import capri_runtime.springboot_verification_patterns as m
+    r1 = m.springboot_verification_patterns_anti_missing_endpoint_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.springboot_verification_patterns_anti_missing_endpoint_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

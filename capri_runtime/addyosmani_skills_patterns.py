@@ -176,14 +176,14 @@ def skill_phase_decision(phase: str) -> str:
     """
     p = str(phase or "").strip().lower()
     if "design" in p or "plan" in p or "requirement" in p or "interview" in p:
-        return "design"
+        return {"skill_phase": "design", "reason": "Decide the development-lifecycle phase."}
     if "test" in p or "tdd" in p:
-        return "test"
+        return {"skill_phase": "test", "reason": "Decide the development-lifecycle phase."}
     if "review" in p or "quality" in p:
-        return "review"
+        return {"skill_phase": "review", "reason": "Decide the development-lifecycle phase."}
     if "ship" in p or "deploy" in p or "release" in p or "ci" in p or "cd" in p:
-        return "ship"
-    return "build"
+        return {"skill_phase": "ship", "reason": "Decide the development-lifecycle phase."}
+    return {"skill_phase": "build", "reason": "Decide the development-lifecycle phase."}
 
 
 def quality_gate_decision(gated: bool) -> Dict[str, object]:

@@ -128,3 +128,123 @@ class TestFrozen:
         review = review_rust_code("let x = 1;")
         with pytest.raises(dataclasses.FrozenInstanceError):
             review.area = "changed"
+
+
+def test_rust_patterns_ownership_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_ownership_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_ownership_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_error_handling_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_enums_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_enums_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_enums_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_traits_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_traits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_traits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_concurrency_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_concurrency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_concurrency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_module_system_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_module_system_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_module_system_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_unsafe_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_unsafe_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_unsafe_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_anti_unwrap_in_production_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_anti_unwrap_in_production_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_anti_unwrap_in_production_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_anti_wildcard_match_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_anti_wildcard_match_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_anti_wildcard_match_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_anti_unnecessary_clone_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_anti_unnecessary_clone_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_anti_unnecessary_clone_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_anti_string_when_str_suffices_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_anti_string_when_str_suffices_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_anti_string_when_str_suffices_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_anti_box_dyn_error_in_library_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_anti_box_dyn_error_in_library_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_anti_box_dyn_error_in_library_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_anti_ignored_must_use_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_anti_ignored_must_use_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_anti_ignored_must_use_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_anti_blocking_in_async_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_anti_blocking_in_async_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_anti_blocking_in_async_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rust_patterns_anti_unsafe_without_safety_decision():
+    import capri_runtime.rust_patterns as m
+    r1 = m.rust_patterns_anti_unsafe_without_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rust_patterns_anti_unsafe_without_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

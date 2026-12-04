@@ -106,3 +106,107 @@ class TestReview:
         text = format_review(rv)
         assert "React Testing Pattern Review" in text
         assert rv.area in text
+
+
+def test_react_testing_patterns_component_tests_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_component_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_component_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_custom_hook_tests_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_custom_hook_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_custom_hook_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_network_mocking_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_network_mocking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_network_mocking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_accessibility_assertions_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_accessibility_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_accessibility_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_coverage_targets_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_coverage_targets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_coverage_targets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_test_pyramid_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_test_pyramid_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_test_pyramid_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_anti_container_query_selector_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_anti_container_query_selector_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_anti_container_query_selector_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_anti_assert_render_count_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_anti_assert_render_count_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_anti_assert_render_count_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_anti_mock_react_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_anti_mock_react_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_anti_mock_react_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_anti_mock_child_components_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_anti_mock_child_components_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_anti_mock_child_components_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_anti_ignore_act_warnings_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_anti_ignore_act_warnings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_anti_ignore_act_warnings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_anti_shared_mutable_state_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_anti_shared_mutable_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_anti_shared_mutable_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_testing_patterns_anti_skipped_test_passes_decision():
+    import capri_runtime.react_testing_patterns as m
+    r1 = m.react_testing_patterns_anti_skipped_test_passes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_testing_patterns_anti_skipped_test_passes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

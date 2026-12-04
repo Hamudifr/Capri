@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Search First Review" in text
     assert review.area in text
     assert "skip_preflight" in text
+
+
+def test_search_first_patterns_tool_preflight_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_tool_preflight_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_tool_preflight_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_guidance_selection_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_guidance_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_guidance_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_domain_search_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_domain_search_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_domain_search_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_tool_verification_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_tool_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_tool_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_search_history_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_search_history_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_search_history_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_guidance_cases_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_guidance_cases_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_guidance_cases_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_anti_code_before_search_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_anti_code_before_search_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_anti_code_before_search_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_anti_stale_memory_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_anti_stale_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_anti_stale_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_anti_skip_preflight_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_anti_skip_preflight_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_anti_skip_preflight_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_anti_no_tool_verification_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_anti_no_tool_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_anti_no_tool_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_anti_guidance_undocumented_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_anti_guidance_undocumented_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_anti_guidance_undocumented_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_search_first_patterns_anti_package_from_memory_decision():
+    import capri_runtime.search_first_patterns as m
+    r1 = m.search_first_patterns_anti_package_from_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.search_first_patterns_anti_package_from_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

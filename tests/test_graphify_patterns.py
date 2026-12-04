@@ -263,3 +263,99 @@ def test_is_noise_node_json_key():
 def test_is_noise_node_empty_label():
     assert m.is_noise_node("", "src/util.py") is True
     assert m.is_noise_node(None, "src/util.py") is True
+
+
+def test_graphify_patterns_provenance_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_provenance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_provenance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_integrity_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_integrity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_integrity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_surprise_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_surprise_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_surprise_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_questions_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_questions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_questions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_noise_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_noise_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_noise_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_cycles_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_cycles_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_cycles_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_anti_invented_edge_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_anti_invented_edge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_anti_invented_edge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_anti_ambiguity_hidden_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_anti_ambiguity_hidden_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_anti_ambiguity_hidden_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_anti_corruption_hidden_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_anti_corruption_hidden_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_anti_corruption_hidden_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_anti_coverage_skipped_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_anti_coverage_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_anti_coverage_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_anti_noise_ranked_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_anti_noise_ranked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_anti_noise_ranked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graphify_patterns_anti_cycle_ignored_decision():
+    import capri_runtime.graphify_patterns as m
+    r1 = m.graphify_patterns_anti_cycle_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graphify_patterns_anti_cycle_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

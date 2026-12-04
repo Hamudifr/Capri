@@ -16,7 +16,7 @@ __all__ = [
     "AREA_REVEAL", "AREA_EXPORT",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "UiDemoReview", "review_ui_demo_code", "format_review",
-]
+"ui_demo_patterns_discovery_phase_decision", "ui_demo_patterns_rehearse_phase_decision", "ui_demo_patterns_cursor_overlay_decision", "ui_demo_patterns_pacing_control_decision", "ui_demo_patterns_reveal_scripting_decision", "ui_demo_patterns_export_saving_decision", "ui_demo_patterns_anti_script_before_discover_decision", "ui_demo_patterns_anti_record_before_rehearse_decision", "ui_demo_patterns_anti_silent_catch_decision", "ui_demo_patterns_anti_cursor_not_reinjected_decision", "ui_demo_patterns_anti_page_screenshot_instead_decision", "ui_demo_patterns_anti_assume_inputs_without_reading_decision", ]
 
 AREA_DISCOVER = "discovery_phase"
 AREA_REHEARSE = "rehearse_phase"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def ui_demo_patterns_discovery_phase_decision(ok: bool) -> dict:
+    """Decide the discovery_phase decision.
+
+    Grounded in the ui_demo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"discovery_phase": bool, "reason": str}``.
+    """
+    if ok:
+        return {"discovery_phase": True, "reason": "Explore the actual UI to learn selectors and the real flow before scripting"}
+    return {"discovery_phase": False, "reason": "the discovery_phase idiom is not satisfied"}
+def ui_demo_patterns_rehearse_phase_decision(ok: bool) -> dict:
+    """Decide the rehearse_phase decision.
+
+    Grounded in the ui_demo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rehearse_phase": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rehearse_phase": True, "reason": "Run ensureVisible on every selector with a rehearsal flag before recording"}
+    return {"rehearse_phase": False, "reason": "the rehearse_phase idiom is not satisfied"}
+def ui_demo_patterns_cursor_overlay_decision(ok: bool) -> dict:
+    """Decide the cursor_overlay decision.
+
+    Grounded in the ui_demo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cursor_overlay": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cursor_overlay": True, "reason": "Inject the SVG cursor before the first action and re-inject after every navigation"}
+    return {"cursor_overlay": False, "reason": "the cursor_overlay idiom is not satisfied"}
+def ui_demo_patterns_pacing_control_decision(ok: bool) -> dict:
+    """Decide the pacing_control decision.
+
+    Grounded in the ui_demo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pacing_control": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pacing_control": True, "reason": "Use visible delays and key pauses at logins, navigation, and modals"}
+    return {"pacing_control": False, "reason": "the pacing_control idiom is not satisfied"}
+def ui_demo_patterns_reveal_scripting_decision(ok: bool) -> dict:
+    """Decide the reveal_scripting decision.
+
+    Grounded in the ui_demo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reveal_scripting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reveal_scripting": True, "reason": "Reveal with smooth scroll and subtitles at major transitions, assuming nothing"}
+    return {"reveal_scripting": False, "reason": "the reveal_scripting idiom is not satisfied"}
+def ui_demo_patterns_export_saving_decision(ok: bool) -> dict:
+    """Decide the export_saving decision.
+
+    Grounded in the ui_demo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"export_saving": bool, "reason": str}``.
+    """
+    if ok:
+        return {"export_saving": True, "reason": "Copy the video to a stable named output path and log any failure"}
+    return {"export_saving": False, "reason": "the export_saving idiom is not satisfied"}
+def ui_demo_patterns_anti_script_before_discover_decision(clean: bool) -> dict:
+    """Decide the ui_demo_patterns anti-script_before_discover decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The flow is scripted before discovery of the actual UI"}
+    return {"clean": False, "reason": "anti-pattern present: The flow is scripted before discovery of the actual UI"}
+def ui_demo_patterns_anti_record_before_rehearse_decision(clean: bool) -> dict:
+    """Decide the ui_demo_patterns anti-record_before_rehearse decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recording starts before the rehearsal phase has passed"}
+    return {"clean": False, "reason": "anti-pattern present: Recording starts before the rehearsal phase has passed"}
+def ui_demo_patterns_anti_silent_catch_decision(clean: bool) -> dict:
+    """Decide the ui_demo_patterns anti-silent_catch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A catch block swallows errors instead of logging a warning"}
+    return {"clean": False, "reason": "anti-pattern present: A catch block swallows errors instead of logging a warning"}
+def ui_demo_patterns_anti_cursor_not_reinjected_decision(clean: bool) -> dict:
+    """Decide the ui_demo_patterns anti-cursor_not_reinjected decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The cursor overlay is not re-injected after navigation"}
+    return {"clean": False, "reason": "anti-pattern present: The cursor overlay is not re-injected after navigation"}
+def ui_demo_patterns_anti_page_screenshot_instead_decision(clean: bool) -> dict:
+    """Decide the ui_demo_patterns anti-page_screenshot_instead decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Page screenshots are used instead of video capture"}
+    return {"clean": False, "reason": "anti-pattern present: Page screenshots are used instead of video capture"}
+def ui_demo_patterns_anti_assume_inputs_without_reading_decision(clean: bool) -> dict:
+    """Decide the ui_demo_patterns anti-assume_inputs_without_reading decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Input types or placeholder values are assumed without being discovered"}
+    return {"clean": False, "reason": "anti-pattern present: Input types or placeholder values are assumed without being discovered"}
 
 
 @dataclass(frozen=True)

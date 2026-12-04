@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_configure_ecc_code("setup that skips the detection")
     text = format_review(review)
     assert "skip_detection" in text
+
+
+def test_configure_ecc_patterns_harness_detection_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_harness_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_harness_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_routing_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_setup_path_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_setup_path_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_setup_path_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_verification_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_confirmation_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_confirmation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_confirmation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_harness_support_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_harness_support_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_harness_support_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_anti_skip_detection_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_anti_skip_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_anti_skip_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_anti_wrong_harness_path_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_anti_wrong_harness_path_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_anti_wrong_harness_path_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_anti_manual_without_wizard_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_anti_manual_without_wizard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_anti_manual_without_wizard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_anti_unverified_setup_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_anti_unverified_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_anti_unverified_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_anti_no_post_verification_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_anti_no_post_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_anti_no_post_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_anti_mixed_harness_config_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_anti_mixed_harness_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_anti_mixed_harness_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_anti_force_claude_path_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_anti_force_claude_path_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_anti_force_claude_path_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_configure_ecc_patterns_anti_skip_user_confirmation_decision():
+    import capri_runtime.configure_ecc_patterns as m
+    r1 = m.configure_ecc_patterns_anti_skip_user_confirmation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.configure_ecc_patterns_anti_skip_user_confirmation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AutonomousAgentHarnessReview", "review_autonomous_agent_harness_code",
     "format_review",
-]
+"autonomous_agent_harness_patterns_consent_boundaries_decision", "autonomous_agent_harness_patterns_persistent_memory_decision", "autonomous_agent_harness_patterns_scheduled_operations_decision", "autonomous_agent_harness_patterns_dispatch_remote_agents_decision", "autonomous_agent_harness_patterns_task_queue_decision", "autonomous_agent_harness_patterns_dry_run_plans_decision", "autonomous_agent_harness_patterns_anti_no_consent_boundary_decision", "autonomous_agent_harness_patterns_anti_in_session_cron_decision", "autonomous_agent_harness_patterns_anti_unauth_dispatch_decision", "autonomous_agent_harness_patterns_anti_no_task_queue_decision", "autonomous_agent_harness_patterns_anti_no_dry_run_decision", "autonomous_agent_harness_patterns_anti_no_memory_persistence_decision", "autonomous_agent_harness_patterns_anti_computer_use_no_isolation_decision", ]
 
 AREA_CONSENT = "consent_boundaries"
 AREA_MEMORY = "persistent_memory"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def autonomous_agent_harness_patterns_consent_boundaries_decision(ok: bool) -> dict:
+    """Decide the consent_boundaries decision.
+
+    Grounded in the autonomous_agent_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"consent_boundaries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"consent_boundaries": True, "reason": "Autonomous operation explicitly requested and scoped by the user"}
+    return {"consent_boundaries": False, "reason": "the consent_boundaries idiom is not satisfied"}
+def autonomous_agent_harness_patterns_persistent_memory_decision(ok: bool) -> dict:
+    """Decide the persistent_memory decision.
+
+    Grounded in the autonomous_agent_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"persistent_memory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"persistent_memory": True, "reason": "Use built-in memory plus MCP knowledge graph for persistence"}
+    return {"persistent_memory": False, "reason": "the persistent_memory idiom is not satisfied"}
+def autonomous_agent_harness_patterns_scheduled_operations_decision(ok: bool) -> dict:
+    """Decide the scheduled_operations decision.
+
+    Grounded in the autonomous_agent_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scheduled_operations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scheduled_operations": True, "reason": "Use an OS scheduler/CI, not the built-in session cron"}
+    return {"scheduled_operations": False, "reason": "the scheduled_operations idiom is not satisfied"}
+def autonomous_agent_harness_patterns_dispatch_remote_agents_decision(ok: bool) -> dict:
+    """Decide the dispatch_remote_agents decision.
+
+    Grounded in the autonomous_agent_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dispatch_remote_agents": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dispatch_remote_agents": True, "reason": "Authenticated CI/webhook invokes the CLI in a workspace it owns"}
+    return {"dispatch_remote_agents": False, "reason": "the dispatch_remote_agents idiom is not satisfied"}
+def autonomous_agent_harness_patterns_task_queue_decision(ok: bool) -> dict:
+    """Decide the task_queue decision.
+
+    Grounded in the autonomous_agent_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"task_queue": bool, "reason": str}``.
+    """
+    if ok:
+        return {"task_queue": True, "reason": "Persist the task queue to memory files surviving sessions"}
+    return {"task_queue": False, "reason": "the task_queue idiom is not satisfied"}
+def autonomous_agent_harness_patterns_dry_run_plans_decision(ok: bool) -> dict:
+    """Decide the dry_run_plans decision.
+
+    Grounded in the autonomous_agent_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dry_run_plans": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dry_run_plans": True, "reason": "Prefer dry-run plans and local queue files before recurring actions"}
+    return {"dry_run_plans": False, "reason": "the dry_run_plans idiom is not satisfied"}
+def autonomous_agent_harness_patterns_anti_no_consent_boundary_decision(clean: bool) -> dict:
+    """Decide the autonomous_agent_harness_patterns anti-no_consent_boundary decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Autonomous actions without explicit user consent/scope"}
+    return {"clean": False, "reason": "anti-pattern present: Autonomous actions without explicit user consent/scope"}
+def autonomous_agent_harness_patterns_anti_in_session_cron_decision(clean: bool) -> dict:
+    """Decide the autonomous_agent_harness_patterns anti-in_session_cron decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Long-running schedules using the built-in session cron"}
+    return {"clean": False, "reason": "anti-pattern present: Long-running schedules using the built-in session cron"}
+def autonomous_agent_harness_patterns_anti_unauth_dispatch_decision(clean: bool) -> dict:
+    """Decide the autonomous_agent_harness_patterns anti-unauth_dispatch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Remote agent dispatch without authentication"}
+    return {"clean": False, "reason": "anti-pattern present: Remote agent dispatch without authentication"}
+def autonomous_agent_harness_patterns_anti_no_task_queue_decision(clean: bool) -> dict:
+    """Decide the autonomous_agent_harness_patterns anti-no_task_queue decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No persistent task queue for autonomous operation"}
+    return {"clean": False, "reason": "anti-pattern present: No persistent task queue for autonomous operation"}
+def autonomous_agent_harness_patterns_anti_no_dry_run_decision(clean: bool) -> dict:
+    """Decide the autonomous_agent_harness_patterns anti-no_dry_run decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recurring actions enabled without a dry-run plan"}
+    return {"clean": False, "reason": "anti-pattern present: Recurring actions enabled without a dry-run plan"}
+def autonomous_agent_harness_patterns_anti_no_memory_persistence_decision(clean: bool) -> dict:
+    """Decide the autonomous_agent_harness_patterns anti-no_memory_persistence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Memory/context not persisted across sessions"}
+    return {"clean": False, "reason": "anti-pattern present: Memory/context not persisted across sessions"}
+def autonomous_agent_harness_patterns_anti_computer_use_no_isolation_decision(clean: bool) -> dict:
+    """Decide the autonomous_agent_harness_patterns anti-computer_use_no_isolation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Computer use without an isolated environment"}
+    return {"clean": False, "reason": "anti-pattern present: Computer use without an isolated environment"}
 
 
 @dataclass(frozen=True)

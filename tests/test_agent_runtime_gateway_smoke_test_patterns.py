@@ -86,3 +86,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_required_inputs_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_required_inputs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_required_inputs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_authorization_cleanup_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_authorization_cleanup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_authorization_cleanup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_gateway_probe_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_gateway_probe_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_gateway_probe_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_route_switch_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_route_switch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_route_switch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_tool_free_task_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_tool_free_task_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_tool_free_task_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_route_restore_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_route_restore_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_route_restore_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_anti_no_route_restore_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_anti_no_route_restore_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_anti_no_route_restore_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_anti_no_auth_probe_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_anti_no_auth_probe_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_anti_no_auth_probe_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_anti_no_callback_check_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_anti_no_callback_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_anti_no_callback_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_anti_production_app_switched_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_anti_production_app_switched_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_anti_production_app_switched_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_anti_no_cleanup_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_anti_no_cleanup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_anti_no_cleanup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_runtime_gateway_smoke_test_patterns_anti_credentials_in_url_decision():
+    import capri_runtime.agent_runtime_gateway_smoke_test_patterns as m
+    r1 = m.agent_runtime_gateway_smoke_test_patterns_anti_credentials_in_url_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_runtime_gateway_smoke_test_patterns_anti_credentials_in_url_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

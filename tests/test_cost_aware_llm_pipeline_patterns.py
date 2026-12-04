@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['the most expensive model used for every request', 'retries attempted on all errors including permanent ones', 'cost tracking state mutated across calls', 'model names hardcoded throughout the codebase', 'repetitive system prompts sent uncached on every call', 'batch processing run without an explicit budget limit'])
     review = m.review_cost_aware_llm_pipeline_code(code)
     assert set(review.anti_patterns) == {'retry_all_errors', 'expensive_for_all', 'hardcoded_models', 'mutating_tracker', 'no_prompt_caching', 'no_budget_limit'}
+
+
+def test_cost_aware_llm_pipeline_patterns_model_routing_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_model_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_model_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_spend_tracking_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_spend_tracking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_spend_tracking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_retry_policy_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_retry_policy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_retry_policy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_prompt_caching_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_prompt_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_prompt_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_budget_limit_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_budget_limit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_budget_limit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_pipeline_composition_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_pipeline_composition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_pipeline_composition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_anti_expensive_for_all_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_anti_expensive_for_all_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_anti_expensive_for_all_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_anti_retry_all_errors_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_anti_retry_all_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_anti_retry_all_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_anti_mutating_tracker_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_anti_mutating_tracker_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_anti_mutating_tracker_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_anti_hardcoded_models_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_anti_hardcoded_models_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_anti_hardcoded_models_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_anti_no_prompt_caching_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_anti_no_prompt_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_anti_no_prompt_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_aware_llm_pipeline_patterns_anti_no_budget_limit_decision():
+    import capri_runtime.cost_aware_llm_pipeline_patterns as m
+    r1 = m.cost_aware_llm_pipeline_patterns_anti_no_budget_limit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_aware_llm_pipeline_patterns_anti_no_budget_limit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

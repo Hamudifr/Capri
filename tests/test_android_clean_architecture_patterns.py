@@ -191,3 +191,107 @@ class TestFormatReview:
         text = format_review(review)
         assert "anti-patterns: none" in text
         assert "extension functions" in text
+
+
+def test_android_clean_architecture_patterns_module_structure_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_module_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_module_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_dependency_rules_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_dependency_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_dependency_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_use_cases_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_use_cases_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_use_cases_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_repositories_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_repositories_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_repositories_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_mappers_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_mappers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_mappers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_dependency_injection_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_dependency_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_dependency_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_error_handling_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_anti_android_framework_in_domain_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_anti_android_framework_in_domain_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_anti_android_framework_in_domain_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_anti_entities_exposed_to_ui_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_anti_entities_exposed_to_ui_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_anti_entities_exposed_to_ui_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_anti_business_logic_in_viewmodel_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_anti_business_logic_in_viewmodel_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_anti_business_logic_in_viewmodel_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_anti_globalscope_or_unstructured_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_anti_globalscope_or_unstructured_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_anti_globalscope_or_unstructured_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_anti_fat_repository_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_anti_fat_repository_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_anti_fat_repository_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_android_clean_architecture_patterns_anti_circular_module_dependency_decision():
+    import capri_runtime.android_clean_architecture_patterns as m
+    r1 = m.android_clean_architecture_patterns_anti_circular_module_dependency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.android_clean_architecture_patterns_anti_circular_module_dependency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

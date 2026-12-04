@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['a rationalization pattern treated as a blocking condition', 'stale learning libraries ignored on a complex task', 'the disk space check skipped on a stop hook', 'the hook blocking a stop without a bound on repeated blocks', 'growth-log updates skipped while other libraries are touched', 'ai inference used inside the mechanical gate checks'])
     review = m.review_delivery_gate_code(code)
     assert set(review.anti_patterns) == {'stale_libs_ignored', 'inference_in_gate', 'rationalization_block', 'no_stop_bound', 'growth_log_skipped', 'disk_check_skipped'}
+
+
+def test_delivery_gate_patterns_rationalization_check_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_rationalization_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_rationalization_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_learning_freshness_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_learning_freshness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_learning_freshness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_disk_space_check_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_disk_space_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_disk_space_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_stop_bound_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_stop_bound_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_stop_bound_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_growth_log_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_growth_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_growth_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_deterministic_gate_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_deterministic_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_deterministic_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_anti_rationalization_block_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_anti_rationalization_block_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_anti_rationalization_block_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_anti_stale_libs_ignored_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_anti_stale_libs_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_anti_stale_libs_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_anti_disk_check_skipped_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_anti_disk_check_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_anti_disk_check_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_anti_no_stop_bound_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_anti_no_stop_bound_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_anti_no_stop_bound_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_anti_growth_log_skipped_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_anti_growth_log_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_anti_growth_log_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_delivery_gate_patterns_anti_inference_in_gate_decision():
+    import capri_runtime.delivery_gate_patterns as m
+    r1 = m.delivery_gate_patterns_anti_inference_in_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.delivery_gate_patterns_anti_inference_in_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

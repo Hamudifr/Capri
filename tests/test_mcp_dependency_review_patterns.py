@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['every mutable reference called a vulnerability without impact assessment', 'mutable selector replaced with current registry version and called fixed', 'discovered mcp servers executed during static review', 'uncertainty not recorded when reviewed version evidence unavailable', 'repo-scoped mcp config confused with global configuration', 'mcp dependency review not integrated into ci pipelines'])
     review = m.review_mcp_dependency_review_code(code)
     assert set(review.anti_patterns) == {'no_uncertainty_record', 'scope_confusion', 'pin_latest', 'execute_servers', 'missing_ci', 'overclaim_vulnerability'}
+
+
+def test_mcp_dependency_review_patterns_static_review_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_static_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_static_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_mutable_references_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_mutable_references_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_mutable_references_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_impact_assessment_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_impact_assessment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_impact_assessment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_version_pinning_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_version_pinning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_version_pinning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_config_scope_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_config_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_config_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_ci_integration_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_ci_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_ci_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_anti_overclaim_vulnerability_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_anti_overclaim_vulnerability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_anti_overclaim_vulnerability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_anti_pin_latest_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_anti_pin_latest_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_anti_pin_latest_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_anti_execute_servers_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_anti_execute_servers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_anti_execute_servers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_anti_no_uncertainty_record_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_anti_no_uncertainty_record_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_anti_no_uncertainty_record_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_anti_scope_confusion_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_anti_scope_confusion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_anti_scope_confusion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_dependency_review_patterns_anti_missing_ci_decision():
+    import capri_runtime.mcp_dependency_review_patterns as m
+    r1 = m.mcp_dependency_review_patterns_anti_missing_ci_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_dependency_review_patterns_anti_missing_ci_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

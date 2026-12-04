@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic written inside controller actions', 'service classes named by suffix instead of domain namespace', 'service methods returning booleans instead of result objects', 'activerecord queries written inline in controllers and views', 'background jobs receiving records instead of ids', 'deep conditional logic left in partials instead of viewcomponents'])
     review = m.review_rails_patterns_code(code)
     assert set(review.anti_patterns) == {'boolean_results', 'suffix_services', 'record_passing_jobs', 'inline_queries', 'partial_debt', 'fat_controller'}
+
+
+def test_rails_patterns_patterns_directory_contract_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_directory_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_directory_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_skinny_controllers_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_skinny_controllers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_skinny_controllers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_service_objects_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_service_objects_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_service_objects_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_forms_queries_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_forms_queries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_forms_queries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_background_jobs_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_background_jobs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_background_jobs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_views_hotwire_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_views_hotwire_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_views_hotwire_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_anti_fat_controller_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_anti_fat_controller_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_anti_fat_controller_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_anti_suffix_services_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_anti_suffix_services_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_anti_suffix_services_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_anti_boolean_results_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_anti_boolean_results_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_anti_boolean_results_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_anti_inline_queries_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_anti_inline_queries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_anti_inline_queries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_anti_record_passing_jobs_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_anti_record_passing_jobs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_anti_record_passing_jobs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rails_patterns_patterns_anti_partial_debt_decision():
+    import capri_runtime.rails_patterns_patterns as m
+    r1 = m.rails_patterns_patterns_anti_partial_debt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rails_patterns_patterns_anti_partial_debt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

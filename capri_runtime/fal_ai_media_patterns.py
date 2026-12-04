@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FalAiMediaReview", "review_fal_ai_media_code", "format_review",
-]
+"fal_ai_media_patterns_image_generation_decision", "fal_ai_media_patterns_video_generation_decision", "fal_ai_media_patterns_audio_generation_decision", "fal_ai_media_patterns_model_discovery_decision", "fal_ai_media_patterns_cost_estimation_decision", "fal_ai_media_patterns_drift_awareness_decision", "fal_ai_media_patterns_anti_no_cost_check_decision", "fal_ai_media_patterns_anti_stale_model_id_decision", "fal_ai_media_patterns_anti_no_seed_decision", "fal_ai_media_patterns_anti_missing_upload_decision", "fal_ai_media_patterns_anti_aspect_mismatch_decision", "fal_ai_media_patterns_anti_drift_unchecked_decision", ]
 
 AREA_IMAGE = "image_generation"
 AREA_VIDEO = "video_generation"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def fal_ai_media_patterns_image_generation_decision(ok: bool) -> dict:
+    """Decide the image_generation decision.
+
+    Grounded in the fal_ai_media_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"image_generation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"image_generation": True, "reason": "Iterate with lower-cost models and move to Pro for finals"}
+    return {"image_generation": False, "reason": "the image_generation idiom is not satisfied"}
+def fal_ai_media_patterns_video_generation_decision(ok: bool) -> dict:
+    """Decide the video_generation decision.
+
+    Grounded in the fal_ai_media_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"video_generation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"video_generation": True, "reason": "Keep video prompts descriptive but concise, focused on motion and scene"}
+    return {"video_generation": False, "reason": "the video_generation idiom is not satisfied"}
+def fal_ai_media_patterns_audio_generation_decision(ok: bool) -> dict:
+    """Decide the audio_generation decision.
+
+    Grounded in the fal_ai_media_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"audio_generation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"audio_generation": True, "reason": "Match the audio model to the task \u2014 speech, music, or sound effects"}
+    return {"audio_generation": False, "reason": "the audio_generation idiom is not satisfied"}
+def fal_ai_media_patterns_model_discovery_decision(ok: bool) -> dict:
+    """Decide the model_discovery decision.
+
+    Grounded in the fal_ai_media_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"model_discovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"model_discovery": True, "reason": "Discover the endpoint with search and find before generating"}
+    return {"model_discovery": False, "reason": "the model_discovery idiom is not satisfied"}
+def fal_ai_media_patterns_cost_estimation_decision(ok: bool) -> dict:
+    """Decide the cost_estimation decision.
+
+    Grounded in the fal_ai_media_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cost_estimation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cost_estimation": True, "reason": "Estimate cost before running expensive generations"}
+    return {"cost_estimation": False, "reason": "the cost_estimation idiom is not satisfied"}
+def fal_ai_media_patterns_drift_awareness_decision(ok: bool) -> dict:
+    """Decide the drift_awareness decision.
+
+    Grounded in the fal_ai_media_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"drift_awareness": bool, "reason": str}``.
+    """
+    if ok:
+        return {"drift_awareness": True, "reason": "Confirm current model metadata before relying on a specific model or parameter"}
+    return {"drift_awareness": False, "reason": "the drift_awareness idiom is not satisfied"}
+def fal_ai_media_patterns_anti_no_cost_check_decision(clean: bool) -> dict:
+    """Decide the fal_ai_media_patterns anti-no_cost_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running an expensive generation without an estimate_cost check"}
+    return {"clean": False, "reason": "anti-pattern present: Running an expensive generation without an estimate_cost check"}
+def fal_ai_media_patterns_anti_stale_model_id_decision(clean: bool) -> dict:
+    """Decide the fal_ai_media_patterns anti-stale_model_id decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hardcoding a model or endpoint ID without verifying it is current"}
+    return {"clean": False, "reason": "anti-pattern present: Hardcoding a model or endpoint ID without verifying it is current"}
+def fal_ai_media_patterns_anti_no_seed_decision(clean: bool) -> dict:
+    """Decide the fal_ai_media_patterns anti-no_seed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Iterating on prompts without a seed, preventing reproducible results"}
+    return {"clean": False, "reason": "anti-pattern present: Iterating on prompts without a seed, preventing reproducible results"}
+def fal_ai_media_patterns_anti_missing_upload_decision(clean: bool) -> dict:
+    """Decide the fal_ai_media_patterns anti-missing_upload decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Editing or generating from an image input without uploading it first"}
+    return {"clean": False, "reason": "anti-pattern present: Editing or generating from an image input without uploading it first"}
+def fal_ai_media_patterns_anti_aspect_mismatch_decision(clean: bool) -> dict:
+    """Decide the fal_ai_media_patterns anti-aspect_mismatch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Generating at an aspect ratio or size that does not match the target"}
+    return {"clean": False, "reason": "anti-pattern present: Generating at an aspect ratio or size that does not match the target"}
+def fal_ai_media_patterns_anti_drift_unchecked_decision(clean: bool) -> dict:
+    """Decide the fal_ai_media_patterns anti-drift_unchecked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Relying on drift-prone model metadata without fetching current docs"}
+    return {"clean": False, "reason": "anti-pattern present: Relying on drift-prone model metadata without fetching current docs"}
 
 
 @dataclass(frozen=True)

@@ -86,3 +86,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_benchmark_patterns_page_performance_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_page_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_page_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_api_performance_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_api_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_api_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_build_performance_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_build_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_build_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_before_after_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_before_after_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_before_after_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_target_thresholds_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_target_thresholds_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_target_thresholds_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_ci_integration_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_ci_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_ci_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_anti_no_baseline_stored_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_anti_no_baseline_stored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_anti_no_baseline_stored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_anti_no_before_after_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_anti_no_before_after_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_anti_no_before_after_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_anti_no_percentiles_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_anti_no_percentiles_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_anti_no_percentiles_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_anti_no_ci_gate_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_anti_no_ci_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_anti_no_ci_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_anti_no_target_thresholds_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_anti_no_target_thresholds_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_anti_no_target_thresholds_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_patterns_anti_untracked_baseline_decision():
+    import capri_runtime.benchmark_patterns as m
+    r1 = m.benchmark_patterns_anti_untracked_baseline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_patterns_anti_untracked_baseline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

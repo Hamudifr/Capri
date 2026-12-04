@@ -30,7 +30,7 @@ __all__ = [
     "AREA_EXPORT", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NanoClawReplReview", "review_nanoclaw_repl_code", "format_review",
-]
+"nanoclaw_repl_patterns_zero_dependencies_decision", "nanoclaw_repl_patterns_markdown_database_decision", "nanoclaw_repl_patterns_slash_commands_decision", "nanoclaw_repl_patterns_session_lifecycle_decision", "nanoclaw_repl_patterns_compaction_decision", "nanoclaw_repl_patterns_export_decision", "nanoclaw_repl_patterns_anti_external_dependency_decision", "nanoclaw_repl_patterns_anti_broken_markdown_decision", "nanoclaw_repl_patterns_anti_non_deterministic_decision", "nanoclaw_repl_patterns_anti_no_compact_decision", "nanoclaw_repl_patterns_anti_no_branch_decision", "nanoclaw_repl_patterns_anti_state_loss_decision", "nanoclaw_repl_patterns_anti_no_export_decision", ]
 
 AREA_ZERO_DEPS = "zero_dependencies"
 AREA_MARKDOWN = "markdown_database"
@@ -146,6 +146,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def nanoclaw_repl_patterns_zero_dependencies_decision(ok: bool) -> dict:
+    """Decide the zero_dependencies decision.
+
+    Grounded in the nanoclaw_repl_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"zero_dependencies": bool, "reason": str}``.
+    """
+    if ok:
+        return {"zero_dependencies": True, "reason": "Keep the REPL zero-dependency at runtime"}
+    return {"zero_dependencies": False, "reason": "the zero_dependencies idiom is not satisfied"}
+def nanoclaw_repl_patterns_markdown_database_decision(ok: bool) -> dict:
+    """Decide the markdown_database decision.
+
+    Grounded in the nanoclaw_repl_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"markdown_database": bool, "reason": str}``.
+    """
+    if ok:
+        return {"markdown_database": True, "reason": "Preserve markdown-as-database compatibility for sessions"}
+    return {"markdown_database": False, "reason": "the markdown_database idiom is not satisfied"}
+def nanoclaw_repl_patterns_slash_commands_decision(ok: bool) -> dict:
+    """Decide the slash_commands decision.
+
+    Grounded in the nanoclaw_repl_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"slash_commands": bool, "reason": str}``.
+    """
+    if ok:
+        return {"slash_commands": True, "reason": "Use deterministic, local slash-command handlers"}
+    return {"slash_commands": False, "reason": "the slash_commands idiom is not satisfied"}
+def nanoclaw_repl_patterns_session_lifecycle_decision(ok: bool) -> dict:
+    """Decide the session_lifecycle decision.
+
+    Grounded in the nanoclaw_repl_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"session_lifecycle": bool, "reason": str}``.
+    """
+    if ok:
+        return {"session_lifecycle": True, "reason": "Keep sessions task-focused; branch before high-risk changes"}
+    return {"session_lifecycle": False, "reason": "the session_lifecycle idiom is not satisfied"}
+def nanoclaw_repl_patterns_compaction_decision(ok: bool) -> dict:
+    """Decide the compaction decision.
+
+    Grounded in the nanoclaw_repl_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"compaction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"compaction": True, "reason": "Compact history after each major milestone"}
+    return {"compaction": False, "reason": "the compaction idiom is not satisfied"}
+def nanoclaw_repl_patterns_export_decision(ok: bool) -> dict:
+    """Decide the export decision.
+
+    Grounded in the nanoclaw_repl_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"export": bool, "reason": str}``.
+    """
+    if ok:
+        return {"export": True, "reason": "Export the session before sharing or archiving it"}
+    return {"export": False, "reason": "the export idiom is not satisfied"}
+def nanoclaw_repl_patterns_anti_external_dependency_decision(clean: bool) -> dict:
+    """Decide the nanoclaw_repl_patterns anti-external_dependency decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Adding external runtime dependencies"}
+    return {"clean": False, "reason": "anti-pattern present: Adding external runtime dependencies"}
+def nanoclaw_repl_patterns_anti_broken_markdown_decision(clean: bool) -> dict:
+    """Decide the nanoclaw_repl_patterns anti-broken_markdown decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dropping markdown-as-database session storage"}
+    return {"clean": False, "reason": "anti-pattern present: Dropping markdown-as-database session storage"}
+def nanoclaw_repl_patterns_anti_non_deterministic_decision(clean: bool) -> dict:
+    """Decide the nanoclaw_repl_patterns anti-non_deterministic decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Non-deterministic or network-dependent command handlers"}
+    return {"clean": False, "reason": "anti-pattern present: Non-deterministic or network-dependent command handlers"}
+def nanoclaw_repl_patterns_anti_no_compact_decision(clean: bool) -> dict:
+    """Decide the nanoclaw_repl_patterns anti-no_compact decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: History never compacted after milestones"}
+    return {"clean": False, "reason": "anti-pattern present: History never compacted after milestones"}
+def nanoclaw_repl_patterns_anti_no_branch_decision(clean: bool) -> dict:
+    """Decide the nanoclaw_repl_patterns anti-no_branch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Risky changes without a session branch"}
+    return {"clean": False, "reason": "anti-pattern present: Risky changes without a session branch"}
+def nanoclaw_repl_patterns_anti_state_loss_decision(clean: bool) -> dict:
+    """Decide the nanoclaw_repl_patterns anti-state_loss decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Session state not persisted"}
+    return {"clean": False, "reason": "anti-pattern present: Session state not persisted"}
+def nanoclaw_repl_patterns_anti_no_export_decision(clean: bool) -> dict:
+    """Decide the nanoclaw_repl_patterns anti-no_export decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Sharing or archival without exporting the session"}
+    return {"clean": False, "reason": "anti-pattern present: Sharing or archival without exporting the session"}
 
 
 @dataclass(frozen=True)

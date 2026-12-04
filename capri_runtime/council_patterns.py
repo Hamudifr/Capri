@@ -27,7 +27,7 @@ __all__ = [
     "AREA_TRIGGERS", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CouncilReview", "review_council_code", "format_review",
-]
+"council_patterns_four_voices_decision", "council_patterns_area_anti_anchoring_decision", "council_patterns_bias_guardrails_decision", "council_patterns_compact_verdict_decision", "council_patterns_persistence_rule_decision", "council_patterns_when_to_use_decision", "council_patterns_anti_code_review_use_decision", "council_patterns_anti_impl_planning_use_decision", "council_patterns_anti_transcript_dump_decision", "council_patterns_anti_hidden_disagreement_decision", "council_patterns_anti_over_persist_decision", "council_patterns_anti_anchoring_decision", "council_patterns_anti_no_premise_check_decision", "council_patterns_anti_no_synthesis_decision", ]
 
 AREA_ROLES = "four_voices"
 AREA_ANTI_ANCHOR = "anti_anchoring"
@@ -151,6 +151,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def council_patterns_four_voices_decision(ok: bool) -> dict:
+    """Decide the four_voices decision.
+
+    Grounded in the council_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"four_voices": bool, "reason": str}``.
+    """
+    if ok:
+        return {"four_voices": True, "reason": "Convene the four voices: Architect, Skeptic, Pragmatist, Critic"}
+    return {"four_voices": False, "reason": "the four_voices idiom is not satisfied"}
+def council_patterns_area_anti_anchoring_decision(ok: bool) -> dict:
+    """Decide the anti_anchoring decision.
+
+    Grounded in the council_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"anti_anchoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"anti_anchoring": True, "reason": "Launch fresh subagents with only the question and context"}
+    return {"anti_anchoring": False, "reason": "the anti_anchoring idiom is not satisfied"}
+def council_patterns_bias_guardrails_decision(ok: bool) -> dict:
+    """Decide the bias_guardrails decision.
+
+    Grounded in the council_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bias_guardrails": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bias_guardrails": True, "reason": "Synthesize with bias guardrails; never hide disagreement"}
+    return {"bias_guardrails": False, "reason": "the bias_guardrails idiom is not satisfied"}
+def council_patterns_compact_verdict_decision(ok: bool) -> dict:
+    """Decide the compact_verdict decision.
+
+    Grounded in the council_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"compact_verdict": bool, "reason": str}``.
+    """
+    if ok:
+        return {"compact_verdict": True, "reason": "Present a compact verdict with consensus and strongest dissent"}
+    return {"compact_verdict": False, "reason": "the compact_verdict idiom is not satisfied"}
+def council_patterns_persistence_rule_decision(ok: bool) -> dict:
+    """Decide the persistence_rule decision.
+
+    Grounded in the council_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"persistence_rule": bool, "reason": str}``.
+    """
+    if ok:
+        return {"persistence_rule": True, "reason": "Persist a decision only when it changes durable project truth"}
+    return {"persistence_rule": False, "reason": "the persistence_rule idiom is not satisfied"}
+def council_patterns_when_to_use_decision(ok: bool) -> dict:
+    """Decide the when_to_use decision.
+
+    Grounded in the council_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"when_to_use": bool, "reason": str}``.
+    """
+    if ok:
+        return {"when_to_use": True, "reason": "Use council for ambiguous decisions, not routine execution"}
+    return {"when_to_use": False, "reason": "the when_to_use idiom is not satisfied"}
+def council_patterns_anti_code_review_use_decision(clean: bool) -> dict:
+    """Decide the council_patterns anti-code_review_use decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using council for code review instead of code-reviewer"}
+    return {"clean": False, "reason": "anti-pattern present: Using council for code review instead of code-reviewer"}
+def council_patterns_anti_impl_planning_use_decision(clean: bool) -> dict:
+    """Decide the council_patterns anti-impl_planning_use decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using council for implementation planning instead of planner"}
+    return {"clean": False, "reason": "anti-pattern present: Using council for implementation planning instead of planner"}
+def council_patterns_anti_transcript_dump_decision(clean: bool) -> dict:
+    """Decide the council_patterns anti-transcript_dump decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Feeding subagents the entire conversation transcript"}
+    return {"clean": False, "reason": "anti-pattern present: Feeding subagents the entire conversation transcript"}
+def council_patterns_anti_hidden_disagreement_decision(clean: bool) -> dict:
+    """Decide the council_patterns anti-hidden_disagreement decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hiding disagreement in the final verdict"}
+    return {"clean": False, "reason": "anti-pattern present: Hiding disagreement in the final verdict"}
+def council_patterns_anti_over_persist_decision(clean: bool) -> dict:
+    """Decide the council_patterns anti-over_persist decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Persisting every decision as a note regardless of importance"}
+    return {"clean": False, "reason": "anti-pattern present: Persisting every decision as a note regardless of importance"}
+def council_patterns_anti_anchoring_decision(clean: bool) -> dict:
+    """Decide the council_patterns anti-anchoring decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Subagents see the full ongoing conversation (anchoring risk)"}
+    return {"clean": False, "reason": "anti-pattern present: Subagents see the full ongoing conversation (anchoring risk)"}
+def council_patterns_anti_no_premise_check_decision(clean: bool) -> dict:
+    """Decide the council_patterns anti-no_premise_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the Skeptic premise check"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the Skeptic premise check"}
+def council_patterns_anti_no_synthesis_decision(clean: bool) -> dict:
+    """Decide the council_patterns anti-no_synthesis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Presenting four positions with no synthesis"}
+    return {"clean": False, "reason": "anti-pattern present: Presenting four positions with no synthesis"}
 
 
 @dataclass(frozen=True)

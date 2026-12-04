@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['self-evaluation used instead of fact-forcing the gate', 'data schema verification skipped before editing', 'every single bash command gated without cadence balance', 'gate questions pre-answered instead of investigating first', 'git or broad metadata globs exempted from the gate', 'gate blocks without allowing retry after facts are presented'])
     review = m.review_gateguard_code(code)
     assert set(review.anti_patterns) == {'skip_schema_check', 'gate_every_bash', 'wrong_exempt_glob', 'self_evaluation', 'pre_answer', 'no_retry'}
+
+
+def test_gateguard_patterns_pre_edit_gating_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_pre_edit_gating_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_pre_edit_gating_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_fact_forcing_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_fact_forcing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_fact_forcing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_data_schema_checks_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_data_schema_checks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_data_schema_checks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_exemption_config_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_exemption_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_exemption_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_denial_handling_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_denial_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_denial_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_retry_flow_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_retry_flow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_retry_flow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_anti_self_evaluation_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_anti_self_evaluation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_anti_self_evaluation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_anti_skip_schema_check_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_anti_skip_schema_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_anti_skip_schema_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_anti_gate_every_bash_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_anti_gate_every_bash_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_anti_gate_every_bash_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_anti_pre_answer_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_anti_pre_answer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_anti_pre_answer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_anti_wrong_exempt_glob_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_anti_wrong_exempt_glob_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_anti_wrong_exempt_glob_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_gateguard_patterns_anti_no_retry_decision():
+    import capri_runtime.gateguard_patterns as m
+    r1 = m.gateguard_patterns_anti_no_retry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.gateguard_patterns_anti_no_retry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

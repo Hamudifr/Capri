@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_llm_trading_agent_security_patterns_injection_hygiene_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_injection_hygiene_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_injection_hygiene_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_spend_limits_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_spend_limits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_spend_limits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_pre_send_simulation_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_pre_send_simulation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_pre_send_simulation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_circuit_breakers_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_circuit_breakers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_circuit_breakers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_mev_protection_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_mev_protection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_mev_protection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_key_handling_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_key_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_key_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_anti_injection_unsanitized_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_anti_injection_unsanitized_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_anti_injection_unsanitized_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_anti_no_spend_limit_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_anti_no_spend_limit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_anti_no_spend_limit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_anti_send_without_simulation_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_anti_send_without_simulation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_anti_send_without_simulation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_anti_no_circuit_breaker_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_anti_no_circuit_breaker_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_anti_no_circuit_breaker_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_anti_mev_ignored_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_anti_mev_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_anti_mev_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_llm_trading_agent_security_patterns_anti_key_in_code_decision():
+    import capri_runtime.llm_trading_agent_security_patterns as m
+    r1 = m.llm_trading_agent_security_patterns_anti_key_in_code_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.llm_trading_agent_security_patterns_anti_key_in_code_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

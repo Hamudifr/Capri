@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['the flow scripted before discovery of the actual ui', 'the recording runs without a rehearsal pass', 'the catch block swallows errors with no output', 'navigation happens and the re-injection step is skipped', 'page screenshots are used to build the demo instead of a video', 'input types assumed without being discovered'])
     review = m.review_ui_demo_code(code)
     assert set(review.anti_patterns) == {'record_before_rehearse', 'page_screenshot_instead', 'silent_catch', 'assume_inputs_without_reading', 'cursor_not_reinjected', 'script_before_discover'}
+
+
+def test_ui_demo_patterns_discovery_phase_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_discovery_phase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_discovery_phase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_rehearse_phase_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_rehearse_phase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_rehearse_phase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_cursor_overlay_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_cursor_overlay_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_cursor_overlay_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_pacing_control_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_pacing_control_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_pacing_control_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_reveal_scripting_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_reveal_scripting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_reveal_scripting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_export_saving_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_export_saving_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_export_saving_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_anti_script_before_discover_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_anti_script_before_discover_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_anti_script_before_discover_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_anti_record_before_rehearse_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_anti_record_before_rehearse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_anti_record_before_rehearse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_anti_silent_catch_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_anti_silent_catch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_anti_silent_catch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_anti_cursor_not_reinjected_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_anti_cursor_not_reinjected_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_anti_cursor_not_reinjected_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_anti_page_screenshot_instead_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_anti_page_screenshot_instead_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_anti_page_screenshot_instead_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ui_demo_patterns_anti_assume_inputs_without_reading_decision():
+    import capri_runtime.ui_demo_patterns as m
+    r1 = m.ui_demo_patterns_anti_assume_inputs_without_reading_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ui_demo_patterns_anti_assume_inputs_without_reading_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

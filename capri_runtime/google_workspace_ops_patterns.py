@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "GoogleWorkspaceOpsReview", "review_google_workspace_ops_code", "format_review",
-]
+"google_workspace_ops_patterns_find_decision", "google_workspace_ops_patterns_inspect_decision", "google_workspace_ops_patterns_understand_decision", "google_workspace_ops_patterns_edit_decision", "google_workspace_ops_patterns_clean_decision", "google_workspace_ops_patterns_scope_decision", "google_workspace_ops_patterns_anti_edits_without_confirm_decision", "google_workspace_ops_patterns_anti_no_read_before_edit_decision", "google_workspace_ops_patterns_anti_title_only_analysis_decision", "google_workspace_ops_patterns_anti_raw_api_edits_decision", "google_workspace_ops_patterns_anti_missing_confirmation_decision", "google_workspace_ops_patterns_anti_missing_dedup_decision", "google_workspace_ops_patterns_anti_missing_cleanup_decision", "google_workspace_ops_patterns_anti_overreach_decision", ]
 
 AREA_FIND = "find"
 AREA_INSPECT = "inspect"
@@ -152,6 +152,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def google_workspace_ops_patterns_find_decision(ok: bool) -> dict:
+    """Decide the find decision.
+
+    Grounded in the google_workspace_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"find": bool, "reason": str}``.
+    """
+    if ok:
+        return {"find": True, "reason": "Scope with Drive search first and list every match"}
+    return {"find": False, "reason": "the find idiom is not satisfied"}
+def google_workspace_ops_patterns_inspect_decision(ok: bool) -> dict:
+    """Decide the inspect decision.
+
+    Grounded in the google_workspace_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"inspect": bool, "reason": str}``.
+    """
+    if ok:
+        return {"inspect": True, "reason": "Inspect with file.get to learn owner, sharing, and content"}
+    return {"inspect": False, "reason": "the inspect idiom is not satisfied"}
+def google_workspace_ops_patterns_understand_decision(ok: bool) -> dict:
+    """Decide the understand decision.
+
+    Grounded in the google_workspace_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"understand": bool, "reason": str}``.
+    """
+    if ok:
+        return {"understand": True, "reason": "Read the entire document or sheet before acting"}
+    return {"understand": False, "reason": "the understand idiom is not satisfied"}
+def google_workspace_ops_patterns_edit_decision(ok: bool) -> dict:
+    """Decide the edit decision.
+
+    Grounded in the google_workspace_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"edit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"edit": True, "reason": "Edit through safe tools and confirm before applying"}
+    return {"edit": False, "reason": "the edit idiom is not satisfied"}
+def google_workspace_ops_patterns_clean_decision(ok: bool) -> dict:
+    """Decide the clean decision.
+
+    Grounded in the google_workspace_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if ok:
+        return {"clean": True, "reason": "Remove or archive stale items only on explicit confirmation"}
+    return {"clean": False, "reason": "the clean idiom is not satisfied"}
+def google_workspace_ops_patterns_scope_decision(ok: bool) -> dict:
+    """Decide the scope decision.
+
+    Grounded in the google_workspace_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope": True, "reason": "Define the target item set before acting; avoid batch overreach"}
+    return {"scope": False, "reason": "the scope idiom is not satisfied"}
+def google_workspace_ops_patterns_anti_edits_without_confirm_decision(clean: bool) -> dict:
+    """Decide the google_workspace_ops_patterns anti-edits_without_confirm decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Edits applied without confirmation"}
+    return {"clean": False, "reason": "anti-pattern present: Edits applied without confirmation"}
+def google_workspace_ops_patterns_anti_no_read_before_edit_decision(clean: bool) -> dict:
+    """Decide the google_workspace_ops_patterns anti-no_read_before_edit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Editing a document without reading it first"}
+    return {"clean": False, "reason": "anti-pattern present: Editing a document without reading it first"}
+def google_workspace_ops_patterns_anti_title_only_analysis_decision(clean: bool) -> dict:
+    """Decide the google_workspace_ops_patterns anti-title_only_analysis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Analyzing a document from its title or names only"}
+    return {"clean": False, "reason": "anti-pattern present: Analyzing a document from its title or names only"}
+def google_workspace_ops_patterns_anti_raw_api_edits_decision(clean: bool) -> dict:
+    """Decide the google_workspace_ops_patterns anti-raw_api_edits decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Editing through raw API calls instead of safe tools"}
+    return {"clean": False, "reason": "anti-pattern present: Editing through raw API calls instead of safe tools"}
+def google_workspace_ops_patterns_anti_missing_confirmation_decision(clean: bool) -> dict:
+    """Decide the google_workspace_ops_patterns anti-missing_confirmation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deletions or archives without confirmation"}
+    return {"clean": False, "reason": "anti-pattern present: Deletions or archives without confirmation"}
+def google_workspace_ops_patterns_anti_missing_dedup_decision(clean: bool) -> dict:
+    """Decide the google_workspace_ops_patterns anti-missing_dedup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing deduplication before edits"}
+    return {"clean": False, "reason": "anti-pattern present: Missing deduplication before edits"}
+def google_workspace_ops_patterns_anti_missing_cleanup_decision(clean: bool) -> dict:
+    """Decide the google_workspace_ops_patterns anti-missing_cleanup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Stale content with no cleanup plan"}
+    return {"clean": False, "reason": "anti-pattern present: Stale content with no cleanup plan"}
+def google_workspace_ops_patterns_anti_overreach_decision(clean: bool) -> dict:
+    """Decide the google_workspace_ops_patterns anti-overreach decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Batch actions beyond the defined target set"}
+    return {"clean": False, "reason": "anti-pattern present: Batch actions beyond the defined target set"}
 
 
 @dataclass(frozen=True)

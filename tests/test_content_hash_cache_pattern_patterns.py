@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Content-Hash Cache Pattern Review" in text
     assert review.area in text
     assert "path_based_key" in text
+
+
+def test_content_hash_cache_pattern_patterns_cache_key_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_cache_key_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_cache_key_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_hash_computation_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_hash_computation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_hash_computation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_cache_entry_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_cache_entry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_cache_entry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_cache_storage_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_cache_storage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_cache_storage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_service_layer_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_service_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_service_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_cache_flag_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_cache_flag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_cache_flag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_anti_path_based_key_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_anti_path_based_key_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_anti_path_based_key_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_anti_whole_file_hash_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_anti_whole_file_hash_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_anti_whole_file_hash_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_anti_no_chunking_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_anti_no_chunking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_anti_no_chunking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_anti_no_corruption_handling_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_anti_no_corruption_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_anti_no_corruption_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_anti_no_service_layer_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_anti_no_service_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_anti_no_service_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_hash_cache_pattern_patterns_anti_no_cache_flag_decision():
+    import capri_runtime.content_hash_cache_pattern_patterns as m
+    r1 = m.content_hash_cache_pattern_patterns_anti_no_cache_flag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_hash_cache_pattern_patterns_anti_no_cache_flag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

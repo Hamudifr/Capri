@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CounterpartyChannelDisciplineReview", "review_counterparty_channel_discipline_code", "format_review",
-]
+"counterparty_channel_discipline_patterns_audience_classification_decision", "counterparty_channel_discipline_patterns_mention_gating_decision", "counterparty_channel_discipline_patterns_output_boundary_decision", "counterparty_channel_discipline_patterns_autonomy_policy_decision", "counterparty_channel_discipline_patterns_leakage_check_decision", "counterparty_channel_discipline_patterns_safe_failure_decision", "counterparty_channel_discipline_patterns_anti_trusted_display_name_decision", "counterparty_channel_discipline_patterns_anti_unsolicited_reply_decision", "counterparty_channel_discipline_patterns_anti_internal_context_leaked_decision", "counterparty_channel_discipline_patterns_anti_raw_error_interpolated_decision", "counterparty_channel_discipline_patterns_anti_attachments_authorize_decision", "counterparty_channel_discipline_patterns_anti_autonomy_without_consent_decision", ]
 
 AREA_AUDIENCE = "audience_classification"
 AREA_MENTION = "mention_gating"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def counterparty_channel_discipline_patterns_audience_classification_decision(ok: bool) -> dict:
+    """Decide the audience_classification decision.
+
+    Grounded in the counterparty_channel_discipline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"audience_classification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"audience_classification": True, "reason": "Resolve audience from adapter facts and policy, never from display names"}
+    return {"audience_classification": False, "reason": "the audience_classification idiom is not satisfied"}
+def counterparty_channel_discipline_patterns_mention_gating_decision(ok: bool) -> dict:
+    """Decide the mention_gating decision.
+
+    Grounded in the counterparty_channel_discipline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mention_gating": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mention_gating": True, "reason": "Gate participation on an explicit current mention; attachments never authorize"}
+    return {"mention_gating": False, "reason": "the mention_gating idiom is not satisfied"}
+def counterparty_channel_discipline_patterns_output_boundary_decision(ok: bool) -> dict:
+    """Decide the output_boundary decision.
+
+    Grounded in the counterparty_channel_discipline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"output_boundary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"output_boundary": True, "reason": "Carry the decision through to the send boundary and re-check after formatting"}
+    return {"output_boundary": False, "reason": "the output_boundary idiom is not satisfied"}
+def counterparty_channel_discipline_patterns_autonomy_policy_decision(ok: bool) -> dict:
+    """Decide the autonomy_policy decision.
+
+    Grounded in the counterparty_channel_discipline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"autonomy_policy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"autonomy_policy": True, "reason": "Scope autonomy to routine content after consent is established"}
+    return {"autonomy_policy": False, "reason": "the autonomy_policy idiom is not satisfied"}
+def counterparty_channel_discipline_patterns_leakage_check_decision(ok: bool) -> dict:
+    """Decide the leakage_check decision.
+
+    Grounded in the counterparty_channel_discipline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"leakage_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"leakage_check": True, "reason": "Block suspected leaks and report internally only"}
+    return {"leakage_check": False, "reason": "the leakage_check idiom is not satisfied"}
+def counterparty_channel_discipline_patterns_safe_failure_decision(ok: bool) -> dict:
+    """Decide the safe_failure decision.
+
+    Grounded in the counterparty_channel_discipline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"safe_failure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"safe_failure": True, "reason": "Return safe failures in ordinary user terms"}
+    return {"safe_failure": False, "reason": "the safe_failure idiom is not satisfied"}
+def counterparty_channel_discipline_patterns_anti_trusted_display_name_decision(clean: bool) -> dict:
+    """Decide the counterparty_channel_discipline_patterns anti-trusted_display_name decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Elevating trust from a conversation display name instead of adapter facts"}
+    return {"clean": False, "reason": "anti-pattern present: Elevating trust from a conversation display name instead of adapter facts"}
+def counterparty_channel_discipline_patterns_anti_unsolicited_reply_decision(clean: bool) -> dict:
+    """Decide the counterparty_channel_discipline_patterns anti-unsolicited_reply decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Replying or sending without an explicit current mention or request"}
+    return {"clean": False, "reason": "anti-pattern present: Replying or sending without an explicit current mention or request"}
+def counterparty_channel_discipline_patterns_anti_internal_context_leaked_decision(clean: bool) -> dict:
+    """Decide the counterparty_channel_discipline_patterns anti-internal_context_leaked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Leaking internal context, traces, or secrets into an external send"}
+    return {"clean": False, "reason": "anti-pattern present: Leaking internal context, traces, or secrets into an external send"}
+def counterparty_channel_discipline_patterns_anti_raw_error_interpolated_decision(clean: bool) -> dict:
+    """Decide the counterparty_channel_discipline_patterns anti-raw_error_interpolated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Interpolating raw exceptions or errors into external output"}
+    return {"clean": False, "reason": "anti-pattern present: Interpolating raw exceptions or errors into external output"}
+def counterparty_channel_discipline_patterns_anti_attachments_authorize_decision(clean: bool) -> dict:
+    """Decide the counterparty_channel_discipline_patterns anti-attachments_authorize decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treating an attachment as authorization for a group response"}
+    return {"clean": False, "reason": "anti-pattern present: Treating an attachment as authorization for a group response"}
+def counterparty_channel_discipline_patterns_anti_autonomy_without_consent_decision(clean: bool) -> dict:
+    """Decide the counterparty_channel_discipline_patterns anti-autonomy_without_consent decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Granting send autonomy without participation consent"}
+    return {"clean": False, "reason": "anti-pattern present: Granting send autonomy without participation consent"}
 
 
 @dataclass(frozen=True)

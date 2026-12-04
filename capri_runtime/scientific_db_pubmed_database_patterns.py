@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ScientificDbPubmedDatabaseReview", "review_scientific_db_pubmed_database_code", "format_review",
-]
+"scientific_db_pubmed_database_patterns_query_construction_decision", "scientific_db_pubmed_database_patterns_mesh_and_subheadings_decision", "scientific_db_pubmed_database_patterns_filters_decision", "scientific_db_pubmed_database_patterns_e_utilities_workflow_decision", "scientific_db_pubmed_database_patterns_output_discipline_decision", "scientific_db_pubmed_database_patterns_review_checklist_decision", "scientific_db_pubmed_database_patterns_anti_mesh_only_new_decision", "scientific_db_pubmed_database_patterns_anti_invalid_field_tags_decision", "scientific_db_pubmed_database_patterns_anti_no_date_range_decision", "scientific_db_pubmed_database_patterns_anti_no_raise_for_status_decision", "scientific_db_pubmed_database_patterns_anti_no_rate_limit_decision", "scientific_db_pubmed_database_patterns_anti_key_in_files_decision", ]
 
 AREA_QUERY = "query_construction"
 AREA_MESH = "mesh_and_subheadings"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def scientific_db_pubmed_database_patterns_query_construction_decision(ok: bool) -> dict:
+    """Decide the query_construction decision.
+
+    Grounded in the scientific_db_pubmed_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"query_construction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"query_construction": True, "reason": "Build queries from concepts with Boolean operators and field tags"}
+    return {"query_construction": False, "reason": "the query_construction idiom is not satisfied"}
+def scientific_db_pubmed_database_patterns_mesh_and_subheadings_decision(ok: bool) -> dict:
+    """Decide the mesh_and_subheadings decision.
+
+    Grounded in the scientific_db_pubmed_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mesh_and_subheadings": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mesh_and_subheadings": True, "reason": "Pair MeSH with free-text synonyms and use majr only when precision matters"}
+    return {"mesh_and_subheadings": False, "reason": "the mesh_and_subheadings idiom is not satisfied"}
+def scientific_db_pubmed_database_patterns_filters_decision(ok: bool) -> dict:
+    """Decide the filters decision.
+
+    Grounded in the scientific_db_pubmed_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"filters": bool, "reason": str}``.
+    """
+    if ok:
+        return {"filters": True, "reason": "Apply publication, date, availability, and language filters explicitly"}
+    return {"filters": False, "reason": "the filters idiom is not satisfied"}
+def scientific_db_pubmed_database_patterns_e_utilities_workflow_decision(ok: bool) -> dict:
+    """Decide the e_utilities_workflow decision.
+
+    Grounded in the scientific_db_pubmed_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"e_utilities_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"e_utilities_workflow": True, "reason": "Use esearch/esummary/efetch/elink with email, key, and history server"}
+    return {"e_utilities_workflow": False, "reason": "the e_utilities_workflow idiom is not satisfied"}
+def scientific_db_pubmed_database_patterns_output_discipline_decision(ok: bool) -> dict:
+    """Decide the output_discipline decision.
+
+    Grounded in the scientific_db_pubmed_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"output_discipline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"output_discipline": True, "reason": "Record the search string, database, date, filters, and count"}
+    return {"output_discipline": False, "reason": "the output_discipline idiom is not satisfied"}
+def scientific_db_pubmed_database_patterns_review_checklist_decision(ok: bool) -> dict:
+    """Decide the review_checklist decision.
+
+    Grounded in the scientific_db_pubmed_database_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"review_checklist": bool, "reason": str}``.
+    """
+    if ok:
+        return {"review_checklist": True, "reason": "Verify tags, MeSH pairing, range, env key, status handling, and rate limits"}
+    return {"review_checklist": False, "reason": "the review_checklist idiom is not satisfied"}
+def scientific_db_pubmed_database_patterns_anti_mesh_only_new_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_database_patterns anti-mesh_only_new decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using MeSH alone for new topics without free-text synonyms"}
+    return {"clean": False, "reason": "anti-pattern present: Using MeSH alone for new topics without free-text synonyms"}
+def scientific_db_pubmed_database_patterns_anti_invalid_field_tags_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_database_patterns anti-invalid_field_tags decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using invalid PubMed field tags"}
+    return {"clean": False, "reason": "anti-pattern present: Using invalid PubMed field tags"}
+def scientific_db_pubmed_database_patterns_anti_no_date_range_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_database_patterns anti-no_date_range decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Searching without an explicit date range"}
+    return {"clean": False, "reason": "anti-pattern present: Searching without an explicit date range"}
+def scientific_db_pubmed_database_patterns_anti_no_raise_for_status_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_database_patterns anti-no_raise_for_status decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping raise_for_status before parsing responses"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping raise_for_status before parsing responses"}
+def scientific_db_pubmed_database_patterns_anti_no_rate_limit_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_database_patterns anti-no_rate_limit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring NCBI rate limits"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring NCBI rate limits"}
+def scientific_db_pubmed_database_patterns_anti_key_in_files_decision(clean: bool) -> dict:
+    """Decide the scientific_db_pubmed_database_patterns anti-key_in_files decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing API keys in committed files or shell history"}
+    return {"clean": False, "reason": "anti-pattern present: Storing API keys in committed files or shell history"}
 
 
 @dataclass(frozen=True)

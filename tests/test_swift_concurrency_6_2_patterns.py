@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['@concurrent applied to every async function instead of hot paths', 'nonisolated is applied as a workaround to silence the compiler error', 'legacy DispatchQueue patterns kept when actors provide the same safety', 'model availability check skipped in Foundation Models concurrency code', "fighting the compiler's data race check instead of fixing the code", 'all async code assumed to run in the background instead of staying on the actor'])
     review = m.review_swift_concurrency_6_2_code(code)
     assert set(review.anti_patterns) == {'skip_availability_check', 'nonisolated_suppress', 'fight_compiler', 'legacy_dispatchqueue', 'assume_background', 'concurrent_everything'}
+
+
+def test_swift_concurrency_6_2_patterns_single_threaded_default_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_single_threaded_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_single_threaded_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_async_stays_on_actor_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_async_stays_on_actor_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_async_stays_on_actor_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_isolated_conformance_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_isolated_conformance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_isolated_conformance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_main_actor_globals_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_main_actor_globals_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_main_actor_globals_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_concurrent_offload_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_concurrent_offload_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_concurrent_offload_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_incremental_migration_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_incremental_migration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_incremental_migration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_anti_concurrent_everything_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_anti_concurrent_everything_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_anti_concurrent_everything_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_anti_nonisolated_suppress_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_anti_nonisolated_suppress_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_anti_nonisolated_suppress_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_anti_legacy_dispatchqueue_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_anti_legacy_dispatchqueue_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_anti_legacy_dispatchqueue_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_anti_skip_availability_check_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_anti_skip_availability_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_anti_skip_availability_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_anti_fight_compiler_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_anti_fight_compiler_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_anti_fight_compiler_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_concurrency_6_2_patterns_anti_assume_background_decision():
+    import capri_runtime.swift_concurrency_6_2_patterns as m
+    r1 = m.swift_concurrency_6_2_patterns_anti_assume_background_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_concurrency_6_2_patterns_anti_assume_background_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

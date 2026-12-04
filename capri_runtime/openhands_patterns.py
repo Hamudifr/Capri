@@ -108,62 +108,7 @@ CONVERSATION_STATUSES: Dict[str, str] = {
 }
 
 # The anti-patterns: name -> (affirmation that fires it, guard that suppresses it).
-_ANTI_DEFS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
-    "backend_unselected": (
-        ("running an agent without a selected backend",
-         "no backend selected",
-         "backend not chosen",
-         "without a backend"),
-        ("a backend is selected",
-         "backend selected",
-         "backend explicitly chosen"),
-    ),
-    "sandbox_unscoped": (
-        ("running with host filesystem access and no sandbox scoping",
-         "no sandbox isolation",
-         "unscoped workspace access",
-         "host access without a sandbox"),
-        ("sandbox isolation enabled",
-         "workspace scoped to the task",
-         "docker sandbox mode"),
-    ),
-    "secret_exposed": (
-        ("exposing credentials outside the configured backend",
-         "credentials exposed in the workspace",
-         "secrets in the conversation payload",
-         "api key written to the workspace"),
-        ("secrets scoped to the backend",
-         "credentials held by the server",
-         "secrets referenced, not stored"),
-    ),
-    "automation_unguarded": (
-        ("an automation without a trigger or an enable guard",
-         "automation with no trigger",
-         "automation always runs without a guard",
-         "no schedule or event for the automation"),
-        ("the automation has a trigger",
-         "automation gated by a trigger",
-         "enable guard on the automation"),
-    ),
-    "agent_unconfigured": (
-        ("an ACP agent without a configured command or provider",
-         "acp agent with no command",
-         "agent not configured with a provider",
-         "missing agent provider configuration"),
-        ("the agent command is configured",
-         "provider configured for the agent",
-         "agent configured per backend"),
-    ),
-    "conversation_unbounded": (
-        ("a conversation without sandbox or workspace scoping",
-         "conversation with no workspace scope",
-         "unbounded conversation access",
-         "conversation without isolation"),
-        ("the conversation is scoped",
-         "workspace bound to the conversation",
-         "conversation isolated in a sandbox"),
-    ),
-}
+_ANTI_DEFS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {'backend_unselected': {'affirm': ('running an agent without a selected backend', 'no backend selected', 'backend not chosen', 'without a backend'), 'guard': ('a backend is selected', 'backend selected', 'backend explicitly chosen')}, 'sandbox_unscoped': {'affirm': ('running with host filesystem access and no sandbox scoping', 'no sandbox isolation', 'unscoped workspace access', 'host access without a sandbox'), 'guard': ('sandbox isolation enabled', 'workspace scoped to the task', 'docker sandbox mode')}, 'secret_exposed': {'affirm': ('exposing credentials outside the configured backend', 'credentials exposed in the workspace', 'secrets in the conversation payload', 'api key written to the workspace'), 'guard': ('secrets scoped to the backend', 'credentials held by the server', 'secrets referenced, not stored')}, 'automation_unguarded': {'affirm': ('an automation without a trigger or an enable guard', 'automation with no trigger', 'automation always runs without a guard', 'no schedule or event for the automation'), 'guard': ('the automation has a trigger', 'automation gated by a trigger', 'enable guard on the automation')}, 'agent_unconfigured': {'affirm': ('an ACP agent without a configured command or provider', 'acp agent with no command', 'agent not configured with a provider', 'missing agent provider configuration'), 'guard': ('the agent command is configured', 'provider configured for the agent', 'agent configured per backend')}, 'conversation_unbounded': {'affirm': ('a conversation without sandbox or workspace scoping', 'conversation with no workspace scope', 'unbounded conversation access', 'conversation without isolation'), 'guard': ('the conversation is scoped', 'workspace bound to the conversation', 'conversation isolated in a sandbox')}}
 
 ANTI_PATTERNS: Dict[str, str] = {
     "backend_unselected": 'Running an agent without a selected backend',
@@ -205,10 +150,10 @@ def detect_anti_pattern(text: str) -> List[str]:
     """Return the anti-patterns affirmed by text (empty when none or guarded)."""
     t = text.lower()
     found: List[str] = []
-    for name, (fires, guards) in _ANTI_DEFS.items():
-        fires_l = [f.lower() for f in fires]
-        guards_l = [g.lower() for g in guards]
-        if any(f in t for f in fires_l) and not any(g in t for g in guards_l):
+    for name, defs in _ANTI_DEFS.items():
+        fires = defs["affirm"]
+        guards = defs["guard"]
+        if any(f.lower() in t for f in fires) and not any(g.lower() in t for g in guards):
             found.append(name)
     return found
 
@@ -417,8 +362,8 @@ def backend_kind_decision(kind: str) -> str:
     """
     k = str(kind or "").strip().lower()
     if "cloud" in k or "remote" in k or "hosted" in k:
-        return "cloud"
-    return "local"
+        return {"backend_kind": "cloud", "reason": "Decide the OpenHands backend kind."}
+    return {"backend_kind": "local", "reason": "Decide the OpenHands backend kind."}
 
 
 def backend_auth_decision(auth: str) -> str:
@@ -435,8 +380,8 @@ def backend_auth_decision(auth: str) -> str:
     """
     a = str(auth or "").strip().lower()
     if "cookie" in a:
-        return "cookie"
-    return "api-key"
+        return {"backend_auth": "cookie", "reason": "Decide the OpenHands backend auth mode."}
+    return {"backend_auth": "api-key", "reason": "Decide the OpenHands backend auth mode."}
 
 
 def backend_selection_decision(selected: bool) -> Dict[str, object]:
@@ -492,8 +437,8 @@ def message_role_decision(role: str) -> str:
     """
     r = str(role or "").strip().lower()
     if r in ("user", "system", "assistant", "tool"):
-        return r
-    return "user"
+        return {"message_role": r, "reason": "Decide the OpenHands message role."}
+    return {"message_role": "user", "reason": "Decide the OpenHands message role."}
 
 
 def message_content_decision(content: str) -> str:
@@ -510,8 +455,8 @@ def message_content_decision(content: str) -> str:
     """
     c = str(content or "").strip().lower()
     if "image" in c or "png" in c or "jpg" in c:
-        return "image"
-    return "text"
+        return {"message_content": "image", "reason": "Decide the OpenHands message-content decision."}
+    return {"message_content": "text", "reason": "Decide the OpenHands message-content decision."}
 
 
 def agent_server_decision(server: bool) -> Dict[str, object]:
@@ -565,7 +510,7 @@ def conversation_trigger_decision(trigger: str) -> str:
         The lowercased trigger, or ``default`` if unspecified.
     """
     t = str(trigger or "").strip().lower()
-    return t if t else "default"
+    return {"conversation_trigger": t if t else "default", "reason": "Decide the OpenHands conversation-trigger decision."}
 
 
 def execution_status_decision(status: str) -> Dict[str, object]:

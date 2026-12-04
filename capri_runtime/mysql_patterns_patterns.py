@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MySQLPatternsReview", "review_mysql_patterns_code", "format_review",
-]
+"mysql_patterns_patterns_schema_design_decision", "mysql_patterns_patterns_query_patterns_decision", "mysql_patterns_patterns_indexing_decision", "mysql_patterns_patterns_transactions_decision", "mysql_patterns_patterns_replication_decision", "mysql_patterns_patterns_connection_pooling_decision", "mysql_patterns_patterns_anti_select_star_decision", "mysql_patterns_patterns_anti_deep_offset_decision", "mysql_patterns_patterns_anti_missing_fk_index_decision", "mysql_patterns_patterns_anti_long_transactions_decision", "mysql_patterns_patterns_anti_replica_stale_decision", "mysql_patterns_patterns_anti_pool_stale_decision", ]
 
 AREA_SCHEMA = "schema_design"
 AREA_QUERY = "query_patterns"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def mysql_patterns_patterns_schema_design_decision(ok: bool) -> dict:
+    """Decide the schema_design decision.
+
+    Grounded in the mysql_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"schema_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"schema_design": True, "reason": "Design schema with proper data types and normalization"}
+    return {"schema_design": False, "reason": "the schema_design idiom is not satisfied"}
+def mysql_patterns_patterns_query_patterns_decision(ok: bool) -> dict:
+    """Decide the query_patterns decision.
+
+    Grounded in the mysql_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"query_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"query_patterns": True, "reason": "Select explicit columns and use keyset pagination"}
+    return {"query_patterns": False, "reason": "the query_patterns idiom is not satisfied"}
+def mysql_patterns_patterns_indexing_decision(ok: bool) -> dict:
+    """Decide the indexing decision.
+
+    Grounded in the mysql_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"indexing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"indexing": True, "reason": "Index foreign-key columns intentionally"}
+    return {"indexing": False, "reason": "the indexing idiom is not satisfied"}
+def mysql_patterns_patterns_transactions_decision(ok: bool) -> dict:
+    """Decide the transactions decision.
+
+    Grounded in the mysql_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"transactions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"transactions": True, "reason": "Commit small units of work in transactions"}
+    return {"transactions": False, "reason": "the transactions idiom is not satisfied"}
+def mysql_patterns_patterns_replication_decision(ok: bool) -> dict:
+    """Decide the replication decision.
+
+    Grounded in the mysql_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"replication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"replication": True, "reason": "Pin read-after-write flows to primary"}
+    return {"replication": False, "reason": "the replication idiom is not satisfied"}
+def mysql_patterns_patterns_connection_pooling_decision(ok: bool) -> dict:
+    """Decide the connection_pooling decision.
+
+    Grounded in the mysql_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"connection_pooling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"connection_pooling": True, "reason": "Recycle pool connections below wait_timeout with pre-ping"}
+    return {"connection_pooling": False, "reason": "the connection_pooling idiom is not satisfied"}
+def mysql_patterns_patterns_anti_select_star_decision(clean: bool) -> dict:
+    """Decide the mysql_patterns_patterns anti-select_star decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: SELECT * in hot paths"}
+    return {"clean": False, "reason": "anti-pattern present: SELECT * in hot paths"}
+def mysql_patterns_patterns_anti_deep_offset_decision(clean: bool) -> dict:
+    """Decide the mysql_patterns_patterns anti-deep_offset decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deep OFFSET pagination"}
+    return {"clean": False, "reason": "anti-pattern present: Deep OFFSET pagination"}
+def mysql_patterns_patterns_anti_missing_fk_index_decision(clean: bool) -> dict:
+    """Decide the mysql_patterns_patterns anti-missing_fk_index decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No index on foreign-key joins"}
+    return {"clean": False, "reason": "anti-pattern present: No index on foreign-key joins"}
+def mysql_patterns_patterns_anti_long_transactions_decision(clean: bool) -> dict:
+    """Decide the mysql_patterns_patterns anti-long_transactions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Long transactions"}
+    return {"clean": False, "reason": "anti-pattern present: Long transactions"}
+def mysql_patterns_patterns_anti_replica_stale_decision(clean: bool) -> dict:
+    """Decide the mysql_patterns_patterns anti-replica_stale decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Replica reads after writes"}
+    return {"clean": False, "reason": "anti-pattern present: Replica reads after writes"}
+def mysql_patterns_patterns_anti_pool_stale_decision(clean: bool) -> dict:
+    """Decide the mysql_patterns_patterns anti-pool_stale decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pool recycle above wait_timeout"}
+    return {"clean": False, "reason": "anti-pattern present: Pool recycle above wait_timeout"}
 
 
 @dataclass(frozen=True)

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Design System Review" in text
     assert review.area in text
     assert "tokenless_css" in text
+
+
+def test_design_system_patterns_generation_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_generation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_generation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_token_extraction_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_token_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_token_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_visual_audit_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_visual_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_visual_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_slop_detection_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_slop_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_slop_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_preview_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_preview_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_preview_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_token_rationale_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_token_rationale_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_token_rationale_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_anti_random_hex_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_anti_random_hex_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_anti_random_hex_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_anti_skipped_audit_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_anti_skipped_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_anti_skipped_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_anti_slop_defaults_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_anti_slop_defaults_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_anti_slop_defaults_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_anti_no_preview_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_anti_no_preview_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_anti_no_preview_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_anti_tokenless_css_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_anti_tokenless_css_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_anti_tokenless_css_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_system_patterns_anti_unexplained_tokens_decision():
+    import capri_runtime.design_system_patterns as m
+    r1 = m.design_system_patterns_anti_unexplained_tokens_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_system_patterns_anti_unexplained_tokens_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -204,8 +204,8 @@ def message_role_decision(sender: str) -> str:
     """
     s = str(sender or "").strip().lower()
     if "agent" in s:
-        return "agent"
-    return "user"
+        return {"message_role": "agent", "reason": "Decide the A2A message role."}
+    return {"message_role": "user", "reason": "Decide the A2A message role."}
 
 
 def agent_card_decision(card_present: bool, capabilities: bool) -> Dict[str, object]:

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MCPServerPatternsReview", "review_mcp_server_patterns_code", "format_review",
-]
+"mcp_server_patterns_patterns_tools_decision", "mcp_server_patterns_patterns_resources_decision", "mcp_server_patterns_patterns_prompts_decision", "mcp_server_patterns_patterns_zod_validation_decision", "mcp_server_patterns_patterns_transport_decision", "mcp_server_patterns_patterns_error_handling_decision", "mcp_server_patterns_patterns_anti_no_schema_decision", "mcp_server_patterns_patterns_anti_raw_errors_decision", "mcp_server_patterns_patterns_anti_no_validation_decision", "mcp_server_patterns_patterns_anti_non_idempotent_decision", "mcp_server_patterns_patterns_anti_wrong_transport_decision", "mcp_server_patterns_patterns_anti_no_rate_docs_decision", ]
 
 AREA_TOOLS = "tools"
 AREA_RESOURCES = "resources"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def mcp_server_patterns_patterns_tools_decision(ok: bool) -> dict:
+    """Decide the tools decision.
+
+    Grounded in the mcp_server_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tools": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tools": True, "reason": "Define tools with schema-first input and return shapes"}
+    return {"tools": False, "reason": "the tools idiom is not satisfied"}
+def mcp_server_patterns_patterns_resources_decision(ok: bool) -> dict:
+    """Decide the resources decision.
+
+    Grounded in the mcp_server_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resources": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resources": True, "reason": "Serve data resources with URIs and schemas"}
+    return {"resources": False, "reason": "the resources idiom is not satisfied"}
+def mcp_server_patterns_patterns_prompts_decision(ok: bool) -> dict:
+    """Decide the prompts decision.
+
+    Grounded in the mcp_server_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"prompts": bool, "reason": str}``.
+    """
+    if ok:
+        return {"prompts": True, "reason": "Define prompt templates for model interaction"}
+    return {"prompts": False, "reason": "the prompts idiom is not satisfied"}
+def mcp_server_patterns_patterns_zod_validation_decision(ok: bool) -> dict:
+    """Decide the zod_validation decision.
+
+    Grounded in the mcp_server_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"zod_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"zod_validation": True, "reason": "Validate inputs and outputs with Zod schemas"}
+    return {"zod_validation": False, "reason": "the zod_validation idiom is not satisfied"}
+def mcp_server_patterns_patterns_transport_decision(ok: bool) -> dict:
+    """Decide the transport decision.
+
+    Grounded in the mcp_server_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"transport": bool, "reason": str}``.
+    """
+    if ok:
+        return {"transport": True, "reason": "Choose transport between stdio and Streamable HTTP"}
+    return {"transport": False, "reason": "the transport idiom is not satisfied"}
+def mcp_server_patterns_patterns_error_handling_decision(ok: bool) -> dict:
+    """Decide the error_handling decision.
+
+    Grounded in the mcp_server_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_handling": True, "reason": "Return structured errors and prefer idempotent tools"}
+    return {"error_handling": False, "reason": "the error_handling idiom is not satisfied"}
+def mcp_server_patterns_patterns_anti_no_schema_decision(clean: bool) -> dict:
+    """Decide the mcp_server_patterns_patterns anti-no_schema decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tools without input schemas"}
+    return {"clean": False, "reason": "anti-pattern present: Tools without input schemas"}
+def mcp_server_patterns_patterns_anti_raw_errors_decision(clean: bool) -> dict:
+    """Decide the mcp_server_patterns_patterns anti-raw_errors decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Raw stack traces in tool responses"}
+    return {"clean": False, "reason": "anti-pattern present: Raw stack traces in tool responses"}
+def mcp_server_patterns_patterns_anti_no_validation_decision(clean: bool) -> dict:
+    """Decide the mcp_server_patterns_patterns anti-no_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing Zod validation"}
+    return {"clean": False, "reason": "anti-pattern present: Missing Zod validation"}
+def mcp_server_patterns_patterns_anti_non_idempotent_decision(clean: bool) -> dict:
+    """Decide the mcp_server_patterns_patterns anti-non_idempotent decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Non-idempotent tools causing retry issues"}
+    return {"clean": False, "reason": "anti-pattern present: Non-idempotent tools causing retry issues"}
+def mcp_server_patterns_patterns_anti_wrong_transport_decision(clean: bool) -> dict:
+    """Decide the mcp_server_patterns_patterns anti-wrong_transport decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Wrong transport selection"}
+    return {"clean": False, "reason": "anti-pattern present: Wrong transport selection"}
+def mcp_server_patterns_patterns_anti_no_rate_docs_decision(clean: bool) -> dict:
+    """Decide the mcp_server_patterns_patterns anti-no_rate_docs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing rate limit and cost documentation"}
+    return {"clean": False, "reason": "anti-pattern present: Missing rate limit and cost documentation"}
 
 
 @dataclass(frozen=True)

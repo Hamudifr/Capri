@@ -29,7 +29,7 @@ __all__ = [
     "AREA_REPORTS", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DevFleetReview", "review_devfleet_code", "format_review",
-]
+"devfleet_patterns_plan_approval_decision", "devfleet_patterns_mission_dag_decision", "devfleet_patterns_dispatch_chain_decision", "devfleet_patterns_worktree_isolation_decision", "devfleet_patterns_monitoring_decision", "devfleet_patterns_structured_reports_decision", "devfleet_patterns_anti_dispatch_no_plan_decision", "devfleet_patterns_anti_circular_dag_decision", "devfleet_patterns_anti_no_worktree_decision", "devfleet_patterns_anti_missing_reports_decision", "devfleet_patterns_anti_blocking_wait_decision", "devfleet_patterns_anti_draft_missions_decision", "devfleet_patterns_anti_untrusted_mcp_decision", ]
 
 AREA_PLAN = "plan_approval"
 AREA_DAG = "mission_dag"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def devfleet_patterns_plan_approval_decision(ok: bool) -> dict:
+    """Decide the plan_approval decision.
+
+    Grounded in the devfleet_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"plan_approval": bool, "reason": str}``.
+    """
+    if ok:
+        return {"plan_approval": True, "reason": "Confirm the plan with the user before any dispatch"}
+    return {"plan_approval": False, "reason": "the plan_approval idiom is not satisfied"}
+def devfleet_patterns_mission_dag_decision(ok: bool) -> dict:
+    """Decide the mission_dag decision.
+
+    Grounded in the devfleet_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mission_dag": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mission_dag": True, "reason": "Model missions as a DAG with explicit depends_on links"}
+    return {"mission_dag": False, "reason": "the mission_dag idiom is not satisfied"}
+def devfleet_patterns_dispatch_chain_decision(ok: bool) -> dict:
+    """Decide the dispatch_chain decision.
+
+    Grounded in the devfleet_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dispatch_chain": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dispatch_chain": True, "reason": "Dispatch the root mission; let deps auto-dispatch"}
+    return {"dispatch_chain": False, "reason": "the dispatch_chain idiom is not satisfied"}
+def devfleet_patterns_worktree_isolation_decision(ok: bool) -> dict:
+    """Decide the worktree_isolation decision.
+
+    Grounded in the devfleet_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"worktree_isolation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"worktree_isolation": True, "reason": "Run every agent in its own isolated worktree"}
+    return {"worktree_isolation": False, "reason": "the worktree_isolation idiom is not satisfied"}
+def devfleet_patterns_monitoring_decision(ok: bool) -> dict:
+    """Decide the monitoring decision.
+
+    Grounded in the devfleet_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"monitoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"monitoring": True, "reason": "Poll with get_mission_status instead of long blocking waits"}
+    return {"monitoring": False, "reason": "the monitoring idiom is not satisfied"}
+def devfleet_patterns_structured_reports_decision(ok: bool) -> dict:
+    """Decide the structured_reports decision.
+
+    Grounded in the devfleet_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"structured_reports": bool, "reason": str}``.
+    """
+    if ok:
+        return {"structured_reports": True, "reason": "Read each mission's report before reporting or retrying"}
+    return {"structured_reports": False, "reason": "the structured_reports idiom is not satisfied"}
+def devfleet_patterns_anti_dispatch_no_plan_decision(clean: bool) -> dict:
+    """Decide the devfleet_patterns anti-dispatch_no_plan decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dispatching agents before plan approval"}
+    return {"clean": False, "reason": "anti-pattern present: Dispatching agents before plan approval"}
+def devfleet_patterns_anti_circular_dag_decision(clean: bool) -> dict:
+    """Decide the devfleet_patterns anti-circular_dag decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mission dependency graph with a cycle"}
+    return {"clean": False, "reason": "anti-pattern present: Mission dependency graph with a cycle"}
+def devfleet_patterns_anti_no_worktree_decision(clean: bool) -> dict:
+    """Decide the devfleet_patterns anti-no_worktree decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Agents sharing a checkout without worktree isolation"}
+    return {"clean": False, "reason": "anti-pattern present: Agents sharing a checkout without worktree isolation"}
+def devfleet_patterns_anti_missing_reports_decision(clean: bool) -> dict:
+    """Decide the devfleet_patterns anti-missing_reports decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missions completed without structured reports"}
+    return {"clean": False, "reason": "anti-pattern present: Missions completed without structured reports"}
+def devfleet_patterns_anti_blocking_wait_decision(clean: bool) -> dict:
+    """Decide the devfleet_patterns anti-blocking_wait decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Long blocking waits instead of status polling"}
+    return {"clean": False, "reason": "anti-pattern present: Long blocking waits instead of status polling"}
+def devfleet_patterns_anti_draft_missions_decision(clean: bool) -> dict:
+    """Decide the devfleet_patterns anti-draft_missions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missions left in draft with auto_dispatch unset"}
+    return {"clean": False, "reason": "anti-pattern present: Missions left in draft with auto_dispatch unset"}
+def devfleet_patterns_anti_untrusted_mcp_decision(clean: bool) -> dict:
+    """Decide the devfleet_patterns anti-untrusted_mcp decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unverified local MCP server connection"}
+    return {"clean": False, "reason": "anti-pattern present: Unverified local MCP server connection"}
 
 
 @dataclass(frozen=True)

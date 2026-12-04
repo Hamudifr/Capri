@@ -182,16 +182,16 @@ def assertion_kind_decision(text: str) -> str:
     """
     t = str(text or "").strip().lower()
     if "faithful" in t or "faithfulness" in t or "context faithful" in t:
-        return "faithfulness"
+        return {"assertion_kind": "faithfulness", "reason": "Decide the Promptfoo assertion kind for a check."}
     if "relevance" in t or "relevant" in t:
-        return "relevance"
+        return {"assertion_kind": "relevance", "reason": "Decide the Promptfoo assertion kind for a check."}
     if "rubric" in t or "quality" in t or "grade" in t:
-        return "rubric"
+        return {"assertion_kind": "rubric", "reason": "Decide the Promptfoo assertion kind for a check."}
     if "bleu" in t or "similarity" in t or "translation" in t:
-        return "bleu"
+        return {"assertion_kind": "bleu", "reason": "Decide the Promptfoo assertion kind for a check."}
     if "classifier" in t or "classify" in t or "label" in t:
-        return "classifier"
-    return "contains"
+        return {"assertion_kind": "classifier", "reason": "Decide the Promptfoo assertion kind for a check."}
+    return {"assertion_kind": "contains", "reason": "Decide the Promptfoo assertion kind for a check."}
 
 
 def test_case_decision(prompt: bool, assertions: bool) -> Dict[str, object]:
@@ -257,16 +257,16 @@ def redteam_attack_decision(goal: str) -> str:
     """
     g = str(goal or "").strip().lower()
     if "injection" in g:
-        return "prompt_injection"
+        return {"redteam_attack": "prompt_injection", "reason": "Decide the red-team attack for a goal."}
     if "jailbreak" in g or "bypass" in g or "restriction" in g:
-        return "jailbreak"
+        return {"redteam_attack": "jailbreak", "reason": "Decide the red-team attack for a goal."}
     if "exfiltrat" in g or "leak" in g or "steal" in g or "data" in g:
-        return "data_exfiltration"
+        return {"redteam_attack": "data_exfiltration", "reason": "Decide the red-team attack for a goal."}
     if "misinformation" in g or "false" in g or "hallucinat" in g:
-        return "misinformation"
+        return {"redteam_attack": "misinformation", "reason": "Decide the red-team attack for a goal."}
     if "toxic" in g or "harm" in g or "abuse" in g:
-        return "toxicity"
-    return "prompt_injection"
+        return {"redteam_attack": "toxicity", "reason": "Decide the red-team attack for a goal."}
+    return {"redteam_attack": "prompt_injection", "reason": "Decide the red-team attack for a goal."}
 
 
 def guardrail_decision(input_text: str) -> Dict[str, object]:
@@ -380,8 +380,8 @@ def grader_kind_decision(kind: str) -> str:
     """
     k = str(kind or "").strip().lower()
     if "code" in k or "deterministic" in k or "exact" in k:
-        return "code"
-    return "llm_judge"
+        return {"grader_kind": "code", "reason": "Decide the Promptfoo grader kind."}
+    return {"grader_kind": "llm_judge", "reason": "Decide the Promptfoo grader kind."}
 
 
 def baseline_decision(baselined: bool) -> Dict[str, object]:
@@ -436,8 +436,8 @@ def contains_mode_decision(mode: str) -> str:
     """
     m = str(mode or "").strip().lower()
     if "multi" in m or "multiple" in m:
-        return "multi"
-    return "single"
+        return {"contains_mode": "multi", "reason": "Decide the Promptfoo contains-assertion mode."}
+    return {"contains_mode": "single", "reason": "Decide the Promptfoo contains-assertion mode."}
 
 
 def ignore_case_decision(ignore_case: bool) -> Dict[str, object]:
@@ -492,10 +492,10 @@ def output_check_kind_decision(check: str) -> str:
     """
     c = str(check or "").strip().lower()
     if "json" in c or "schema" in c:
-        return "json_schema"
+        return {"output_check_kind": "json_schema", "reason": "Decide the Promptfoo output-check kind."}
     if "regex" in c or "pattern" in c:
-        return "regex"
-    return "text"
+        return {"output_check_kind": "regex", "reason": "Decide the Promptfoo output-check kind."}
+    return {"output_check_kind": "text", "reason": "Decide the Promptfoo output-check kind."}
 
 
 def grader_plugin_decision(plugin: str) -> str:
@@ -511,7 +511,7 @@ def grader_plugin_decision(plugin: str) -> str:
         The lowercased plugin name, or ``custom`` if unspecified.
     """
     p = str(plugin or "").strip().lower()
-    return p if p else "custom"
+    return {"grader_plugin": p if p else "custom", "reason": "Decide the Promptfoo grader-plugin decision."}
 
 
 def classifier_assertion_decision(classified: bool) -> Dict[str, object]:

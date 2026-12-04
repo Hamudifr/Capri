@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Nasiko Control Plane Review' in text
     assert review.area in text
     assert 'install_without_consent' in text
+
+
+def test_nasiko_control_plane_patterns_status_check_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_status_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_status_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_consent_install_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_consent_install_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_consent_install_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_dry_run_preview_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_dry_run_preview_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_dry_run_preview_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_validated_artifact_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_validated_artifact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_validated_artifact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_ownership_uninstall_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_ownership_uninstall_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_ownership_uninstall_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_telemetry_boundaries_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_telemetry_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_telemetry_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_anti_install_without_consent_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_anti_install_without_consent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_anti_install_without_consent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_anti_unpinned_version_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_anti_unpinned_version_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_anti_unpinned_version_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_anti_secret_in_args_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_anti_secret_in_args_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_anti_secret_in_args_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_anti_fallback_to_latest_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_anti_fallback_to_latest_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_anti_fallback_to_latest_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_anti_partial_install_as_success_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_anti_partial_install_as_success_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_anti_partial_install_as_success_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nasiko_control_plane_patterns_anti_telemetry_opt_out_decision():
+    import capri_runtime.nasiko_control_plane_patterns as m
+    r1 = m.nasiko_control_plane_patterns_anti_telemetry_opt_out_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nasiko_control_plane_patterns_anti_telemetry_opt_out_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

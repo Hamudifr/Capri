@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HealthcareCDSSPatternsReview", "review_healthcare_cdss_patterns_code", "format_review",
-]
+"healthcare_cdss_patterns_patterns_drug_interactions_decision", "healthcare_cdss_patterns_patterns_dose_validation_decision", "healthcare_cdss_patterns_patterns_clinical_scoring_decision", "healthcare_cdss_patterns_patterns_alert_severity_decision", "healthcare_cdss_patterns_patterns_emr_integration_decision", "healthcare_cdss_patterns_patterns_failure_surfacing_decision", "healthcare_cdss_patterns_patterns_anti_optional_checks_decision", "healthcare_cdss_patterns_patterns_anti_toast_alerts_decision", "healthcare_cdss_patterns_patterns_anti_any_types_decision", "healthcare_cdss_patterns_patterns_anti_hardcoded_pairs_decision", "healthcare_cdss_patterns_patterns_anti_silent_catch_decision", "healthcare_cdss_patterns_patterns_anti_skip_weight_validation_decision", ]
 
 AREA_INTERACTIONS = "drug_interactions"
 AREA_DOSE = "dose_validation"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def healthcare_cdss_patterns_patterns_drug_interactions_decision(ok: bool) -> dict:
+    """Decide the drug_interactions decision.
+
+    Grounded in the healthcare_cdss_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"drug_interactions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"drug_interactions": True, "reason": "Use documented, maintainable interaction data structures"}
+    return {"drug_interactions": False, "reason": "the drug_interactions idiom is not satisfied"}
+def healthcare_cdss_patterns_patterns_dose_validation_decision(ok: bool) -> dict:
+    """Decide the dose_validation decision.
+
+    Grounded in the healthcare_cdss_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dose_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dose_validation": True, "reason": "Validate doses with weight-based checks and block on missing weight"}
+    return {"dose_validation": False, "reason": "the dose_validation idiom is not satisfied"}
+def healthcare_cdss_patterns_patterns_clinical_scoring_decision(ok: bool) -> dict:
+    """Decide the clinical_scoring decision.
+
+    Grounded in the healthcare_cdss_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"clinical_scoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"clinical_scoring": True, "reason": "Apply standardized clinical scoring systems"}
+    return {"clinical_scoring": False, "reason": "the clinical_scoring idiom is not satisfied"}
+def healthcare_cdss_patterns_patterns_alert_severity_decision(ok: bool) -> dict:
+    """Decide the alert_severity decision.
+
+    Grounded in the healthcare_cdss_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"alert_severity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"alert_severity": True, "reason": "Classify alerts by severity and block critical alerts"}
+    return {"alert_severity": False, "reason": "the alert_severity idiom is not satisfied"}
+def healthcare_cdss_patterns_patterns_emr_integration_decision(ok: bool) -> dict:
+    """Decide the emr_integration decision.
+
+    Grounded in the healthcare_cdss_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"emr_integration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"emr_integration": True, "reason": "Embed CDSS alerts in the EMR workflow context"}
+    return {"emr_integration": False, "reason": "the emr_integration idiom is not satisfied"}
+def healthcare_cdss_patterns_patterns_failure_surfacing_decision(ok: bool) -> dict:
+    """Decide the failure_surfacing decision.
+
+    Grounded in the healthcare_cdss_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"failure_surfacing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"failure_surfacing": True, "reason": "Surface every CDSS failure loudly, never silently"}
+    return {"failure_surfacing": False, "reason": "the failure_surfacing idiom is not satisfied"}
+def healthcare_cdss_patterns_patterns_anti_optional_checks_decision(clean: bool) -> dict:
+    """Decide the healthcare_cdss_patterns_patterns anti-optional_checks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Make CDSS checks optional without documented reason"}
+    return {"clean": False, "reason": "anti-pattern present: Make CDSS checks optional without documented reason"}
+def healthcare_cdss_patterns_patterns_anti_toast_alerts_decision(clean: bool) -> dict:
+    """Decide the healthcare_cdss_patterns_patterns anti-toast_alerts decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Implement interaction checks as toast notifications"}
+    return {"clean": False, "reason": "anti-pattern present: Implement interaction checks as toast notifications"}
+def healthcare_cdss_patterns_patterns_anti_any_types_decision(clean: bool) -> dict:
+    """Decide the healthcare_cdss_patterns_patterns anti-any_types decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use any types for drug or clinical data"}
+    return {"clean": False, "reason": "anti-pattern present: Use any types for drug or clinical data"}
+def healthcare_cdss_patterns_patterns_anti_hardcoded_pairs_decision(clean: bool) -> dict:
+    """Decide the healthcare_cdss_patterns_patterns anti-hardcoded_pairs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hardcode interaction pairs"}
+    return {"clean": False, "reason": "anti-pattern present: Hardcode interaction pairs"}
+def healthcare_cdss_patterns_patterns_anti_silent_catch_decision(clean: bool) -> dict:
+    """Decide the healthcare_cdss_patterns_patterns anti-silent_catch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Silently catch errors in CDSS engine"}
+    return {"clean": False, "reason": "anti-pattern present: Silently catch errors in CDSS engine"}
+def healthcare_cdss_patterns_patterns_anti_skip_weight_validation_decision(clean: bool) -> dict:
+    """Decide the healthcare_cdss_patterns_patterns anti-skip_weight_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skip weight-based validation when weight unavailable"}
+    return {"clean": False, "reason": "anti-pattern present: Skip weight-based validation when weight unavailable"}
 
 
 @dataclass(frozen=True)

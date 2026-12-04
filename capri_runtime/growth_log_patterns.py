@@ -15,7 +15,7 @@ __all__ = [
     "AREA_SIGNAL", "AREA_MERGE", "AREA_RULE",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "GrowthLogReview", "review_growth_log_code", "format_review",
-]
+"growth_log_patterns_entry_selection_decision", "growth_log_patterns_failure_extraction_decision", "growth_log_patterns_pattern_generalization_decision", "growth_log_patterns_signal_naming_decision", "growth_log_patterns_duplicate_merge_decision", "growth_log_patterns_transferable_rule_decision", "growth_log_patterns_anti_event_narration_decision", "growth_log_patterns_anti_commit_copy_paste_decision", "growth_log_patterns_anti_entry_per_commit_decision", "growth_log_patterns_anti_transferable_missing_decision", "growth_log_patterns_anti_duplicate_entries_decision", "growth_log_patterns_anti_shallow_entry_decision", ]
 
 AREA_SELECTION = "entry_selection"
 AREA_EXTRACTION = "failure_extraction"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def growth_log_patterns_entry_selection_decision(ok: bool) -> dict:
+    """Decide the entry_selection decision.
+
+    Grounded in the growth_log_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"entry_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"entry_selection": True, "reason": "Write an entry only when a pattern emerged, not for every task"}
+    return {"entry_selection": False, "reason": "the entry_selection idiom is not satisfied"}
+def growth_log_patterns_failure_extraction_decision(ok: bool) -> dict:
+    """Decide the failure_extraction decision.
+
+    Grounded in the growth_log_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"failure_extraction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"failure_extraction": True, "reason": "Ask why until the root cause is isolated from the symptom"}
+    return {"failure_extraction": False, "reason": "the failure_extraction idiom is not satisfied"}
+def growth_log_patterns_pattern_generalization_decision(ok: bool) -> dict:
+    """Decide the pattern_generalization decision.
+
+    Grounded in the growth_log_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pattern_generalization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pattern_generalization": True, "reason": "Generalize the incident into a class of problem before writing the rule"}
+    return {"pattern_generalization": False, "reason": "the pattern_generalization idiom is not satisfied"}
+def growth_log_patterns_signal_naming_decision(ok: bool) -> dict:
+    """Decide the signal_naming decision.
+
+    Grounded in the growth_log_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"signal_naming": bool, "reason": str}``.
+    """
+    if ok:
+        return {"signal_naming": True, "reason": "Name the specific observable that triggers the pattern next time"}
+    return {"signal_naming": False, "reason": "the signal_naming idiom is not satisfied"}
+def growth_log_patterns_duplicate_merge_decision(ok: bool) -> dict:
+    """Decide the duplicate_merge decision.
+
+    Grounded in the growth_log_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"duplicate_merge": bool, "reason": str}``.
+    """
+    if ok:
+        return {"duplicate_merge": True, "reason": "Search existing entries and merge same-root-cause symptoms instead of duplicating"}
+    return {"duplicate_merge": False, "reason": "the duplicate_merge idiom is not satisfied"}
+def growth_log_patterns_transferable_rule_decision(ok: bool) -> dict:
+    """Decide the transferable_rule decision.
+
+    Grounded in the growth_log_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"transferable_rule": bool, "reason": str}``.
+    """
+    if ok:
+        return {"transferable_rule": True, "reason": "State the next-time action in every entry, non-negotiable"}
+    return {"transferable_rule": False, "reason": "the transferable_rule idiom is not satisfied"}
+def growth_log_patterns_anti_event_narration_decision(clean: bool) -> dict:
+    """Decide the growth_log_patterns anti-event_narration decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Entry narrates an event ('fixed a bug in X') instead of extracting a pattern"}
+    return {"clean": False, "reason": "anti-pattern present: Entry narrates an event ('fixed a bug in X') instead of extracting a pattern"}
+def growth_log_patterns_anti_commit_copy_paste_decision(clean: bool) -> dict:
+    """Decide the growth_log_patterns anti-commit_copy_paste decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Entry copies the git commit message verbatim instead of extracting why it matters"}
+    return {"clean": False, "reason": "anti-pattern present: Entry copies the git commit message verbatim instead of extracting why it matters"}
+def growth_log_patterns_anti_entry_per_commit_decision(clean: bool) -> dict:
+    """Decide the growth_log_patterns anti-entry_per_commit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An entry is written for every commit instead of only when a pattern emerges"}
+    return {"clean": False, "reason": "anti-pattern present: An entry is written for every commit instead of only when a pattern emerges"}
+def growth_log_patterns_anti_transferable_missing_decision(clean: bool) -> dict:
+    """Decide the growth_log_patterns anti-transferable_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Entry skips the transferable next-time sentence and stays a diary"}
+    return {"clean": False, "reason": "anti-pattern present: Entry skips the transferable next-time sentence and stays a diary"}
+def growth_log_patterns_anti_duplicate_entries_decision(clean: bool) -> dict:
+    """Decide the growth_log_patterns anti-duplicate_entries decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The same pattern is duplicated under different titles without searching existing entries"}
+    return {"clean": False, "reason": "anti-pattern present: The same pattern is duplicated under different titles without searching existing entries"}
+def growth_log_patterns_anti_shallow_entry_decision(clean: bool) -> dict:
+    """Decide the growth_log_patterns anti-shallow_entry decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Entry records only the symptom without reaching the root cause"}
+    return {"clean": False, "reason": "anti-pattern present: Entry records only the symptom without reaching the root cause"}
 
 
 @dataclass(frozen=True)

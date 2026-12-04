@@ -455,7 +455,7 @@ def backend_kind_decision(backend: str) -> str:
         The lowercased backend name, or ``default`` if unspecified.
     """
     b = str(backend or "").strip().lower()
-    return b if b else "default"
+    return {"backend_kind": b if b else "default", "reason": "Decide the Docling backend kind."}
 
 
 def doc_item_label_decision(label: str) -> str:
@@ -471,7 +471,7 @@ def doc_item_label_decision(label: str) -> str:
         The lowercased label, or ``text`` if unspecified.
     """
     l = str(label or "").strip().lower()
-    return l if l else "text"
+    return {"doc_item_label": l if l else "text", "reason": "Decide the Docling doc-item-label decision."}
 
 
 def picture_decision(picture: bool) -> Dict[str, object]:

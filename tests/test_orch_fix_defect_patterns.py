@@ -111,3 +111,115 @@ def test_format_review_with_anti_patterns():
     review = review_orch_fix_defect_code("fix without a test")
     text = format_review(review)
     assert "fix_without_repro" in text
+
+
+def test_orch_fix_defect_patterns_reproduce_first_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_reproduce_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_reproduce_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_phase_mask_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_phase_mask_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_phase_mask_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_root_cause_scope_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_root_cause_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_root_cause_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_distinct_from_siblings_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_distinct_from_siblings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_distinct_from_siblings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_human_gates_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_human_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_human_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_regression_test_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_regression_test_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_regression_test_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_security_review_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_security_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_security_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_anti_fix_without_repro_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_anti_fix_without_repro_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_anti_fix_without_repro_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_anti_unscoped_root_cause_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_anti_unscoped_root_cause_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_anti_unscoped_root_cause_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_anti_treated_as_change_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_anti_treated_as_change_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_anti_treated_as_change_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_anti_missing_regression_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_anti_missing_regression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_anti_missing_regression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_anti_skipped_review_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_anti_skipped_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_anti_skipped_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_anti_oversized_fix_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_anti_oversized_fix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_anti_oversized_fix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_fix_defect_patterns_anti_missed_security_decision():
+    import capri_runtime.orch_fix_defect_patterns as m
+    r1 = m.orch_fix_defect_patterns_anti_missed_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_fix_defect_patterns_anti_missed_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ConfigureEccReview", "review_configure_ecc_code", "format_review",
-]
+"configure_ecc_patterns_harness_detection_decision", "configure_ecc_patterns_routing_decision", "configure_ecc_patterns_setup_path_decision", "configure_ecc_patterns_verification_decision", "configure_ecc_patterns_confirmation_decision", "configure_ecc_patterns_harness_support_decision", "configure_ecc_patterns_anti_skip_detection_decision", "configure_ecc_patterns_anti_wrong_harness_path_decision", "configure_ecc_patterns_anti_manual_without_wizard_decision", "configure_ecc_patterns_anti_unverified_setup_decision", "configure_ecc_patterns_anti_no_post_verification_decision", "configure_ecc_patterns_anti_mixed_harness_config_decision", "configure_ecc_patterns_anti_force_claude_path_decision", "configure_ecc_patterns_anti_skip_user_confirmation_decision", ]
 
 AREA_DETECT = "harness_detection"
 AREA_ROUTING = "routing"
@@ -152,6 +152,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def configure_ecc_patterns_harness_detection_decision(ok: bool) -> dict:
+    """Decide the harness_detection decision.
+
+    Grounded in the configure_ecc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"harness_detection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"harness_detection": True, "reason": "Detect the active harness before any setup step"}
+    return {"harness_detection": False, "reason": "the harness_detection idiom is not satisfied"}
+def configure_ecc_patterns_routing_decision(ok: bool) -> dict:
+    """Decide the routing decision.
+
+    Grounded in the configure_ecc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"routing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"routing": True, "reason": "Route to the correct setup path per harness"}
+    return {"routing": False, "reason": "the routing idiom is not satisfied"}
+def configure_ecc_patterns_setup_path_decision(ok: bool) -> dict:
+    """Decide the setup_path decision.
+
+    Grounded in the configure_ecc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"setup_path": bool, "reason": str}``.
+    """
+    if ok:
+        return {"setup_path": True, "reason": "Apply the harness-specific setup path end to end"}
+    return {"setup_path": False, "reason": "the setup_path idiom is not satisfied"}
+def configure_ecc_patterns_verification_decision(ok: bool) -> dict:
+    """Decide the verification decision.
+
+    Grounded in the configure_ecc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verification": True, "reason": "Verify the installed setup after configuration"}
+    return {"verification": False, "reason": "the verification idiom is not satisfied"}
+def configure_ecc_patterns_confirmation_decision(ok: bool) -> dict:
+    """Decide the confirmation decision.
+
+    Grounded in the configure_ecc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"confirmation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"confirmation": True, "reason": "Confirm each non-trivial setup action with the user"}
+    return {"confirmation": False, "reason": "the confirmation idiom is not satisfied"}
+def configure_ecc_patterns_harness_support_decision(ok: bool) -> dict:
+    """Decide the harness_support decision.
+
+    Grounded in the configure_ecc_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"harness_support": bool, "reason": str}``.
+    """
+    if ok:
+        return {"harness_support": True, "reason": "Ensure every supported harness has a defined setup path"}
+    return {"harness_support": False, "reason": "the harness_support idiom is not satisfied"}
+def configure_ecc_patterns_anti_skip_detection_decision(clean: bool) -> dict:
+    """Decide the configure_ecc_patterns anti-skip_detection decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Setting up without detecting the active harness"}
+    return {"clean": False, "reason": "anti-pattern present: Setting up without detecting the active harness"}
+def configure_ecc_patterns_anti_wrong_harness_path_decision(clean: bool) -> dict:
+    """Decide the configure_ecc_patterns anti-wrong_harness_path decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Routing to the wrong harness setup path"}
+    return {"clean": False, "reason": "anti-pattern present: Routing to the wrong harness setup path"}
+def configure_ecc_patterns_anti_manual_without_wizard_decision(clean: bool) -> dict:
+    """Decide the configure_ecc_patterns anti-manual_without_wizard decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Manual configuration without the wizard"}
+    return {"clean": False, "reason": "anti-pattern present: Manual configuration without the wizard"}
+def configure_ecc_patterns_anti_unverified_setup_decision(clean: bool) -> dict:
+    """Decide the configure_ecc_patterns anti-unverified_setup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Setting up without verifying the result"}
+    return {"clean": False, "reason": "anti-pattern present: Setting up without verifying the result"}
+def configure_ecc_patterns_anti_no_post_verification_decision(clean: bool) -> dict:
+    """Decide the configure_ecc_patterns anti-no_post_verification decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing post-setup verification"}
+    return {"clean": False, "reason": "anti-pattern present: Missing post-setup verification"}
+def configure_ecc_patterns_anti_mixed_harness_config_decision(clean: bool) -> dict:
+    """Decide the configure_ecc_patterns anti-mixed_harness_config decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mixed-harness configuration"}
+    return {"clean": False, "reason": "anti-pattern present: Mixed-harness configuration"}
+def configure_ecc_patterns_anti_force_claude_path_decision(clean: bool) -> dict:
+    """Decide the configure_ecc_patterns anti-force_claude_path decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Forcing the Claude path regardless of the detected harness"}
+    return {"clean": False, "reason": "anti-pattern present: Forcing the Claude path regardless of the detected harness"}
+def configure_ecc_patterns_anti_skip_user_confirmation_decision(clean: bool) -> dict:
+    """Decide the configure_ecc_patterns anti-skip_user_confirmation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping user confirmation for non-trivial setup actions"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping user confirmation for non-trivial setup actions"}
 
 
 @dataclass(frozen=True)

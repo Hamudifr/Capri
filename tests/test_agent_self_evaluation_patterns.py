@@ -86,3 +86,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_agent_self_evaluation_patterns_accuracy_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_accuracy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_accuracy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_completeness_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_completeness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_completeness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_clarity_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_clarity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_clarity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_actionability_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_actionability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_actionability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_conciseness_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_conciseness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_conciseness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_scorecard_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_scorecard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_scorecard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_anti_everything_is_five_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_anti_everything_is_five_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_anti_everything_is_five_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_anti_no_evidence_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_anti_no_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_anti_no_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_anti_scope_creep_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_anti_scope_creep_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_anti_scope_creep_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_anti_re_litigate_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_anti_re_litigate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_anti_re_litigate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_anti_preference_not_evidence_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_anti_preference_not_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_anti_preference_not_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_self_evaluation_patterns_anti_no_improvement_plan_decision():
+    import capri_runtime.agent_self_evaluation_patterns as m
+    r1 = m.agent_self_evaluation_patterns_anti_no_improvement_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_self_evaluation_patterns_anti_no_improvement_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

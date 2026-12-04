@@ -27,7 +27,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ClickhouseIoReview", "review_clickhouse_io_code", "format_review",
-]
+"clickhouse_io_patterns_schema_design_decision", "clickhouse_io_patterns_insert_patterns_decision", "clickhouse_io_patterns_materialized_views_decision", "clickhouse_io_patterns_query_optimization_decision", "clickhouse_io_patterns_performance_monitoring_decision", "clickhouse_io_patterns_etl_cdc_pipelines_decision", "clickhouse_io_patterns_anti_select_star_decision", "clickhouse_io_patterns_anti_final_used_decision", "clickhouse_io_patterns_anti_small_frequent_inserts_decision", "clickhouse_io_patterns_anti_wrong_partition_key_decision", "clickhouse_io_patterns_anti_no_ordering_key_decision", "clickhouse_io_patterns_anti_too_many_joins_decision", ]
 
 AREA_SCHEMA = "schema_design"
 AREA_INSERT = "insert_patterns"
@@ -135,6 +135,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def clickhouse_io_patterns_schema_design_decision(ok: bool) -> dict:
+    """Decide the schema_design decision.
+
+    Grounded in the clickhouse_io_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"schema_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"schema_design": True, "reason": "Design tables around query patterns with time partitioning and a tuned ordering key"}
+    return {"schema_design": False, "reason": "the schema_design idiom is not satisfied"}
+def clickhouse_io_patterns_insert_patterns_decision(ok: bool) -> dict:
+    """Decide the insert_patterns decision.
+
+    Grounded in the clickhouse_io_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"insert_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"insert_patterns": True, "reason": "Batch inserts instead of small frequent writes"}
+    return {"insert_patterns": False, "reason": "the insert_patterns idiom is not satisfied"}
+def clickhouse_io_patterns_materialized_views_decision(ok: bool) -> dict:
+    """Decide the materialized_views decision.
+
+    Grounded in the clickhouse_io_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"materialized_views": bool, "reason": str}``.
+    """
+    if ok:
+        return {"materialized_views": True, "reason": "Pre-aggregate with materialized views and query the merged view"}
+    return {"materialized_views": False, "reason": "the materialized_views idiom is not satisfied"}
+def clickhouse_io_patterns_query_optimization_decision(ok: bool) -> dict:
+    """Decide the query_optimization decision.
+
+    Grounded in the clickhouse_io_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"query_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"query_optimization": True, "reason": "Specify columns, denormalize for analytics, merge before querying instead of FINAL"}
+    return {"query_optimization": False, "reason": "the query_optimization idiom is not satisfied"}
+def clickhouse_io_patterns_performance_monitoring_decision(ok: bool) -> dict:
+    """Decide the performance_monitoring decision.
+
+    Grounded in the clickhouse_io_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance_monitoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance_monitoring": True, "reason": "Watch query logs, table sizes, merges, and disk usage"}
+    return {"performance_monitoring": False, "reason": "the performance_monitoring idiom is not satisfied"}
+def clickhouse_io_patterns_etl_cdc_pipelines_decision(ok: bool) -> dict:
+    """Decide the etl_cdc_pipelines decision.
+
+    Grounded in the clickhouse_io_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"etl_cdc_pipelines": bool, "reason": str}``.
+    """
+    if ok:
+        return {"etl_cdc_pipelines": True, "reason": "Stream CDC changes in and batch ETL loads"}
+    return {"etl_cdc_pipelines": False, "reason": "the etl_cdc_pipelines idiom is not satisfied"}
+def clickhouse_io_patterns_anti_select_star_decision(clean: bool) -> dict:
+    """Decide the clickhouse_io_patterns anti-select_star decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using SELECT * instead of specifying columns"}
+    return {"clean": False, "reason": "anti-pattern present: Using SELECT * instead of specifying columns"}
+def clickhouse_io_patterns_anti_final_used_decision(clean: bool) -> dict:
+    """Decide the clickhouse_io_patterns anti-final_used decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using FINAL in queries instead of merging data beforehand"}
+    return {"clean": False, "reason": "anti-pattern present: Using FINAL in queries instead of merging data beforehand"}
+def clickhouse_io_patterns_anti_small_frequent_inserts_decision(clean: bool) -> dict:
+    """Decide the clickhouse_io_patterns anti-small_frequent_inserts decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Writing small frequent inserts instead of batching"}
+    return {"clean": False, "reason": "anti-pattern present: Writing small frequent inserts instead of batching"}
+def clickhouse_io_patterns_anti_wrong_partition_key_decision(clean: bool) -> dict:
+    """Decide the clickhouse_io_patterns anti-wrong_partition_key decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Partitioning by a low-cardinality or wrong key instead of time"}
+    return {"clean": False, "reason": "anti-pattern present: Partitioning by a low-cardinality or wrong key instead of time"}
+def clickhouse_io_patterns_anti_no_ordering_key_decision(clean: bool) -> dict:
+    """Decide the clickhouse_io_patterns anti-no_ordering_key decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting the ordering key that governs sort and compression"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting the ordering key that governs sort and compression"}
+def clickhouse_io_patterns_anti_too_many_joins_decision(clean: bool) -> dict:
+    """Decide the clickhouse_io_patterns anti-too_many_joins decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using too many JOINs instead of denormalizing for analytics"}
+    return {"clean": False, "reason": "anti-pattern present: Using too many JOINs instead of denormalizing for analytics"}
 
 
 @dataclass(frozen=True)

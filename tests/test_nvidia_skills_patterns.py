@@ -52,15 +52,15 @@ def test_detect_anti_pattern_clean():
 
 
 def test_verification_step_signing():
-    assert m.verification_step_decision("signing") == "signing"
+    assert m.verification_step_decision("signing")["verification_step"] == "signing"
 
 
 def test_verification_step_scanning():
-    assert m.verification_step_decision("scanning") == "scanning"
+    assert m.verification_step_decision("scanning")["verification_step"] == "scanning"
 
 
 def test_verification_step_evaluation():
-    assert m.verification_step_decision("evaluation") == "evaluation"
+    assert m.verification_step_decision("evaluation")["verification_step"] == "evaluation"
 
 
 def test_signing_decision():
@@ -232,3 +232,107 @@ def test_roadmap_decision():
 
 def test_roadmap_decision_off():
     assert m.roadmap_decision(False)["planned"] is False
+
+
+def test_verification_step_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.verification_step_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_step_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_trust_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.trust_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.trust_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ship_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.ship_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ship_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_gate_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.verification_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_complete_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.verification_complete_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_complete_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_portable_skill_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.portable_skill_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.portable_skill_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_product_scope_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.product_scope_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.product_scope_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plugin_bundle_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.plugin_bundle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plugin_bundle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_physical_ai_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.physical_ai_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.physical_ai_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_governance_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.governance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.governance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_simulation_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.simulation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.simulation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cudax_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.cudax_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cudax_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_decision():
+    import capri_runtime.nvidia_skills_patterns as m
+    r1 = m.blueprint_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

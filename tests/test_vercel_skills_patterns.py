@@ -52,15 +52,15 @@ def test_detect_anti_pattern_clean():
 
 
 def test_skill_domain_react():
-    assert m.skill_domain_decision("react next.js") == "react"
+    assert m.skill_domain_decision("react next.js")["skill_domain"] == "react"
 
 
 def test_skill_domain_optimization():
-    assert m.skill_domain_decision("cost optimization") == "optimization"
+    assert m.skill_domain_decision("cost optimization")["skill_domain"] == "optimization"
 
 
 def test_skill_domain_design():
-    assert m.skill_domain_decision("design ui") == "design"
+    assert m.skill_domain_decision("design ui")["skill_domain"] == "design"
 
 
 def test_audit_approach_decision():
@@ -231,3 +231,107 @@ def test_writing_handbook_decision():
 
 def test_writing_handbook_decision_off():
     assert m.writing_handbook_decision(False)["audited"] is False
+
+
+def test_skill_domain_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.skill_domain_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_domain_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_script_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.script_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.script_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_route_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.route_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.route_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_actionable_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.actionable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.actionable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_metrics_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.metrics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metrics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_optimization_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deployment_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.deployment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deployment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_packaged_format_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.packaged_format_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.packaged_format_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_optimization_focus_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.optimization_focus_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.optimization_focus_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_audit_focus_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.audit_focus_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.audit_focus_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cost_audit_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.cost_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cost_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_route_investigation_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.route_investigation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.route_investigation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_reliability_audit_decision():
+    import capri_runtime.vercel_skills_patterns as m
+    r1 = m.reliability_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.reliability_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_github_ops_code("delete with no destructive check")
     text = format_review(review)
     assert "missing_destructive" in text
+
+
+def test_github_ops_patterns_triage_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_triage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_triage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_hygiene_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_hygiene_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_hygiene_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_ci_health_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_ci_health_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_ci_health_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_releases_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_releases_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_releases_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_security_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_attribution_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_attribution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_attribution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_anti_markdown_rendered_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_anti_markdown_rendered_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_anti_markdown_rendered_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_anti_blind_marking_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_anti_blind_marking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_anti_blind_marking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_anti_scripted_comment_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_anti_scripted_comment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_anti_scripted_comment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_anti_unsanitized_output_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_anti_unsanitized_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_anti_unsanitized_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_anti_disabled_permissions_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_anti_disabled_permissions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_anti_disabled_permissions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_anti_missing_destructive_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_anti_missing_destructive_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_anti_missing_destructive_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_anti_broken_pagination_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_anti_broken_pagination_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_anti_broken_pagination_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_github_ops_patterns_anti_missing_attribution_decision():
+    import capri_runtime.github_ops_patterns as m
+    r1 = m.github_ops_patterns_anti_missing_attribution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.github_ops_patterns_anti_missing_attribution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

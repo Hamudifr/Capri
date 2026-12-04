@@ -28,7 +28,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "FSharpTestingReview", "review_fsharp_testing_code",
     "format_review",
-]
+"fsharp_testing_patterns_unit_tests_decision", "fsharp_testing_patterns_assertions_decision", "fsharp_testing_patterns_property_based_testing_decision", "fsharp_testing_patterns_mocking_decision", "fsharp_testing_patterns_integration_tests_decision", "fsharp_testing_patterns_test_organization_decision", "fsharp_testing_patterns_anti_testing_implementation_details_decision", "fsharp_testing_patterns_anti_mutable_shared_state_decision", "fsharp_testing_patterns_anti_thread_sleep_in_async_decision", "fsharp_testing_patterns_anti_asserting_sprintf_output_decision", "fsharp_testing_patterns_anti_ignoring_cancellation_decision", "fsharp_testing_patterns_anti_skipped_property_tests_decision", ]
 
 AREA_UNIT = "unit_tests"
 AREA_ASSERTIONS = "assertions"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def fsharp_testing_patterns_unit_tests_decision(ok: bool) -> dict:
+    """Decide the unit_tests decision.
+
+    Grounded in the fsharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"unit_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"unit_tests": True, "reason": "Write xUnit [<Fact>] tests with FsUnit assertions"}
+    return {"unit_tests": False, "reason": "the unit_tests idiom is not satisfied"}
+def fsharp_testing_patterns_assertions_decision(ok: bool) -> dict:
+    """Decide the assertions decision.
+
+    Grounded in the fsharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"assertions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"assertions": True, "reason": "Use Unquote test <@ expr @> for clear failure messages"}
+    return {"assertions": False, "reason": "the assertions idiom is not satisfied"}
+def fsharp_testing_patterns_property_based_testing_decision(ok: bool) -> dict:
+    """Decide the property_based_testing decision.
+
+    Grounded in the fsharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"property_based_testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"property_based_testing": True, "reason": "Use FsCheck [<Property>] for functions with clear invariants"}
+    return {"property_based_testing": False, "reason": "the property_based_testing idiom is not satisfied"}
+def fsharp_testing_patterns_mocking_decision(ok: bool) -> dict:
+    """Decide the mocking decision.
+
+    Grounded in the fsharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mocking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mocking": True, "reason": "Prefer function stubs; use NSubstitute for .NET interfaces"}
+    return {"mocking": False, "reason": "the mocking idiom is not satisfied"}
+def fsharp_testing_patterns_integration_tests_decision(ok: bool) -> dict:
+    """Decide the integration_tests decision.
+
+    Grounded in the fsharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"integration_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"integration_tests": True, "reason": "Use WebApplicationFactory/Testcontainers for real infrastructure"}
+    return {"integration_tests": False, "reason": "the integration_tests idiom is not satisfied"}
+def fsharp_testing_patterns_test_organization_decision(ok: bool) -> dict:
+    """Decide the test_organization decision.
+
+    Grounded in the fsharp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_organization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_organization": True, "reason": "Split unit, integration, and property tests into folders"}
+    return {"test_organization": False, "reason": "the test_organization idiom is not satisfied"}
+def fsharp_testing_patterns_anti_testing_implementation_details_decision(clean: bool) -> dict:
+    """Decide the fsharp_testing_patterns anti-testing_implementation_details decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: testing implementation details instead of behavior"}
+    return {"clean": False, "reason": "anti-pattern present: testing implementation details instead of behavior"}
+def fsharp_testing_patterns_anti_mutable_shared_state_decision(clean: bool) -> dict:
+    """Decide the fsharp_testing_patterns anti-mutable_shared_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mutable shared test state across tests"}
+    return {"clean": False, "reason": "anti-pattern present: mutable shared test state across tests"}
+def fsharp_testing_patterns_anti_thread_sleep_in_async_decision(clean: bool) -> dict:
+    """Decide the fsharp_testing_patterns anti-thread_sleep_in_async decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Thread.Sleep in async tests"}
+    return {"clean": False, "reason": "anti-pattern present: Thread.Sleep in async tests"}
+def fsharp_testing_patterns_anti_asserting_sprintf_output_decision(clean: bool) -> dict:
+    """Decide the fsharp_testing_patterns anti-asserting_sprintf_output decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: asserting on sprintf output instead of typed values"}
+    return {"clean": False, "reason": "anti-pattern present: asserting on sprintf output instead of typed values"}
+def fsharp_testing_patterns_anti_ignoring_cancellation_decision(clean: bool) -> dict:
+    """Decide the fsharp_testing_patterns anti-ignoring_cancellation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ignoring CancellationToken in async tests"}
+    return {"clean": False, "reason": "anti-pattern present: ignoring CancellationToken in async tests"}
+def fsharp_testing_patterns_anti_skipped_property_tests_decision(clean: bool) -> dict:
+    """Decide the fsharp_testing_patterns anti-skipped_property_tests decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: skipping property-based tests for functions with invariants"}
+    return {"clean": False, "reason": "anti-pattern present: skipping property-based tests for functions with invariants"}
 
 
 @dataclass(frozen=True)

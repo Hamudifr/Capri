@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "LivingDocsGovernanceReview", "review_living_docs_governance_code",
     "format_review",
-]
+"living_docs_governance_patterns_inventory_decision", "living_docs_governance_patterns_constitution_decision", "living_docs_governance_patterns_map_decision", "living_docs_governance_patterns_status_decision", "living_docs_governance_patterns_history_decision", "living_docs_governance_patterns_harness_wiring_decision", "living_docs_governance_patterns_anti_no_inventory_decision", "living_docs_governance_patterns_anti_role_duplication_decision", "living_docs_governance_patterns_anti_no_harness_wiring_decision", "living_docs_governance_patterns_anti_doc_as_truth_decision", "living_docs_governance_patterns_anti_wrong_role_update_decision", "living_docs_governance_patterns_anti_secret_in_docs_decision", "living_docs_governance_patterns_anti_parallel_system_decision", ]
 
 AREA_INVENTORY = "inventory"
 AREA_CONSTITUTION = "constitution"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def living_docs_governance_patterns_inventory_decision(ok: bool) -> dict:
+    """Decide the inventory decision.
+
+    Grounded in the living_docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"inventory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"inventory": True, "reason": "Inspect existing surfaces before creating anything; reuse in place"}
+    return {"inventory": False, "reason": "the inventory idiom is not satisfied"}
+def living_docs_governance_patterns_constitution_decision(ok: bool) -> dict:
+    """Decide the constitution decision.
+
+    Grounded in the living_docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"constitution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"constitution": True, "reason": "Constitution owns rules and links to canonical detail, not live status"}
+    return {"constitution": False, "reason": "the constitution idiom is not satisfied"}
+def living_docs_governance_patterns_map_decision(ok: bool) -> dict:
+    """Decide the map decision.
+
+    Grounded in the living_docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"map": bool, "reason": str}``.
+    """
+    if ok:
+        return {"map": True, "reason": "Map owns structure and navigation; one canonical owner per fact"}
+    return {"map": False, "reason": "the map idiom is not satisfied"}
+def living_docs_governance_patterns_status_decision(ok: bool) -> dict:
+    """Decide the status decision.
+
+    Grounded in the living_docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"status": bool, "reason": str}``.
+    """
+    if ok:
+        return {"status": True, "reason": "Status owns health, blockers, and intentional-removal delete-zone"}
+    return {"status": False, "reason": "the status idiom is not satisfied"}
+def living_docs_governance_patterns_history_decision(ok: bool) -> dict:
+    """Decide the history decision.
+
+    Grounded in the living_docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"history": bool, "reason": str}``.
+    """
+    if ok:
+        return {"history": True, "reason": "History owns durable decisions and removals via ADRs and changelog"}
+    return {"history": False, "reason": "the history idiom is not satisfied"}
+def living_docs_governance_patterns_harness_wiring_decision(ok: bool) -> dict:
+    """Decide the harness_wiring decision.
+
+    Grounded in the living_docs_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"harness_wiring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"harness_wiring": True, "reason": "Keep the harness file short; add signposts, never copy contents"}
+    return {"harness_wiring": False, "reason": "the harness_wiring idiom is not satisfied"}
+def living_docs_governance_patterns_anti_no_inventory_decision(clean: bool) -> dict:
+    """Decide the living_docs_governance_patterns anti-no_inventory decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating docs before inventorying existing surfaces"}
+    return {"clean": False, "reason": "anti-pattern present: Creating docs before inventorying existing surfaces"}
+def living_docs_governance_patterns_anti_role_duplication_decision(clean: bool) -> dict:
+    """Decide the living_docs_governance_patterns anti-role_duplication decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The same fact owned by multiple roles or files"}
+    return {"clean": False, "reason": "anti-pattern present: The same fact owned by multiple roles or files"}
+def living_docs_governance_patterns_anti_no_harness_wiring_decision(clean: bool) -> dict:
+    """Decide the living_docs_governance_patterns anti-no_harness_wiring decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Roles defined but the active harness not wired to them"}
+    return {"clean": False, "reason": "anti-pattern present: Roles defined but the active harness not wired to them"}
+def living_docs_governance_patterns_anti_doc_as_truth_decision(clean: bool) -> dict:
+    """Decide the living_docs_governance_patterns anti-doc_as_truth decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treating documentation as executable truth"}
+    return {"clean": False, "reason": "anti-pattern present: Treating documentation as executable truth"}
+def living_docs_governance_patterns_anti_wrong_role_update_decision(clean: bool) -> dict:
+    """Decide the living_docs_governance_patterns anti-wrong_role_update decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Updating a role that the change does not affect"}
+    return {"clean": False, "reason": "anti-pattern present: Updating a role that the change does not affect"}
+def living_docs_governance_patterns_anti_secret_in_docs_decision(clean: bool) -> dict:
+    """Decide the living_docs_governance_patterns anti-secret_in_docs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Credentials or secrets placed in governance docs"}
+    return {"clean": False, "reason": "anti-pattern present: Credentials or secrets placed in governance docs"}
+def living_docs_governance_patterns_anti_parallel_system_decision(clean: bool) -> dict:
+    """Decide the living_docs_governance_patterns anti-parallel_system decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Building a parallel documentation system instead of reusing"}
+    return {"clean": False, "reason": "anti-pattern present: Building a parallel documentation system instead of reusing"}
 
 
 @dataclass(frozen=True)

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Returns & Reverse Logistics Review' in text
     assert review.area in text
     assert 'eligibility_skipped' in text
+
+
+def test_returns_reverse_logistics_patterns_rma_eligibility_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_rma_eligibility_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_rma_eligibility_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_inspection_grading_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_inspection_grading_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_inspection_grading_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_disposition_routing_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_disposition_routing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_disposition_routing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_fraud_detection_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_fraud_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_fraud_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_vendor_recovery_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_vendor_recovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_vendor_recovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_warranty_management_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_warranty_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_warranty_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_anti_eligibility_skipped_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_anti_eligibility_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_anti_eligibility_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_anti_grade_by_speed_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_anti_grade_by_speed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_anti_grade_by_speed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_anti_disposition_without_economics_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_anti_disposition_without_economics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_anti_disposition_without_economics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_anti_fraud_friction_ignored_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_anti_fraud_friction_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_anti_fraud_friction_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_anti_rtv_window_missed_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_anti_rtv_window_missed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_anti_rtv_window_missed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_returns_reverse_logistics_patterns_anti_warranty_return_confused_decision():
+    import capri_runtime.returns_reverse_logistics_patterns as m
+    r1 = m.returns_reverse_logistics_patterns_anti_warranty_return_confused_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.returns_reverse_logistics_patterns_anti_warranty_return_confused_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

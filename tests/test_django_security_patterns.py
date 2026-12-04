@@ -105,3 +105,115 @@ class TestReview:
         text = format_review(rv)
         assert "Django Security Review" in text
         assert rv.area in text
+
+
+def test_django_security_patterns_production_config_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_production_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_production_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_authentication_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_authentication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_authentication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_authorization_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_authorization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_authorization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_sql_injection_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_sql_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_sql_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_xss_csrf_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_xss_csrf_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_xss_csrf_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_secrets_sessions_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_secrets_sessions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_secrets_sessions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_anti_debug_true_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_anti_debug_true_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_anti_debug_true_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_anti_hardcoded_secret_key_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_anti_hardcoded_secret_key_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_anti_hardcoded_secret_key_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_anti_string_interpolated_sql_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_anti_string_interpolated_sql_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_anti_string_interpolated_sql_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_anti_raw_html_mark_safe_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_anti_raw_html_mark_safe_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_anti_raw_html_mark_safe_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_anti_disabled_csrf_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_anti_disabled_csrf_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_anti_disabled_csrf_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_anti_weak_password_hashing_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_anti_weak_password_hashing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_anti_weak_password_hashing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_anti_insecure_cookie_flags_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_anti_insecure_cookie_flags_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_anti_insecure_cookie_flags_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_security_patterns_anti_mass_assignment_decision():
+    import capri_runtime.django_security_patterns as m
+    r1 = m.django_security_patterns_anti_mass_assignment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_security_patterns_anti_mass_assignment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

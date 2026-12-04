@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "LaravelPatternsReview", "review_laravel_patterns_code", "format_review",
-]
+"laravel_patterns_patterns_routing_controllers_decision", "laravel_patterns_patterns_eloquent_orm_decision", "laravel_patterns_patterns_service_layer_decision", "laravel_patterns_patterns_queues_decision", "laravel_patterns_patterns_events_decision", "laravel_patterns_patterns_caching_decision", "laravel_patterns_patterns_anti_fat_controllers_decision", "laravel_patterns_patterns_anti_n_plus_one_queries_decision", "laravel_patterns_patterns_anti_sync_queue_processing_decision", "laravel_patterns_patterns_anti_missing_cache_tags_decision", "laravel_patterns_patterns_anti_direct_model_access_decision", "laravel_patterns_patterns_anti_missing_events_decision", ]
 
 AREA_ROUTING = "routing_controllers"
 AREA_ELOQUENT = "eloquent_orm"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def laravel_patterns_patterns_routing_controllers_decision(ok: bool) -> dict:
+    """Decide the routing_controllers decision.
+
+    Grounded in the laravel_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"routing_controllers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"routing_controllers": True, "reason": "Define routes with controller actions and middleware"}
+    return {"routing_controllers": False, "reason": "the routing_controllers idiom is not satisfied"}
+def laravel_patterns_patterns_eloquent_orm_decision(ok: bool) -> dict:
+    """Decide the eloquent_orm decision.
+
+    Grounded in the laravel_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"eloquent_orm": bool, "reason": str}``.
+    """
+    if ok:
+        return {"eloquent_orm": True, "reason": "Use Eloquent models with relationships and scopes"}
+    return {"eloquent_orm": False, "reason": "the eloquent_orm idiom is not satisfied"}
+def laravel_patterns_patterns_service_layer_decision(ok: bool) -> dict:
+    """Decide the service_layer decision.
+
+    Grounded in the laravel_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_layer": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_layer": True, "reason": "Move business logic to a service layer"}
+    return {"service_layer": False, "reason": "the service_layer idiom is not satisfied"}
+def laravel_patterns_patterns_queues_decision(ok: bool) -> dict:
+    """Decide the queues decision.
+
+    Grounded in the laravel_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"queues": bool, "reason": str}``.
+    """
+    if ok:
+        return {"queues": True, "reason": "Dispatch jobs to queues for async processing"}
+    return {"queues": False, "reason": "the queues idiom is not satisfied"}
+def laravel_patterns_patterns_events_decision(ok: bool) -> dict:
+    """Decide the events decision.
+
+    Grounded in the laravel_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"events": bool, "reason": str}``.
+    """
+    if ok:
+        return {"events": True, "reason": "Use events and listeners for decoupled communication"}
+    return {"events": False, "reason": "the events idiom is not satisfied"}
+def laravel_patterns_patterns_caching_decision(ok: bool) -> dict:
+    """Decide the caching decision.
+
+    Grounded in the laravel_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"caching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"caching": True, "reason": "Cache with appropriate drivers and tag invalidation"}
+    return {"caching": False, "reason": "the caching idiom is not satisfied"}
+def laravel_patterns_patterns_anti_fat_controllers_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns_patterns anti-fat_controllers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Business logic in controllers"}
+    return {"clean": False, "reason": "anti-pattern present: Business logic in controllers"}
+def laravel_patterns_patterns_anti_n_plus_one_queries_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns_patterns anti-n_plus_one_queries decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: N+1 queries in Eloquent"}
+    return {"clean": False, "reason": "anti-pattern present: N+1 queries in Eloquent"}
+def laravel_patterns_patterns_anti_sync_queue_processing_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns_patterns anti-sync_queue_processing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Sync queue processing in production"}
+    return {"clean": False, "reason": "anti-pattern present: Sync queue processing in production"}
+def laravel_patterns_patterns_anti_missing_cache_tags_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns_patterns anti-missing_cache_tags decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Cache without invalidation tags"}
+    return {"clean": False, "reason": "anti-pattern present: Cache without invalidation tags"}
+def laravel_patterns_patterns_anti_direct_model_access_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns_patterns anti-direct_model_access decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Direct model access in views"}
+    return {"clean": False, "reason": "anti-pattern present: Direct model access in views"}
+def laravel_patterns_patterns_anti_missing_events_decision(clean: bool) -> dict:
+    """Decide the laravel_patterns_patterns anti-missing_events decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing event decoupling"}
+    return {"clean": False, "reason": "anti-pattern present: Missing event decoupling"}
 
 
 @dataclass(frozen=True)

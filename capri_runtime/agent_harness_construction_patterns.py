@@ -27,7 +27,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AgentHarnessConstructionReview", "review_agent_harness_construction_code",
     "format_review",
-]
+"agent_harness_construction_patterns_action_space_decision", "agent_harness_construction_patterns_observation_design_decision", "agent_harness_construction_patterns_error_recovery_decision", "agent_harness_construction_patterns_context_budgeting_decision", "agent_harness_construction_patterns_architecture_pattern_decision", "agent_harness_construction_patterns_completion_verification_decision", "agent_harness_construction_patterns_anti_overlapping_tools_decision", "agent_harness_construction_patterns_anti_opaque_output_decision", "agent_harness_construction_patterns_anti_error_only_output_decision", "agent_harness_construction_patterns_anti_context_overloading_decision", "agent_harness_construction_patterns_anti_no_completion_check_decision", "agent_harness_construction_patterns_anti_catch_all_tool_decision", ]
 
 AREA_ACTION = "action_space"
 AREA_OBSERVATION = "observation_design"
@@ -135,6 +135,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def agent_harness_construction_patterns_action_space_decision(ok: bool) -> dict:
+    """Decide the action_space decision.
+
+    Grounded in the agent_harness_construction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"action_space": bool, "reason": str}``.
+    """
+    if ok:
+        return {"action_space": True, "reason": "Stable explicit tool names with schema-first narrow inputs"}
+    return {"action_space": False, "reason": "the action_space idiom is not satisfied"}
+def agent_harness_construction_patterns_observation_design_decision(ok: bool) -> dict:
+    """Decide the observation_design decision.
+
+    Grounded in the agent_harness_construction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"observation_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"observation_design": True, "reason": "Every tool response carries status, summary, next_actions, artifacts"}
+    return {"observation_design": False, "reason": "the observation_design idiom is not satisfied"}
+def agent_harness_construction_patterns_error_recovery_decision(ok: bool) -> dict:
+    """Decide the error_recovery decision.
+
+    Grounded in the agent_harness_construction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_recovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_recovery": True, "reason": "Every error path includes root cause hint, safe retry, stop condition"}
+    return {"error_recovery": False, "reason": "the error_recovery idiom is not satisfied"}
+def agent_harness_construction_patterns_context_budgeting_decision(ok: bool) -> dict:
+    """Decide the context_budgeting decision.
+
+    Grounded in the agent_harness_construction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"context_budgeting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"context_budgeting": True, "reason": "Keep system prompt minimal; compact at phase boundaries, not token thresholds"}
+    return {"context_budgeting": False, "reason": "the context_budgeting idiom is not satisfied"}
+def agent_harness_construction_patterns_architecture_pattern_decision(ok: bool) -> dict:
+    """Decide the architecture_pattern decision.
+
+    Grounded in the agent_harness_construction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"architecture_pattern": bool, "reason": str}``.
+    """
+    if ok:
+        return {"architecture_pattern": True, "reason": "Hybrid: ReAct planning plus typed tool execution"}
+    return {"architecture_pattern": False, "reason": "the architecture_pattern idiom is not satisfied"}
+def agent_harness_construction_patterns_completion_verification_decision(ok: bool) -> dict:
+    """Decide the completion_verification decision.
+
+    Grounded in the agent_harness_construction_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"completion_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"completion_verification": True, "reason": "Define a narrow completion check before the worker starts"}
+    return {"completion_verification": False, "reason": "the completion_verification idiom is not satisfied"}
+def agent_harness_construction_patterns_anti_overlapping_tools_decision(clean: bool) -> dict:
+    """Decide the agent_harness_construction_patterns anti-overlapping_tools decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tools with overlapping semantics and no clear granularity"}
+    return {"clean": False, "reason": "anti-pattern present: Tools with overlapping semantics and no clear granularity"}
+def agent_harness_construction_patterns_anti_opaque_output_decision(clean: bool) -> dict:
+    """Decide the agent_harness_construction_patterns anti-opaque_output decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tool output lacks recovery hints"}
+    return {"clean": False, "reason": "anti-pattern present: Tool output lacks recovery hints"}
+def agent_harness_construction_patterns_anti_error_only_output_decision(clean: bool) -> dict:
+    """Decide the agent_harness_construction_patterns anti-error_only_output decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Error output without next steps or recovery"}
+    return {"clean": False, "reason": "anti-pattern present: Error output without next steps or recovery"}
+def agent_harness_construction_patterns_anti_context_overloading_decision(clean: bool) -> dict:
+    """Decide the agent_harness_construction_patterns anti-context_overloading decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Context overloaded with irrelevant references"}
+    return {"clean": False, "reason": "anti-pattern present: Context overloaded with irrelevant references"}
+def agent_harness_construction_patterns_anti_no_completion_check_decision(clean: bool) -> dict:
+    """Decide the agent_harness_construction_patterns anti-no_completion_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No narrow completion check defined before execution"}
+    return {"clean": False, "reason": "anti-pattern present: No narrow completion check defined before execution"}
+def agent_harness_construction_patterns_anti_catch_all_tool_decision(clean: bool) -> dict:
+    """Decide the agent_harness_construction_patterns anti-catch_all_tool decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Catch-all tool used where isolation was possible"}
+    return {"clean": False, "reason": "anti-pattern present: Catch-all tool used where isolation was possible"}
 
 
 @dataclass(frozen=True)

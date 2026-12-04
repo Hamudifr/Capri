@@ -102,3 +102,123 @@ def test_format_review_renders_fields():
     assert "# Module Governance Review" in text
     assert f"area: {AREA_LOCAL}" in text
     assert "idiom:" in text
+
+
+def test_module_governance_patterns_module_local_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_module_local_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_module_local_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_delegate_route_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_delegate_route_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_delegate_route_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_adr_handoff_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_adr_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_adr_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_contract_first_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_contract_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_contract_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_docs_map_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_docs_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_docs_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_verify_audit_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_verify_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_verify_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_scope_scope_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_scope_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_scope_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_anti_global_copy_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_anti_global_copy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_anti_global_copy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_anti_no_delegate_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_anti_no_delegate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_anti_no_delegate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_anti_missing_adr_handoff_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_anti_missing_adr_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_anti_missing_adr_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_anti_public_contract_edit_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_anti_public_contract_edit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_anti_public_contract_edit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_anti_stale_map_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_anti_stale_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_anti_stale_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_anti_checklist_in_agents_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_anti_checklist_in_agents_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_anti_checklist_in_agents_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_anti_module_local_scope_miss_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_anti_module_local_scope_miss_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_anti_module_local_scope_miss_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_module_governance_patterns_anti_non_verify_governance_decision():
+    import capri_runtime.module_governance_patterns as m
+    r1 = m.module_governance_patterns_anti_non_verify_governance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.module_governance_patterns_anti_non_verify_governance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

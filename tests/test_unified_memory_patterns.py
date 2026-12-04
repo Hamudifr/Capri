@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['memory saved under the wrong scope without a scope check', 'a whole transcript blob saved instead of high-signal entries', 'recall results presented as certainty instead of evidence', 'the corrections are overwritten in the history store', 'secrets and tokens persisted into memory', 'synthetic or assumed preferences stored as user memory'])
     review = m.review_unified_memory_code(code)
     assert set(review.anti_patterns) == {'overwrite_corrections', 'synthetic_preferences', 'transcript_blob_saved', 'secrets_stored', 'recall_as_certainty', 'wrong_scope'}
+
+
+def test_unified_memory_patterns_scope_selection_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_scope_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_scope_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_memory_saving_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_memory_saving_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_memory_saving_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_recall_semantics_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_recall_semantics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_recall_semantics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_correction_history_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_correction_history_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_correction_history_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_legacy_merge_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_legacy_merge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_legacy_merge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_privacy_boundary_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_privacy_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_privacy_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_anti_wrong_scope_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_anti_wrong_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_anti_wrong_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_anti_transcript_blob_saved_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_anti_transcript_blob_saved_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_anti_transcript_blob_saved_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_anti_recall_as_certainty_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_anti_recall_as_certainty_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_anti_recall_as_certainty_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_anti_overwrite_corrections_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_anti_overwrite_corrections_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_anti_overwrite_corrections_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_anti_secrets_stored_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_anti_secrets_stored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_anti_secrets_stored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_unified_memory_patterns_anti_synthetic_preferences_decision():
+    import capri_runtime.unified_memory_patterns as m
+    r1 = m.unified_memory_patterns_anti_synthetic_preferences_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.unified_memory_patterns_anti_synthetic_preferences_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

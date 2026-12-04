@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MailtrapEmailIntegrationReview", "review_mailtrap_email_integration_code",
     "format_review",
-]
+"mailtrap_email_integration_patterns_environment_separation_decision", "mailtrap_email_integration_patterns_authentication_decision", "mailtrap_email_integration_patterns_domain_verification_decision", "mailtrap_email_integration_patterns_send_implementation_decision", "mailtrap_email_integration_patterns_error_handling_decision", "mailtrap_email_integration_patterns_delivery_debugging_decision", "mailtrap_email_integration_patterns_anti_prod_endpoint_in_dev_decision", "mailtrap_email_integration_patterns_anti_token_hardcoded_decision", "mailtrap_email_integration_patterns_anti_send_before_verification_decision", "mailtrap_email_integration_patterns_anti_no_retry_handling_decision", "mailtrap_email_integration_patterns_anti_shared_token_decision", "mailtrap_email_integration_patterns_anti_no_failure_logging_decision", ]
 
 AREA_SEPARATION = "environment_separation"
 AREA_AUTH = "authentication"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def mailtrap_email_integration_patterns_environment_separation_decision(ok: bool) -> dict:
+    """Decide the environment_separation decision.
+
+    Grounded in the mailtrap_email_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"environment_separation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"environment_separation": True, "reason": "Point dev and staging at the Sandbox endpoint, never the production sending endpoint"}
+    return {"environment_separation": False, "reason": "the environment_separation idiom is not satisfied"}
+def mailtrap_email_integration_patterns_authentication_decision(ok: bool) -> dict:
+    """Decide the authentication decision.
+
+    Grounded in the mailtrap_email_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authentication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authentication": True, "reason": "Keep sandbox and production tokens in separate environment variables"}
+    return {"authentication": False, "reason": "the authentication idiom is not satisfied"}
+def mailtrap_email_integration_patterns_domain_verification_decision(ok: bool) -> dict:
+    """Decide the domain_verification decision.
+
+    Grounded in the mailtrap_email_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"domain_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"domain_verification": True, "reason": "Verify sending domain DNS records before enabling production sending"}
+    return {"domain_verification": False, "reason": "the domain_verification idiom is not satisfied"}
+def mailtrap_email_integration_patterns_send_implementation_decision(ok: bool) -> dict:
+    """Decide the send_implementation decision.
+
+    Grounded in the mailtrap_email_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"send_implementation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"send_implementation": True, "reason": "Treat email sending as a fallible network call and check the response status"}
+    return {"send_implementation": False, "reason": "the send_implementation idiom is not satisfied"}
+def mailtrap_email_integration_patterns_error_handling_decision(ok: bool) -> dict:
+    """Decide the error_handling decision.
+
+    Grounded in the mailtrap_email_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_handling": True, "reason": "Wrap sends in try/catch and surface actionable errors instead of silent failures"}
+    return {"error_handling": False, "reason": "the error_handling idiom is not satisfied"}
+def mailtrap_email_integration_patterns_delivery_debugging_decision(ok: bool) -> dict:
+    """Decide the delivery_debugging decision.
+
+    Grounded in the mailtrap_email_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"delivery_debugging": bool, "reason": str}``.
+    """
+    if ok:
+        return {"delivery_debugging": True, "reason": "Log delivery failures with recipient, template, timestamp, and response code"}
+    return {"delivery_debugging": False, "reason": "the delivery_debugging idiom is not satisfied"}
+def mailtrap_email_integration_patterns_anti_prod_endpoint_in_dev_decision(clean: bool) -> dict:
+    """Decide the mailtrap_email_integration_patterns anti-prod_endpoint_in_dev decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The production sending endpoint is used in dev or test"}
+    return {"clean": False, "reason": "anti-pattern present: The production sending endpoint is used in dev or test"}
+def mailtrap_email_integration_patterns_anti_token_hardcoded_decision(clean: bool) -> dict:
+    """Decide the mailtrap_email_integration_patterns anti-token_hardcoded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: API tokens are hardcoded in source instead of loaded from environment"}
+    return {"clean": False, "reason": "anti-pattern present: API tokens are hardcoded in source instead of loaded from environment"}
+def mailtrap_email_integration_patterns_anti_send_before_verification_decision(clean: bool) -> dict:
+    """Decide the mailtrap_email_integration_patterns anti-send_before_verification decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Sending is enabled before domain verification completes"}
+    return {"clean": False, "reason": "anti-pattern present: Sending is enabled before domain verification completes"}
+def mailtrap_email_integration_patterns_anti_no_retry_handling_decision(clean: bool) -> dict:
+    """Decide the mailtrap_email_integration_patterns anti-no_retry_handling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Send failures have no retry or error handling and fail silently"}
+    return {"clean": False, "reason": "anti-pattern present: Send failures have no retry or error handling and fail silently"}
+def mailtrap_email_integration_patterns_anti_shared_token_decision(clean: bool) -> dict:
+    """Decide the mailtrap_email_integration_patterns anti-shared_token decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: One token is shared across sandbox and production environments"}
+    return {"clean": False, "reason": "anti-pattern present: One token is shared across sandbox and production environments"}
+def mailtrap_email_integration_patterns_anti_no_failure_logging_decision(clean: bool) -> dict:
+    """Decide the mailtrap_email_integration_patterns anti-no_failure_logging decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Delivery failures are not logged with debugging context"}
+    return {"clean": False, "reason": "anti-pattern present: Delivery failures are not logged with debugging context"}
 
 
 @dataclass(frozen=True)

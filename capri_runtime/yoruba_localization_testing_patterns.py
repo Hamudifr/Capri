@@ -17,7 +17,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "YorubaLocalizationTestingReview", "review_yoruba_localization_testing_code",
     "format_review",
-]
+"yoruba_localization_testing_patterns_yoruba_orthography_decision", "yoruba_localization_testing_patterns_rendering_verification_decision", "yoruba_localization_testing_patterns_semantic_accuracy_decision", "yoruba_localization_testing_patterns_english_fallback_decision", "yoruba_localization_testing_patterns_fluent_speaker_review_decision", "yoruba_localization_testing_patterns_remediation_process_decision", "yoruba_localization_testing_patterns_anti_diacritics_stripped_decision", "yoruba_localization_testing_patterns_anti_placeholder_untranslated_decision", "yoruba_localization_testing_patterns_anti_auto_translation_shipped_decision", "yoruba_localization_testing_patterns_anti_rtl_layout_assumption_decision", "yoruba_localization_testing_patterns_anti_literal_translation_decision", "yoruba_localization_testing_patterns_anti_font_not_tested_decision", ]
 
 AREA_ORTHOGRAPHY = "yoruba_orthography"
 AREA_RENDERING = "rendering_verification"
@@ -125,6 +125,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def yoruba_localization_testing_patterns_yoruba_orthography_decision(ok: bool) -> dict:
+    """Decide the yoruba_orthography decision.
+
+    Grounded in the yoruba_localization_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"yoruba_orthography": bool, "reason": str}``.
+    """
+    if ok:
+        return {"yoruba_orthography": True, "reason": "Verify diacritics and never strip tone marks for display"}
+    return {"yoruba_orthography": False, "reason": "the yoruba_orthography idiom is not satisfied"}
+def yoruba_localization_testing_patterns_rendering_verification_decision(ok: bool) -> dict:
+    """Decide the rendering_verification decision.
+
+    Grounded in the yoruba_localization_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rendering_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rendering_verification": True, "reason": "Check rendering, fonts, overflow, and contrast for every language"}
+    return {"rendering_verification": False, "reason": "the rendering_verification idiom is not satisfied"}
+def yoruba_localization_testing_patterns_semantic_accuracy_decision(ok: bool) -> dict:
+    """Decide the semantic_accuracy decision.
+
+    Grounded in the yoruba_localization_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"semantic_accuracy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"semantic_accuracy": True, "reason": "Review meaning for plural markers, idioms, and tone-sensitive forms"}
+    return {"semantic_accuracy": False, "reason": "the semantic_accuracy idiom is not satisfied"}
+def yoruba_localization_testing_patterns_english_fallback_decision(ok: bool) -> dict:
+    """Decide the english_fallback decision.
+
+    Grounded in the yoruba_localization_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"english_fallback": bool, "reason": str}``.
+    """
+    if ok:
+        return {"english_fallback": True, "reason": "Use English for strings with no reliable translation and handle empty strings"}
+    return {"english_fallback": False, "reason": "the english_fallback idiom is not satisfied"}
+def yoruba_localization_testing_patterns_fluent_speaker_review_decision(ok: bool) -> dict:
+    """Decide the fluent_speaker_review decision.
+
+    Grounded in the yoruba_localization_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fluent_speaker_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fluent_speaker_review": True, "reason": "Have a fluent speaker review all Yoruba before release"}
+    return {"fluent_speaker_review": False, "reason": "the fluent_speaker_review idiom is not satisfied"}
+def yoruba_localization_testing_patterns_remediation_process_decision(ok: bool) -> dict:
+    """Decide the remediation_process decision.
+
+    Grounded in the yoruba_localization_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"remediation_process": bool, "reason": str}``.
+    """
+    if ok:
+        return {"remediation_process": True, "reason": "Apply corrected strings, report and fix gaps, and rerun visual checks"}
+    return {"remediation_process": False, "reason": "the remediation_process idiom is not satisfied"}
+def yoruba_localization_testing_patterns_anti_diacritics_stripped_decision(clean: bool) -> dict:
+    """Decide the yoruba_localization_testing_patterns anti-diacritics_stripped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Diacritics or tone marks are stripped for display"}
+    return {"clean": False, "reason": "anti-pattern present: Diacritics or tone marks are stripped for display"}
+def yoruba_localization_testing_patterns_anti_placeholder_untranslated_decision(clean: bool) -> dict:
+    """Decide the yoruba_localization_testing_patterns anti-placeholder_untranslated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An untranslated placeholder is shipped in Yoruba"}
+    return {"clean": False, "reason": "anti-pattern present: An untranslated placeholder is shipped in Yoruba"}
+def yoruba_localization_testing_patterns_anti_auto_translation_shipped_decision(clean: bool) -> dict:
+    """Decide the yoruba_localization_testing_patterns anti-auto_translation_shipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unreviewed auto-translation is shipped"}
+    return {"clean": False, "reason": "anti-pattern present: Unreviewed auto-translation is shipped"}
+def yoruba_localization_testing_patterns_anti_rtl_layout_assumption_decision(clean: bool) -> dict:
+    """Decide the yoruba_localization_testing_patterns anti-rtl_layout_assumption decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An RTL layout or direction assumption is made for Yoruba"}
+    return {"clean": False, "reason": "anti-pattern present: An RTL layout or direction assumption is made for Yoruba"}
+def yoruba_localization_testing_patterns_anti_literal_translation_decision(clean: bool) -> dict:
+    """Decide the yoruba_localization_testing_patterns anti-literal_translation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A literal word-for-word translation is used instead of an idiomatic one"}
+    return {"clean": False, "reason": "anti-pattern present: A literal word-for-word translation is used instead of an idiomatic one"}
+def yoruba_localization_testing_patterns_anti_font_not_tested_decision(clean: bool) -> dict:
+    """Decide the yoruba_localization_testing_patterns anti-font_not_tested decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fonts or rendering are not tested for Yoruba characters"}
+    return {"clean": False, "reason": "anti-pattern present: Fonts or rendering are not tested for Yoruba characters"}
 
 
 @dataclass(frozen=True)

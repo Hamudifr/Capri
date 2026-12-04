@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Customer Billing Ops Review" in text
     assert review.area in text
     assert "blind_refund" in text
+
+
+def test_customer_billing_ops_patterns_customer_identity_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_customer_identity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_customer_identity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_issue_classification_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_issue_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_issue_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_safest_action_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_safest_action_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_safest_action_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_portal_first_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_portal_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_portal_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_product_gaps_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_product_gaps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_product_gaps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_operator_handoff_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_operator_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_operator_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_anti_blind_refund_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_anti_blind_refund_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_anti_blind_refund_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_anti_issue_not_classified_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_anti_issue_not_classified_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_anti_issue_not_classified_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_anti_pii_exposed_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_anti_pii_exposed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_anti_pii_exposed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_anti_portal_skipped_custom_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_anti_portal_skipped_custom_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_anti_portal_skipped_custom_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_anti_product_gap_not_called_out_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_anti_product_gap_not_called_out_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_anti_product_gap_not_called_out_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_customer_billing_ops_patterns_anti_followup_omitted_decision():
+    import capri_runtime.customer_billing_ops_patterns as m
+    r1 = m.customer_billing_ops_patterns_anti_followup_omitted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.customer_billing_ops_patterns_anti_followup_omitted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

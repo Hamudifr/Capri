@@ -83,3 +83,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_healthcare_emr_patterns_patient_safety_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_patient_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_patient_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_encounter_flow_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_encounter_flow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_encounter_flow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_smart_templates_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_smart_templates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_smart_templates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_medication_safety_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_medication_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_medication_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_locked_encounters_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_locked_encounters_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_locked_encounters_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_clinical_ui_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_clinical_ui_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_clinical_ui_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_anti_silent_drug_interactions_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_anti_silent_drug_interactions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_anti_silent_drug_interactions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_anti_missing_audit_trail_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_anti_missing_audit_trail_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_anti_missing_audit_trail_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_anti_dismissable_red_flags_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_anti_dismissable_red_flags_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_anti_dismissable_red_flags_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_anti_tab_switching_encounter_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_anti_tab_switching_encounter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_anti_tab_switching_encounter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_anti_unlocked_encounters_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_anti_unlocked_encounters_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_anti_unlocked_encounters_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_emr_patterns_anti_low_contrast_ui_decision():
+    import capri_runtime.healthcare_emr_patterns as m
+    r1 = m.healthcare_emr_patterns_anti_low_contrast_ui_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_emr_patterns_anti_low_contrast_ui_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

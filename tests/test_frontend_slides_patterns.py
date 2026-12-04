@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Frontend Slides Review" in text
     assert review.area in text
     assert "no_validate" in text
+
+
+def test_frontend_slides_patterns_mode_detection_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_mode_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_mode_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_style_discovery_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_style_discovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_style_discovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_viewport_fit_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_viewport_fit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_viewport_fit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_density_limits_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_density_limits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_density_limits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_validation_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_delivery_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_delivery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_delivery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_anti_scroll_in_slide_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_anti_scroll_in_slide_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_anti_scroll_in_slide_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_anti_generic_gradient_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_anti_generic_gradient_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_anti_generic_gradient_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_anti_density_overflow_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_anti_density_overflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_anti_density_overflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_anti_code_scroll_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_anti_code_scroll_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_anti_code_scroll_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_anti_fixed_height_boxes_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_anti_fixed_height_boxes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_anti_fixed_height_boxes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_slides_patterns_anti_no_validate_decision():
+    import capri_runtime.frontend_slides_patterns as m
+    r1 = m.frontend_slides_patterns_anti_no_validate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_slides_patterns_anti_no_validate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

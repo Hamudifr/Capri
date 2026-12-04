@@ -110,3 +110,107 @@ def test_format_review_with_anti_patterns():
     review = review_orch_refine_code_code("refactor started with tests red")
     text = format_review(review)
     assert "red_before_start" in text
+
+
+def test_orch_refine_code_patterns_green_first_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_green_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_green_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_phase_mask_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_phase_mask_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_phase_mask_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_behavior_preserved_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_behavior_preserved_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_behavior_preserved_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_small_steps_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_small_steps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_small_steps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_human_gates_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_human_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_human_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_refactor_commits_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_refactor_commits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_refactor_commits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_anti_behavior_change_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_anti_behavior_change_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_anti_behavior_change_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_anti_red_before_start_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_anti_red_before_start_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_anti_red_before_start_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_anti_no_characterization_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_anti_no_characterization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_anti_no_characterization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_anti_one_big_step_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_anti_one_big_step_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_anti_one_big_step_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_anti_behavior_adding_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_anti_behavior_adding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_anti_behavior_adding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_anti_non_refactor_commit_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_anti_non_refactor_commit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_anti_non_refactor_commit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_refine_code_patterns_anti_skipped_gates_decision():
+    import capri_runtime.orch_refine_code_patterns as m
+    r1 = m.orch_refine_code_patterns_anti_skipped_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_refine_code_patterns_anti_skipped_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

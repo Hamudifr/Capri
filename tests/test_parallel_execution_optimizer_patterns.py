@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['parallel work executed without a dependency graph', 'parallel lanes defined without a lane matrix or work assignment', 'reads and checks executed without batching across lanes', 'write surfaces shared across lanes causing conflicts', 'parallel lanes completed without a final verification table', 'homogeneous work executed without bounds or shared preparation'])
     review = m.review_parallel_execution_optimizer_code(code)
     assert set(review.anti_patterns) == {'no_verification', 'no_lane_matrix', 'unbounded_work', 'no_graph', 'no_batching', 'shared_writes'}
+
+
+def test_parallel_execution_optimizer_patterns_dependency_graph_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_dependency_graph_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_dependency_graph_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_lane_matrix_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_lane_matrix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_lane_matrix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_batched_reads_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_batched_reads_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_batched_reads_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_write_isolation_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_write_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_write_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_verification_table_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_verification_table_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_verification_table_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_bounded_work_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_bounded_work_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_bounded_work_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_anti_no_graph_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_anti_no_graph_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_anti_no_graph_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_anti_no_lane_matrix_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_anti_no_lane_matrix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_anti_no_lane_matrix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_anti_no_batching_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_anti_no_batching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_anti_no_batching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_anti_shared_writes_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_anti_shared_writes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_anti_shared_writes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_anti_no_verification_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_anti_no_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_anti_no_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_execution_optimizer_patterns_anti_unbounded_work_decision():
+    import capri_runtime.parallel_execution_optimizer_patterns as m
+    r1 = m.parallel_execution_optimizer_patterns_anti_unbounded_work_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_execution_optimizer_patterns_anti_unbounded_work_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

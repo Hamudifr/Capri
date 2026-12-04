@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_council_multi_model_code("critique with no label and added voting")
     text = format_review(review)
     assert "missing_label" in text
+
+
+def test_council_multi_model_patterns_activation_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_activation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_activation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_transfer_consent_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_transfer_consent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_transfer_consent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_review_packet_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_review_packet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_review_packet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_bounded_adapter_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_bounded_adapter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_bounded_adapter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_provider_label_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_provider_label_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_provider_label_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_absent_fallback_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_absent_fallback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_absent_fallback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_anti_skipped_consent_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_anti_skipped_consent_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_anti_skipped_consent_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_anti_untrusted_blocks_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_anti_untrusted_blocks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_anti_untrusted_blocks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_anti_unredacted_secrets_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_anti_unredacted_secrets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_anti_unredacted_secrets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_anti_missing_label_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_anti_missing_label_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_anti_missing_label_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_anti_fake_review_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_anti_fake_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_anti_fake_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_anti_added_voting_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_anti_added_voting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_anti_added_voting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_anti_broad_packet_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_anti_broad_packet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_anti_broad_packet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_council_multi_model_patterns_anti_persist_leak_decision():
+    import capri_runtime.council_multi_model_patterns as m
+    r1 = m.council_multi_model_patterns_anti_persist_leak_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.council_multi_model_patterns_anti_persist_leak_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

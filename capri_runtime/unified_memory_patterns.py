@@ -16,7 +16,7 @@ __all__ = [
     "AREA_LEGACY", "AREA_PRIVACY",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "UnifiedMemoryReview", "review_unified_memory_code", "format_review",
-]
+"unified_memory_patterns_scope_selection_decision", "unified_memory_patterns_memory_saving_decision", "unified_memory_patterns_recall_semantics_decision", "unified_memory_patterns_correction_history_decision", "unified_memory_patterns_legacy_merge_decision", "unified_memory_patterns_privacy_boundary_decision", "unified_memory_patterns_anti_wrong_scope_decision", "unified_memory_patterns_anti_transcript_blob_saved_decision", "unified_memory_patterns_anti_recall_as_certainty_decision", "unified_memory_patterns_anti_overwrite_corrections_decision", "unified_memory_patterns_anti_secrets_stored_decision", "unified_memory_patterns_anti_synthetic_preferences_decision", ]
 
 AREA_SCOPE = "scope_selection"
 AREA_SAVE = "memory_saving"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def unified_memory_patterns_scope_selection_decision(ok: bool) -> dict:
+    """Decide the scope_selection decision.
+
+    Grounded in the unified_memory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope_selection": True, "reason": "Pick the right scope (project, team, or user) and confirm before saving"}
+    return {"scope_selection": False, "reason": "the scope_selection idiom is not satisfied"}
+def unified_memory_patterns_memory_saving_decision(ok: bool) -> dict:
+    """Decide the memory_saving decision.
+
+    Grounded in the unified_memory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"memory_saving": bool, "reason": str}``.
+    """
+    if ok:
+        return {"memory_saving": True, "reason": "Save high-signal facts and knowledge with clear titles and evidence metadata"}
+    return {"memory_saving": False, "reason": "the memory_saving idiom is not satisfied"}
+def unified_memory_patterns_recall_semantics_decision(ok: bool) -> dict:
+    """Decide the recall_semantics decision.
+
+    Grounded in the unified_memory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"recall_semantics": bool, "reason": str}``.
+    """
+    if ok:
+        return {"recall_semantics": True, "reason": "Return evidence, not certainty, with supersede-over-delete defaults"}
+    return {"recall_semantics": False, "reason": "the recall_semantics idiom is not satisfied"}
+def unified_memory_patterns_correction_history_decision(ok: bool) -> dict:
+    """Decide the correction_history decision.
+
+    Grounded in the unified_memory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"correction_history": bool, "reason": str}``.
+    """
+    if ok:
+        return {"correction_history": True, "reason": "Preserve corrections with supersede entries instead of overwriting them"}
+    return {"correction_history": False, "reason": "the correction_history idiom is not satisfied"}
+def unified_memory_patterns_legacy_merge_decision(ok: bool) -> dict:
+    """Decide the legacy_merge decision.
+
+    Grounded in the unified_memory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"legacy_merge": bool, "reason": str}``.
+    """
+    if ok:
+        return {"legacy_merge": True, "reason": "Migrate free-form notes into memory and clean up legacy scratch files"}
+    return {"legacy_merge": False, "reason": "the legacy_merge idiom is not satisfied"}
+def unified_memory_patterns_privacy_boundary_decision(ok: bool) -> dict:
+    """Decide the privacy_boundary decision.
+
+    Grounded in the unified_memory_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"privacy_boundary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"privacy_boundary": True, "reason": "Never store secrets, tokens, or sensitive personal data in memory"}
+    return {"privacy_boundary": False, "reason": "the privacy_boundary idiom is not satisfied"}
+def unified_memory_patterns_anti_wrong_scope_decision(clean: bool) -> dict:
+    """Decide the unified_memory_patterns anti-wrong_scope decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Memory is saved under the wrong scope without a scope check"}
+    return {"clean": False, "reason": "anti-pattern present: Memory is saved under the wrong scope without a scope check"}
+def unified_memory_patterns_anti_transcript_blob_saved_decision(clean: bool) -> dict:
+    """Decide the unified_memory_patterns anti-transcript_blob_saved decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A whole transcript blob is saved instead of high-signal entries"}
+    return {"clean": False, "reason": "anti-pattern present: A whole transcript blob is saved instead of high-signal entries"}
+def unified_memory_patterns_anti_recall_as_certainty_decision(clean: bool) -> dict:
+    """Decide the unified_memory_patterns anti-recall_as_certainty decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recall results are presented as certainty instead of evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Recall results are presented as certainty instead of evidence"}
+def unified_memory_patterns_anti_overwrite_corrections_decision(clean: bool) -> dict:
+    """Decide the unified_memory_patterns anti-overwrite_corrections decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Corrections overwrite history instead of being superseded"}
+    return {"clean": False, "reason": "anti-pattern present: Corrections overwrite history instead of being superseded"}
+def unified_memory_patterns_anti_secrets_stored_decision(clean: bool) -> dict:
+    """Decide the unified_memory_patterns anti-secrets_stored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Secrets, tokens, or credentials are persisted into memory"}
+    return {"clean": False, "reason": "anti-pattern present: Secrets, tokens, or credentials are persisted into memory"}
+def unified_memory_patterns_anti_synthetic_preferences_decision(clean: bool) -> dict:
+    """Decide the unified_memory_patterns anti-synthetic_preferences decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Synthetic or assumed preferences are stored as user memory"}
+    return {"clean": False, "reason": "anti-pattern present: Synthetic or assumed preferences are stored as user memory"}
 
 
 @dataclass(frozen=True)

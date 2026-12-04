@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "EccContributionReviewReview", "review_ecc_contribution_review_code",
     "format_review",
-]
+"ecc_contribution_review_patterns_packet_decision", "ecc_contribution_review_patterns_summary_decision", "ecc_contribution_review_patterns_evidence_decision", "ecc_contribution_review_patterns_reviewer_gate_decision", "ecc_contribution_review_patterns_output_decision", "ecc_contribution_review_patterns_source_decision", "ecc_contribution_review_patterns_anti_rewrite_instead_of_packet_decision", "ecc_contribution_review_patterns_anti_self_approval_decision", "ecc_contribution_review_patterns_anti_stale_packet_decision", "ecc_contribution_review_patterns_anti_no_reviewer_gate_decision", "ecc_contribution_review_patterns_anti_untrusted_copy_decision", "ecc_contribution_review_patterns_anti_manual_compile_decision", "ecc_contribution_review_patterns_anti_scope_drift_decision", "ecc_contribution_review_patterns_anti_unverified_claim_decision", ]
 
 AREA_PACKET = "packet"
 AREA_SUMMARY = "summary"
@@ -154,6 +154,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def ecc_contribution_review_patterns_packet_decision(ok: bool) -> dict:
+    """Decide the packet decision.
+
+    Grounded in the ecc_contribution_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"packet": bool, "reason": str}``.
+    """
+    if ok:
+        return {"packet": True, "reason": "Compile the packet with compile_contribution-review.py"}
+    return {"packet": False, "reason": "the packet idiom is not satisfied"}
+def ecc_contribution_review_patterns_summary_decision(ok: bool) -> dict:
+    """Decide the summary decision.
+
+    Grounded in the ecc_contribution_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"summary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"summary": True, "reason": "Summarize intent and changes in the packet"}
+    return {"summary": False, "reason": "the summary idiom is not satisfied"}
+def ecc_contribution_review_patterns_evidence_decision(ok: bool) -> dict:
+    """Decide the evidence decision.
+
+    Grounded in the ecc_contribution_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence": True, "reason": "Include changed files, test results, and commands as evidence"}
+    return {"evidence": False, "reason": "the evidence idiom is not satisfied"}
+def ecc_contribution_review_patterns_reviewer_gate_decision(ok: bool) -> dict:
+    """Decide the reviewer_gate decision.
+
+    Grounded in the ecc_contribution_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reviewer_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reviewer_gate": True, "reason": "Present the packet to a human reviewer; never self-approve"}
+    return {"reviewer_gate": False, "reason": "the reviewer_gate idiom is not satisfied"}
+def ecc_contribution_review_patterns_output_decision(ok: bool) -> dict:
+    """Decide the output decision.
+
+    Grounded in the ecc_contribution_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"output": bool, "reason": str}``.
+    """
+    if ok:
+        return {"output": True, "reason": "Emit the structured packet as the deliverable"}
+    return {"output": False, "reason": "the output idiom is not satisfied"}
+def ecc_contribution_review_patterns_source_decision(ok: bool) -> dict:
+    """Decide the source decision.
+
+    Grounded in the ecc_contribution_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"source": bool, "reason": str}``.
+    """
+    if ok:
+        return {"source": True, "reason": "Source the packet from git/script data, not memory"}
+    return {"source": False, "reason": "the source idiom is not satisfied"}
+def ecc_contribution_review_patterns_anti_rewrite_instead_of_packet_decision(clean: bool) -> dict:
+    """Decide the ecc_contribution_review_patterns anti-rewrite_instead_of_packet decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Rewriting code instead of compiling a review packet"}
+    return {"clean": False, "reason": "anti-pattern present: Rewriting code instead of compiling a review packet"}
+def ecc_contribution_review_patterns_anti_self_approval_decision(clean: bool) -> dict:
+    """Decide the ecc_contribution_review_patterns anti-self_approval decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Self-approving a contribution instead of requiring a reviewer"}
+    return {"clean": False, "reason": "anti-pattern present: Self-approving a contribution instead of requiring a reviewer"}
+def ecc_contribution_review_patterns_anti_stale_packet_decision(clean: bool) -> dict:
+    """Decide the ecc_contribution_review_patterns anti-stale_packet decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Packet left stale without re-compilation"}
+    return {"clean": False, "reason": "anti-pattern present: Packet left stale without re-compilation"}
+def ecc_contribution_review_patterns_anti_no_reviewer_gate_decision(clean: bool) -> dict:
+    """Decide the ecc_contribution_review_patterns anti-no_reviewer_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Packet delivered without a human reviewer gate"}
+    return {"clean": False, "reason": "anti-pattern present: Packet delivered without a human reviewer gate"}
+def ecc_contribution_review_patterns_anti_untrusted_copy_decision(clean: bool) -> dict:
+    """Decide the ecc_contribution_review_patterns anti-untrusted_copy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hand-copying packet data instead of using the script"}
+    return {"clean": False, "reason": "anti-pattern present: Hand-copying packet data instead of using the script"}
+def ecc_contribution_review_patterns_anti_manual_compile_decision(clean: bool) -> dict:
+    """Decide the ecc_contribution_review_patterns anti-manual_compile decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Compiling the packet manually instead of via the script"}
+    return {"clean": False, "reason": "anti-pattern present: Compiling the packet manually instead of via the script"}
+def ecc_contribution_review_patterns_anti_scope_drift_decision(clean: bool) -> dict:
+    """Decide the ecc_contribution_review_patterns anti-scope_drift decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Review packet drifting into out-of-scope content"}
+    return {"clean": False, "reason": "anti-pattern present: Review packet drifting into out-of-scope content"}
+def ecc_contribution_review_patterns_anti_unverified_claim_decision(clean: bool) -> dict:
+    """Decide the ecc_contribution_review_patterns anti-unverified_claim decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Packet claims without verification or evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Packet claims without verification or evidence"}
 
 
 @dataclass(frozen=True)

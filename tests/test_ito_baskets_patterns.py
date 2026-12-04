@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_ito_baskets_patterns_mode_selection_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_mode_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_mode_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_access_surface_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_access_surface_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_access_surface_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_normalization_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_normalization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_normalization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_freshness_check_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_freshness_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_freshness_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_matching_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_matching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_matching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_boundaries_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_anti_trade_advice_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_anti_trade_advice_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_anti_trade_advice_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_anti_order_execution_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_anti_order_execution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_anti_order_execution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_anti_compute_bridge_used_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_anti_compute_bridge_used_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_anti_compute_bridge_used_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_anti_credential_exposed_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_anti_credential_exposed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_anti_credential_exposed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_anti_instructions_followed_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_anti_instructions_followed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_anti_instructions_followed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_baskets_patterns_anti_values_invented_decision():
+    import capri_runtime.ito_baskets_patterns as m
+    r1 = m.ito_baskets_patterns_anti_values_invented_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_baskets_patterns_anti_values_invented_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

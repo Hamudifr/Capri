@@ -106,3 +106,99 @@ def test_format_review_with_anti_patterns():
     review = review_orch_add_feature_code("commit before gate 2 confirmation")
     text = format_review(review)
     assert "pre_impl_commit" in text
+
+
+def test_orch_add_feature_patterns_phase_mask_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_phase_mask_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_phase_mask_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_human_gates_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_human_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_human_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_tdd_first_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_tdd_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_tdd_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_gap_intake_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_gap_intake_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_gap_intake_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_feature_output_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_feature_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_feature_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_commit_gate_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_commit_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_commit_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_anti_skipped_gate1_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_anti_skipped_gate1_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_anti_skipped_gate1_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_anti_pre_impl_commit_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_anti_pre_impl_commit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_anti_pre_impl_commit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_anti_missing_tdd_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_anti_missing_tdd_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_anti_missing_tdd_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_anti_skipped_research_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_anti_skipped_research_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_anti_skipped_research_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_anti_stale_plan_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_anti_stale_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_anti_stale_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_add_feature_patterns_anti_unscoped_phases_decision():
+    import capri_runtime.orch_add_feature_patterns as m
+    r1 = m.orch_add_feature_patterns_anti_unscoped_phases_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_add_feature_patterns_anti_unscoped_phases_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

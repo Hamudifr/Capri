@@ -52,19 +52,19 @@ def test_detect_anti_pattern_clean():
 
 
 def test_trace_kind_retrieval():
-    assert m.trace_kind_decision("retrieval") == "retrieval"
+    assert m.trace_kind_decision("retrieval")["trace_kind"] == "retrieval"
 
 
 def test_trace_kind_llm():
-    assert m.trace_kind_decision("llm") == "llm_call"
+    assert m.trace_kind_decision("llm")["trace_kind"] == "llm_call"
 
 
 def test_eval_kind_retrieval():
-    assert m.eval_kind_decision("retrieval eval") == "retrieval"
+    assert m.eval_kind_decision("retrieval eval")["eval_kind"] == "retrieval"
 
 
 def test_eval_kind_response():
-    assert m.eval_kind_decision("response eval") == "response"
+    assert m.eval_kind_decision("response eval")["eval_kind"] == "response"
 
 
 def test_dataset_version_decision():
@@ -235,3 +235,115 @@ def test_tracing_integration_decision():
 
 def test_tracing_integration_decision_off():
     assert m.tracing_integration_decision(False)["integrated"] is False
+
+
+def test_trace_kind_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.trace_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.trace_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_eval_kind_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.eval_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.eval_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_span_nesting_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.span_nesting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.span_nesting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_annotation_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.annotation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.annotation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_model_registration_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.model_registration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.model_registration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_trace_replay_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.trace_replay_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.trace_replay_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_experiment_comparison_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.experiment_comparison_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.experiment_comparison_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dataset_sample_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.dataset_sample_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dataset_sample_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_troubleshooting_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.troubleshooting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.troubleshooting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ax_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.ax_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ax_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_experimentation_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.experimentation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.experimentation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tracing_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.tracing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tracing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retrieval_eval_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.retrieval_eval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retrieval_eval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_playground_replay_decision():
+    import capri_runtime.arize_phoenix_patterns as m
+    r1 = m.playground_replay_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.playground_replay_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

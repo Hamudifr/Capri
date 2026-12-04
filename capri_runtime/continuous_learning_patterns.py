@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ContinuousLearningReview", "review_continuous_learning_code",
     "format_review",
-]
+"continuous_learning_patterns_session_evaluation_decision", "continuous_learning_patterns_pattern_detection_decision", "continuous_learning_patterns_skill_extraction_decision", "continuous_learning_patterns_hook_setup_decision", "continuous_learning_patterns_threshold_config_decision", "continuous_learning_patterns_delivery_gate_decision", "continuous_learning_patterns_anti_deprecated_v1_decision", "continuous_learning_patterns_anti_missing_threshold_decision", "continuous_learning_patterns_anti_auto_approve_decision", "continuous_learning_patterns_anti_unbounded_extraction_decision", "continuous_learning_patterns_anti_hook_loop_decision", "continuous_learning_patterns_anti_stale_learned_decision", ]
 
 AREA_EVAL = "session_evaluation"
 AREA_DETECTION = "pattern_detection"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def continuous_learning_patterns_session_evaluation_decision(ok: bool) -> dict:
+    """Decide the session_evaluation decision.
+
+    Grounded in the continuous_learning_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"session_evaluation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"session_evaluation": True, "reason": "Check the session message threshold before extracting anything"}
+    return {"session_evaluation": False, "reason": "the session_evaluation idiom is not satisfied"}
+def continuous_learning_patterns_pattern_detection_decision(ok: bool) -> dict:
+    """Decide the pattern_detection decision.
+
+    Grounded in the continuous_learning_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pattern_detection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pattern_detection": True, "reason": "Detect the five pattern types; ignore one-time fixes and typos"}
+    return {"pattern_detection": False, "reason": "the pattern_detection idiom is not satisfied"}
+def continuous_learning_patterns_skill_extraction_decision(ok: bool) -> dict:
+    """Decide the skill_extraction decision.
+
+    Grounded in the continuous_learning_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"skill_extraction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"skill_extraction": True, "reason": "Save extracted patterns to the learned-skills path only"}
+    return {"skill_extraction": False, "reason": "the skill_extraction idiom is not satisfied"}
+def continuous_learning_patterns_hook_setup_decision(ok: bool) -> dict:
+    """Decide the hook_setup decision.
+
+    Grounded in the continuous_learning_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hook_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hook_setup": True, "reason": "Register the Stop hook through the plugin hooks, never a bare shell"}
+    return {"hook_setup": False, "reason": "the hook_setup idiom is not satisfied"}
+def continuous_learning_patterns_threshold_config_decision(ok: bool) -> dict:
+    """Decide the threshold_config decision.
+
+    Grounded in the continuous_learning_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"threshold_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"threshold_config": True, "reason": "Set min session length and extraction threshold explicitly"}
+    return {"threshold_config": False, "reason": "the threshold_config idiom is not satisfied"}
+def continuous_learning_patterns_delivery_gate_decision(ok: bool) -> dict:
+    """Decide the delivery_gate decision.
+
+    Grounded in the continuous_learning_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"delivery_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"delivery_gate": True, "reason": "Deliver the nudge only when opt-in and every delivery gate passes"}
+    return {"delivery_gate": False, "reason": "the delivery_gate idiom is not satisfied"}
+def continuous_learning_patterns_anti_deprecated_v1_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_patterns anti-deprecated_v1 decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Invoking deprecated v1 instead of routing to continuous-learning-v2"}
+    return {"clean": False, "reason": "anti-pattern present: Invoking deprecated v1 instead of routing to continuous-learning-v2"}
+def continuous_learning_patterns_anti_missing_threshold_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_patterns anti-missing_threshold decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Extraction without a session/threshold gate"}
+    return {"clean": False, "reason": "anti-pattern present: Extraction without a session/threshold gate"}
+def continuous_learning_patterns_anti_auto_approve_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_patterns anti-auto_approve decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Auto-approving learned patterns without user consent"}
+    return {"clean": False, "reason": "anti-pattern present: Auto-approving learned patterns without user consent"}
+def continuous_learning_patterns_anti_unbounded_extraction_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_patterns anti-unbounded_extraction decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Extracting every session with no filtering"}
+    return {"clean": False, "reason": "anti-pattern present: Extracting every session with no filtering"}
+def continuous_learning_patterns_anti_hook_loop_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_patterns anti-hook_loop decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Stop hook that re-fires without once-per-session protection"}
+    return {"clean": False, "reason": "anti-pattern present: Stop hook that re-fires without once-per-session protection"}
+def continuous_learning_patterns_anti_stale_learned_decision(clean: bool) -> dict:
+    """Decide the continuous_learning_patterns anti-stale_learned decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Learned skills left stale without review"}
+    return {"clean": False, "reason": "anti-pattern present: Learned skills left stale without review"}
 
 
 @dataclass(frozen=True)

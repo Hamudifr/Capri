@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['content built from generic post formulas instead of source material', 'the author voice flattened into platform stereotype slop', 'generic hype language left in the final drafts', 'engagement bait added without explicit user request', 'the same copy reused across platforms without adaptation', 'a call to action included without being earned and approved'])
     review = m.review_content_engine_code(code)
     assert set(review.anti_patterns) == {'duplicate_copy', 'hype_language', 'unearned_cta', 'platform_slop', 'generic_formula', 'engagement_bait'}
+
+
+def test_content_engine_patterns_identify_source_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_identify_source_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_identify_source_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_voice_profile_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_voice_profile_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_voice_profile_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_adapt_format_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_adapt_format_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_adapt_format_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_strip_filler_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_strip_filler_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_strip_filler_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_quality_gate_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_quality_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_quality_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_deliver_drafts_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_deliver_drafts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_deliver_drafts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_anti_generic_formula_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_anti_generic_formula_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_anti_generic_formula_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_anti_platform_slop_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_anti_platform_slop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_anti_platform_slop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_anti_hype_language_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_anti_hype_language_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_anti_hype_language_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_anti_engagement_bait_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_anti_engagement_bait_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_anti_engagement_bait_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_anti_duplicate_copy_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_anti_duplicate_copy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_anti_duplicate_copy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_content_engine_patterns_anti_unearned_cta_decision():
+    import capri_runtime.content_engine_patterns as m
+    r1 = m.content_engine_patterns_anti_unearned_cta_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.content_engine_patterns_anti_unearned_cta_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "VuePatternsReview", "review_vue_patterns_code", "format_review",
-]
+"vue_patterns_patterns_project_structure_decision", "vue_patterns_patterns_component_architecture_decision", "vue_patterns_patterns_composables_decision", "vue_patterns_patterns_state_management_decision", "vue_patterns_patterns_router_navigation_decision", "vue_patterns_patterns_reactivity_patterns_decision", "vue_patterns_patterns_anti_destructured_props_decision", "vue_patterns_patterns_anti_mutating_props_decision", "vue_patterns_patterns_anti_vhtml_unsafe_decision", "vue_patterns_patterns_anti_mixins_decision", "vue_patterns_patterns_anti_reactive_replace_decision", "vue_patterns_patterns_anti_watcher_leak_decision", ]
 
 AREA_STRUCTURE = "project_structure"
 AREA_COMPONENTS = "component_architecture"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def vue_patterns_patterns_project_structure_decision(ok: bool) -> dict:
+    """Decide the project_structure decision.
+
+    Grounded in the vue_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"project_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"project_structure": True, "reason": "Use a feature-first layout with PascalCase components and camelCase composables"}
+    return {"project_structure": False, "reason": "the project_structure idiom is not satisfied"}
+def vue_patterns_patterns_component_architecture_decision(ok: bool) -> dict:
+    """Decide the component_architecture decision.
+
+    Grounded in the vue_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"component_architecture": bool, "reason": str}``.
+    """
+    if ok:
+        return {"component_architecture": True, "reason": "Separate presentational components from container components"}
+    return {"component_architecture": False, "reason": "the component_architecture idiom is not satisfied"}
+def vue_patterns_patterns_composables_decision(ok: bool) -> dict:
+    """Decide the composables decision.
+
+    Grounded in the vue_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"composables": bool, "reason": str}``.
+    """
+    if ok:
+        return {"composables": True, "reason": "Build reusable composables that own their reactivity scope"}
+    return {"composables": False, "reason": "the composables idiom is not satisfied"}
+def vue_patterns_patterns_state_management_decision(ok: bool) -> dict:
+    """Decide the state_management decision.
+
+    Grounded in the vue_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"state_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"state_management": True, "reason": "Model state in Pinia stores with explicit store definitions"}
+    return {"state_management": False, "reason": "the state_management idiom is not satisfied"}
+def vue_patterns_patterns_router_navigation_decision(ok: bool) -> dict:
+    """Decide the router_navigation decision.
+
+    Grounded in the vue_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"router_navigation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"router_navigation": True, "reason": "Configure Vue Router with route-level page components"}
+    return {"router_navigation": False, "reason": "the router_navigation idiom is not satisfied"}
+def vue_patterns_patterns_reactivity_patterns_decision(ok: bool) -> dict:
+    """Decide the reactivity_patterns decision.
+
+    Grounded in the vue_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reactivity_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reactivity_patterns": True, "reason": "Prefer ref over reactive for replaceable state and scope watchers"}
+    return {"reactivity_patterns": False, "reason": "the reactivity_patterns idiom is not satisfied"}
+def vue_patterns_patterns_anti_destructured_props_decision(clean: bool) -> dict:
+    """Decide the vue_patterns_patterns anti-destructured_props decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Props destructured losing reactivity"}
+    return {"clean": False, "reason": "anti-pattern present: Props destructured losing reactivity"}
+def vue_patterns_patterns_anti_mutating_props_decision(clean: bool) -> dict:
+    """Decide the vue_patterns_patterns anti-mutating_props decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mutating props in a component"}
+    return {"clean": False, "reason": "anti-pattern present: Mutating props in a component"}
+def vue_patterns_patterns_anti_vhtml_unsafe_decision(clean: bool) -> dict:
+    """Decide the vue_patterns_patterns anti-vhtml_unsafe decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: v-html with user content"}
+    return {"clean": False, "reason": "anti-pattern present: v-html with user content"}
+def vue_patterns_patterns_anti_mixins_decision(clean: bool) -> dict:
+    """Decide the vue_patterns_patterns anti-mixins decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mixins used in Vue 3"}
+    return {"clean": False, "reason": "anti-pattern present: Mixins used in Vue 3"}
+def vue_patterns_patterns_anti_reactive_replace_decision(clean: bool) -> dict:
+    """Decide the vue_patterns_patterns anti-reactive_replace decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: reactive used for replaceable state"}
+    return {"clean": False, "reason": "anti-pattern present: reactive used for replaceable state"}
+def vue_patterns_patterns_anti_watcher_leak_decision(clean: bool) -> dict:
+    """Decide the vue_patterns_patterns anti-watcher_leak decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Watcher without cleanup"}
+    return {"clean": False, "reason": "anti-pattern present: Watcher without cleanup"}
 
 
 @dataclass(frozen=True)

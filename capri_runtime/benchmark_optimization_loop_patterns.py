@@ -31,7 +31,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BenchmarkOptimizationLoopReview", "review_benchmark_optimization_loop_code",
     "format_review",
-]
+"benchmark_optimization_loop_patterns_goal_and_metric_decision", "benchmark_optimization_loop_patterns_required_baseline_decision", "benchmark_optimization_loop_patterns_variant_testing_decision", "benchmark_optimization_loop_patterns_run_ledger_decision", "benchmark_optimization_loop_patterns_hard_constraints_decision", "benchmark_optimization_loop_patterns_recursive_search_decision", "benchmark_optimization_loop_patterns_promotion_gate_decision", "benchmark_optimization_loop_patterns_anti_no_baseline_decision", "benchmark_optimization_loop_patterns_anti_no_hard_constraints_decision", "benchmark_optimization_loop_patterns_anti_no_search_budget_decision", "benchmark_optimization_loop_patterns_anti_no_ledger_decision", "benchmark_optimization_loop_patterns_anti_lowered_standard_decision", "benchmark_optimization_loop_patterns_anti_single_attempt_decision", "benchmark_optimization_loop_patterns_anti_unbounded_recursion_decision", "benchmark_optimization_loop_patterns_anti_no_promotion_gate_decision", ]
 
 AREA_GOAL = "goal_and_metric"
 AREA_BASELINE = "required_baseline"
@@ -159,6 +159,202 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def benchmark_optimization_loop_patterns_goal_and_metric_decision(ok: bool) -> dict:
+    """Decide the goal_and_metric decision.
+
+    Grounded in the benchmark_optimization_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"goal_and_metric": bool, "reason": str}``.
+    """
+    if ok:
+        return {"goal_and_metric": True, "reason": "Freeze metric, sample set, expected results, and evaluator"}
+    return {"goal_and_metric": False, "reason": "the goal_and_metric idiom is not satisfied"}
+def benchmark_optimization_loop_patterns_required_baseline_decision(ok: bool) -> dict:
+    """Decide the required_baseline decision.
+
+    Grounded in the benchmark_optimization_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"required_baseline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"required_baseline": True, "reason": "Measure the baseline before optimizing; reuse only comparable evidence"}
+    return {"required_baseline": False, "reason": "the required_baseline idiom is not satisfied"}
+def benchmark_optimization_loop_patterns_variant_testing_decision(ok: bool) -> dict:
+    """Decide the variant_testing decision.
+
+    Grounded in the benchmark_optimization_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"variant_testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"variant_testing": True, "reason": "Generate one-hypothesis variants; run under comparable conditions"}
+    return {"variant_testing": False, "reason": "the variant_testing idiom is not satisfied"}
+def benchmark_optimization_loop_patterns_run_ledger_decision(ok: bool) -> dict:
+    """Decide the run_ledger decision.
+
+    Grounded in the benchmark_optimization_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"run_ledger": bool, "reason": str}``.
+    """
+    if ok:
+        return {"run_ledger": True, "reason": "Record hypothesis, command, versions, results, keep/reject per run"}
+    return {"run_ledger": False, "reason": "the run_ledger idiom is not satisfied"}
+def benchmark_optimization_loop_patterns_hard_constraints_decision(ok: bool) -> dict:
+    """Decide the hard_constraints decision.
+
+    Grounded in the benchmark_optimization_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hard_constraints": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hard_constraints": True, "reason": "Reject variants that fail correctness, safety, or reproducibility"}
+    return {"hard_constraints": False, "reason": "the hard_constraints idiom is not satisfied"}
+def benchmark_optimization_loop_patterns_recursive_search_decision(ok: bool) -> dict:
+    """Decide the recursive_search decision.
+
+    Grounded in the benchmark_optimization_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"recursive_search": bool, "reason": str}``.
+    """
+    if ok:
+        return {"recursive_search": True, "reason": "Persist every run; stop when improvement is within noise or budget"}
+    return {"recursive_search": False, "reason": "the recursive_search idiom is not satisfied"}
+def benchmark_optimization_loop_patterns_promotion_gate_decision(ok: bool) -> dict:
+    """Decide the promotion_gate decision.
+
+    Grounded in the benchmark_optimization_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"promotion_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"promotion_gate": True, "reason": "Promote only after constraints pass, delta repeats, rollback is clear"}
+    return {"promotion_gate": False, "reason": "the promotion_gate idiom is not satisfied"}
+def benchmark_optimization_loop_patterns_anti_no_baseline_decision(clean: bool) -> dict:
+    """Decide the benchmark_optimization_loop_patterns anti-no_baseline decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Optimizing without establishing a baseline"}
+    return {"clean": False, "reason": "anti-pattern present: Optimizing without establishing a baseline"}
+def benchmark_optimization_loop_patterns_anti_no_hard_constraints_decision(clean: bool) -> dict:
+    """Decide the benchmark_optimization_loop_patterns anti-no_hard_constraints decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Optimizing without correctness/safety hard constraints"}
+    return {"clean": False, "reason": "anti-pattern present: Optimizing without correctness/safety hard constraints"}
+def benchmark_optimization_loop_patterns_anti_no_search_budget_decision(clean: bool) -> dict:
+    """Decide the benchmark_optimization_loop_patterns anti-no_search_budget decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Search/recursion without a bounded budget"}
+    return {"clean": False, "reason": "anti-pattern present: Search/recursion without a bounded budget"}
+def benchmark_optimization_loop_patterns_anti_no_ledger_decision(clean: bool) -> dict:
+    """Decide the benchmark_optimization_loop_patterns anti-no_ledger decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Runs not recorded in a hypothesis/command ledger"}
+    return {"clean": False, "reason": "anti-pattern present: Runs not recorded in a hypothesis/command ledger"}
+def benchmark_optimization_loop_patterns_anti_lowered_standard_decision(clean: bool) -> dict:
+    """Decide the benchmark_optimization_loop_patterns anti-lowered_standard decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Standard quietly lowered instead of implementation optimized"}
+    return {"clean": False, "reason": "anti-pattern present: Standard quietly lowered instead of implementation optimized"}
+def benchmark_optimization_loop_patterns_anti_single_attempt_decision(clean: bool) -> dict:
+    """Decide the benchmark_optimization_loop_patterns anti-single_attempt decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Result reported from a single attempt without repetition"}
+    return {"clean": False, "reason": "anti-pattern present: Result reported from a single attempt without repetition"}
+def benchmark_optimization_loop_patterns_anti_unbounded_recursion_decision(clean: bool) -> dict:
+    """Decide the benchmark_optimization_loop_patterns anti-unbounded_recursion decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recursive search without a stopping condition"}
+    return {"clean": False, "reason": "anti-pattern present: Recursive search without a stopping condition"}
+def benchmark_optimization_loop_patterns_anti_no_promotion_gate_decision(clean: bool) -> dict:
+    """Decide the benchmark_optimization_loop_patterns anti-no_promotion_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Variant promoted without a promotion gate"}
+    return {"clean": False, "reason": "anti-pattern present: Variant promoted without a promotion gate"}
 
 
 @dataclass(frozen=True)

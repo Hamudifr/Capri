@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "LiquidGlassDesignReview", "review_liquid_glass_design_code",
     "format_review",
-]
+"liquid_glass_design_patterns_swiftui_glass_decision", "liquid_glass_design_patterns_shape_tint_decision", "liquid_glass_design_patterns_button_styles_decision", "liquid_glass_design_patterns_container_grouping_decision", "liquid_glass_design_patterns_morphing_transitions_decision", "liquid_glass_design_patterns_uikit_widgetkit_decision", "liquid_glass_design_patterns_anti_standalone_glass_decision", "liquid_glass_design_patterns_anti_glass_overuse_decision", "liquid_glass_design_patterns_anti_glass_everywhere_decision", "liquid_glass_design_patterns_anti_clips_forgotten_decision", "liquid_glass_design_patterns_anti_widget_accent_ignored_decision", "liquid_glass_design_patterns_anti_opaque_background_decision", ]
 
 AREA_SWIFTUI = "swiftui_glass"
 AREA_SHAPE = "shape_tint"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def liquid_glass_design_patterns_swiftui_glass_decision(ok: bool) -> dict:
+    """Decide the swiftui_glass decision.
+
+    Grounded in the liquid_glass_design_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"swiftui_glass": bool, "reason": str}``.
+    """
+    if ok:
+        return {"swiftui_glass": True, "reason": "Apply glassEffect to views that need depth, not to every view"}
+    return {"swiftui_glass": False, "reason": "the swiftui_glass idiom is not satisfied"}
+def liquid_glass_design_patterns_shape_tint_decision(ok: bool) -> dict:
+    """Decide the shape_tint decision.
+
+    Grounded in the liquid_glass_design_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"shape_tint": bool, "reason": str}``.
+    """
+    if ok:
+        return {"shape_tint": True, "reason": "Pick the shape and tint that match the element's role"}
+    return {"shape_tint": False, "reason": "the shape_tint idiom is not satisfied"}
+def liquid_glass_design_patterns_button_styles_decision(ok: bool) -> dict:
+    """Decide the button_styles decision.
+
+    Grounded in the liquid_glass_design_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"button_styles": bool, "reason": str}``.
+    """
+    if ok:
+        return {"button_styles": True, "reason": "Use glass button styles for interactive controls"}
+    return {"button_styles": False, "reason": "the button_styles idiom is not satisfied"}
+def liquid_glass_design_patterns_container_grouping_decision(ok: bool) -> dict:
+    """Decide the container_grouping decision.
+
+    Grounded in the liquid_glass_design_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"container_grouping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"container_grouping": True, "reason": "Wrap multiple glass views in GlassEffectContainer for morphing and performance"}
+    return {"container_grouping": False, "reason": "the container_grouping idiom is not satisfied"}
+def liquid_glass_design_patterns_morphing_transitions_decision(ok: bool) -> dict:
+    """Decide the morphing_transitions decision.
+
+    Grounded in the liquid_glass_design_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"morphing_transitions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"morphing_transitions": True, "reason": "Use glassEffectID with a namespace for morphing transitions"}
+    return {"morphing_transitions": False, "reason": "the morphing_transitions idiom is not satisfied"}
+def liquid_glass_design_patterns_uikit_widgetkit_decision(ok: bool) -> dict:
+    """Decide the uikit_widgetkit decision.
+
+    Grounded in the liquid_glass_design_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"uikit_widgetkit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"uikit_widgetkit": True, "reason": "Set clipsToBounds, honor accented rendering, and keep backgrounds translucent"}
+    return {"uikit_widgetkit": False, "reason": "the uikit_widgetkit idiom is not satisfied"}
+def liquid_glass_design_patterns_anti_standalone_glass_decision(clean: bool) -> dict:
+    """Decide the liquid_glass_design_patterns anti-standalone_glass decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Multiple standalone glassEffect views are used without a GlassEffectContainer"}
+    return {"clean": False, "reason": "anti-pattern present: Multiple standalone glassEffect views are used without a GlassEffectContainer"}
+def liquid_glass_design_patterns_anti_glass_overuse_decision(clean: bool) -> dict:
+    """Decide the liquid_glass_design_patterns anti-glass_overuse decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Glass effects are nested too deeply, degrading performance and clarity"}
+    return {"clean": False, "reason": "anti-pattern present: Glass effects are nested too deeply, degrading performance and clarity"}
+def liquid_glass_design_patterns_anti_glass_everywhere_decision(clean: bool) -> dict:
+    """Decide the liquid_glass_design_patterns anti-glass_everywhere decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Glass is applied to every view instead of reserved for interactive elements"}
+    return {"clean": False, "reason": "anti-pattern present: Glass is applied to every view instead of reserved for interactive elements"}
+def liquid_glass_design_patterns_anti_clips_forgotten_decision(clean: bool) -> dict:
+    """Decide the liquid_glass_design_patterns anti-clips_forgotten decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: clipsToBounds is forgotten in UIKit when using corner radii"}
+    return {"clean": False, "reason": "anti-pattern present: clipsToBounds is forgotten in UIKit when using corner radii"}
+def liquid_glass_design_patterns_anti_widget_accent_ignored_decision(clean: bool) -> dict:
+    """Decide the liquid_glass_design_patterns anti-widget_accent_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accented rendering mode is ignored in widgets, breaking tinted Home Screen appearance"}
+    return {"clean": False, "reason": "anti-pattern present: Accented rendering mode is ignored in widgets, breaking tinted Home Screen appearance"}
+def liquid_glass_design_patterns_anti_opaque_background_decision(clean: bool) -> dict:
+    """Decide the liquid_glass_design_patterns anti-opaque_background decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Opaque backgrounds behind glass defeat the translucency effect"}
+    return {"clean": False, "reason": "anti-pattern present: Opaque backgrounds behind glass defeat the translucency effect"}
 
 
 @dataclass(frozen=True)

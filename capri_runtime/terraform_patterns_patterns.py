@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TerraformPatternsReview", "review_terraform_patterns_code", "format_review",
-]
+"terraform_patterns_patterns_project_layout_decision", "terraform_patterns_patterns_remote_state_decision", "terraform_patterns_patterns_module_versioning_decision", "terraform_patterns_patterns_secrets_handling_decision", "terraform_patterns_patterns_safe_workflow_decision", "terraform_patterns_patterns_refactor_without_destroy_decision", "terraform_patterns_patterns_anti_apply_no_plan_decision", "terraform_patterns_patterns_anti_auto_approve_decision", "terraform_patterns_patterns_anti_local_state_decision", "terraform_patterns_patterns_anti_secret_in_code_decision", "terraform_patterns_patterns_anti_count_over_each_decision", "terraform_patterns_patterns_anti_hand_edit_state_decision", ]
 
 AREA_LAYOUT = "project_layout"
 AREA_STATE = "remote_state"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def terraform_patterns_patterns_project_layout_decision(ok: bool) -> dict:
+    """Decide the project_layout decision.
+
+    Grounded in the terraform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"project_layout": bool, "reason": str}``.
+    """
+    if ok:
+        return {"project_layout": True, "reason": "Structure the project with pinned Terraform and provider versions"}
+    return {"project_layout": False, "reason": "the project_layout idiom is not satisfied"}
+def terraform_patterns_patterns_remote_state_decision(ok: bool) -> dict:
+    """Decide the remote_state decision.
+
+    Grounded in the terraform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"remote_state": bool, "reason": str}``.
+    """
+    if ok:
+        return {"remote_state": True, "reason": "Keep state remote, encrypted, and locked with a shared backend"}
+    return {"remote_state": False, "reason": "the remote_state idiom is not satisfied"}
+def terraform_patterns_patterns_module_versioning_decision(ok: bool) -> dict:
+    """Decide the module_versioning decision.
+
+    Grounded in the terraform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"module_versioning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"module_versioning": True, "reason": "Pin module versions and define explicit module interfaces"}
+    return {"module_versioning": False, "reason": "the module_versioning idiom is not satisfied"}
+def terraform_patterns_patterns_secrets_handling_decision(ok: bool) -> dict:
+    """Decide the secrets_handling decision.
+
+    Grounded in the terraform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"secrets_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"secrets_handling": True, "reason": "Keep secret values out of code and mark sensitive outputs"}
+    return {"secrets_handling": False, "reason": "the secrets_handling idiom is not satisfied"}
+def terraform_patterns_patterns_safe_workflow_decision(ok: bool) -> dict:
+    """Decide the safe_workflow decision.
+
+    Grounded in the terraform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"safe_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"safe_workflow": True, "reason": "Plan, review, and apply the saved plan with human approval"}
+    return {"safe_workflow": False, "reason": "the safe_workflow idiom is not satisfied"}
+def terraform_patterns_patterns_refactor_without_destroy_decision(ok: bool) -> dict:
+    """Decide the refactor_without_destroy decision.
+
+    Grounded in the terraform_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"refactor_without_destroy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"refactor_without_destroy": True, "reason": "Refactor with moved and import instead of destroy and recreate"}
+    return {"refactor_without_destroy": False, "reason": "the refactor_without_destroy idiom is not satisfied"}
+def terraform_patterns_patterns_anti_apply_no_plan_decision(clean: bool) -> dict:
+    """Decide the terraform_patterns_patterns anti-apply_no_plan decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Apply without a saved plan"}
+    return {"clean": False, "reason": "anti-pattern present: Apply without a saved plan"}
+def terraform_patterns_patterns_anti_auto_approve_decision(clean: bool) -> dict:
+    """Decide the terraform_patterns_patterns anti-auto_approve decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Auto-approve in a human workflow"}
+    return {"clean": False, "reason": "anti-pattern present: Auto-approve in a human workflow"}
+def terraform_patterns_patterns_anti_local_state_decision(clean: bool) -> dict:
+    """Decide the terraform_patterns_patterns anti-local_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Local state for shared infrastructure"}
+    return {"clean": False, "reason": "anti-pattern present: Local state for shared infrastructure"}
+def terraform_patterns_patterns_anti_secret_in_code_decision(clean: bool) -> dict:
+    """Decide the terraform_patterns_patterns anti-secret_in_code decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Secret in Terraform code"}
+    return {"clean": False, "reason": "anti-pattern present: Secret in Terraform code"}
+def terraform_patterns_patterns_anti_count_over_each_decision(clean: bool) -> dict:
+    """Decide the terraform_patterns_patterns anti-count_over_each decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: count used over a named list"}
+    return {"clean": False, "reason": "anti-pattern present: count used over a named list"}
+def terraform_patterns_patterns_anti_hand_edit_state_decision(clean: bool) -> dict:
+    """Decide the terraform_patterns_patterns anti-hand_edit_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: State edited by hand"}
+    return {"clean": False, "reason": "anti-pattern present: State edited by hand"}
 
 
 @dataclass(frozen=True)

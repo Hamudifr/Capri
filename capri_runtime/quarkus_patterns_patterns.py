@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "QuarkusPatternsReview", "review_quarkus_patterns_code", "format_review",
-]
+"quarkus_patterns_patterns_service_layer_decision", "quarkus_patterns_patterns_cdi_injection_decision", "quarkus_patterns_patterns_panache_data_decision", "quarkus_patterns_patterns_event_tracking_decision", "quarkus_patterns_patterns_profile_config_decision", "quarkus_patterns_patterns_native_async_decision", "quarkus_patterns_patterns_anti_field_injection_decision", "quarkus_patterns_patterns_anti_missing_transaction_decision", "quarkus_patterns_patterns_anti_event_payload_null_decision", "quarkus_patterns_patterns_anti_log_context_leak_decision", "quarkus_patterns_patterns_anti_async_fire_and_forget_decision", "quarkus_patterns_patterns_anti_config_hardcoded_decision", ]
 
 AREA_SERVICE = "service_layer"
 AREA_CDI = "cdi_injection"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def quarkus_patterns_patterns_service_layer_decision(ok: bool) -> dict:
+    """Decide the service_layer decision.
+
+    Grounded in the quarkus_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_layer": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_layer": True, "reason": "Use application-scoped services with constructor injection and transactional writes"}
+    return {"service_layer": False, "reason": "the service_layer idiom is not satisfied"}
+def quarkus_patterns_patterns_cdi_injection_decision(ok: bool) -> dict:
+    """Decide the cdi_injection decision.
+
+    Grounded in the quarkus_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cdi_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cdi_injection": True, "reason": "Wire dependencies through CDI with application-scoped beans"}
+    return {"cdi_injection": False, "reason": "the cdi_injection idiom is not satisfied"}
+def quarkus_patterns_patterns_panache_data_decision(ok: bool) -> dict:
+    """Decide the panache_data decision.
+
+    Grounded in the quarkus_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"panache_data": bool, "reason": str}``.
+    """
+    if ok:
+        return {"panache_data": True, "reason": "Use Panache entities and repositories for data access"}
+    return {"panache_data": False, "reason": "the panache_data idiom is not satisfied"}
+def quarkus_patterns_patterns_event_tracking_decision(ok: bool) -> dict:
+    """Decide the event_tracking decision.
+
+    Grounded in the quarkus_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"event_tracking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"event_tracking": True, "reason": "Create success and error events with payloads and timestamps"}
+    return {"event_tracking": False, "reason": "the event_tracking idiom is not satisfied"}
+def quarkus_patterns_patterns_profile_config_decision(ok: bool) -> dict:
+    """Decide the profile_config decision.
+
+    Grounded in the quarkus_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"profile_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"profile_config": True, "reason": "Configure environment profiles in YAML and scope log context per operation"}
+    return {"profile_config": False, "reason": "the profile_config idiom is not satisfied"}
+def quarkus_patterns_patterns_native_async_decision(ok: bool) -> dict:
+    """Decide the native_async decision.
+
+    Grounded in the quarkus_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"native_async": bool, "reason": str}``.
+    """
+    if ok:
+        return {"native_async": True, "reason": "Publish async with Camel and keep code GraalVM native compatible"}
+    return {"native_async": False, "reason": "the native_async idiom is not satisfied"}
+def quarkus_patterns_patterns_anti_field_injection_decision(clean: bool) -> dict:
+    """Decide the quarkus_patterns_patterns anti-field_injection decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Field injection instead of constructor injection"}
+    return {"clean": False, "reason": "anti-pattern present: Field injection instead of constructor injection"}
+def quarkus_patterns_patterns_anti_missing_transaction_decision(clean: bool) -> dict:
+    """Decide the quarkus_patterns_patterns anti-missing_transaction decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Writes without transactional boundaries"}
+    return {"clean": False, "reason": "anti-pattern present: Writes without transactional boundaries"}
+def quarkus_patterns_patterns_anti_event_payload_null_decision(clean: bool) -> dict:
+    """Decide the quarkus_patterns_patterns anti-event_payload_null decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Events created with null payloads"}
+    return {"clean": False, "reason": "anti-pattern present: Events created with null payloads"}
+def quarkus_patterns_patterns_anti_log_context_leak_decision(clean: bool) -> dict:
+    """Decide the quarkus_patterns_patterns anti-log_context_leak decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Log context leaking across operations"}
+    return {"clean": False, "reason": "anti-pattern present: Log context leaking across operations"}
+def quarkus_patterns_patterns_anti_async_fire_and_forget_decision(clean: bool) -> dict:
+    """Decide the quarkus_patterns_patterns anti-async_fire_and_forget decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Async publishing without tracking"}
+    return {"clean": False, "reason": "anti-pattern present: Async publishing without tracking"}
+def quarkus_patterns_patterns_anti_config_hardcoded_decision(clean: bool) -> dict:
+    """Decide the quarkus_patterns_patterns anti-config_hardcoded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hardcoded config instead of profiles"}
+    return {"clean": False, "reason": "anti-pattern present: Hardcoded config instead of profiles"}
 
 
 @dataclass(frozen=True)

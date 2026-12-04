@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SafetyGuardReview", "review_safety_guard_code", "format_review",
-]
+"safety_guard_patterns_careful_mode_decision", "safety_guard_patterns_freeze_mode_decision", "safety_guard_patterns_guard_mode_decision", "safety_guard_patterns_watched_patterns_decision", "safety_guard_patterns_enforcement_model_decision", "safety_guard_patterns_unlock_control_decision", "safety_guard_patterns_anti_unconfirmed_destructive_decision", "safety_guard_patterns_anti_freeze_ignored_decision", "safety_guard_patterns_anti_guard_write_anywhere_decision", "safety_guard_patterns_anti_pattern_gap_decision", "safety_guard_patterns_anti_blocking_assumed_decision", "safety_guard_patterns_anti_no_unlock_path_decision", ]
 
 AREA_CAREFUL = "careful_mode"
 AREA_FREEZE = "freeze_mode"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def safety_guard_patterns_careful_mode_decision(ok: bool) -> dict:
+    """Decide the careful_mode decision.
+
+    Grounded in the safety_guard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"careful_mode": bool, "reason": str}``.
+    """
+    if ok:
+        return {"careful_mode": True, "reason": "Stop and confirm before running destructive commands in careful mode"}
+    return {"careful_mode": False, "reason": "the careful_mode idiom is not satisfied"}
+def safety_guard_patterns_freeze_mode_decision(ok: bool) -> dict:
+    """Decide the freeze_mode decision.
+
+    Grounded in the safety_guard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"freeze_mode": bool, "reason": str}``.
+    """
+    if ok:
+        return {"freeze_mode": True, "reason": "Freeze edits to the designated directory tree and explain out-of-scope changes"}
+    return {"freeze_mode": False, "reason": "the freeze_mode idiom is not satisfied"}
+def safety_guard_patterns_guard_mode_decision(ok: bool) -> dict:
+    """Decide the guard_mode decision.
+
+    Grounded in the safety_guard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"guard_mode": bool, "reason": str}``.
+    """
+    if ok:
+        return {"guard_mode": True, "reason": "Use guard mode to read anything but write only to the frozen directory"}
+    return {"guard_mode": False, "reason": "the guard_mode idiom is not satisfied"}
+def safety_guard_patterns_watched_patterns_decision(ok: bool) -> dict:
+    """Decide the watched_patterns decision.
+
+    Grounded in the safety_guard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"watched_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"watched_patterns": True, "reason": "Watch the destructive pattern list including force pushes and drop statements"}
+    return {"watched_patterns": False, "reason": "the watched_patterns idiom is not satisfied"}
+def safety_guard_patterns_enforcement_model_decision(ok: bool) -> dict:
+    """Decide the enforcement_model decision.
+
+    Grounded in the safety_guard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"enforcement_model": bool, "reason": str}``.
+    """
+    if ok:
+        return {"enforcement_model": True, "reason": "Treat the guard as advisory rules the agent applies itself"}
+    return {"enforcement_model": False, "reason": "the enforcement_model idiom is not satisfied"}
+def safety_guard_patterns_unlock_control_decision(ok: bool) -> dict:
+    """Decide the unlock_control decision.
+
+    Grounded in the safety_guard_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"unlock_control": bool, "reason": str}``.
+    """
+    if ok:
+        return {"unlock_control": True, "reason": "Unlock by telling the agent to stop applying the guard rules"}
+    return {"unlock_control": False, "reason": "the unlock_control idiom is not satisfied"}
+def safety_guard_patterns_anti_unconfirmed_destructive_decision(clean: bool) -> dict:
+    """Decide the safety_guard_patterns anti-unconfirmed_destructive decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Destructive command run without confirmation"}
+    return {"clean": False, "reason": "anti-pattern present: Destructive command run without confirmation"}
+def safety_guard_patterns_anti_freeze_ignored_decision(clean: bool) -> dict:
+    """Decide the safety_guard_patterns anti-freeze_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Edits outside the frozen directory"}
+    return {"clean": False, "reason": "anti-pattern present: Edits outside the frozen directory"}
+def safety_guard_patterns_anti_guard_write_anywhere_decision(clean: bool) -> dict:
+    """Decide the safety_guard_patterns anti-guard_write_anywhere decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Guard mode with writes anywhere"}
+    return {"clean": False, "reason": "anti-pattern present: Guard mode with writes anywhere"}
+def safety_guard_patterns_anti_pattern_gap_decision(clean: bool) -> dict:
+    """Decide the safety_guard_patterns anti-pattern_gap decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Destructive pattern not watched"}
+    return {"clean": False, "reason": "anti-pattern present: Destructive pattern not watched"}
+def safety_guard_patterns_anti_blocking_assumed_decision(clean: bool) -> dict:
+    """Decide the safety_guard_patterns anti-blocking_assumed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Advisory rules assumed to be blocking"}
+    return {"clean": False, "reason": "anti-pattern present: Advisory rules assumed to be blocking"}
+def safety_guard_patterns_anti_no_unlock_path_decision(clean: bool) -> dict:
+    """Decide the safety_guard_patterns anti-no_unlock_path decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Guard applied with no unlock path"}
+    return {"clean": False, "reason": "anti-pattern present: Guard applied with no unlock path"}
 
 
 @dataclass(frozen=True)

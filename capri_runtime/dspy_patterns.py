@@ -103,62 +103,7 @@ OPTIMIZERS: Dict[str, str] = {
 }
 
 # The anti-patterns: name -> (affirmation that fires it, guard that suppresses it).
-_ANTI_DEFS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
-    "signature_untyped": (
-        ("a signature with untyped or ambiguous fields",
-         "signature without typed fields",
-         "untyped signature",
-         "fields without types"),
-        ("typed input/output fields",
-         "signature declares typed fields",
-         "fields with explicit types"),
-    ),
-    "prompt_hardcoded": (
-        ("hardcoding a brittle prompt instead of a signature",
-         "a hand-written brittle prompt",
-         "prompting instead of programming",
-         "hardcoded prompt text"),
-        ("a declared signature",
-         "programming with a signature",
-         "signature-based interface"),
-    ),
-    "metric_mismatched": (
-        ("scoring with a metric that does not match the output",
-         "a metric that does not measure the output",
-         "wrong metric for the task",
-         "metric mismatched to the output"),
-        ("the metric matches the output",
-         "metric chosen for the output",
-         "correct metric for the task"),
-    ),
-    "program_uncompiled": (
-        ("shipping a program without compiling it against a metric",
-         "running a program without optimization",
-         "no teleprompt compilation step",
-         "uncompiled program"),
-        ("the program is compiled",
-         "compiled against a metric",
-         "optimized with a teleprompter"),
-    ),
-    "demos_missing": (
-        ("a predictor with no demonstrations",
-         "no few-shot demos provided",
-         "missing demonstrations",
-         "predictor without demos"),
-        ("demonstrations provided",
-         "few-shot demos included",
-         "demos supplied to the predictor"),
-    ),
-    "field_ambiguous": (
-        ("a field whose direction is ambiguous",
-         "a field that is neither clearly input nor output",
-         "ambiguous field direction",
-         "unclear whether a field is input or output"),
-        ("field direction is explicit",
-         "input and output fields are distinct",
-         "clear field direction"),
-    ),
-}
+_ANTI_DEFS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {'signature_untyped': {'affirm': ('a signature with untyped or ambiguous fields', 'signature without typed fields', 'untyped signature', 'fields without types'), 'guard': ('typed input/output fields', 'signature declares typed fields', 'fields with explicit types')}, 'prompt_hardcoded': {'affirm': ('hardcoding a brittle prompt instead of a signature', 'a hand-written brittle prompt', 'prompting instead of programming', 'hardcoded prompt text'), 'guard': ('a declared signature', 'programming with a signature', 'signature-based interface')}, 'metric_mismatched': {'affirm': ('scoring with a metric that does not match the output', 'a metric that does not measure the output', 'wrong metric for the task', 'metric mismatched to the output'), 'guard': ('the metric matches the output', 'metric chosen for the output', 'correct metric for the task')}, 'program_uncompiled': {'affirm': ('shipping a program without compiling it against a metric', 'running a program without optimization', 'no teleprompt compilation step', 'uncompiled program'), 'guard': ('the program is compiled', 'compiled against a metric', 'optimized with a teleprompter')}, 'demos_missing': {'affirm': ('a predictor with no demonstrations', 'no few-shot demos provided', 'missing demonstrations', 'predictor without demos'), 'guard': ('demonstrations provided', 'few-shot demos included', 'demos supplied to the predictor')}, 'field_ambiguous': {'affirm': ('a field whose direction is ambiguous', 'a field that is neither clearly input nor output', 'ambiguous field direction', 'unclear whether a field is input or output'), 'guard': ('field direction is explicit', 'input and output fields are distinct', 'clear field direction')}}
 
 ANTI_PATTERNS: Dict[str, str] = {
     "signature_untyped": 'A signature with untyped or ambiguous fields instead of explicit types',
@@ -199,10 +144,10 @@ def detect_anti_pattern(text: str) -> List[str]:
     """Return the anti-patterns affirmed by text (empty when none or guarded)."""
     t = text.lower()
     found: List[str] = []
-    for name, (fires, guards) in _ANTI_DEFS.items():
-        fires_l = [f.lower() for f in fires]
-        guards_l = [g.lower() for g in guards]
-        if any(f in t for f in fires_l) and not any(g in t for g in guards_l):
+    for name, defs in _ANTI_DEFS.items():
+        fires = defs["affirm"]
+        guards = defs["guard"]
+        if any(f.lower() in t for f in fires) and not any(g.lower() in t for g in guards):
             found.append(name)
     return found
 
@@ -347,8 +292,8 @@ def optimize_decision(
         missing.append("metric")
     if missing:
         decision = f"cannot compile: missing {', '.join(missing)}"
-        return {"should_compile": False, "missing": missing, "decision": decision}
-    return {"should_compile": True, "missing": [], "decision": "compile the student against the metric"}
+        return {**{"should_compile": False, "missing": missing, "decision": decision}, "reason": "Return the compile decision for optimizing a student program."}
+    return {**{"should_compile": True, "missing": [], "decision": "compile the student against the metric"}, "reason": "Return the compile decision for optimizing a student program."}
 
 
 # --- S766 deepening: scoring, field & validation-split distillations ------

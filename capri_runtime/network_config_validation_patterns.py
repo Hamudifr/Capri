@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NetworkConfigValidationReview", "review_network_config_validation_code", "format_review",
-]
+"network_config_validation_patterns_dangerous_commands_decision", "network_config_validation_patterns_duplicate_addresses_decision", "network_config_validation_patterns_subnet_overlaps_decision", "network_config_validation_patterns_stale_references_decision", "network_config_validation_patterns_management_plane_decision", "network_config_validation_patterns_dry_run_diff_decision", "network_config_validation_patterns_anti_regex_as_parser_decision", "network_config_validation_patterns_anti_no_dryrun_decision", "network_config_validation_patterns_anti_snmpv2_recommended_decision", "network_config_validation_patterns_anti_spanning_regex_decision", "network_config_validation_patterns_anti_acl_disable_decision", "network_config_validation_patterns_anti_missing_stale_check_decision", ]
 
 AREA_DANGEROUS = "dangerous_commands"
 AREA_ADDRESSES = "duplicate_addresses"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def network_config_validation_patterns_dangerous_commands_decision(ok: bool) -> dict:
+    """Decide the dangerous_commands decision.
+
+    Grounded in the network_config_validation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dangerous_commands": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dangerous_commands": True, "reason": "Identify dangerous commands in configuration"}
+    return {"dangerous_commands": False, "reason": "the dangerous_commands idiom is not satisfied"}
+def network_config_validation_patterns_duplicate_addresses_decision(ok: bool) -> dict:
+    """Decide the duplicate_addresses decision.
+
+    Grounded in the network_config_validation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"duplicate_addresses": bool, "reason": str}``.
+    """
+    if ok:
+        return {"duplicate_addresses": True, "reason": "Detect duplicate IP addresses and conflicts"}
+    return {"duplicate_addresses": False, "reason": "the duplicate_addresses idiom is not satisfied"}
+def network_config_validation_patterns_subnet_overlaps_decision(ok: bool) -> dict:
+    """Decide the subnet_overlaps decision.
+
+    Grounded in the network_config_validation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"subnet_overlaps": bool, "reason": str}``.
+    """
+    if ok:
+        return {"subnet_overlaps": True, "reason": "Detect overlapping subnets and routing conflicts"}
+    return {"subnet_overlaps": False, "reason": "the subnet_overlaps idiom is not satisfied"}
+def network_config_validation_patterns_stale_references_decision(ok: bool) -> dict:
+    """Decide the stale_references decision.
+
+    Grounded in the network_config_validation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"stale_references": bool, "reason": str}``.
+    """
+    if ok:
+        return {"stale_references": True, "reason": "Detect stale references and dangling config"}
+    return {"stale_references": False, "reason": "the stale_references idiom is not satisfied"}
+def network_config_validation_patterns_management_plane_decision(ok: bool) -> dict:
+    """Decide the management_plane decision.
+
+    Grounded in the network_config_validation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"management_plane": bool, "reason": str}``.
+    """
+    if ok:
+        return {"management_plane": True, "reason": "Assess management-plane risk and security hygiene"}
+    return {"management_plane": False, "reason": "the management_plane idiom is not satisfied"}
+def network_config_validation_patterns_dry_run_diff_decision(ok: bool) -> dict:
+    """Decide the dry_run_diff decision.
+
+    Grounded in the network_config_validation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dry_run_diff": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dry_run_diff": True, "reason": "Validate generated config with dry-run diffs"}
+    return {"dry_run_diff": False, "reason": "the dry_run_diff idiom is not satisfied"}
+def network_config_validation_patterns_anti_regex_as_parser_decision(clean: bool) -> dict:
+    """Decide the network_config_validation_patterns anti-regex_as_parser decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treating regex validation as a device parser"}
+    return {"clean": False, "reason": "anti-pattern present: Treating regex validation as a device parser"}
+def network_config_validation_patterns_anti_no_dryrun_decision(clean: bool) -> dict:
+    """Decide the network_config_validation_patterns anti-no_dryrun decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Applying config without dry-run diff"}
+    return {"clean": False, "reason": "anti-pattern present: Applying config without dry-run diff"}
+def network_config_validation_patterns_anti_snmpv2_recommended_decision(clean: bool) -> dict:
+    """Decide the network_config_validation_patterns anti-snmpv2_recommended decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recommending SNMPv2 community strings"}
+    return {"clean": False, "reason": "anti-pattern present: Recommending SNMPv2 community strings"}
+def network_config_validation_patterns_anti_spanning_regex_decision(clean: bool) -> dict:
+    """Decide the network_config_validation_patterns anti-spanning_regex decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Regex spanning unrelated config sections"}
+    return {"clean": False, "reason": "anti-pattern present: Regex spanning unrelated config sections"}
+def network_config_validation_patterns_anti_acl_disable_decision(clean: bool) -> dict:
+    """Decide the network_config_validation_patterns anti-acl_disable decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Testing firewall by disabling ACLs"}
+    return {"clean": False, "reason": "anti-pattern present: Testing firewall by disabling ACLs"}
+def network_config_validation_patterns_anti_missing_stale_check_decision(clean: bool) -> dict:
+    """Decide the network_config_validation_patterns anti-missing_stale_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing stale reference detection"}
+    return {"clean": False, "reason": "anti-pattern present: Missing stale reference detection"}
 
 
 @dataclass(frozen=True)

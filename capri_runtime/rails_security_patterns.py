@@ -29,7 +29,7 @@ __all__ = [
     "AREA_SECRETS_UPLOADS", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RailsSecurityReview", "review_rails_security_code", "format_review",
-]
+"rails_security_patterns_production_config_decision", "rails_security_patterns_authentication_decision", "rails_security_patterns_authorization_decision", "rails_security_patterns_sql_injection_decision", "rails_security_patterns_xss_csrf_decision", "rails_security_patterns_secrets_uploads_decision", "rails_security_patterns_anti_raw_params_mass_assignment_decision", "rails_security_patterns_anti_string_interpolated_sql_decision", "rails_security_patterns_anti_html_safe_raw_decision", "rails_security_patterns_anti_disabled_csrf_decision", "rails_security_patterns_anti_unfiltered_logs_decision", "rails_security_patterns_anti_insecure_host_header_decision", "rails_security_patterns_anti_unvalidated_uploads_decision", "rails_security_patterns_anti_debug_in_production_decision", ]
 
 AREA_CONFIG = "production_config"
 AREA_AUTH = "authentication"
@@ -143,6 +143,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def rails_security_patterns_production_config_decision(ok: bool) -> dict:
+    """Decide the production_config decision.
+
+    Grounded in the rails_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"production_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"production_config": True, "reason": "Set force_ssl, restrict config.hosts, and filter sensitive log parameters"}
+    return {"production_config": False, "reason": "the production_config idiom is not satisfied"}
+def rails_security_patterns_authentication_decision(ok: bool) -> dict:
+    """Decide the authentication decision.
+
+    Grounded in the rails_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authentication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authentication": True, "reason": "Use has_secure_password/authenticate_by and reset_session on sign-in"}
+    return {"authentication": False, "reason": "the authentication idiom is not satisfied"}
+def rails_security_patterns_authorization_decision(ok: bool) -> dict:
+    """Decide the authorization decision.
+
+    Grounded in the rails_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"authorization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"authorization": True, "reason": "Scope through the owner and verify authorization with after_action"}
+    return {"authorization": False, "reason": "the authorization idiom is not satisfied"}
+def rails_security_patterns_sql_injection_decision(ok: bool) -> dict:
+    """Decide the sql_injection decision.
+
+    Grounded in the rails_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sql_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sql_injection": True, "reason": "Use parameterized queries and allowlist order/sort inputs"}
+    return {"sql_injection": False, "reason": "the sql_injection idiom is not satisfied"}
+def rails_security_patterns_xss_csrf_decision(ok: bool) -> dict:
+    """Decide the xss_csrf decision.
+
+    Grounded in the rails_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"xss_csrf": bool, "reason": str}``.
+    """
+    if ok:
+        return {"xss_csrf": True, "reason": "Rely on ERB escaping; sanitize rich text and keep CSRF on"}
+    return {"xss_csrf": False, "reason": "the xss_csrf idiom is not satisfied"}
+def rails_security_patterns_secrets_uploads_decision(ok: bool) -> dict:
+    """Decide the secrets_uploads decision.
+
+    Grounded in the rails_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"secrets_uploads": bool, "reason": str}``.
+    """
+    if ok:
+        return {"secrets_uploads": True, "reason": "Filter secrets from logs and validate upload size/type/extension"}
+    return {"secrets_uploads": False, "reason": "the secrets_uploads idiom is not satisfied"}
+def rails_security_patterns_anti_raw_params_mass_assignment_decision(clean: bool) -> dict:
+    """Decide the rails_security_patterns anti-raw_params_mass_assignment decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: raw params passed into models"}
+    return {"clean": False, "reason": "anti-pattern present: raw params passed into models"}
+def rails_security_patterns_anti_string_interpolated_sql_decision(clean: bool) -> dict:
+    """Decide the rails_security_patterns anti-string_interpolated_sql decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: string-interpolated SQL in where/order"}
+    return {"clean": False, "reason": "anti-pattern present: string-interpolated SQL in where/order"}
+def rails_security_patterns_anti_html_safe_raw_decision(clean: bool) -> dict:
+    """Decide the rails_security_patterns anti-html_safe_raw decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: html_safe or raw applied to user data"}
+    return {"clean": False, "reason": "anti-pattern present: html_safe or raw applied to user data"}
+def rails_security_patterns_anti_disabled_csrf_decision(clean: bool) -> dict:
+    """Decide the rails_security_patterns anti-disabled_csrf decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: CSRF verification skipped"}
+    return {"clean": False, "reason": "anti-pattern present: CSRF verification skipped"}
+def rails_security_patterns_anti_unfiltered_logs_decision(clean: bool) -> dict:
+    """Decide the rails_security_patterns anti-unfiltered_logs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: sensitive parameters not filtered from logs"}
+    return {"clean": False, "reason": "anti-pattern present: sensitive parameters not filtered from logs"}
+def rails_security_patterns_anti_insecure_host_header_decision(clean: bool) -> dict:
+    """Decide the rails_security_patterns anti-insecure_host_header decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: wildcard config.hosts accepting any Host header"}
+    return {"clean": False, "reason": "anti-pattern present: wildcard config.hosts accepting any Host header"}
+def rails_security_patterns_anti_unvalidated_uploads_decision(clean: bool) -> dict:
+    """Decide the rails_security_patterns anti-unvalidated_uploads decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: file uploads without content/type validation"}
+    return {"clean": False, "reason": "anti-pattern present: file uploads without content/type validation"}
+def rails_security_patterns_anti_debug_in_production_decision(clean: bool) -> dict:
+    """Decide the rails_security_patterns anti-debug_in_production decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: debug mode enabled in a production config"}
+    return {"clean": False, "reason": "anti-pattern present: debug mode enabled in a production config"}
 
 
 @dataclass(frozen=True)

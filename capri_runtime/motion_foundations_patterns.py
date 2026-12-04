@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MotionFoundationsReview", "review_motion_foundations_code",
     "format_review",
-]
+"motion_foundations_patterns_motion_tokens_decision", "motion_foundations_patterns_spring_presets_decision", "motion_foundations_patterns_performance_rules_decision", "motion_foundations_patterns_accessibility_decision", "motion_foundations_patterns_ssr_safety_decision", "motion_foundations_patterns_animation_gates_decision", "motion_foundations_patterns_anti_framer_motion_import_decision", "motion_foundations_patterns_anti_initial_mismatch_decision", "motion_foundations_patterns_anti_animating_layout_decision", "motion_foundations_patterns_anti_hardcoded_durations_decision", "motion_foundations_patterns_anti_inline_springs_decision", "motion_foundations_patterns_anti_missing_use_client_decision", "motion_foundations_patterns_anti_window_at_module_level_decision", ]
 
 AREA_TOKENS = "motion_tokens"
 AREA_SPRINGS = "spring_presets"
@@ -142,6 +142,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def motion_foundations_patterns_motion_tokens_decision(ok: bool) -> dict:
+    """Decide the motion_tokens decision.
+
+    Grounded in the motion_foundations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"motion_tokens": bool, "reason": str}``.
+    """
+    if ok:
+        return {"motion_tokens": True, "reason": "Define all duration/easing/distance/scale values in motionTokens"}
+    return {"motion_tokens": False, "reason": "the motion_tokens idiom is not satisfied"}
+def motion_foundations_patterns_spring_presets_decision(ok: bool) -> dict:
+    """Decide the spring_presets decision.
+
+    Grounded in the motion_foundations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"spring_presets": bool, "reason": str}``.
+    """
+    if ok:
+        return {"spring_presets": True, "reason": "Define all spring configs in the shared springs map"}
+    return {"spring_presets": False, "reason": "the spring_presets idiom is not satisfied"}
+def motion_foundations_patterns_performance_rules_decision(ok: bool) -> dict:
+    """Decide the performance_rules decision.
+
+    Grounded in the motion_foundations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance_rules": True, "reason": "Responsiveness outranks smoothness; 60fps must not cause input delay"}
+    return {"performance_rules": False, "reason": "the performance_rules idiom is not satisfied"}
+def motion_foundations_patterns_accessibility_decision(ok: bool) -> dict:
+    """Decide the accessibility decision.
+
+    Grounded in the motion_foundations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"accessibility": bool, "reason": str}``.
+    """
+    if ok:
+        return {"accessibility": True, "reason": "Reduced motion overrides everything; opacity-only fades at <=0.2s"}
+    return {"accessibility": False, "reason": "the accessibility idiom is not satisfied"}
+def motion_foundations_patterns_ssr_safety_decision(ok: bool) -> dict:
+    """Decide the ssr_safety decision.
+
+    Grounded in the motion_foundations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ssr_safety": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ssr_safety": True, "reason": "Match initial props to server output; guard window/navigator"}
+    return {"ssr_safety": False, "reason": "the ssr_safety idiom is not satisfied"}
+def motion_foundations_patterns_animation_gates_decision(ok: bool) -> dict:
+    """Decide the animation_gates decision.
+
+    Grounded in the motion_foundations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"animation_gates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"animation_gates": True, "reason": "Gate animation with shouldAnimate() and disable when non-essential"}
+    return {"animation_gates": False, "reason": "the animation_gates idiom is not satisfied"}
+def motion_foundations_patterns_anti_framer_motion_import_decision(clean: bool) -> dict:
+    """Decide the motion_foundations_patterns anti-framer_motion_import decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: import from framer-motion instead of motion/react"}
+    return {"clean": False, "reason": "anti-pattern present: import from framer-motion instead of motion/react"}
+def motion_foundations_patterns_anti_initial_mismatch_decision(clean: bool) -> dict:
+    """Decide the motion_foundations_patterns anti-initial_mismatch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: initial prop does not match server-rendered output"}
+    return {"clean": False, "reason": "anti-pattern present: initial prop does not match server-rendered output"}
+def motion_foundations_patterns_anti_animating_layout_decision(clean: bool) -> dict:
+    """Decide the motion_foundations_patterns anti-animating_layout decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: layout properties animated instead of transform/opacity"}
+    return {"clean": False, "reason": "anti-pattern present: layout properties animated instead of transform/opacity"}
+def motion_foundations_patterns_anti_hardcoded_durations_decision(clean: bool) -> dict:
+    """Decide the motion_foundations_patterns anti-hardcoded_durations decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded duration/easing instead of motionTokens"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded duration/easing instead of motionTokens"}
+def motion_foundations_patterns_anti_inline_springs_decision(clean: bool) -> dict:
+    """Decide the motion_foundations_patterns anti-inline_springs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: inline stiffness/damping instead of the springs map"}
+    return {"clean": False, "reason": "anti-pattern present: inline stiffness/damping instead of the springs map"}
+def motion_foundations_patterns_anti_missing_use_client_decision(clean: bool) -> dict:
+    """Decide the motion_foundations_patterns anti-missing_use_client decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: motion/react import without a 'use client' directive"}
+    return {"clean": False, "reason": "anti-pattern present: motion/react import without a 'use client' directive"}
+def motion_foundations_patterns_anti_window_at_module_level_decision(clean: bool) -> dict:
+    """Decide the motion_foundations_patterns anti-window_at_module_level decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: window/navigator read at module level without a guard"}
+    return {"clean": False, "reason": "anti-pattern present: window/navigator read at module level without a guard"}
 
 
 @dataclass(frozen=True)

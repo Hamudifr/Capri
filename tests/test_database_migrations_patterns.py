@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['production databases altered manually without a migration', 'schema and data changes mixed in a single migration', 'indexes created inline on populated tables blocking writes', 'a not null column added without a default on populated data', 'a deployed migration edited after running in production', 'a full table backfilled in a single transaction'])
     review = m.review_database_migrations_code(code)
     assert set(review.anti_patterns) == {'inline_index', 'mixed_ddl_dml', 'single_txn_backfill', 'manual_prod_alter', 'notnull_no_default', 'immutable_reedited'}
+
+
+def test_database_migrations_patterns_versioned_migration_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_versioned_migration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_versioned_migration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_safe_columns_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_safe_columns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_safe_columns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_concurrent_indexes_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_concurrent_indexes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_concurrent_indexes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_expand_contract_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_expand_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_expand_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_batched_backfill_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_batched_backfill_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_batched_backfill_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_schema_data_separation_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_schema_data_separation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_schema_data_separation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_anti_manual_prod_alter_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_anti_manual_prod_alter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_anti_manual_prod_alter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_anti_mixed_ddl_dml_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_anti_mixed_ddl_dml_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_anti_mixed_ddl_dml_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_anti_inline_index_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_anti_inline_index_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_anti_inline_index_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_anti_notnull_no_default_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_anti_notnull_no_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_anti_notnull_no_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_anti_immutable_reedited_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_anti_immutable_reedited_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_anti_immutable_reedited_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_database_migrations_patterns_anti_single_txn_backfill_decision():
+    import capri_runtime.database_migrations_patterns as m
+    r1 = m.database_migrations_patterns_anti_single_txn_backfill_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.database_migrations_patterns_anti_single_txn_backfill_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

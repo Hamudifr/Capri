@@ -195,3 +195,115 @@ class TestFormatReview:
         review = K8sReview(area=AREA_RBAC, anti_patterns=(), idiom="least-privilege RBAC")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_kubernetes_patterns_workloads_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_workloads_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_workloads_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_probes_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_probes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_probes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_resource_management_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_resource_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_resource_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_rbac_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_rbac_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_rbac_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_config_secrets_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_config_secrets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_config_secrets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_autoscaling_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_autoscaling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_autoscaling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_debugging_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_debugging_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_debugging_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_anti_latest_tag_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_anti_latest_tag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_anti_latest_tag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_anti_running_as_root_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_anti_running_as_root_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_anti_running_as_root_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_anti_no_resource_limits_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_anti_no_resource_limits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_anti_no_resource_limits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_anti_plaintext_secrets_configmap_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_anti_plaintext_secrets_configmap_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_anti_plaintext_secrets_configmap_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_anti_cluster_admin_app_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_anti_cluster_admin_app_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_anti_cluster_admin_app_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_anti_pdb_min_available_zero_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_anti_pdb_min_available_zero_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_anti_pdb_min_available_zero_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_anti_job_restart_always_decision():
+    import capri_runtime.kubernetes_patterns as m
+    r1 = m.kubernetes_patterns_anti_job_restart_always_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_anti_job_restart_always_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

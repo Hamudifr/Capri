@@ -27,7 +27,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HomelabNetworkSetupReview", "review_homelab_network_setup_code", "format_review",
-]
+"homelab_network_setup_patterns_device_roles_decision", "homelab_network_setup_patterns_ip_plan_decision", "homelab_network_setup_patterns_dhcp_dns_decision", "homelab_network_setup_patterns_cabling_wifi_decision", "homelab_network_setup_patterns_vlan_ready_decision", "homelab_network_setup_patterns_troubleshooting_decision", "homelab_network_setup_patterns_anti_double_nat_decision", "homelab_network_setup_patterns_anti_default_subnet_vpn_decision", "homelab_network_setup_patterns_anti_dynamic_service_hosts_decision", "homelab_network_setup_patterns_anti_consumer_router_ap_decision", "homelab_network_setup_patterns_anti_flat_network_decision", "homelab_network_setup_patterns_area_classify_decision", ]
 
 AREA_ROLES = "device_roles"
 AREA_IPPLAN = "ip_plan"
@@ -127,6 +127,163 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def homelab_network_setup_patterns_device_roles_decision(ok: bool) -> dict:
+    """Decide the device_roles decision.
+
+    Grounded in the homelab_network_setup_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"device_roles": bool, "reason": str}``.
+    """
+    if ok:
+        return {"device_roles": True, "reason": "Separate device roles before choosing gateway and switch"}
+    return {"device_roles": False, "reason": "the device_roles idiom is not satisfied"}
+def homelab_network_setup_patterns_ip_plan_decision(ok: bool) -> dict:
+    """Decide the ip_plan decision.
+
+    Grounded in the homelab_network_setup_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ip_plan": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ip_plan": True, "reason": "Design non-overlapping IP ranges that avoid VPN conflicts"}
+    return {"ip_plan": False, "reason": "the ip_plan idiom is not satisfied"}
+def homelab_network_setup_patterns_dhcp_dns_decision(ok: bool) -> dict:
+    """Decide the dhcp_dns decision.
+
+    Grounded in the homelab_network_setup_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dhcp_dns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dhcp_dns": True, "reason": "Reserve addresses for services and use home.arpa for local names"}
+    return {"dhcp_dns": False, "reason": "the dhcp_dns idiom is not satisfied"}
+def homelab_network_setup_patterns_cabling_wifi_decision(ok: bool) -> dict:
+    """Decide the cabling_wifi decision.
+
+    Grounded in the homelab_network_setup_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cabling_wifi": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cabling_wifi": True, "reason": "Prefer wired AP backhaul and label every cable end"}
+    return {"cabling_wifi": False, "reason": "the cabling_wifi idiom is not satisfied"}
+def homelab_network_setup_patterns_vlan_ready_decision(ok: bool) -> dict:
+    """Decide the vlan_ready decision.
+
+    Grounded in the homelab_network_setup_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"vlan_ready": bool, "reason": str}``.
+    """
+    if ok:
+        return {"vlan_ready": True, "reason": "Prepare for future VLANs without enabling segmentation immediately"}
+    return {"vlan_ready": False, "reason": "the vlan_ready idiom is not satisfied"}
+def homelab_network_setup_patterns_troubleshooting_decision(ok: bool) -> dict:
+    """Decide the troubleshooting decision.
+
+    Grounded in the homelab_network_setup_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"troubleshooting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"troubleshooting": True, "reason": "Diagnose double NAT, Wi-Fi, and address changes systematically"}
+    return {"troubleshooting": False, "reason": "the troubleshooting idiom is not satisfied"}
+def homelab_network_setup_patterns_anti_double_nat_decision(clean: bool) -> dict:
+    """Decide the homelab_network_setup_patterns anti-double_nat decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Double NAT without a reason or documentation"}
+    return {"clean": False, "reason": "anti-pattern present: Double NAT without a reason or documentation"}
+def homelab_network_setup_patterns_anti_default_subnet_vpn_decision(clean: bool) -> dict:
+    """Decide the homelab_network_setup_patterns anti-default_subnet_vpn decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using 192.168.1.0/24 when VPN access is planned"}
+    return {"clean": False, "reason": "anti-pattern present: Using 192.168.1.0/24 when VPN access is planned"}
+def homelab_network_setup_patterns_anti_dynamic_service_hosts_decision(clean: bool) -> dict:
+    """Decide the homelab_network_setup_patterns anti-dynamic_service_hosts decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dynamic addresses for NAS, Pi-hole, or other service hosts"}
+    return {"clean": False, "reason": "anti-pattern present: Dynamic addresses for NAS, Pi-hole, or other service hosts"}
+def homelab_network_setup_patterns_anti_consumer_router_ap_decision(clean: bool) -> dict:
+    """Decide the homelab_network_setup_patterns anti-consumer_router_ap decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Consumer routers repurposed as APs while their DHCP servers are still enabled"}
+    return {"clean": False, "reason": "anti-pattern present: Consumer routers repurposed as APs while their DHCP servers are still enabled"}
+def homelab_network_setup_patterns_anti_flat_network_decision(clean: bool) -> dict:
+    """Decide the homelab_network_setup_patterns anti-flat_network decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Flat networks with cameras, smart plugs, laptops, and servers sharing one trust boundary"}
+    return {"clean": False, "reason": "anti-pattern present: Flat networks with cameras, smart plugs, laptops, and servers sharing one trust boundary"}
+def homelab_network_setup_patterns_area_classify_decision(concern: str) -> dict:
+    """Decide the homelab_network_setup_patterns area_classify decision.
+
+    Args:
+        concern: input to the area_classify machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    area = classify_pattern_area(concern)
+    return {"area": area, "reason": f"classified into {area}"}
 
 
 @dataclass(frozen=True)

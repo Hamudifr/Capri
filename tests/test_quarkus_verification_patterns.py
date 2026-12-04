@@ -96,3 +96,115 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_quarkus_verification_patterns_build_check_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_build_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_build_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_static_analysis_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_static_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_static_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_coverage_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_coverage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_coverage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_dependency_security_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_dependency_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_dependency_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_native_image_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_native_image_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_native_image_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_health_checks_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_health_checks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_health_checks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_deploy_config_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_deploy_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_deploy_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_anti_debug_in_native_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_anti_debug_in_native_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_anti_debug_in_native_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_anti_missing_static_analysis_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_anti_missing_static_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_anti_missing_static_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_anti_coverage_below_target_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_anti_coverage_below_target_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_anti_coverage_below_target_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_anti_vulnerable_dependencies_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_anti_vulnerable_dependencies_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_anti_vulnerable_dependencies_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_anti_unverified_health_checks_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_anti_unverified_health_checks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_anti_unverified_health_checks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_anti_missing_prod_config_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_anti_missing_prod_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_anti_missing_prod_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_quarkus_verification_patterns_anti_native_build_failure_decision():
+    import capri_runtime.quarkus_verification_patterns as m
+    r1 = m.quarkus_verification_patterns_anti_native_build_failure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.quarkus_verification_patterns_anti_native_build_failure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PromptOptimizerReview", "review_prompt_optimizer_code", "format_review",
-]
+"prompt_optimizer_patterns_analyze_decision", "prompt_optimizer_patterns_constraints_check_decision", "prompt_optimizer_patterns_techniques_decision", "prompt_optimizer_patterns_draft_and_score_decision", "prompt_optimizer_patterns_validate_regression_decision", "prompt_optimizer_patterns_report_output_decision", "prompt_optimizer_patterns_anti_skip_analyze_decision", "prompt_optimizer_patterns_anti_auto_apply_destructive_decision", "prompt_optimizer_patterns_anti_constraint_dropped_decision", "prompt_optimizer_patterns_anti_no_scoring_decision", "prompt_optimizer_patterns_anti_no_regression_check_decision", "prompt_optimizer_patterns_anti_one_shot_only_decision", ]
 
 AREA_ANALYZE = "analyze"
 AREA_CONSTRAINTS = "constraints_check"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def prompt_optimizer_patterns_analyze_decision(ok: bool) -> dict:
+    """Decide the analyze decision.
+
+    Grounded in the prompt_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"analyze": bool, "reason": str}``.
+    """
+    if ok:
+        return {"analyze": True, "reason": "Analyze structure, tone, clarity, examples, and ambiguity first"}
+    return {"analyze": False, "reason": "the analyze idiom is not satisfied"}
+def prompt_optimizer_patterns_constraints_check_decision(ok: bool) -> dict:
+    """Decide the constraints_check decision.
+
+    Grounded in the prompt_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"constraints_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"constraints_check": True, "reason": "Check language, length, format, and audience constraints"}
+    return {"constraints_check": False, "reason": "the constraints_check idiom is not satisfied"}
+def prompt_optimizer_patterns_techniques_decision(ok: bool) -> dict:
+    """Decide the techniques decision.
+
+    Grounded in the prompt_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"techniques": bool, "reason": str}``.
+    """
+    if ok:
+        return {"techniques": True, "reason": "Apply only the selected optimization techniques"}
+    return {"techniques": False, "reason": "the techniques idiom is not satisfied"}
+def prompt_optimizer_patterns_draft_and_score_decision(ok: bool) -> dict:
+    """Decide the draft_and_score decision.
+
+    Grounded in the prompt_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"draft_and_score": bool, "reason": str}``.
+    """
+    if ok:
+        return {"draft_and_score": True, "reason": "Draft an optimized version and score it"}
+    return {"draft_and_score": False, "reason": "the draft_and_score idiom is not satisfied"}
+def prompt_optimizer_patterns_validate_regression_decision(ok: bool) -> dict:
+    """Decide the validate_regression decision.
+
+    Grounded in the prompt_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"validate_regression": bool, "reason": str}``.
+    """
+    if ok:
+        return {"validate_regression": True, "reason": "Validate against dropped instructions before reporting"}
+    return {"validate_regression": False, "reason": "the validate_regression idiom is not satisfied"}
+def prompt_optimizer_patterns_report_output_decision(ok: bool) -> dict:
+    """Decide the report_output decision.
+
+    Grounded in the prompt_optimizer_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"report_output": bool, "reason": str}``.
+    """
+    if ok:
+        return {"report_output": True, "reason": "Output an advisory report, never an automatic destructive edit"}
+    return {"report_output": False, "reason": "the report_output idiom is not satisfied"}
+def prompt_optimizer_patterns_anti_skip_analyze_decision(clean: bool) -> dict:
+    """Decide the prompt_optimizer_patterns anti-skip_analyze decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Optimizing without the analyze phase"}
+    return {"clean": False, "reason": "anti-pattern present: Optimizing without the analyze phase"}
+def prompt_optimizer_patterns_anti_auto_apply_destructive_decision(clean: bool) -> dict:
+    """Decide the prompt_optimizer_patterns anti-auto_apply_destructive decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Applying destructive changes automatically"}
+    return {"clean": False, "reason": "anti-pattern present: Applying destructive changes automatically"}
+def prompt_optimizer_patterns_anti_constraint_dropped_decision(clean: bool) -> dict:
+    """Decide the prompt_optimizer_patterns anti-constraint_dropped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dropping a constraint during optimization"}
+    return {"clean": False, "reason": "anti-pattern present: Dropping a constraint during optimization"}
+def prompt_optimizer_patterns_anti_no_scoring_decision(clean: bool) -> dict:
+    """Decide the prompt_optimizer_patterns anti-no_scoring decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Producing an optimized draft without scoring"}
+    return {"clean": False, "reason": "anti-pattern present: Producing an optimized draft without scoring"}
+def prompt_optimizer_patterns_anti_no_regression_check_decision(clean: bool) -> dict:
+    """Decide the prompt_optimizer_patterns anti-no_regression_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the regression validation"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the regression validation"}
+def prompt_optimizer_patterns_anti_one_shot_only_decision(clean: bool) -> dict:
+    """Decide the prompt_optimizer_patterns anti-one_shot_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Optimizing in one shot without iteration"}
+    return {"clean": False, "reason": "anti-pattern present: Optimizing in one shot without iteration"}
 
 
 @dataclass(frozen=True)

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DeliveryGateReview", "review_delivery_gate_code", "format_review",
-]
+"delivery_gate_patterns_rationalization_check_decision", "delivery_gate_patterns_learning_freshness_decision", "delivery_gate_patterns_disk_space_check_decision", "delivery_gate_patterns_stop_bound_decision", "delivery_gate_patterns_growth_log_decision", "delivery_gate_patterns_deterministic_gate_decision", "delivery_gate_patterns_anti_rationalization_block_decision", "delivery_gate_patterns_anti_stale_libs_ignored_decision", "delivery_gate_patterns_anti_disk_check_skipped_decision", "delivery_gate_patterns_anti_no_stop_bound_decision", "delivery_gate_patterns_anti_growth_log_skipped_decision", "delivery_gate_patterns_anti_inference_in_gate_decision", ]
 
 AREA_RATIONALIZE = "rationalization_check"
 AREA_LEARNING = "learning_freshness"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def delivery_gate_patterns_rationalization_check_decision(ok: bool) -> dict:
+    """Decide the rationalization_check decision.
+
+    Grounded in the delivery_gate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rationalization_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rationalization_check": True, "reason": "Check rationalization patterns in the transcript tail"}
+    return {"rationalization_check": False, "reason": "the rationalization_check idiom is not satisfied"}
+def delivery_gate_patterns_learning_freshness_decision(ok: bool) -> dict:
+    """Decide the learning_freshness decision.
+
+    Grounded in the delivery_gate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"learning_freshness": bool, "reason": str}``.
+    """
+    if ok:
+        return {"learning_freshness": True, "reason": "Verify learning library freshness on complex tasks"}
+    return {"learning_freshness": False, "reason": "the learning_freshness idiom is not satisfied"}
+def delivery_gate_patterns_disk_space_check_decision(ok: bool) -> dict:
+    """Decide the disk_space_check decision.
+
+    Grounded in the delivery_gate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"disk_space_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"disk_space_check": True, "reason": "Check disk space on every stop hook run"}
+    return {"disk_space_check": False, "reason": "the disk_space_check idiom is not satisfied"}
+def delivery_gate_patterns_stop_bound_decision(ok: bool) -> dict:
+    """Decide the stop_bound decision.
+
+    Grounded in the delivery_gate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"stop_bound": bool, "reason": str}``.
+    """
+    if ok:
+        return {"stop_bound": True, "reason": "Bound the hook to block a stop at most once"}
+    return {"stop_bound": False, "reason": "the stop_bound idiom is not satisfied"}
+def delivery_gate_patterns_growth_log_decision(ok: bool) -> dict:
+    """Decide the growth_log decision.
+
+    Grounded in the delivery_gate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"growth_log": bool, "reason": str}``.
+    """
+    if ok:
+        return {"growth_log": True, "reason": "Require growth-log updates on complex tasks"}
+    return {"growth_log": False, "reason": "the growth_log idiom is not satisfied"}
+def delivery_gate_patterns_deterministic_gate_decision(ok: bool) -> dict:
+    """Decide the deterministic_gate decision.
+
+    Grounded in the delivery_gate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"deterministic_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"deterministic_gate": True, "reason": "Keep gate checks deterministic without AI inference"}
+    return {"deterministic_gate": False, "reason": "the deterministic_gate idiom is not satisfied"}
+def delivery_gate_patterns_anti_rationalization_block_decision(clean: bool) -> dict:
+    """Decide the delivery_gate_patterns anti-rationalization_block decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treat a rationalization pattern as a blocking condition"}
+    return {"clean": False, "reason": "anti-pattern present: Treat a rationalization pattern as a blocking condition"}
+def delivery_gate_patterns_anti_stale_libs_ignored_decision(clean: bool) -> dict:
+    """Decide the delivery_gate_patterns anti-stale_libs_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignore stale learning libraries on a complex task"}
+    return {"clean": False, "reason": "anti-pattern present: Ignore stale learning libraries on a complex task"}
+def delivery_gate_patterns_anti_disk_check_skipped_decision(clean: bool) -> dict:
+    """Decide the delivery_gate_patterns anti-disk_check_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skip the disk space check on a stop hook"}
+    return {"clean": False, "reason": "anti-pattern present: Skip the disk space check on a stop hook"}
+def delivery_gate_patterns_anti_no_stop_bound_decision(clean: bool) -> dict:
+    """Decide the delivery_gate_patterns anti-no_stop_bound decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Block a stop without a bound on repeated blocks"}
+    return {"clean": False, "reason": "anti-pattern present: Block a stop without a bound on repeated blocks"}
+def delivery_gate_patterns_anti_growth_log_skipped_decision(clean: bool) -> dict:
+    """Decide the delivery_gate_patterns anti-growth_log_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skip growth-log updates while other libraries are touched"}
+    return {"clean": False, "reason": "anti-pattern present: Skip growth-log updates while other libraries are touched"}
+def delivery_gate_patterns_anti_inference_in_gate_decision(clean: bool) -> dict:
+    """Decide the delivery_gate_patterns anti-inference_in_gate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use AI inference inside the mechanical gate checks"}
+    return {"clean": False, "reason": "anti-pattern present: Use AI inference inside the mechanical gate checks"}
 
 
 @dataclass(frozen=True)

@@ -111,3 +111,115 @@ def test_format_review_with_anti_patterns():
     review = review_ralphinho_rfc_pipeline_code("stalled unit never recovered")
     text = format_review(review)
     assert "stall_ignored" in text
+
+
+def test_ralphinho_rfc_pipeline_patterns_dag_decomposition_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_dag_decomposition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_dag_decomposition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_unit_specs_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_unit_specs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_unit_specs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_quality_pipeline_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_quality_pipeline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_quality_pipeline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_merge_queue_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_merge_queue_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_merge_queue_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_rebase_branches_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_rebase_branches_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_rebase_branches_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_stall_recovery_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_stall_recovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_stall_recovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_final_verification_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_final_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_final_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_anti_merged_bad_deps_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_anti_merged_bad_deps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_anti_merged_bad_deps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_anti_stale_branch_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_anti_stale_branch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_anti_stale_branch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_anti_skipped_integration_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_anti_skipped_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_anti_skipped_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_anti_no_acceptance_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_anti_no_acceptance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_anti_no_acceptance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_anti_no_rollback_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_anti_no_rollback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_anti_no_rollback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_anti_stall_ignored_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_anti_stall_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_anti_stall_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ralphinho_rfc_pipeline_patterns_anti_no_final_verify_decision():
+    import capri_runtime.ralphinho_rfc_pipeline_patterns as m
+    r1 = m.ralphinho_rfc_pipeline_patterns_anti_no_final_verify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ralphinho_rfc_pipeline_patterns_anti_no_final_verify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

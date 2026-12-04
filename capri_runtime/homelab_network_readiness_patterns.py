@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HomelabNetworkReadinessReview", "review_homelab_network_readiness_code", "format_review",
-]
+"homelab_network_readiness_patterns_inventory_decision", "homelab_network_readiness_patterns_vlan_trust_zones_decision", "homelab_network_readiness_patterns_dns_filtering_decision", "homelab_network_readiness_patterns_remote_access_decision", "homelab_network_readiness_patterns_change_sequence_decision", "homelab_network_readiness_patterns_review_checklist_decision", "homelab_network_readiness_patterns_anti_segment_before_mapping_decision", "homelab_network_readiness_patterns_anti_admin_off_mgmt_decision", "homelab_network_readiness_patterns_anti_dhcp_pihole_before_fallback_decision", "homelab_network_readiness_patterns_anti_mgmt_to_internet_decision", "homelab_network_readiness_patterns_anti_vpn_full_lan_decision", "homelab_network_readiness_patterns_anti_allow_all_firewall_decision", "homelab_network_readiness_patterns_anti_copy_vendor_commands_decision", ]
 
 AREA_INVENTORY = "inventory"
 AREA_VLAN = "vlan_trust_zones"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def homelab_network_readiness_patterns_inventory_decision(ok: bool) -> dict:
+    """Decide the inventory decision.
+
+    Grounded in the homelab_network_readiness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"inventory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"inventory": True, "reason": "Collect the full inventory before giving implementation steps"}
+    return {"inventory": False, "reason": "the inventory idiom is not satisfied"}
+def homelab_network_readiness_patterns_vlan_trust_zones_decision(ok: bool) -> dict:
+    """Decide the vlan_trust_zones decision.
+
+    Grounded in the homelab_network_readiness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"vlan_trust_zones": bool, "reason": str}``.
+    """
+    if ok:
+        return {"vlan_trust_zones": True, "reason": "Plan VLANs and trust zones by intent before vendor syntax"}
+    return {"vlan_trust_zones": False, "reason": "the vlan_trust_zones idiom is not satisfied"}
+def homelab_network_readiness_patterns_dns_filtering_decision(ok: bool) -> dict:
+    """Decide the dns_filtering decision.
+
+    Grounded in the homelab_network_readiness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dns_filtering": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dns_filtering": True, "reason": "Introduce the resolver as a dependency, not a single point of failure"}
+    return {"dns_filtering": False, "reason": "the dns_filtering idiom is not satisfied"}
+def homelab_network_readiness_patterns_remote_access_decision(ok: bool) -> dict:
+    """Decide the remote_access decision.
+
+    Grounded in the homelab_network_readiness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"remote_access": bool, "reason": str}``.
+    """
+    if ok:
+        return {"remote_access": True, "reason": "Decide VPN reach before generating keys or opening ports"}
+    return {"remote_access": False, "reason": "the remote_access idiom is not satisfied"}
+def homelab_network_readiness_patterns_change_sequence_decision(ok: bool) -> dict:
+    """Decide the change_sequence decision.
+
+    Grounded in the homelab_network_readiness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"change_sequence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"change_sequence": True, "reason": "Prefer small, reversible changes with a documented rollback"}
+    return {"change_sequence": False, "reason": "the change_sequence idiom is not satisfied"}
+def homelab_network_readiness_patterns_review_checklist_decision(ok: bool) -> dict:
+    """Decide the review_checklist decision.
+
+    Grounded in the homelab_network_readiness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"review_checklist": bool, "reason": str}``.
+    """
+    if ok:
+        return {"review_checklist": True, "reason": "Verify trust boundaries, mgmt isolation, and rollback before declaring done"}
+    return {"review_checklist": False, "reason": "the review_checklist idiom is not satisfied"}
+def homelab_network_readiness_patterns_anti_segment_before_mapping_decision(clean: bool) -> dict:
+    """Decide the homelab_network_readiness_patterns anti-segment_before_mapping decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Segmenting networks before knowing which ports and SSIDs carry which VLANs"}
+    return {"clean": False, "reason": "anti-pattern present: Segmenting networks before knowing which ports and SSIDs carry which VLANs"}
+def homelab_network_readiness_patterns_anti_admin_off_mgmt_decision(clean: bool) -> dict:
+    """Decide the homelab_network_readiness_patterns anti-admin_off_mgmt decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Moving the admin workstation off the only reachable management network"}
+    return {"clean": False, "reason": "anti-pattern present: Moving the admin workstation off the only reachable management network"}
+def homelab_network_readiness_patterns_anti_dhcp_pihole_before_fallback_decision(clean: bool) -> dict:
+    """Decide the homelab_network_readiness_patterns anti-dhcp_pihole_before_fallback decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pointing all DHCP scopes at Pi-hole before testing fallback DNS"}
+    return {"clean": False, "reason": "anti-pattern present: Pointing all DHCP scopes at Pi-hole before testing fallback DNS"}
+def homelab_network_readiness_patterns_anti_mgmt_to_internet_decision(clean: bool) -> dict:
+    """Decide the homelab_network_readiness_patterns anti-mgmt_to_internet decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Publishing NAS, DNS, router, or hypervisor management directly to the internet"}
+    return {"clean": False, "reason": "anti-pattern present: Publishing NAS, DNS, router, or hypervisor management directly to the internet"}
+def homelab_network_readiness_patterns_anti_vpn_full_lan_decision(clean: bool) -> dict:
+    """Decide the homelab_network_readiness_patterns anti-vpn_full_lan decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treating VPN access as equivalent to full trusted-LAN access"}
+    return {"clean": False, "reason": "anti-pattern present: Treating VPN access as equivalent to full trusted-LAN access"}
+def homelab_network_readiness_patterns_anti_allow_all_firewall_decision(clean: bool) -> dict:
+    """Decide the homelab_network_readiness_patterns anti-allow_all_firewall decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Adding allow-all firewall rules temporarily and forgetting to remove them"}
+    return {"clean": False, "reason": "anti-pattern present: Adding allow-all firewall rules temporarily and forgetting to remove them"}
+def homelab_network_readiness_patterns_anti_copy_vendor_commands_decision(clean: bool) -> dict:
+    """Decide the homelab_network_readiness_patterns anti-copy_vendor_commands decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Copying commands from another vendor or firmware version without checking syntax"}
+    return {"clean": False, "reason": "anti-pattern present: Copying commands from another vendor or firmware version without checking syntax"}
 
 
 @dataclass(frozen=True)

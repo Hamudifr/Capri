@@ -211,3 +211,115 @@ class TestFormatReview:
         review = JpaReview(area=AREA_POOLING, anti_patterns=(), idiom="size the HikariCP pool")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_jpa_patterns_entity_design_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_entity_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_entity_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_relationships_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_relationships_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_relationships_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_repository_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_repository_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_repository_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_transactions_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_transactions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_transactions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_pagination_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_pagination_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_pagination_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_indexing_performance_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_indexing_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_indexing_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_pooling_caching_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_pooling_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_pooling_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_anti_eager_collection_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_anti_eager_collection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_anti_eager_collection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_anti_n_plus_one_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_anti_n_plus_one_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_anti_n_plus_one_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_anti_select_star_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_anti_select_star_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_anti_select_star_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_anti_missing_transactional_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_anti_missing_transactional_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_anti_missing_transactional_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_anti_missing_readonly_read_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_anti_missing_readonly_read_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_anti_missing_readonly_read_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_anti_auto_ddl_production_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_anti_auto_ddl_production_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_anti_auto_ddl_production_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jpa_patterns_anti_missing_index_decision():
+    import capri_runtime.jpa_patterns as m
+    r1 = m.jpa_patterns_anti_missing_index_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jpa_patterns_anti_missing_index_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

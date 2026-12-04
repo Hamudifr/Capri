@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ErrorHandlingReview", "review_error_handling_code", "format_review",
-]
+"error_handling_patterns_typed_errors_decision", "error_handling_patterns_error_boundaries_decision", "error_handling_patterns_retry_logic_decision", "error_handling_patterns_circuit_breakers_decision", "error_handling_patterns_user_messages_decision", "error_handling_patterns_error_contracts_decision", "error_handling_patterns_anti_swallow_errors_decision", "error_handling_patterns_anti_string_errors_decision", "error_handling_patterns_anti_unbounded_retry_decision", "error_handling_patterns_anti_user_leak_decision", "error_handling_patterns_anti_missing_error_contract_decision", "error_handling_patterns_anti_cascade_failure_decision", ]
 
 AREA_TYPED = "typed_errors"
 AREA_BOUNDARY = "error_boundaries"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def error_handling_patterns_typed_errors_decision(ok: bool) -> dict:
+    """Decide the typed_errors decision.
+
+    Grounded in the error_handling_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"typed_errors": bool, "reason": str}``.
+    """
+    if ok:
+        return {"typed_errors": True, "reason": "Define typed error hierarchies with codes and status"}
+    return {"typed_errors": False, "reason": "the typed_errors idiom is not satisfied"}
+def error_handling_patterns_error_boundaries_decision(ok: bool) -> dict:
+    """Decide the error_boundaries decision.
+
+    Grounded in the error_handling_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_boundaries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_boundaries": True, "reason": "Fail fast and loudly at the boundary where errors occur"}
+    return {"error_boundaries": False, "reason": "the error_boundaries idiom is not satisfied"}
+def error_handling_patterns_retry_logic_decision(ok: bool) -> dict:
+    """Decide the retry_logic decision.
+
+    Grounded in the error_handling_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"retry_logic": bool, "reason": str}``.
+    """
+    if ok:
+        return {"retry_logic": True, "reason": "Retry with bounds and exponential backoff"}
+    return {"retry_logic": False, "reason": "the retry_logic idiom is not satisfied"}
+def error_handling_patterns_circuit_breakers_decision(ok: bool) -> dict:
+    """Decide the circuit_breakers decision.
+
+    Grounded in the error_handling_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"circuit_breakers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"circuit_breakers": True, "reason": "Use circuit breakers for unreliable external dependencies"}
+    return {"circuit_breakers": False, "reason": "the circuit_breakers idiom is not satisfied"}
+def error_handling_patterns_user_messages_decision(ok: bool) -> dict:
+    """Decide the user_messages decision.
+
+    Grounded in the error_handling_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"user_messages": bool, "reason": str}``.
+    """
+    if ok:
+        return {"user_messages": True, "reason": "Show friendly text to users and log full context server-side"}
+    return {"user_messages": False, "reason": "the user_messages idiom is not satisfied"}
+def error_handling_patterns_error_contracts_decision(ok: bool) -> dict:
+    """Decide the error_contracts decision.
+
+    Grounded in the error_handling_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_contracts": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_contracts": True, "reason": "Document every error code a client may receive"}
+    return {"error_contracts": False, "reason": "the error_contracts idiom is not satisfied"}
+def error_handling_patterns_anti_swallow_errors_decision(clean: bool) -> dict:
+    """Decide the error_handling_patterns anti-swallow_errors decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Catch blocks that silently swallow errors"}
+    return {"clean": False, "reason": "anti-pattern present: Catch blocks that silently swallow errors"}
+def error_handling_patterns_anti_string_errors_decision(clean: bool) -> dict:
+    """Decide the error_handling_patterns anti-string_errors decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: String messages instead of typed errors"}
+    return {"clean": False, "reason": "anti-pattern present: String messages instead of typed errors"}
+def error_handling_patterns_anti_unbounded_retry_decision(clean: bool) -> dict:
+    """Decide the error_handling_patterns anti-unbounded_retry decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Retry without bounds or backoff"}
+    return {"clean": False, "reason": "anti-pattern present: Retry without bounds or backoff"}
+def error_handling_patterns_anti_user_leak_decision(clean: bool) -> dict:
+    """Decide the error_handling_patterns anti-user_leak decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Expose developer error details to users"}
+    return {"clean": False, "reason": "anti-pattern present: Expose developer error details to users"}
+def error_handling_patterns_anti_missing_error_contract_decision(clean: bool) -> dict:
+    """Decide the error_handling_patterns anti-missing_error_contract decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Undocumented error codes"}
+    return {"clean": False, "reason": "anti-pattern present: Undocumented error codes"}
+def error_handling_patterns_anti_cascade_failure_decision(clean: bool) -> dict:
+    """Decide the error_handling_patterns anti-cascade_failure decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Errors propagating without boundary handling"}
+    return {"clean": False, "reason": "anti-pattern present: Errors propagating without boundary handling"}
 
 
 @dataclass(frozen=True)

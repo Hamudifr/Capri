@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['jira updates batched all at once at the end instead of as you go', 'overly verbose comments on jira tickets', 'content copied into jira instead of linked to external resources', 'input needed from others without using @mentions', 'linked issues not checked before starting work', 'code written with vague acceptance criteria without clarification'])
     review = m.review_jira_integration_code(code)
     assert set(review.anti_patterns) == {'verbose_comments', 'vague_ac_code', 'batch_update', 'skip_linked', 'no_mention', 'copy_instead_link'}
+
+
+def test_jira_integration_patterns_ticket_retrieval_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_ticket_retrieval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_ticket_retrieval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_status_updates_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_status_updates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_status_updates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_commenting_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_commenting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_commenting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_issue_transitions_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_issue_transitions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_issue_transitions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_linking_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_linking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_linking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_scope_clarification_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_scope_clarification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_scope_clarification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_anti_batch_update_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_anti_batch_update_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_anti_batch_update_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_anti_verbose_comments_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_anti_verbose_comments_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_anti_verbose_comments_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_anti_copy_instead_link_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_anti_copy_instead_link_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_anti_copy_instead_link_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_anti_no_mention_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_anti_no_mention_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_anti_no_mention_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_anti_skip_linked_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_anti_skip_linked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_anti_skip_linked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_jira_integration_patterns_anti_vague_ac_code_decision():
+    import capri_runtime.jira_integration_patterns as m
+    r1 = m.jira_integration_patterns_anti_vague_ac_code_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.jira_integration_patterns_anti_vague_ac_code_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

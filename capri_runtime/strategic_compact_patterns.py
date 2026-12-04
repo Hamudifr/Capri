@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "StrategicCompactReview", "review_strategic_compact_code", "format_review",
-]
+"strategic_compact_patterns_compaction_timing_decision", "strategic_compact_patterns_trigger_signals_decision", "strategic_compact_patterns_what_survives_decision", "strategic_compact_patterns_hook_setup_decision", "strategic_compact_patterns_token_optimization_decision", "strategic_compact_patterns_write_before_compact_decision", "strategic_compact_patterns_anti_mid_implementation_decision", "strategic_compact_patterns_anti_no_signal_decision", "strategic_compact_patterns_anti_assume_todo_survives_decision", "strategic_compact_patterns_anti_hook_missing_decision", "strategic_compact_patterns_anti_eager_load_decision", "strategic_compact_patterns_anti_compact_without_save_decision", ]
 
 AREA_TIMING = "compaction_timing"
 AREA_SIGNALS = "trigger_signals"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def strategic_compact_patterns_compaction_timing_decision(ok: bool) -> dict:
+    """Decide the compaction_timing decision.
+
+    Grounded in the strategic_compact_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"compaction_timing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"compaction_timing": True, "reason": "Compact after planning or debugging, never mid-implementation"}
+    return {"compaction_timing": False, "reason": "the compaction_timing idiom is not satisfied"}
+def strategic_compact_patterns_trigger_signals_decision(ok: bool) -> dict:
+    """Decide the trigger_signals decision.
+
+    Grounded in the strategic_compact_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"trigger_signals": bool, "reason": str}``.
+    """
+    if ok:
+        return {"trigger_signals": True, "reason": "Let the hook signal compacting from context size and tool-count signals"}
+    return {"trigger_signals": False, "reason": "the trigger_signals idiom is not satisfied"}
+def strategic_compact_patterns_what_survives_decision(ok: bool) -> dict:
+    """Decide the what_survives decision.
+
+    Grounded in the strategic_compact_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"what_survives": bool, "reason": str}``.
+    """
+    if ok:
+        return {"what_survives": True, "reason": "Remember that CLAUDE.md, files, memory, and git state survive compaction"}
+    return {"what_survives": False, "reason": "the what_survives idiom is not satisfied"}
+def strategic_compact_patterns_hook_setup_decision(ok: bool) -> dict:
+    """Decide the hook_setup decision.
+
+    Grounded in the strategic_compact_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hook_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hook_setup": True, "reason": "Install the PreToolUse suggest-compact.js hook to suggest compaction automatically"}
+    return {"hook_setup": False, "reason": "the hook_setup idiom is not satisfied"}
+def strategic_compact_patterns_token_optimization_decision(ok: bool) -> dict:
+    """Decide the token_optimization decision.
+
+    Grounded in the strategic_compact_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"token_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"token_optimization": True, "reason": "Reduce baseline context with trigger-table lazy loading and duplicate detection"}
+    return {"token_optimization": False, "reason": "the token_optimization idiom is not satisfied"}
+def strategic_compact_patterns_write_before_compact_decision(ok: bool) -> dict:
+    """Decide the write_before_compact decision.
+
+    Grounded in the strategic_compact_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"write_before_compact": bool, "reason": str}``.
+    """
+    if ok:
+        return {"write_before_compact": True, "reason": "Write the plan to a file before compacting so it persists"}
+    return {"write_before_compact": False, "reason": "the write_before_compact idiom is not satisfied"}
+def strategic_compact_patterns_anti_mid_implementation_decision(clean: bool) -> dict:
+    """Decide the strategic_compact_patterns anti-mid_implementation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Compacting mid-implementation"}
+    return {"clean": False, "reason": "anti-pattern present: Compacting mid-implementation"}
+def strategic_compact_patterns_anti_no_signal_decision(clean: bool) -> dict:
+    """Decide the strategic_compact_patterns anti-no_signal decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Compact suggestion with no measurable signal"}
+    return {"clean": False, "reason": "anti-pattern present: Compact suggestion with no measurable signal"}
+def strategic_compact_patterns_anti_assume_todo_survives_decision(clean: bool) -> dict:
+    """Decide the strategic_compact_patterns anti-assume_todo_survives decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Assuming the todo list survives compaction"}
+    return {"clean": False, "reason": "anti-pattern present: Assuming the todo list survives compaction"}
+def strategic_compact_patterns_anti_hook_missing_decision(clean: bool) -> dict:
+    """Decide the strategic_compact_patterns anti-hook_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Compact guidance without a hook"}
+    return {"clean": False, "reason": "anti-pattern present: Compact guidance without a hook"}
+def strategic_compact_patterns_anti_eager_load_decision(clean: bool) -> dict:
+    """Decide the strategic_compact_patterns anti-eager_load decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Loading full skill content eagerly"}
+    return {"clean": False, "reason": "anti-pattern present: Loading full skill content eagerly"}
+def strategic_compact_patterns_anti_compact_without_save_decision(clean: bool) -> dict:
+    """Decide the strategic_compact_patterns anti-compact_without_save decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Compacting without saving state"}
+    return {"clean": False, "reason": "anti-pattern present: Compacting without saving state"}
 
 
 @dataclass(frozen=True)

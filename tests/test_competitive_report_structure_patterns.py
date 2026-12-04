@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Competitive Report Structure Review" in text
     assert review.area in text
     assert "blended_total_column" in text
+
+
+def test_competitive_report_structure_patterns_executive_summary_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_executive_summary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_executive_summary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_landscape_map_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_landscape_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_landscape_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_competitor_tiers_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_competitor_tiers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_competitor_tiers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_benchmarking_matrix_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_benchmarking_matrix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_benchmarking_matrix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_whitespace_threats_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_whitespace_threats_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_whitespace_threats_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_methodology_appendix_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_methodology_appendix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_methodology_appendix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_anti_no_executive_summary_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_anti_no_executive_summary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_anti_no_executive_summary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_anti_blended_total_column_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_anti_blended_total_column_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_anti_blended_total_column_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_anti_single_map_missing_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_anti_single_map_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_anti_single_map_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_anti_balance_unchecked_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_anti_balance_unchecked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_anti_balance_unchecked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_anti_whitespace_asserted_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_anti_whitespace_asserted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_anti_whitespace_asserted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_competitive_report_structure_patterns_anti_no_methodology_decision():
+    import capri_runtime.competitive_report_structure_patterns as m
+    r1 = m.competitive_report_structure_patterns_anti_no_methodology_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.competitive_report_structure_patterns_anti_no_methodology_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

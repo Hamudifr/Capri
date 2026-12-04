@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "GitWorkflowReview", "review_git_workflow_code", "format_review",
-]
+"git_workflow_patterns_branching_strategy_decision", "git_workflow_patterns_commit_conventions_decision", "git_workflow_patterns_history_cleanup_decision", "git_workflow_patterns_merge_vs_rebase_decision", "git_workflow_patterns_conflict_resolution_decision", "git_workflow_patterns_collaborative_flow_decision", "git_workflow_patterns_anti_direct_main_decision", "git_workflow_patterns_anti_secrets_in_repo_decision", "git_workflow_patterns_anti_merge_conflict_commit_decision", "git_workflow_patterns_anti_force_push_shared_decision", "git_workflow_patterns_anti_no_pr_review_decision", "git_workflow_patterns_anti_rebase_public_decision", ]
 
 AREA_BRANCH = "branching_strategy"
 AREA_COMMITS = "commit_conventions"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def git_workflow_patterns_branching_strategy_decision(ok: bool) -> dict:
+    """Decide the branching_strategy decision.
+
+    Grounded in the git_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"branching_strategy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"branching_strategy": True, "reason": "Use feature branches with pull requests"}
+    return {"branching_strategy": False, "reason": "the branching_strategy idiom is not satisfied"}
+def git_workflow_patterns_commit_conventions_decision(ok: bool) -> dict:
+    """Decide the commit_conventions decision.
+
+    Grounded in the git_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"commit_conventions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"commit_conventions": True, "reason": "Write conventional commit messages"}
+    return {"commit_conventions": False, "reason": "the commit_conventions idiom is not satisfied"}
+def git_workflow_patterns_history_cleanup_decision(ok: bool) -> dict:
+    """Decide the history_cleanup decision.
+
+    Grounded in the git_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"history_cleanup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"history_cleanup": True, "reason": "Tidy local commits with rebase and squash before merging"}
+    return {"history_cleanup": False, "reason": "the history_cleanup idiom is not satisfied"}
+def git_workflow_patterns_merge_vs_rebase_decision(ok: bool) -> dict:
+    """Decide the merge_vs_rebase decision.
+
+    Grounded in the git_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"merge_vs_rebase": bool, "reason": str}``.
+    """
+    if ok:
+        return {"merge_vs_rebase": True, "reason": "Choose merge or rebase based on context"}
+    return {"merge_vs_rebase": False, "reason": "the merge_vs_rebase idiom is not satisfied"}
+def git_workflow_patterns_conflict_resolution_decision(ok: bool) -> dict:
+    """Decide the conflict_resolution decision.
+
+    Grounded in the git_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"conflict_resolution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"conflict_resolution": True, "reason": "Resolve conflicts locally and test before merging"}
+    return {"conflict_resolution": False, "reason": "the conflict_resolution idiom is not satisfied"}
+def git_workflow_patterns_collaborative_flow_decision(ok: bool) -> dict:
+    """Decide the collaborative_flow decision.
+
+    Grounded in the git_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"collaborative_flow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"collaborative_flow": True, "reason": "Use pull requests with code review for collaboration"}
+    return {"collaborative_flow": False, "reason": "the collaborative_flow idiom is not satisfied"}
+def git_workflow_patterns_anti_direct_main_decision(clean: bool) -> dict:
+    """Decide the git_workflow_patterns anti-direct_main decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Commit directly to main"}
+    return {"clean": False, "reason": "anti-pattern present: Commit directly to main"}
+def git_workflow_patterns_anti_secrets_in_repo_decision(clean: bool) -> dict:
+    """Decide the git_workflow_patterns anti-secrets_in_repo decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Commit secrets to the repository"}
+    return {"clean": False, "reason": "anti-pattern present: Commit secrets to the repository"}
+def git_workflow_patterns_anti_merge_conflict_commit_decision(clean: bool) -> dict:
+    """Decide the git_workflow_patterns anti-merge_conflict_commit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Commit merge conflict markers"}
+    return {"clean": False, "reason": "anti-pattern present: Commit merge conflict markers"}
+def git_workflow_patterns_anti_force_push_shared_decision(clean: bool) -> dict:
+    """Decide the git_workflow_patterns anti-force_push_shared decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Force push to shared branches"}
+    return {"clean": False, "reason": "anti-pattern present: Force push to shared branches"}
+def git_workflow_patterns_anti_no_pr_review_decision(clean: bool) -> dict:
+    """Decide the git_workflow_patterns anti-no_pr_review decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Merge without pull request review"}
+    return {"clean": False, "reason": "anti-pattern present: Merge without pull request review"}
+def git_workflow_patterns_anti_rebase_public_decision(clean: bool) -> dict:
+    """Decide the git_workflow_patterns anti-rebase_public decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Rebase already-pushed shared branches"}
+    return {"clean": False, "reason": "anti-pattern present: Rebase already-pushed shared branches"}
 
 
 @dataclass(frozen=True)

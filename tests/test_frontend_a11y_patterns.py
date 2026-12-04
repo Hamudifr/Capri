@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Frontend Accessibility Review" in text
     assert review.area in text
     assert "div_onclick" in text
+
+
+def test_frontend_a11y_patterns_form_accessibility_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_form_accessibility_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_form_accessibility_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_semantic_html_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_semantic_html_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_semantic_html_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_aria_usage_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_aria_usage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_aria_usage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_keyboard_navigation_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_keyboard_navigation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_keyboard_navigation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_focus_management_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_focus_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_focus_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_reduced_motion_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_reduced_motion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_reduced_motion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_anti_disconnected_label_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_anti_disconnected_label_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_anti_disconnected_label_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_anti_visual_only_error_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_anti_visual_only_error_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_anti_visual_only_error_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_anti_div_onclick_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_anti_div_onclick_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_anti_div_onclick_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_anti_aria_on_div_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_anti_aria_on_div_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_anti_aria_on_div_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_anti_placeholder_label_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_anti_placeholder_label_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_anti_placeholder_label_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_a11y_patterns_anti_no_reduced_motion_decision():
+    import capri_runtime.frontend_a11y_patterns as m
+    r1 = m.frontend_a11y_patterns_anti_no_reduced_motion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_a11y_patterns_anti_no_reduced_motion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

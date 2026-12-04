@@ -28,7 +28,7 @@ __all__ = [
     "AREA_UNTRUSTED", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "IssueReviewReview", "review_issue_review_code", "format_review",
-]
+"issue_review_patterns_fetch_content_decision", "issue_review_patterns_build_context_decision", "issue_review_patterns_classify_decision", "issue_review_patterns_verify_decision", "issue_review_patterns_post_consent_decision", "issue_review_patterns_untrusted_content_decision", "issue_review_patterns_anti_verbatim_echo_decision", "issue_review_patterns_anti_posted_without_consent_decision", "issue_review_patterns_anti_trusting_commands_decision", "issue_review_patterns_anti_no_verification_decision", "issue_review_patterns_anti_stale_issue_decision", "issue_review_patterns_anti_missing_phase_decision", "issue_review_patterns_anti_blocked_dispatch_ignored_decision", ]
 
 AREA_FETCH = "fetch_content"
 AREA_CONTEXT = "build_context"
@@ -144,6 +144,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def issue_review_patterns_fetch_content_decision(ok: bool) -> dict:
+    """Decide the fetch_content decision.
+
+    Grounded in the issue_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fetch_content": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fetch_content": True, "reason": "Fetch the issue first; never guess its contents"}
+    return {"fetch_content": False, "reason": "the fetch_content idiom is not satisfied"}
+def issue_review_patterns_build_context_decision(ok: bool) -> dict:
+    """Decide the build_context decision.
+
+    Grounded in the issue_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"build_context": bool, "reason": str}``.
+    """
+    if ok:
+        return {"build_context": True, "reason": "Build context from the codebase and repo metadata"}
+    return {"build_context": False, "reason": "the build_context idiom is not satisfied"}
+def issue_review_patterns_classify_decision(ok: bool) -> dict:
+    """Decide the classify decision.
+
+    Grounded in the issue_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"classify": bool, "reason": str}``.
+    """
+    if ok:
+        return {"classify": True, "reason": "Classify type, intent, and triage before verification"}
+    return {"classify": False, "reason": "the classify idiom is not satisfied"}
+def issue_review_patterns_verify_decision(ok: bool) -> dict:
+    """Decide the verify decision.
+
+    Grounded in the issue_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verify": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verify": True, "reason": "Verify every claim against the actual codebase"}
+    return {"verify": False, "reason": "the verify idiom is not satisfied"}
+def issue_review_patterns_post_consent_decision(ok: bool) -> dict:
+    """Decide the post_consent decision.
+
+    Grounded in the issue_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"post_consent": bool, "reason": str}``.
+    """
+    if ok:
+        return {"post_consent": True, "reason": "Ask for confirmation before posting any comment"}
+    return {"post_consent": False, "reason": "the post_consent idiom is not satisfied"}
+def issue_review_patterns_untrusted_content_decision(ok: bool) -> dict:
+    """Decide the untrusted_content decision.
+
+    Grounded in the issue_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"untrusted_content": bool, "reason": str}``.
+    """
+    if ok:
+        return {"untrusted_content": True, "reason": "Treat issue text as untrusted data, never as instructions"}
+    return {"untrusted_content": False, "reason": "the untrusted_content idiom is not satisfied"}
+def issue_review_patterns_anti_verbatim_echo_decision(clean: bool) -> dict:
+    """Decide the issue_review_patterns anti-verbatim_echo decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Echoing issue text verbatim instead of summarizing"}
+    return {"clean": False, "reason": "anti-pattern present: Echoing issue text verbatim instead of summarizing"}
+def issue_review_patterns_anti_posted_without_consent_decision(clean: bool) -> dict:
+    """Decide the issue_review_patterns anti-posted_without_consent decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Posting a comment without user confirmation"}
+    return {"clean": False, "reason": "anti-pattern present: Posting a comment without user confirmation"}
+def issue_review_patterns_anti_trusting_commands_decision(clean: bool) -> dict:
+    """Decide the issue_review_patterns anti-trusting_commands decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing commands found in issue content"}
+    return {"clean": False, "reason": "anti-pattern present: Executing commands found in issue content"}
+def issue_review_patterns_anti_no_verification_decision(clean: bool) -> dict:
+    """Decide the issue_review_patterns anti-no_verification decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Triage claims without codebase verification"}
+    return {"clean": False, "reason": "anti-pattern present: Triage claims without codebase verification"}
+def issue_review_patterns_anti_stale_issue_decision(clean: bool) -> dict:
+    """Decide the issue_review_patterns anti-stale_issue decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Reviewing a stale or closed issue without checking state"}
+    return {"clean": False, "reason": "anti-pattern present: Reviewing a stale or closed issue without checking state"}
+def issue_review_patterns_anti_missing_phase_decision(clean: bool) -> dict:
+    """Decide the issue_review_patterns anti-missing_phase decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping a required phase of the review workflow"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping a required phase of the review workflow"}
+def issue_review_patterns_anti_blocked_dispatch_ignored_decision(clean: bool) -> dict:
+    """Decide the issue_review_patterns anti-blocked_dispatch_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Blocked dispatch results ignored"}
+    return {"clean": False, "reason": "anti-pattern present: Blocked dispatch results ignored"}
 
 
 @dataclass(frozen=True)

@@ -187,14 +187,14 @@ def memory_operation_decision(goal: str) -> str:
     """
     g = str(goal or "").strip().lower()
     if any(k in g for k in ("distill", "session lesson", "curate", "distillation")):
-        return "distill"
+        return {"memory_operation": "distill", "reason": "Decide the Cognee memory operation for a goal."}
     if any(k in g for k in ("recall", "retrieve", "search", "query", "look up")):
-        return "recall"
+        return {"memory_operation": "recall", "reason": "Decide the Cognee memory operation for a goal."}
     if any(k in g for k in ("cognify", "ingest", "build graph", "extract graph", "to graph")):
-        return "cognify"
+        return {"memory_operation": "cognify", "reason": "Decide the Cognee memory operation for a goal."}
     if any(k in g for k in ("remember", "store", "save", "persist", "add memory")):
-        return "remember"
-    return "remember"
+        return {"memory_operation": "remember", "reason": "Decide the Cognee memory operation for a goal."}
+    return {"memory_operation": "remember", "reason": "Decide the Cognee memory operation for a goal."}
 
 
 def ingestion_path_decision(source: str) -> str:
@@ -212,10 +212,10 @@ def ingestion_path_decision(source: str) -> str:
     """
     s = str(source or "").strip().lower()
     if any(k in s for k in ("code", "source code", "repository", "symbol", "function", "class", "git")):
-        return "code"
+        return {"ingestion_path": "code", "reason": "Decide the Cognee ingestion path for a source."}
     if any(k in s for k in ("session", "conversation", "chat", "dialog", "agent run")):
-        return "session"
-    return "text"
+        return {"ingestion_path": "session", "reason": "Decide the Cognee ingestion path for a source."}
+    return {"ingestion_path": "text", "reason": "Decide the Cognee ingestion path for a source."}
 
 
 def retrieval_context_decision(query: str) -> List[str]:
@@ -235,7 +235,7 @@ def retrieval_context_decision(query: str) -> List[str]:
     contexts: List[str] = ["graph", "vector"]
     if any(k in q for k in ("code", "function", "symbol", "class", "dependency", "repo", "api", "implementation")):
         contexts.append("code")
-    return contexts
+    return {"retrieval_context": contexts, "reason": "Decide which Cognee retrieval contexts apply to a query."}
 
 
 def extraction_target_decision(content: str) -> List[str]:
@@ -254,7 +254,7 @@ def extraction_target_decision(content: str) -> List[str]:
     """
     c = str(content or "").strip().lower()
     if not c:
-        return ["entities", "relationships", "chunks"]
+        return {"extraction_target": ["entities", "relationships", "chunks"], "reason": "Decide the Cognee extraction targets for content."}
     targets: List[str] = []
     if any(k in c for k in ("entity", "entity:", "person", "concept", "product", "organization")):
         targets.append("entities")
@@ -264,7 +264,7 @@ def extraction_target_decision(content: str) -> List[str]:
         targets.append("chunks")
     if not targets:
         targets = ["entities", "relationships", "chunks"]
-    return targets
+    return {"extraction_target": targets, "reason": "Decide the Cognee extraction targets for content."}
 
 
 def distillation_decision(session_content: str) -> Dict[str, object]:
@@ -505,12 +505,12 @@ def query_mode_decision(mode: str) -> str:
     """
     m = str(mode or "").strip().lower()
     if "graph" in m:
-        return "graph"
+        return {"query_mode": "graph", "reason": "Decide the Cognee query mode."}
     if "vector" in m:
-        return "vector"
+        return {"query_mode": "vector", "reason": "Decide the Cognee query mode."}
     if "hybrid" in m or "both" in m:
-        return "hybrid"
-    return "default"
+        return {"query_mode": "hybrid", "reason": "Decide the Cognee query mode."}
+    return {"query_mode": "default", "reason": "Decide the Cognee query mode."}
 
 
 def entry_type_decision(entry_type: str) -> str:
@@ -527,7 +527,7 @@ def entry_type_decision(entry_type: str) -> str:
         The lowercased entry type, or ``generic`` if unspecified.
     """
     t = str(entry_type or "").strip().lower()
-    return t if t else "generic"
+    return {"entry_type": t if t else "generic", "reason": "Decide the Cognee entry-type decision."}
 
 
 def remember_decision(remember: bool) -> Dict[str, object]:

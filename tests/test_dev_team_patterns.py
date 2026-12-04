@@ -110,3 +110,107 @@ def test_format_review_with_anti_patterns():
     review = review_dev_team_code("raw file content passed, raw context")
     text = format_review(review)
     assert "raw_context_file" in text
+
+
+def test_dev_team_patterns_preset_roles_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_preset_roles_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_preset_roles_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_parallel_launch_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_parallel_launch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_parallel_launch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_bounded_context_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_bounded_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_bounded_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_synthesis_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_synthesis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_synthesis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_analysis_only_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_analysis_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_analysis_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_guardrails_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_guardrails_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_guardrails_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_anti_sequential_personas_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_anti_sequential_personas_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_anti_sequential_personas_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_anti_raw_context_file_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_anti_raw_context_file_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_anti_raw_context_file_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_anti_missing_synthesis_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_anti_missing_synthesis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_anti_missing_synthesis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_anti_stateful_personas_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_anti_stateful_personas_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_anti_stateful_personas_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_anti_unbounded_prompt_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_anti_unbounded_prompt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_anti_unbounded_prompt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_anti_code_review_use_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_anti_code_review_use_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_anti_code_review_use_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dev_team_patterns_anti_missing_guardrails_decision():
+    import capri_runtime.dev_team_patterns as m
+    r1 = m.dev_team_patterns_anti_missing_guardrails_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dev_team_patterns_anti_missing_guardrails_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

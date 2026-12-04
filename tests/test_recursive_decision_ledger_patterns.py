@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['rollouts executed without an append-only decision ledger', 'recursive loop claimed to prove certainty or auto-approve', 'candidates promoted without decision marks recorded', 'prior winner kept without replay or freshness checks', 'live action auto-promoted by recursive confidence alone', 'summary leading with drama instead of the decision and next gate'])
     review = m.review_recursive_decision_ledger_code(code)
     assert set(review.anti_patterns) == {'unmarked_candidates', 'certainty_claim', 'drama_summary', 'live_auto_promote', 'no_ledger', 'stale_prior'}
+
+
+def test_recursive_decision_ledger_patterns_ledger_contract_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_ledger_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_ledger_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_rollout_loop_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_rollout_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_rollout_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_decision_marks_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_decision_marks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_decision_marks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_coherence_marks_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_coherence_marks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_coherence_marks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_promotion_gates_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_promotion_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_promotion_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_summary_shape_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_summary_shape_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_summary_shape_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_anti_no_ledger_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_anti_no_ledger_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_anti_no_ledger_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_anti_certainty_claim_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_anti_certainty_claim_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_anti_certainty_claim_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_anti_unmarked_candidates_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_anti_unmarked_candidates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_anti_unmarked_candidates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_anti_stale_prior_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_anti_stale_prior_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_anti_stale_prior_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_anti_live_auto_promote_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_anti_live_auto_promote_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_anti_live_auto_promote_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recursive_decision_ledger_patterns_anti_drama_summary_decision():
+    import capri_runtime.recursive_decision_ledger_patterns as m
+    r1 = m.recursive_decision_ledger_patterns_anti_drama_summary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recursive_decision_ledger_patterns_anti_drama_summary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

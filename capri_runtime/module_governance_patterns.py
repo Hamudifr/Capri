@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ModuleGovernanceReview", "review_module_governance_code",
     "format_review",
-]
+"module_governance_patterns_module_local_decision", "module_governance_patterns_delegate_route_decision", "module_governance_patterns_adr_handoff_decision", "module_governance_patterns_contract_first_decision", "module_governance_patterns_docs_map_decision", "module_governance_patterns_verify_audit_decision", "module_governance_patterns_scope_scope_decision", "module_governance_patterns_anti_global_copy_decision", "module_governance_patterns_anti_no_delegate_decision", "module_governance_patterns_anti_missing_adr_handoff_decision", "module_governance_patterns_anti_public_contract_edit_decision", "module_governance_patterns_anti_stale_map_decision", "module_governance_patterns_anti_checklist_in_agents_decision", "module_governance_patterns_anti_module_local_scope_miss_decision", "module_governance_patterns_anti_non_verify_governance_decision", ]
 
 AREA_LOCAL = "module_local"
 AREA_DELEGATE = "delegate_route"
@@ -158,6 +158,202 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def module_governance_patterns_module_local_decision(ok: bool) -> dict:
+    """Decide the module_local decision.
+
+    Grounded in the module_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"module_local": bool, "reason": str}``.
+    """
+    if ok:
+        return {"module_local": True, "reason": "Keep AGENTS.md module-local: conventions, commands, invariants"}
+    return {"module_local": False, "reason": "the module_local idiom is not satisfied"}
+def module_governance_patterns_delegate_route_decision(ok: bool) -> dict:
+    """Decide the delegate_route decision.
+
+    Grounded in the module_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"delegate_route": bool, "reason": str}``.
+    """
+    if ok:
+        return {"delegate_route": True, "reason": "Route global decisions to context/ADR workflows instead of storing them locally"}
+    return {"delegate_route": False, "reason": "the delegate_route idiom is not satisfied"}
+def module_governance_patterns_adr_handoff_decision(ok: bool) -> dict:
+    """Decide the adr_handoff decision.
+
+    Grounded in the module_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"adr_handoff": bool, "reason": str}``.
+    """
+    if ok:
+        return {"adr_handoff": True, "reason": "Hand durable tradeoffs to architecture-decision-records"}
+    return {"adr_handoff": False, "reason": "the adr_handoff idiom is not satisfied"}
+def module_governance_patterns_contract_first_decision(ok: bool) -> dict:
+    """Decide the contract_first decision.
+
+    Grounded in the module_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"contract_first": bool, "reason": str}``.
+    """
+    if ok:
+        return {"contract_first": True, "reason": "Define and verify contracts before implementing cross-module changes"}
+    return {"contract_first": False, "reason": "the contract_first idiom is not satisfied"}
+def module_governance_patterns_docs_map_decision(ok: bool) -> dict:
+    """Decide the docs_map decision.
+
+    Grounded in the module_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"docs_map": bool, "reason": str}``.
+    """
+    if ok:
+        return {"docs_map": True, "reason": "Update the module map in place; never duplicate shared rules"}
+    return {"docs_map": False, "reason": "the docs_map idiom is not satisfied"}
+def module_governance_patterns_verify_audit_decision(ok: bool) -> dict:
+    """Decide the verify_audit decision.
+
+    Grounded in the module_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verify_audit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verify_audit": True, "reason": "Run the docs-governance module audit to verify module governance"}
+    return {"verify_audit": False, "reason": "the verify_audit idiom is not satisfied"}
+def module_governance_patterns_scope_scope_decision(ok: bool) -> dict:
+    """Decide the scope_scope decision.
+
+    Grounded in the module_governance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope_scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope_scope": True, "reason": "Fix stale module scope before writing module-local rules"}
+    return {"scope_scope": False, "reason": "the scope_scope idiom is not satisfied"}
+def module_governance_patterns_anti_global_copy_decision(clean: bool) -> dict:
+    """Decide the module_governance_patterns anti-global_copy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Copying global rules into module AGENTS.md instead of module-local ones"}
+    return {"clean": False, "reason": "anti-pattern present: Copying global rules into module AGENTS.md instead of module-local ones"}
+def module_governance_patterns_anti_no_delegate_decision(clean: bool) -> dict:
+    """Decide the module_governance_patterns anti-no_delegate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing global decisions locally instead of delegating"}
+    return {"clean": False, "reason": "anti-pattern present: Storing global decisions locally instead of delegating"}
+def module_governance_patterns_anti_missing_adr_handoff_decision(clean: bool) -> dict:
+    """Decide the module_governance_patterns anti-missing_adr_handoff decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Durable module decision not handed to the ADR workflow"}
+    return {"clean": False, "reason": "anti-pattern present: Durable module decision not handed to the ADR workflow"}
+def module_governance_patterns_anti_public_contract_edit_decision(clean: bool) -> dict:
+    """Decide the module_governance_patterns anti-public_contract_edit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Editing a public contract without contract-first"}
+    return {"clean": False, "reason": "anti-pattern present: Editing a public contract without contract-first"}
+def module_governance_patterns_anti_stale_map_decision(clean: bool) -> dict:
+    """Decide the module_governance_patterns anti-stale_map decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Stale module map left after a rename or move"}
+    return {"clean": False, "reason": "anti-pattern present: Stale module map left after a rename or move"}
+def module_governance_patterns_anti_checklist_in_agents_decision(clean: bool) -> dict:
+    """Decide the module_governance_patterns anti-checklist_in_agents decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Checklists/tasks instead of constraints in module AGENTS.md"}
+    return {"clean": False, "reason": "anti-pattern present: Checklists/tasks instead of constraints in module AGENTS.md"}
+def module_governance_patterns_anti_module_local_scope_miss_decision(clean: bool) -> dict:
+    """Decide the module_governance_patterns anti-module_local_scope_miss decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Module-local scope missing or stale"}
+    return {"clean": False, "reason": "anti-pattern present: Module-local scope missing or stale"}
+def module_governance_patterns_anti_non_verify_governance_decision(clean: bool) -> dict:
+    """Decide the module_governance_patterns anti-non_verify_governance decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Governance changes without a verification audit"}
+    return {"clean": False, "reason": "anti-pattern present: Governance changes without a verification audit"}
 
 
 @dataclass(frozen=True)

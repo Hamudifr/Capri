@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_liquid_glass_design_patterns_swiftui_glass_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_swiftui_glass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_swiftui_glass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_shape_tint_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_shape_tint_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_shape_tint_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_button_styles_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_button_styles_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_button_styles_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_container_grouping_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_container_grouping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_container_grouping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_morphing_transitions_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_morphing_transitions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_morphing_transitions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_uikit_widgetkit_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_uikit_widgetkit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_uikit_widgetkit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_anti_standalone_glass_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_anti_standalone_glass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_anti_standalone_glass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_anti_glass_overuse_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_anti_glass_overuse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_anti_glass_overuse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_anti_glass_everywhere_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_anti_glass_everywhere_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_anti_glass_everywhere_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_anti_clips_forgotten_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_anti_clips_forgotten_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_anti_clips_forgotten_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_anti_widget_accent_ignored_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_anti_widget_accent_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_anti_widget_accent_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_liquid_glass_design_patterns_anti_opaque_background_decision():
+    import capri_runtime.liquid_glass_design_patterns as m
+    r1 = m.liquid_glass_design_patterns_anti_opaque_background_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.liquid_glass_design_patterns_anti_opaque_background_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

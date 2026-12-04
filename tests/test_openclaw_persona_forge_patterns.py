@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'OpenClaw Persona Forge Review' in text
     assert review.area in text
     assert 'tool_lobster_persona' in text
+
+
+def test_openclaw_persona_forge_patterns_mode_selection_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_mode_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_mode_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_identity_tension_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_identity_tension_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_identity_tension_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_boundary_rules_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_boundary_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_boundary_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_naming_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_naming_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_naming_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_avatar_prompt_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_avatar_prompt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_avatar_prompt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_output_files_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_output_files_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_output_files_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_anti_tool_lobster_persona_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_anti_tool_lobster_persona_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_anti_tool_lobster_persona_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_anti_generic_boundary_rules_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_anti_generic_boundary_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_anti_generic_boundary_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_anti_perfect_character_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_anti_perfect_character_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_anti_perfect_character_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_anti_single_name_choice_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_anti_single_name_choice_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_anti_single_name_choice_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_anti_no_identity_tension_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_anti_no_identity_tension_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_anti_no_identity_tension_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_openclaw_persona_forge_patterns_anti_ungrounded_avatar_decision():
+    import capri_runtime.openclaw_persona_forge_patterns as m
+    r1 = m.openclaw_persona_forge_patterns_anti_ungrounded_avatar_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.openclaw_persona_forge_patterns_anti_ungrounded_avatar_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

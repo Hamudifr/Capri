@@ -30,7 +30,7 @@ __all__ = [
     "IDIOMS", "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "HexagonalReview", "review_hexagonal_code",
     "format_review",
-]
+"hexagonal_architecture_patterns_domain_model_decision", "hexagonal_architecture_patterns_use_cases_decision", "hexagonal_architecture_patterns_inbound_ports_decision", "hexagonal_architecture_patterns_outbound_ports_decision", "hexagonal_architecture_patterns_adapters_decision", "hexagonal_architecture_patterns_composition_root_decision", "hexagonal_architecture_patterns_testing_per_boundary_decision", "hexagonal_architecture_patterns_anti_domain_framework_dependency_decision", "hexagonal_architecture_patterns_anti_transport_in_usecase_decision", "hexagonal_architecture_patterns_anti_logic_split_across_layers_decision", "hexagonal_architecture_patterns_anti_hidden_service_locator_decision", "hexagonal_architecture_patterns_anti_missing_outbound_port_decision", "hexagonal_architecture_patterns_anti_e2e_only_testing_decision", ]
 
 AREA_DOMAIN = "domain_model"
 AREA_USE_CASES = "use_cases"
@@ -146,6 +146,178 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def hexagonal_architecture_patterns_domain_model_decision(ok: bool) -> dict:
+    """Decide the domain_model decision.
+
+    Grounded in the hexagonal_architecture_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"domain_model": bool, "reason": str}``.
+    """
+    if ok:
+        return {"domain_model": True, "reason": "Keep domain pure: no framework or infrastructure imports"}
+    return {"domain_model": False, "reason": "the domain_model idiom is not satisfied"}
+def hexagonal_architecture_patterns_use_cases_decision(ok: bool) -> dict:
+    """Decide the use_cases decision.
+
+    Grounded in the hexagonal_architecture_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"use_cases": bool, "reason": str}``.
+    """
+    if ok:
+        return {"use_cases": True, "reason": "Orchestrate domain behavior with pure use-case functions/classes"}
+    return {"use_cases": False, "reason": "the use_cases idiom is not satisfied"}
+def hexagonal_architecture_patterns_inbound_ports_decision(ok: bool) -> dict:
+    """Decide the inbound_ports decision.
+
+    Grounded in the hexagonal_architecture_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"inbound_ports": bool, "reason": str}``.
+    """
+    if ok:
+        return {"inbound_ports": True, "reason": "Define inbound port contracts for commands/queries"}
+    return {"inbound_ports": False, "reason": "the inbound_ports idiom is not satisfied"}
+def hexagonal_architecture_patterns_outbound_ports_decision(ok: bool) -> dict:
+    """Decide the outbound_ports decision.
+
+    Grounded in the hexagonal_architecture_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"outbound_ports": bool, "reason": str}``.
+    """
+    if ok:
+        return {"outbound_ports": True, "reason": "Define outbound ports for repositories, gateways, and side effects"}
+    return {"outbound_ports": False, "reason": "the outbound_ports idiom is not satisfied"}
+def hexagonal_architecture_patterns_adapters_decision(ok: bool) -> dict:
+    """Decide the adapters decision.
+
+    Grounded in the hexagonal_architecture_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"adapters": bool, "reason": str}``.
+    """
+    if ok:
+        return {"adapters": True, "reason": "Implement ports as adapters at the edges; keep mapping in adapters"}
+    return {"adapters": False, "reason": "the adapters idiom is not satisfied"}
+def hexagonal_architecture_patterns_composition_root_decision(ok: bool) -> dict:
+    """Decide the composition_root decision.
+
+    Grounded in the hexagonal_architecture_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"composition_root": bool, "reason": str}``.
+    """
+    if ok:
+        return {"composition_root": True, "reason": "Wire adapters into use cases in a single composition root"}
+    return {"composition_root": False, "reason": "the composition_root idiom is not satisfied"}
+def hexagonal_architecture_patterns_testing_per_boundary_decision(ok: bool) -> dict:
+    """Decide the testing_per_boundary decision.
+
+    Grounded in the hexagonal_architecture_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testing_per_boundary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testing_per_boundary": True, "reason": "Unit test use cases with fakes, integration test adapters, e2e the flows"}
+    return {"testing_per_boundary": False, "reason": "the testing_per_boundary idiom is not satisfied"}
+def hexagonal_architecture_patterns_anti_domain_framework_dependency_decision(clean: bool) -> dict:
+    """Decide the hexagonal_architecture_patterns anti-domain_framework_dependency decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: domain layer importing framework/infrastructure"}
+    return {"clean": False, "reason": "anti-pattern present: domain layer importing framework/infrastructure"}
+def hexagonal_architecture_patterns_anti_transport_in_usecase_decision(clean: bool) -> dict:
+    """Decide the hexagonal_architecture_patterns anti-transport_in_usecase decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: transport details leaking into use cases"}
+    return {"clean": False, "reason": "anti-pattern present: transport details leaking into use cases"}
+def hexagonal_architecture_patterns_anti_logic_split_across_layers_decision(clean: bool) -> dict:
+    """Decide the hexagonal_architecture_patterns anti-logic_split_across_layers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: business logic split across domain and adapters"}
+    return {"clean": False, "reason": "anti-pattern present: business logic split across domain and adapters"}
+def hexagonal_architecture_patterns_anti_hidden_service_locator_decision(clean: bool) -> dict:
+    """Decide the hexagonal_architecture_patterns anti-hidden_service_locator decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hidden service-locator composition"}
+    return {"clean": False, "reason": "anti-pattern present: hidden service-locator composition"}
+def hexagonal_architecture_patterns_anti_missing_outbound_port_decision(clean: bool) -> dict:
+    """Decide the hexagonal_architecture_patterns anti-missing_outbound_port decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: use cases reaching infrastructure without a port"}
+    return {"clean": False, "reason": "anti-pattern present: use cases reaching infrastructure without a port"}
+def hexagonal_architecture_patterns_anti_e2e_only_testing_decision(clean: bool) -> dict:
+    """Decide the hexagonal_architecture_patterns anti-e2e_only_testing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: only e2e tests, no unit tests for use cases"}
+    return {"clean": False, "reason": "anti-pattern present: only e2e tests, no unit tests for use cases"}
 
 
 @dataclass(frozen=True)

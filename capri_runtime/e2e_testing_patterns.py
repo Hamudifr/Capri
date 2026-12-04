@@ -28,7 +28,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "E2eTestingReview", "review_e2e_testing_code",
     "format_review",
-]
+"e2e_testing_patterns_page_object_model_decision", "e2e_testing_patterns_test_structure_decision", "e2e_testing_patterns_playwright_config_decision", "e2e_testing_patterns_flaky_test_patterns_decision", "e2e_testing_patterns_artifact_management_decision", "e2e_testing_patterns_ci_cd_integration_decision", "e2e_testing_patterns_anti_arbitrary_timeouts_decision", "e2e_testing_patterns_anti_missing_autowait_decision", "e2e_testing_patterns_anti_click_during_animation_decision", "e2e_testing_patterns_anti_quarantine_without_fix_decision", "e2e_testing_patterns_anti_silent_unhandled_request_decision", "e2e_testing_patterns_anti_no_ci_retries_decision", "e2e_testing_patterns_anti_brittle_snapshot_assertions_decision", ]
 
 AREA_POM = "page_object_model"
 AREA_STRUCTURE = "test_structure"
@@ -144,6 +144,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def e2e_testing_patterns_page_object_model_decision(ok: bool) -> dict:
+    """Decide the page_object_model decision.
+
+    Grounded in the e2e_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"page_object_model": bool, "reason": str}``.
+    """
+    if ok:
+        return {"page_object_model": True, "reason": "Encapsulate locators and actions in page objects; assert via locators"}
+    return {"page_object_model": False, "reason": "the page_object_model idiom is not satisfied"}
+def e2e_testing_patterns_test_structure_decision(ok: bool) -> dict:
+    """Decide the test_structure decision.
+
+    Grounded in the e2e_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_structure": True, "reason": "Group tests with test.describe and set up pages in beforeEach"}
+    return {"test_structure": False, "reason": "the test_structure idiom is not satisfied"}
+def e2e_testing_patterns_playwright_config_decision(ok: bool) -> dict:
+    """Decide the playwright_config decision.
+
+    Grounded in the e2e_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"playwright_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"playwright_config": True, "reason": "Set retries/workers in CI and configure trace/screenshot/video on failure"}
+    return {"playwright_config": False, "reason": "the playwright_config idiom is not satisfied"}
+def e2e_testing_patterns_flaky_test_patterns_decision(ok: bool) -> dict:
+    """Decide the flaky_test_patterns decision.
+
+    Grounded in the e2e_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"flaky_test_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"flaky_test_patterns": True, "reason": "Quarantine with a linked issue and diagnose with --repeat-each"}
+    return {"flaky_test_patterns": False, "reason": "the flaky_test_patterns idiom is not satisfied"}
+def e2e_testing_patterns_artifact_management_decision(ok: bool) -> dict:
+    """Decide the artifact_management decision.
+
+    Grounded in the e2e_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"artifact_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"artifact_management": True, "reason": "Capture screenshots on failure and traces on first retry"}
+    return {"artifact_management": False, "reason": "the artifact_management idiom is not satisfied"}
+def e2e_testing_patterns_ci_cd_integration_decision(ok: bool) -> dict:
+    """Decide the ci_cd_integration decision.
+
+    Grounded in the e2e_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ci_cd_integration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ci_cd_integration": True, "reason": "Run playwright install, the suite, and upload artifacts in CI"}
+    return {"ci_cd_integration": False, "reason": "the ci_cd_integration idiom is not satisfied"}
+def e2e_testing_patterns_anti_arbitrary_timeouts_decision(clean: bool) -> dict:
+    """Decide the e2e_testing_patterns anti-arbitrary_timeouts decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: arbitrary waitForTimeout instead of waiting on a condition"}
+    return {"clean": False, "reason": "anti-pattern present: arbitrary waitForTimeout instead of waiting on a condition"}
+def e2e_testing_patterns_anti_missing_autowait_decision(clean: bool) -> dict:
+    """Decide the e2e_testing_patterns anti-missing_autowait decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: page.click without a locator's auto-wait"}
+    return {"clean": False, "reason": "anti-pattern present: page.click without a locator's auto-wait"}
+def e2e_testing_patterns_anti_click_during_animation_decision(clean: bool) -> dict:
+    """Decide the e2e_testing_patterns anti-click_during_animation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: clicking during an animation without waiting for stability"}
+    return {"clean": False, "reason": "anti-pattern present: clicking during an animation without waiting for stability"}
+def e2e_testing_patterns_anti_quarantine_without_fix_decision(clean: bool) -> dict:
+    """Decide the e2e_testing_patterns anti-quarantine_without_fix decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: quarantining flaky tests without a linked issue"}
+    return {"clean": False, "reason": "anti-pattern present: quarantining flaky tests without a linked issue"}
+def e2e_testing_patterns_anti_silent_unhandled_request_decision(clean: bool) -> dict:
+    """Decide the e2e_testing_patterns anti-silent_unhandled_request decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: MSW onUnhandledRequest set to bypass/warn instead of error"}
+    return {"clean": False, "reason": "anti-pattern present: MSW onUnhandledRequest set to bypass/warn instead of error"}
+def e2e_testing_patterns_anti_no_ci_retries_decision(clean: bool) -> dict:
+    """Decide the e2e_testing_patterns anti-no_ci_retries decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Playwright config without retries configured for CI"}
+    return {"clean": False, "reason": "anti-pattern present: Playwright config without retries configured for CI"}
+def e2e_testing_patterns_anti_brittle_snapshot_assertions_decision(clean: bool) -> dict:
+    """Decide the e2e_testing_patterns anti-brittle_snapshot_assertions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: toMatchSnapshot on component/DOM output"}
+    return {"clean": False, "reason": "anti-pattern present: toMatchSnapshot on component/DOM output"}
 
 
 @dataclass(frozen=True)

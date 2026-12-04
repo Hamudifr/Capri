@@ -50,19 +50,19 @@ def test_detect_anti_pattern_clean():
 # --- distillations ----------------------------------------------------
 
 def test_assertion_kind_contains():
-    assert m.assertion_kind_decision("response contains the text") == "contains"
+    assert m.assertion_kind_decision("response contains the text")["assertion_kind"] == "contains"
 
 
 def test_assertion_kind_classifier():
-    assert m.assertion_kind_decision("classify the label") == "classifier"
+    assert m.assertion_kind_decision("classify the label")["assertion_kind"] == "classifier"
 
 
 def test_assertion_kind_faithfulness():
-    assert m.assertion_kind_decision("context faithfulness check") == "faithfulness"
+    assert m.assertion_kind_decision("context faithfulness check")["assertion_kind"] == "faithfulness"
 
 
 def test_assertion_kind_rubric():
-    assert m.assertion_kind_decision("quality rubric") == "rubric"
+    assert m.assertion_kind_decision("quality rubric")["assertion_kind"] == "rubric"
 
 
 def test_test_case_complete():
@@ -87,11 +87,11 @@ def test_provider_unpinned():
 
 
 def test_redteam_injection():
-    assert m.redteam_attack_decision("test prompt injection") == "prompt_injection"
+    assert m.redteam_attack_decision("test prompt injection")["redteam_attack"] == "prompt_injection"
 
 
 def test_redteam_jailbreak():
-    assert m.redteam_attack_decision("bypass restrictions") == "jailbreak"
+    assert m.redteam_attack_decision("bypass restrictions")["redteam_attack"] == "jailbreak"
 
 
 def test_guardrail_block():
@@ -153,11 +153,11 @@ def test_vulnerability_report_none():
 # --- deepened-further distillations (S798) --------------------------
 
 def test_grader_kind_llm():
-    assert m.grader_kind_decision("llm judge") == "llm_judge"
+    assert m.grader_kind_decision("llm judge")["grader_kind"] == "llm_judge"
 
 
 def test_grader_kind_code():
-    assert m.grader_kind_decision("code grader") == "code"
+    assert m.grader_kind_decision("code grader")["grader_kind"] == "code"
 
 
 def test_baseline_set():
@@ -179,11 +179,11 @@ def test_regression_clean():
 # --- deepened-further round 2 distillations (S799) -----------------
 
 def test_contains_mode_multi():
-    assert m.contains_mode_decision("multi") == "multi"
+    assert m.contains_mode_decision("multi")["contains_mode"] == "multi"
 
 
 def test_contains_mode_single():
-    assert m.contains_mode_decision("single") == "single"
+    assert m.contains_mode_decision("single")["contains_mode"] == "single"
 
 
 def test_ignore_case_on():
@@ -205,21 +205,21 @@ def test_normalization_off():
 # --- Anvil standard top-up (S800) -----------------
 
 def test_output_check_kind_json():
-    assert m.output_check_kind_decision("json schema") == "json_schema"
+    assert m.output_check_kind_decision("json schema")["output_check_kind"] == "json_schema"
 
 
 def test_output_check_kind_regex():
-    assert m.output_check_kind_decision("regex") == "regex"
+    assert m.output_check_kind_decision("regex")["output_check_kind"] == "regex"
 
 
 def test_output_check_kind_text():
-    assert m.output_check_kind_decision("text") == "text"
+    assert m.output_check_kind_decision("text")["output_check_kind"] == "text"
 
 
 # --- Anvil standard round 4 (S801) -----------------
 
 def test_grader_plugin():
-    assert m.grader_plugin_decision("bias") == "bias"
+    assert m.grader_plugin_decision("bias")["grader_plugin"] == "bias"
 
 
 def test_classifier_assertion():
@@ -278,3 +278,155 @@ def test_classifier_inverse_decision():
 
 def test_classifier_inverse_decision_off():
     assert m.classifier_inverse_decision(False)["inverted"] is False
+
+
+def test_assertion_kind_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.assertion_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.assertion_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_test_case_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.test_case_decision(True, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.test_case_decision(False, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_provider_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.provider_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.provider_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_redteam_attack_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.redteam_attack_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.redteam_attack_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_guardrail_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.guardrail_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.guardrail_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ci_gate_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.ci_gate_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ci_gate_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_threshold_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.threshold_decision(0.0, 0.0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.threshold_decision(0.0, 0.0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_model_comparison_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.model_comparison_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.model_comparison_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vulnerability_report_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.vulnerability_report_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vulnerability_report_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_grader_kind_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.grader_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.grader_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_baseline_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.baseline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.baseline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_regression_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.regression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.regression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_contains_mode_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.contains_mode_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.contains_mode_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ignore_case_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.ignore_case_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ignore_case_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_normalization_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.normalization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.normalization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_output_check_kind_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.output_check_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.output_check_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_grader_plugin_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.grader_plugin_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.grader_plugin_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_classifier_assertion_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.classifier_assertion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.classifier_assertion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agentic_grader_decision():
+    import capri_runtime.promptfoo_patterns as m
+    r1 = m.agentic_grader_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agentic_grader_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

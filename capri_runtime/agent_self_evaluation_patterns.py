@@ -27,7 +27,7 @@ __all__ = [
     "AREA_CONCISE", "AREA_SCORE", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AgentSelfEvaluationReview", "review_agent_self_evaluation_code", "format_review",
-]
+"agent_self_evaluation_patterns_accuracy_decision", "agent_self_evaluation_patterns_completeness_decision", "agent_self_evaluation_patterns_clarity_decision", "agent_self_evaluation_patterns_actionability_decision", "agent_self_evaluation_patterns_conciseness_decision", "agent_self_evaluation_patterns_scorecard_decision", "agent_self_evaluation_patterns_anti_everything_is_five_decision", "agent_self_evaluation_patterns_anti_no_evidence_decision", "agent_self_evaluation_patterns_anti_scope_creep_decision", "agent_self_evaluation_patterns_anti_re_litigate_decision", "agent_self_evaluation_patterns_anti_preference_not_evidence_decision", "agent_self_evaluation_patterns_anti_no_improvement_plan_decision", ]
 
 AREA_ACCURACY = "accuracy"
 AREA_COMPLETENESS = "completeness"
@@ -135,6 +135,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def agent_self_evaluation_patterns_accuracy_decision(ok: bool) -> dict:
+    """Decide the accuracy decision.
+
+    Grounded in the agent_self_evaluation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"accuracy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"accuracy": True, "reason": "Cite verified facts; flag hallucinations and wrong API names"}
+    return {"accuracy": False, "reason": "the accuracy idiom is not satisfied"}
+def agent_self_evaluation_patterns_completeness_decision(ok: bool) -> dict:
+    """Decide the completeness decision.
+
+    Grounded in the agent_self_evaluation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"completeness": bool, "reason": str}``.
+    """
+    if ok:
+        return {"completeness": True, "reason": "Check each requested item and edge cases against the deliverable"}
+    return {"completeness": False, "reason": "the completeness idiom is not satisfied"}
+def agent_self_evaluation_patterns_clarity_decision(ok: bool) -> dict:
+    """Decide the clarity decision.
+
+    Grounded in the agent_self_evaluation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"clarity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"clarity": True, "reason": "Structure the explanation; define jargon; avoid rambling"}
+    return {"clarity": False, "reason": "the clarity idiom is not satisfied"}
+def agent_self_evaluation_patterns_actionability_decision(ok: bool) -> dict:
+    """Decide the actionability decision.
+
+    Grounded in the agent_self_evaluation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"actionability": bool, "reason": str}``.
+    """
+    if ok:
+        return {"actionability": True, "reason": "Give concrete steps and a verification path"}
+    return {"actionability": False, "reason": "the actionability idiom is not satisfied"}
+def agent_self_evaluation_patterns_conciseness_decision(ok: bool) -> dict:
+    """Decide the conciseness decision.
+
+    Grounded in the agent_self_evaluation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"conciseness": bool, "reason": str}``.
+    """
+    if ok:
+        return {"conciseness": True, "reason": "Cut redundancy and filler; avoid repeating the question"}
+    return {"conciseness": False, "reason": "the conciseness idiom is not satisfied"}
+def agent_self_evaluation_patterns_scorecard_decision(ok: bool) -> dict:
+    """Decide the scorecard decision.
+
+    Grounded in the agent_self_evaluation_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scorecard": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scorecard": True, "reason": "Produce a 5-axis scorecard with evidence and ranked improvements"}
+    return {"scorecard": False, "reason": "the scorecard idiom is not satisfied"}
+def agent_self_evaluation_patterns_anti_everything_is_five_decision(clean: bool) -> dict:
+    """Decide the agent_self_evaluation_patterns anti-everything_is_five decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: All axes scored 5 with no evidence cited"}
+    return {"clean": False, "reason": "anti-pattern present: All axes scored 5 with no evidence cited"}
+def agent_self_evaluation_patterns_anti_no_evidence_decision(clean: bool) -> dict:
+    """Decide the agent_self_evaluation_patterns anti-no_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scores given without citing specific evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Scores given without citing specific evidence"}
+def agent_self_evaluation_patterns_anti_scope_creep_decision(clean: bool) -> dict:
+    """Decide the agent_self_evaluation_patterns anti-scope_creep decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Penalizing for features the user did not request"}
+    return {"clean": False, "reason": "anti-pattern present: Penalizing for features the user did not request"}
+def agent_self_evaluation_patterns_anti_re_litigate_decision(clean: bool) -> dict:
+    """Decide the agent_self_evaluation_patterns anti-re_litigate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using the evaluation to re-argue past decisions"}
+    return {"clean": False, "reason": "anti-pattern present: Using the evaluation to re-argue past decisions"}
+def agent_self_evaluation_patterns_anti_preference_not_evidence_decision(clean: bool) -> dict:
+    """Decide the agent_self_evaluation_patterns anti-preference_not_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scoring on personal preference, not objective gaps"}
+    return {"clean": False, "reason": "anti-pattern present: Scoring on personal preference, not objective gaps"}
+def agent_self_evaluation_patterns_anti_no_improvement_plan_decision(clean: bool) -> dict:
+    """Decide the agent_self_evaluation_patterns anti-no_improvement_plan decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Low scores without a concrete improvement plan"}
+    return {"clean": False, "reason": "anti-pattern present: Low scores without a concrete improvement plan"}
 
 
 @dataclass(frozen=True)

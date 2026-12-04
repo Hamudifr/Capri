@@ -91,3 +91,107 @@ def test_format_review_contains_fields():
     assert "Netmiko SSH Automation Review" in text
     assert review.area in text
     assert "no_verification" in text
+
+
+def test_netmiko_ssh_automation_patterns_connection_pattern_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_connection_pattern_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_connection_pattern_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_connection_security_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_connection_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_connection_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_command_parsing_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_command_parsing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_command_parsing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_change_execution_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_change_execution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_change_execution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_verification_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_multi_device_patterns_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_multi_device_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_multi_device_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_anti_default_credentials_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_anti_default_credentials_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_anti_default_credentials_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_anti_no_read_only_default_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_anti_no_read_only_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_anti_no_read_only_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_anti_change_no_flag_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_anti_change_no_flag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_anti_change_no_flag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_anti_no_verification_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_anti_no_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_anti_no_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_anti_secret_in_repo_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_anti_secret_in_repo_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_anti_secret_in_repo_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_anti_single_device_assumption_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_anti_single_device_assumption_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_anti_single_device_assumption_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_netmiko_ssh_automation_patterns_anti_no_textfsm_fallback_decision():
+    import capri_runtime.netmiko_ssh_automation_patterns as m
+    r1 = m.netmiko_ssh_automation_patterns_anti_no_textfsm_fallback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.netmiko_ssh_automation_patterns_anti_no_textfsm_fallback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

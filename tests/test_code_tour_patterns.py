@@ -101,3 +101,115 @@ def test_format_review_renders_fields():
     assert "# Code Tour Review" in text
     assert f"area: {AREA_REF}" in text
     assert "idiom:" in text
+
+
+def test_code_tour_patterns_discover_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_discover_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_discover_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_persona_depth_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_persona_depth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_persona_depth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_anchor_verification_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_anchor_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_anchor_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_ref_field_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_ref_field_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_ref_field_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_step_types_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_step_types_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_step_types_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_narrative_shape_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_narrative_shape_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_narrative_shape_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_anti_flat_listing_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_anti_flat_listing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_anti_flat_listing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_anti_generic_description_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_anti_generic_description_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_anti_generic_description_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_anti_guessed_anchors_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_anti_guessed_anchors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_anti_guessed_anchors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_anti_wrong_ref_for_pr_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_anti_wrong_ref_for_pr_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_anti_wrong_ref_for_pr_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_anti_wrong_step_depth_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_anti_wrong_step_depth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_anti_wrong_step_depth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_anti_content_only_first_step_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_anti_content_only_first_step_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_anti_content_only_first_step_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_anti_persona_mismatch_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_anti_persona_mismatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_anti_persona_mismatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_tour_patterns_anti_wrong_output_format_decision():
+    import capri_runtime.code_tour_patterns as m
+    r1 = m.code_tour_patterns_anti_wrong_output_format_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_tour_patterns_anti_wrong_output_format_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

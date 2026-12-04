@@ -81,3 +81,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_scientific_pkg_gget_patterns_installation_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_installation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_installation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_cli_patterns_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_cli_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_cli_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_python_patterns_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_python_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_python_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_common_modules_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_common_modules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_common_modules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_reproducibility_log_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_reproducibility_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_reproducibility_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_review_checklist_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_review_checklist_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_review_checklist_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_anti_gget_not_upgraded_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_anti_gget_not_upgraded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_anti_gget_not_upgraded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_anti_docs_not_checked_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_anti_docs_not_checked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_anti_docs_not_checked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_anti_no_species_assembly_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_anti_no_species_assembly_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_anti_no_species_assembly_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_anti_lost_identifier_prefixes_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_anti_lost_identifier_prefixes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_anti_lost_identifier_prefixes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_anti_clinical_interpretation_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_anti_clinical_interpretation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_anti_clinical_interpretation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_pkg_gget_patterns_anti_no_reproducibility_log_decision():
+    import capri_runtime.scientific_pkg_gget_patterns as m
+    r1 = m.scientific_pkg_gget_patterns_anti_no_reproducibility_log_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_pkg_gget_patterns_anti_no_reproducibility_log_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

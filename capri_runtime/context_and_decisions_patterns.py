@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ContextAndDecisionsReview", "review_context_and_decisions_code",
     "format_review",
-]
+"context_and_decisions_patterns_domain_glossary_decision", "context_and_decisions_patterns_refine_language_decision", "context_and_decisions_patterns_adr_handoff_decision", "context_and_decisions_patterns_evidence_check_decision", "context_and_decisions_patterns_scope_boundary_decision", "context_and_decisions_patterns_confirmation_gate_decision", "context_and_decisions_patterns_anti_empty_context_decision", "context_and_decisions_patterns_anti_impl_in_context_decision", "context_and_decisions_patterns_anti_second_adr_system_decision", "context_and_decisions_patterns_anti_guessed_interpretation_decision", "context_and_decisions_patterns_anti_synonym_collision_decision", "context_and_decisions_patterns_anti_scope_creep_decision", "context_and_decisions_patterns_anti_no_adr_handoff_decision", ]
 
 AREA_GLOSSARY = "domain_glossary"
 AREA_REFINE = "refine_language"
@@ -145,6 +145,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def context_and_decisions_patterns_domain_glossary_decision(ok: bool) -> dict:
+    """Decide the domain_glossary decision.
+
+    Grounded in the context_and_decisions_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"domain_glossary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"domain_glossary": True, "reason": "Reuse the mapped glossary; create CONTEXT.md only when approved and needed"}
+    return {"domain_glossary": False, "reason": "the domain_glossary idiom is not satisfied"}
+def context_and_decisions_patterns_refine_language_decision(ok: bool) -> dict:
+    """Decide the refine_language decision.
+
+    Grounded in the context_and_decisions_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"refine_language": bool, "reason": str}``.
+    """
+    if ok:
+        return {"refine_language": True, "reason": "Challenge contradictions and probe scenarios with concrete edge cases"}
+    return {"refine_language": False, "reason": "the refine_language idiom is not satisfied"}
+def context_and_decisions_patterns_adr_handoff_decision(ok: bool) -> dict:
+    """Decide the adr_handoff decision.
+
+    Grounded in the context_and_decisions_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"adr_handoff": bool, "reason": str}``.
+    """
+    if ok:
+        return {"adr_handoff": True, "reason": "Hand durable tradeoffs to architecture-decision-records; link, don't copy"}
+    return {"adr_handoff": False, "reason": "the adr_handoff idiom is not satisfied"}
+def context_and_decisions_patterns_evidence_check_decision(ok: bool) -> dict:
+    """Decide the evidence_check decision.
+
+    Grounded in the context_and_decisions_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence_check": True, "reason": "Cross-check claims against code and contracts before recording"}
+    return {"evidence_check": False, "reason": "the evidence_check idiom is not satisfied"}
+def context_and_decisions_patterns_scope_boundary_decision(ok: bool) -> dict:
+    """Decide the scope_boundary decision.
+
+    Grounded in the context_and_decisions_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope_boundary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope_boundary": True, "reason": "Keep domain language separate from implementation, tasks, and decisions"}
+    return {"scope_boundary": False, "reason": "the scope_boundary idiom is not satisfied"}
+def context_and_decisions_patterns_confirmation_gate_decision(ok: bool) -> dict:
+    """Decide the confirmation_gate decision.
+
+    Grounded in the context_and_decisions_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"confirmation_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"confirmation_gate": True, "reason": "Mark unconfirmed interpretations explicitly; never guess"}
+    return {"confirmation_gate": False, "reason": "the confirmation_gate idiom is not satisfied"}
+def context_and_decisions_patterns_anti_empty_context_decision(clean: bool) -> dict:
+    """Decide the context_and_decisions_patterns anti-empty_context decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating empty context files or shells for completeness"}
+    return {"clean": False, "reason": "anti-pattern present: Creating empty context files or shells for completeness"}
+def context_and_decisions_patterns_anti_impl_in_context_decision(clean: bool) -> dict:
+    """Decide the context_and_decisions_patterns anti-impl_in_context decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Copying implementation, requirements, or schedules into CONTEXT.md"}
+    return {"clean": False, "reason": "anti-pattern present: Copying implementation, requirements, or schedules into CONTEXT.md"}
+def context_and_decisions_patterns_anti_second_adr_system_decision(clean: bool) -> dict:
+    """Decide the context_and_decisions_patterns anti-second_adr_system decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating a second ADR system instead of reusing the existing one"}
+    return {"clean": False, "reason": "anti-pattern present: Creating a second ADR system instead of reusing the existing one"}
+def context_and_decisions_patterns_anti_guessed_interpretation_decision(clean: bool) -> dict:
+    """Decide the context_and_decisions_patterns anti-guessed_interpretation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treating unconfirmed interpretations as facts"}
+    return {"clean": False, "reason": "anti-pattern present: Treating unconfirmed interpretations as facts"}
+def context_and_decisions_patterns_anti_synonym_collision_decision(clean: bool) -> dict:
+    """Decide the context_and_decisions_patterns anti-synonym_collision decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Renaming distinct business concepts as synonyms"}
+    return {"clean": False, "reason": "anti-pattern present: Renaming distinct business concepts as synonyms"}
+def context_and_decisions_patterns_anti_scope_creep_decision(clean: bool) -> dict:
+    """Decide the context_and_decisions_patterns anti-scope_creep decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Changing implementation to match a proposed term"}
+    return {"clean": False, "reason": "anti-pattern present: Changing implementation to match a proposed term"}
+def context_and_decisions_patterns_anti_no_adr_handoff_decision(clean: bool) -> dict:
+    """Decide the context_and_decisions_patterns anti-no_adr_handoff decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Durable decision not handed off to the ADR workflow"}
+    return {"clean": False, "reason": "anti-pattern present: Durable decision not handed off to the ADR workflow"}
 
 
 @dataclass(frozen=True)

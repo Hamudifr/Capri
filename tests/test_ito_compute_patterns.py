@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_ito_compute_patterns_cli_install_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_cli_install_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_cli_install_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_device_login_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_device_login_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_device_login_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_auth_validation_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_auth_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_auth_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_rfq_authority_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_rfq_authority_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_rfq_authority_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_status_check_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_status_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_status_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_node_qualification_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_node_qualification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_node_qualification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_anti_unverified_package_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_anti_unverified_package_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_anti_unverified_package_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_anti_key_in_args_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_anti_key_in_args_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_anti_key_in_args_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_anti_authority_missing_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_anti_authority_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_anti_authority_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_anti_topology_derived_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_anti_topology_derived_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_anti_topology_derived_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_anti_accept_unauthorized_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_anti_accept_unauthorized_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_anti_accept_unauthorized_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_compute_patterns_anti_token_deleted_manually_decision():
+    import capri_runtime.ito_compute_patterns as m
+    r1 = m.ito_compute_patterns_anti_token_deleted_manually_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_compute_patterns_anti_token_deleted_manually_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

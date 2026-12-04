@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['principle found in a single skill promoted to rules', 'principle promoted without actionable behavior change', 'candidate promoted without a clear violation risk statement', 'candidate added that duplicates existing rules content', 'rules text pre-filtered with grep instead of full context', 'batch candidates merged without deduplication across batches'])
     review = m.review_rules_distill_code(code)
     assert set(review.anti_patterns) == {'prefiltered_read', 'duplicate_rules', 'single_skill_principle', 'no_risk_statement', 'vague_principle', 'no_batch_merge'}
+
+
+def test_rules_distill_patterns_inventory_phase_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_inventory_phase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_inventory_phase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_cross_read_phase_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_cross_read_phase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_cross_read_phase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_matching_verdicts_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_matching_verdicts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_matching_verdicts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_verdict_types_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_verdict_types_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_verdict_types_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_exclusion_rules_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_exclusion_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_exclusion_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_maintenance_cycle_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_maintenance_cycle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_maintenance_cycle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_anti_single_skill_principle_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_anti_single_skill_principle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_anti_single_skill_principle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_anti_vague_principle_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_anti_vague_principle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_anti_vague_principle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_anti_no_risk_statement_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_anti_no_risk_statement_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_anti_no_risk_statement_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_anti_duplicate_rules_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_anti_duplicate_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_anti_duplicate_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_anti_prefiltered_read_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_anti_prefiltered_read_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_anti_prefiltered_read_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_rules_distill_patterns_anti_no_batch_merge_decision():
+    import capri_runtime.rules_distill_patterns as m
+    r1 = m.rules_distill_patterns_anti_no_batch_merge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.rules_distill_patterns_anti_no_batch_merge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

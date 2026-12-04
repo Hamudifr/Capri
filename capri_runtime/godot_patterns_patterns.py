@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "GodotPatternsReview", "review_godot_patterns_code", "format_review",
-]
+"godot_patterns_patterns_static_typing_decision", "godot_patterns_patterns_scene_design_decision", "godot_patterns_patterns_signals_decision", "godot_patterns_patterns_resources_decision", "godot_patterns_patterns_autoloads_decision", "godot_patterns_patterns_input_mapping_decision", "godot_patterns_patterns_anti_untyped_everything_decision", "godot_patterns_patterns_anti_monolithic_script_decision", "godot_patterns_patterns_anti_parent_coupling_decision", "godot_patterns_patterns_anti_deep_node_paths_decision", "godot_patterns_patterns_anti_magic_numbers_decision", "godot_patterns_patterns_anti_mutate_shared_resource_decision", ]
 
 AREA_TYPING = "static_typing"
 AREA_SCENES = "scene_design"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def godot_patterns_patterns_static_typing_decision(ok: bool) -> dict:
+    """Decide the static_typing decision.
+
+    Grounded in the godot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"static_typing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"static_typing": True, "reason": "Annotate all types for static typing and autocomplete"}
+    return {"static_typing": False, "reason": "the static_typing idiom is not satisfied"}
+def godot_patterns_patterns_scene_design_decision(ok: bool) -> dict:
+    """Decide the scene_design decision.
+
+    Grounded in the godot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scene_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scene_design": True, "reason": "Split scenes into components and RefCounted logic classes"}
+    return {"scene_design": False, "reason": "the scene_design idiom is not satisfied"}
+def godot_patterns_patterns_signals_decision(ok: bool) -> dict:
+    """Decide the signals decision.
+
+    Grounded in the godot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"signals": bool, "reason": str}``.
+    """
+    if ok:
+        return {"signals": True, "reason": "Emit signals for communication between nodes"}
+    return {"signals": False, "reason": "the signals idiom is not satisfied"}
+def godot_patterns_patterns_resources_decision(ok: bool) -> dict:
+    """Decide the resources decision.
+
+    Grounded in the godot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resources": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resources": True, "reason": "Use @export parameters and duplicate shared resources"}
+    return {"resources": False, "reason": "the resources idiom is not satisfied"}
+def godot_patterns_patterns_autoloads_decision(ok: bool) -> dict:
+    """Decide the autoloads decision.
+
+    Grounded in the godot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"autoloads": bool, "reason": str}``.
+    """
+    if ok:
+        return {"autoloads": True, "reason": "Use autoloads for cross-scene services only"}
+    return {"autoloads": False, "reason": "the autoloads idiom is not satisfied"}
+def godot_patterns_patterns_input_mapping_decision(ok: bool) -> dict:
+    """Decide the input_mapping decision.
+
+    Grounded in the godot_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"input_mapping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"input_mapping": True, "reason": "Use InputMap actions for input handling"}
+    return {"input_mapping": False, "reason": "the input_mapping idiom is not satisfied"}
+def godot_patterns_patterns_anti_untyped_everything_decision(clean: bool) -> dict:
+    """Decide the godot_patterns_patterns anti-untyped_everything decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Untyped variables and functions"}
+    return {"clean": False, "reason": "anti-pattern present: Untyped variables and functions"}
+def godot_patterns_patterns_anti_monolithic_script_decision(clean: bool) -> dict:
+    """Decide the godot_patterns_patterns anti-monolithic_script decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: One huge script instead of components"}
+    return {"clean": False, "reason": "anti-pattern present: One huge script instead of components"}
+def godot_patterns_patterns_anti_parent_coupling_decision(clean: bool) -> dict:
+    """Decide the godot_patterns_patterns anti-parent_coupling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Child calls get_parent methods"}
+    return {"clean": False, "reason": "anti-pattern present: Child calls get_parent methods"}
+def godot_patterns_patterns_anti_deep_node_paths_decision(clean: bool) -> dict:
+    """Decide the godot_patterns_patterns anti-deep_node_paths decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deep get_node paths"}
+    return {"clean": False, "reason": "anti-pattern present: Deep get_node paths"}
+def godot_patterns_patterns_anti_magic_numbers_decision(clean: bool) -> dict:
+    """Decide the godot_patterns_patterns anti-magic_numbers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Magic numbers in scripts"}
+    return {"clean": False, "reason": "anti-pattern present: Magic numbers in scripts"}
+def godot_patterns_patterns_anti_mutate_shared_resource_decision(clean: bool) -> dict:
+    """Decide the godot_patterns_patterns anti-mutate_shared_resource decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mutate shared Resource without duplicate"}
+    return {"clean": False, "reason": "anti-pattern present: Mutate shared Resource without duplicate"}
 
 
 @dataclass(frozen=True)

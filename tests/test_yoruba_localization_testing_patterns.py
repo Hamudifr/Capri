@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['diacritics or tone marks stripped for display', 'an untranslated placeholder shipped in yoruba', 'unreviewed auto-translation shipped', 'rtl layout is assumed for the yoruba interface', 'a literal word-for-word translation used', 'fonts or rendering not tested for yoruba characters'])
     review = m.review_yoruba_localization_testing_code(code)
     assert set(review.anti_patterns) == {'placeholder_untranslated', 'diacritics_stripped', 'auto_translation_shipped', 'font_not_tested', 'literal_translation', 'rtl_layout_assumption'}
+
+
+def test_yoruba_localization_testing_patterns_yoruba_orthography_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_yoruba_orthography_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_yoruba_orthography_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_rendering_verification_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_rendering_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_rendering_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_semantic_accuracy_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_semantic_accuracy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_semantic_accuracy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_english_fallback_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_english_fallback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_english_fallback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_fluent_speaker_review_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_fluent_speaker_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_fluent_speaker_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_remediation_process_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_remediation_process_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_remediation_process_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_anti_diacritics_stripped_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_anti_diacritics_stripped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_anti_diacritics_stripped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_anti_placeholder_untranslated_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_anti_placeholder_untranslated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_anti_placeholder_untranslated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_anti_auto_translation_shipped_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_anti_auto_translation_shipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_anti_auto_translation_shipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_anti_rtl_layout_assumption_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_anti_rtl_layout_assumption_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_anti_rtl_layout_assumption_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_anti_literal_translation_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_anti_literal_translation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_anti_literal_translation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_yoruba_localization_testing_patterns_anti_font_not_tested_decision():
+    import capri_runtime.yoruba_localization_testing_patterns as m
+    r1 = m.yoruba_localization_testing_patterns_anti_font_not_tested_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.yoruba_localization_testing_patterns_anti_font_not_tested_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

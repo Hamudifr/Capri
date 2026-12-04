@@ -93,3 +93,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_laravel_verification_patterns_environment_check_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_environment_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_environment_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_lint_static_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_lint_static_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_lint_static_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_tests_coverage_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_tests_coverage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_tests_coverage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_security_deps_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_security_deps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_security_deps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_migrations_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_migrations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_migrations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_deploy_readiness_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_deploy_readiness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_deploy_readiness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_anti_app_debug_enabled_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_anti_app_debug_enabled_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_anti_app_debug_enabled_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_anti_missing_static_analysis_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_anti_missing_static_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_anti_missing_static_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_anti_vulnerable_dependencies_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_anti_vulnerable_dependencies_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_anti_vulnerable_dependencies_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_anti_destructive_migration_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_anti_destructive_migration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_anti_destructive_migration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_anti_cache_not_warmed_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_anti_cache_not_warmed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_anti_cache_not_warmed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_laravel_verification_patterns_anti_queue_not_configured_decision():
+    import capri_runtime.laravel_verification_patterns as m
+    r1 = m.laravel_verification_patterns_anti_queue_not_configured_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.laravel_verification_patterns_anti_queue_not_configured_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

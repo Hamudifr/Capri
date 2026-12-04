@@ -29,7 +29,7 @@ __all__ = [
     "AREA_BOUND", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PlanCanvasReview", "review_plan_canvas_code", "format_review",
-]
+"plan_canvas_patterns_open_canvas_decision", "plan_canvas_patterns_await_feedback_decision", "plan_canvas_patterns_end_loop_decision", "plan_canvas_patterns_render_decision", "plan_canvas_patterns_feedback_contract_decision", "plan_canvas_patterns_loopback_bound_decision", "plan_canvas_patterns_anti_renderer_only_decision", "plan_canvas_patterns_anti_blocked_client_decision", "plan_canvas_patterns_anti_remote_host_decision", "plan_canvas_patterns_anti_merged_feedback_decision", "plan_canvas_patterns_anti_missing_loop_decision", "plan_canvas_patterns_anti_stale_plan_decision", "plan_canvas_patterns_anti_unsandboxed_diagrams_decision", "plan_canvas_patterns_anti_no_resolution_loop_decision", ]
 
 AREA_OPEN = "open_canvas"
 AREA_AWAIT = "await_feedback"
@@ -155,6 +155,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def plan_canvas_patterns_open_canvas_decision(ok: bool) -> dict:
+    """Decide the open_canvas decision.
+
+    Grounded in the plan_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"open_canvas": bool, "reason": str}``.
+    """
+    if ok:
+        return {"open_canvas": True, "reason": "Render plan and Mermaid, open browser, start the review session"}
+    return {"open_canvas": False, "reason": "the open_canvas idiom is not satisfied"}
+def plan_canvas_patterns_await_feedback_decision(ok: bool) -> dict:
+    """Decide the await_feedback decision.
+
+    Grounded in the plan_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"await_feedback": bool, "reason": str}``.
+    """
+    if ok:
+        return {"await_feedback": True, "reason": "Block for feedback; reject a missing render client before continuing"}
+    return {"await_feedback": False, "reason": "the await_feedback idiom is not satisfied"}
+def plan_canvas_patterns_end_loop_decision(ok: bool) -> dict:
+    """Decide the end_loop decision.
+
+    Grounded in the plan_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"end_loop": bool, "reason": str}``.
+    """
+    if ok:
+        return {"end_loop": True, "reason": "End the canvas loop after the planned review is complete"}
+    return {"end_loop": False, "reason": "the end_loop idiom is not satisfied"}
+def plan_canvas_patterns_render_decision(ok: bool) -> dict:
+    """Decide the render decision.
+
+    Grounded in the plan_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"render": bool, "reason": str}``.
+    """
+    if ok:
+        return {"render": True, "reason": "Render plan phases and Mermaid to the canvas browser"}
+    return {"render": False, "reason": "the render idiom is not satisfied"}
+def plan_canvas_patterns_feedback_contract_decision(ok: bool) -> dict:
+    """Decide the feedback_contract decision.
+
+    Grounded in the plan_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"feedback_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"feedback_contract": True, "reason": "Validate feedback as annotation, verdict, or chat JSON"}
+    return {"feedback_contract": False, "reason": "the feedback_contract idiom is not satisfied"}
+def plan_canvas_patterns_loopback_bound_decision(ok: bool) -> dict:
+    """Decide the loopback_bound decision.
+
+    Grounded in the plan_canvas_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"loopback_bound": bool, "reason": str}``.
+    """
+    if ok:
+        return {"loopback_bound": True, "reason": "Serve the canvas only on loopback; never expose it remotely"}
+    return {"loopback_bound": False, "reason": "the loopback_bound idiom is not satisfied"}
+def plan_canvas_patterns_anti_renderer_only_decision(clean: bool) -> dict:
+    """Decide the plan_canvas_patterns anti-renderer_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Plan canvas rendered but feedback loop ignored"}
+    return {"clean": False, "reason": "anti-pattern present: Plan canvas rendered but feedback loop ignored"}
+def plan_canvas_patterns_anti_blocked_client_decision(clean: bool) -> dict:
+    """Decide the plan_canvas_patterns anti-blocked_client decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Await proceeds despite a missing render client"}
+    return {"clean": False, "reason": "anti-pattern present: Await proceeds despite a missing render client"}
+def plan_canvas_patterns_anti_remote_host_decision(clean: bool) -> dict:
+    """Decide the plan_canvas_patterns anti-remote_host decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Canvas served on remote/public host instead of loopback"}
+    return {"clean": False, "reason": "anti-pattern present: Canvas served on remote/public host instead of loopback"}
+def plan_canvas_patterns_anti_merged_feedback_decision(clean: bool) -> dict:
+    """Decide the plan_canvas_patterns anti-merged_feedback decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Annotation/verdict/chat feedback merged into one payload"}
+    return {"clean": False, "reason": "anti-pattern present: Annotation/verdict/chat feedback merged into one payload"}
+def plan_canvas_patterns_anti_missing_loop_decision(clean: bool) -> dict:
+    """Decide the plan_canvas_patterns anti-missing_loop decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No open/await/end review loop around the canvas"}
+    return {"clean": False, "reason": "anti-pattern present: No open/await/end review loop around the canvas"}
+def plan_canvas_patterns_anti_stale_plan_decision(clean: bool) -> dict:
+    """Decide the plan_canvas_patterns anti-stale_plan decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Canvas shows a stale plan without re-rendering"}
+    return {"clean": False, "reason": "anti-pattern present: Canvas shows a stale plan without re-rendering"}
+def plan_canvas_patterns_anti_unsandboxed_diagrams_decision(clean: bool) -> dict:
+    """Decide the plan_canvas_patterns anti-unsandboxed_diagrams decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mermaid diagrams rendered unsandboxed or unsanitized"}
+    return {"clean": False, "reason": "anti-pattern present: Mermaid diagrams rendered unsandboxed or unsanitized"}
+def plan_canvas_patterns_anti_no_resolution_loop_decision(clean: bool) -> dict:
+    """Decide the plan_canvas_patterns anti-no_resolution_loop decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Feedback loop never resolves or addresses issues"}
+    return {"clean": False, "reason": "anti-pattern present: Feedback loop never resolves or addresses issues"}
 
 
 @dataclass(frozen=True)

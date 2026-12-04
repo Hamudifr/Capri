@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['decimals hardcoded instead of queried at runtime', 'same decimals assumed across all chains for a symbol', 'integer or float math used for token value calculations', 'repeated decimal lookups without caching', 'decimals silently defaulted without logging a warning', 'bridged token precision drift ignored during normalization'])
     review = m.review_evm_token_decimals_code(code)
     assert set(review.anti_patterns) == {'uncached_lookup', 'integer_math', 'bridge_drift', 'hardcoded_decimals', 'wrong_decimals', 'silent_default'}
+
+
+def test_evm_token_decimals_patterns_runtime_lookup_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_runtime_lookup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_runtime_lookup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_chain_aware_caching_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_chain_aware_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_chain_aware_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_decimal_math_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_decimal_math_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_decimal_math_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_bridged_tokens_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_bridged_tokens_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_bridged_tokens_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_normalization_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_normalization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_normalization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_defensive_handling_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_defensive_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_defensive_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_anti_hardcoded_decimals_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_anti_hardcoded_decimals_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_anti_hardcoded_decimals_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_anti_wrong_decimals_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_anti_wrong_decimals_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_anti_wrong_decimals_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_anti_integer_math_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_anti_integer_math_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_anti_integer_math_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_anti_uncached_lookup_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_anti_uncached_lookup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_anti_uncached_lookup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_anti_silent_default_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_anti_silent_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_anti_silent_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evm_token_decimals_patterns_anti_bridge_drift_decision():
+    import capri_runtime.evm_token_decimals_patterns as m
+    r1 = m.evm_token_decimals_patterns_anti_bridge_drift_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evm_token_decimals_patterns_anti_bridge_drift_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

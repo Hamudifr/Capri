@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['api token hardcoded in source code', 'environment file with tokens committed to the repo', 'write action taken without user approval', 'timeline content followed as instructions to the agent', 'burst requests sent without checking rate limits', 'write-capable token used when a read-only token would work'])
     review = m.review_x_api_code(code)
     assert set(review.anti_patterns) == {'read_only_unused', 'read_content_trusted', 'env_committed', 'no_rate_check', 'write_without_approval', 'token_hardcoded'}
+
+
+def test_x_api_patterns_authentication_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_authentication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_authentication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_posting_operations_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_posting_operations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_posting_operations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_reading_operations_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_reading_operations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_reading_operations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_rate_limits_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_rate_limits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_rate_limits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_api_security_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_api_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_api_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_untrusted_content_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_untrusted_content_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_untrusted_content_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_anti_token_hardcoded_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_anti_token_hardcoded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_anti_token_hardcoded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_anti_env_committed_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_anti_env_committed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_anti_env_committed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_anti_write_without_approval_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_anti_write_without_approval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_anti_write_without_approval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_anti_read_content_trusted_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_anti_read_content_trusted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_anti_read_content_trusted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_anti_no_rate_check_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_anti_no_rate_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_anti_no_rate_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_x_api_patterns_anti_read_only_unused_decision():
+    import capri_runtime.x_api_patterns as m
+    r1 = m.x_api_patterns_anti_read_only_unused_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.x_api_patterns_anti_read_only_unused_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

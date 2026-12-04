@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DatabaseMigrationsReview", "review_database_migrations_code", "format_review",
-]
+"database_migrations_patterns_versioned_migration_decision", "database_migrations_patterns_safe_columns_decision", "database_migrations_patterns_concurrent_indexes_decision", "database_migrations_patterns_expand_contract_decision", "database_migrations_patterns_batched_backfill_decision", "database_migrations_patterns_schema_data_separation_decision", "database_migrations_patterns_anti_manual_prod_alter_decision", "database_migrations_patterns_anti_mixed_ddl_dml_decision", "database_migrations_patterns_anti_inline_index_decision", "database_migrations_patterns_anti_notnull_no_default_decision", "database_migrations_patterns_anti_immutable_reedited_decision", "database_migrations_patterns_anti_single_txn_backfill_decision", ]
 
 AREA_VERSIONED = "versioned_migration"
 AREA_COLUMNS = "safe_columns"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def database_migrations_patterns_versioned_migration_decision(ok: bool) -> dict:
+    """Decide the versioned_migration decision.
+
+    Grounded in the database_migrations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"versioned_migration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"versioned_migration": True, "reason": "Express every change as a versioned migration"}
+    return {"versioned_migration": False, "reason": "the versioned_migration idiom is not satisfied"}
+def database_migrations_patterns_safe_columns_decision(ok: bool) -> dict:
+    """Decide the safe_columns decision.
+
+    Grounded in the database_migrations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"safe_columns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"safe_columns": True, "reason": "Add columns with nullable or default values"}
+    return {"safe_columns": False, "reason": "the safe_columns idiom is not satisfied"}
+def database_migrations_patterns_concurrent_indexes_decision(ok: bool) -> dict:
+    """Decide the concurrent_indexes decision.
+
+    Grounded in the database_migrations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"concurrent_indexes": bool, "reason": str}``.
+    """
+    if ok:
+        return {"concurrent_indexes": True, "reason": "Create indexes concurrently on existing tables"}
+    return {"concurrent_indexes": False, "reason": "the concurrent_indexes idiom is not satisfied"}
+def database_migrations_patterns_expand_contract_decision(ok: bool) -> dict:
+    """Decide the expand_contract decision.
+
+    Grounded in the database_migrations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"expand_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"expand_contract": True, "reason": "Rename columns with expand and contract steps"}
+    return {"expand_contract": False, "reason": "the expand_contract idiom is not satisfied"}
+def database_migrations_patterns_batched_backfill_decision(ok: bool) -> dict:
+    """Decide the batched_backfill decision.
+
+    Grounded in the database_migrations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"batched_backfill": bool, "reason": str}``.
+    """
+    if ok:
+        return {"batched_backfill": True, "reason": "Batch backfills in bounded primary-key ranges"}
+    return {"batched_backfill": False, "reason": "the batched_backfill idiom is not satisfied"}
+def database_migrations_patterns_schema_data_separation_decision(ok: bool) -> dict:
+    """Decide the schema_data_separation decision.
+
+    Grounded in the database_migrations_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"schema_data_separation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"schema_data_separation": True, "reason": "Keep schema and data migrations separate"}
+    return {"schema_data_separation": False, "reason": "the schema_data_separation idiom is not satisfied"}
+def database_migrations_patterns_anti_manual_prod_alter_decision(clean: bool) -> dict:
+    """Decide the database_migrations_patterns anti-manual_prod_alter decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Alter production databases manually without a migration"}
+    return {"clean": False, "reason": "anti-pattern present: Alter production databases manually without a migration"}
+def database_migrations_patterns_anti_mixed_ddl_dml_decision(clean: bool) -> dict:
+    """Decide the database_migrations_patterns anti-mixed_ddl_dml decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mix schema and data changes in a single migration"}
+    return {"clean": False, "reason": "anti-pattern present: Mix schema and data changes in a single migration"}
+def database_migrations_patterns_anti_inline_index_decision(clean: bool) -> dict:
+    """Decide the database_migrations_patterns anti-inline_index decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Create indexes inline on populated tables blocking writes"}
+    return {"clean": False, "reason": "anti-pattern present: Create indexes inline on populated tables blocking writes"}
+def database_migrations_patterns_anti_notnull_no_default_decision(clean: bool) -> dict:
+    """Decide the database_migrations_patterns anti-notnull_no_default decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Add a not null column without a default on populated data"}
+    return {"clean": False, "reason": "anti-pattern present: Add a not null column without a default on populated data"}
+def database_migrations_patterns_anti_immutable_reedited_decision(clean: bool) -> dict:
+    """Decide the database_migrations_patterns anti-immutable_reedited decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Edit a deployed migration after running in production"}
+    return {"clean": False, "reason": "anti-pattern present: Edit a deployed migration after running in production"}
+def database_migrations_patterns_anti_single_txn_backfill_decision(clean: bool) -> dict:
+    """Decide the database_migrations_patterns anti-single_txn_backfill decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Backfill a full table in a single transaction"}
+    return {"clean": False, "reason": "anti-pattern present: Backfill a full table in a single transaction"}
 
 
 @dataclass(frozen=True)

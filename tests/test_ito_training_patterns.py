@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_ito_training_patterns_boundary_check_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_boundary_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_boundary_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_entitlement_gate_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_entitlement_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_entitlement_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_manifest_preparation_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_manifest_preparation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_manifest_preparation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_confirmation_gates_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_confirmation_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_confirmation_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_lifecycle_recovery_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_lifecycle_recovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_lifecycle_recovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_stage_reporting_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_stage_reporting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_stage_reporting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_anti_local_trainer_substitute_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_anti_local_trainer_substitute_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_anti_local_trainer_substitute_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_anti_entitlement_from_memory_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_anti_entitlement_from_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_anti_entitlement_from_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_anti_secret_in_manifest_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_anti_secret_in_manifest_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_anti_secret_in_manifest_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_anti_confirmation_skipped_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_anti_confirmation_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_anti_confirmation_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_anti_retry_without_status_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_anti_retry_without_status_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_anti_retry_without_status_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ito_training_patterns_anti_failed_gate_overridden_decision():
+    import capri_runtime.ito_training_patterns as m
+    r1 = m.ito_training_patterns_anti_failed_gate_overridden_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ito_training_patterns_anti_failed_gate_overridden_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

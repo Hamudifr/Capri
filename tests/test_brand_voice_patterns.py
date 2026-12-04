@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Brand Voice Review" in text
     assert review.area in text
     assert "profile_too_long" in text
+
+
+def test_brand_voice_patterns_source_priority_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_source_priority_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_source_priority_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_collection_workflow_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_collection_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_collection_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_profile_extraction_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_profile_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_profile_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_voice_profile_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_voice_profile_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_voice_profile_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_hard_bans_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_hard_bans_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_hard_bans_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_downstream_reuse_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_downstream_reuse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_downstream_reuse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_anti_generic_exemplars_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_anti_generic_exemplars_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_anti_generic_exemplars_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_anti_profile_not_reused_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_anti_profile_not_reused_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_anti_profile_not_reused_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_anti_banned_tropes_kept_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_anti_banned_tropes_kept_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_anti_banned_tropes_kept_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_anti_profile_too_long_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_anti_profile_too_long_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_anti_profile_too_long_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_anti_voice_rederived_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_anti_voice_rederived_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_anti_voice_rederived_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_brand_voice_patterns_anti_repo_fingerprint_decision():
+    import capri_runtime.brand_voice_patterns as m
+    r1 = m.brand_voice_patterns_anti_repo_fingerprint_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brand_voice_patterns_anti_repo_fingerprint_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['latest image tags used in deployments', 'probe configuration omitted from workload manifests', 'containers running as root in pod specs', 'resource requests and limits omitted from pod specs', 'rbac roles granted with excessive privileges', 'configuration stored in environment variables instead of configmaps'])
     review = m.review_kubernetes_patterns_code(code)
     assert set(review.anti_patterns) == {'missing_probes', 'over_privileged_rbac', 'latest_tag', 'config_in_env', 'root_container', 'missing_resource_limits'}
+
+
+def test_kubernetes_patterns_patterns_workload_design_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_workload_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_workload_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_resource_management_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_resource_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_resource_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_rbac_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_rbac_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_rbac_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_probes_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_probes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_probes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_autoscaling_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_autoscaling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_autoscaling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_config_secrets_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_config_secrets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_config_secrets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_anti_latest_tag_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_anti_latest_tag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_anti_latest_tag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_anti_missing_probes_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_anti_missing_probes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_anti_missing_probes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_anti_root_container_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_anti_root_container_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_anti_root_container_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_anti_missing_resource_limits_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_anti_missing_resource_limits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_anti_missing_resource_limits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_anti_over_privileged_rbac_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_anti_over_privileged_rbac_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_anti_over_privileged_rbac_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kubernetes_patterns_patterns_anti_config_in_env_decision():
+    import capri_runtime.kubernetes_patterns_patterns as m
+    r1 = m.kubernetes_patterns_patterns_anti_config_in_env_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kubernetes_patterns_patterns_anti_config_in_env_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

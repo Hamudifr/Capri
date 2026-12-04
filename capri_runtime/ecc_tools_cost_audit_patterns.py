@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "EccToolsCostAuditReview", "review_ecc_tools_cost_audit_code", "format_review",
-]
+"ecc_tools_cost_audit_patterns_full_path_trace_decision", "ecc_tools_cost_audit_patterns_input_minimisation_decision", "ecc_tools_cost_audit_patterns_request_width_decision", "ecc_tools_cost_audit_patterns_fix_selection_decision", "ecc_tools_cost_audit_patterns_duplicate_handling_decision", "ecc_tools_cost_audit_patterns_fix_priority_decision", "ecc_tools_cost_audit_patterns_anti_blind_invocation_decision", "ecc_tools_cost_audit_patterns_anti_skip_tracing_decision", "ecc_tools_cost_audit_patterns_anti_cost_only_fix_decision", "ecc_tools_cost_audit_patterns_anti_ignore_duplicate_decision", "ecc_tools_cost_audit_patterns_anti_bypass_queue_decision", "ecc_tools_cost_audit_patterns_anti_omit_root_cause_decision", "ecc_tools_cost_audit_patterns_anti_wrong_priority_decision", "ecc_tools_cost_audit_patterns_anti_ignore_degradation_decision", ]
 
 AREA_TRACE = "full_path_trace"
 AREA_INPUT = "input_minimisation"
@@ -152,6 +152,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def ecc_tools_cost_audit_patterns_full_path_trace_decision(ok: bool) -> dict:
+    """Decide the full_path_trace decision.
+
+    Grounded in the ecc_tools_cost_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"full_path_trace": bool, "reason": str}``.
+    """
+    if ok:
+        return {"full_path_trace": True, "reason": "Trace the webhook all the way to the billed request before any fix"}
+    return {"full_path_trace": False, "reason": "the full_path_trace idiom is not satisfied"}
+def ecc_tools_cost_audit_patterns_input_minimisation_decision(ok: bool) -> dict:
+    """Decide the input_minimisation decision.
+
+    Grounded in the ecc_tools_cost_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"input_minimisation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"input_minimisation": True, "reason": "Minimise the input before changing the request itself"}
+    return {"input_minimisation": False, "reason": "the input_minimisation idiom is not satisfied"}
+def ecc_tools_cost_audit_patterns_request_width_decision(ok: bool) -> dict:
+    """Decide the request_width decision.
+
+    Grounded in the ecc_tools_cost_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"request_width": bool, "reason": str}``.
+    """
+    if ok:
+        return {"request_width": True, "reason": "Choose the smallest request that achieves the outcome"}
+    return {"request_width": False, "reason": "the request_width idiom is not satisfied"}
+def ecc_tools_cost_audit_patterns_fix_selection_decision(ok: bool) -> dict:
+    """Decide the fix_selection decision.
+
+    Grounded in the ecc_tools_cost_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fix_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fix_selection": True, "reason": "Present the cheapest accurate fix, not the most thorough one"}
+    return {"fix_selection": False, "reason": "the fix_selection idiom is not satisfied"}
+def ecc_tools_cost_audit_patterns_duplicate_handling_decision(ok: bool) -> dict:
+    """Decide the duplicate_handling decision.
+
+    Grounded in the ecc_tools_cost_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"duplicate_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"duplicate_handling": True, "reason": "Distinguish same-issue noise from genuinely new duplicate work"}
+    return {"duplicate_handling": False, "reason": "the duplicate_handling idiom is not satisfied"}
+def ecc_tools_cost_audit_patterns_fix_priority_decision(ok: bool) -> dict:
+    """Decide the fix_priority decision.
+
+    Grounded in the ecc_tools_cost_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fix_priority": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fix_priority": True, "reason": "Order fixes by priority and apply the priority order"}
+    return {"fix_priority": False, "reason": "the fix_priority idiom is not satisfied"}
+def ecc_tools_cost_audit_patterns_anti_blind_invocation_decision(clean: bool) -> dict:
+    """Decide the ecc_tools_cost_audit_patterns anti-blind_invocation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Invoking hooks or workers without tracing first"}
+    return {"clean": False, "reason": "anti-pattern present: Invoking hooks or workers without tracing first"}
+def ecc_tools_cost_audit_patterns_anti_skip_tracing_decision(clean: bool) -> dict:
+    """Decide the ecc_tools_cost_audit_patterns anti-skip_tracing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fixing costs without tracing webhook to billed request"}
+    return {"clean": False, "reason": "anti-pattern present: Fixing costs without tracing webhook to billed request"}
+def ecc_tools_cost_audit_patterns_anti_cost_only_fix_decision(clean: bool) -> dict:
+    """Decide the ecc_tools_cost_audit_patterns anti-cost_only_fix decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Choosing a fix for cost alone without solving the root cause"}
+    return {"clean": False, "reason": "anti-pattern present: Choosing a fix for cost alone without solving the root cause"}
+def ecc_tools_cost_audit_patterns_anti_ignore_duplicate_decision(clean: bool) -> dict:
+    """Decide the ecc_tools_cost_audit_patterns anti-ignore_duplicate decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring duplicate handling and same-issue noise"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring duplicate handling and same-issue noise"}
+def ecc_tools_cost_audit_patterns_anti_bypass_queue_decision(clean: bool) -> dict:
+    """Decide the ecc_tools_cost_audit_patterns anti-bypass_queue decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Bypassing the queue path for direct invocation"}
+    return {"clean": False, "reason": "anti-pattern present: Bypassing the queue path for direct invocation"}
+def ecc_tools_cost_audit_patterns_anti_omit_root_cause_decision(clean: bool) -> dict:
+    """Decide the ecc_tools_cost_audit_patterns anti-omit_root_cause decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting the root cause from the fix plan"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting the root cause from the fix plan"}
+def ecc_tools_cost_audit_patterns_anti_wrong_priority_decision(clean: bool) -> dict:
+    """Decide the ecc_tools_cost_audit_patterns anti-wrong_priority decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Applying fixes in the wrong priority order"}
+    return {"clean": False, "reason": "anti-pattern present: Applying fixes in the wrong priority order"}
+def ecc_tools_cost_audit_patterns_anti_ignore_degradation_decision(clean: bool) -> dict:
+    """Decide the ecc_tools_cost_audit_patterns anti-ignore_degradation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring or accepting degradation without noting it"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring or accepting degradation without noting it"}
 
 
 @dataclass(frozen=True)

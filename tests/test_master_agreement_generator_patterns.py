@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Master Agreement Generator Review' in text
     assert review.area in text
     assert 'non_draft_label' in text
+
+
+def test_master_agreement_generator_patterns_template_spec_setup_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_template_spec_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_template_spec_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_spec_validation_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_spec_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_spec_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_draft_build_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_draft_build_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_draft_build_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_role_clause_selection_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_role_clause_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_role_clause_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_schedule_a_workflow_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_schedule_a_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_schedule_a_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_execution_review_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_execution_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_execution_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_anti_non_draft_label_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_anti_non_draft_label_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_anti_non_draft_label_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_anti_invalid_spec_accepted_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_anti_invalid_spec_accepted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_anti_invalid_spec_accepted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_anti_schedule_authority_ignored_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_anti_schedule_authority_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_anti_schedule_authority_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_anti_execution_copy_mode_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_anti_execution_copy_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_anti_execution_copy_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_anti_direct_file_write_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_anti_direct_file_write_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_anti_direct_file_write_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_master_agreement_generator_patterns_anti_missing_review_decision():
+    import capri_runtime.master_agreement_generator_patterns as m
+    r1 = m.master_agreement_generator_patterns_anti_missing_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.master_agreement_generator_patterns_anti_missing_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

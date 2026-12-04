@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ReturnsReverseLogisticsReview", "review_returns_reverse_logistics_code",
     "format_review",
-]
+"returns_reverse_logistics_patterns_rma_eligibility_decision", "returns_reverse_logistics_patterns_inspection_grading_decision", "returns_reverse_logistics_patterns_disposition_routing_decision", "returns_reverse_logistics_patterns_fraud_detection_decision", "returns_reverse_logistics_patterns_vendor_recovery_decision", "returns_reverse_logistics_patterns_warranty_management_decision", "returns_reverse_logistics_patterns_anti_eligibility_skipped_decision", "returns_reverse_logistics_patterns_anti_grade_by_speed_decision", "returns_reverse_logistics_patterns_anti_disposition_without_economics_decision", "returns_reverse_logistics_patterns_anti_fraud_friction_ignored_decision", "returns_reverse_logistics_patterns_anti_rtv_window_missed_decision", "returns_reverse_logistics_patterns_anti_warranty_return_confused_decision", ]
 
 AREA_RMA = "rma_eligibility"
 AREA_GRADING = "inspection_grading"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def returns_reverse_logistics_patterns_rma_eligibility_decision(ok: bool) -> dict:
+    """Decide the rma_eligibility decision.
+
+    Grounded in the returns_reverse_logistics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rma_eligibility": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rma_eligibility": True, "reason": "Validate eligibility against policy and issue RMA with clear instructions"}
+    return {"rma_eligibility": False, "reason": "the rma_eligibility idiom is not satisfied"}
+def returns_reverse_logistics_patterns_inspection_grading_decision(ok: bool) -> dict:
+    """Decide the inspection_grading decision.
+
+    Grounded in the returns_reverse_logistics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"inspection_grading": bool, "reason": str}``.
+    """
+    if ok:
+        return {"inspection_grading": True, "reason": "Grade returns A through D with category-specific inspection standards"}
+    return {"inspection_grading": False, "reason": "the inspection_grading idiom is not satisfied"}
+def returns_reverse_logistics_patterns_disposition_routing_decision(ok: bool) -> dict:
+    """Decide the disposition_routing decision.
+
+    Grounded in the returns_reverse_logistics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"disposition_routing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"disposition_routing": True, "reason": "Route disposition on recovery economics, never by default"}
+    return {"disposition_routing": False, "reason": "the disposition_routing idiom is not satisfied"}
+def returns_reverse_logistics_patterns_fraud_detection_decision(ok: bool) -> dict:
+    """Decide the fraud_detection decision.
+
+    Grounded in the returns_reverse_logistics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fraud_detection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fraud_detection": True, "reason": "Score returns and hold refunds on thresholds without leaking fraud language to customers"}
+    return {"fraud_detection": False, "reason": "the fraud_detection idiom is not satisfied"}
+def returns_reverse_logistics_patterns_vendor_recovery_decision(ok: bool) -> dict:
+    """Decide the vendor_recovery decision.
+
+    Grounded in the returns_reverse_logistics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"vendor_recovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"vendor_recovery": True, "reason": "Pursue vendor recovery when expected credit exceeds the recovery cost"}
+    return {"vendor_recovery": False, "reason": "the vendor_recovery idiom is not satisfied"}
+def returns_reverse_logistics_patterns_warranty_management_decision(ok: bool) -> dict:
+    """Decide the warranty_management decision.
+
+    Grounded in the returns_reverse_logistics_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"warranty_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"warranty_management": True, "reason": "Treat warranty claims as distinct from returns with their own workflow"}
+    return {"warranty_management": False, "reason": "the warranty_management idiom is not satisfied"}
+def returns_reverse_logistics_patterns_anti_eligibility_skipped_decision(clean: bool) -> dict:
+    """Decide the returns_reverse_logistics_patterns anti-eligibility_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: RMA eligibility is not validated against policy"}
+    return {"clean": False, "reason": "anti-pattern present: RMA eligibility is not validated against policy"}
+def returns_reverse_logistics_patterns_anti_grade_by_speed_decision(clean: bool) -> dict:
+    """Decide the returns_reverse_logistics_patterns anti-grade_by_speed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Grades are assigned by inspection speed instead of inspection standards"}
+    return {"clean": False, "reason": "anti-pattern present: Grades are assigned by inspection speed instead of inspection standards"}
+def returns_reverse_logistics_patterns_anti_disposition_without_economics_decision(clean: bool) -> dict:
+    """Decide the returns_reverse_logistics_patterns anti-disposition_without_economics decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Disposition is routed without recovery economics"}
+    return {"clean": False, "reason": "anti-pattern present: Disposition is routed without recovery economics"}
+def returns_reverse_logistics_patterns_anti_fraud_friction_ignored_decision(clean: bool) -> dict:
+    """Decide the returns_reverse_logistics_patterns anti-fraud_friction_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fraud handling leaks fraud language to customers or ignores customer friction"}
+    return {"clean": False, "reason": "anti-pattern present: Fraud handling leaks fraud language to customers or ignores customer friction"}
+def returns_reverse_logistics_patterns_anti_rtv_window_missed_decision(clean: bool) -> dict:
+    """Decide the returns_reverse_logistics_patterns anti-rtv_window_missed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The vendor claim or RTV window is missed"}
+    return {"clean": False, "reason": "anti-pattern present: The vendor claim or RTV window is missed"}
+def returns_reverse_logistics_patterns_anti_warranty_return_confused_decision(clean: bool) -> dict:
+    """Decide the returns_reverse_logistics_patterns anti-warranty_return_confused decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Warranty claims and returns are processed through the same workflow"}
+    return {"clean": False, "reason": "anti-pattern present: Warranty claims and returns are processed through the same workflow"}
 
 
 @dataclass(frozen=True)

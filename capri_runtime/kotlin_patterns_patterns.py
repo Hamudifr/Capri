@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "KotlinPatternsReview", "review_kotlin_patterns_code", "format_review",
-]
+"kotlin_patterns_patterns_coroutines_decision", "kotlin_patterns_patterns_null_safety_decision", "kotlin_patterns_patterns_dsl_builders_decision", "kotlin_patterns_patterns_collections_decision", "kotlin_patterns_patterns_properties_decision", "kotlin_patterns_patterns_functional_style_decision", "kotlin_patterns_patterns_anti_nested_scope_functions_decision", "kotlin_patterns_patterns_anti_force_unwrapping_decision", "kotlin_patterns_patterns_anti_blocking_in_suspend_decision", "kotlin_patterns_patterns_anti_mutable_collections_decision", "kotlin_patterns_patterns_anti_manual_lazy_decision", "kotlin_patterns_patterns_anti_ignoring_cancellation_decision", ]
 
 AREA_COROUTINES = "coroutines"
 AREA_NULL_SAFETY = "null_safety"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def kotlin_patterns_patterns_coroutines_decision(ok: bool) -> dict:
+    """Decide the coroutines decision.
+
+    Grounded in the kotlin_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coroutines": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coroutines": True, "reason": "Use suspend functions and structured concurrency"}
+    return {"coroutines": False, "reason": "the coroutines idiom is not satisfied"}
+def kotlin_patterns_patterns_null_safety_decision(ok: bool) -> dict:
+    """Decide the null_safety decision.
+
+    Grounded in the kotlin_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"null_safety": bool, "reason": str}``.
+    """
+    if ok:
+        return {"null_safety": True, "reason": "Use safe calls and elvis operator for null safety"}
+    return {"null_safety": False, "reason": "the null_safety idiom is not satisfied"}
+def kotlin_patterns_patterns_dsl_builders_decision(ok: bool) -> dict:
+    """Decide the dsl_builders decision.
+
+    Grounded in the kotlin_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dsl_builders": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dsl_builders": True, "reason": "Build DSLs with receiver lambdas and builder patterns"}
+    return {"dsl_builders": False, "reason": "the dsl_builders idiom is not satisfied"}
+def kotlin_patterns_patterns_collections_decision(ok: bool) -> dict:
+    """Decide the collections decision.
+
+    Grounded in the kotlin_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"collections": bool, "reason": str}``.
+    """
+    if ok:
+        return {"collections": True, "reason": "Use sequence for lazy collection operations"}
+    return {"collections": False, "reason": "the collections idiom is not satisfied"}
+def kotlin_patterns_patterns_properties_decision(ok: bool) -> dict:
+    """Decide the properties decision.
+
+    Grounded in the kotlin_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"properties": bool, "reason": str}``.
+    """
+    if ok:
+        return {"properties": True, "reason": "Use lazy and delegated properties for efficient initialization"}
+    return {"properties": False, "reason": "the properties idiom is not satisfied"}
+def kotlin_patterns_patterns_functional_style_decision(ok: bool) -> dict:
+    """Decide the functional_style decision.
+
+    Grounded in the kotlin_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"functional_style": bool, "reason": str}``.
+    """
+    if ok:
+        return {"functional_style": True, "reason": "Prefer immutable data and functional transformations"}
+    return {"functional_style": False, "reason": "the functional_style idiom is not satisfied"}
+def kotlin_patterns_patterns_anti_nested_scope_functions_decision(clean: bool) -> dict:
+    """Decide the kotlin_patterns_patterns anti-nested_scope_functions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Nesting scope functions deeply"}
+    return {"clean": False, "reason": "anti-pattern present: Nesting scope functions deeply"}
+def kotlin_patterns_patterns_anti_force_unwrapping_decision(clean: bool) -> dict:
+    """Decide the kotlin_patterns_patterns anti-force_unwrapping decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Force-unwrapping nullable types"}
+    return {"clean": False, "reason": "anti-pattern present: Force-unwrapping nullable types"}
+def kotlin_patterns_patterns_anti_blocking_in_suspend_decision(clean: bool) -> dict:
+    """Decide the kotlin_patterns_patterns anti-blocking_in_suspend decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Blocking calls in suspend functions"}
+    return {"clean": False, "reason": "anti-pattern present: Blocking calls in suspend functions"}
+def kotlin_patterns_patterns_anti_mutable_collections_decision(clean: bool) -> dict:
+    """Decide the kotlin_patterns_patterns anti-mutable_collections decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mutable collections in functional code"}
+    return {"clean": False, "reason": "anti-pattern present: Mutable collections in functional code"}
+def kotlin_patterns_patterns_anti_manual_lazy_decision(clean: bool) -> dict:
+    """Decide the kotlin_patterns_patterns anti-manual_lazy decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Manual lazy initialization"}
+    return {"clean": False, "reason": "anti-pattern present: Manual lazy initialization"}
+def kotlin_patterns_patterns_anti_ignoring_cancellation_decision(clean: bool) -> dict:
+    """Decide the kotlin_patterns_patterns anti-ignoring_cancellation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring coroutine cancellation"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring coroutine cancellation"}
 
 
 @dataclass(frozen=True)

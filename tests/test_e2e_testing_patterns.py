@@ -113,3 +113,107 @@ class TestReview:
         text = format_review(rv)
         assert "E2E Testing Pattern Review" in text
         assert rv.area in text
+
+
+def test_e2e_testing_patterns_page_object_model_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_page_object_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_page_object_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_test_structure_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_test_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_test_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_playwright_config_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_playwright_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_playwright_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_flaky_test_patterns_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_flaky_test_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_flaky_test_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_artifact_management_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_artifact_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_artifact_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_ci_cd_integration_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_ci_cd_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_ci_cd_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_anti_arbitrary_timeouts_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_anti_arbitrary_timeouts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_anti_arbitrary_timeouts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_anti_missing_autowait_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_anti_missing_autowait_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_anti_missing_autowait_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_anti_click_during_animation_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_anti_click_during_animation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_anti_click_during_animation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_anti_quarantine_without_fix_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_anti_quarantine_without_fix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_anti_quarantine_without_fix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_anti_silent_unhandled_request_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_anti_silent_unhandled_request_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_anti_silent_unhandled_request_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_anti_no_ci_retries_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_anti_no_ci_retries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_anti_no_ci_retries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_e2e_testing_patterns_anti_brittle_snapshot_assertions_decision():
+    import capri_runtime.e2e_testing_patterns as m
+    r1 = m.e2e_testing_patterns_anti_brittle_snapshot_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.e2e_testing_patterns_anti_brittle_snapshot_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

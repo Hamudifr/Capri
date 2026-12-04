@@ -111,3 +111,99 @@ class TestReview:
         text = format_review(rv)
         assert "MCP Server Pattern Review" in text
         assert rv.area in text
+
+
+def test_mcp_server_patterns_tools_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_tools_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_tools_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_resources_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_resources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_resources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_prompts_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_prompts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_prompts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_transport_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_transport_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_transport_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_validation_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_errors_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_anti_missing_input_schema_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_anti_missing_input_schema_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_anti_missing_input_schema_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_anti_raw_stack_traces_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_anti_raw_stack_traces_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_anti_raw_stack_traces_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_anti_non_idempotent_tools_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_anti_non_idempotent_tools_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_anti_non_idempotent_tools_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_anti_unpinned_sdk_version_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_anti_unpinned_sdk_version_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_anti_unpinned_sdk_version_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_anti_transport_coupled_logic_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_anti_transport_coupled_logic_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_anti_transport_coupled_logic_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mcp_server_patterns_anti_missing_rate_cost_docs_decision():
+    import capri_runtime.mcp_server_patterns as m
+    r1 = m.mcp_server_patterns_anti_missing_rate_cost_docs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mcp_server_patterns_anti_missing_rate_cost_docs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

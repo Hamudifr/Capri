@@ -37,7 +37,7 @@ __all__ = [
     "GoReview",
     "review_go_code",
     "format_review",
-]
+"golang_patterns_errors_decision", "golang_patterns_concurrency_decision", "golang_patterns_interfaces_decision", "golang_patterns_package_decision", "golang_patterns_structs_decision", "golang_patterns_memory_decision", "golang_patterns_readability_decision", "golang_patterns_anti_naked_returns_decision", "golang_patterns_anti_panic_for_control_flow_decision", "golang_patterns_anti_context_in_struct_decision", "golang_patterns_anti_mixed_receivers_decision", "golang_patterns_area_classify_decision", ]
 
 AREA_ERRORS = "errors"
 AREA_CONCURRENCY = "concurrency"
@@ -112,6 +112,165 @@ def detect_anti_pattern(code: str) -> List[str]:
         if signal in code:
             found.append(name)
     return found
+
+
+def golang_patterns_errors_decision(ok: bool) -> dict:
+    """Decide the errors decision.
+
+    Grounded in the golang_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"errors": bool, "reason": str}``.
+    """
+    if ok:
+        return {"errors": True, "reason": "Errors are values: wrap with context (%w), check with errors.Is/errors.As, never ignore"}
+    return {"errors": False, "reason": "the errors idiom is not satisfied"}
+def golang_patterns_concurrency_decision(ok: bool) -> dict:
+    """Decide the concurrency decision.
+
+    Grounded in the golang_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"concurrency": bool, "reason": str}``.
+    """
+    if ok:
+        return {"concurrency": True, "reason": "Don't communicate by sharing memory; use channels, context, and errgroup for coordination"}
+    return {"concurrency": False, "reason": "the concurrency idiom is not satisfied"}
+def golang_patterns_interfaces_decision(ok: bool) -> dict:
+    """Decide the interfaces decision.
+
+    Grounded in the golang_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"interfaces": bool, "reason": str}``.
+    """
+    if ok:
+        return {"interfaces": True, "reason": "Accept interfaces, return structs; define interfaces where they're used"}
+    return {"interfaces": False, "reason": "the interfaces idiom is not satisfied"}
+def golang_patterns_package_decision(ok: bool) -> dict:
+    """Decide the package decision.
+
+    Grounded in the golang_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"package": bool, "reason": str}``.
+    """
+    if ok:
+        return {"package": True, "reason": "Standard layout (cmd/internal/pkg); short lowercase package names; avoid package-level state"}
+    return {"package": False, "reason": "the package idiom is not satisfied"}
+def golang_patterns_structs_decision(ok: bool) -> dict:
+    """Decide the structs decision.
+
+    Grounded in the golang_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"structs": bool, "reason": str}``.
+    """
+    if ok:
+        return {"structs": True, "reason": "Make the zero value useful; functional options; embedding for composition"}
+    return {"structs": False, "reason": "the structs idiom is not satisfied"}
+def golang_patterns_memory_decision(ok: bool) -> dict:
+    """Decide the memory decision.
+
+    Grounded in the golang_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"memory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"memory": True, "reason": "Preallocate slices; sync.Pool for frequent allocations; strings.Builder over concatenation"}
+    return {"memory": False, "reason": "the memory idiom is not satisfied"}
+def golang_patterns_readability_decision(ok: bool) -> dict:
+    """Decide the readability decision.
+
+    Grounded in the golang_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"readability": bool, "reason": str}``.
+    """
+    if ok:
+        return {"readability": True, "reason": "Clear is better than clever; return early; gofmt is everyone's friend"}
+    return {"readability": False, "reason": "the readability idiom is not satisfied"}
+def golang_patterns_anti_naked_returns_decision(clean: bool) -> dict:
+    """Decide the golang_patterns anti-naked_returns decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: return //"}
+    return {"clean": False, "reason": "anti-pattern present: return //"}
+def golang_patterns_anti_panic_for_control_flow_decision(clean: bool) -> dict:
+    """Decide the golang_patterns anti-panic_for_control_flow decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: panic("}
+    return {"clean": False, "reason": "anti-pattern present: panic("}
+def golang_patterns_anti_context_in_struct_decision(clean: bool) -> dict:
+    """Decide the golang_patterns anti-context_in_struct decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: context.Context"}
+    return {"clean": False, "reason": "anti-pattern present: context.Context"}
+def golang_patterns_anti_mixed_receivers_decision(clean: bool) -> dict:
+    """Decide the golang_patterns anti-mixed_receivers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: func (c Counter)"}
+    return {"clean": False, "reason": "anti-pattern present: func (c Counter)"}
+def golang_patterns_area_classify_decision(concern: str) -> dict:
+    """Decide the golang_patterns area_classify decision.
+
+    Args:
+        concern: input to the area_classify machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    area = classify_pattern_area(concern)
+    return {"area": area, "reason": f"classified into {area}"}
 
 
 @dataclass(frozen=True)

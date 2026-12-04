@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BrandVoiceReview", "review_brand_voice_code", "format_review",
-]
+"brand_voice_patterns_source_priority_decision", "brand_voice_patterns_collection_workflow_decision", "brand_voice_patterns_profile_extraction_decision", "brand_voice_patterns_voice_profile_decision", "brand_voice_patterns_hard_bans_decision", "brand_voice_patterns_downstream_reuse_decision", "brand_voice_patterns_anti_generic_exemplars_decision", "brand_voice_patterns_anti_profile_not_reused_decision", "brand_voice_patterns_anti_banned_tropes_kept_decision", "brand_voice_patterns_anti_profile_too_long_decision", "brand_voice_patterns_anti_voice_rederived_decision", "brand_voice_patterns_anti_repo_fingerprint_decision", ]
 
 AREA_SOURCE = "source_priority"
 AREA_COLLECT = "collection_workflow"
@@ -137,6 +137,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def brand_voice_patterns_source_priority_decision(ok: bool) -> dict:
+    """Decide the source_priority decision.
+
+    Grounded in the brand_voice_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"source_priority": bool, "reason": str}``.
+    """
+    if ok:
+        return {"source_priority": True, "reason": "Use the strongest real source set; never generic platform exemplars"}
+    return {"source_priority": False, "reason": "the source_priority idiom is not satisfied"}
+def brand_voice_patterns_collection_workflow_decision(ok: bool) -> dict:
+    """Decide the collection_workflow decision.
+
+    Grounded in the brand_voice_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"collection_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"collection_workflow": True, "reason": "Collect 5-20 representative samples and split public from working voice"}
+    return {"collection_workflow": False, "reason": "the collection_workflow idiom is not satisfied"}
+def brand_voice_patterns_profile_extraction_decision(ok: bool) -> dict:
+    """Decide the profile_extraction decision.
+
+    Grounded in the brand_voice_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"profile_extraction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"profile_extraction": True, "reason": "Extract operational style signals, not literary criticism"}
+    return {"profile_extraction": False, "reason": "the profile_extraction idiom is not satisfied"}
+def brand_voice_patterns_voice_profile_decision(ok: bool) -> dict:
+    """Decide the voice_profile decision.
+
+    Grounded in the brand_voice_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"voice_profile": bool, "reason": str}``.
+    """
+    if ok:
+        return {"voice_profile": True, "reason": "Produce a structured VOICE PROFILE short enough to reuse in session context"}
+    return {"voice_profile": False, "reason": "the voice_profile idiom is not satisfied"}
+def brand_voice_patterns_hard_bans_decision(ok: bool) -> dict:
+    """Decide the hard_bans decision.
+
+    Grounded in the brand_voice_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hard_bans": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hard_bans": True, "reason": "Delete and rewrite every banned trope instead of keeping it"}
+    return {"hard_bans": False, "reason": "the hard_bans idiom is not satisfied"}
+def brand_voice_patterns_downstream_reuse_decision(ok: bool) -> dict:
+    """Decide the downstream_reuse decision.
+
+    Grounded in the brand_voice_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"downstream_reuse": bool, "reason": str}``.
+    """
+    if ok:
+        return {"downstream_reuse": True, "reason": "Reuse the latest confirmed profile instead of re-deriving style"}
+    return {"downstream_reuse": False, "reason": "the downstream_reuse idiom is not satisfied"}
+def brand_voice_patterns_anti_generic_exemplars_decision(clean: bool) -> dict:
+    """Decide the brand_voice_patterns anti-generic_exemplars decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using generic platform exemplars as source material instead of real writing"}
+    return {"clean": False, "reason": "anti-pattern present: Using generic platform exemplars as source material instead of real writing"}
+def brand_voice_patterns_anti_profile_not_reused_decision(clean: bool) -> dict:
+    """Decide the brand_voice_patterns anti-profile_not_reused decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Not reusing the confirmed VOICE PROFILE downstream"}
+    return {"clean": False, "reason": "anti-pattern present: Not reusing the confirmed VOICE PROFILE downstream"}
+def brand_voice_patterns_anti_banned_tropes_kept_decision(clean: bool) -> dict:
+    """Decide the brand_voice_patterns anti-banned_tropes_kept decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Keeping banned tropes like 'Excited to share' or thought-leader cadence"}
+    return {"clean": False, "reason": "anti-pattern present: Keeping banned tropes like 'Excited to share' or thought-leader cadence"}
+def brand_voice_patterns_anti_profile_too_long_decision(clean: bool) -> dict:
+    """Decide the brand_voice_patterns anti-profile_too_long decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Producing a voice profile too long to reuse in session context"}
+    return {"clean": False, "reason": "anti-pattern present: Producing a voice profile too long to reuse in session context"}
+def brand_voice_patterns_anti_voice_rederived_decision(clean: bool) -> dict:
+    """Decide the brand_voice_patterns anti-voice_rederived decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Re-deriving voice from scratch for every task instead of reusing the profile"}
+    return {"clean": False, "reason": "anti-pattern present: Re-deriving voice from scratch for every task instead of reusing the profile"}
+def brand_voice_patterns_anti_repo_fingerprint_decision(clean: bool) -> dict:
+    """Decide the brand_voice_patterns anti-repo_fingerprint decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating repo-tracked voice fingerprint files without an explicit request"}
+    return {"clean": False, "reason": "anti-pattern present: Creating repo-tracked voice fingerprint files without an explicit request"}
 
 
 @dataclass(frozen=True)

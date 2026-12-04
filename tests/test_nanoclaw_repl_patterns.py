@@ -110,3 +110,107 @@ def test_format_review_with_anti_patterns():
     review = review_nanoclaw_repl_code("session not persisted, state loss")
     text = format_review(review)
     assert "state_loss" in text
+
+
+def test_nanoclaw_repl_patterns_zero_dependencies_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_zero_dependencies_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_zero_dependencies_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_markdown_database_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_markdown_database_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_markdown_database_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_slash_commands_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_slash_commands_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_slash_commands_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_session_lifecycle_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_session_lifecycle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_session_lifecycle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_compaction_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_compaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_compaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_export_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_export_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_export_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_anti_external_dependency_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_anti_external_dependency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_anti_external_dependency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_anti_broken_markdown_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_anti_broken_markdown_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_anti_broken_markdown_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_anti_non_deterministic_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_anti_non_deterministic_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_anti_non_deterministic_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_anti_no_compact_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_anti_no_compact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_anti_no_compact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_anti_no_branch_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_anti_no_branch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_anti_no_branch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_anti_state_loss_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_anti_state_loss_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_anti_state_loss_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nanoclaw_repl_patterns_anti_no_export_decision():
+    import capri_runtime.nanoclaw_repl_patterns as m
+    r1 = m.nanoclaw_repl_patterns_anti_no_export_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nanoclaw_repl_patterns_anti_no_export_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

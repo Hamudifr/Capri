@@ -174,16 +174,16 @@ def ingestion_step_decision(step: str) -> str:
     """
     s = str(step or "").strip().lower()
     if "load" in s:
-        return "load"
+        return {"ingestion_step": "load", "reason": "Decide the LlamaIndex ingestion step."}
     if "parse" in s:
-        return "parse"
+        return {"ingestion_step": "parse", "reason": "Decide the LlamaIndex ingestion step."}
     if "transform" in s or "clean" in s or "normalize" in s:
-        return "transform"
+        return {"ingestion_step": "transform", "reason": "Decide the LlamaIndex ingestion step."}
     if "index" in s:
-        return "index"
+        return {"ingestion_step": "index", "reason": "Decide the LlamaIndex ingestion step."}
     if "chunk" in s or "split" in s:
-        return "chunk"
-    return "parse"
+        return {"ingestion_step": "chunk", "reason": "Decide the LlamaIndex ingestion step."}
+    return {"ingestion_step": "parse", "reason": "Decide the LlamaIndex ingestion step."}
 
 
 def chunk_strategy_decision(strategy: str) -> str:
@@ -200,14 +200,14 @@ def chunk_strategy_decision(strategy: str) -> str:
     """
     s = str(strategy or "").strip().lower()
     if "structure" in s or "structure-aware" in s:
-        return "structure"
+        return {"chunk_strategy": "structure", "reason": "Decide the LlamaIndex chunk strategy."}
     if "sentence" in s:
-        return "sentence"
+        return {"chunk_strategy": "sentence", "reason": "Decide the LlamaIndex chunk strategy."}
     if "recursive" in s:
-        return "recursive"
+        return {"chunk_strategy": "recursive", "reason": "Decide the LlamaIndex chunk strategy."}
     if "semantic" in s:
-        return "semantic"
-    return "size"
+        return {"chunk_strategy": "semantic", "reason": "Decide the LlamaIndex chunk strategy."}
+    return {"chunk_strategy": "size", "reason": "Decide the LlamaIndex chunk strategy."}
 
 
 def index_decision(indexed: bool) -> Dict[str, object]:

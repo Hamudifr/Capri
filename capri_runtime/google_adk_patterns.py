@@ -374,10 +374,10 @@ def streaming_mode_decision(mode: str) -> str:
     """
     m = str(mode or "").strip().lower()
     if "non" in m or "buffer" in m:
-        return "non_streaming"
+        return {"streaming_mode": "non_streaming", "reason": "Decide the flow streaming mode."}
     if "auto" in m:
-        return "auto"
-    return "streaming"
+        return {"streaming_mode": "auto", "reason": "Decide the flow streaming mode."}
+    return {"streaming_mode": "streaming", "reason": "Decide the flow streaming mode."}
 
 
 def agent_composition_decision(kind: str) -> Dict[str, object]:

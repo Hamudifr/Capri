@@ -14,7 +14,7 @@ __all__ = [
     "AREA_ITERATION", "AREA_MODE",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "GanStyleHarnessReview", "review_gan_style_harness_code", "format_review",
-]
+"gan_style_harness_patterns_planner_spec_decision", "gan_style_harness_patterns_generator_sprint_decision", "gan_style_harness_patterns_evaluator_criteria_decision", "gan_style_harness_patterns_scoring_threshold_decision", "gan_style_harness_patterns_iteration_loop_decision", "gan_style_harness_patterns_mode_selection_decision", "gan_style_harness_patterns_anti_lenient_evaluator_decision", "gan_style_harness_patterns_anti_feedback_ignored_decision", "gan_style_harness_patterns_anti_infinite_loop_decision", "gan_style_harness_patterns_anti_superficial_evaluation_decision", "gan_style_harness_patterns_anti_evaluator_fixing_decision", "gan_style_harness_patterns_anti_context_exhaustion_decision", ]
 
 AREA_PLANNER = "planner_spec"
 AREA_GENERATOR = "generator_sprint"
@@ -122,6 +122,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def gan_style_harness_patterns_planner_spec_decision(ok: bool) -> dict:
+    """Decide the planner_spec decision.
+
+    Grounded in the gan_style_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"planner_spec": bool, "reason": str}``.
+    """
+    if ok:
+        return {"planner_spec": True, "reason": "Expand the brief into an ambitious spec with explicit evaluation criteria before any code"}
+    return {"planner_spec": False, "reason": "the planner_spec idiom is not satisfied"}
+def gan_style_harness_patterns_generator_sprint_decision(ok: bool) -> dict:
+    """Decide the generator_sprint decision.
+
+    Grounded in the gan_style_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"generator_sprint": bool, "reason": str}``.
+    """
+    if ok:
+        return {"generator_sprint": True, "reason": "Work in sprints and read feedback-NNN.md at the start of every iteration"}
+    return {"generator_sprint": False, "reason": "the generator_sprint idiom is not satisfied"}
+def gan_style_harness_patterns_evaluator_criteria_decision(ok: bool) -> dict:
+    """Decide the evaluator_criteria decision.
+
+    Grounded in the gan_style_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evaluator_criteria": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evaluator_criteria": True, "reason": "Interact with the live app and score ruthlessly against the rubric"}
+    return {"evaluator_criteria": False, "reason": "the evaluator_criteria idiom is not satisfied"}
+def gan_style_harness_patterns_scoring_threshold_decision(ok: bool) -> dict:
+    """Decide the scoring_threshold decision.
+
+    Grounded in the gan_style_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scoring_threshold": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scoring_threshold": True, "reason": "Weight the four criteria and pass only at or above the configured threshold"}
+    return {"scoring_threshold": False, "reason": "the scoring_threshold idiom is not satisfied"}
+def gan_style_harness_patterns_iteration_loop_decision(ok: bool) -> dict:
+    """Decide the iteration_loop decision.
+
+    Grounded in the gan_style_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"iteration_loop": bool, "reason": str}``.
+    """
+    if ok:
+        return {"iteration_loop": True, "reason": "Cap the feedback loop and flag plateaus for human review"}
+    return {"iteration_loop": False, "reason": "the iteration_loop idiom is not satisfied"}
+def gan_style_harness_patterns_mode_selection_decision(ok: bool) -> dict:
+    """Decide the mode_selection decision.
+
+    Grounded in the gan_style_harness_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mode_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mode_selection": True, "reason": "Pick the weakest evaluation mode that still proves the quality bar"}
+    return {"mode_selection": False, "reason": "the mode_selection idiom is not satisfied"}
+def gan_style_harness_patterns_anti_lenient_evaluator_decision(clean: bool) -> dict:
+    """Decide the gan_style_harness_patterns anti-lenient_evaluator decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Evaluator passes everything on iteration 1 because the rubric is too generous"}
+    return {"clean": False, "reason": "anti-pattern present: Evaluator passes everything on iteration 1 because the rubric is too generous"}
+def gan_style_harness_patterns_anti_feedback_ignored_decision(clean: bool) -> dict:
+    """Decide the gan_style_harness_patterns anti-feedback_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Generator never reads evaluator feedback because it was passed inline instead of as a file"}
+    return {"clean": False, "reason": "anti-pattern present: Generator never reads evaluator feedback because it was passed inline instead of as a file"}
+def gan_style_harness_patterns_anti_infinite_loop_decision(clean: bool) -> dict:
+    """Decide the gan_style_harness_patterns anti-infinite_loop decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unbounded generator-evaluator loop with no maximum iteration cap"}
+    return {"clean": False, "reason": "anti-pattern present: Unbounded generator-evaluator loop with no maximum iteration cap"}
+def gan_style_harness_patterns_anti_superficial_evaluation_decision(clean: bool) -> dict:
+    """Decide the gan_style_harness_patterns anti-superficial_evaluation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Evaluator screenshots the app instead of interacting with the live app"}
+    return {"clean": False, "reason": "anti-pattern present: Evaluator screenshots the app instead of interacting with the live app"}
+def gan_style_harness_patterns_anti_evaluator_fixing_decision(clean: bool) -> dict:
+    """Decide the gan_style_harness_patterns anti-evaluator_fixing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Evaluator suggests and then evaluates its own fixes instead of critiquing only"}
+    return {"clean": False, "reason": "anti-pattern present: Evaluator suggests and then evaluates its own fixes instead of critiquing only"}
+def gan_style_harness_patterns_anti_context_exhaustion_decision(clean: bool) -> dict:
+    """Decide the gan_style_harness_patterns anti-context_exhaustion decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Long harness sessions run without compaction or context resets"}
+    return {"clean": False, "reason": "anti-pattern present: Long harness sessions run without compaction or context resets"}
 
 
 @dataclass(frozen=True)

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Frontend Design Direction Review" in text
     assert review.area in text
     assert "features_described" in text
+
+
+def test_frontend_design_direction_patterns_direction_selection_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_direction_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_direction_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_evidence_contract_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_evidence_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_evidence_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_content_states_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_content_states_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_content_states_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_build_from_contract_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_build_from_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_build_from_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_anti_pattern_avoidance_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_anti_pattern_avoidance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_anti_pattern_avoidance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_finish_gate_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_finish_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_finish_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_anti_purple_gradient_default_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_anti_purple_gradient_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_anti_purple_gradient_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_anti_card_in_card_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_anti_card_in_card_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_anti_card_in_card_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_anti_single_style_everywhere_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_anti_single_style_everywhere_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_anti_single_style_everywhere_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_anti_product_hidden_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_anti_product_hidden_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_anti_product_hidden_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_anti_dependency_flourish_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_anti_dependency_flourish_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_anti_dependency_flourish_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_design_direction_patterns_anti_features_described_decision():
+    import capri_runtime.frontend_design_direction_patterns as m
+    r1 = m.frontend_design_direction_patterns_anti_features_described_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_design_direction_patterns_anti_features_described_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

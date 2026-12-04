@@ -17,7 +17,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PredictionMarketOracleResearchReview",
     "review_prediction_market_oracle_research_code", "format_review",
-]
+"prediction_market_oracle_research_patterns_guardrails_decision", "prediction_market_oracle_research_patterns_workflow_definition_decision", "prediction_market_oracle_research_patterns_market_discovery_decision", "prediction_market_oracle_research_patterns_signal_quality_decision", "prediction_market_oracle_research_patterns_comparison_decision", "prediction_market_oracle_research_patterns_integration_recommendation_decision", "prediction_market_oracle_research_patterns_anti_price_as_truth_decision", "prediction_market_oracle_research_patterns_anti_investment_advice_decision", "prediction_market_oracle_research_patterns_anti_mechanics_as_signal_decision", "prediction_market_oracle_research_patterns_anti_stale_market_ignored_decision", "prediction_market_oracle_research_patterns_anti_manipulation_unflagged_decision", "prediction_market_oracle_research_patterns_anti_advice_without_disclaimer_decision", ]
 
 AREA_GUARDRAILS = "guardrails"
 AREA_WORKFLOW = "workflow_definition"
@@ -125,6 +125,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def prediction_market_oracle_research_patterns_guardrails_decision(ok: bool) -> dict:
+    """Decide the guardrails decision.
+
+    Grounded in the prediction_market_oracle_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"guardrails": bool, "reason": str}``.
+    """
+    if ok:
+        return {"guardrails": True, "reason": "Treat market prices as signals, not truth, and flag manipulation and thin liquidity"}
+    return {"guardrails": False, "reason": "the guardrails idiom is not satisfied"}
+def prediction_market_oracle_research_patterns_workflow_definition_decision(ok: bool) -> dict:
+    """Decide the workflow_definition decision.
+
+    Grounded in the prediction_market_oracle_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"workflow_definition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"workflow_definition": True, "reason": "Define the decision the signal informs before collecting markets"}
+    return {"workflow_definition": False, "reason": "the workflow_definition idiom is not satisfied"}
+def prediction_market_oracle_research_patterns_market_discovery_decision(ok: bool) -> dict:
+    """Decide the market_discovery decision.
+
+    Grounded in the prediction_market_oracle_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"market_discovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"market_discovery": True, "reason": "Record market-implied probabilities with timestamps and source links"}
+    return {"market_discovery": False, "reason": "the market_discovery idiom is not satisfied"}
+def prediction_market_oracle_research_patterns_signal_quality_decision(ok: bool) -> dict:
+    """Decide the signal_quality decision.
+
+    Grounded in the prediction_market_oracle_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"signal_quality": bool, "reason": str}``.
+    """
+    if ok:
+        return {"signal_quality": True, "reason": "Evaluate liquidity, spread, market age, and resolution authority"}
+    return {"signal_quality": False, "reason": "the signal_quality idiom is not satisfied"}
+def prediction_market_oracle_research_patterns_comparison_decision(ok: bool) -> dict:
+    """Decide the comparison decision.
+
+    Grounded in the prediction_market_oracle_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"comparison": bool, "reason": str}``.
+    """
+    if ok:
+        return {"comparison": True, "reason": "Compare market signals against independent non-market sources"}
+    return {"comparison": False, "reason": "the comparison idiom is not satisfied"}
+def prediction_market_oracle_research_patterns_integration_recommendation_decision(ok: bool) -> dict:
+    """Decide the integration_recommendation decision.
+
+    Grounded in the prediction_market_oracle_research_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"integration_recommendation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"integration_recommendation": True, "reason": "Recommend usable, weak, or unsuitable with explicit caveats"}
+    return {"integration_recommendation": False, "reason": "the integration_recommendation idiom is not satisfied"}
+def prediction_market_oracle_research_patterns_anti_price_as_truth_decision(clean: bool) -> dict:
+    """Decide the prediction_market_oracle_research_patterns anti-price_as_truth decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Market prices are treated as objective truth"}
+    return {"clean": False, "reason": "anti-pattern present: Market prices are treated as objective truth"}
+def prediction_market_oracle_research_patterns_anti_investment_advice_decision(clean: bool) -> dict:
+    """Decide the prediction_market_oracle_research_patterns anti-investment_advice decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Investment advice or trading recommendations are given"}
+    return {"clean": False, "reason": "anti-pattern present: Investment advice or trading recommendations are given"}
+def prediction_market_oracle_research_patterns_anti_mechanics_as_signal_decision(clean: bool) -> dict:
+    """Decide the prediction_market_oracle_research_patterns anti-mechanics_as_signal decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Venue mechanics and liquidity are not separated from the implied signal"}
+    return {"clean": False, "reason": "anti-pattern present: Venue mechanics and liquidity are not separated from the implied signal"}
+def prediction_market_oracle_research_patterns_anti_stale_market_ignored_decision(clean: bool) -> dict:
+    """Decide the prediction_market_oracle_research_patterns anti-stale_market_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Stale markets are used without flagging their age"}
+    return {"clean": False, "reason": "anti-pattern present: Stale markets are used without flagging their age"}
+def prediction_market_oracle_research_patterns_anti_manipulation_unflagged_decision(clean: bool) -> dict:
+    """Decide the prediction_market_oracle_research_patterns anti-manipulation_unflagged decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Manipulation, thin liquidity, or ambiguous outcomes are not flagged"}
+    return {"clean": False, "reason": "anti-pattern present: Manipulation, thin liquidity, or ambiguous outcomes are not flagged"}
+def prediction_market_oracle_research_patterns_anti_advice_without_disclaimer_decision(clean: bool) -> dict:
+    """Decide the prediction_market_oracle_research_patterns anti-advice_without_disclaimer decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recommendations ship without the informational-only disclaimer"}
+    return {"clean": False, "reason": "anti-pattern present: Recommendations ship without the informational-only disclaimer"}
 
 
 @dataclass(frozen=True)

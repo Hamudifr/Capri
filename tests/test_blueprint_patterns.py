@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Blueprint Review" in text
     assert review.area in text
     assert "no_review_gate" in text
+
+
+def test_blueprint_patterns_scope_selection_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_scope_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_scope_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_step_breakdown_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_step_breakdown_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_step_breakdown_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_context_briefs_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_context_briefs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_context_briefs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_dependency_graph_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_dependency_graph_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_dependency_graph_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_review_gate_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_review_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_review_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_mutation_protocol_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_mutation_protocol_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_mutation_protocol_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_anti_single_pr_scope_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_anti_single_pr_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_anti_single_pr_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_anti_no_context_brief_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_anti_no_context_brief_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_anti_no_context_brief_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_anti_no_review_gate_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_anti_no_review_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_anti_no_review_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_anti_no_dependency_graph_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_anti_no_dependency_graph_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_anti_no_dependency_graph_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_anti_no_rollback_plan_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_anti_no_rollback_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_anti_no_rollback_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_blueprint_patterns_anti_no_mutation_protocol_decision():
+    import capri_runtime.blueprint_patterns as m
+    r1 = m.blueprint_patterns_anti_no_mutation_protocol_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.blueprint_patterns_anti_no_mutation_protocol_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

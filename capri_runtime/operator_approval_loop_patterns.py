@@ -32,7 +32,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "OperatorApprovalLoopReview", "review_operator_approval_loop_code",
     "format_review",
-]
+"operator_approval_loop_patterns_approval_contract_decision", "operator_approval_loop_patterns_baseline_gate_decision", "operator_approval_loop_patterns_epoch_validation_decision", "operator_approval_loop_patterns_dispatch_flow_decision", "operator_approval_loop_patterns_claim_lifecycle_decision", "operator_approval_loop_patterns_snapshot_drift_decision", "operator_approval_loop_patterns_anti_unsigned_contract_decision", "operator_approval_loop_patterns_anti_force_stamp_decision", "operator_approval_loop_patterns_anti_stale_epoch_decision", "operator_approval_loop_patterns_anti_replayed_claim_decision", "operator_approval_loop_patterns_anti_drifted_snapshot_decision", "operator_approval_loop_patterns_anti_unavailable_completion_decision", "operator_approval_loop_patterns_anti_auto_send_decision", ]
 
 AREA_CONTRACT = "approval_contract"
 AREA_BASELINE = "baseline_gate"
@@ -148,6 +148,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def operator_approval_loop_patterns_approval_contract_decision(ok: bool) -> dict:
+    """Decide the approval_contract decision.
+
+    Grounded in the operator_approval_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"approval_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"approval_contract": True, "reason": "Approve the exact submission text via the contract objects"}
+    return {"approval_contract": False, "reason": "the approval_contract idiom is not satisfied"}
+def operator_approval_loop_patterns_baseline_gate_decision(ok: bool) -> dict:
+    """Decide the baseline_gate decision.
+
+    Grounded in the operator_approval_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"baseline_gate": bool, "reason": str}``.
+    """
+    if ok:
+        return {"baseline_gate": True, "reason": "Refuse dispatch when the contract is unsigned or force-stamped"}
+    return {"baseline_gate": False, "reason": "the baseline_gate idiom is not satisfied"}
+def operator_approval_loop_patterns_epoch_validation_decision(ok: bool) -> dict:
+    """Decide the epoch_validation decision.
+
+    Grounded in the operator_approval_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"epoch_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"epoch_validation": True, "reason": "Validate the snapshot epoch against the dispatch epoch"}
+    return {"epoch_validation": False, "reason": "the epoch_validation idiom is not satisfied"}
+def operator_approval_loop_patterns_dispatch_flow_decision(ok: bool) -> dict:
+    """Decide the dispatch_flow decision.
+
+    Grounded in the operator_approval_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dispatch_flow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dispatch_flow": True, "reason": "Run claim, begin_dispatch, complete with validation each time"}
+    return {"dispatch_flow": False, "reason": "the dispatch_flow idiom is not satisfied"}
+def operator_approval_loop_patterns_claim_lifecycle_decision(ok: bool) -> dict:
+    """Decide the claim_lifecycle decision.
+
+    Grounded in the operator_approval_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"claim_lifecycle": bool, "reason": str}``.
+    """
+    if ok:
+        return {"claim_lifecycle": True, "reason": "Allow a single claim; reject replayed or duplicated claims"}
+    return {"claim_lifecycle": False, "reason": "the claim_lifecycle idiom is not satisfied"}
+def operator_approval_loop_patterns_snapshot_drift_decision(ok: bool) -> dict:
+    """Decide the snapshot_drift decision.
+
+    Grounded in the operator_approval_loop_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"snapshot_drift": bool, "reason": str}``.
+    """
+    if ok:
+        return {"snapshot_drift": True, "reason": "Compare the submission against the approved snapshot hash"}
+    return {"snapshot_drift": False, "reason": "the snapshot_drift idiom is not satisfied"}
+def operator_approval_loop_patterns_anti_unsigned_contract_decision(clean: bool) -> dict:
+    """Decide the operator_approval_loop_patterns anti-unsigned_contract decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dispatch attempted without a signed contract"}
+    return {"clean": False, "reason": "anti-pattern present: Dispatch attempted without a signed contract"}
+def operator_approval_loop_patterns_anti_force_stamp_decision(clean: bool) -> dict:
+    """Decide the operator_approval_loop_patterns anti-force_stamp decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Force/unavailable stamps overriding approval state"}
+    return {"clean": False, "reason": "anti-pattern present: Force/unavailable stamps overriding approval state"}
+def operator_approval_loop_patterns_anti_stale_epoch_decision(clean: bool) -> dict:
+    """Decide the operator_approval_loop_patterns anti-stale_epoch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dispatch with a stale epoch mismatch"}
+    return {"clean": False, "reason": "anti-pattern present: Dispatch with a stale epoch mismatch"}
+def operator_approval_loop_patterns_anti_replayed_claim_decision(clean: bool) -> dict:
+    """Decide the operator_approval_loop_patterns anti-replayed_claim decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Replayed or duplicated claim lifecycle"}
+    return {"clean": False, "reason": "anti-pattern present: Replayed or duplicated claim lifecycle"}
+def operator_approval_loop_patterns_anti_drifted_snapshot_decision(clean: bool) -> dict:
+    """Decide the operator_approval_loop_patterns anti-drifted_snapshot decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Submission drifted from the approved snapshot"}
+    return {"clean": False, "reason": "anti-pattern present: Submission drifted from the approved snapshot"}
+def operator_approval_loop_patterns_anti_unavailable_completion_decision(clean: bool) -> dict:
+    """Decide the operator_approval_loop_patterns anti-unavailable_completion decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Delivery with no completion record"}
+    return {"clean": False, "reason": "anti-pattern present: Delivery with no completion record"}
+def operator_approval_loop_patterns_anti_auto_send_decision(clean: bool) -> dict:
+    """Decide the operator_approval_loop_patterns anti-auto_send decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Auto-sending without human approval"}
+    return {"clean": False, "reason": "anti-pattern present: Auto-sending without human approval"}
 
 
 @dataclass(frozen=True)

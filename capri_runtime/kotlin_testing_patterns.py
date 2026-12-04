@@ -36,7 +36,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "KotlinTestingReview", "review_kotlin_testing_code", "format_review",
-]
+"kotlin_testing_patterns_tdd_workflow_decision", "kotlin_testing_patterns_kotest_specs_decision", "kotlin_testing_patterns_mockk_decision", "kotlin_testing_patterns_coroutine_testing_decision", "kotlin_testing_patterns_property_based_testing_decision", "kotlin_testing_patterns_data_driven_testing_decision", "kotlin_testing_patterns_coverage_kover_decision", "kotlin_testing_patterns_ktor_testing_decision", "kotlin_testing_patterns_anti_mixing_frameworks_decision", "kotlin_testing_patterns_anti_mocking_data_classes_decision", "kotlin_testing_patterns_anti_thread_sleep_in_coroutine_tests_decision", "kotlin_testing_patterns_anti_skipping_red_phase_decision", "kotlin_testing_patterns_anti_testing_private_functions_decision", "kotlin_testing_patterns_anti_ignoring_flaky_tests_decision", ]
 
 AREA_TDD = "tdd_workflow"
 AREA_SPECS = "kotest_specs"
@@ -167,6 +167,192 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def kotlin_testing_patterns_tdd_workflow_decision(ok: bool) -> dict:
+    """Decide the tdd_workflow decision.
+
+    Grounded in the kotlin_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_workflow": True, "reason": "Follow the RED-GREEN-REFACTOR cycle, writing a failing test first"}
+    return {"tdd_workflow": False, "reason": "the tdd_workflow idiom is not satisfied"}
+def kotlin_testing_patterns_kotest_specs_decision(ok: bool) -> dict:
+    """Decide the kotest_specs decision.
+
+    Grounded in the kotlin_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"kotest_specs": bool, "reason": str}``.
+    """
+    if ok:
+        return {"kotest_specs": True, "reason": "Choose a Kotest spec style matching the test scope and use it consistently"}
+    return {"kotest_specs": False, "reason": "the kotest_specs idiom is not satisfied"}
+def kotlin_testing_patterns_mockk_decision(ok: bool) -> dict:
+    """Decide the mockk decision.
+
+    Grounded in the kotlin_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mockk": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mockk": True, "reason": "Isolate the unit under test with MockK, using coEvery/coVerify for suspend functions"}
+    return {"mockk": False, "reason": "the mockk idiom is not satisfied"}
+def kotlin_testing_patterns_coroutine_testing_decision(ok: bool) -> dict:
+    """Decide the coroutine_testing decision.
+
+    Grounded in the kotlin_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coroutine_testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coroutine_testing": True, "reason": "Test coroutines with runTest and TestDispatcher, advancing time instead of sleeping"}
+    return {"coroutine_testing": False, "reason": "the coroutine_testing idiom is not satisfied"}
+def kotlin_testing_patterns_property_based_testing_decision(ok: bool) -> dict:
+    """Decide the property_based_testing decision.
+
+    Grounded in the kotlin_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"property_based_testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"property_based_testing": True, "reason": "Use property-based testing with forAll/checkAll and Arb generators for pure functions"}
+    return {"property_based_testing": False, "reason": "the property_based_testing idiom is not satisfied"}
+def kotlin_testing_patterns_data_driven_testing_decision(ok: bool) -> dict:
+    """Decide the data_driven_testing decision.
+
+    Grounded in the kotlin_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_driven_testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_driven_testing": True, "reason": "Drive tests with withData tables for repeated inputs and expected outputs"}
+    return {"data_driven_testing": False, "reason": "the data_driven_testing idiom is not satisfied"}
+def kotlin_testing_patterns_coverage_kover_decision(ok: bool) -> dict:
+    """Decide the coverage_kover decision.
+
+    Grounded in the kotlin_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage_kover": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage_kover": True, "reason": "Configure Kover with coverage thresholds and verify with koverVerify"}
+    return {"coverage_kover": False, "reason": "the coverage_kover idiom is not satisfied"}
+def kotlin_testing_patterns_ktor_testing_decision(ok: bool) -> dict:
+    """Decide the ktor_testing decision.
+
+    Grounded in the kotlin_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ktor_testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ktor_testing": True, "reason": "Test Ktor routes with testApplication and an HTTP client"}
+    return {"ktor_testing": False, "reason": "the ktor_testing idiom is not satisfied"}
+def kotlin_testing_patterns_anti_mixing_frameworks_decision(clean: bool) -> dict:
+    """Decide the kotlin_testing_patterns anti-mixing_frameworks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mixing testing frameworks instead of committing to Kotest"}
+    return {"clean": False, "reason": "anti-pattern present: mixing testing frameworks instead of committing to Kotest"}
+def kotlin_testing_patterns_anti_mocking_data_classes_decision(clean: bool) -> dict:
+    """Decide the kotlin_testing_patterns anti-mocking_data_classes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mocking data classes instead of using real instances"}
+    return {"clean": False, "reason": "anti-pattern present: mocking data classes instead of using real instances"}
+def kotlin_testing_patterns_anti_thread_sleep_in_coroutine_tests_decision(clean: bool) -> dict:
+    """Decide the kotlin_testing_patterns anti-thread_sleep_in_coroutine_tests decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using Thread.sleep() in coroutine tests instead of advanceTimeBy"}
+    return {"clean": False, "reason": "anti-pattern present: using Thread.sleep() in coroutine tests instead of advanceTimeBy"}
+def kotlin_testing_patterns_anti_skipping_red_phase_decision(clean: bool) -> dict:
+    """Decide the kotlin_testing_patterns anti-skipping_red_phase decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: skipping the RED phase of TDD"}
+    return {"clean": False, "reason": "anti-pattern present: skipping the RED phase of TDD"}
+def kotlin_testing_patterns_anti_testing_private_functions_decision(clean: bool) -> dict:
+    """Decide the kotlin_testing_patterns anti-testing_private_functions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: testing private functions directly"}
+    return {"clean": False, "reason": "anti-pattern present: testing private functions directly"}
+def kotlin_testing_patterns_anti_ignoring_flaky_tests_decision(clean: bool) -> dict:
+    """Decide the kotlin_testing_patterns anti-ignoring_flaky_tests decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ignoring flaky tests instead of fixing them"}
+    return {"clean": False, "reason": "anti-pattern present: ignoring flaky tests instead of fixing them"}
 
 
 @dataclass(frozen=True)

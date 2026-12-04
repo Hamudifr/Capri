@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "JPAPatternsReview", "review_jpa_patterns_code", "format_review",
-]
+"jpa_patterns_patterns_entity_design_decision", "jpa_patterns_patterns_relationships_decision", "jpa_patterns_patterns_query_optimization_decision", "jpa_patterns_patterns_transactions_decision", "jpa_patterns_patterns_auditing_decision", "jpa_patterns_patterns_connection_pooling_decision", "jpa_patterns_patterns_anti_n_plus_one_decision", "jpa_patterns_patterns_anti_lazy_outside_session_decision", "jpa_patterns_patterns_anti_missing_transaction_decision", "jpa_patterns_patterns_anti_no_audit_decision", "jpa_patterns_patterns_anti_unbounded_query_decision", "jpa_patterns_patterns_anti_pool_misconfiguration_decision", ]
 
 AREA_ENTITIES = "entity_design"
 AREA_RELATIONS = "relationships"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def jpa_patterns_patterns_entity_design_decision(ok: bool) -> dict:
+    """Decide the entity_design decision.
+
+    Grounded in the jpa_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"entity_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"entity_design": True, "reason": "Design entities with proper mappings and inheritance"}
+    return {"entity_design": False, "reason": "the entity_design idiom is not satisfied"}
+def jpa_patterns_patterns_relationships_decision(ok: bool) -> dict:
+    """Decide the relationships decision.
+
+    Grounded in the jpa_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"relationships": bool, "reason": str}``.
+    """
+    if ok:
+        return {"relationships": True, "reason": "Choose lazy or eager loading based on access patterns"}
+    return {"relationships": False, "reason": "the relationships idiom is not satisfied"}
+def jpa_patterns_patterns_query_optimization_decision(ok: bool) -> dict:
+    """Decide the query_optimization decision.
+
+    Grounded in the jpa_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"query_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"query_optimization": True, "reason": "Optimize queries and avoid the N+1 problem"}
+    return {"query_optimization": False, "reason": "the query_optimization idiom is not satisfied"}
+def jpa_patterns_patterns_transactions_decision(ok: bool) -> dict:
+    """Decide the transactions decision.
+
+    Grounded in the jpa_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"transactions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"transactions": True, "reason": "Use proper transaction boundaries and propagation"}
+    return {"transactions": False, "reason": "the transactions idiom is not satisfied"}
+def jpa_patterns_patterns_auditing_decision(ok: bool) -> dict:
+    """Decide the auditing decision.
+
+    Grounded in the jpa_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"auditing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"auditing": True, "reason": "Enable auditing hooks for change tracking"}
+    return {"auditing": False, "reason": "the auditing idiom is not satisfied"}
+def jpa_patterns_patterns_connection_pooling_decision(ok: bool) -> dict:
+    """Decide the connection_pooling decision.
+
+    Grounded in the jpa_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"connection_pooling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"connection_pooling": True, "reason": "Configure connection pools with proper sizing"}
+    return {"connection_pooling": False, "reason": "the connection_pooling idiom is not satisfied"}
+def jpa_patterns_patterns_anti_n_plus_one_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns_patterns anti-n_plus_one decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: N+1 query problem"}
+    return {"clean": False, "reason": "anti-pattern present: N+1 query problem"}
+def jpa_patterns_patterns_anti_lazy_outside_session_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns_patterns anti-lazy_outside_session decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Access lazy loaded entities outside session"}
+    return {"clean": False, "reason": "anti-pattern present: Access lazy loaded entities outside session"}
+def jpa_patterns_patterns_anti_missing_transaction_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns_patterns anti-missing_transaction decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing transaction boundaries"}
+    return {"clean": False, "reason": "anti-pattern present: Missing transaction boundaries"}
+def jpa_patterns_patterns_anti_no_audit_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns_patterns anti-no_audit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing auditing"}
+    return {"clean": False, "reason": "anti-pattern present: Missing auditing"}
+def jpa_patterns_patterns_anti_unbounded_query_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns_patterns anti-unbounded_query decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unbounded queries without pagination"}
+    return {"clean": False, "reason": "anti-pattern present: Unbounded queries without pagination"}
+def jpa_patterns_patterns_anti_pool_misconfiguration_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns_patterns anti-pool_misconfiguration decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Connection pool misconfiguration"}
+    return {"clean": False, "reason": "anti-pattern present: Connection pool misconfiguration"}
 
 
 @dataclass(frozen=True)

@@ -15,7 +15,7 @@ __all__ = [
     "AREA_GATE", "AREA_HANDOFF",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ProductLensReview", "review_product_lens_code", "format_review",
-]
+"product_lens_patterns_product_diagnostic_decision", "product_lens_patterns_founder_review_decision", "product_lens_patterns_journey_audit_decision", "product_lens_patterns_feature_prioritization_decision", "product_lens_patterns_go_no_go_decision", "product_lens_patterns_handoff_decision", "product_lens_patterns_anti_spec_instead_of_diagnosis_decision", "product_lens_patterns_anti_vague_idea_without_brief_decision", "product_lens_patterns_anti_unmeasured_journey_decision", "product_lens_patterns_anti_priority_by_vibe_decision", "product_lens_patterns_anti_no_go_go_recommendation_decision", "product_lens_patterns_anti_founder_theater_decision", ]
 
 AREA_DIAGNOSTIC = "product_diagnostic"
 AREA_FOUNDER = "founder_review"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def product_lens_patterns_product_diagnostic_decision(ok: bool) -> dict:
+    """Decide the product_diagnostic decision.
+
+    Grounded in the product_lens_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"product_diagnostic": bool, "reason": str}``.
+    """
+    if ok:
+        return {"product_diagnostic": True, "reason": "Ask the seven hard questions and answer them in PRODUCT-BRIEF.md"}
+    return {"product_diagnostic": False, "reason": "the product_diagnostic idiom is not satisfied"}
+def product_lens_patterns_founder_review_decision(ok: bool) -> dict:
+    """Decide the founder_review decision.
+
+    Grounded in the product_lens_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"founder_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"founder_review": True, "reason": "Score PMF signals from usage, retention, revenue, and moat evidence"}
+    return {"founder_review": False, "reason": "the founder_review idiom is not satisfied"}
+def product_lens_patterns_journey_audit_decision(ok: bool) -> dict:
+    """Decide the journey_audit decision.
+
+    Grounded in the product_lens_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"journey_audit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"journey_audit": True, "reason": "Map the real journey, time each step, and score time-to-value"}
+    return {"journey_audit": False, "reason": "the journey_audit idiom is not satisfied"}
+def product_lens_patterns_feature_prioritization_decision(ok: bool) -> dict:
+    """Decide the feature_prioritization decision.
+
+    Grounded in the product_lens_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"feature_prioritization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"feature_prioritization": True, "reason": "Rank features by ICE score under explicit constraints"}
+    return {"feature_prioritization": False, "reason": "the feature_prioritization idiom is not satisfied"}
+def product_lens_patterns_go_no_go_decision(ok: bool) -> dict:
+    """Decide the go_no_go decision.
+
+    Grounded in the product_lens_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"go_no_go": bool, "reason": str}``.
+    """
+    if ok:
+        return {"go_no_go": True, "reason": "Deliver a specific go/no-go recommendation with its evidence"}
+    return {"go_no_go": False, "reason": "the go_no_go idiom is not satisfied"}
+def product_lens_patterns_handoff_decision(ok: bool) -> dict:
+    """Decide the handoff decision.
+
+    Grounded in the product_lens_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"handoff": bool, "reason": str}``.
+    """
+    if ok:
+        return {"handoff": True, "reason": "Hand a validated brief to product-capability for implementation planning"}
+    return {"handoff": False, "reason": "the handoff idiom is not satisfied"}
+def product_lens_patterns_anti_spec_instead_of_diagnosis_decision(clean: bool) -> dict:
+    """Decide the product_lens_patterns anti-spec_instead_of_diagnosis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An implementation spec replaces the product diagnosis"}
+    return {"clean": False, "reason": "anti-pattern present: An implementation spec replaces the product diagnosis"}
+def product_lens_patterns_anti_vague_idea_without_brief_decision(clean: bool) -> dict:
+    """Decide the product_lens_patterns anti-vague_idea_without_brief decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A vague idea goes to engineering without a product brief"}
+    return {"clean": False, "reason": "anti-pattern present: A vague idea goes to engineering without a product brief"}
+def product_lens_patterns_anti_unmeasured_journey_decision(clean: bool) -> dict:
+    """Decide the product_lens_patterns anti-unmeasured_journey decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The user journey is not measured or time-to-value is not scored"}
+    return {"clean": False, "reason": "anti-pattern present: The user journey is not measured or time-to-value is not scored"}
+def product_lens_patterns_anti_priority_by_vibe_decision(clean: bool) -> dict:
+    """Decide the product_lens_patterns anti-priority_by_vibe decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Features are prioritized by vibe instead of ICE scoring"}
+    return {"clean": False, "reason": "anti-pattern present: Features are prioritized by vibe instead of ICE scoring"}
+def product_lens_patterns_anti_no_go_go_recommendation_decision(clean: bool) -> dict:
+    """Decide the product_lens_patterns anti-no_go_go_recommendation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No go/no-go recommendation is delivered"}
+    return {"clean": False, "reason": "anti-pattern present: No go/no-go recommendation is delivered"}
+def product_lens_patterns_anti_founder_theater_decision(clean: bool) -> dict:
+    """Decide the product_lens_patterns anti-founder_theater decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The diagnosis is founder theater with no actionable next step"}
+    return {"clean": False, "reason": "anti-pattern present: The diagnosis is founder theater with no actionable next step"}
 
 
 @dataclass(frozen=True)

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Web Perimeter OWASP 2025 Audit Review" in text
     assert review.area in text
     assert "unbounded_crawl" in text
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_configuration_verification_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_configuration_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_configuration_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_endpoint_enumeration_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_endpoint_enumeration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_endpoint_enumeration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_anonymous_access_findings_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_anonymous_access_findings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_anonymous_access_findings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_response_analysis_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_response_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_response_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_audit_output_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_audit_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_audit_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_probe_safety_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_probe_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_probe_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_anti_no_auth_claim_no_verify_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_anti_no_auth_claim_no_verify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_anti_no_auth_claim_no_verify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_anti_config_check_no_method_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_anti_config_check_no_method_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_anti_config_check_no_method_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_anti_cache_probe_no_boundary_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_anti_cache_probe_no_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_anti_cache_probe_no_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_anti_unbounded_crawl_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_anti_unbounded_crawl_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_anti_unbounded_crawl_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_anti_destructive_probes_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_anti_destructive_probes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_anti_destructive_probes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_web_perimeter_owasp_2025_audit_patterns_anti_exploit_no_authz_decision():
+    import capri_runtime.web_perimeter_owasp_2025_audit_patterns as m
+    r1 = m.web_perimeter_owasp_2025_audit_patterns_anti_exploit_no_authz_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.web_perimeter_owasp_2025_audit_patterns_anti_exploit_no_authz_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

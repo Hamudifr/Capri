@@ -36,7 +36,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DjangoReview", "review_django_code", "format_review",
-]
+"django_patterns_project_structure_decision", "django_patterns_settings_decision", "django_patterns_models_decision", "django_patterns_drf_api_decision", "django_patterns_service_layer_decision", "django_patterns_caching_decision", "django_patterns_signals_decision", "django_patterns_performance_decision", "django_patterns_anti_n_plus_one_decision", "django_patterns_anti_missing_select_related_decision", "django_patterns_anti_logic_in_view_decision", "django_patterns_anti_missing_indexes_decision", "django_patterns_anti_uncached_expensive_decision", "django_patterns_anti_broad_exception_decision", "django_patterns_anti_secret_in_settings_decision", ]
 
 AREA_STRUCTURE = "project_structure"
 AREA_SETTINGS = "settings"
@@ -167,6 +167,204 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def django_patterns_project_structure_decision(ok: bool) -> dict:
+    """Decide the project_structure decision.
+
+    Grounded in the django_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"project_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"project_structure": True, "reason": "Split the project into config and apps, with separate apps for each domain"}
+    return {"project_structure": False, "reason": "the project_structure idiom is not satisfied"}
+def django_patterns_settings_decision(ok: bool) -> dict:
+    """Decide the settings decision.
+
+    Grounded in the django_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"settings": bool, "reason": str}``.
+    """
+    if ok:
+        return {"settings": True, "reason": "Use split settings (base/dev/prod/test) and production security defaults"}
+    return {"settings": False, "reason": "the settings idiom is not satisfied"}
+def django_patterns_models_decision(ok: bool) -> dict:
+    """Decide the models decision.
+
+    Grounded in the django_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"models": bool, "reason": str}``.
+    """
+    if ok:
+        return {"models": True, "reason": "Use custom QuerySets/managers, Meta indexes, constraints, and proper field types"}
+    return {"models": False, "reason": "the models idiom is not satisfied"}
+def django_patterns_drf_api_decision(ok: bool) -> dict:
+    """Decide the drf_api decision.
+
+    Grounded in the django_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"drf_api": bool, "reason": str}``.
+    """
+    if ok:
+        return {"drf_api": True, "reason": "Use ModelSerializer with validation, ViewSets with permission/filter backends, and a service layer"}
+    return {"drf_api": False, "reason": "the drf_api idiom is not satisfied"}
+def django_patterns_service_layer_decision(ok: bool) -> dict:
+    """Decide the service_layer decision.
+
+    Grounded in the django_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_layer": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_layer": True, "reason": "Put transactional business logic in a service layer with @transaction.atomic"}
+    return {"service_layer": False, "reason": "the service_layer idiom is not satisfied"}
+def django_patterns_caching_decision(ok: bool) -> dict:
+    """Decide the caching decision.
+
+    Grounded in the django_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"caching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"caching": True, "reason": "Cache expensive operations at the view, template-fragment, or QuerySet level"}
+    return {"caching": False, "reason": "the caching idiom is not satisfied"}
+def django_patterns_signals_decision(ok: bool) -> dict:
+    """Decide the signals decision.
+
+    Grounded in the django_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"signals": bool, "reason": str}``.
+    """
+    if ok:
+        return {"signals": True, "reason": "Wire signal receivers in AppConfig.ready and keep them thin"}
+    return {"signals": False, "reason": "the signals idiom is not satisfied"}
+def django_patterns_performance_decision(ok: bool) -> dict:
+    """Decide the performance decision.
+
+    Grounded in the django_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance": True, "reason": "Prevent N+1 with select_related/prefetch_related, add indexes, and use bulk operations"}
+    return {"performance": False, "reason": "the performance idiom is not satisfied"}
+def django_patterns_anti_n_plus_one_decision(clean: bool) -> dict:
+    """Decide the django_patterns anti-n_plus_one decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: N+1 queries (looping over objects and accessing related data)"}
+    return {"clean": False, "reason": "anti-pattern present: N+1 queries (looping over objects and accessing related data)"}
+def django_patterns_anti_missing_select_related_decision(clean: bool) -> dict:
+    """Decide the django_patterns anti-missing_select_related decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: accessing related objects without select_related/prefetch_related"}
+    return {"clean": False, "reason": "anti-pattern present: accessing related objects without select_related/prefetch_related"}
+def django_patterns_anti_logic_in_view_decision(clean: bool) -> dict:
+    """Decide the django_patterns anti-logic_in_view decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: business logic inside view functions"}
+    return {"clean": False, "reason": "anti-pattern present: business logic inside view functions"}
+def django_patterns_anti_missing_indexes_decision(clean: bool) -> dict:
+    """Decide the django_patterns anti-missing_indexes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: models with relations but no indexes"}
+    return {"clean": False, "reason": "anti-pattern present: models with relations but no indexes"}
+def django_patterns_anti_uncached_expensive_decision(clean: bool) -> dict:
+    """Decide the django_patterns anti-uncached_expensive decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: expensive queries without caching"}
+    return {"clean": False, "reason": "anti-pattern present: expensive queries without caching"}
+def django_patterns_anti_broad_exception_decision(clean: bool) -> dict:
+    """Decide the django_patterns anti-broad_exception decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: broad except Exception handling"}
+    return {"clean": False, "reason": "anti-pattern present: broad except Exception handling"}
+def django_patterns_anti_secret_in_settings_decision(clean: bool) -> dict:
+    """Decide the django_patterns anti-secret_in_settings decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded SECRET_KEY in settings instead of env"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded SECRET_KEY in settings instead of env"}
 
 
 @dataclass(frozen=True)

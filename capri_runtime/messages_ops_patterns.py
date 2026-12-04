@@ -27,7 +27,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MessagesOpsReview", "review_messages_ops_code", "format_review",
-]
+"messages_ops_patterns_live_search_decision", "messages_ops_patterns_source_evidence_decision", "messages_ops_patterns_retrieve_decision", "messages_ops_patterns_resolve_decision", "messages_ops_patterns_fresh_retrieval_decision", "messages_ops_patterns_attribution_decision", "messages_ops_patterns_anti_guessed_content_decision", "messages_ops_patterns_anti_no_source_decision", "messages_ops_patterns_anti_stale_capture_decision", "messages_ops_patterns_anti_auto_reply_decision", "messages_ops_patterns_anti_snippet_only_decision", "messages_ops_patterns_anti_missing_dedup_decision", "messages_ops_patterns_anti_missing_resolution_decision", "messages_ops_patterns_anti_no_update_decision", ]
 
 AREA_SEARCH = "live_search"
 AREA_EVIDENCE = "source_evidence"
@@ -151,6 +151,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def messages_ops_patterns_live_search_decision(ok: bool) -> dict:
+    """Decide the live_search decision.
+
+    Grounded in the messages_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"live_search": bool, "reason": str}``.
+    """
+    if ok:
+        return {"live_search": True, "reason": "Search the live platform; never cached copies"}
+    return {"live_search": False, "reason": "the live_search idiom is not satisfied"}
+def messages_ops_patterns_source_evidence_decision(ok: bool) -> dict:
+    """Decide the source_evidence decision.
+
+    Grounded in the messages_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"source_evidence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"source_evidence": True, "reason": "Include source, sender, timestamp, or snippet evidence"}
+    return {"source_evidence": False, "reason": "the source_evidence idiom is not satisfied"}
+def messages_ops_patterns_retrieve_decision(ok: bool) -> dict:
+    """Decide the retrieve decision.
+
+    Grounded in the messages_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"retrieve": bool, "reason": str}``.
+    """
+    if ok:
+        return {"retrieve": True, "reason": "Retrieve the specific requested content"}
+    return {"retrieve": False, "reason": "the retrieve idiom is not satisfied"}
+def messages_ops_patterns_resolve_decision(ok: bool) -> dict:
+    """Decide the resolve decision.
+
+    Grounded in the messages_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resolve": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resolve": True, "reason": "Check the thread for resolution before reporting unresolved"}
+    return {"resolve": False, "reason": "the resolve idiom is not satisfied"}
+def messages_ops_patterns_fresh_retrieval_decision(ok: bool) -> dict:
+    """Decide the fresh_retrieval decision.
+
+    Grounded in the messages_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fresh_retrieval": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fresh_retrieval": True, "reason": "Re-retrieve before reporting; never present stale captures"}
+    return {"fresh_retrieval": False, "reason": "the fresh_retrieval idiom is not satisfied"}
+def messages_ops_patterns_attribution_decision(ok: bool) -> dict:
+    """Decide the attribution decision.
+
+    Grounded in the messages_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"attribution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"attribution": True, "reason": "Attribute actions with account and trigger"}
+    return {"attribution": False, "reason": "the attribution idiom is not satisfied"}
+def messages_ops_patterns_anti_guessed_content_decision(clean: bool) -> dict:
+    """Decide the messages_ops_patterns anti-guessed_content decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Guessing or inventing message content"}
+    return {"clean": False, "reason": "anti-pattern present: Guessing or inventing message content"}
+def messages_ops_patterns_anti_no_source_decision(clean: bool) -> dict:
+    """Decide the messages_ops_patterns anti-no_source decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A response with no source evidence"}
+    return {"clean": False, "reason": "anti-pattern present: A response with no source evidence"}
+def messages_ops_patterns_anti_stale_capture_decision(clean: bool) -> dict:
+    """Decide the messages_ops_patterns anti-stale_capture decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Presenting stale or cached captures as live"}
+    return {"clean": False, "reason": "anti-pattern present: Presenting stale or cached captures as live"}
+def messages_ops_patterns_anti_auto_reply_decision(clean: bool) -> dict:
+    """Decide the messages_ops_patterns anti-auto_reply decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Auto-replying without reading the message"}
+    return {"clean": False, "reason": "anti-pattern present: Auto-replying without reading the message"}
+def messages_ops_patterns_anti_snippet_only_decision(clean: bool) -> dict:
+    """Decide the messages_ops_patterns anti-snippet_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Retrieving only a snippet or metadata instead of content"}
+    return {"clean": False, "reason": "anti-pattern present: Retrieving only a snippet or metadata instead of content"}
+def messages_ops_patterns_anti_missing_dedup_decision(clean: bool) -> dict:
+    """Decide the messages_ops_patterns anti-missing_dedup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing deduplication across threads"}
+    return {"clean": False, "reason": "anti-pattern present: Missing deduplication across threads"}
+def messages_ops_patterns_anti_missing_resolution_decision(clean: bool) -> dict:
+    """Decide the messages_ops_patterns anti-missing_resolution decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing resolution check before reporting unresolved"}
+    return {"clean": False, "reason": "anti-pattern present: Missing resolution check before reporting unresolved"}
+def messages_ops_patterns_anti_no_update_decision(clean: bool) -> dict:
+    """Decide the messages_ops_patterns anti-no_update decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Reporting without a fresh retrieval update"}
+    return {"clean": False, "reason": "anti-pattern present: Reporting without a fresh retrieval update"}
 
 
 @dataclass(frozen=True)

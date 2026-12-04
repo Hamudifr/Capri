@@ -101,3 +101,115 @@ def test_format_review_renders_fields():
     assert "# Dynamic Workflow Mode Review" in text
     assert f"area: {AREA_TEMPLATE}" in text
     assert "idiom:" in text
+
+
+def test_dynamic_workflow_mode_patterns_harness_template_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_harness_template_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_harness_template_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_action_bindings_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_action_bindings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_action_bindings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_entity_scope_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_entity_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_entity_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_eval_gate_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_eval_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_eval_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_eval_check_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_eval_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_eval_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_handoff_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_anti_memory_built_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_anti_memory_built_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_anti_memory_built_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_anti_non_eval_gate_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_anti_non_eval_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_anti_non_eval_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_anti_action_not_bound_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_anti_action_not_bound_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_anti_action_not_bound_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_anti_scope_mismatch_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_anti_scope_mismatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_anti_scope_mismatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_anti_template_drift_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_anti_template_drift_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_anti_template_drift_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_anti_prompt_copy_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_anti_prompt_copy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_anti_prompt_copy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_anti_no_deterministic_pass_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_anti_no_deterministic_pass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_anti_no_deterministic_pass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dynamic_workflow_mode_patterns_anti_stale_bindings_decision():
+    import capri_runtime.dynamic_workflow_mode_patterns as m
+    r1 = m.dynamic_workflow_mode_patterns_anti_stale_bindings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dynamic_workflow_mode_patterns_anti_stale_bindings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

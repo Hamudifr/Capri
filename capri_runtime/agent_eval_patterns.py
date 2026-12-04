@@ -26,7 +26,7 @@ __all__ = [
     "AREA_COMPARE", "AREA_REPORT", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AgentEvalReview", "review_agent_eval_code", "format_review",
-]
+"agent_eval_patterns_task_definitions_decision", "agent_eval_patterns_metrics_collected_decision", "agent_eval_patterns_judge_types_decision", "agent_eval_patterns_worktree_isolation_decision", "agent_eval_patterns_comparison_runs_decision", "agent_eval_patterns_report_output_decision", "agent_eval_patterns_anti_no_pinned_commit_decision", "agent_eval_patterns_anti_no_deterministic_judge_decision", "agent_eval_patterns_anti_too_few_trials_decision", "agent_eval_patterns_anti_no_cost_tracking_decision", "agent_eval_patterns_anti_no_worktree_isolation_decision", "agent_eval_patterns_anti_no_report_format_decision", ]
 
 AREA_TASKS = "task_definitions"
 AREA_METRICS = "metrics_collected"
@@ -134,6 +134,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def agent_eval_patterns_task_definitions_decision(ok: bool) -> dict:
+    """Decide the task_definitions decision.
+
+    Grounded in the agent_eval_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"task_definitions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"task_definitions": True, "reason": "Declarative YAML task with prompt, files, judge, and pinned commit"}
+    return {"task_definitions": False, "reason": "the task_definitions idiom is not satisfied"}
+def agent_eval_patterns_metrics_collected_decision(ok: bool) -> dict:
+    """Decide the metrics_collected decision.
+
+    Grounded in the agent_eval_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"metrics_collected": bool, "reason": str}``.
+    """
+    if ok:
+        return {"metrics_collected": True, "reason": "Track pass rate, cost, time, and consistency per agent"}
+    return {"metrics_collected": False, "reason": "the metrics_collected idiom is not satisfied"}
+def agent_eval_patterns_judge_types_decision(ok: bool) -> dict:
+    """Decide the judge_types decision.
+
+    Grounded in the agent_eval_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"judge_types": bool, "reason": str}``.
+    """
+    if ok:
+        return {"judge_types": True, "reason": "Include at least one deterministic judge (tests, build) per task"}
+    return {"judge_types": False, "reason": "the judge_types idiom is not satisfied"}
+def agent_eval_patterns_worktree_isolation_decision(ok: bool) -> dict:
+    """Decide the worktree_isolation decision.
+
+    Grounded in the agent_eval_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"worktree_isolation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"worktree_isolation": True, "reason": "Give each agent run its own git worktree for isolation"}
+    return {"worktree_isolation": False, "reason": "the worktree_isolation idiom is not satisfied"}
+def agent_eval_patterns_comparison_runs_decision(ok: bool) -> dict:
+    """Decide the comparison_runs decision.
+
+    Grounded in the agent_eval_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"comparison_runs": bool, "reason": str}``.
+    """
+    if ok:
+        return {"comparison_runs": True, "reason": "Run at least 3 trials per agent to capture variance"}
+    return {"comparison_runs": False, "reason": "the comparison_runs idiom is not satisfied"}
+def agent_eval_patterns_report_output_decision(ok: bool) -> dict:
+    """Decide the report_output decision.
+
+    Grounded in the agent_eval_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"report_output": bool, "reason": str}``.
+    """
+    if ok:
+        return {"report_output": True, "reason": "Generate a table comparison of agents across tasks"}
+    return {"report_output": False, "reason": "the report_output idiom is not satisfied"}
+def agent_eval_patterns_anti_no_pinned_commit_decision(clean: bool) -> dict:
+    """Decide the agent_eval_patterns anti-no_pinned_commit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Task definition does not pin a commit for reproducibility"}
+    return {"clean": False, "reason": "anti-pattern present: Task definition does not pin a commit for reproducibility"}
+def agent_eval_patterns_anti_no_deterministic_judge_decision(clean: bool) -> dict:
+    """Decide the agent_eval_patterns anti-no_deterministic_judge decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No deterministic judge (tests/build) alongside any LLM judge"}
+    return {"clean": False, "reason": "anti-pattern present: No deterministic judge (tests/build) alongside any LLM judge"}
+def agent_eval_patterns_anti_too_few_trials_decision(clean: bool) -> dict:
+    """Decide the agent_eval_patterns anti-too_few_trials decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fewer than 3 trials per agent, ignoring variance"}
+    return {"clean": False, "reason": "anti-pattern present: Fewer than 3 trials per agent, ignoring variance"}
+def agent_eval_patterns_anti_no_cost_tracking_decision(clean: bool) -> dict:
+    """Decide the agent_eval_patterns anti-no_cost_tracking decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pass rate tracked without cost"}
+    return {"clean": False, "reason": "anti-pattern present: Pass rate tracked without cost"}
+def agent_eval_patterns_anti_no_worktree_isolation_decision(clean: bool) -> dict:
+    """Decide the agent_eval_patterns anti-no_worktree_isolation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Agent runs share a working tree instead of isolated worktrees"}
+    return {"clean": False, "reason": "anti-pattern present: Agent runs share a working tree instead of isolated worktrees"}
+def agent_eval_patterns_anti_no_report_format_decision(clean: bool) -> dict:
+    """Decide the agent_eval_patterns anti-no_report_format decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No comparison report/table generated"}
+    return {"clean": False, "reason": "anti-pattern present: No comparison report/table generated"}
 
 
 @dataclass(frozen=True)

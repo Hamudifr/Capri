@@ -15,7 +15,7 @@ __all__ = [
     "AREA_VALIDATE", "AREA_ANALYTICS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SeoReview", "review_seo_code", "format_review",
-]
+"seo_patterns_keyword_research_decision", "seo_patterns_intent_mapping_decision", "seo_patterns_content_structure_decision", "seo_patterns_on_page_optimisation_decision", "seo_patterns_technical_validation_decision", "seo_patterns_analytics_measurement_decision", "seo_patterns_anti_keyword_stuffing_decision", "seo_patterns_anti_content_not_mapped_to_intent_decision", "seo_patterns_anti_hashed_metrics_decision", "seo_patterns_anti_thin_content_padded_decision", "seo_patterns_anti_schema_skipped_decision", "seo_patterns_anti_rank_chasing_priority_decision", ]
 
 AREA_RESEARCH = "keyword_research"
 AREA_INTENT = "intent_mapping"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def seo_patterns_keyword_research_decision(ok: bool) -> dict:
+    """Decide the keyword_research decision.
+
+    Grounded in the seo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"keyword_research": bool, "reason": str}``.
+    """
+    if ok:
+        return {"keyword_research": True, "reason": "Cluster topics by authority and relevance before writing anything"}
+    return {"keyword_research": False, "reason": "the keyword_research idiom is not satisfied"}
+def seo_patterns_intent_mapping_decision(ok: bool) -> dict:
+    """Decide the intent_mapping decision.
+
+    Grounded in the seo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"intent_mapping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"intent_mapping": True, "reason": "Map the primary search intent before choosing keywords"}
+    return {"intent_mapping": False, "reason": "the intent_mapping idiom is not satisfied"}
+def seo_patterns_content_structure_decision(ok: bool) -> dict:
+    """Decide the content_structure decision.
+
+    Grounded in the seo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"content_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"content_structure": True, "reason": "Design a document or page blueprint that matches the intent"}
+    return {"content_structure": False, "reason": "the content_structure idiom is not satisfied"}
+def seo_patterns_on_page_optimisation_decision(ok: bool) -> dict:
+    """Decide the on_page_optimisation decision.
+
+    Grounded in the seo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"on_page_optimisation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"on_page_optimisation": True, "reason": "Place the primary keyword in title, H1, first words, and internal links"}
+    return {"on_page_optimisation": False, "reason": "the on_page_optimisation idiom is not satisfied"}
+def seo_patterns_technical_validation_decision(ok: bool) -> dict:
+    """Decide the technical_validation decision.
+
+    Grounded in the seo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"technical_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"technical_validation": True, "reason": "Validate schema, page experience, and technical checks before publishing"}
+    return {"technical_validation": False, "reason": "the technical_validation idiom is not satisfied"}
+def seo_patterns_analytics_measurement_decision(ok: bool) -> dict:
+    """Decide the analytics_measurement decision.
+
+    Grounded in the seo_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"analytics_measurement": bool, "reason": str}``.
+    """
+    if ok:
+        return {"analytics_measurement": True, "reason": "Measure with analytics and iterate on the data loop"}
+    return {"analytics_measurement": False, "reason": "the analytics_measurement idiom is not satisfied"}
+def seo_patterns_anti_keyword_stuffing_decision(clean: bool) -> dict:
+    """Decide the seo_patterns anti-keyword_stuffing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The primary keyword is repeated beyond a natural usage density"}
+    return {"clean": False, "reason": "anti-pattern present: The primary keyword is repeated beyond a natural usage density"}
+def seo_patterns_anti_content_not_mapped_to_intent_decision(clean: bool) -> dict:
+    """Decide the seo_patterns anti-content_not_mapped_to_intent decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Content is produced without mapping it to search intent"}
+    return {"clean": False, "reason": "anti-pattern present: Content is produced without mapping it to search intent"}
+def seo_patterns_anti_hashed_metrics_decision(clean: bool) -> dict:
+    """Decide the seo_patterns anti-hashed_metrics decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ranking and traffic metrics are bucketed or hashed so labels are lost"}
+    return {"clean": False, "reason": "anti-pattern present: Ranking and traffic metrics are bucketed or hashed so labels are lost"}
+def seo_patterns_anti_thin_content_padded_decision(clean: bool) -> dict:
+    """Decide the seo_patterns anti-thin_content_padded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Thin content is padded to hit length targets"}
+    return {"clean": False, "reason": "anti-pattern present: Thin content is padded to hit length targets"}
+def seo_patterns_anti_schema_skipped_decision(clean: bool) -> dict:
+    """Decide the seo_patterns anti-schema_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Structured data and technical validation are skipped before publishing"}
+    return {"clean": False, "reason": "anti-pattern present: Structured data and technical validation are skipped before publishing"}
+def seo_patterns_anti_rank_chasing_priority_decision(clean: bool) -> dict:
+    """Decide the seo_patterns anti-rank_chasing_priority decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Rankings or raw traffic are prioritized over intent and quality"}
+    return {"clean": False, "reason": "anti-pattern present: Rankings or raw traffic are prioritized over intent and quality"}
 
 
 @dataclass(frozen=True)

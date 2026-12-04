@@ -15,7 +15,7 @@ __all__ = [
     "AREA_CONVENTIONS", "AREA_HANDOFF",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ManimVideoReview", "review_manim_video_code", "format_review",
-]
+"manim_video_patterns_thesis_definition_decision", "manim_video_patterns_scene_planning_decision", "manim_video_patterns_outline_first_decision", "manim_video_patterns_smoke_render_decision", "manim_video_patterns_render_conventions_decision", "manim_video_patterns_handoff_decision", "manim_video_patterns_anti_diagram_overstuffed_decision", "manim_video_patterns_anti_motion_without_meaning_decision", "manim_video_patterns_anti_quality_first_decision", "manim_video_patterns_anti_vertical_default_decision", "manim_video_patterns_anti_thumbnail_skipped_decision", "manim_video_patterns_anti_code_before_outline_decision", ]
 
 AREA_THESIS = "thesis_definition"
 AREA_PLANNING = "scene_planning"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def manim_video_patterns_thesis_definition_decision(ok: bool) -> dict:
+    """Decide the thesis_definition decision.
+
+    Grounded in the manim_video_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"thesis_definition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"thesis_definition": True, "reason": "Define the core visual thesis in one sentence before planning scenes"}
+    return {"thesis_definition": False, "reason": "the thesis_definition idiom is not satisfied"}
+def manim_video_patterns_scene_planning_decision(ok: bool) -> dict:
+    """Decide the scene_planning decision.
+
+    Grounded in the manim_video_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scene_planning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scene_planning": True, "reason": "Break the concept into 3-6 scenes where each scene proves one thing"}
+    return {"scene_planning": False, "reason": "the scene_planning idiom is not satisfied"}
+def manim_video_patterns_outline_first_decision(ok: bool) -> dict:
+    """Decide the outline_first decision.
+
+    Grounded in the manim_video_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"outline_first": bool, "reason": str}``.
+    """
+    if ok:
+        return {"outline_first": True, "reason": "Write the scene outline before writing any Manim code"}
+    return {"outline_first": False, "reason": "the outline_first idiom is not satisfied"}
+def manim_video_patterns_smoke_render_decision(ok: bool) -> dict:
+    """Decide the smoke_render decision.
+
+    Grounded in the manim_video_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"smoke_render": bool, "reason": str}``.
+    """
+    if ok:
+        return {"smoke_render": True, "reason": "Render the smallest working version at low quality first"}
+    return {"smoke_render": False, "reason": "the smoke_render idiom is not satisfied"}
+def manim_video_patterns_render_conventions_decision(ok: bool) -> dict:
+    """Decide the render_conventions decision.
+
+    Grounded in the manim_video_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"render_conventions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"render_conventions": True, "reason": "Default to 16:9, raise quality only after composition is stable, export a thumbnail"}
+    return {"render_conventions": False, "reason": "the render_conventions idiom is not satisfied"}
+def manim_video_patterns_handoff_decision(ok: bool) -> dict:
+    """Decide the handoff decision.
+
+    Grounded in the manim_video_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"handoff": bool, "reason": str}``.
+    """
+    if ok:
+        return {"handoff": True, "reason": "Hand off to the wider video stack only when it adds value"}
+    return {"handoff": False, "reason": "the handoff idiom is not satisfied"}
+def manim_video_patterns_anti_diagram_overstuffed_decision(clean: bool) -> dict:
+    """Decide the manim_video_patterns anti-diagram_overstuffed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Diagrams are overstuffed with content instead of using progressive reveal"}
+    return {"clean": False, "reason": "anti-pattern present: Diagrams are overstuffed with content instead of using progressive reveal"}
+def manim_video_patterns_anti_motion_without_meaning_decision(clean: bool) -> dict:
+    """Decide the manim_video_patterns anti-motion_without_meaning decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Motion is decorative instead of explaining state changes"}
+    return {"clean": False, "reason": "anti-pattern present: Motion is decorative instead of explaining state changes"}
+def manim_video_patterns_anti_quality_first_decision(clean: bool) -> dict:
+    """Decide the manim_video_patterns anti-quality_first decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Full-quality renders happen before composition and timing are stable"}
+    return {"clean": False, "reason": "anti-pattern present: Full-quality renders happen before composition and timing are stable"}
+def manim_video_patterns_anti_vertical_default_decision(clean: bool) -> dict:
+    """Decide the manim_video_patterns anti-vertical_default decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Vertical format is used by default instead of 16:9 landscape"}
+    return {"clean": False, "reason": "anti-pattern present: Vertical format is used by default instead of 16:9 landscape"}
+def manim_video_patterns_anti_thumbnail_skipped_decision(clean: bool) -> dict:
+    """Decide the manim_video_patterns anti-thumbnail_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The thumbnail or poster frame is not exported"}
+    return {"clean": False, "reason": "anti-pattern present: The thumbnail or poster frame is not exported"}
+def manim_video_patterns_anti_code_before_outline_decision(clean: bool) -> dict:
+    """Decide the manim_video_patterns anti-code_before_outline decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Manim code is written before the scene outline"}
+    return {"clean": False, "reason": "anti-pattern present: Manim code is written before the scene outline"}
 
 
 @dataclass(frozen=True)

@@ -31,7 +31,7 @@ __all__ = [
     "IDIOMS", "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "TestCollaborationReview",
     "review_test_collaboration_code", "format_review",
-]
+"test_collaboration_patterns_test_inventory_decision", "test_collaboration_patterns_test_id_registry_decision", "test_collaboration_patterns_bug_regression_protection_decision", "test_collaboration_patterns_contract_testing_decision", "test_collaboration_patterns_evidence_review_decision", "test_collaboration_patterns_test_design_discipline_decision", "test_collaboration_patterns_anti_mirror_every_test_decision", "test_collaboration_patterns_anti_count_as_evidence_decision", "test_collaboration_patterns_anti_delete_weaken_for_green_decision", "test_collaboration_patterns_anti_guess_ambiguous_criteria_decision", "test_collaboration_patterns_anti_stale_contract_assets_decision", "test_collaboration_patterns_anti_snapshot_only_assertions_decision", "test_collaboration_patterns_anti_separate_green_no_contract_decision", ]
 
 AREA_INVENTORY = "test_inventory"
 AREA_TESTID = "test_id_registry"
@@ -147,6 +147,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def test_collaboration_patterns_test_inventory_decision(ok: bool) -> dict:
+    """Decide the test_inventory decision.
+
+    Grounded in the test_collaboration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_inventory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_inventory": True, "reason": "Inventory by module/suite and classify required, missing, duplicate, or stale"}
+    return {"test_inventory": False, "reason": "the test_inventory idiom is not satisfied"}
+def test_collaboration_patterns_test_id_registry_decision(ok: bool) -> dict:
+    """Decide the test_id_registry decision.
+
+    Grounded in the test_collaboration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_id_registry": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_id_registry": True, "reason": "Assign stable TEST-IDs linking sources to behavior, level, and evidence"}
+    return {"test_id_registry": False, "reason": "the test_id_registry idiom is not satisfied"}
+def test_collaboration_patterns_bug_regression_protection_decision(ok: bool) -> dict:
+    """Decide the bug_regression_protection decision.
+
+    Grounded in the test_collaboration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bug_regression_protection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bug_regression_protection": True, "reason": "Reproduce the real failure shape and link a TEST-ID or a manual exit"}
+    return {"bug_regression_protection": False, "reason": "the bug_regression_protection idiom is not satisfied"}
+def test_collaboration_patterns_contract_testing_decision(ok: bool) -> dict:
+    """Decide the contract_testing decision.
+
+    Grounded in the test_collaboration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"contract_testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"contract_testing": True, "reason": "Drive consumer/provider/integration tests from one machine-readable contract"}
+    return {"contract_testing": False, "reason": "the contract_testing idiom is not satisfied"}
+def test_collaboration_patterns_evidence_review_decision(ok: bool) -> dict:
+    """Decide the evidence_review decision.
+
+    Grounded in the test_collaboration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence_review": True, "reason": "Verify the test exists, asserts behavior, exits 0, and matches the TEST-ID"}
+    return {"evidence_review": False, "reason": "the evidence_review idiom is not satisfied"}
+def test_collaboration_patterns_test_design_discipline_decision(ok: bool) -> dict:
+    """Decide the test_design_discipline decision.
+
+    Grounded in the test_collaboration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_design_discipline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_design_discipline": True, "reason": "Assert invariants and relationships, not fragile snapshots or counts"}
+    return {"test_design_discipline": False, "reason": "the test_design_discipline idiom is not satisfied"}
+def test_collaboration_patterns_anti_mirror_every_test_decision(clean: bool) -> dict:
+    """Decide the test_collaboration_patterns anti-mirror_every_test decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mirroring every test function or copying success criteria into the registry"}
+    return {"clean": False, "reason": "anti-pattern present: mirroring every test function or copying success criteria into the registry"}
+def test_collaboration_patterns_anti_count_as_evidence_decision(clean: bool) -> dict:
+    """Decide the test_collaboration_patterns anti-count_as_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: treating test count, file existence, or green CI as sufficient evidence"}
+    return {"clean": False, "reason": "anti-pattern present: treating test count, file existence, or green CI as sufficient evidence"}
+def test_collaboration_patterns_anti_delete_weaken_for_green_decision(clean: bool) -> dict:
+    """Decide the test_collaboration_patterns anti-delete_weaken_for_green decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: deleting or weakening tests merely to get green"}
+    return {"clean": False, "reason": "anti-pattern present: deleting or weakening tests merely to get green"}
+def test_collaboration_patterns_anti_guess_ambiguous_criteria_decision(clean: bool) -> dict:
+    """Decide the test_collaboration_patterns anti-guess_ambiguous_criteria decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: guessing ambiguous success criteria instead of clarifying"}
+    return {"clean": False, "reason": "anti-pattern present: guessing ambiguous success criteria instead of clarifying"}
+def test_collaboration_patterns_anti_stale_contract_assets_decision(clean: bool) -> dict:
+    """Decide the test_collaboration_patterns anti-stale_contract_assets decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: stale or inconsistent generated contract assets"}
+    return {"clean": False, "reason": "anti-pattern present: stale or inconsistent generated contract assets"}
+def test_collaboration_patterns_anti_snapshot_only_assertions_decision(clean: bool) -> dict:
+    """Decide the test_collaboration_patterns anti-snapshot_only_assertions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: snapshot-only or count-only assertions instead of behavior"}
+    return {"clean": False, "reason": "anti-pattern present: snapshot-only or count-only assertions instead of behavior"}
+def test_collaboration_patterns_anti_separate_green_no_contract_decision(clean: bool) -> dict:
+    """Decide the test_collaboration_patterns anti-separate_green_no_contract decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: separate green client/server tests without one contract"}
+    return {"clean": False, "reason": "anti-pattern present: separate green client/server tests without one contract"}
 
 
 @dataclass(frozen=True)

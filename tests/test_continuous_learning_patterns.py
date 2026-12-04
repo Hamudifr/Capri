@@ -105,3 +105,99 @@ def test_format_review_with_anti_patterns():
     review = review_continuous_learning_code("extract every session with no threshold")
     text = format_review(review)
     assert "missing_threshold" in text
+
+
+def test_continuous_learning_patterns_session_evaluation_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_session_evaluation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_session_evaluation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_pattern_detection_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_pattern_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_pattern_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_skill_extraction_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_skill_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_skill_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_hook_setup_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_hook_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_hook_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_threshold_config_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_threshold_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_threshold_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_delivery_gate_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_delivery_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_delivery_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_anti_deprecated_v1_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_anti_deprecated_v1_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_anti_deprecated_v1_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_anti_missing_threshold_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_anti_missing_threshold_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_anti_missing_threshold_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_anti_auto_approve_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_anti_auto_approve_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_anti_auto_approve_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_anti_unbounded_extraction_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_anti_unbounded_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_anti_unbounded_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_anti_hook_loop_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_anti_hook_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_anti_hook_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_patterns_anti_stale_learned_decision():
+    import capri_runtime.continuous_learning_patterns as m
+    r1 = m.continuous_learning_patterns_anti_stale_learned_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_patterns_anti_stale_learned_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

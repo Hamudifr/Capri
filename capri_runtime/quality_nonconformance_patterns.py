@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "QualityNonconformanceReview", "review_quality_nonconformance_code", "format_review",
-]
+"quality_nonconformance_patterns_ncr_lifecycle_decision", "quality_nonconformance_patterns_root_cause_analysis_decision", "quality_nonconformance_patterns_capa_system_decision", "quality_nonconformance_patterns_spc_interpretation_decision", "quality_nonconformance_patterns_inspection_plans_decision", "quality_nonconformance_patterns_supplier_quality_decision", "quality_nonconformance_patterns_anti_symptom_rca_decision", "quality_nonconformance_patterns_anti_retrain_only_decision", "quality_nonconformance_patterns_anti_capa_verification_only_decision", "quality_nonconformance_patterns_anti_common_cause_adjustment_decision", "quality_nonconformance_patterns_anti_coc_reliance_decision", "quality_nonconformance_patterns_anti_skip_lot_unqualified_decision", ]
 
 AREA_NCR = "ncr_lifecycle"
 AREA_RCA = "root_cause_analysis"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def quality_nonconformance_patterns_ncr_lifecycle_decision(ok: bool) -> dict:
+    """Decide the ncr_lifecycle decision.
+
+    Grounded in the quality_nonconformance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ncr_lifecycle": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ncr_lifecycle": True, "reason": "Quarantine nonconforming material immediately and document the full NCR lifecycle"}
+    return {"ncr_lifecycle": False, "reason": "the ncr_lifecycle idiom is not satisfied"}
+def quality_nonconformance_patterns_root_cause_analysis_decision(ok: bool) -> dict:
+    """Decide the root_cause_analysis decision.
+
+    Grounded in the quality_nonconformance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"root_cause_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"root_cause_analysis": True, "reason": "Match the RCA method to complexity and verify each why with data"}
+    return {"root_cause_analysis": False, "reason": "the root_cause_analysis idiom is not satisfied"}
+def quality_nonconformance_patterns_capa_system_decision(ok: bool) -> dict:
+    """Decide the capa_system decision.
+
+    Grounded in the quality_nonconformance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"capa_system": bool, "reason": str}``.
+    """
+    if ok:
+        return {"capa_system": True, "reason": "Write specific measurable CAPAs and verify effectiveness before closure"}
+    return {"capa_system": False, "reason": "the capa_system idiom is not satisfied"}
+def quality_nonconformance_patterns_spc_interpretation_decision(ok: bool) -> dict:
+    """Decide the spc_interpretation decision.
+
+    Grounded in the quality_nonconformance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"spc_interpretation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"spc_interpretation": True, "reason": "Select the right control chart and act only on special cause signals"}
+    return {"spc_interpretation": False, "reason": "the spc_interpretation idiom is not satisfied"}
+def quality_nonconformance_patterns_inspection_plans_decision(ok: bool) -> dict:
+    """Decide the inspection_plans decision.
+
+    Grounded in the quality_nonconformance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"inspection_plans": bool, "reason": str}``.
+    """
+    if ok:
+        return {"inspection_plans": True, "reason": "Apply AQL sampling levels and adjust inspection frequency by performance"}
+    return {"inspection_plans": False, "reason": "the inspection_plans idiom is not satisfied"}
+def quality_nonconformance_patterns_supplier_quality_decision(ok: bool) -> dict:
+    """Decide the supplier_quality decision.
+
+    Grounded in the quality_nonconformance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"supplier_quality": bool, "reason": str}``.
+    """
+    if ok:
+        return {"supplier_quality": True, "reason": "Issue SCARs for significant nonconformances and maintain the approved supplier list"}
+    return {"supplier_quality": False, "reason": "the supplier_quality idiom is not satisfied"}
+def quality_nonconformance_patterns_anti_symptom_rca_decision(clean: bool) -> dict:
+    """Decide the quality_nonconformance_patterns anti-symptom_rca decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Root cause stopping at symptoms"}
+    return {"clean": False, "reason": "anti-pattern present: Root cause stopping at symptoms"}
+def quality_nonconformance_patterns_anti_retrain_only_decision(clean: bool) -> dict:
+    """Decide the quality_nonconformance_patterns anti-retrain_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Corrective action limited to retraining"}
+    return {"clean": False, "reason": "anti-pattern present: Corrective action limited to retraining"}
+def quality_nonconformance_patterns_anti_capa_verification_only_decision(clean: bool) -> dict:
+    """Decide the quality_nonconformance_patterns anti-capa_verification_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: CAPA closed at verification without validation"}
+    return {"clean": False, "reason": "anti-pattern present: CAPA closed at verification without validation"}
+def quality_nonconformance_patterns_anti_common_cause_adjustment_decision(clean: bool) -> dict:
+    """Decide the quality_nonconformance_patterns anti-common_cause_adjustment decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tampering with common cause variation"}
+    return {"clean": False, "reason": "anti-pattern present: Tampering with common cause variation"}
+def quality_nonconformance_patterns_anti_coc_reliance_decision(clean: bool) -> dict:
+    """Decide the quality_nonconformance_patterns anti-coc_reliance decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: CoC reliance without audit verification"}
+    return {"clean": False, "reason": "anti-pattern present: CoC reliance without audit verification"}
+def quality_nonconformance_patterns_anti_skip_lot_unqualified_decision(clean: bool) -> dict:
+    """Decide the quality_nonconformance_patterns anti-skip_lot_unqualified decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skip-lot without qualification"}
+    return {"clean": False, "reason": "anti-pattern present: Skip-lot without qualification"}
 
 
 @dataclass(frozen=True)

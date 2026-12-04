@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['concurrency uses DispatchQueue instead of actors for new code', 'internal cache dictionary exposed beyond the boundary', 'file URL configured without validation of the path', 'the code forgets await on the actor method call', 'nonisolated bypasses actor isolation and defeats its purpose', 'persist writes happen without atomic safety'])
     review = m.review_swift_actor_persistence_code(code)
     assert set(review.anti_patterns) == {'partial_write', 'unvalidated_file_url', 'forget_await', 'dispatch_queue_instead', 'nonisolated_bypass', 'cache_exposed'}
+
+
+def test_swift_actor_persistence_patterns_actor_repository_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_actor_repository_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_actor_repository_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_in_memory_cache_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_in_memory_cache_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_in_memory_cache_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_file_persistence_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_file_persistence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_file_persistence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_async_api_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_async_api_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_async_api_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_observable_viewmodel_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_observable_viewmodel_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_observable_viewmodel_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_sendable_boundary_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_sendable_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_sendable_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_anti_dispatch_queue_instead_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_anti_dispatch_queue_instead_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_anti_dispatch_queue_instead_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_anti_cache_exposed_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_anti_cache_exposed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_anti_cache_exposed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_anti_unvalidated_file_url_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_anti_unvalidated_file_url_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_anti_unvalidated_file_url_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_anti_forget_await_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_anti_forget_await_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_anti_forget_await_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_anti_nonisolated_bypass_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_anti_nonisolated_bypass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_anti_nonisolated_bypass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_actor_persistence_patterns_anti_partial_write_decision():
+    import capri_runtime.swift_actor_persistence_patterns as m
+    r1 = m.swift_actor_persistence_patterns_anti_partial_write_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_actor_persistence_patterns_anti_partial_write_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

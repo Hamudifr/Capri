@@ -27,7 +27,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BunRuntimeReview", "review_bun_runtime_code", "format_review",
-]
+"bun_runtime_patterns_runtime_selection_decision", "bun_runtime_patterns_runtime_usage_decision", "bun_runtime_patterns_package_management_decision", "bun_runtime_patterns_bundling_decision", "bun_runtime_patterns_testing_decision", "bun_runtime_patterns_vercel_deploy_decision", "bun_runtime_patterns_anti_no_version_check_decision", "bun_runtime_patterns_anti_npm_scripts_instead_decision", "bun_runtime_patterns_anti_lockfile_not_committed_decision", "bun_runtime_patterns_anti_node_command_kept_decision", "bun_runtime_patterns_anti_native_addon_assumed_decision", "bun_runtime_patterns_anti_audit_fix_blind_decision", ]
 
 AREA_SELECT = "runtime_selection"
 AREA_RUNTIME = "runtime_usage"
@@ -135,6 +135,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def bun_runtime_patterns_runtime_selection_decision(ok: bool) -> dict:
+    """Decide the runtime_selection decision.
+
+    Grounded in the bun_runtime_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"runtime_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"runtime_selection": True, "reason": "Choose Bun vs Node by ecosystem compatibility needs first"}
+    return {"runtime_selection": False, "reason": "the runtime_selection idiom is not satisfied"}
+def bun_runtime_patterns_runtime_usage_decision(ok: bool) -> dict:
+    """Decide the runtime_usage decision.
+
+    Grounded in the bun_runtime_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"runtime_usage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"runtime_usage": True, "reason": "Check bun --version before relying on flag names"}
+    return {"runtime_usage": False, "reason": "the runtime_usage idiom is not satisfied"}
+def bun_runtime_patterns_package_management_decision(ok: bool) -> dict:
+    """Decide the package_management decision.
+
+    Grounded in the bun_runtime_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"package_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"package_management": True, "reason": "Commit bun.lock and treat audit fix as a modifying install"}
+    return {"package_management": False, "reason": "the package_management idiom is not satisfied"}
+def bun_runtime_patterns_bundling_decision(ok: bool) -> dict:
+    """Decide the bundling decision.
+
+    Grounded in the bun_runtime_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bundling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bundling": True, "reason": "Use the built-in bundler before adding tooling"}
+    return {"bundling": False, "reason": "the bundling idiom is not satisfied"}
+def bun_runtime_patterns_testing_decision(ok: bool) -> dict:
+    """Decide the testing decision.
+
+    Grounded in the bun_runtime_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testing": True, "reason": "Use bun test with CI-appropriate flags"}
+    return {"testing": False, "reason": "the testing idiom is not satisfied"}
+def bun_runtime_patterns_vercel_deploy_decision(ok: bool) -> dict:
+    """Decide the vercel_deploy decision.
+
+    Grounded in the bun_runtime_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"vercel_deploy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"vercel_deploy": True, "reason": "Pin bunVersion and use --frozen-lockfile for reproducible deploys"}
+    return {"vercel_deploy": False, "reason": "the vercel_deploy idiom is not satisfied"}
+def bun_runtime_patterns_anti_no_version_check_decision(clean: bool) -> dict:
+    """Decide the bun_runtime_patterns anti-no_version_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Relying on Bun CLI flags without checking bun --version first"}
+    return {"clean": False, "reason": "anti-pattern present: Relying on Bun CLI flags without checking bun --version first"}
+def bun_runtime_patterns_anti_npm_scripts_instead_decision(clean: bool) -> dict:
+    """Decide the bun_runtime_patterns anti-npm_scripts_instead decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Keeping npm run scripts in a Bun project instead of bun run"}
+    return {"clean": False, "reason": "anti-pattern present: Keeping npm run scripts in a Bun project instead of bun run"}
+def bun_runtime_patterns_anti_lockfile_not_committed_decision(clean: bool) -> dict:
+    """Decide the bun_runtime_patterns anti-lockfile_not_committed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Not committing bun.lock, breaking reproducible installs"}
+    return {"clean": False, "reason": "anti-pattern present: Not committing bun.lock, breaking reproducible installs"}
+def bun_runtime_patterns_anti_node_command_kept_decision(clean: bool) -> dict:
+    """Decide the bun_runtime_patterns anti-node_command_kept decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Keeping node script commands in a Bun project instead of bun"}
+    return {"clean": False, "reason": "anti-pattern present: Keeping node script commands in a Bun project instead of bun"}
+def bun_runtime_patterns_anti_native_addon_assumed_decision(clean: bool) -> dict:
+    """Decide the bun_runtime_patterns anti-native_addon_assumed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Assuming native addons and Node internals work under Bun without verification"}
+    return {"clean": False, "reason": "anti-pattern present: Assuming native addons and Node internals work under Bun without verification"}
+def bun_runtime_patterns_anti_audit_fix_blind_decision(clean: bool) -> dict:
+    """Decide the bun_runtime_patterns anti-audit_fix_blind decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Applying bun audit fix without reviewing it as a modifying install"}
+    return {"clean": False, "reason": "anti-pattern present: Applying bun audit fix without reviewing it as a modifying install"}
 
 
 @dataclass(frozen=True)

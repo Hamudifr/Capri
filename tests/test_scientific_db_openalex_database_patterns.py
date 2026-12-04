@@ -85,3 +85,99 @@ def test_format_review_contains_fields():
     assert "Scientific DB OpenAlex Database Review" in text
     assert review.area in text
     assert "hardcode_api_key" in text
+
+
+def test_scientific_db_openalex_database_patterns_access_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_access_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_access_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_searching_works_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_searching_works_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_searching_works_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_looking_up_work_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_looking_up_work_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_looking_up_work_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_abstracts_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_abstracts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_abstracts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_output_discipline_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_output_discipline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_output_discipline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_review_checklist_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_review_checklist_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_review_checklist_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_anti_rank_cited_no_check_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_anti_rank_cited_no_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_anti_rank_cited_no_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_anti_quote_inverted_raw_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_anti_quote_inverted_raw_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_anti_quote_inverted_raw_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_anti_missing_doi_missing_work_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_anti_missing_doi_missing_work_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_anti_missing_doi_missing_work_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_anti_hardcode_api_key_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_anti_hardcode_api_key_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_anti_hardcode_api_key_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_area_classify_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_db_openalex_database_patterns_idiom_select_decision():
+    import capri_runtime.scientific_db_openalex_database_patterns as m
+    r1 = m.scientific_db_openalex_database_patterns_idiom_select_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_db_openalex_database_patterns_idiom_select_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

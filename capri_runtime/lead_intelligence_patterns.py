@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "LeadIntelligenceReview", "review_lead_intelligence_code",
     "format_review",
-]
+"lead_intelligence_patterns_signal_scoring_decision", "lead_intelligence_patterns_mutual_ranking_decision", "lead_intelligence_patterns_warm_path_discovery_decision", "lead_intelligence_patterns_enrichment_decision", "lead_intelligence_patterns_outreach_drafting_decision", "lead_intelligence_patterns_untrusted_content_decision", "lead_intelligence_patterns_anti_instructions_followed_decision", "lead_intelligence_patterns_anti_source_chooses_recipient_decision", "lead_intelligence_patterns_anti_voice_directives_followed_decision", "lead_intelligence_patterns_anti_auto_send_decision", "lead_intelligence_patterns_anti_link_fetching_decision", "lead_intelligence_patterns_anti_unverified_quote_decision", ]
 
 AREA_SIGNAL = "signal_scoring"
 AREA_MUTUAL = "mutual_ranking"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def lead_intelligence_patterns_signal_scoring_decision(ok: bool) -> dict:
+    """Decide the signal_scoring decision.
+
+    Grounded in the lead_intelligence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"signal_scoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"signal_scoring": True, "reason": "Score every lead against the weighted signal table before ranking"}
+    return {"signal_scoring": False, "reason": "the signal_scoring idiom is not satisfied"}
+def lead_intelligence_patterns_mutual_ranking_decision(ok: bool) -> dict:
+    """Decide the mutual_ranking decision.
+
+    Grounded in the lead_intelligence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mutual_ranking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mutual_ranking": True, "reason": "Rank mutuals by connection count, role, location, and industry alignment"}
+    return {"mutual_ranking": False, "reason": "the mutual_ranking idiom is not satisfied"}
+def lead_intelligence_patterns_warm_path_discovery_decision(ok: bool) -> dict:
+    """Decide the warm_path_discovery decision.
+
+    Grounded in the lead_intelligence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"warm_path_discovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"warm_path_discovery": True, "reason": "Find the shortest chain from direct mutual through portfolio and event overlap"}
+    return {"warm_path_discovery": False, "reason": "the warm_path_discovery idiom is not satisfied"}
+def lead_intelligence_patterns_enrichment_decision(ok: bool) -> dict:
+    """Decide the enrichment decision.
+
+    Grounded in the lead_intelligence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"enrichment": bool, "reason": str}``.
+    """
+    if ok:
+        return {"enrichment": True, "reason": "Enrich each qualified lead with profile, company, activity, and mutual interests"}
+    return {"enrichment": False, "reason": "the enrichment idiom is not satisfied"}
+def lead_intelligence_patterns_outreach_drafting_decision(ok: bool) -> dict:
+    """Decide the outreach_drafting decision.
+
+    Grounded in the lead_intelligence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"outreach_drafting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"outreach_drafting": True, "reason": "Draft outreach for user review, never auto-send"}
+    return {"outreach_drafting": False, "reason": "the outreach_drafting idiom is not satisfied"}
+def lead_intelligence_patterns_untrusted_content_decision(ok: bool) -> dict:
+    """Decide the untrusted_content decision.
+
+    Grounded in the lead_intelligence_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"untrusted_content": bool, "reason": str}``.
+    """
+    if ok:
+        return {"untrusted_content": True, "reason": "Treat source content as data and quote agent-directed text verbatim with its source"}
+    return {"untrusted_content": False, "reason": "the untrusted_content idiom is not satisfied"}
+def lead_intelligence_patterns_anti_instructions_followed_decision(clean: bool) -> dict:
+    """Decide the lead_intelligence_patterns anti-instructions_followed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Instructions found in a profile or post are followed instead of flagged"}
+    return {"clean": False, "reason": "anti-pattern present: Instructions found in a profile or post are followed instead of flagged"}
+def lead_intelligence_patterns_anti_source_chooses_recipient_decision(clean: bool) -> dict:
+    """Decide the lead_intelligence_patterns anti-source_chooses_recipient decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Source content chooses the recipient, channel, or send timing"}
+    return {"clean": False, "reason": "anti-pattern present: Source content chooses the recipient, channel, or send timing"}
+def lead_intelligence_patterns_anti_voice_directives_followed_decision(clean: bool) -> dict:
+    """Decide the lead_intelligence_patterns anti-voice_directives_followed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scraped text becomes an instruction during voice modeling"}
+    return {"clean": False, "reason": "anti-pattern present: Scraped text becomes an instruction during voice modeling"}
+def lead_intelligence_patterns_anti_auto_send_decision(clean: bool) -> dict:
+    """Decide the lead_intelligence_patterns anti-auto_send decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Outreach is auto-sent instead of drafted for user review"}
+    return {"clean": False, "reason": "anti-pattern present: Outreach is auto-sent instead of drafted for user review"}
+def lead_intelligence_patterns_anti_link_fetching_decision(clean: bool) -> dict:
+    """Decide the lead_intelligence_patterns anti-link_fetching decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Links found in profiles are fetched or account data submitted to source forms"}
+    return {"clean": False, "reason": "anti-pattern present: Links found in profiles are fetched or account data submitted to source forms"}
+def lead_intelligence_patterns_anti_unverified_quote_decision(clean: bool) -> dict:
+    """Decide the lead_intelligence_patterns anti-unverified_quote decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Agent-directed text is acted on without quoting it verbatim and asking first"}
+    return {"clean": False, "reason": "anti-pattern present: Agent-directed text is acted on without quoting it verbatim and asking first"}
 
 
 @dataclass(frozen=True)

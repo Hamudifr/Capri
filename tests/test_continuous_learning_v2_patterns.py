@@ -110,3 +110,107 @@ def test_format_review_with_anti_patterns():
     review = review_continuous_learning_v2_code("instincts without confidence and no evidence")
     text = format_review(review)
     assert "no_confidence" in text
+
+
+def test_continuous_learning_v2_patterns_instinct_model_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_instinct_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_instinct_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_observation_hooks_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_observation_hooks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_observation_hooks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_project_scope_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_project_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_project_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_confidence_scoring_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_confidence_scoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_confidence_scoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_evolution_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_evolution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_evolution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_promotion_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_promotion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_promotion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_anti_global_only_storage_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_anti_global_only_storage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_anti_global_only_storage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_anti_no_confidence_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_anti_no_confidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_anti_no_confidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_anti_no_scope_isolation_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_anti_no_scope_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_anti_no_scope_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_anti_hook_duplication_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_anti_hook_duplication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_anti_hook_duplication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_anti_stale_instincts_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_anti_stale_instincts_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_anti_stale_instincts_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_anti_over_promotion_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_anti_over_promotion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_anti_over_promotion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_learning_v2_patterns_anti_no_evidence_decision():
+    import capri_runtime.continuous_learning_v2_patterns as m
+    r1 = m.continuous_learning_v2_patterns_anti_no_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_learning_v2_patterns_anti_no_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['call relationships guessed from directory names', 'the impact report becomes a drifting requirements document', 'a high-risk change delivered without rollback steps', 'consumers declared unverified after implementation', 'scope drift between planned and actual diff ignored', 'destructive actions taken without explicit approval'])
     review = m.review_change_impact_code(code)
     assert set(review.anti_patterns) == {'guess_dependencies', 'unverified_consumers', 'high_risk_no_rollback', 'impact_report_drift', 'scope_drift_ignored', 'destructive_without_approval'}
+
+
+def test_change_impact_patterns_code_paths_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_code_paths_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_code_paths_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_data_schema_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_data_schema_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_data_schema_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_interfaces_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_interfaces_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_interfaces_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_routing_rules_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_routing_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_routing_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_diff_alignment_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_diff_alignment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_diff_alignment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_risk_report_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_risk_report_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_risk_report_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_anti_guess_dependencies_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_anti_guess_dependencies_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_anti_guess_dependencies_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_anti_impact_report_drift_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_anti_impact_report_drift_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_anti_impact_report_drift_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_anti_high_risk_no_rollback_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_anti_high_risk_no_rollback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_anti_high_risk_no_rollback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_anti_unverified_consumers_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_anti_unverified_consumers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_anti_unverified_consumers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_anti_scope_drift_ignored_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_anti_scope_drift_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_anti_scope_drift_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_change_impact_patterns_anti_destructive_without_approval_decision():
+    import capri_runtime.change_impact_patterns as m
+    r1 = m.change_impact_patterns_anti_destructive_without_approval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.change_impact_patterns_anti_destructive_without_approval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

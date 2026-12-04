@@ -17,7 +17,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ShortVideoDistributionReview", "review_short_video_distribution_code",
     "format_review",
-]
+"short_video_distribution_patterns_channel_tier_routing_decision", "short_video_distribution_patterns_one_spec_one_master_decision", "short_video_distribution_patterns_interaction_calendar_decision", "short_video_distribution_patterns_format_clipping_decision", "short_video_distribution_patterns_account_strategy_decision", "short_video_distribution_patterns_feedback_evaluation_decision", "short_video_distribution_patterns_anti_one_spec_per_channel_rewritten_decision", "short_video_distribution_patterns_anti_no_crowdsourced_interaction_decision", "short_video_distribution_patterns_anti_per_format_shoots_decision", "short_video_distribution_patterns_anti_same_post_all_accounts_decision", "short_video_distribution_patterns_anti_tier_ignored_decision", "short_video_distribution_patterns_anti_no_feedback_loop_decision", ]
 
 AREA_TIER = "channel_tier_routing"
 AREA_SPEC = "one_spec_one_master"
@@ -125,6 +125,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def short_video_distribution_patterns_channel_tier_routing_decision(ok: bool) -> dict:
+    """Decide the channel_tier_routing decision.
+
+    Grounded in the short_video_distribution_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"channel_tier_routing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"channel_tier_routing": True, "reason": "Rank channels by average views and route content by the effort each channel earns"}
+    return {"channel_tier_routing": False, "reason": "the channel_tier_routing idiom is not satisfied"}
+def short_video_distribution_patterns_one_spec_one_master_decision(ok: bool) -> dict:
+    """Decide the one_spec_one_master decision.
+
+    Grounded in the short_video_distribution_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"one_spec_one_master": bool, "reason": str}``.
+    """
+    if ok:
+        return {"one_spec_one_master": True, "reason": "Produce one spec and one master per channel, then clip downstream"}
+    return {"one_spec_one_master": False, "reason": "the one_spec_one_master idiom is not satisfied"}
+def short_video_distribution_patterns_interaction_calendar_decision(ok: bool) -> dict:
+    """Decide the interaction_calendar decision.
+
+    Grounded in the short_video_distribution_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"interaction_calendar": bool, "reason": str}``.
+    """
+    if ok:
+        return {"interaction_calendar": True, "reason": "Hold a 24\u201348 hour crowd-design interaction between shot productions"}
+    return {"interaction_calendar": False, "reason": "the interaction_calendar idiom is not satisfied"}
+def short_video_distribution_patterns_format_clipping_decision(ok: bool) -> dict:
+    """Decide the format_clipping decision.
+
+    Grounded in the short_video_distribution_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"format_clipping": bool, "reason": str}``.
+    """
+    if ok:
+        return {"format_clipping": True, "reason": "Generate in the tallest supported aspect ratio and clip to each format"}
+    return {"format_clipping": False, "reason": "the format_clipping idiom is not satisfied"}
+def short_video_distribution_patterns_account_strategy_decision(ok: bool) -> dict:
+    """Decide the account_strategy decision.
+
+    Grounded in the short_video_distribution_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"account_strategy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"account_strategy": True, "reason": "Keep one distinctive persona per channel with platform-native posts"}
+    return {"account_strategy": False, "reason": "the account_strategy idiom is not satisfied"}
+def short_video_distribution_patterns_feedback_evaluation_decision(ok: bool) -> dict:
+    """Decide the feedback_evaluation decision.
+
+    Grounded in the short_video_distribution_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"feedback_evaluation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"feedback_evaluation": True, "reason": "Feed post-launch results back into the next spec generation loop"}
+    return {"feedback_evaluation": False, "reason": "the feedback_evaluation idiom is not satisfied"}
+def short_video_distribution_patterns_anti_one_spec_per_channel_rewritten_decision(clean: bool) -> dict:
+    """Decide the short_video_distribution_patterns anti-one_spec_per_channel_rewritten decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The spec and master are rewritten per channel instead of clipped"}
+    return {"clean": False, "reason": "anti-pattern present: The spec and master are rewritten per channel instead of clipped"}
+def short_video_distribution_patterns_anti_no_crowdsourced_interaction_decision(clean: bool) -> dict:
+    """Decide the short_video_distribution_patterns anti-no_crowdsourced_interaction decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The 24\u201348 hour crowdsourced interaction is skipped"}
+    return {"clean": False, "reason": "anti-pattern present: The 24\u201348 hour crowdsourced interaction is skipped"}
+def short_video_distribution_patterns_anti_per_format_shoots_decision(clean: bool) -> dict:
+    """Decide the short_video_distribution_patterns anti-per_format_shoots decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Separate shoots are created per aspect format instead of one master"}
+    return {"clean": False, "reason": "anti-pattern present: Separate shoots are created per aspect format instead of one master"}
+def short_video_distribution_patterns_anti_same_post_all_accounts_decision(clean: bool) -> dict:
+    """Decide the short_video_distribution_patterns anti-same_post_all_accounts decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The same post is reused across all platform accounts"}
+    return {"clean": False, "reason": "anti-pattern present: The same post is reused across all platform accounts"}
+def short_video_distribution_patterns_anti_tier_ignored_decision(clean: bool) -> dict:
+    """Decide the short_video_distribution_patterns anti-tier_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Channel tiers are ignored and equal effort is spent on all channels"}
+    return {"clean": False, "reason": "anti-pattern present: Channel tiers are ignored and equal effort is spent on all channels"}
+def short_video_distribution_patterns_anti_no_feedback_loop_decision(clean: bool) -> dict:
+    """Decide the short_video_distribution_patterns anti-no_feedback_loop decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Post-launch results are not fed back into spec generation"}
+    return {"clean": False, "reason": "anti-pattern present: Post-launch results are not fed back into spec generation"}
 
 
 @dataclass(frozen=True)

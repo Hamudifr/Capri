@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['latest is resolved without pinning the version', 'the first npx download runs without user confirmation', 'a dry-run preview writes the config file', 'a placeholder copied into the command flags', 'the readme edited without being asked', 'publish happens without an explicit request from the user'])
     review = m.review_token_card_code(code)
     assert set(review.anti_patterns) == {'dry_run_writes_config', 'download_without_confirm', 'publish_without_optin', 'unpinned_latest', 'readme_edited_unasked', 'placeholder_in_flags'}
+
+
+def test_token_card_patterns_card_render_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_card_render_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_card_render_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_pinned_version_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_pinned_version_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_pinned_version_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_configure_step_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_configure_step_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_configure_step_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_dry_run_preview_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_dry_run_preview_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_dry_run_preview_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_report_offer_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_report_offer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_report_offer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_privacy_boundary_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_privacy_boundary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_privacy_boundary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_anti_unpinned_latest_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_anti_unpinned_latest_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_anti_unpinned_latest_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_anti_download_without_confirm_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_anti_download_without_confirm_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_anti_download_without_confirm_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_anti_dry_run_writes_config_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_anti_dry_run_writes_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_anti_dry_run_writes_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_anti_placeholder_in_flags_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_anti_placeholder_in_flags_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_anti_placeholder_in_flags_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_anti_readme_edited_unasked_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_anti_readme_edited_unasked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_anti_readme_edited_unasked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_card_patterns_anti_publish_without_optin_decision():
+    import capri_runtime.token_card_patterns as m
+    r1 = m.token_card_patterns_anti_publish_without_optin_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_card_patterns_anti_publish_without_optin_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

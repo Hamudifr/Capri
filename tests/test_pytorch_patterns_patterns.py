@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['model or data moved to cuda with hardcoded device calls', 'training run without seed or reproducibility setup', 'validation executed in train mode without eval mode', 'in-place operations applied that break the autograd graph', 'item called on the loss before the backward pass', 'entire model saved instead of the state dict'])
     review = m.review_pytorch_patterns_code(code)
     assert set(review.anti_patterns) == {'eval_mode_missing', 'no_seed_control', 'item_before_backward', 'hardcoded_device', 'inplace_autograd', 'full_model_save'}
+
+
+def test_pytorch_patterns_patterns_device_handling_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_device_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_device_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_reproducibility_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_reproducibility_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_reproducibility_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_model_architecture_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_model_architecture_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_model_architecture_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_training_loop_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_training_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_training_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_data_pipeline_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_data_pipeline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_data_pipeline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_performance_optimization_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_performance_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_performance_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_anti_hardcoded_device_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_anti_hardcoded_device_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_anti_hardcoded_device_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_anti_no_seed_control_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_anti_no_seed_control_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_anti_no_seed_control_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_anti_eval_mode_missing_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_anti_eval_mode_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_anti_eval_mode_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_anti_inplace_autograd_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_anti_inplace_autograd_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_anti_inplace_autograd_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_anti_item_before_backward_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_anti_item_before_backward_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_anti_item_before_backward_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pytorch_patterns_patterns_anti_full_model_save_decision():
+    import capri_runtime.pytorch_patterns_patterns as m
+    r1 = m.pytorch_patterns_patterns_anti_full_model_save_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pytorch_patterns_patterns_anti_full_model_save_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ComposeReview", "review_compose_code", "format_review",
-]
+"compose_multiplatform_patterns_state_management_decision", "compose_multiplatform_patterns_navigation_decision", "compose_multiplatform_patterns_composable_design_decision", "compose_multiplatform_patterns_platform_specific_ui_decision", "compose_multiplatform_patterns_performance_decision", "compose_multiplatform_patterns_theming_decision", "compose_multiplatform_patterns_anti_mutable_state_in_viewmodel_decision", "compose_multiplatform_patterns_anti_navcontroller_passed_into_composable_decision", "compose_multiplatform_patterns_anti_heavy_computation_in_composable_decision", "compose_multiplatform_patterns_anti_launchedeffect_unit_substitute_decision", "compose_multiplatform_patterns_anti_unstable_objects_in_parameters_decision", "compose_multiplatform_patterns_area_classify_decision", ]
 
 AREA_STATE = "state_management"
 AREA_NAVIGATION = "navigation"
@@ -147,6 +147,163 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def compose_multiplatform_patterns_state_management_decision(ok: bool) -> dict:
+    """Decide the state_management decision.
+
+    Grounded in the compose_multiplatform_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"state_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"state_management": True, "reason": "Expose a single data-class state as StateFlow and collect with collectAsStateWithLifecycle"}
+    return {"state_management": False, "reason": "the state_management idiom is not satisfied"}
+def compose_multiplatform_patterns_navigation_decision(ok: bool) -> dict:
+    """Decide the navigation decision.
+
+    Grounded in the compose_multiplatform_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"navigation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"navigation": True, "reason": "Define @Serializable routes and drive navigation via NavHost and callbacks"}
+    return {"navigation": False, "reason": "the navigation idiom is not satisfied"}
+def compose_multiplatform_patterns_composable_design_decision(ok: bool) -> dict:
+    """Decide the composable_design decision.
+
+    Grounded in the compose_multiplatform_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"composable_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"composable_design": True, "reason": "Design composables with slot parameters and order modifiers layout-first"}
+    return {"composable_design": False, "reason": "the composable_design idiom is not satisfied"}
+def compose_multiplatform_patterns_platform_specific_ui_decision(ok: bool) -> dict:
+    """Decide the platform_specific_ui decision.
+
+    Grounded in the compose_multiplatform_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"platform_specific_ui": bool, "reason": str}``.
+    """
+    if ok:
+        return {"platform_specific_ui": True, "reason": "Use expect/actual composables for platform-specific UI"}
+    return {"platform_specific_ui": False, "reason": "the platform_specific_ui idiom is not satisfied"}
+def compose_multiplatform_patterns_performance_decision(ok: bool) -> dict:
+    """Decide the performance decision.
+
+    Grounded in the compose_multiplatform_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"performance": True, "reason": "Mark stable types, key lazy items, and defer reads with derivedStateOf"}
+    return {"performance": False, "reason": "the performance idiom is not satisfied"}
+def compose_multiplatform_patterns_theming_decision(ok: bool) -> dict:
+    """Decide the theming decision.
+
+    Grounded in the compose_multiplatform_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"theming": bool, "reason": str}``.
+    """
+    if ok:
+        return {"theming": True, "reason": "Provide a MaterialTheme with dynamic or static color schemes"}
+    return {"theming": False, "reason": "the theming idiom is not satisfied"}
+def compose_multiplatform_patterns_anti_mutable_state_in_viewmodel_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns anti-mutable_state_in_viewmodel decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mutableStateOf used in a ViewModel instead of StateFlow with collectAsStateWithLifecycle"}
+    return {"clean": False, "reason": "anti-pattern present: mutableStateOf used in a ViewModel instead of StateFlow with collectAsStateWithLifecycle"}
+def compose_multiplatform_patterns_anti_navcontroller_passed_into_composable_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns anti-navcontroller_passed_into_composable decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: NavController passed deep into a composable instead of callback lambdas"}
+    return {"clean": False, "reason": "anti-pattern present: NavController passed deep into a composable instead of callback lambdas"}
+def compose_multiplatform_patterns_anti_heavy_computation_in_composable_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns anti-heavy_computation_in_composable decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: heavy computation inside a @Composable function"}
+    return {"clean": False, "reason": "anti-pattern present: heavy computation inside a @Composable function"}
+def compose_multiplatform_patterns_anti_launchedeffect_unit_substitute_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns anti-launchedeffect_unit_substitute decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: LaunchedEffect(Unit) used as a substitute for ViewModel init"}
+    return {"clean": False, "reason": "anti-pattern present: LaunchedEffect(Unit) used as a substitute for ViewModel init"}
+def compose_multiplatform_patterns_anti_unstable_objects_in_parameters_decision(clean: bool) -> dict:
+    """Decide the compose_multiplatform_patterns anti-unstable_objects_in_parameters decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: new object instances passed to composable parameters, causing recomposition"}
+    return {"clean": False, "reason": "anti-pattern present: new object instances passed to composable parameters, causing recomposition"}
+def compose_multiplatform_patterns_area_classify_decision(concern: str) -> dict:
+    """Decide the compose_multiplatform_patterns area_classify decision.
+
+    Args:
+        concern: input to the area_classify machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    area = classify_pattern_area(concern)
+    return {"area": area, "reason": f"classified into {area}"}
 
 
 @dataclass(frozen=True)

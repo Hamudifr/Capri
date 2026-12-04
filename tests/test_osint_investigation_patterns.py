@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'OSINT Investigation Review' in text
     assert review.area in text
     assert 'theory_from_first_clue' in text
+
+
+def test_osint_investigation_patterns_question_definition_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_question_definition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_question_definition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_originals_vs_hypotheses_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_originals_vs_hypotheses_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_originals_vs_hypotheses_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_decisive_test_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_decisive_test_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_decisive_test_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_strategy_change_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_strategy_change_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_strategy_change_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_lineage_verification_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_lineage_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_lineage_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_convergence_stop_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_convergence_stop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_convergence_stop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_anti_theory_from_first_clue_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_anti_theory_from_first_clue_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_anti_theory_from_first_clue_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_anti_mirror_counting_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_anti_mirror_counting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_anti_mirror_counting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_anti_repeated_searches_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_anti_repeated_searches_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_anti_repeated_searches_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_anti_tool_success_as_proof_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_anti_tool_success_as_proof_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_anti_tool_success_as_proof_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_anti_confidence_spillover_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_anti_confidence_spillover_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_anti_confidence_spillover_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_osint_investigation_patterns_anti_hidden_contradictions_decision():
+    import capri_runtime.osint_investigation_patterns as m
+    r1 = m.osint_investigation_patterns_anti_hidden_contradictions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.osint_investigation_patterns_anti_hidden_contradictions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

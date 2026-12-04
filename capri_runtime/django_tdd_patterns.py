@@ -27,7 +27,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "DjangoTddReview", "review_django_tdd_code",
     "format_review",
-]
+"django_tdd_patterns_tdd_workflow_decision", "django_tdd_patterns_test_setup_decision", "django_tdd_patterns_factories_decision", "django_tdd_patterns_model_tests_decision", "django_tdd_patterns_api_tests_decision", "django_tdd_patterns_coverage_decision", "django_tdd_patterns_anti_test_after_implementation_decision", "django_tdd_patterns_anti_missing_db_fixture_decision", "django_tdd_patterns_anti_factory_leak_state_decision", "django_tdd_patterns_anti_slow_tests_unmarked_decision", "django_tdd_patterns_anti_real_email_backend_decision", "django_tdd_patterns_anti_coverage_not_enforced_decision", ]
 
 AREA_TDD = "tdd_workflow"
 AREA_SETUP = "test_setup"
@@ -133,6 +133,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def django_tdd_patterns_tdd_workflow_decision(ok: bool) -> dict:
+    """Decide the tdd_workflow decision.
+
+    Grounded in the django_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_workflow": True, "reason": "Write a failing test first, implement to green, then refactor"}
+    return {"tdd_workflow": False, "reason": "the tdd_workflow idiom is not satisfied"}
+def django_tdd_patterns_test_setup_decision(ok: bool) -> dict:
+    """Decide the test_setup decision.
+
+    Grounded in the django_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_setup": True, "reason": "Configure pytest-django with test settings, in-memory DB, and fixtures"}
+    return {"test_setup": False, "reason": "the test_setup idiom is not satisfied"}
+def django_tdd_patterns_factories_decision(ok: bool) -> dict:
+    """Decide the factories decision.
+
+    Grounded in the django_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"factories": bool, "reason": str}``.
+    """
+    if ok:
+        return {"factories": True, "reason": "Build reusable model factories with sequences and subfactories"}
+    return {"factories": False, "reason": "the factories idiom is not satisfied"}
+def django_tdd_patterns_model_tests_decision(ok: bool) -> dict:
+    """Decide the model_tests decision.
+
+    Grounded in the django_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"model_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"model_tests": True, "reason": "Test model creation, validation, and managers with the db fixture"}
+    return {"model_tests": False, "reason": "the model_tests idiom is not satisfied"}
+def django_tdd_patterns_api_tests_decision(ok: bool) -> dict:
+    """Decide the api_tests decision.
+
+    Grounded in the django_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"api_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"api_tests": True, "reason": "Test DRF endpoints with APIClient and force_authenticate"}
+    return {"api_tests": False, "reason": "the api_tests idiom is not satisfied"}
+def django_tdd_patterns_coverage_decision(ok: bool) -> dict:
+    """Decide the coverage decision.
+
+    Grounded in the django_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage": True, "reason": "Measure coverage with pytest-cov and enforce a threshold"}
+    return {"coverage": False, "reason": "the coverage idiom is not satisfied"}
+def django_tdd_patterns_anti_test_after_implementation_decision(clean: bool) -> dict:
+    """Decide the django_tdd_patterns anti-test_after_implementation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: tests written without a failing-first assertion"}
+    return {"clean": False, "reason": "anti-pattern present: tests written without a failing-first assertion"}
+def django_tdd_patterns_anti_missing_db_fixture_decision(clean: bool) -> dict:
+    """Decide the django_tdd_patterns anti-missing_db_fixture decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: DB-touching tests without the db fixture"}
+    return {"clean": False, "reason": "anti-pattern present: DB-touching tests without the db fixture"}
+def django_tdd_patterns_anti_factory_leak_state_decision(clean: bool) -> dict:
+    """Decide the django_tdd_patterns anti-factory_leak_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: factory batches leaking shared state"}
+    return {"clean": False, "reason": "anti-pattern present: factory batches leaking shared state"}
+def django_tdd_patterns_anti_slow_tests_unmarked_decision(clean: bool) -> dict:
+    """Decide the django_tdd_patterns anti-slow_tests_unmarked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: slow tests not marked with @pytest.mark.slow"}
+    return {"clean": False, "reason": "anti-pattern present: slow tests not marked with @pytest.mark.slow"}
+def django_tdd_patterns_anti_real_email_backend_decision(clean: bool) -> dict:
+    """Decide the django_tdd_patterns anti-real_email_backend decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: real email backend configured for tests"}
+    return {"clean": False, "reason": "anti-pattern present: real email backend configured for tests"}
+def django_tdd_patterns_anti_coverage_not_enforced_decision(clean: bool) -> dict:
+    """Decide the django_tdd_patterns anti-coverage_not_enforced decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: coverage configured without a fail-under gate"}
+    return {"clean": False, "reason": "anti-pattern present: coverage configured without a fail-under gate"}
 
 
 @dataclass(frozen=True)

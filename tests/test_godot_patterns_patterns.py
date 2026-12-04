@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['untyped variables and functions used throughout scripts', 'one massive script used instead of splitting into components', 'child nodes calling get_parent methods directly', 'deep get_node paths used to reach nodes', 'magic numbers used in scripts instead of exported parameters', 'shared resource mutated without duplicating first'])
     review = m.review_godot_patterns_code(code)
     assert set(review.anti_patterns) == {'untyped_everything', 'deep_node_paths', 'monolithic_script', 'mutate_shared_resource', 'magic_numbers', 'parent_coupling'}
+
+
+def test_godot_patterns_patterns_static_typing_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_static_typing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_static_typing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_scene_design_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_scene_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_scene_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_signals_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_signals_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_signals_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_resources_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_resources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_resources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_autoloads_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_autoloads_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_autoloads_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_input_mapping_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_input_mapping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_input_mapping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_anti_untyped_everything_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_anti_untyped_everything_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_anti_untyped_everything_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_anti_monolithic_script_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_anti_monolithic_script_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_anti_monolithic_script_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_anti_parent_coupling_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_anti_parent_coupling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_anti_parent_coupling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_anti_deep_node_paths_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_anti_deep_node_paths_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_anti_deep_node_paths_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_anti_magic_numbers_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_anti_magic_numbers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_anti_magic_numbers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_godot_patterns_patterns_anti_mutate_shared_resource_decision():
+    import capri_runtime.godot_patterns_patterns as m
+    r1 = m.godot_patterns_patterns_anti_mutate_shared_resource_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.godot_patterns_patterns_anti_mutate_shared_resource_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

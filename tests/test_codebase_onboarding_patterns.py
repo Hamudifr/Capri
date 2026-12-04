@@ -106,3 +106,123 @@ def test_format_review_renders_fields():
     assert "# Codebase Onboarding Review" in text
     assert f"area: {AREA_CONVENTION}" in text
     assert "idiom:" in text
+
+
+def test_codebase_onboarding_patterns_reconnaissance_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_reconnaissance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_reconnaissance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_architecture_mapping_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_architecture_mapping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_architecture_mapping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_convention_detection_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_convention_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_convention_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_onboarding_guide_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_onboarding_guide_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_onboarding_guide_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_starter_claude_md_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_starter_claude_md_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_starter_claude_md_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_request_lifecycle_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_request_lifecycle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_request_lifecycle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_anti_read_everything_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_anti_read_everything_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_anti_read_everything_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_anti_guessed_stack_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_anti_guessed_stack_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_anti_guessed_stack_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_anti_replaced_claude_md_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_anti_replaced_claude_md_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_anti_replaced_claude_md_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_anti_verbose_guide_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_anti_verbose_guide_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_anti_verbose_guide_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_anti_listing_all_deps_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_anti_listing_all_deps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_anti_listing_all_deps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_anti_obvious_dirs_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_anti_obvious_dirs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_anti_obvious_dirs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_anti_readme_copy_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_anti_readme_copy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_anti_readme_copy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_anti_unverified_convention_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_anti_unverified_convention_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_anti_unverified_convention_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_codebase_onboarding_patterns_anti_no_artifact_decision():
+    import capri_runtime.codebase_onboarding_patterns as m
+    r1 = m.codebase_onboarding_patterns_anti_no_artifact_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.codebase_onboarding_patterns_anti_no_artifact_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

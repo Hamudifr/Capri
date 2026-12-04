@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Fal AI Media Review" in text
     assert review.area in text
     assert "no_cost_check" in text
+
+
+def test_fal_ai_media_patterns_image_generation_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_image_generation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_image_generation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_video_generation_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_video_generation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_video_generation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_audio_generation_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_audio_generation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_audio_generation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_model_discovery_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_model_discovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_model_discovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_cost_estimation_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_cost_estimation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_cost_estimation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_drift_awareness_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_drift_awareness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_drift_awareness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_anti_no_cost_check_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_anti_no_cost_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_anti_no_cost_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_anti_stale_model_id_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_anti_stale_model_id_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_anti_stale_model_id_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_anti_no_seed_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_anti_no_seed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_anti_no_seed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_anti_missing_upload_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_anti_missing_upload_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_anti_missing_upload_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_anti_aspect_mismatch_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_anti_aspect_mismatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_anti_aspect_mismatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_fal_ai_media_patterns_anti_drift_unchecked_decision():
+    import capri_runtime.fal_ai_media_patterns as m
+    r1 = m.fal_ai_media_patterns_anti_drift_unchecked_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.fal_ai_media_patterns_anti_drift_unchecked_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

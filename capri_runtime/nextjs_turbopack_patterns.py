@@ -33,7 +33,7 @@ __all__ = [
     "AREA_FILE_NAMING", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NextjsTurbopackReview", "review_nextjs_turbopack", "format_review",
-]
+"nextjs_turbopack_patterns_bundler_selection_decision", "nextjs_turbopack_patterns_file_system_caching_decision", "nextjs_turbopack_patterns_dev_startup_hmr_decision", "nextjs_turbopack_patterns_bundle_analysis_decision", "nextjs_turbopack_patterns_middleware_file_naming_decision", "nextjs_turbopack_patterns_anti_flag_proxy_as_misnamed_decision", "nextjs_turbopack_patterns_anti_disabling_turbopack_unnecessarily_decision", "nextjs_turbopack_patterns_anti_clearing_cache_unnecessarily_decision", "nextjs_turbopack_patterns_anti_flagging_middleware_ts_in_next16_decision", "nextjs_turbopack_patterns_anti_webpack_in_dev_without_reason_decision", "nextjs_turbopack_patterns_anti_wrong_version_turbopack_flag_decision", "nextjs_turbopack_patterns_area_classify_decision", ]
 
 AREA_BUNDLER = "bundler_selection"
 AREA_CACHING = "file_system_caching"
@@ -145,6 +145,161 @@ def detect_anti_pattern(text: str) -> List[str]:
         if check(text):
             found.append(name)
     return found
+
+
+def nextjs_turbopack_patterns_bundler_selection_decision(ok: bool) -> dict:
+    """Decide the bundler_selection decision.
+
+    Grounded in the nextjs_turbopack_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bundler_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bundler_selection": True, "reason": "Use Turbopack (the default) for day-to-day dev; webpack only on a Turbopack bug or webpack-only plugin"}
+    return {"bundler_selection": False, "reason": "the bundler_selection idiom is not satisfied"}
+def nextjs_turbopack_patterns_file_system_caching_decision(ok: bool) -> dict:
+    """Decide the file_system_caching decision.
+
+    Grounded in the nextjs_turbopack_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"file_system_caching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"file_system_caching": True, "reason": "Rely on file-system caching under .next; avoid clearing it unnecessarily"}
+    return {"file_system_caching": False, "reason": "the file_system_caching idiom is not satisfied"}
+def nextjs_turbopack_patterns_dev_startup_hmr_decision(ok: bool) -> dict:
+    """Decide the dev_startup_hmr decision.
+
+    Grounded in the nextjs_turbopack_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dev_startup_hmr": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dev_startup_hmr": True, "reason": "Stay on a recent Next.js 16.x for stable Turbopack startup and hot updates"}
+    return {"dev_startup_hmr": False, "reason": "the dev_startup_hmr idiom is not satisfied"}
+def nextjs_turbopack_patterns_bundle_analysis_decision(ok: bool) -> dict:
+    """Decide the bundle_analysis decision.
+
+    Grounded in the nextjs_turbopack_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bundle_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bundle_analysis": True, "reason": "Use the official Bundle Analyzer for your version to trim code-splitting and heavy deps"}
+    return {"bundle_analysis": False, "reason": "the bundle_analysis idiom is not satisfied"}
+def nextjs_turbopack_patterns_middleware_file_naming_decision(ok: bool) -> dict:
+    """Decide the middleware_file_naming decision.
+
+    Grounded in the nextjs_turbopack_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"middleware_file_naming": bool, "reason": str}``.
+    """
+    if ok:
+        return {"middleware_file_naming": True, "reason": "Use proxy.ts on Next.js 16+ and middleware.ts pre-Next.js 16"}
+    return {"middleware_file_naming": False, "reason": "the middleware_file_naming idiom is not satisfied"}
+def nextjs_turbopack_patterns_anti_flag_proxy_as_misnamed_decision(clean: bool) -> dict:
+    """Decide the nextjs_turbopack_patterns anti-flag_proxy_as_misnamed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: flagging proxy.ts as a misnamed or missing middleware file in Next.js 16"}
+    return {"clean": False, "reason": "anti-pattern present: flagging proxy.ts as a misnamed or missing middleware file in Next.js 16"}
+def nextjs_turbopack_patterns_anti_disabling_turbopack_unnecessarily_decision(clean: bool) -> dict:
+    """Decide the nextjs_turbopack_patterns anti-disabling_turbopack_unnecessarily decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: disabling Turbopack without a bug or webpack-only plugin justification"}
+    return {"clean": False, "reason": "anti-pattern present: disabling Turbopack without a bug or webpack-only plugin justification"}
+def nextjs_turbopack_patterns_anti_clearing_cache_unnecessarily_decision(clean: bool) -> dict:
+    """Decide the nextjs_turbopack_patterns anti-clearing_cache_unnecessarily decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: clearing the .next cache without a corruption or staleness reason"}
+    return {"clean": False, "reason": "anti-pattern present: clearing the .next cache without a corruption or staleness reason"}
+def nextjs_turbopack_patterns_anti_flagging_middleware_ts_in_next16_decision(clean: bool) -> dict:
+    """Decide the nextjs_turbopack_patterns anti-flagging_middleware_ts_in_next16 decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: recommending middleware.ts in a Next.js 16+ project"}
+    return {"clean": False, "reason": "anti-pattern present: recommending middleware.ts in a Next.js 16+ project"}
+def nextjs_turbopack_patterns_anti_webpack_in_dev_without_reason_decision(clean: bool) -> dict:
+    """Decide the nextjs_turbopack_patterns anti-webpack_in_dev_without_reason decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using webpack in dev without a documented reason"}
+    return {"clean": False, "reason": "anti-pattern present: using webpack in dev without a documented reason"}
+def nextjs_turbopack_patterns_anti_wrong_version_turbopack_flag_decision(clean: bool) -> dict:
+    """Decide the nextjs_turbopack_patterns anti-wrong_version_turbopack_flag decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: disabling Turbopack while on a recent Next.js 16+ that defaults to it"}
+    return {"clean": False, "reason": "anti-pattern present: disabling Turbopack while on a recent Next.js 16+ that defaults to it"}
+def nextjs_turbopack_patterns_area_classify_decision(concern: str) -> dict:
+    """Decide the nextjs_turbopack_patterns area_classify decision.
+
+    Args:
+        concern: input to the area_classify machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    area = classify_pattern_area(concern)
+    return {"area": area, "reason": f"classified into {area}"}
 
 
 @dataclass(frozen=True)

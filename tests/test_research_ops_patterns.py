@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['current questions answered from stale memory instead of fresh search', 'inference mixed into sourced facts without labeling', 'user provided evidence ignored during the research pass', 'heavy research lane used for a question local context can answer', 'freshness sensitive claims given without dates', 'recurring research question answered as a one off without monitor'])
     review = m.review_research_ops_code(code)
     assert set(review.anti_patterns) == {'mixed_labels', 'undated_claims', 'one_off_forever', 'heavy_lane_default', 'stale_memory_answer', 'ignored_context'}
+
+
+def test_research_ops_patterns_evidence_handling_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_evidence_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_evidence_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_lane_classification_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_lane_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_lane_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_evidence_path_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_evidence_path_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_evidence_path_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_reporting_boundaries_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_reporting_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_reporting_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_verification_labels_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_verification_labels_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_verification_labels_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_monitoring_decision_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_monitoring_decision_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_monitoring_decision_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_anti_stale_memory_answer_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_anti_stale_memory_answer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_anti_stale_memory_answer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_anti_mixed_labels_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_anti_mixed_labels_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_anti_mixed_labels_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_anti_ignored_context_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_anti_ignored_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_anti_ignored_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_anti_heavy_lane_default_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_anti_heavy_lane_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_anti_heavy_lane_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_anti_undated_claims_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_anti_undated_claims_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_anti_undated_claims_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_research_ops_patterns_anti_one_off_forever_decision():
+    import capri_runtime.research_ops_patterns as m
+    r1 = m.research_ops_patterns_anti_one_off_forever_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.research_ops_patterns_anti_one_off_forever_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

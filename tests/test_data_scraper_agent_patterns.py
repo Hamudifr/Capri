@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Data Scraper Agent Review" in text
     assert review.area in text
     assert "enrich_skipped" in text
+
+
+def test_data_scraper_agent_patterns_collect_layer_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_collect_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_collect_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_enrich_layer_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_enrich_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_enrich_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_store_layer_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_store_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_store_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_model_extraction_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_model_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_model_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_batch_strategy_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_batch_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_batch_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_safety_handling_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_safety_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_safety_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_anti_untrusted_as_trusted_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_anti_untrusted_as_trusted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_anti_untrusted_as_trusted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_anti_enrich_skipped_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_anti_enrich_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_anti_enrich_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_anti_no_batch_grouping_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_anti_no_batch_grouping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_anti_no_batch_grouping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_anti_no_fallback_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_anti_no_fallback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_anti_no_fallback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_anti_no_bounds_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_anti_no_bounds_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_anti_no_bounds_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_scraper_agent_patterns_anti_unlabeled_model_output_decision():
+    import capri_runtime.data_scraper_agent_patterns as m
+    r1 = m.data_scraper_agent_patterns_anti_unlabeled_model_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_scraper_agent_patterns_anti_unlabeled_model_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

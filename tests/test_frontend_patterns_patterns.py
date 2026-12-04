@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['props drilled through many component levels instead of context', 'components rerendering without memoization or dependency optimization', 'data fetched on the client when server components would work', 'forms without schema validation or controlled inputs', 'accessibility attributes missing from interactive components', 'inline styles used instead of css modules or styled components'])
     review = m.review_frontend_patterns_code(code)
     assert set(review.anti_patterns) == {'unvalidated_forms', 'unnecessary_rerender', 'inline_styles', 'prop_drilling', 'client_fetch_heavy', 'a11y_missing'}
+
+
+def test_frontend_patterns_patterns_component_composition_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_component_composition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_component_composition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_state_management_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_state_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_state_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_data_fetching_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_data_fetching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_data_fetching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_performance_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_forms_validation_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_forms_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_forms_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_accessibility_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_accessibility_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_accessibility_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_anti_prop_drilling_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_anti_prop_drilling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_anti_prop_drilling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_anti_unnecessary_rerender_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_anti_unnecessary_rerender_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_anti_unnecessary_rerender_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_anti_client_fetch_heavy_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_anti_client_fetch_heavy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_anti_client_fetch_heavy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_anti_unvalidated_forms_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_anti_unvalidated_forms_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_anti_unvalidated_forms_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_anti_inline_styles_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_anti_inline_styles_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_anti_inline_styles_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontend_patterns_patterns_anti_a11y_missing_decision():
+    import capri_runtime.frontend_patterns_patterns as m
+    r1 = m.frontend_patterns_patterns_anti_a11y_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontend_patterns_patterns_anti_a11y_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

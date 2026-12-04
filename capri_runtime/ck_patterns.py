@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CkReview", "review_ck_code", "format_review",
-]
+"ck_patterns_init_register_decision", "ck_patterns_save_state_decision", "ck_patterns_resume_briefing_decision", "ck_patterns_list_portfolio_decision", "ck_patterns_forget_remove_decision", "ck_patterns_migrate_v2_decision", "ck_patterns_anti_hand_edited_context_decision", "ck_patterns_anti_echo_instead_of_heredoc_decision", "ck_patterns_anti_save_without_confirmation_decision", "ck_patterns_anti_no_approval_before_forget_decision", "ck_patterns_anti_direct_file_writes_decision", "ck_patterns_anti_malformed_state_ignored_decision", ]
 
 AREA_INIT = "init_register"
 AREA_SAVE = "save_state"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def ck_patterns_init_register_decision(ok: bool) -> dict:
+    """Decide the init_register decision.
+
+    Grounded in the ck_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"init_register": bool, "reason": str}``.
+    """
+    if ok:
+        return {"init_register": True, "reason": "Confirm the detected project draft before saving it"}
+    return {"init_register": False, "reason": "the init_register idiom is not satisfied"}
+def ck_patterns_save_state_decision(ok: bool) -> dict:
+    """Decide the save_state decision.
+
+    Grounded in the ck_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"save_state": bool, "reason": str}``.
+    """
+    if ok:
+        return {"save_state": True, "reason": "Show the summary draft and confirm before writing state"}
+    return {"save_state": False, "reason": "the save_state idiom is not satisfied"}
+def ck_patterns_resume_briefing_decision(ok: bool) -> dict:
+    """Decide the resume_briefing decision.
+
+    Grounded in the ck_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resume_briefing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resume_briefing": True, "reason": "Display resume output verbatim and offer to continue"}
+    return {"resume_briefing": False, "reason": "the resume_briefing idiom is not satisfied"}
+def ck_patterns_list_portfolio_decision(ok: bool) -> dict:
+    """Decide the list_portfolio decision.
+
+    Grounded in the ck_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"list_portfolio": bool, "reason": str}``.
+    """
+    if ok:
+        return {"list_portfolio": True, "reason": "Present the portfolio and offer resume by name or number"}
+    return {"list_portfolio": False, "reason": "the list_portfolio idiom is not satisfied"}
+def ck_patterns_forget_remove_decision(ok: bool) -> dict:
+    """Decide the forget_remove decision.
+
+    Grounded in the ck_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"forget_remove": bool, "reason": str}``.
+    """
+    if ok:
+        return {"forget_remove": True, "reason": "Confirm explicitly before permanently deleting context"}
+    return {"forget_remove": False, "reason": "the forget_remove idiom is not satisfied"}
+def ck_patterns_migrate_v2_decision(ok: bool) -> dict:
+    """Decide the migrate_v2 decision.
+
+    Grounded in the ck_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"migrate_v2": bool, "reason": str}``.
+    """
+    if ok:
+        return {"migrate_v2": True, "reason": "Dry-run the migration before applying it"}
+    return {"migrate_v2": False, "reason": "the migrate_v2 idiom is not satisfied"}
+def ck_patterns_anti_hand_edited_context_decision(clean: bool) -> dict:
+    """Decide the ck_patterns anti-hand_edited_context decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hand-editing context.json or CONTEXT.md instead of using the scripts"}
+    return {"clean": False, "reason": "anti-pattern present: Hand-editing context.json or CONTEXT.md instead of using the scripts"}
+def ck_patterns_anti_echo_instead_of_heredoc_decision(clean: bool) -> dict:
+    """Decide the ck_patterns anti-echo_instead_of_heredoc decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Passing save JSON with echo instead of a quoted heredoc"}
+    return {"clean": False, "reason": "anti-pattern present: Passing save JSON with echo instead of a quoted heredoc"}
+def ck_patterns_anti_save_without_confirmation_decision(clean: bool) -> dict:
+    """Decide the ck_patterns anti-save_without_confirmation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Saving session state without showing and confirming the draft"}
+    return {"clean": False, "reason": "anti-pattern present: Saving session state without showing and confirming the draft"}
+def ck_patterns_anti_no_approval_before_forget_decision(clean: bool) -> dict:
+    """Decide the ck_patterns anti-no_approval_before_forget decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deleting project context without an explicit confirmation"}
+    return {"clean": False, "reason": "anti-pattern present: Deleting project context without an explicit confirmation"}
+def ck_patterns_anti_direct_file_writes_decision(clean: bool) -> dict:
+    """Decide the ck_patterns anti-direct_file_writes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Writing project state files directly, bypassing the ck scripts"}
+    return {"clean": False, "reason": "anti-pattern present: Writing project state files directly, bypassing the ck scripts"}
+def ck_patterns_anti_malformed_state_ignored_decision(clean: bool) -> dict:
+    """Decide the ck_patterns anti-malformed_state_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ignoring malformed projects.json without telling the user"}
+    return {"clean": False, "reason": "anti-pattern present: Ignoring malformed projects.json without telling the user"}
 
 
 @dataclass(frozen=True)

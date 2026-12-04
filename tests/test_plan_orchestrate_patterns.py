@@ -101,3 +101,115 @@ def test_format_review_renders_fields():
     assert "# Plan Orchestrate Review" in text
     assert f"area: {AREA_BLOCKED}" in text
     assert "idiom:" in text
+
+
+def test_plan_orchestrate_patterns_fail_closed_gate_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_fail_closed_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_fail_closed_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_scope_command_map_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_scope_command_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_scope_command_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_step_prompt_text_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_step_prompt_text_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_step_prompt_text_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_per_step_execution_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_per_step_execution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_per_step_execution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_plan_source_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_plan_source_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_plan_source_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_blocked_steps_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_blocked_steps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_blocked_steps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_anti_unscoped_command_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_anti_unscoped_command_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_anti_unscoped_command_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_anti_wrong_command_map_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_anti_wrong_command_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_anti_wrong_command_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_anti_bare_step_text_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_anti_bare_step_text_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_anti_bare_step_text_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_anti_non_plan_step_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_anti_non_plan_step_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_anti_non_plan_step_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_anti_unprompted_freeform_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_anti_unprompted_freeform_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_anti_unprompted_freeform_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_anti_no_plan_source_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_anti_no_plan_source_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_anti_no_plan_source_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_anti_plan_without_step_ids_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_anti_plan_without_step_ids_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_anti_plan_without_step_ids_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_orchestrate_patterns_anti_ignores_blocked_steps_decision():
+    import capri_runtime.plan_orchestrate_patterns as m
+    r1 = m.plan_orchestrate_patterns_anti_ignores_blocked_steps_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_orchestrate_patterns_anti_ignores_blocked_steps_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

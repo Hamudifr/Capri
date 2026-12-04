@@ -38,7 +38,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TinystructReview", "review_tinystruct_code", "format_review",
-]
+"tinystruct_patterns_dispatcher_tool_decision", "tinystruct_patterns_application_actions_decision", "tinystruct_patterns_routing_registry_decision", "tinystruct_patterns_json_data_decision", "tinystruct_patterns_database_persistence_decision", "tinystruct_patterns_http_features_decision", "tinystruct_patterns_mcp_integration_decision", "tinystruct_patterns_configuration_decision", "tinystruct_patterns_anti_external_json_library_decision", "tinystruct_patterns_anti_private_action_decision", "tinystruct_patterns_anti_hardcoded_main_decision", "tinystruct_patterns_anti_manual_action_registry_decision", "tinystruct_patterns_anti_missing_explicit_mode_decision", "tinystruct_patterns_anti_comma_separated_imports_decision", ]
 
 AREA_DISPATCHER = "dispatcher_tool"
 AREA_ACTIONS = "application_actions"
@@ -162,6 +162,192 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def tinystruct_patterns_dispatcher_tool_decision(ok: bool) -> dict:
+    """Decide the dispatcher_tool decision.
+
+    Grounded in the tinystruct_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dispatcher_tool": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dispatcher_tool": True, "reason": "Use bin/dispatcher as the single entry point and default dev/test tool"}
+    return {"dispatcher_tool": False, "reason": "the dispatcher_tool idiom is not satisfied"}
+def tinystruct_patterns_application_actions_decision(ok: bool) -> dict:
+    """Decide the application_actions decision.
+
+    Grounded in the tinystruct_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"application_actions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"application_actions": True, "reason": "Extend AbstractApplication and map routes with @Action in init()"}
+    return {"application_actions": False, "reason": "the application_actions idiom is not satisfied"}
+def tinystruct_patterns_routing_registry_decision(ok: bool) -> dict:
+    """Decide the routing_registry decision.
+
+    Grounded in the tinystruct_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"routing_registry": bool, "reason": str}``.
+    """
+    if ok:
+        return {"routing_registry": True, "reason": "Let ActionRegistry map paths to arguments and disambiguate with explicit Mode"}
+    return {"routing_registry": False, "reason": "the routing_registry idiom is not satisfied"}
+def tinystruct_patterns_json_data_decision(ok: bool) -> dict:
+    """Decide the json_data decision.
+
+    Grounded in the tinystruct_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"json_data": bool, "reason": str}``.
+    """
+    if ok:
+        return {"json_data": True, "reason": "Serialize data with the native Builder and Builders components"}
+    return {"json_data": False, "reason": "the json_data idiom is not satisfied"}
+def tinystruct_patterns_database_persistence_decision(ok: bool) -> dict:
+    """Decide the database_persistence decision.
+
+    Grounded in the tinystruct_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"database_persistence": bool, "reason": str}``.
+    """
+    if ok:
+        return {"database_persistence": True, "reason": "Persist data via AbstractData POJOs mapped with @Table/@Column or XML"}
+    return {"database_persistence": False, "reason": "the database_persistence idiom is not satisfied"}
+def tinystruct_patterns_http_features_decision(ok: bool) -> dict:
+    """Decide the http_features decision.
+
+    Grounded in the tinystruct_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"http_features": bool, "reason": str}``.
+    """
+    if ok:
+        return {"http_features": True, "reason": "Implement HTTP features with SSE, multipart uploads, and URLRequest networking"}
+    return {"http_features": False, "reason": "the http_features idiom is not satisfied"}
+def tinystruct_patterns_mcp_integration_decision(ok: bool) -> dict:
+    """Decide the mcp_integration decision.
+
+    Grounded in the tinystruct_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mcp_integration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mcp_integration": True, "reason": "Integrate MCP by extending MCPTool/MCPServer and registering tools"}
+    return {"mcp_integration": False, "reason": "the mcp_integration idiom is not satisfied"}
+def tinystruct_patterns_configuration_decision(ok: bool) -> dict:
+    """Decide the configuration decision.
+
+    Grounded in the tinystruct_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"configuration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"configuration": True, "reason": "Configure the app in application.properties and read values via getConfiguration"}
+    return {"configuration": False, "reason": "the configuration idiom is not satisfied"}
+def tinystruct_patterns_anti_external_json_library_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns anti-external_json_library decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using gson/jackson instead of native Builder/Builders"}
+    return {"clean": False, "reason": "anti-pattern present: using gson/jackson instead of native Builder/Builders"}
+def tinystruct_patterns_anti_private_action_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns anti-private_action decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: @Action on a private method (actions must be public to register)"}
+    return {"clean": False, "reason": "anti-pattern present: @Action on a private method (actions must be public to register)"}
+def tinystruct_patterns_anti_hardcoded_main_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns anti-hardcoded_main decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoding main(String[] args) instead of using bin/dispatcher"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoding main(String[] args) instead of using bin/dispatcher"}
+def tinystruct_patterns_anti_manual_action_registry_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns anti-manual_action_registry decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: manual ActionRegistry registration instead of the @Action annotation"}
+    return {"clean": False, "reason": "anti-pattern present: manual ActionRegistry registration instead of the @Action annotation"}
+def tinystruct_patterns_anti_missing_explicit_mode_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns anti-missing_explicit_mode decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: overloaded @Action paths without an explicit mode to disambiguate"}
+    return {"clean": False, "reason": "anti-pattern present: overloaded @Action paths without an explicit mode to disambiguate"}
+def tinystruct_patterns_anti_comma_separated_imports_decision(clean: bool) -> dict:
+    """Decide the tinystruct_patterns anti-comma_separated_imports decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: comma-separated --import values (one --import per class)"}
+    return {"clean": False, "reason": "anti-pattern present: comma-separated --import values (one --import per class)"}
 
 
 @dataclass(frozen=True)

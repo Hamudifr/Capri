@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "dmux Workflows Review" in text
     assert review.area in text
     assert "blind_merge" in text
+
+
+def test_dmux_workflows_patterns_pane_planning_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_pane_planning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_pane_planning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_worktree_isolation_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_worktree_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_worktree_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_merge_strategy_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_merge_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_merge_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_task_boundaries_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_task_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_task_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_resource_budget_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_resource_budget_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_resource_budget_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_harness_selection_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_harness_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_harness_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_anti_dependent_parallel_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_anti_dependent_parallel_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_anti_dependent_parallel_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_anti_no_worktree_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_anti_no_worktree_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_anti_no_worktree_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_anti_blind_merge_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_anti_blind_merge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_anti_blind_merge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_anti_too_many_panes_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_anti_too_many_panes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_anti_too_many_panes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_anti_unclear_boundaries_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_anti_unclear_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_anti_unclear_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dmux_workflows_patterns_anti_stale_pane_decision():
+    import capri_runtime.dmux_workflows_patterns as m
+    r1 = m.dmux_workflows_patterns_anti_stale_pane_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dmux_workflows_patterns_anti_stale_pane_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

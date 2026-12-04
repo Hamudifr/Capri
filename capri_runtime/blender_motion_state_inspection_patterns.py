@@ -31,7 +31,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BlenderMotionStateInspectionReview", "review_blender_motion_state_inspection_code", "format_review",
-]
+"blender_motion_state_inspection_patterns_scene_inventory_decision", "blender_motion_state_inspection_patterns_skeleton_identification_decision", "blender_motion_state_inspection_patterns_orientation_axes_decision", "blender_motion_state_inspection_patterns_frame_sampling_decision", "blender_motion_state_inspection_patterns_model_integrity_decision", "blender_motion_state_inspection_patterns_contact_diagnosis_decision", "blender_motion_state_inspection_patterns_anti_screenshot_only_judgment_decision", "blender_motion_state_inspection_patterns_anti_baseline_baked_away_decision", "blender_motion_state_inspection_patterns_anti_proportions_modified_decision", "blender_motion_state_inspection_patterns_anti_helper_deleted_decision", "blender_motion_state_inspection_patterns_anti_single_camera_proof_decision", "blender_motion_state_inspection_patterns_anti_axes_assumed_decision", ]
 
 AREA_INVENTORY = "scene_inventory"
 AREA_SKELETON = "skeleton_identification"
@@ -139,6 +139,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def blender_motion_state_inspection_patterns_scene_inventory_decision(ok: bool) -> dict:
+    """Decide the scene_inventory decision.
+
+    Grounded in the blender_motion_state_inspection_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scene_inventory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scene_inventory": True, "reason": "Inventory the scene and separate character meshes from helper geometry first"}
+    return {"scene_inventory": False, "reason": "the scene_inventory idiom is not satisfied"}
+def blender_motion_state_inspection_patterns_skeleton_identification_decision(ok: bool) -> dict:
+    """Decide the skeleton_identification decision.
+
+    Grounded in the blender_motion_state_inspection_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"skeleton_identification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"skeleton_identification": True, "reason": "Map semantic bones and flag missing left/right pairs before judging motion"}
+    return {"skeleton_identification": False, "reason": "the skeleton_identification idiom is not satisfied"}
+def blender_motion_state_inspection_patterns_orientation_axes_decision(ok: bool) -> dict:
+    """Decide the orientation_axes decision.
+
+    Grounded in the blender_motion_state_inspection_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"orientation_axes": bool, "reason": str}``.
+    """
+    if ok:
+        return {"orientation_axes": True, "reason": "Derive axes from multiple body parts and root motion together"}
+    return {"orientation_axes": False, "reason": "the orientation_axes idiom is not satisfied"}
+def blender_motion_state_inspection_patterns_frame_sampling_decision(ok: bool) -> dict:
+    """Decide the frame_sampling decision.
+
+    Grounded in the blender_motion_state_inspection_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"frame_sampling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"frame_sampling": True, "reason": "Sample the frames most likely to expose contact and orientation errors"}
+    return {"frame_sampling": False, "reason": "the frame_sampling idiom is not satisfied"}
+def blender_motion_state_inspection_patterns_model_integrity_decision(ok: bool) -> dict:
+    """Decide the model_integrity decision.
+
+    Grounded in the blender_motion_state_inspection_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"model_integrity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"model_integrity": True, "reason": "Confirm the clean baseline before blaming retargeting"}
+    return {"model_integrity": False, "reason": "the model_integrity idiom is not satisfied"}
+def blender_motion_state_inspection_patterns_contact_diagnosis_decision(ok: bool) -> dict:
+    """Decide the contact_diagnosis decision.
+
+    Grounded in the blender_motion_state_inspection_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"contact_diagnosis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"contact_diagnosis": True, "reason": "Diagnose contact issues with measured per-frame world positions"}
+    return {"contact_diagnosis": False, "reason": "the contact_diagnosis idiom is not satisfied"}
+def blender_motion_state_inspection_patterns_anti_screenshot_only_judgment_decision(clean: bool) -> dict:
+    """Decide the blender_motion_state_inspection_patterns anti-screenshot_only_judgment decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Judging animated 3D assets from screenshots alone without structured state"}
+    return {"clean": False, "reason": "anti-pattern present: Judging animated 3D assets from screenshots alone without structured state"}
+def blender_motion_state_inspection_patterns_anti_baseline_baked_away_decision(clean: bool) -> dict:
+    """Decide the blender_motion_state_inspection_patterns anti-baseline_baked_away decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Baking away the clean baseline before recording it"}
+    return {"clean": False, "reason": "anti-pattern present: Baking away the clean baseline before recording it"}
+def blender_motion_state_inspection_patterns_anti_proportions_modified_decision(clean: bool) -> dict:
+    """Decide the blender_motion_state_inspection_patterns anti-proportions_modified decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Modifying body proportions to force pose matching"}
+    return {"clean": False, "reason": "anti-pattern present: Modifying body proportions to force pose matching"}
+def blender_motion_state_inspection_patterns_anti_helper_deleted_decision(clean: bool) -> dict:
+    """Decide the blender_motion_state_inspection_patterns anti-helper_deleted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deleting helper or proxy objects without recording why they are not part of the character"}
+    return {"clean": False, "reason": "anti-pattern present: Deleting helper or proxy objects without recording why they are not part of the character"}
+def blender_motion_state_inspection_patterns_anti_single_camera_proof_decision(clean: bool) -> dict:
+    """Decide the blender_motion_state_inspection_patterns anti-single_camera_proof decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using one rendered camera angle as proof that a pose is correct"}
+    return {"clean": False, "reason": "anti-pattern present: Using one rendered camera angle as proof that a pose is correct"}
+def blender_motion_state_inspection_patterns_anti_axes_assumed_decision(clean: bool) -> dict:
+    """Decide the blender_motion_state_inspection_patterns anti-axes_assumed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Assuming an avatar's forward or up axis without checking head, feet, torso, and root motion"}
+    return {"clean": False, "reason": "anti-pattern present: Assuming an avatar's forward or up axis without checking head, feet, torso, and root motion"}
 
 
 @dataclass(frozen=True)

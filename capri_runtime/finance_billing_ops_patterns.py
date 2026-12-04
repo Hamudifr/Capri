@@ -28,7 +28,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FinanceBillingOpsReview", "review_finance_billing_ops_code",
     "format_review",
-]
+"finance_billing_ops_patterns_evidence_freshness_decision", "finance_billing_ops_patterns_snapshot_normalization_decision", "finance_billing_ops_patterns_incident_classification_decision", "finance_billing_ops_patterns_code_backed_truth_decision", "finance_billing_ops_patterns_decision_making_decision", "finance_billing_ops_patterns_product_gap_decision", "finance_billing_ops_patterns_anti_stale_snapshot_decision", "finance_billing_ops_patterns_anti_failed_as_revenue_decision", "finance_billing_ops_patterns_anti_marketing_truth_decision", "finance_billing_ops_patterns_anti_no_code_truth_decision", "finance_billing_ops_patterns_anti_refund_before_classify_decision", "finance_billing_ops_patterns_anti_conflated_impact_decision", ]
 
 AREA_EVIDENCE = "evidence_freshness"
 AREA_SNAPSHOT = "snapshot_normalization"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def finance_billing_ops_patterns_evidence_freshness_decision(ok: bool) -> dict:
+    """Decide the evidence_freshness decision.
+
+    Grounded in the finance_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence_freshness": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence_freshness": True, "reason": "Start from the freshest billing evidence and state the snapshot timestamp"}
+    return {"evidence_freshness": False, "reason": "the evidence_freshness idiom is not satisfied"}
+def finance_billing_ops_patterns_snapshot_normalization_decision(ok: bool) -> dict:
+    """Decide the snapshot_normalization decision.
+
+    Grounded in the finance_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"snapshot_normalization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"snapshot_normalization": True, "reason": "Normalize revenue, subscriptions, and anomalies before diagnosing"}
+    return {"snapshot_normalization": False, "reason": "the snapshot_normalization idiom is not satisfied"}
+def finance_billing_ops_patterns_incident_classification_decision(ok: bool) -> dict:
+    """Decide the incident_classification decision.
+
+    Grounded in the finance_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"incident_classification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"incident_classification": True, "reason": "Classify the customer incident before acting on it"}
+    return {"incident_classification": False, "reason": "the incident_classification idiom is not satisfied"}
+def finance_billing_ops_patterns_code_backed_truth_decision(ok: bool) -> dict:
+    """Decide the code_backed_truth decision.
+
+    Grounded in the finance_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"code_backed_truth": bool, "reason": str}``.
+    """
+    if ok:
+        return {"code_backed_truth": True, "reason": "Verify product-truth claims against the code path, not marketing language"}
+    return {"code_backed_truth": False, "reason": "the code_backed_truth idiom is not satisfied"}
+def finance_billing_ops_patterns_decision_making_decision(ok: bool) -> dict:
+    """Decide the decision_making decision.
+
+    Grounded in the finance_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"decision_making": bool, "reason": str}``.
+    """
+    if ok:
+        return {"decision_making": True, "reason": "Separate customer impact from product truth, then decide"}
+    return {"decision_making": False, "reason": "the decision_making idiom is not satisfied"}
+def finance_billing_ops_patterns_product_gap_decision(ok: bool) -> dict:
+    """Decide the product_gap decision.
+
+    Grounded in the finance_billing_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"product_gap": bool, "reason": str}``.
+    """
+    if ok:
+        return {"product_gap": True, "reason": "End with the exact product or backlog gap to fix"}
+    return {"product_gap": False, "reason": "the product_gap idiom is not satisfied"}
+def finance_billing_ops_patterns_anti_stale_snapshot_decision(clean: bool) -> dict:
+    """Decide the finance_billing_ops_patterns anti-stale_snapshot decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Presenting a saved snapshot as live data without a timestamp statement"}
+    return {"clean": False, "reason": "anti-pattern present: Presenting a saved snapshot as live data without a timestamp statement"}
+def finance_billing_ops_patterns_anti_failed_as_revenue_decision(clean: bool) -> dict:
+    """Decide the finance_billing_ops_patterns anti-failed_as_revenue decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Counting failed checkout attempts as net revenue"}
+    return {"clean": False, "reason": "anti-pattern present: Counting failed checkout attempts as net revenue"}
+def finance_billing_ops_patterns_anti_marketing_truth_decision(clean: bool) -> dict:
+    """Decide the finance_billing_ops_patterns anti-marketing_truth decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Inferring team or per-seat billing from marketing language without entitlement proof"}
+    return {"clean": False, "reason": "anti-pattern present: Inferring team or per-seat billing from marketing language without entitlement proof"}
+def finance_billing_ops_patterns_anti_no_code_truth_decision(clean: bool) -> dict:
+    """Decide the finance_billing_ops_patterns anti-no_code_truth decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Claiming billing behavior without inspecting the code path"}
+    return {"clean": False, "reason": "anti-pattern present: Claiming billing behavior without inspecting the code path"}
+def finance_billing_ops_patterns_anti_refund_before_classify_decision(clean: bool) -> dict:
+    """Decide the finance_billing_ops_patterns anti-refund_before_classify decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Refunding before classifying the customer issue"}
+    return {"clean": False, "reason": "anti-pattern present: Refunding before classifying the customer issue"}
+def finance_billing_ops_patterns_anti_conflated_impact_decision(clean: bool) -> dict:
+    """Decide the finance_billing_ops_patterns anti-conflated_impact decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Conflating customer impact with product truth in the conclusion"}
+    return {"clean": False, "reason": "anti-pattern present: Conflating customer impact with product truth in the conclusion"}
 
 
 @dataclass(frozen=True)

@@ -29,7 +29,7 @@ __all__ = [
     "AREA_ROLLBACK", "AREA_SCOPE", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MleWorkflowReview", "review_mle_workflow_code", "format_review",
-]
+"mle_workflow_patterns_data_contract_decision", "mle_workflow_patterns_reproducible_training_decision", "mle_workflow_patterns_model_evaluation_decision", "mle_workflow_patterns_deployment_decision", "mle_workflow_patterns_monitoring_decision", "mle_workflow_patterns_rollback_decision", "mle_workflow_patterns_scope_calibration_decision", "mle_workflow_patterns_anti_notebook_only_decision", "mle_workflow_patterns_anti_missing_contract_decision", "mle_workflow_patterns_anti_no_rollback_decision", "mle_workflow_patterns_anti_no_monitoring_decision", "mle_workflow_patterns_anti_leakage_unchecked_decision", "mle_workflow_patterns_anti_baseline_skipped_decision", "mle_workflow_patterns_anti_heavy_mlops_decision", "mle_workflow_patterns_anti_unexplicit_assumptions_decision", ]
 
 AREA_CONTRACT = "data_contract"
 AREA_TRAINING = "reproducible_training"
@@ -157,6 +157,202 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def mle_workflow_patterns_data_contract_decision(ok: bool) -> dict:
+    """Decide the data_contract decision.
+
+    Grounded in the mle_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_contract": True, "reason": "Define the data contract before training; pin snapshots"}
+    return {"data_contract": False, "reason": "the data_contract idiom is not satisfied"}
+def mle_workflow_patterns_reproducible_training_decision(ok: bool) -> dict:
+    """Decide the reproducible_training decision.
+
+    Grounded in the mle_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reproducible_training": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reproducible_training": True, "reason": "Make training reproducible; keep serving parity"}
+    return {"reproducible_training": False, "reason": "the reproducible_training idiom is not satisfied"}
+def mle_workflow_patterns_model_evaluation_decision(ok: bool) -> dict:
+    """Decide the model_evaluation decision.
+
+    Grounded in the mle_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"model_evaluation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"model_evaluation": True, "reason": "Turn offline metrics and slice checks into repeatable gates"}
+    return {"model_evaluation": False, "reason": "the model_evaluation idiom is not satisfied"}
+def mle_workflow_patterns_deployment_decision(ok: bool) -> dict:
+    """Decide the deployment decision.
+
+    Grounded in the mle_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"deployment": bool, "reason": str}``.
+    """
+    if ok:
+        return {"deployment": True, "reason": "Promote artifacts with canary rollouts, not big-bang deploys"}
+    return {"deployment": False, "reason": "the deployment idiom is not satisfied"}
+def mle_workflow_patterns_monitoring_decision(ok: bool) -> dict:
+    """Decide the monitoring decision.
+
+    Grounded in the mle_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"monitoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"monitoring": True, "reason": "Monitor model-version, slice, drift, latency, and cost"}
+    return {"monitoring": False, "reason": "the monitoring idiom is not satisfied"}
+def mle_workflow_patterns_rollback_decision(ok: bool) -> dict:
+    """Decide the rollback decision.
+
+    Grounded in the mle_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rollback": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rollback": True, "reason": "Design rollback paths and drill them"}
+    return {"rollback": False, "reason": "the rollback idiom is not satisfied"}
+def mle_workflow_patterns_scope_calibration_decision(ok: bool) -> dict:
+    """Decide the scope_calibration decision.
+
+    Grounded in the mle_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope_calibration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope_calibration": True, "reason": "Keep assumptions explicit; use only the lanes that fit"}
+    return {"scope_calibration": False, "reason": "the scope_calibration idiom is not satisfied"}
+def mle_workflow_patterns_anti_notebook_only_decision(clean: bool) -> dict:
+    """Decide the mle_workflow_patterns anti-notebook_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: ML delivered as one-off notebooks with no pipeline"}
+    return {"clean": False, "reason": "anti-pattern present: ML delivered as one-off notebooks with no pipeline"}
+def mle_workflow_patterns_anti_missing_contract_decision(clean: bool) -> dict:
+    """Decide the mle_workflow_patterns anti-missing_contract decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Training without a data contract"}
+    return {"clean": False, "reason": "anti-pattern present: Training without a data contract"}
+def mle_workflow_patterns_anti_no_rollback_decision(clean: bool) -> dict:
+    """Decide the mle_workflow_patterns anti-no_rollback decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deployment with no rollback path"}
+    return {"clean": False, "reason": "anti-pattern present: Deployment with no rollback path"}
+def mle_workflow_patterns_anti_no_monitoring_decision(clean: bool) -> dict:
+    """Decide the mle_workflow_patterns anti-no_monitoring decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No monitoring after deployment"}
+    return {"clean": False, "reason": "anti-pattern present: No monitoring after deployment"}
+def mle_workflow_patterns_anti_leakage_unchecked_decision(clean: bool) -> dict:
+    """Decide the mle_workflow_patterns anti-leakage_unchecked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Label leakage never checked"}
+    return {"clean": False, "reason": "anti-pattern present: Label leakage never checked"}
+def mle_workflow_patterns_anti_baseline_skipped_decision(clean: bool) -> dict:
+    """Decide the mle_workflow_patterns anti-baseline_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No baseline model before adding complexity"}
+    return {"clean": False, "reason": "anti-pattern present: No baseline model before adding complexity"}
+def mle_workflow_patterns_anti_heavy_mlops_decision(clean: bool) -> dict:
+    """Decide the mle_workflow_patterns anti-heavy_mlops decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Heavyweight MLOps machinery when a contract would do"}
+    return {"clean": False, "reason": "anti-pattern present: Heavyweight MLOps machinery when a contract would do"}
+def mle_workflow_patterns_anti_unexplicit_assumptions_decision(clean: bool) -> dict:
+    """Decide the mle_workflow_patterns anti-unexplicit_assumptions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hidden assumptions about labels, slices, or delays"}
+    return {"clean": False, "reason": "anti-pattern present: Hidden assumptions about labels, slices, or delays"}
 
 
 @dataclass(frozen=True)

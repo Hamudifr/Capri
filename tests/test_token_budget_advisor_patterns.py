@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['depth options presented without an input token estimate', 'only one depth level offered instead of the four choices', 'response longer than the chosen depth level promises', 'depth question asked even though the user signaled a level', 'heuristic estimate given with no accuracy or variance disclaimer', 'advisor activates on a question that is not a token-budget request'])
     review = m.review_token_budget_advisor_code(code)
     assert set(review.anti_patterns) == {'question_repeated', 'no_estimate', 'depth_ignored', 'one_option', 'false_trigger', 'disclaimer_omitted'}
+
+
+def test_token_budget_advisor_patterns_input_estimation_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_input_estimation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_input_estimation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_depth_options_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_depth_options_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_depth_options_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_response_levels_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_response_levels_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_response_levels_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_shortcut_detection_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_shortcut_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_shortcut_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_precision_disclaimer_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_precision_disclaimer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_precision_disclaimer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_activation_triggers_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_activation_triggers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_activation_triggers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_anti_no_estimate_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_anti_no_estimate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_anti_no_estimate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_anti_one_option_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_anti_one_option_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_anti_one_option_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_anti_depth_ignored_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_anti_depth_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_anti_depth_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_anti_question_repeated_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_anti_question_repeated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_anti_question_repeated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_anti_disclaimer_omitted_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_anti_disclaimer_omitted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_anti_disclaimer_omitted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_advisor_patterns_anti_false_trigger_decision():
+    import capri_runtime.token_budget_advisor_patterns as m
+    r1 = m.token_budget_advisor_patterns_anti_false_trigger_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_advisor_patterns_anti_false_trigger_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

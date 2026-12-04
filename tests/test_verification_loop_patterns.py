@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['build run without pipefail so the exit status is masked', 'type errors found but not reported before continuing', 'linter allowed to fail on SIGPIPE from a truncated pipe', 'test suite run without coverage and a pass fail report', 'source scanned for neither secrets nor console.log', 'verification run without a final PASS-FAIL report'])
     review = m.review_verification_loop_code(code)
     assert set(review.anti_patterns) == {'coverage_skipped', 'lint_truncated', 'pipefail_missing', 'type_ignored', 'secret_unscanned', 'report_omitted'}
+
+
+def test_verification_loop_patterns_build_verification_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_build_verification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_build_verification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_type_check_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_type_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_type_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_lint_check_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_lint_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_lint_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_test_suite_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_test_suite_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_test_suite_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_security_scan_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_security_scan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_security_scan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_diff_review_report_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_diff_review_report_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_diff_review_report_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_anti_pipefail_missing_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_anti_pipefail_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_anti_pipefail_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_anti_type_ignored_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_anti_type_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_anti_type_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_anti_lint_truncated_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_anti_lint_truncated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_anti_lint_truncated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_anti_coverage_skipped_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_anti_coverage_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_anti_coverage_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_anti_secret_unscanned_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_anti_secret_unscanned_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_anti_secret_unscanned_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_loop_patterns_anti_report_omitted_decision():
+    import capri_runtime.verification_loop_patterns as m
+    r1 = m.verification_loop_patterns_anti_report_omitted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_loop_patterns_anti_report_omitted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

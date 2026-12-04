@@ -100,3 +100,115 @@ def test_format_review_renders_fields():
     assert "# Plan Canvas Review" in text
     assert f"area: {AREA_OPEN}" in text
     assert "idiom:" in text
+
+
+def test_plan_canvas_patterns_open_canvas_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_open_canvas_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_open_canvas_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_await_feedback_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_await_feedback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_await_feedback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_end_loop_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_end_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_end_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_render_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_render_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_render_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_feedback_contract_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_feedback_contract_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_feedback_contract_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_loopback_bound_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_loopback_bound_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_loopback_bound_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_anti_renderer_only_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_anti_renderer_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_anti_renderer_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_anti_blocked_client_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_anti_blocked_client_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_anti_blocked_client_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_anti_remote_host_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_anti_remote_host_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_anti_remote_host_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_anti_merged_feedback_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_anti_merged_feedback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_anti_merged_feedback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_anti_missing_loop_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_anti_missing_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_anti_missing_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_anti_stale_plan_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_anti_stale_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_anti_stale_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_anti_unsandboxed_diagrams_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_anti_unsandboxed_diagrams_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_anti_unsandboxed_diagrams_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_canvas_patterns_anti_no_resolution_loop_decision():
+    import capri_runtime.plan_canvas_patterns as m
+    r1 = m.plan_canvas_patterns_anti_no_resolution_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_canvas_patterns_anti_no_resolution_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

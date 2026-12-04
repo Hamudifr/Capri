@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['hardcoded secret written directly in a config file', 'overly permissive wildcard allow list without deny rules', 'hook command built by interpolating untrusted input', 'agent definition granting unrestricted tool access', 'hook silently suppressing errors without logging', 'scan produces a report with no auto-fixable findings flagged'])
     review = m.review_security_scan_code(code)
     assert set(review.anti_patterns) == {'wildcard_allow', 'agent_overreach', 'secret_hardcoded', 'hook_injection', 'no_autofix_audit', 'silent_suppression'}
+
+
+def test_security_scan_patterns_scan_scope_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_scan_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_scan_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_secret_exposure_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_secret_exposure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_secret_exposure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_permission_risks_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_permission_risks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_permission_risks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_hook_injection_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_hook_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_hook_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_agent_surface_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_agent_surface_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_agent_surface_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_report_formats_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_report_formats_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_report_formats_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_anti_secret_hardcoded_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_anti_secret_hardcoded_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_anti_secret_hardcoded_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_anti_wildcard_allow_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_anti_wildcard_allow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_anti_wildcard_allow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_anti_hook_injection_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_anti_hook_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_anti_hook_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_anti_agent_overreach_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_anti_agent_overreach_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_anti_agent_overreach_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_anti_silent_suppression_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_anti_silent_suppression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_anti_silent_suppression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_security_scan_patterns_anti_no_autofix_audit_decision():
+    import capri_runtime.security_scan_patterns as m
+    r1 = m.security_scan_patterns_anti_no_autofix_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.security_scan_patterns_anti_no_autofix_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

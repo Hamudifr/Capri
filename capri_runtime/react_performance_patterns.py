@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ReactPerfReview", "review_react_performance_code", "format_review",
-]
+"react_performance_patterns_waterfalls_decision", "react_performance_patterns_bundle_size_decision", "react_performance_patterns_server_side_decision", "react_performance_patterns_client_fetching_decision", "react_performance_patterns_rerender_decision", "react_performance_patterns_rendering_decision", "react_performance_patterns_js_microperf_decision", "react_performance_patterns_advanced_decision", "react_performance_patterns_anti_sequential_await_waterfall_decision", "react_performance_patterns_anti_barrel_import_decision", "react_performance_patterns_anti_mutable_module_state_decision", "react_performance_patterns_anti_component_defined_in_component_decision", "react_performance_patterns_anti_nonprimitive_effect_deps_decision", "react_performance_patterns_anti_conditional_and_zero_render_decision", ]
 
 AREA_WATERFALLS = "waterfalls"
 AREA_BUNDLE = "bundle_size"
@@ -163,6 +163,192 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def react_performance_patterns_waterfalls_decision(ok: bool) -> dict:
+    """Decide the waterfalls decision.
+
+    Grounded in the react_performance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"waterfalls": bool, "reason": str}``.
+    """
+    if ok:
+        return {"waterfalls": True, "reason": "Eliminate waterfalls by short-circuiting on cheap sync conditions and parallelizing independent awaits with Promise.all"}
+    return {"waterfalls": False, "reason": "the waterfalls idiom is not satisfied"}
+def react_performance_patterns_bundle_size_decision(ok: bool) -> dict:
+    """Decide the bundle_size decision.
+
+    Grounded in the react_performance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bundle_size": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bundle_size": True, "reason": "Reduce bundle size with direct imports, statically analyzable paths, and dynamic imports for heavy components"}
+    return {"bundle_size": False, "reason": "the bundle_size idiom is not satisfied"}
+def react_performance_patterns_server_side_decision(ok: bool) -> dict:
+    """Decide the server_side decision.
+
+    Grounded in the react_performance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"server_side": bool, "reason": str}``.
+    """
+    if ok:
+        return {"server_side": True, "reason": "Improve server-side performance with React.cache, LRU caches, request-scoped storage, and authenticated server actions"}
+    return {"server_side": False, "reason": "the server_side idiom is not satisfied"}
+def react_performance_patterns_client_fetching_decision(ok: bool) -> dict:
+    """Decide the client_fetching decision.
+
+    Grounded in the react_performance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"client_fetching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"client_fetching": True, "reason": "Optimize client fetching with SWR/TanStack Query, deduplicated listeners, and passive scroll listeners"}
+    return {"client_fetching": False, "reason": "the client_fetching idiom is not satisfied"}
+def react_performance_patterns_rerender_decision(ok: bool) -> dict:
+    """Decide the rerender decision.
+
+    Grounded in the react_performance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rerender": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rerender": True, "reason": "Reduce re-renders with memo, primitive effect deps, derived selectors, and useTransition/useDeferredValue"}
+    return {"rerender": False, "reason": "the rerender idiom is not satisfied"}
+def react_performance_patterns_rendering_decision(ok: bool) -> dict:
+    """Decide the rendering decision.
+
+    Grounded in the react_performance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rendering": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rendering": True, "reason": "Improve rendering with content-visibility, hoisted static JSX, and correct conditional rendering"}
+    return {"rendering": False, "reason": "the rendering idiom is not satisfied"}
+def react_performance_patterns_js_microperf_decision(ok: bool) -> dict:
+    """Decide the js_microperf decision.
+
+    Grounded in the react_performance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"js_microperf": bool, "reason": str}``.
+    """
+    if ok:
+        return {"js_microperf": True, "reason": "Improve JS micro-perf with Map/Set lookups, batched DOM changes, and flatMap over filter+map"}
+    return {"js_microperf": False, "reason": "the js_microperf idiom is not satisfied"}
+def react_performance_patterns_advanced_decision(ok: bool) -> dict:
+    """Decide the advanced decision.
+
+    Grounded in the react_performance_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"advanced": bool, "reason": str}``.
+    """
+    if ok:
+        return {"advanced": True, "reason": "Apply advanced patterns with stable refs, useEffectEvent, and event handler refs"}
+    return {"advanced": False, "reason": "the advanced idiom is not satisfied"}
+def react_performance_patterns_anti_sequential_await_waterfall_decision(clean: bool) -> dict:
+    """Decide the react_performance_patterns anti-sequential_await_waterfall decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: independent awaits run sequentially instead of via Promise.all"}
+    return {"clean": False, "reason": "anti-pattern present: independent awaits run sequentially instead of via Promise.all"}
+def react_performance_patterns_anti_barrel_import_decision(clean: bool) -> dict:
+    """Decide the react_performance_patterns anti-barrel_import decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: importing from a barrel index file instead of direct module paths"}
+    return {"clean": False, "reason": "anti-pattern present: importing from a barrel index file instead of direct module paths"}
+def react_performance_patterns_anti_mutable_module_state_decision(clean: bool) -> dict:
+    """Decide the react_performance_patterns anti-mutable_module_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: mutable module-level state shared across requests on the server"}
+    return {"clean": False, "reason": "anti-pattern present: mutable module-level state shared across requests on the server"}
+def react_performance_patterns_anti_component_defined_in_component_decision(clean: bool) -> dict:
+    """Decide the react_performance_patterns anti-component_defined_in_component decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: a component defined inside another component, defeating reconciliation"}
+    return {"clean": False, "reason": "anti-pattern present: a component defined inside another component, defeating reconciliation"}
+def react_performance_patterns_anti_nonprimitive_effect_deps_decision(clean: bool) -> dict:
+    """Decide the react_performance_patterns anti-nonprimitive_effect_deps decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: useEffect with a non-primitive (object) dependency causing re-runs"}
+    return {"clean": False, "reason": "anti-pattern present: useEffect with a non-primitive (object) dependency causing re-runs"}
+def react_performance_patterns_anti_conditional_and_zero_render_decision(clean: bool) -> dict:
+    """Decide the react_performance_patterns anti-conditional_and_zero_render decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: `&&` conditional that renders 0 as a text node"}
+    return {"clean": False, "reason": "anti-pattern present: `&&` conditional that renders 0 as a text node"}
 
 
 @dataclass(frozen=True)

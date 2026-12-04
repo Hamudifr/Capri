@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CompetitivePlatformAnalysisReview", "review_competitive_platform_analysis_code", "format_review",
-]
+"competitive_platform_analysis_patterns_positioning_brief_decision", "competitive_platform_analysis_patterns_set_selection_decision", "competitive_platform_analysis_patterns_player_taxonomy_decision", "competitive_platform_analysis_patterns_source_mining_decision", "competitive_platform_analysis_patterns_tier_assignment_decision", "competitive_platform_analysis_patterns_pruning_filter_decision", "competitive_platform_analysis_patterns_anti_no_positioning_brief_decision", "competitive_platform_analysis_patterns_anti_exhaustive_census_decision", "competitive_platform_analysis_patterns_anti_niche_buckets_decision", "competitive_platform_analysis_patterns_anti_single_source_profiling_decision", "competitive_platform_analysis_patterns_anti_tier_weights_ignored_decision", "competitive_platform_analysis_patterns_anti_no_pruning_decision", ]
 
 AREA_BRIEF = "positioning_brief"
 AREA_SELECT = "set_selection"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def competitive_platform_analysis_patterns_positioning_brief_decision(ok: bool) -> dict:
+    """Decide the positioning_brief decision.
+
+    Grounded in the competitive_platform_analysis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"positioning_brief": bool, "reason": str}``.
+    """
+    if ok:
+        return {"positioning_brief": True, "reason": "Establish the client positioning brief before scoping any competitor"}
+    return {"positioning_brief": False, "reason": "the positioning_brief idiom is not satisfied"}
+def competitive_platform_analysis_patterns_set_selection_decision(ok: bool) -> dict:
+    """Decide the set_selection decision.
+
+    Grounded in the competitive_platform_analysis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"set_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"set_selection": True, "reason": "Select candidates on size, niche, geography, and pricing axes"}
+    return {"set_selection": False, "reason": "the set_selection idiom is not satisfied"}
+def competitive_platform_analysis_patterns_player_taxonomy_decision(ok: bool) -> dict:
+    """Decide the player_taxonomy decision.
+
+    Grounded in the competitive_platform_analysis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"player_taxonomy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"player_taxonomy": True, "reason": "Sort players along generic axes before pruning"}
+    return {"player_taxonomy": False, "reason": "the player_taxonomy idiom is not satisfied"}
+def competitive_platform_analysis_patterns_source_mining_decision(ok: bool) -> dict:
+    """Decide the source_mining decision.
+
+    Grounded in the competitive_platform_analysis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"source_mining": bool, "reason": str}``.
+    """
+    if ok:
+        return {"source_mining": True, "reason": "Mine sources matched to each competitor's public surface"}
+    return {"source_mining": False, "reason": "the source_mining idiom is not satisfied"}
+def competitive_platform_analysis_patterns_tier_assignment_decision(ok: bool) -> dict:
+    """Decide the tier_assignment decision.
+
+    Grounded in the competitive_platform_analysis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tier_assignment": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tier_assignment": True, "reason": "Assign tiers by contested position, not by size alone"}
+    return {"tier_assignment": False, "reason": "the tier_assignment idiom is not satisfied"}
+def competitive_platform_analysis_patterns_pruning_filter_decision(ok: bool) -> dict:
+    """Decide the pruning_filter decision.
+
+    Grounded in the competitive_platform_analysis_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pruning_filter": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pruning_filter": True, "reason": "Prune to a decision-relevant set, not an exhaustive census"}
+    return {"pruning_filter": False, "reason": "the pruning_filter idiom is not satisfied"}
+def competitive_platform_analysis_patterns_anti_no_positioning_brief_decision(clean: bool) -> dict:
+    """Decide the competitive_platform_analysis_patterns anti-no_positioning_brief decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scoping the competitor set without the client positioning brief"}
+    return {"clean": False, "reason": "anti-pattern present: Scoping the competitor set without the client positioning brief"}
+def competitive_platform_analysis_patterns_anti_exhaustive_census_decision(clean: bool) -> dict:
+    """Decide the competitive_platform_analysis_patterns anti-exhaustive_census decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Building an exhaustive census instead of a decision-relevant set"}
+    return {"clean": False, "reason": "anti-pattern present: Building an exhaustive census instead of a decision-relevant set"}
+def competitive_platform_analysis_patterns_anti_niche_buckets_decision(clean: bool) -> dict:
+    """Decide the competitive_platform_analysis_patterns anti-niche_buckets decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Sorting competitors into niche buckets instead of generic axes"}
+    return {"clean": False, "reason": "anti-pattern present: Sorting competitors into niche buckets instead of generic axes"}
+def competitive_platform_analysis_patterns_anti_single_source_profiling_decision(clean: bool) -> dict:
+    """Decide the competitive_platform_analysis_patterns anti-single_source_profiling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Profiling competitors from a single source without mining"}
+    return {"clean": False, "reason": "anti-pattern present: Profiling competitors from a single source without mining"}
+def competitive_platform_analysis_patterns_anti_tier_weights_ignored_decision(clean: bool) -> dict:
+    """Decide the competitive_platform_analysis_patterns anti-tier_weights_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Assigning tiers without the brief's scoping consequence"}
+    return {"clean": False, "reason": "anti-pattern present: Assigning tiers without the brief's scoping consequence"}
+def competitive_platform_analysis_patterns_anti_no_pruning_decision(clean: bool) -> dict:
+    """Decide the competitive_platform_analysis_patterns anti-no_pruning decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the score-filter pruning step"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the score-filter pruning step"}
 
 
 @dataclass(frozen=True)

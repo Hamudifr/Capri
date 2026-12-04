@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "WebPerimeterOwasp2025AuditReview", "review_web_perimeter_owasp_2025_audit_code", "format_review",
-]
+"web_perimeter_owasp_2025_audit_patterns_configuration_verification_decision", "web_perimeter_owasp_2025_audit_patterns_endpoint_enumeration_decision", "web_perimeter_owasp_2025_audit_patterns_anonymous_access_findings_decision", "web_perimeter_owasp_2025_audit_patterns_response_analysis_decision", "web_perimeter_owasp_2025_audit_patterns_audit_output_decision", "web_perimeter_owasp_2025_audit_patterns_probe_safety_decision", "web_perimeter_owasp_2025_audit_patterns_anti_no_auth_claim_no_verify_decision", "web_perimeter_owasp_2025_audit_patterns_anti_config_check_no_method_decision", "web_perimeter_owasp_2025_audit_patterns_anti_cache_probe_no_boundary_decision", "web_perimeter_owasp_2025_audit_patterns_anti_unbounded_crawl_decision", "web_perimeter_owasp_2025_audit_patterns_anti_destructive_probes_decision", "web_perimeter_owasp_2025_audit_patterns_anti_exploit_no_authz_decision", ]
 
 AREA_CONFIG = "configuration_verification"
 AREA_ENUM = "endpoint_enumeration"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def web_perimeter_owasp_2025_audit_patterns_configuration_verification_decision(ok: bool) -> dict:
+    """Decide the configuration_verification decision.
+
+    Grounded in the web_perimeter_owasp_2025_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"configuration_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"configuration_verification": True, "reason": "Verify each configuration claim with a concrete request"}
+    return {"configuration_verification": False, "reason": "the configuration_verification idiom is not satisfied"}
+def web_perimeter_owasp_2025_audit_patterns_endpoint_enumeration_decision(ok: bool) -> dict:
+    """Decide the endpoint_enumeration decision.
+
+    Grounded in the web_perimeter_owasp_2025_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"endpoint_enumeration": bool, "reason": str}``.
+    """
+    if ok:
+        return {"endpoint_enumeration": True, "reason": "Enumerate endpoints from multiple discovery sources"}
+    return {"endpoint_enumeration": False, "reason": "the endpoint_enumeration idiom is not satisfied"}
+def web_perimeter_owasp_2025_audit_patterns_anonymous_access_findings_decision(ok: bool) -> dict:
+    """Decide the anonymous_access_findings decision.
+
+    Grounded in the web_perimeter_owasp_2025_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"anonymous_access_findings": bool, "reason": str}``.
+    """
+    if ok:
+        return {"anonymous_access_findings": True, "reason": "Test data and admin surfaces without authentication"}
+    return {"anonymous_access_findings": False, "reason": "the anonymous_access_findings idiom is not satisfied"}
+def web_perimeter_owasp_2025_audit_patterns_response_analysis_decision(ok: bool) -> dict:
+    """Decide the response_analysis decision.
+
+    Grounded in the web_perimeter_owasp_2025_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"response_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"response_analysis": True, "reason": "Analyze status, redirects, and headers within bounds"}
+    return {"response_analysis": False, "reason": "the response_analysis idiom is not satisfied"}
+def web_perimeter_owasp_2025_audit_patterns_audit_output_decision(ok: bool) -> dict:
+    """Decide the audit_output decision.
+
+    Grounded in the web_perimeter_owasp_2025_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"audit_output": bool, "reason": str}``.
+    """
+    if ok:
+        return {"audit_output": True, "reason": "Report findings with reproduction, impact, and mitigation"}
+    return {"audit_output": False, "reason": "the audit_output idiom is not satisfied"}
+def web_perimeter_owasp_2025_audit_patterns_probe_safety_decision(ok: bool) -> dict:
+    """Decide the probe_safety decision.
+
+    Grounded in the web_perimeter_owasp_2025_audit_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"probe_safety": bool, "reason": str}``.
+    """
+    if ok:
+        return {"probe_safety": True, "reason": "Keep probes bounded and avoid destructive actions"}
+    return {"probe_safety": False, "reason": "the probe_safety idiom is not satisfied"}
+def web_perimeter_owasp_2025_audit_patterns_anti_no_auth_claim_no_verify_decision(clean: bool) -> dict:
+    """Decide the web_perimeter_owasp_2025_audit_patterns anti-no_auth_claim_no_verify decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Claiming a no-auth finding without an actual request"}
+    return {"clean": False, "reason": "anti-pattern present: Claiming a no-auth finding without an actual request"}
+def web_perimeter_owasp_2025_audit_patterns_anti_config_check_no_method_decision(clean: bool) -> dict:
+    """Decide the web_perimeter_owasp_2025_audit_patterns anti-config_check_no_method decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Checking configuration without sending the right method"}
+    return {"clean": False, "reason": "anti-pattern present: Checking configuration without sending the right method"}
+def web_perimeter_owasp_2025_audit_patterns_anti_cache_probe_no_boundary_decision(clean: bool) -> dict:
+    """Decide the web_perimeter_owasp_2025_audit_patterns anti-cache_probe_no_boundary decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running cache probes without a bounded limit"}
+    return {"clean": False, "reason": "anti-pattern present: Running cache probes without a bounded limit"}
+def web_perimeter_owasp_2025_audit_patterns_anti_unbounded_crawl_decision(clean: bool) -> dict:
+    """Decide the web_perimeter_owasp_2025_audit_patterns anti-unbounded_crawl decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Crawling or discovery without a depth or time limit"}
+    return {"clean": False, "reason": "anti-pattern present: Crawling or discovery without a depth or time limit"}
+def web_perimeter_owasp_2025_audit_patterns_anti_destructive_probes_decision(clean: bool) -> dict:
+    """Decide the web_perimeter_owasp_2025_audit_patterns anti-destructive_probes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using destructive probes outside an authorized scope"}
+    return {"clean": False, "reason": "anti-pattern present: Using destructive probes outside an authorized scope"}
+def web_perimeter_owasp_2025_audit_patterns_anti_exploit_no_authz_decision(clean: bool) -> dict:
+    """Decide the web_perimeter_owasp_2025_audit_patterns anti-exploit_no_authz decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running exploits without explicit authorization"}
+    return {"clean": False, "reason": "anti-pattern present: Running exploits without explicit authorization"}
 
 
 @dataclass(frozen=True)

@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Bun Runtime Review" in text
     assert review.area in text
     assert "lockfile_not_committed" in text
+
+
+def test_bun_runtime_patterns_runtime_selection_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_runtime_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_runtime_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_runtime_usage_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_runtime_usage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_runtime_usage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_package_management_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_package_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_package_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_bundling_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_bundling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_bundling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_testing_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_vercel_deploy_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_vercel_deploy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_vercel_deploy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_anti_no_version_check_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_anti_no_version_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_anti_no_version_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_anti_npm_scripts_instead_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_anti_npm_scripts_instead_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_anti_npm_scripts_instead_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_anti_lockfile_not_committed_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_anti_lockfile_not_committed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_anti_lockfile_not_committed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_anti_node_command_kept_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_anti_node_command_kept_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_anti_node_command_kept_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_anti_native_addon_assumed_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_anti_native_addon_assumed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_anti_native_addon_assumed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bun_runtime_patterns_anti_audit_fix_blind_decision():
+    import capri_runtime.bun_runtime_patterns as m
+    r1 = m.bun_runtime_patterns_anti_audit_fix_blind_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bun_runtime_patterns_anti_audit_fix_blind_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

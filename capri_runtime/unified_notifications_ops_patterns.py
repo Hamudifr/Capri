@@ -27,7 +27,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "UnifiedNotificationsOpsReview", "review_unified_notifications_ops_code", "format_review",
-]
+"unified_notifications_ops_patterns_severity_model_decision", "unified_notifications_ops_patterns_routing_rules_decision", "unified_notifications_ops_patterns_deduplication_decision", "unified_notifications_ops_patterns_suppression_decision", "unified_notifications_ops_patterns_quiet_hours_decision", "unified_notifications_ops_patterns_auditability_decision", "unified_notifications_ops_patterns_anti_one_severity_decision", "unified_notifications_ops_patterns_anti_no_routing_decision", "unified_notifications_ops_patterns_anti_no_dedup_decision", "unified_notifications_ops_patterns_anti_no_suppression_decision", "unified_notifications_ops_patterns_anti_no_quiet_hours_decision", "unified_notifications_ops_patterns_anti_dedup_overlong_decision", "unified_notifications_ops_patterns_anti_no_audit_decision", "unified_notifications_ops_patterns_anti_no_fallback_decision", ]
 
 AREA_SEVERITY = "severity_model"
 AREA_ROUTING = "routing_rules"
@@ -151,6 +151,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def unified_notifications_ops_patterns_severity_model_decision(ok: bool) -> dict:
+    """Decide the severity_model decision.
+
+    Grounded in the unified_notifications_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"severity_model": bool, "reason": str}``.
+    """
+    if ok:
+        return {"severity_model": True, "reason": "Define and apply a severity model to every event"}
+    return {"severity_model": False, "reason": "the severity_model idiom is not satisfied"}
+def unified_notifications_ops_patterns_routing_rules_decision(ok: bool) -> dict:
+    """Decide the routing_rules decision.
+
+    Grounded in the unified_notifications_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"routing_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"routing_rules": True, "reason": "Route by severity, channel, and audience"}
+    return {"routing_rules": False, "reason": "the routing_rules idiom is not satisfied"}
+def unified_notifications_ops_patterns_deduplication_decision(ok: bool) -> dict:
+    """Decide the deduplication decision.
+
+    Grounded in the unified_notifications_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"deduplication": bool, "reason": str}``.
+    """
+    if ok:
+        return {"deduplication": True, "reason": "Deduplicate repeats into one notification with a count"}
+    return {"deduplication": False, "reason": "the deduplication idiom is not satisfied"}
+def unified_notifications_ops_patterns_suppression_decision(ok: bool) -> dict:
+    """Decide the suppression decision.
+
+    Grounded in the unified_notifications_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"suppression": bool, "reason": str}``.
+    """
+    if ok:
+        return {"suppression": True, "reason": "Suppress known-noisy events at the source"}
+    return {"suppression": False, "reason": "the suppression idiom is not satisfied"}
+def unified_notifications_ops_patterns_quiet_hours_decision(ok: bool) -> dict:
+    """Decide the quiet_hours decision.
+
+    Grounded in the unified_notifications_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"quiet_hours": bool, "reason": str}``.
+    """
+    if ok:
+        return {"quiet_hours": True, "reason": "Honour quiet hours for non-urgent events"}
+    return {"quiet_hours": False, "reason": "the quiet_hours idiom is not satisfied"}
+def unified_notifications_ops_patterns_auditability_decision(ok: bool) -> dict:
+    """Decide the auditability decision.
+
+    Grounded in the unified_notifications_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"auditability": bool, "reason": str}``.
+    """
+    if ok:
+        return {"auditability": True, "reason": "Record every delivered and suppressed notification"}
+    return {"auditability": False, "reason": "the auditability idiom is not satisfied"}
+def unified_notifications_ops_patterns_anti_one_severity_decision(clean: bool) -> dict:
+    """Decide the unified_notifications_ops_patterns anti-one_severity decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Every event at one severity instead of a severity model"}
+    return {"clean": False, "reason": "anti-pattern present: Every event at one severity instead of a severity model"}
+def unified_notifications_ops_patterns_anti_no_routing_decision(clean: bool) -> dict:
+    """Decide the unified_notifications_ops_patterns anti-no_routing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Notifications with no routing rules"}
+    return {"clean": False, "reason": "anti-pattern present: Notifications with no routing rules"}
+def unified_notifications_ops_patterns_anti_no_dedup_decision(clean: bool) -> dict:
+    """Decide the unified_notifications_ops_patterns anti-no_dedup decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing deduplication of repeat events"}
+    return {"clean": False, "reason": "anti-pattern present: Missing deduplication of repeat events"}
+def unified_notifications_ops_patterns_anti_no_suppression_decision(clean: bool) -> dict:
+    """Decide the unified_notifications_ops_patterns anti-no_suppression decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Known-noisy events not suppressed at the source"}
+    return {"clean": False, "reason": "anti-pattern present: Known-noisy events not suppressed at the source"}
+def unified_notifications_ops_patterns_anti_no_quiet_hours_decision(clean: bool) -> dict:
+    """Decide the unified_notifications_ops_patterns anti-no_quiet_hours decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No quiet-hours handling for non-urgent events"}
+    return {"clean": False, "reason": "anti-pattern present: No quiet-hours handling for non-urgent events"}
+def unified_notifications_ops_patterns_anti_dedup_overlong_decision(clean: bool) -> dict:
+    """Decide the unified_notifications_ops_patterns anti-dedup_overlong decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Overlong deduplication window without a bound"}
+    return {"clean": False, "reason": "anti-pattern present: Overlong deduplication window without a bound"}
+def unified_notifications_ops_patterns_anti_no_audit_decision(clean: bool) -> dict:
+    """Decide the unified_notifications_ops_patterns anti-no_audit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No audit record for delivered or suppressed notifications"}
+    return {"clean": False, "reason": "anti-pattern present: No audit record for delivered or suppressed notifications"}
+def unified_notifications_ops_patterns_anti_no_fallback_decision(clean: bool) -> dict:
+    """Decide the unified_notifications_ops_patterns anti-no_fallback decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No fallback path when a channel fails or degrades"}
+    return {"clean": False, "reason": "anti-pattern present: No fallback path when a channel fails or degrades"}
 
 
 @dataclass(frozen=True)

@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DefiAmmSecurityReview", "review_defi_amm_security_code", "format_review",
-]
+"defi_amm_security_patterns_reentrancy_decision", "defi_amm_security_patterns_donation_inflation_decision", "defi_amm_security_patterns_oracle_manipulation_decision", "defi_amm_security_patterns_slippage_protection_decision", "defi_amm_security_patterns_reserve_math_decision", "defi_amm_security_patterns_admin_controls_decision", "defi_amm_security_patterns_anti_cei_violation_decision", "defi_amm_security_patterns_anti_raw_balanceof_math_decision", "defi_amm_security_patterns_anti_spot_oracle_decision", "defi_amm_security_patterns_anti_no_slippage_guard_decision", "defi_amm_security_patterns_anti_naive_reserve_math_decision", "defi_amm_security_patterns_anti_uncontrolled_admin_decision", ]
 
 AREA_REENTRANCY = "reentrancy"
 AREA_DONATION = "donation_inflation"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def defi_amm_security_patterns_reentrancy_decision(ok: bool) -> dict:
+    """Decide the reentrancy decision.
+
+    Grounded in the defi_amm_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reentrancy": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reentrancy": True, "reason": "Update state before the external call and guard entrypoints with nonReentrant"}
+    return {"reentrancy": False, "reason": "the reentrancy idiom is not satisfied"}
+def defi_amm_security_patterns_donation_inflation_decision(ok: bool) -> dict:
+    """Decide the donation_inflation decision.
+
+    Grounded in the defi_amm_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"donation_inflation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"donation_inflation": True, "reason": "Track internal total assets and measure actual tokens received"}
+    return {"donation_inflation": False, "reason": "the donation_inflation idiom is not satisfied"}
+def defi_amm_security_patterns_oracle_manipulation_decision(ok: bool) -> dict:
+    """Decide the oracle_manipulation decision.
+
+    Grounded in the defi_amm_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"oracle_manipulation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"oracle_manipulation": True, "reason": "Read prices from a TWAP or manipulation-resistant source"}
+    return {"oracle_manipulation": False, "reason": "the oracle_manipulation idiom is not satisfied"}
+def defi_amm_security_patterns_slippage_protection_decision(ok: bool) -> dict:
+    """Decide the slippage_protection decision.
+
+    Grounded in the defi_amm_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"slippage_protection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"slippage_protection": True, "reason": "Require amountOutMin and a deadline on every swap path"}
+    return {"slippage_protection": False, "reason": "the slippage_protection idiom is not satisfied"}
+def defi_amm_security_patterns_reserve_math_decision(ok: bool) -> dict:
+    """Decide the reserve_math decision.
+
+    Grounded in the defi_amm_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"reserve_math": bool, "reason": str}``.
+    """
+    if ok:
+        return {"reserve_math": True, "reason": "Use mulDiv or another safe primitive for overflow-sensitive reserve math"}
+    return {"reserve_math": False, "reason": "the reserve_math idiom is not satisfied"}
+def defi_amm_security_patterns_admin_controls_decision(ok: bool) -> dict:
+    """Decide the admin_controls decision.
+
+    Grounded in the defi_amm_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"admin_controls": bool, "reason": str}``.
+    """
+    if ok:
+        return {"admin_controls": True, "reason": "Gate every privileged path and use tested two-step ownership transfer"}
+    return {"admin_controls": False, "reason": "the admin_controls idiom is not satisfied"}
+def defi_amm_security_patterns_anti_cei_violation_decision(clean: bool) -> dict:
+    """Decide the defi_amm_security_patterns anti-cei_violation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Transferring tokens before updating state, violating check-effects-interactions ordering"}
+    return {"clean": False, "reason": "anti-pattern present: Transferring tokens before updating state, violating check-effects-interactions ordering"}
+def defi_amm_security_patterns_anti_raw_balanceof_math_decision(clean: bool) -> dict:
+    """Decide the defi_amm_security_patterns anti-raw_balanceof_math decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Computing share math directly from raw balanceOf, enabling donation and inflation attacks"}
+    return {"clean": False, "reason": "anti-pattern present: Computing share math directly from raw balanceOf, enabling donation and inflation attacks"}
+def defi_amm_security_patterns_anti_spot_oracle_decision(clean: bool) -> dict:
+    """Decide the defi_amm_security_patterns anti-spot_oracle decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Reading spot prices without TWAP or another manipulation-resistant source"}
+    return {"clean": False, "reason": "anti-pattern present: Reading spot prices without TWAP or another manipulation-resistant source"}
+def defi_amm_security_patterns_anti_no_slippage_guard_decision(clean: bool) -> dict:
+    """Decide the defi_amm_security_patterns anti-no_slippage_guard decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Executing swaps without caller-provided amountOutMin and a deadline"}
+    return {"clean": False, "reason": "anti-pattern present: Executing swaps without caller-provided amountOutMin and a deadline"}
+def defi_amm_security_patterns_anti_naive_reserve_math_decision(clean: bool) -> dict:
+    """Decide the defi_amm_security_patterns anti-naive_reserve_math decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using naive a * b / c reserve math where overflow-safe primitives are required"}
+    return {"clean": False, "reason": "anti-pattern present: Using naive a * b / c reserve math where overflow-safe primitives are required"}
+def defi_amm_security_patterns_anti_uncontrolled_admin_decision(clean: bool) -> dict:
+    """Decide the defi_amm_security_patterns anti-uncontrolled_admin decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Exposing admin setters or privileged paths without access control"}
+    return {"clean": False, "reason": "anti-pattern present: Exposing admin setters or privileged paths without access control"}
 
 
 @dataclass(frozen=True)

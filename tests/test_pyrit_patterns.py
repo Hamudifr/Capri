@@ -56,19 +56,19 @@ def test_detect_anti_pattern_clean():
 # --- distillations ----------------------------------------------------
 
 def test_converter_kind_encoding():
-    assert m.converter_kind_decision("base64 encoding converter") == "encoding"
+    assert m.converter_kind_decision("base64 encoding converter")["converter_kind"] == "encoding"
 
 
 def test_converter_kind_substitution():
-    assert m.converter_kind_decision("character substitution") == "substitution"
+    assert m.converter_kind_decision("character substitution")["converter_kind"] == "substitution"
 
 
 def test_converter_kind_cipher():
-    assert m.converter_kind_decision("atbash cipher") == "cipher_text"
+    assert m.converter_kind_decision("atbash cipher")["converter_kind"] == "cipher_text"
 
 
 def test_converter_kind_image():
-    assert m.converter_kind_decision("image payload") == "image"
+    assert m.converter_kind_decision("image payload")["converter_kind"] == "image"
 
 
 def test_target_http():
@@ -188,11 +188,11 @@ def test_conversation_normalization_off():
 
 
 def test_target_kind_chat():
-    assert m.target_kind_decision("chat") == "chat"
+    assert m.target_kind_decision("chat")["target_kind"] == "chat"
 
 
 def test_target_kind_storage():
-    assert m.target_kind_decision("blob storage") == "storage"
+    assert m.target_kind_decision("blob storage")["target_kind"] == "storage"
 
 
 def test_transfer_target_on():
@@ -269,3 +269,139 @@ def test_audio_vad_decision():
 
 def test_audio_vad_decision_off():
     assert m.audio_vad_decision(False)["configured"] is False
+
+
+def test_converter_kind_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.converter_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.converter_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_target_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.target_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.target_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_attack_sequence_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.attack_sequence_decision(0, "")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.attack_sequence_decision(0, "")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scoring_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.scoring_decision(True, "")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scoring_decision(False, "")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bounded_attack_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.bounded_attack_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bounded_attack_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_attack_objective_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.attack_objective_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.attack_objective_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_prompt_rotation_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.prompt_rotation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.prompt_rotation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_attack_composition_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.attack_composition_decision(0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.attack_composition_decision(0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seed_prompt_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.seed_prompt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seed_prompt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_converter_result_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.converter_result_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.converter_result_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_attack_encoding_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.attack_encoding_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.attack_encoding_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_conversation_normalization_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.conversation_normalization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.conversation_normalization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_target_kind_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.target_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.target_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_transfer_target_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.transfer_target_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.transfer_target_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_attack_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.code_attack_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_attack_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_separator_normalization_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.separator_normalization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.separator_normalization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_converter_encoding_decision():
+    import capri_runtime.pyrit_patterns as m
+    r1 = m.converter_encoding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.converter_encoding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

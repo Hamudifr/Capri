@@ -110,3 +110,107 @@ def test_format_review_with_anti_patterns():
     review = review_orch_change_feature_code("skip security review on a trigger")
     text = format_review(review)
     assert "skipped_security" in text
+
+
+def test_orch_change_feature_patterns_test_first_move_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_test_first_move_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_test_first_move_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_phase_mask_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_phase_mask_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_phase_mask_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_size_floor_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_size_floor_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_size_floor_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_distinct_from_siblings_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_distinct_from_siblings_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_distinct_from_siblings_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_human_gates_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_human_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_human_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_security_review_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_security_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_security_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_anti_test_after_change_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_anti_test_after_change_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_anti_test_after_change_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_anti_treated_as_fix_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_anti_treated_as_fix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_anti_treated_as_fix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_anti_treated_as_add_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_anti_treated_as_add_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_anti_treated_as_add_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_anti_heavy_plan_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_anti_heavy_plan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_anti_heavy_plan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_anti_skipped_security_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_anti_skipped_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_anti_skipped_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_anti_unscoped_change_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_anti_unscoped_change_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_anti_unscoped_change_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_orch_change_feature_patterns_anti_broken_claim_decision():
+    import capri_runtime.orch_change_feature_patterns as m
+    r1 = m.orch_change_feature_patterns_anti_broken_claim_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.orch_change_feature_patterns_anti_broken_claim_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

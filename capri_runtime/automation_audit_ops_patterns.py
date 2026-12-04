@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AutomationAuditOpsReview", "review_automation_audit_ops_code", "format_review",
-]
+"automation_audit_ops_patterns_score_decision", "automation_audit_ops_patterns_classify_actions_decision", "automation_audit_ops_patterns_resolve_hotspots_decision", "automation_audit_ops_patterns_hotspots_decision", "automation_audit_ops_patterns_retrieval_loop_decision", "automation_audit_ops_patterns_records_decision", "automation_audit_ops_patterns_anti_score_without_classify_decision", "automation_audit_ops_patterns_anti_unactionable_decision", "automation_audit_ops_patterns_anti_no_failure_handling_decision", "automation_audit_ops_patterns_anti_every_three_decision", "automation_audit_ops_patterns_anti_skip_findings_decision", "automation_audit_ops_patterns_anti_ignore_evidence_decision", "automation_audit_ops_patterns_anti_no_retrieval_decision", "automation_audit_ops_patterns_anti_double_record_decision", ]
 
 AREA_SCORE = "score"
 AREA_CLASSIFY = "classify_actions"
@@ -152,6 +152,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def automation_audit_ops_patterns_score_decision(ok: bool) -> dict:
+    """Decide the score decision.
+
+    Grounded in the automation_audit_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"score": bool, "reason": str}``.
+    """
+    if ok:
+        return {"score": True, "reason": "Score each automation on the five dimensions before acting"}
+    return {"score": False, "reason": "the score idiom is not satisfied"}
+def automation_audit_ops_patterns_classify_actions_decision(ok: bool) -> dict:
+    """Decide the classify_actions decision.
+
+    Grounded in the automation_audit_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"classify_actions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"classify_actions": True, "reason": "Classify every score into keep, merge, cut, or fix next"}
+    return {"classify_actions": False, "reason": "the classify_actions idiom is not satisfied"}
+def automation_audit_ops_patterns_resolve_hotspots_decision(ok: bool) -> dict:
+    """Decide the resolve_hotspots decision.
+
+    Grounded in the automation_audit_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resolve_hotspots": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resolve_hotspots": True, "reason": "Resolve hotspots and highest-effort low-value automations first"}
+    return {"resolve_hotspots": False, "reason": "the resolve_hotspots idiom is not satisfied"}
+def automation_audit_ops_patterns_hotspots_decision(ok: bool) -> dict:
+    """Decide the hotspots decision.
+
+    Grounded in the automation_audit_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"hotspots": bool, "reason": str}``.
+    """
+    if ok:
+        return {"hotspots": True, "reason": "Treat silent failures and expectation-breaking automations as hotspots"}
+    return {"hotspots": False, "reason": "the hotspots idiom is not satisfied"}
+def automation_audit_ops_patterns_retrieval_loop_decision(ok: bool) -> dict:
+    """Decide the retrieval_loop decision.
+
+    Grounded in the automation_audit_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"retrieval_loop": bool, "reason": str}``.
+    """
+    if ok:
+        return {"retrieval_loop": True, "reason": "Read config, scripts, and session logs before making changes"}
+    return {"retrieval_loop": False, "reason": "the retrieval_loop idiom is not satisfied"}
+def automation_audit_ops_patterns_records_decision(ok: bool) -> dict:
+    """Decide the records decision.
+
+    Grounded in the automation_audit_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"records": bool, "reason": str}``.
+    """
+    if ok:
+        return {"records": True, "reason": "Record one change per fix or removal; never create duplicate records"}
+    return {"records": False, "reason": "the records idiom is not satisfied"}
+def automation_audit_ops_patterns_anti_score_without_classify_decision(clean: bool) -> dict:
+    """Decide the automation_audit_ops_patterns anti-score_without_classify decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scoring without classifying keep/merge/cut/fix"}
+    return {"clean": False, "reason": "anti-pattern present: Scoring without classifying keep/merge/cut/fix"}
+def automation_audit_ops_patterns_anti_unactionable_decision(clean: bool) -> dict:
+    """Decide the automation_audit_ops_patterns anti-unactionable decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recommendations that are not actionable"}
+    return {"clean": False, "reason": "anti-pattern present: Recommendations that are not actionable"}
+def automation_audit_ops_patterns_anti_no_failure_handling_decision(clean: bool) -> dict:
+    """Decide the automation_audit_ops_patterns anti-no_failure_handling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Automations that ignore failure handling"}
+    return {"clean": False, "reason": "anti-pattern present: Automations that ignore failure handling"}
+def automation_audit_ops_patterns_anti_every_three_decision(clean: bool) -> dict:
+    """Decide the automation_audit_ops_patterns anti-every_three decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Every automation scored exactly three"}
+    return {"clean": False, "reason": "anti-pattern present: Every automation scored exactly three"}
+def automation_audit_ops_patterns_anti_skip_findings_decision(clean: bool) -> dict:
+    """Decide the automation_audit_ops_patterns anti-skip_findings decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping or omitting audit findings"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping or omitting audit findings"}
+def automation_audit_ops_patterns_anti_ignore_evidence_decision(clean: bool) -> dict:
+    """Decide the automation_audit_ops_patterns anti-ignore_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scoring without evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Scoring without evidence"}
+def automation_audit_ops_patterns_anti_no_retrieval_decision(clean: bool) -> dict:
+    """Decide the automation_audit_ops_patterns anti-no_retrieval decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Auditing without reading config, scripts, or session logs"}
+    return {"clean": False, "reason": "anti-pattern present: Auditing without reading config, scripts, or session logs"}
+def automation_audit_ops_patterns_anti_double_record_decision(clean: bool) -> dict:
+    """Decide the automation_audit_ops_patterns anti-double_record decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Creating two records for one fix or removal"}
+    return {"clean": False, "reason": "anti-pattern present: Creating two records for one fix or removal"}
 
 
 @dataclass(frozen=True)

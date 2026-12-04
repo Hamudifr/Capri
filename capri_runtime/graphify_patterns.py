@@ -41,7 +41,7 @@ __all__ = [
     "classify_provenance", "score_surprise", "question_type_for",
     "graphify_ladder", "check_integrity", "detect_cycles", "is_noise_node",
     "GraphifyReview", "review_graphify_code", "format_review",
-]
+"graphify_patterns_provenance_decision", "graphify_patterns_integrity_decision", "graphify_patterns_surprise_decision", "graphify_patterns_questions_decision", "graphify_patterns_noise_decision", "graphify_patterns_cycles_decision", "graphify_patterns_anti_invented_edge_decision", "graphify_patterns_anti_ambiguity_hidden_decision", "graphify_patterns_anti_corruption_hidden_decision", "graphify_patterns_anti_coverage_skipped_decision", "graphify_patterns_anti_noise_ranked_decision", "graphify_patterns_anti_cycle_ignored_decision", ]
 
 AREA_PROVENANCE = "provenance"
 AREA_INTEGRITY = "integrity"
@@ -401,6 +401,164 @@ def is_noise_node(label: str, source_file: str) -> bool:
     if "." not in basename_l:
         return True  # concept node: source_file has no extension
     return False
+
+
+def graphify_patterns_provenance_decision(ok: bool) -> dict:
+    """Decide the provenance decision.
+
+    Grounded in the graphify_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"provenance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"provenance": True, "reason": "Tag every finding with its provenance tier, never invent a relationship"}
+    return {"provenance": False, "reason": "the provenance idiom is not satisfied"}
+def graphify_patterns_integrity_decision(ok: bool) -> dict:
+    """Decide the integrity decision.
+
+    Grounded in the graphify_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"integrity": bool, "reason": str}``.
+    """
+    if ok:
+        return {"integrity": True, "reason": "Gate the graph with integrity checks before trusting it"}
+    return {"integrity": False, "reason": "the integrity idiom is not satisfied"}
+def graphify_patterns_surprise_decision(ok: bool) -> dict:
+    """Decide the surprise decision.
+
+    Grounded in the graphify_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"surprise": bool, "reason": str}``.
+    """
+    if ok:
+        return {"surprise": True, "reason": "Score findings by surprise, suppressing resolver pollution"}
+    return {"surprise": False, "reason": "the surprise idiom is not satisfied"}
+def graphify_patterns_questions_decision(ok: bool) -> dict:
+    """Decide the questions decision.
+
+    Grounded in the graphify_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"questions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"questions": True, "reason": "Generate review questions from signals, interleaving types"}
+    return {"questions": False, "reason": "the questions idiom is not satisfied"}
+def graphify_patterns_noise_decision(ok: bool) -> dict:
+    """Decide the noise decision.
+
+    Grounded in the graphify_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"noise": bool, "reason": str}``.
+    """
+    if ok:
+        return {"noise": True, "reason": "Exclude noise from rankings, rank real abstractions only"}
+    return {"noise": False, "reason": "the noise idiom is not satisfied"}
+def graphify_patterns_cycles_decision(ok: bool) -> dict:
+    """Decide the cycles decision.
+
+    Grounded in the graphify_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cycles": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cycles": True, "reason": "Detect cycles at the file level, excluding erased imports"}
+    return {"cycles": False, "reason": "the cycles idiom is not satisfied"}
+def graphify_patterns_anti_invented_edge_decision(clean: bool) -> dict:
+    """Decide the graphify_patterns anti-invented_edge decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A relationship stated as fact with no evidence"}
+    return {"clean": False, "reason": "anti-pattern present: A relationship stated as fact with no evidence"}
+def graphify_patterns_anti_ambiguity_hidden_decision(clean: bool) -> dict:
+    """Decide the graphify_patterns anti-ambiguity_hidden decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An uncertain relationship omitted instead of flagged"}
+    return {"clean": False, "reason": "anti-pattern present: An uncertain relationship omitted instead of flagged"}
+def graphify_patterns_anti_corruption_hidden_decision(clean: bool) -> dict:
+    """Decide the graphify_patterns anti-corruption_hidden decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A graph integrity problem not surfaced"}
+    return {"clean": False, "reason": "anti-pattern present: A graph integrity problem not surfaced"}
+def graphify_patterns_anti_coverage_skipped_decision(clean: bool) -> dict:
+    """Decide the graphify_patterns anti-coverage_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A file partly read but treated as fully extracted"}
+    return {"clean": False, "reason": "anti-pattern present: A file partly read but treated as fully extracted"}
+def graphify_patterns_anti_noise_ranked_decision(clean: bool) -> dict:
+    """Decide the graphify_patterns anti-noise_ranked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A noise node ranked as a real abstraction"}
+    return {"clean": False, "reason": "anti-pattern present: A noise node ranked as a real abstraction"}
+def graphify_patterns_anti_cycle_ignored_decision(clean: bool) -> dict:
+    """Decide the graphify_patterns anti-cycle_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A circular dependency not detected"}
+    return {"clean": False, "reason": "anti-pattern present: A circular dependency not detected"}
 
 
 @dataclass(frozen=True)

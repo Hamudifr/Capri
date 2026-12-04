@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['tests assert only on golden outputs', 'snapshots updated blindly when behavior changes', 'flaky tests tolerated instead of fixed', 'tests assert outcomes without any path assertion', 'model version drift ignored in regression fixtures', 'coverage claimed without running the regression suite'])
     review = m.review_ai_regression_testing_code(code)
     assert set(review.anti_patterns) == {'model_drift_ignored', 'snapshot_brittleness', 'flaky_tolerated', 'coverage_overclaim', 'no_path_assertions', 'golden_only_tests'}
+
+
+def test_ai_regression_testing_patterns_golden_outputs_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_golden_outputs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_golden_outputs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_execution_paths_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_execution_paths_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_execution_paths_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_flakiness_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_flakiness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_flakiness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_model_drift_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_model_drift_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_model_drift_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_regression_suite_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_regression_suite_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_regression_suite_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_coverage_claim_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_coverage_claim_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_coverage_claim_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_anti_golden_only_tests_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_anti_golden_only_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_anti_golden_only_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_anti_snapshot_brittleness_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_anti_snapshot_brittleness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_anti_snapshot_brittleness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_anti_flaky_tolerated_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_anti_flaky_tolerated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_anti_flaky_tolerated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_anti_no_path_assertions_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_anti_no_path_assertions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_anti_no_path_assertions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_anti_model_drift_ignored_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_anti_model_drift_ignored_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_anti_model_drift_ignored_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ai_regression_testing_patterns_anti_coverage_overclaim_decision():
+    import capri_runtime.ai_regression_testing_patterns as m
+    r1 = m.ai_regression_testing_patterns_anti_coverage_overclaim_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ai_regression_testing_patterns_anti_coverage_overclaim_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "QuarkusVerificationReview", "review_quarkus_verification_code",
     "format_review",
-]
+"quarkus_verification_patterns_build_check_decision", "quarkus_verification_patterns_static_analysis_decision", "quarkus_verification_patterns_coverage_decision", "quarkus_verification_patterns_dependency_security_decision", "quarkus_verification_patterns_native_image_decision", "quarkus_verification_patterns_health_checks_decision", "quarkus_verification_patterns_deploy_config_decision", "quarkus_verification_patterns_anti_debug_in_native_decision", "quarkus_verification_patterns_anti_missing_static_analysis_decision", "quarkus_verification_patterns_anti_coverage_below_target_decision", "quarkus_verification_patterns_anti_vulnerable_dependencies_decision", "quarkus_verification_patterns_anti_unverified_health_checks_decision", "quarkus_verification_patterns_anti_missing_prod_config_decision", "quarkus_verification_patterns_anti_native_build_failure_decision", ]
 
 AREA_BUILD = "build_check"
 AREA_STATIC = "static_analysis"
@@ -150,6 +150,190 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def quarkus_verification_patterns_build_check_decision(ok: bool) -> dict:
+    """Decide the build_check decision.
+
+    Grounded in the quarkus_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"build_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"build_check": True, "reason": "Run the full Quarkus build with default profile"}
+    return {"build_check": False, "reason": "the build_check idiom is not satisfied"}
+def quarkus_verification_patterns_static_analysis_decision(ok: bool) -> dict:
+    """Decide the static_analysis decision.
+
+    Grounded in the quarkus_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"static_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"static_analysis": True, "reason": "Run Checkstyle, PMD, SpotBugs, javadoc, and the git hook"}
+    return {"static_analysis": False, "reason": "the static_analysis idiom is not satisfied"}
+def quarkus_verification_patterns_coverage_decision(ok: bool) -> dict:
+    """Decide the coverage decision.
+
+    Grounded in the quarkus_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage": True, "reason": "Verify coverage meets targets with JaCoCo"}
+    return {"coverage": False, "reason": "the coverage idiom is not satisfied"}
+def quarkus_verification_patterns_dependency_security_decision(ok: bool) -> dict:
+    """Decide the dependency_security decision.
+
+    Grounded in the quarkus_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_security": True, "reason": "Run OWASP dependency-check and scan the container image"}
+    return {"dependency_security": False, "reason": "the dependency_security idiom is not satisfied"}
+def quarkus_verification_patterns_native_image_decision(ok: bool) -> dict:
+    """Decide the native_image decision.
+
+    Grounded in the quarkus_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"native_image": bool, "reason": str}``.
+    """
+    if ok:
+        return {"native_image": True, "reason": "Build the GraalVM native image and smoke test it"}
+    return {"native_image": False, "reason": "the native_image idiom is not satisfied"}
+def quarkus_verification_patterns_health_checks_decision(ok: bool) -> dict:
+    """Decide the health_checks decision.
+
+    Grounded in the quarkus_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"health_checks": bool, "reason": str}``.
+    """
+    if ok:
+        return {"health_checks": True, "reason": "Verify liveness/readiness endpoints respond"}
+    return {"health_checks": False, "reason": "the health_checks idiom is not satisfied"}
+def quarkus_verification_patterns_deploy_config_decision(ok: bool) -> dict:
+    """Decide the deploy_config decision.
+
+    Grounded in the quarkus_verification_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"deploy_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"deploy_config": True, "reason": "Validate deployment config, logging, and profile settings"}
+    return {"deploy_config": False, "reason": "the deploy_config idiom is not satisfied"}
+def quarkus_verification_patterns_anti_debug_in_native_decision(clean: bool) -> dict:
+    """Decide the quarkus_verification_patterns anti-debug_in_native decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: debug/dev-mode enabled in a native build"}
+    return {"clean": False, "reason": "anti-pattern present: debug/dev-mode enabled in a native build"}
+def quarkus_verification_patterns_anti_missing_static_analysis_decision(clean: bool) -> dict:
+    """Decide the quarkus_verification_patterns anti-missing_static_analysis decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: static analysis not actually run"}
+    return {"clean": False, "reason": "anti-pattern present: static analysis not actually run"}
+def quarkus_verification_patterns_anti_coverage_below_target_decision(clean: bool) -> dict:
+    """Decide the quarkus_verification_patterns anti-coverage_below_target decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: coverage below target"}
+    return {"clean": False, "reason": "anti-pattern present: coverage below target"}
+def quarkus_verification_patterns_anti_vulnerable_dependencies_decision(clean: bool) -> dict:
+    """Decide the quarkus_verification_patterns anti-vulnerable_dependencies decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: vulnerable dependencies found"}
+    return {"clean": False, "reason": "anti-pattern present: vulnerable dependencies found"}
+def quarkus_verification_patterns_anti_unverified_health_checks_decision(clean: bool) -> dict:
+    """Decide the quarkus_verification_patterns anti-unverified_health_checks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: health checks not verified"}
+    return {"clean": False, "reason": "anti-pattern present: health checks not verified"}
+def quarkus_verification_patterns_anti_missing_prod_config_decision(clean: bool) -> dict:
+    """Decide the quarkus_verification_patterns anti-missing_prod_config decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: production config missing or unvalidated"}
+    return {"clean": False, "reason": "anti-pattern present: production config missing or unvalidated"}
+def quarkus_verification_patterns_anti_native_build_failure_decision(clean: bool) -> dict:
+    """Decide the quarkus_verification_patterns anti-native_build_failure decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: native image build failed"}
+    return {"clean": False, "reason": "anti-pattern present: native image build failed"}
 
 
 @dataclass(frozen=True)

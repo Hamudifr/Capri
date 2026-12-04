@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['queries run in a loop instead of a single batch fetch', 'every column selected instead of only the needed columns', 'rate limiting done with per-process in-memory counters', 'database rows returned directly to the api consumer', 'cache invalidation skipped after a data write', 'api input accepted without validation before processing'])
     review = m.review_backend_patterns_code(code)
     assert set(review.anti_patterns) == {'leaky_repository', 'per_process_rate_limit', 'unvalidated_input', 'mutating_cache_state', 'n_plus_one', 'select_star'}
+
+
+def test_backend_patterns_patterns_resource_endpoints_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_resource_endpoints_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_resource_endpoints_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_repository_layer_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_repository_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_repository_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_service_layer_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_service_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_service_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_middleware_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_middleware_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_middleware_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_query_optimization_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_query_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_query_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_caching_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_anti_n_plus_one_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_anti_n_plus_one_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_anti_n_plus_one_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_anti_select_star_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_anti_select_star_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_anti_select_star_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_anti_per_process_rate_limit_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_anti_per_process_rate_limit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_anti_per_process_rate_limit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_anti_leaky_repository_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_anti_leaky_repository_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_anti_leaky_repository_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_anti_mutating_cache_state_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_anti_mutating_cache_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_anti_mutating_cache_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_patterns_patterns_anti_unvalidated_input_decision():
+    import capri_runtime.backend_patterns_patterns as m
+    r1 = m.backend_patterns_patterns_anti_unvalidated_input_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_patterns_patterns_anti_unvalidated_input_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

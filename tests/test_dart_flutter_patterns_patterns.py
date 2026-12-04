@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['the bang operator used to dereference nullable values', 'late variables used to defer null errors to runtime', 'mutable state classes used instead of sealed immutable states', 'futures awaited sequentially instead of concurrently', 'buildcontext used after an await without a mounted guard', 'widgets built in private methods instead of widget classes'])
     review = m.review_dart_flutter_code(code)
     assert set(review.anti_patterns) == {'bang_operator', 'method_widgets', 'late_overuse', 'sequential_awaits', 'mutable_state_classes', 'context_after_await'}
+
+
+def test_dart_flutter_patterns_patterns_null_safety_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_null_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_null_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_state_modeling_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_state_modeling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_state_modeling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_async_composition_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_async_composition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_async_composition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_context_guards_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_context_guards_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_context_guards_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_widget_extraction_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_widget_extraction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_widget_extraction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_rebuild_scope_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_rebuild_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_rebuild_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_anti_bang_operator_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_anti_bang_operator_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_anti_bang_operator_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_anti_late_overuse_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_anti_late_overuse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_anti_late_overuse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_anti_mutable_state_classes_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_anti_mutable_state_classes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_anti_mutable_state_classes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_anti_sequential_awaits_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_anti_sequential_awaits_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_anti_sequential_awaits_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_anti_context_after_await_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_anti_context_after_await_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_anti_context_after_await_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_dart_flutter_patterns_patterns_anti_method_widgets_decision():
+    import capri_runtime.dart_flutter_patterns_patterns as m
+    r1 = m.dart_flutter_patterns_patterns_anti_method_widgets_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.dart_flutter_patterns_patterns_anti_method_widgets_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -29,7 +29,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ConventionalCommitReview", "review_conventional_commit_code",
     "format_review",
-]
+"conventional_commit_review_patterns_type_decision", "conventional_commit_review_patterns_scope_decision", "conventional_commit_review_patterns_subject_decision", "conventional_commit_review_patterns_body_decision", "conventional_commit_review_patterns_breaking_decision", "conventional_commit_review_patterns_issue_ref_decision", "conventional_commit_review_patterns_anti_missing_type_decision", "conventional_commit_review_patterns_anti_capitalized_subject_decision", "conventional_commit_review_patterns_anti_past_tense_subject_decision", "conventional_commit_review_patterns_anti_body_not_wrapped_decision", "conventional_commit_review_patterns_anti_missing_issue_ref_decision", "conventional_commit_review_patterns_anti_body_not_separated_decision", "conventional_commit_review_patterns_anti_missing_breaking_marker_decision", "conventional_commit_review_patterns_anti_message_too_long_decision", ]
 
 AREA_TYPE = "type"
 AREA_SCOPE = "scope"
@@ -143,6 +143,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def conventional_commit_review_patterns_type_decision(ok: bool) -> dict:
+    """Decide the type decision.
+
+    Grounded in the conventional_commit_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"type": bool, "reason": str}``.
+    """
+    if ok:
+        return {"type": True, "reason": "Use an allowed type (feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert)"}
+    return {"type": False, "reason": "the type idiom is not satisfied"}
+def conventional_commit_review_patterns_scope_decision(ok: bool) -> dict:
+    """Decide the scope decision.
+
+    Grounded in the conventional_commit_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope": True, "reason": "Add an optional scope in parentheses when useful"}
+    return {"scope": False, "reason": "the scope idiom is not satisfied"}
+def conventional_commit_review_patterns_subject_decision(ok: bool) -> dict:
+    """Decide the subject decision.
+
+    Grounded in the conventional_commit_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"subject": bool, "reason": str}``.
+    """
+    if ok:
+        return {"subject": True, "reason": "Write an imperative, lowercase, concise subject"}
+    return {"subject": False, "reason": "the subject idiom is not satisfied"}
+def conventional_commit_review_patterns_body_decision(ok: bool) -> dict:
+    """Decide the body decision.
+
+    Grounded in the conventional_commit_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"body": bool, "reason": str}``.
+    """
+    if ok:
+        return {"body": True, "reason": "Wrap the body at 72 chars and separate from the subject with a blank line"}
+    return {"body": False, "reason": "the body idiom is not satisfied"}
+def conventional_commit_review_patterns_breaking_decision(ok: bool) -> dict:
+    """Decide the breaking decision.
+
+    Grounded in the conventional_commit_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"breaking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"breaking": True, "reason": "Mark breaking changes with ! or a BREAKING CHANGE footer"}
+    return {"breaking": False, "reason": "the breaking idiom is not satisfied"}
+def conventional_commit_review_patterns_issue_ref_decision(ok: bool) -> dict:
+    """Decide the issue_ref decision.
+
+    Grounded in the conventional_commit_review_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"issue_ref": bool, "reason": str}``.
+    """
+    if ok:
+        return {"issue_ref": True, "reason": "Reference issues with #N or #NNN in the footer"}
+    return {"issue_ref": False, "reason": "the issue_ref idiom is not satisfied"}
+def conventional_commit_review_patterns_anti_missing_type_decision(clean: bool) -> dict:
+    """Decide the conventional_commit_review_patterns anti-missing_type decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: commit message missing a valid type"}
+    return {"clean": False, "reason": "anti-pattern present: commit message missing a valid type"}
+def conventional_commit_review_patterns_anti_capitalized_subject_decision(clean: bool) -> dict:
+    """Decide the conventional_commit_review_patterns anti-capitalized_subject decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: subject starts with a capital letter"}
+    return {"clean": False, "reason": "anti-pattern present: subject starts with a capital letter"}
+def conventional_commit_review_patterns_anti_past_tense_subject_decision(clean: bool) -> dict:
+    """Decide the conventional_commit_review_patterns anti-past_tense_subject decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: subject uses past tense"}
+    return {"clean": False, "reason": "anti-pattern present: subject uses past tense"}
+def conventional_commit_review_patterns_anti_body_not_wrapped_decision(clean: bool) -> dict:
+    """Decide the conventional_commit_review_patterns anti-body_not_wrapped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: body lines exceed the wrap width"}
+    return {"clean": False, "reason": "anti-pattern present: body lines exceed the wrap width"}
+def conventional_commit_review_patterns_anti_missing_issue_ref_decision(clean: bool) -> dict:
+    """Decide the conventional_commit_review_patterns anti-missing_issue_ref decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: issue reference missing where promised"}
+    return {"clean": False, "reason": "anti-pattern present: issue reference missing where promised"}
+def conventional_commit_review_patterns_anti_body_not_separated_decision(clean: bool) -> dict:
+    """Decide the conventional_commit_review_patterns anti-body_not_separated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: body not separated from the subject"}
+    return {"clean": False, "reason": "anti-pattern present: body not separated from the subject"}
+def conventional_commit_review_patterns_anti_missing_breaking_marker_decision(clean: bool) -> dict:
+    """Decide the conventional_commit_review_patterns anti-missing_breaking_marker decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: breaking change not marked"}
+    return {"clean": False, "reason": "anti-pattern present: breaking change not marked"}
+def conventional_commit_review_patterns_anti_message_too_long_decision(clean: bool) -> dict:
+    """Decide the conventional_commit_review_patterns anti-message_too_long decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: commit message too long"}
+    return {"clean": False, "reason": "anti-pattern present: commit message too long"}
 
 
 @dataclass(frozen=True)

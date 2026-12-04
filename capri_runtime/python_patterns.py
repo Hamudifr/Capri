@@ -39,7 +39,7 @@ __all__ = [
     "PythonReview",
     "review_python_code",
     "format_review",
-]
+"python_patterns_exceptions_decision", "python_patterns_resource_management_decision", "python_patterns_comprehensions_decision", "python_patterns_typing_decision", "python_patterns_data_classes_decision", "python_patterns_concurrency_decision", "python_patterns_package_organization_decision", "python_patterns_memory_decision", "python_patterns_readability_decision", "python_patterns_anti_mutable_default_arg_decision", "python_patterns_anti_type_check_with_type_decision", "python_patterns_anti_compare_none_with_eq_decision", "python_patterns_anti_star_import_decision", "python_patterns_anti_bare_except_decision", ]
 
 AREA_EXCEPTIONS = "exceptions"
 AREA_RESOURCES = "resource_management"
@@ -124,6 +124,194 @@ def detect_anti_pattern(code: str) -> List[str]:
         if signal in code:
             found.append(name)
     return found
+
+
+def python_patterns_exceptions_decision(ok: bool) -> dict:
+    """Decide the exceptions decision.
+
+    Grounded in the python_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"exceptions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"exceptions": True, "reason": "EAFP: Easier to Ask Forgiveness than Permission (catch specific exceptions, never bare except)"}
+    return {"exceptions": False, "reason": "the exceptions idiom is not satisfied"}
+def python_patterns_resource_management_decision(ok: bool) -> dict:
+    """Decide the resource_management decision.
+
+    Grounded in the python_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resource_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resource_management": True, "reason": "Context managers: use `with` for resource management"}
+    return {"resource_management": False, "reason": "the resource_management idiom is not satisfied"}
+def python_patterns_comprehensions_decision(ok: bool) -> dict:
+    """Decide the comprehensions decision.
+
+    Grounded in the python_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"comprehensions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"comprehensions": True, "reason": "List comprehensions for simple transforms; generators for lazy/large data"}
+    return {"comprehensions": False, "reason": "the comprehensions idiom is not satisfied"}
+def python_patterns_typing_decision(ok: bool) -> dict:
+    """Decide the typing decision.
+
+    Grounded in the python_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"typing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"typing": True, "reason": "Type hints: annotate function signatures with built-in/typing types"}
+    return {"typing": False, "reason": "the typing idiom is not satisfied"}
+def python_patterns_data_classes_decision(ok: bool) -> dict:
+    """Decide the data_classes decision.
+
+    Grounded in the python_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_classes": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_classes": True, "reason": "Dataclasses for data containers with auto-generated methods"}
+    return {"data_classes": False, "reason": "the data_classes idiom is not satisfied"}
+def python_patterns_concurrency_decision(ok: bool) -> dict:
+    """Decide the concurrency decision.
+
+    Grounded in the python_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"concurrency": bool, "reason": str}``.
+    """
+    if ok:
+        return {"concurrency": True, "reason": "Threads for I/O-bound, processes for CPU-bound, async/await for concurrent I/O"}
+    return {"concurrency": False, "reason": "the concurrency idiom is not satisfied"}
+def python_patterns_package_organization_decision(ok: bool) -> dict:
+    """Decide the package_organization decision.
+
+    Grounded in the python_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"package_organization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"package_organization": True, "reason": "Standard layout; import order stdlib/third-party/local; explicit __init__ exports"}
+    return {"package_organization": False, "reason": "the package_organization idiom is not satisfied"}
+def python_patterns_memory_decision(ok: bool) -> dict:
+    """Decide the memory decision.
+
+    Grounded in the python_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"memory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"memory": True, "reason": "__slots__ for memory efficiency; generators for large data; str.join over concatenation"}
+    return {"memory": False, "reason": "the memory idiom is not satisfied"}
+def python_patterns_readability_decision(ok: bool) -> dict:
+    """Decide the readability decision.
+
+    Grounded in the python_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"readability": bool, "reason": str}``.
+    """
+    if ok:
+        return {"readability": True, "reason": "Readability counts; explicit over implicit; f-strings and pathlib.Path"}
+    return {"readability": False, "reason": "the readability idiom is not satisfied"}
+def python_patterns_anti_mutable_default_arg_decision(clean: bool) -> dict:
+    """Decide the python_patterns anti-mutable_default_arg decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: =[]"}
+    return {"clean": False, "reason": "anti-pattern present: =[]"}
+def python_patterns_anti_type_check_with_type_decision(clean: bool) -> dict:
+    """Decide the python_patterns anti-type_check_with_type decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: type("}
+    return {"clean": False, "reason": "anti-pattern present: type("}
+def python_patterns_anti_compare_none_with_eq_decision(clean: bool) -> dict:
+    """Decide the python_patterns anti-compare_none_with_eq decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: == None"}
+    return {"clean": False, "reason": "anti-pattern present: == None"}
+def python_patterns_anti_star_import_decision(clean: bool) -> dict:
+    """Decide the python_patterns anti-star_import decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: import *"}
+    return {"clean": False, "reason": "anti-pattern present: import *"}
+def python_patterns_anti_bare_except_decision(clean: bool) -> dict:
+    """Decide the python_patterns anti-bare_except decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: except:"}
+    return {"clean": False, "reason": "anti-pattern present: except:"}
 
 
 @dataclass(frozen=True)

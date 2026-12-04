@@ -96,3 +96,107 @@ def test_format_review_renders_fields():
     assert "# Living Docs Governance Review" in text
     assert f"area: {AREA_CONSTITUTION}" in text
     assert "idiom:" in text
+
+
+def test_living_docs_governance_patterns_inventory_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_inventory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_inventory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_constitution_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_constitution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_constitution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_map_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_status_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_status_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_status_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_history_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_history_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_history_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_harness_wiring_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_harness_wiring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_harness_wiring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_anti_no_inventory_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_anti_no_inventory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_anti_no_inventory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_anti_role_duplication_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_anti_role_duplication_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_anti_role_duplication_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_anti_no_harness_wiring_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_anti_no_harness_wiring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_anti_no_harness_wiring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_anti_doc_as_truth_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_anti_doc_as_truth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_anti_doc_as_truth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_anti_wrong_role_update_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_anti_wrong_role_update_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_anti_wrong_role_update_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_anti_secret_in_docs_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_anti_secret_in_docs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_anti_secret_in_docs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_living_docs_governance_patterns_anti_parallel_system_decision():
+    import capri_runtime.living_docs_governance_patterns as m
+    r1 = m.living_docs_governance_patterns_anti_parallel_system_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.living_docs_governance_patterns_anti_parallel_system_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

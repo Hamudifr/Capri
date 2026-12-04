@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BrandDiscoveryReview", "review_brand_discovery_code", "format_review",
-]
+"brand_discovery_patterns_purpose_why_decision", "brand_discovery_patterns_positioning_decision", "brand_discovery_patterns_audience_niche_decision", "brand_discovery_patterns_personality_archetype_decision", "brand_discovery_patterns_voice_tone_decision", "brand_discovery_patterns_narrative_story_decision", "brand_discovery_patterns_founder_tension_decision", "brand_discovery_patterns_master_synthesis_decision", "brand_discovery_patterns_anti_question_list_decision", "brand_discovery_patterns_anti_silent_topic_switch_decision", "brand_discovery_patterns_anti_no_laddering_decision", "brand_discovery_patterns_anti_no_five_whys_decision", "brand_discovery_patterns_anti_thin_answer_accepted_decision", "brand_discovery_patterns_anti_no_checkpoint_decision", "brand_discovery_patterns_anti_synthesis_skipped_decision", ]
 
 AREA_PURPOSE = "purpose_why"
 AREA_POSITIONING = "positioning"
@@ -154,6 +154,204 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def brand_discovery_patterns_purpose_why_decision(ok: bool) -> dict:
+    """Decide the purpose_why decision.
+
+    Grounded in the brand_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"purpose_why": bool, "reason": str}``.
+    """
+    if ok:
+        return {"purpose_why": True, "reason": "Elicit purpose with laddering until a core value surfaces"}
+    return {"purpose_why": False, "reason": "the purpose_why idiom is not satisfied"}
+def brand_discovery_patterns_positioning_decision(ok: bool) -> dict:
+    """Decide the positioning decision.
+
+    Grounded in the brand_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"positioning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"positioning": True, "reason": "Capture the positioning claim and test it against the brief"}
+    return {"positioning": False, "reason": "the positioning idiom is not satisfied"}
+def brand_discovery_patterns_audience_niche_decision(ok: bool) -> dict:
+    """Decide the audience_niche decision.
+
+    Grounded in the brand_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"audience_niche": bool, "reason": str}``.
+    """
+    if ok:
+        return {"audience_niche": True, "reason": "Define the audience niche before generalizing"}
+    return {"audience_niche": False, "reason": "the audience_niche idiom is not satisfied"}
+def brand_discovery_patterns_personality_archetype_decision(ok: bool) -> dict:
+    """Decide the personality_archetype decision.
+
+    Grounded in the brand_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"personality_archetype": bool, "reason": str}``.
+    """
+    if ok:
+        return {"personality_archetype": True, "reason": "Capture personality through archetype dimensions"}
+    return {"personality_archetype": False, "reason": "the personality_archetype idiom is not satisfied"}
+def brand_discovery_patterns_voice_tone_decision(ok: bool) -> dict:
+    """Decide the voice_tone decision.
+
+    Grounded in the brand_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"voice_tone": bool, "reason": str}``.
+    """
+    if ok:
+        return {"voice_tone": True, "reason": "Record voice and tone as operational guidelines"}
+    return {"voice_tone": False, "reason": "the voice_tone idiom is not satisfied"}
+def brand_discovery_patterns_narrative_story_decision(ok: bool) -> dict:
+    """Decide the narrative_story decision.
+
+    Grounded in the brand_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"narrative_story": bool, "reason": str}``.
+    """
+    if ok:
+        return {"narrative_story": True, "reason": "Capture the narrative arc with concrete story beats"}
+    return {"narrative_story": False, "reason": "the narrative_story idiom is not satisfied"}
+def brand_discovery_patterns_founder_tension_decision(ok: bool) -> dict:
+    """Decide the founder_tension decision.
+
+    Grounded in the brand_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"founder_tension": bool, "reason": str}``.
+    """
+    if ok:
+        return {"founder_tension": True, "reason": "Surface founder tension explicitly, not implicitly"}
+    return {"founder_tension": False, "reason": "the founder_tension idiom is not satisfied"}
+def brand_discovery_patterns_master_synthesis_decision(ok: bool) -> dict:
+    """Decide the master_synthesis decision.
+
+    Grounded in the brand_discovery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"master_synthesis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"master_synthesis": True, "reason": "Synthesize all modules into the master brandbook"}
+    return {"master_synthesis": False, "reason": "the master_synthesis idiom is not satisfied"}
+def brand_discovery_patterns_anti_question_list_decision(clean: bool) -> dict:
+    """Decide the brand_discovery_patterns anti-question_list decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Presenting a list of questions instead of one question at a time"}
+    return {"clean": False, "reason": "anti-pattern present: Presenting a list of questions instead of one question at a time"}
+def brand_discovery_patterns_anti_silent_topic_switch_decision(clean: bool) -> dict:
+    """Decide the brand_discovery_patterns anti-silent_topic_switch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Switching topics without closing or summarizing the current thread"}
+    return {"clean": False, "reason": "anti-pattern present: Switching topics without closing or summarizing the current thread"}
+def brand_discovery_patterns_anti_no_laddering_decision(clean: bool) -> dict:
+    """Decide the brand_discovery_patterns anti-no_laddering decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping laddering so no core value surfaces"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping laddering so no core value surfaces"}
+def brand_discovery_patterns_anti_no_five_whys_decision(clean: bool) -> dict:
+    """Decide the brand_discovery_patterns anti-no_five_whys decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the 5 Whys so beliefs stop at surface declarations"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the 5 Whys so beliefs stop at surface declarations"}
+def brand_discovery_patterns_anti_thin_answer_accepted_decision(clean: bool) -> dict:
+    """Decide the brand_discovery_patterns anti-thin_answer_accepted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accepting vague or jargon-heavy answers without a concrete probe"}
+    return {"clean": False, "reason": "anti-pattern present: Accepting vague or jargon-heavy answers without a concrete probe"}
+def brand_discovery_patterns_anti_no_checkpoint_decision(clean: bool) -> dict:
+    """Decide the brand_discovery_patterns anti-no_checkpoint decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Not writing the state checkpoint so the interview cannot resume"}
+    return {"clean": False, "reason": "anti-pattern present: Not writing the state checkpoint so the interview cannot resume"}
+def brand_discovery_patterns_anti_synthesis_skipped_decision(clean: bool) -> dict:
+    """Decide the brand_discovery_patterns anti-synthesis_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the module synthesis and master brandbook"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the module synthesis and master brandbook"}
 
 
 @dataclass(frozen=True)

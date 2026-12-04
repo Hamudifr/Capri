@@ -180,3 +180,99 @@ class TestFormatReview:
         text = format_review(review)
         assert "anti-patterns: none" in text
         assert "route rules" in text
+
+
+def test_nuxt4_patterns_hydration_safety_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_hydration_safety_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_hydration_safety_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_data_fetching_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_data_fetching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_data_fetching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_route_rules_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_route_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_route_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_lazy_loading_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_lazy_loading_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_lazy_loading_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_review_checklist_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_review_checklist_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_review_checklist_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_anti_non_deterministic_ssr_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_anti_non_deterministic_ssr_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_anti_non_deterministic_ssr_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_anti_browser_api_in_ssr_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_anti_browser_api_in_ssr_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_anti_browser_api_in_ssr_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_anti_fullpath_drives_ssr_markup_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_anti_fullpath_drives_ssr_markup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_anti_fullpath_drives_ssr_markup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_anti_ssr_false_default_fix_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_anti_ssr_false_default_fix_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_anti_ssr_false_default_fix_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_anti_top_level_fetch_instead_of_usefetch_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_anti_top_level_fetch_instead_of_usefetch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_anti_top_level_fetch_instead_of_usefetch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_anti_missing_stable_key_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_anti_missing_stable_key_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_anti_missing_stable_key_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nuxt4_patterns_anti_side_effects_in_handler_decision():
+    import capri_runtime.nuxt4_patterns as m
+    r1 = m.nuxt4_patterns_anti_side_effects_in_handler_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nuxt4_patterns_anti_side_effects_in_handler_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

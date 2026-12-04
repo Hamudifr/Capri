@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic placed inside controllers instead of providers', 'inputs accepted without dto validation or validation pipes', 'routes accessible without guard protection', 'providers instantiated directly instead of through DI', 'logging and transformation not handled through interceptors', 'modules organized without proper feature scoping or imports'])
     review = m.review_nestjs_patterns_code(code)
     assert set(review.anti_patterns) == {'direct_provider_access', 'missing_interceptors', 'no_guards', 'module_bloat', 'fat_controllers', 'no_dto_validation'}
+
+
+def test_nestjs_patterns_patterns_modules_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_modules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_modules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_controllers_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_controllers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_controllers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_providers_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_providers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_providers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_dto_validation_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_dto_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_dto_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_guards_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_guards_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_guards_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_interceptors_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_interceptors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_interceptors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_anti_fat_controllers_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_anti_fat_controllers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_anti_fat_controllers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_anti_no_dto_validation_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_anti_no_dto_validation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_anti_no_dto_validation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_anti_no_guards_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_anti_no_guards_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_anti_no_guards_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_anti_direct_provider_access_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_anti_direct_provider_access_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_anti_direct_provider_access_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_anti_missing_interceptors_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_anti_missing_interceptors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_anti_missing_interceptors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nestjs_patterns_patterns_anti_module_bloat_decision():
+    import capri_runtime.nestjs_patterns_patterns as m
+    r1 = m.nestjs_patterns_patterns_anti_module_bloat_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nestjs_patterns_patterns_anti_module_bloat_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

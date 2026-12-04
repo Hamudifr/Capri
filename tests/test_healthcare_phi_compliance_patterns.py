@@ -83,3 +83,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_healthcare_phi_compliance_patterns_data_classification_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_data_classification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_data_classification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_access_control_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_access_control_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_access_control_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_audit_trail_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_audit_trail_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_audit_trail_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_leak_vectors_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_leak_vectors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_leak_vectors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_schema_tagging_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_schema_tagging_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_schema_tagging_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_deployment_checklist_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_deployment_checklist_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_deployment_checklist_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_anti_phi_in_logs_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_anti_phi_in_logs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_anti_phi_in_logs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_anti_phi_in_urls_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_anti_phi_in_urls_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_anti_phi_in_urls_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_anti_phi_in_browser_storage_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_anti_phi_in_browser_storage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_anti_phi_in_browser_storage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_anti_service_role_in_client_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_anti_service_role_in_client_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_anti_service_role_in_client_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_anti_missing_rls_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_anti_missing_rls_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_anti_missing_rls_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_anti_missing_audit_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_anti_missing_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_anti_missing_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_healthcare_phi_compliance_patterns_anti_unsanitized_errors_decision():
+    import capri_runtime.healthcare_phi_compliance_patterns as m
+    r1 = m.healthcare_phi_compliance_patterns_anti_unsanitized_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.healthcare_phi_compliance_patterns_anti_unsanitized_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

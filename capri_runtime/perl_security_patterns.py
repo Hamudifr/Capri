@@ -15,7 +15,7 @@ __all__ = [
     "AREA_PROCESS", "AREA_SQL",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PerlSecurityReview", "review_perl_security_code", "format_review",
-]
+"perl_security_patterns_taint_mode_decision", "perl_security_patterns_input_validation_decision", "perl_security_patterns_safe_regex_decision", "perl_security_patterns_safe_file_ops_decision", "perl_security_patterns_safe_process_exec_decision", "perl_security_patterns_safe_sql_output_decision", "perl_security_patterns_anti_permissive_untaint_decision", "perl_security_patterns_anti_blocklist_validation_decision", "perl_security_patterns_anti_regex_backtracking_decision", "perl_security_patterns_anti_shell_interpolation_decision", "perl_security_patterns_anti_string_interpolated_sql_decision", "perl_security_patterns_anti_unescaped_output_decision", ]
 
 AREA_TAINT = "taint_mode"
 AREA_VALIDATION = "input_validation"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def perl_security_patterns_taint_mode_decision(ok: bool) -> dict:
+    """Decide the taint_mode decision.
+
+    Grounded in the perl_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"taint_mode": bool, "reason": str}``.
+    """
+    if ok:
+        return {"taint_mode": True, "reason": "Run with -T and untaint every external value with a specific pattern"}
+    return {"taint_mode": False, "reason": "the taint_mode idiom is not satisfied"}
+def perl_security_patterns_input_validation_decision(ok: bool) -> dict:
+    """Decide the input_validation decision.
+
+    Grounded in the perl_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"input_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"input_validation": True, "reason": "Validate with allowlists and length limits, never blocklists"}
+    return {"input_validation": False, "reason": "the input_validation idiom is not satisfied"}
+def perl_security_patterns_safe_regex_decision(ok: bool) -> dict:
+    """Decide the safe_regex decision.
+
+    Grounded in the perl_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"safe_regex": bool, "reason": str}``.
+    """
+    if ok:
+        return {"safe_regex": True, "reason": "Keep regexes bounded against ReDoS with timeouts on untrusted patterns"}
+    return {"safe_regex": False, "reason": "the safe_regex idiom is not satisfied"}
+def perl_security_patterns_safe_file_ops_decision(ok: bool) -> dict:
+    """Decide the safe_file_ops decision.
+
+    Grounded in the perl_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"safe_file_ops": bool, "reason": str}``.
+    """
+    if ok:
+        return {"safe_file_ops": True, "reason": "Open with three-argument form and validate paths stay within the allowed directory"}
+    return {"safe_file_ops": False, "reason": "the safe_file_ops idiom is not satisfied"}
+def perl_security_patterns_safe_process_exec_decision(ok: bool) -> dict:
+    """Decide the safe_process_exec decision.
+
+    Grounded in the perl_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"safe_process_exec": bool, "reason": str}``.
+    """
+    if ok:
+        return {"safe_process_exec": True, "reason": "Execute processes with list form, never shell interpolation"}
+    return {"safe_process_exec": False, "reason": "the safe_process_exec idiom is not satisfied"}
+def perl_security_patterns_safe_sql_output_decision(ok: bool) -> dict:
+    """Decide the safe_sql_output decision.
+
+    Grounded in the perl_security_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"safe_sql_output": bool, "reason": str}``.
+    """
+    if ok:
+        return {"safe_sql_output": True, "reason": "Use DBI placeholders and encode output for its context"}
+    return {"safe_sql_output": False, "reason": "the safe_sql_output idiom is not satisfied"}
+def perl_security_patterns_anti_permissive_untaint_decision(clean: bool) -> dict:
+    """Decide the perl_security_patterns anti-permissive_untaint decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: External input is untainted with an overly permissive pattern"}
+    return {"clean": False, "reason": "anti-pattern present: External input is untainted with an overly permissive pattern"}
+def perl_security_patterns_anti_blocklist_validation_decision(clean: bool) -> dict:
+    """Decide the perl_security_patterns anti-blocklist_validation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Input validation uses a blocklist instead of an allowlist"}
+    return {"clean": False, "reason": "anti-pattern present: Input validation uses a blocklist instead of an allowlist"}
+def perl_security_patterns_anti_regex_backtracking_decision(clean: bool) -> dict:
+    """Decide the perl_security_patterns anti-regex_backtracking decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A regex is vulnerable to ReDoS backtracking"}
+    return {"clean": False, "reason": "anti-pattern present: A regex is vulnerable to ReDoS backtracking"}
+def perl_security_patterns_anti_shell_interpolation_decision(clean: bool) -> dict:
+    """Decide the perl_security_patterns anti-shell_interpolation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Process execution uses shell interpolation instead of list form"}
+    return {"clean": False, "reason": "anti-pattern present: Process execution uses shell interpolation instead of list form"}
+def perl_security_patterns_anti_string_interpolated_sql_decision(clean: bool) -> dict:
+    """Decide the perl_security_patterns anti-string_interpolated_sql decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: SQL is built with string interpolation instead of placeholders"}
+    return {"clean": False, "reason": "anti-pattern present: SQL is built with string interpolation instead of placeholders"}
+def perl_security_patterns_anti_unescaped_output_decision(clean: bool) -> dict:
+    """Decide the perl_security_patterns anti-unescaped_output decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Output is emitted without encoding for its context"}
+    return {"clean": False, "reason": "anti-pattern present: Output is emitted without encoding for its context"}
 
 
 @dataclass(frozen=True)

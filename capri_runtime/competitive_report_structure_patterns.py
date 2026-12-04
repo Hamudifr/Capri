@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CompetitiveReportStructureReview", "review_competitive_report_structure_code", "format_review",
-]
+"competitive_report_structure_patterns_executive_summary_decision", "competitive_report_structure_patterns_landscape_map_decision", "competitive_report_structure_patterns_competitor_tiers_decision", "competitive_report_structure_patterns_benchmarking_matrix_decision", "competitive_report_structure_patterns_whitespace_threats_decision", "competitive_report_structure_patterns_methodology_appendix_decision", "competitive_report_structure_patterns_anti_no_executive_summary_decision", "competitive_report_structure_patterns_anti_blended_total_column_decision", "competitive_report_structure_patterns_anti_single_map_missing_decision", "competitive_report_structure_patterns_anti_balance_unchecked_decision", "competitive_report_structure_patterns_anti_whitespace_asserted_decision", "competitive_report_structure_patterns_anti_no_methodology_decision", ]
 
 AREA_SUMMARY = "executive_summary"
 AREA_MAP = "landscape_map"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def competitive_report_structure_patterns_executive_summary_decision(ok: bool) -> dict:
+    """Decide the executive_summary decision.
+
+    Grounded in the competitive_report_structure_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"executive_summary": bool, "reason": str}``.
+    """
+    if ok:
+        return {"executive_summary": True, "reason": "Write the executive summary decision-first, not as methodology"}
+    return {"executive_summary": False, "reason": "the executive_summary idiom is not satisfied"}
+def competitive_report_structure_patterns_landscape_map_decision(ok: bool) -> dict:
+    """Decide the landscape_map decision.
+
+    Grounded in the competitive_report_structure_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"landscape_map": bool, "reason": str}``.
+    """
+    if ok:
+        return {"landscape_map": True, "reason": "Lead with the multi-axis maps that carry the argument"}
+    return {"landscape_map": False, "reason": "the landscape_map idiom is not satisfied"}
+def competitive_report_structure_patterns_competitor_tiers_decision(ok: bool) -> dict:
+    """Decide the competitor_tiers decision.
+
+    Grounded in the competitive_report_structure_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"competitor_tiers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"competitor_tiers": True, "reason": "Organize tiers with a short paragraph explaining relevance"}
+    return {"competitor_tiers": False, "reason": "the competitor_tiers idiom is not satisfied"}
+def competitive_report_structure_patterns_benchmarking_matrix_decision(ok: bool) -> dict:
+    """Decide the benchmarking_matrix decision.
+
+    Grounded in the competitive_report_structure_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"benchmarking_matrix": bool, "reason": str}``.
+    """
+    if ok:
+        return {"benchmarking_matrix": True, "reason": "Present dimensions separately with a heatmap, never a blended total"}
+    return {"benchmarking_matrix": False, "reason": "the benchmarking_matrix idiom is not satisfied"}
+def competitive_report_structure_patterns_whitespace_threats_decision(ok: bool) -> dict:
+    """Decide the whitespace_threats decision.
+
+    Grounded in the competitive_report_structure_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"whitespace_threats": bool, "reason": str}``.
+    """
+    if ok:
+        return {"whitespace_threats": True, "reason": "Argue white-space from the maps and matrix, and be honest about threats"}
+    return {"whitespace_threats": False, "reason": "the whitespace_threats idiom is not satisfied"}
+def competitive_report_structure_patterns_methodology_appendix_decision(ok: bool) -> dict:
+    """Decide the methodology_appendix decision.
+
+    Grounded in the competitive_report_structure_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"methodology_appendix": bool, "reason": str}``.
+    """
+    if ok:
+        return {"methodology_appendix": True, "reason": "Carry sources, rubrics, and verification notes in the appendix"}
+    return {"methodology_appendix": False, "reason": "the methodology_appendix idiom is not satisfied"}
+def competitive_report_structure_patterns_anti_no_executive_summary_decision(clean: bool) -> dict:
+    """Decide the competitive_report_structure_patterns anti-no_executive_summary decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting the decision-first executive summary"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting the decision-first executive summary"}
+def competitive_report_structure_patterns_anti_blended_total_column_decision(clean: bool) -> dict:
+    """Decide the competitive_report_structure_patterns anti-blended_total_column decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Adding a blended total column instead of separate dimensions"}
+    return {"clean": False, "reason": "anti-pattern present: Adding a blended total column instead of separate dimensions"}
+def competitive_report_structure_patterns_anti_single_map_missing_decision(clean: bool) -> dict:
+    """Decide the competitive_report_structure_patterns anti-single_map_missing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting the multi-axis landscape map"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting the multi-axis landscape map"}
+def competitive_report_structure_patterns_anti_balance_unchecked_decision(clean: bool) -> dict:
+    """Decide the competitive_report_structure_patterns anti-balance_unchecked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Issuing recommendations without checking the brand balance"}
+    return {"clean": False, "reason": "anti-pattern present: Issuing recommendations without checking the brand balance"}
+def competitive_report_structure_patterns_anti_whitespace_asserted_decision(clean: bool) -> dict:
+    """Decide the competitive_report_structure_patterns anti-whitespace_asserted decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Asserting white-space without arguing it from maps and matrix"}
+    return {"clean": False, "reason": "anti-pattern present: Asserting white-space without arguing it from maps and matrix"}
+def competitive_report_structure_patterns_anti_no_methodology_decision(clean: bool) -> dict:
+    """Decide the competitive_report_structure_patterns anti-no_methodology decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Omitting the methodology appendix that makes the report auditable"}
+    return {"clean": False, "reason": "anti-pattern present: Omitting the methodology appendix that makes the report auditable"}
 
 
 @dataclass(frozen=True)

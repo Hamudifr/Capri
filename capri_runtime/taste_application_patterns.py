@@ -17,7 +17,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TasteApplicationReview", "review_taste_application_code",
     "format_review",
-]
+"taste_application_patterns_execution_contract_decision", "taste_application_patterns_division_of_labour_decision", "taste_application_patterns_takes_not_shots_decision", "taste_application_patterns_cutting_rules_decision", "taste_application_patterns_grading_rules_decision", "taste_application_patterns_verify_believe_decision", "taste_application_patterns_anti_one_gen_per_shot_decision", "taste_application_patterns_anti_colour_in_prompt_decision", "taste_application_patterns_anti_stream_copy_cuts_decision", "taste_application_patterns_anti_contiguous_base_cuts_decision", "taste_application_patterns_anti_compose_overlay_trust_decision", "taste_application_patterns_anti_mae_alone_decision", ]
 
 AREA_CONTRACT = "execution_contract"
 AREA_LABOUR = "division_of_labour"
@@ -125,6 +125,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def taste_application_patterns_execution_contract_decision(ok: bool) -> dict:
+    """Decide the execution_contract decision.
+
+    Grounded in the taste_application_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"execution_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"execution_contract": True, "reason": "Default to dry-run and treat duration as a best-effort cadence target"}
+    return {"execution_contract": False, "reason": "the execution_contract idiom is not satisfied"}
+def taste_application_patterns_division_of_labour_decision(ok: bool) -> dict:
+    """Decide the division_of_labour decision.
+
+    Grounded in the taste_application_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"division_of_labour": bool, "reason": str}``.
+    """
+    if ok:
+        return {"division_of_labour": True, "reason": "Let the model supply content and motion while the pack supplies colour and rhythm"}
+    return {"division_of_labour": False, "reason": "the division_of_labour idiom is not satisfied"}
+def taste_application_patterns_takes_not_shots_decision(ok: bool) -> dict:
+    """Decide the takes_not_shots decision.
+
+    Grounded in the taste_application_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"takes_not_shots": bool, "reason": str}``.
+    """
+    if ok:
+        return {"takes_not_shots": True, "reason": "Generate takes, not shots, and cut inside the longer generation"}
+    return {"takes_not_shots": False, "reason": "the takes_not_shots idiom is not satisfied"}
+def taste_application_patterns_cutting_rules_decision(ok: bool) -> dict:
+    """Decide the cutting_rules decision.
+
+    Grounded in the taste_application_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cutting_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cutting_rules": True, "reason": "Re-encode cuts, use real shot boundaries, and sample the reference's distribution"}
+    return {"cutting_rules": False, "reason": "the cutting_rules idiom is not satisfied"}
+def taste_application_patterns_grading_rules_decision(ok: bool) -> dict:
+    """Decide the grading_rules decision.
+
+    Grounded in the taste_application_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"grading_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"grading_rules": True, "reason": "Measure directly, anchor when histograms differ, and grade in small batches"}
+    return {"grading_rules": False, "reason": "the grading_rules idiom is not satisfied"}
+def taste_application_patterns_verify_believe_decision(ok: bool) -> dict:
+    """Decide the verify_believe decision.
+
+    Grounded in the taste_application_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verify_believe": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verify_believe": True, "reason": "Verify distribution shape before believing any stage's claim"}
+    return {"verify_believe": False, "reason": "the verify_believe idiom is not satisfied"}
+def taste_application_patterns_anti_one_gen_per_shot_decision(clean: bool) -> dict:
+    """Decide the taste_application_patterns anti-one_gen_per_shot decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: One generation is made per shot instead of rolling longer takes"}
+    return {"clean": False, "reason": "anti-pattern present: One generation is made per shot instead of rolling longer takes"}
+def taste_application_patterns_anti_colour_in_prompt_decision(clean: bool) -> dict:
+    """Decide the taste_application_patterns anti-colour_in_prompt decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Colour language is put in the generation prompt instead of rendering neutral"}
+    return {"clean": False, "reason": "anti-pattern present: Colour language is put in the generation prompt instead of rendering neutral"}
+def taste_application_patterns_anti_stream_copy_cuts_decision(clean: bool) -> dict:
+    """Decide the taste_application_patterns anti-stream_copy_cuts decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Cuts are stream-copied instead of re-encoded, destroying sub-second rhythm"}
+    return {"clean": False, "reason": "anti-pattern present: Cuts are stream-copied instead of re-encoded, destroying sub-second rhythm"}
+def taste_application_patterns_anti_contiguous_base_cuts_decision(clean: bool) -> dict:
+    """Decide the taste_application_patterns anti-contiguous_base_cuts decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A base video is sliced into contiguous pieces, reassembling the original"}
+    return {"clean": False, "reason": "anti-pattern present: A base video is sliced into contiguous pieces, reassembling the original"}
+def taste_application_patterns_anti_compose_overlay_trust_decision(clean: bool) -> dict:
+    """Decide the taste_application_patterns anti-compose_overlay_trust decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The compose endpoint is trusted to overlay a second track"}
+    return {"clean": False, "reason": "anti-pattern present: The compose endpoint is trusted to overlay a second track"}
+def taste_application_patterns_anti_mae_alone_decision(clean: bool) -> dict:
+    """Decide the taste_application_patterns anti-mae_alone decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Results are shipped on MAE alone without the background-share check"}
+    return {"clean": False, "reason": "anti-pattern present: Results are shipped on MAE alone without the background-share check"}
 
 
 @dataclass(frozen=True)

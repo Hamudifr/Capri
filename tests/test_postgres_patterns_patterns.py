@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['foreign key columns without an index', 'pagination using offset for large result sets', 'money stored as float instead of numeric', 'row level security disabled or bypassed on sensitive tables', 'connection pool sized without limits for available memory', 'schema changes applied without versioned migration files'])
     review = m.review_postgres_patterns_code(code)
     assert set(review.anti_patterns) == {'wrong_data_type', 'missing_index', 'pool_overload', 'unversioned_migration', 'rls_bypass', 'offset_pagination'}
+
+
+def test_postgres_patterns_patterns_indexing_strategy_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_indexing_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_indexing_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_query_optimization_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_query_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_query_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_schema_design_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_schema_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_schema_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_row_security_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_row_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_row_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_connection_pooling_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_connection_pooling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_connection_pooling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_migration_config_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_migration_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_migration_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_anti_missing_index_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_anti_missing_index_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_anti_missing_index_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_anti_offset_pagination_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_anti_offset_pagination_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_anti_offset_pagination_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_anti_wrong_data_type_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_anti_wrong_data_type_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_anti_wrong_data_type_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_anti_rls_bypass_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_anti_rls_bypass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_anti_rls_bypass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_anti_pool_overload_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_anti_pool_overload_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_anti_pool_overload_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_postgres_patterns_patterns_anti_unversioned_migration_decision():
+    import capri_runtime.postgres_patterns_patterns as m
+    r1 = m.postgres_patterns_patterns_anti_unversioned_migration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.postgres_patterns_patterns_anti_unversioned_migration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

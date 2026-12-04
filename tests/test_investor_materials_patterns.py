@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_investor_materials_patterns_facts_inventory_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_facts_inventory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_facts_inventory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_assumptions_check_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_assumptions_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_assumptions_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_asset_selection_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_asset_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_asset_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_drafting_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_drafting_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_drafting_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_cross_check_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_cross_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_cross_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_delivery_gate_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_delivery_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_delivery_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_anti_unverifiable_claims_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_anti_unverifiable_claims_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_anti_unverifiable_claims_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_anti_fuzzy_sizing_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_anti_fuzzy_sizing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_anti_fuzzy_sizing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_anti_inconsistent_roles_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_anti_inconsistent_roles_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_anti_inconsistent_roles_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_anti_revenue_math_broken_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_anti_revenue_math_broken_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_anti_revenue_math_broken_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_anti_inflated_certainty_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_anti_inflated_certainty_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_anti_inflated_certainty_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_investor_materials_patterns_anti_source_of_truth_missing_decision():
+    import capri_runtime.investor_materials_patterns as m
+    r1 = m.investor_materials_patterns_anti_source_of_truth_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.investor_materials_patterns_anti_source_of_truth_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

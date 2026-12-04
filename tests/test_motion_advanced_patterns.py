@@ -89,3 +89,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_motion_advanced_patterns_drag_and_drop_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_drag_and_drop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_drag_and_drop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_gestures_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_gestures_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_gestures_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_text_animations_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_text_animations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_text_animations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_svg_animation_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_svg_animation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_svg_animation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_custom_hooks_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_custom_hooks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_custom_hooks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_use_animate_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_use_animate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_use_animate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_anti_drag_not_touch_tested_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_anti_drag_not_touch_tested_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_anti_drag_not_touch_tested_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_anti_infinite_not_paused_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_anti_infinite_not_paused_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_anti_infinite_not_paused_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_anti_inferred_swipe_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_anti_inferred_swipe_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_anti_inferred_swipe_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_anti_scope_ref_not_attached_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_anti_scope_ref_not_attached_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_anti_scope_ref_not_attached_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_anti_motion_value_recreated_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_anti_motion_value_recreated_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_anti_motion_value_recreated_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_anti_no_hook_cleanup_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_anti_no_hook_cleanup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_anti_no_hook_cleanup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_advanced_patterns_anti_unequal_path_commands_decision():
+    import capri_runtime.motion_advanced_patterns as m
+    r1 = m.motion_advanced_patterns_anti_unequal_path_commands_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_advanced_patterns_anti_unequal_path_commands_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -118,3 +118,123 @@ def test_format_review_with_anti_patterns():
     review = review_platform_factory_code("secret in input and hand edit the lock")
     text = format_review(review)
     assert "secrets_in_inputs" in text
+
+
+def test_platform_factory_patterns_workflow_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_freeze_gate_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_freeze_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_freeze_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_verify_gate_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_verify_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_verify_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_security_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_security_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_security_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_hooks_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_hooks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_hooks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_authorization_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_authorization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_authorization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_anti_build_before_freeze_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_anti_build_before_freeze_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_anti_build_before_freeze_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_anti_skip_verify_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_anti_skip_verify_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_anti_skip_verify_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_anti_unreviewed_plugins_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_anti_unreviewed_plugins_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_anti_unreviewed_plugins_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_anti_ambiguity_bypass_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_anti_ambiguity_bypass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_anti_ambiguity_bypass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_anti_secrets_in_inputs_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_anti_secrets_in_inputs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_anti_secrets_in_inputs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_anti_unreviewed_hook_config_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_anti_unreviewed_hook_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_anti_unreviewed_hook_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_anti_hand_edited_lock_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_anti_hand_edited_lock_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_anti_hand_edited_lock_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_anti_unauthorized_launch_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_anti_unauthorized_launch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_anti_unauthorized_launch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_platform_factory_patterns_anti_no_dry_run_decision():
+    import capri_runtime.platform_factory_patterns as m
+    r1 = m.platform_factory_patterns_anti_no_dry_run_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.platform_factory_patterns_anti_no_dry_run_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

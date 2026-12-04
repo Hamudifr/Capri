@@ -54,46 +54,46 @@ def test_detect_anti_pattern_clean():
 # --- distillations ----------------------------------------------------
 
 def test_memory_operation_remember():
-    assert m.memory_operation_decision("store this content") == "remember"
+    assert m.memory_operation_decision("store this content")["memory_operation"] == "remember"
 
 
 def test_memory_operation_cognify():
-    assert m.memory_operation_decision("ingest into the graph") == "cognify"
+    assert m.memory_operation_decision("ingest into the graph")["memory_operation"] == "cognify"
 
 
 def test_memory_operation_recall():
-    assert m.memory_operation_decision("search the memory") == "recall"
+    assert m.memory_operation_decision("search the memory")["memory_operation"] == "recall"
 
 
 def test_memory_operation_distill():
-    assert m.memory_operation_decision("curate session lessons") == "distill"
+    assert m.memory_operation_decision("curate session lessons")["memory_operation"] == "distill"
 
 
 def test_ingestion_path_text():
-    assert m.ingestion_path_decision("a document") == "text"
+    assert m.ingestion_path_decision("a document")["ingestion_path"] == "text"
 
 
 def test_ingestion_path_code():
-    assert m.ingestion_path_decision("source code repository") == "code"
+    assert m.ingestion_path_decision("source code repository")["ingestion_path"] == "code"
 
 
 def test_ingestion_path_session():
-    assert m.ingestion_path_decision("a conversation") == "session"
+    assert m.ingestion_path_decision("a conversation")["ingestion_path"] == "session"
 
 
 def test_retrieval_context_code():
     result = m.retrieval_context_decision("find the function implementation")
-    assert "code" in result
+    assert "code" in result["retrieval_context"]
 
 
 def test_retrieval_context_plain():
     result = m.retrieval_context_decision("what is the decision")
-    assert result == ["graph", "vector"]
+    assert result["retrieval_context"] == ["graph", "vector"]
 
 
 def test_extraction_targets_default():
     result = m.extraction_target_decision("some content")
-    assert set(result) == {"entities", "relationships", "chunks"}
+    assert set(result["extraction_target"]) == {"entities", "relationships", "chunks"}
 
 
 def test_distillation_ok():
@@ -204,21 +204,21 @@ def test_ingest_off():
 # --- Anvil standard top-up (S800) -----------------
 
 def test_query_mode_hybrid():
-    assert m.query_mode_decision("hybrid") == "hybrid"
+    assert m.query_mode_decision("hybrid")["query_mode"] == "hybrid"
 
 
 def test_query_mode_graph():
-    assert m.query_mode_decision("graph") == "graph"
+    assert m.query_mode_decision("graph")["query_mode"] == "graph"
 
 
 # --- Anvil standard round 4 (S801) -----------------
 
 def test_entry_type():
-    assert m.entry_type_decision("session") == "session"
+    assert m.entry_type_decision("session")["entry_type"] == "session"
 
 
 def test_entry_type_default():
-    assert m.entry_type_decision("") == "generic"
+    assert m.entry_type_decision("")["entry_type"] == "generic"
 
 
 def test_remember():
@@ -281,3 +281,155 @@ def test_feedback_entry_decision():
 
 def test_feedback_entry_decision_off():
     assert m.feedback_entry_decision(False)["recorded"] is False
+
+
+def test_memory_operation_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.memory_operation_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_operation_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ingestion_path_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.ingestion_path_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ingestion_path_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retrieval_context_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.retrieval_context_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retrieval_context_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_extraction_target_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.extraction_target_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.extraction_target_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_distillation_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.distillation_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.distillation_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_provenance_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.provenance_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.provenance_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cognify_target_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.cognify_target_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cognify_target_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_symbol_graph_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.symbol_graph_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.symbol_graph_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_vector_index_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.vector_index_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.vector_index_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_distillation_scope_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.distillation_scope_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.distillation_scope_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_chunk_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.chunk_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.chunk_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graph_context_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.graph_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graph_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graph_schema_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.graph_schema_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graph_schema_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_graph_spec_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.graph_spec_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.graph_spec_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ingest_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.ingest_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ingest_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_query_mode_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.query_mode_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.query_mode_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_entry_type_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.entry_type_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.entry_type_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_remember_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.remember_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.remember_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_session_pin_decision():
+    import capri_runtime.cognee_patterns as m
+    r1 = m.session_pin_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.session_pin_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

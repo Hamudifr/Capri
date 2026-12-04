@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Foundation Models On Device Review" in text
     assert review.area in text
     assert "raw_string_parse" in text
+
+
+def test_foundation_models_on_device_patterns_availability_check_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_availability_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_availability_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_session_management_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_session_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_session_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_guided_generation_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_guided_generation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_guided_generation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_tool_calling_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_tool_calling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_tool_calling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_snapshot_streaming_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_snapshot_streaming_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_snapshot_streaming_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_context_budget_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_context_budget_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_context_budget_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_anti_no_availability_check_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_anti_no_availability_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_anti_no_availability_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_anti_context_overflow_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_anti_context_overflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_anti_context_overflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_anti_concurrent_session_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_anti_concurrent_session_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_anti_concurrent_session_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_anti_wrong_output_access_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_anti_wrong_output_access_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_anti_wrong_output_access_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_anti_raw_string_parse_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_anti_raw_string_parse_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_anti_raw_string_parse_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_foundation_models_on_device_patterns_anti_giant_prompt_decision():
+    import capri_runtime.foundation_models_on_device_patterns as m
+    r1 = m.foundation_models_on_device_patterns_anti_giant_prompt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.foundation_models_on_device_patterns_anti_giant_prompt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

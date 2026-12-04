@@ -29,7 +29,7 @@ __all__ = [
     "AREA_OPEN", "AREA_HANDOFF", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ProductCapabilityReview", "review_product_capability_code", "format_review",
-]
+"product_capability_patterns_restate_capability_decision", "product_capability_patterns_resolve_constraints_decision", "product_capability_patterns_implementation_contract_decision", "product_capability_patterns_non_goals_decision", "product_capability_patterns_open_questions_decision", "product_capability_patterns_translate_handoff_decision", "product_capability_patterns_anti_invented_truth_decision", "product_capability_patterns_anti_blurred_promises_decision", "product_capability_patterns_anti_smoothed_conflict_decision", "product_capability_patterns_anti_scattered_notes_decision", "product_capability_patterns_anti_missing_constraints_decision", "product_capability_patterns_anti_missing_non_goals_decision", "product_capability_patterns_anti_missing_open_decision", "product_capability_patterns_anti_no_handoff_decision", ]
 
 AREA_RESTATE = "restate_capability"
 AREA_CONSTRAINTS = "resolve_constraints"
@@ -153,6 +153,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def product_capability_patterns_restate_capability_decision(ok: bool) -> dict:
+    """Decide the restate_capability decision.
+
+    Grounded in the product_capability_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"restate_capability": bool, "reason": str}``.
+    """
+    if ok:
+        return {"restate_capability": True, "reason": "Restate the capability in one precise statement before constraints"}
+    return {"restate_capability": False, "reason": "the restate_capability idiom is not satisfied"}
+def product_capability_patterns_resolve_constraints_decision(ok: bool) -> dict:
+    """Decide the resolve_constraints decision.
+
+    Grounded in the product_capability_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"resolve_constraints": bool, "reason": str}``.
+    """
+    if ok:
+        return {"resolve_constraints": True, "reason": "Extract the constraints that must hold before implementation"}
+    return {"resolve_constraints": False, "reason": "the resolve_constraints idiom is not satisfied"}
+def product_capability_patterns_implementation_contract_decision(ok: bool) -> dict:
+    """Decide the implementation_contract decision.
+
+    Grounded in the product_capability_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"implementation_contract": bool, "reason": str}``.
+    """
+    if ok:
+        return {"implementation_contract": True, "reason": "Produce an SRS-style contract with states, interfaces, and data"}
+    return {"implementation_contract": False, "reason": "the implementation_contract idiom is not satisfied"}
+def product_capability_patterns_non_goals_decision(ok: bool) -> dict:
+    """Decide the non_goals decision.
+
+    Grounded in the product_capability_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"non_goals": bool, "reason": str}``.
+    """
+    if ok:
+        return {"non_goals": True, "reason": "State non-goals explicitly; separate promises from implementation"}
+    return {"non_goals": False, "reason": "the non_goals idiom is not satisfied"}
+def product_capability_patterns_open_questions_decision(ok: bool) -> dict:
+    """Decide the open_questions decision.
+
+    Grounded in the product_capability_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"open_questions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"open_questions": True, "reason": "Mark unresolved questions explicitly instead of inventing answers"}
+    return {"open_questions": False, "reason": "the open_questions idiom is not satisfied"}
+def product_capability_patterns_translate_handoff_decision(ok: bool) -> dict:
+    """Decide the translate_handoff decision.
+
+    Grounded in the product_capability_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"translate_handoff": bool, "reason": str}``.
+    """
+    if ok:
+        return {"translate_handoff": True, "reason": "End with the exact handoff and the next ECC-native lane"}
+    return {"translate_handoff": False, "reason": "the translate_handoff idiom is not satisfied"}
+def product_capability_patterns_anti_invented_truth_decision(clean: bool) -> dict:
+    """Decide the product_capability_patterns anti-invented_truth decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Inventing product truth instead of marking unresolved questions"}
+    return {"clean": False, "reason": "anti-pattern present: Inventing product truth instead of marking unresolved questions"}
+def product_capability_patterns_anti_blurred_promises_decision(clean: bool) -> dict:
+    """Decide the product_capability_patterns anti-blurred_promises decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Blurring user-visible promises into implementation details"}
+    return {"clean": False, "reason": "anti-pattern present: Blurring user-visible promises into implementation details"}
+def product_capability_patterns_anti_smoothed_conflict_decision(clean: bool) -> dict:
+    """Decide the product_capability_patterns anti-smoothed_conflict decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Smoothing over conflicts with existing repo constraints"}
+    return {"clean": False, "reason": "anti-pattern present: Smoothing over conflicts with existing repo constraints"}
+def product_capability_patterns_anti_scattered_notes_decision(clean: bool) -> dict:
+    """Decide the product_capability_patterns anti-scattered_notes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scattered ad-hoc notes instead of one reusable artifact"}
+    return {"clean": False, "reason": "anti-pattern present: Scattered ad-hoc notes instead of one reusable artifact"}
+def product_capability_patterns_anti_missing_constraints_decision(clean: bool) -> dict:
+    """Decide the product_capability_patterns anti-missing_constraints decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A capability plan with no explicit constraints or invariants"}
+    return {"clean": False, "reason": "anti-pattern present: A capability plan with no explicit constraints or invariants"}
+def product_capability_patterns_anti_missing_non_goals_decision(clean: bool) -> dict:
+    """Decide the product_capability_patterns anti-missing_non_goals decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A capability plan without explicit non-goals"}
+    return {"clean": False, "reason": "anti-pattern present: A capability plan without explicit non-goals"}
+def product_capability_patterns_anti_missing_open_decision(clean: bool) -> dict:
+    """Decide the product_capability_patterns anti-missing_open decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No open questions or blockers marked"}
+    return {"clean": False, "reason": "anti-pattern present: No open questions or blockers marked"}
+def product_capability_patterns_anti_no_handoff_decision(clean: bool) -> dict:
+    """Decide the product_capability_patterns anti-no_handoff decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No handoff or next ECC lane defined"}
+    return {"clean": False, "reason": "anti-pattern present: No handoff or next ECC lane defined"}
 
 
 @dataclass(frozen=True)

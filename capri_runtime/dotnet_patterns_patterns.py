@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NETPatternsReview", "review_dotnet_patterns_code", "format_review",
-]
+"dotnet_patterns_patterns_async_patterns_decision", "dotnet_patterns_patterns_dependency_injection_decision", "dotnet_patterns_patterns_object_design_decision", "dotnet_patterns_patterns_error_handling_decision", "dotnet_patterns_patterns_concurrency_decision", "dotnet_patterns_patterns_testing_decision", "dotnet_patterns_patterns_anti_async_void_decision", "dotnet_patterns_patterns_anti_sync_over_async_decision", "dotnet_patterns_patterns_anti_empty_catch_decision", "dotnet_patterns_patterns_anti_new_in_constructor_decision", "dotnet_patterns_patterns_anti_public_fields_decision", "dotnet_patterns_patterns_anti_mutable_static_decision", ]
 
 AREA_ASYNC = "async_patterns"
 AREA_DI = "dependency_injection"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def dotnet_patterns_patterns_async_patterns_decision(ok: bool) -> dict:
+    """Decide the async_patterns decision.
+
+    Grounded in the dotnet_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"async_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"async_patterns": True, "reason": "Use async/await and return Task from async methods"}
+    return {"async_patterns": False, "reason": "the async_patterns idiom is not satisfied"}
+def dotnet_patterns_patterns_dependency_injection_decision(ok: bool) -> dict:
+    """Decide the dependency_injection decision.
+
+    Grounded in the dotnet_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_injection": True, "reason": "Inject dependencies through constructors"}
+    return {"dependency_injection": False, "reason": "the dependency_injection idiom is not satisfied"}
+def dotnet_patterns_patterns_object_design_decision(ok: bool) -> dict:
+    """Decide the object_design decision.
+
+    Grounded in the dotnet_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"object_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"object_design": True, "reason": "Use properties with appropriate accessors and records for DTOs"}
+    return {"object_design": False, "reason": "the object_design idiom is not satisfied"}
+def dotnet_patterns_patterns_error_handling_decision(ok: bool) -> dict:
+    """Decide the error_handling decision.
+
+    Grounded in the dotnet_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_handling": True, "reason": "Handle or rethrow exceptions with context"}
+    return {"error_handling": False, "reason": "the error_handling idiom is not satisfied"}
+def dotnet_patterns_patterns_concurrency_decision(ok: bool) -> dict:
+    """Decide the concurrency decision.
+
+    Grounded in the dotnet_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"concurrency": bool, "reason": str}``.
+    """
+    if ok:
+        return {"concurrency": True, "reason": "Use concurrent collections and proper locking"}
+    return {"concurrency": False, "reason": "the concurrency idiom is not satisfied"}
+def dotnet_patterns_patterns_testing_decision(ok: bool) -> dict:
+    """Decide the testing decision.
+
+    Grounded in the dotnet_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testing": True, "reason": "Write unit tests with mocks and integration tests"}
+    return {"testing": False, "reason": "the testing idiom is not satisfied"}
+def dotnet_patterns_patterns_anti_async_void_decision(clean: bool) -> dict:
+    """Decide the dotnet_patterns_patterns anti-async_void decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use async void methods instead of Task"}
+    return {"clean": False, "reason": "anti-pattern present: Use async void methods instead of Task"}
+def dotnet_patterns_patterns_anti_sync_over_async_decision(clean: bool) -> dict:
+    """Decide the dotnet_patterns_patterns anti-sync_over_async decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Use .Result or .Wait() instead of await"}
+    return {"clean": False, "reason": "anti-pattern present: Use .Result or .Wait() instead of await"}
+def dotnet_patterns_patterns_anti_empty_catch_decision(clean: bool) -> dict:
+    """Decide the dotnet_patterns_patterns anti-empty_catch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Catch blocks that swallow exceptions"}
+    return {"clean": False, "reason": "anti-pattern present: Catch blocks that swallow exceptions"}
+def dotnet_patterns_patterns_anti_new_in_constructor_decision(clean: bool) -> dict:
+    """Decide the dotnet_patterns_patterns anti-new_in_constructor decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Instantiate services in constructors instead of DI"}
+    return {"clean": False, "reason": "anti-pattern present: Instantiate services in constructors instead of DI"}
+def dotnet_patterns_patterns_anti_public_fields_decision(clean: bool) -> dict:
+    """Decide the dotnet_patterns_patterns anti-public_fields decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Public fields instead of properties"}
+    return {"clean": False, "reason": "anti-pattern present: Public fields instead of properties"}
+def dotnet_patterns_patterns_anti_mutable_static_decision(clean: bool) -> dict:
+    """Decide the dotnet_patterns_patterns anti-mutable_static decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mutable static state"}
+    return {"clean": False, "reason": "anti-pattern present: Mutable static state"}
 
 
 @dataclass(frozen=True)

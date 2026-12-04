@@ -28,7 +28,7 @@ __all__ = [
     "AREA_LOCKED", "AREA_UI", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HealthcareEmrReview", "review_healthcare_emr_code", "format_review",
-]
+"healthcare_emr_patterns_patient_safety_decision", "healthcare_emr_patterns_encounter_flow_decision", "healthcare_emr_patterns_smart_templates_decision", "healthcare_emr_patterns_medication_safety_decision", "healthcare_emr_patterns_locked_encounters_decision", "healthcare_emr_patterns_clinical_ui_decision", "healthcare_emr_patterns_anti_silent_drug_interactions_decision", "healthcare_emr_patterns_anti_missing_audit_trail_decision", "healthcare_emr_patterns_anti_dismissable_red_flags_decision", "healthcare_emr_patterns_anti_tab_switching_encounter_decision", "healthcare_emr_patterns_anti_unlocked_encounters_decision", "healthcare_emr_patterns_anti_low_contrast_ui_decision", ]
 
 AREA_SAFETY = "patient_safety"
 AREA_ENCOUNTER = "encounter_flow"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def healthcare_emr_patterns_patient_safety_decision(ok: bool) -> dict:
+    """Decide the patient_safety decision.
+
+    Grounded in the healthcare_emr_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"patient_safety": bool, "reason": str}``.
+    """
+    if ok:
+        return {"patient_safety": True, "reason": "Evaluate every design decision against 'could this harm a patient?'"}
+    return {"patient_safety": False, "reason": "the patient_safety idiom is not satisfied"}
+def healthcare_emr_patterns_encounter_flow_decision(ok: bool) -> dict:
+    """Decide the encounter_flow decision.
+
+    Grounded in the healthcare_emr_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"encounter_flow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"encounter_flow": True, "reason": "Flow the encounter vertically on a single page, no tab switching"}
+    return {"encounter_flow": False, "reason": "the encounter_flow idiom is not satisfied"}
+def healthcare_emr_patterns_smart_templates_decision(ok: bool) -> dict:
+    """Decide the smart_templates decision.
+
+    Grounded in the healthcare_emr_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"smart_templates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"smart_templates": True, "reason": "Templates with red flags that trigger non-dismissable alerts"}
+    return {"smart_templates": False, "reason": "the smart_templates idiom is not satisfied"}
+def healthcare_emr_patterns_medication_safety_decision(ok: bool) -> dict:
+    """Decide the medication_safety decision.
+
+    Grounded in the healthcare_emr_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"medication_safety": bool, "reason": str}``.
+    """
+    if ok:
+        return {"medication_safety": True, "reason": "Block prescribing on critical interactions; require documented override"}
+    return {"medication_safety": False, "reason": "the medication_safety idiom is not satisfied"}
+def healthcare_emr_patterns_locked_encounters_decision(ok: bool) -> dict:
+    """Decide the locked_encounters decision.
+
+    Grounded in the healthcare_emr_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"locked_encounters": bool, "reason": str}``.
+    """
+    if ok:
+        return {"locked_encounters": True, "reason": "Sign to lock; only addendum after signing, with audit trail"}
+    return {"locked_encounters": False, "reason": "the locked_encounters idiom is not satisfied"}
+def healthcare_emr_patterns_clinical_ui_decision(ok: bool) -> dict:
+    """Decide the clinical_ui decision.
+
+    Grounded in the healthcare_emr_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"clinical_ui": bool, "reason": str}``.
+    """
+    if ok:
+        return {"clinical_ui": True, "reason": "Vitals/lab displays with range highlighting and WCAG AA accessibility"}
+    return {"clinical_ui": False, "reason": "the clinical_ui idiom is not satisfied"}
+def healthcare_emr_patterns_anti_silent_drug_interactions_decision(clean: bool) -> dict:
+    """Decide the healthcare_emr_patterns anti-silent_drug_interactions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: drug interactions that silently pass without alerting"}
+    return {"clean": False, "reason": "anti-pattern present: drug interactions that silently pass without alerting"}
+def healthcare_emr_patterns_anti_missing_audit_trail_decision(clean: bool) -> dict:
+    """Decide the healthcare_emr_patterns anti-missing_audit_trail decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: clinical data modification without an audit trail"}
+    return {"clean": False, "reason": "anti-pattern present: clinical data modification without an audit trail"}
+def healthcare_emr_patterns_anti_dismissable_red_flags_decision(clean: bool) -> dict:
+    """Decide the healthcare_emr_patterns anti-dismissable_red_flags decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: red-flag/critical alerts that are dismissable"}
+    return {"clean": False, "reason": "anti-pattern present: red-flag/critical alerts that are dismissable"}
+def healthcare_emr_patterns_anti_tab_switching_encounter_decision(clean: bool) -> dict:
+    """Decide the healthcare_emr_patterns anti-tab_switching_encounter decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: encounter flow split across tabs instead of one page"}
+    return {"clean": False, "reason": "anti-pattern present: encounter flow split across tabs instead of one page"}
+def healthcare_emr_patterns_anti_unlocked_encounters_decision(clean: bool) -> dict:
+    """Decide the healthcare_emr_patterns anti-unlocked_encounters decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: signed encounters that can still be edited"}
+    return {"clean": False, "reason": "anti-pattern present: signed encounters that can still be edited"}
+def healthcare_emr_patterns_anti_low_contrast_ui_decision(clean: bool) -> dict:
+    """Decide the healthcare_emr_patterns anti-low_contrast_ui decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: clinical UI without WCAG AA contrast consideration"}
+    return {"clean": False, "reason": "anti-pattern present: clinical UI without WCAG AA contrast consideration"}
 
 
 @dataclass(frozen=True)

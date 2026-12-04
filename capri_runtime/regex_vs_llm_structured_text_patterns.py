@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RegexvsLLMStructuredTextReview", "review_regex_vs_llm_structured_text_code", "format_review",
-]
+"regex_vs_llm_structured_text_patterns_decision_framework_decision", "regex_vs_llm_structured_text_patterns_regex_parsing_decision", "regex_vs_llm_structured_text_patterns_text_cleaning_decision", "regex_vs_llm_structured_text_patterns_confidence_scoring_decision", "regex_vs_llm_structured_text_patterns_llm_validation_decision", "regex_vs_llm_structured_text_patterns_cost_optimization_decision", "regex_vs_llm_structured_text_patterns_anti_llm_for_majority_decision", "regex_vs_llm_structured_text_patterns_anti_regex_for_freeform_decision", "regex_vs_llm_structured_text_patterns_anti_no_cleaning_decision", "regex_vs_llm_structured_text_patterns_anti_no_confidence_decision", "regex_vs_llm_structured_text_patterns_anti_all_to_llm_decision", "regex_vs_llm_structured_text_patterns_anti_ignored_flags_decision", ]
 
 AREA_DECISION = "decision_framework"
 AREA_REGEX = "regex_parsing"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def regex_vs_llm_structured_text_patterns_decision_framework_decision(ok: bool) -> dict:
+    """Decide the decision_framework decision.
+
+    Grounded in the regex_vs_llm_structured_text_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"decision_framework": bool, "reason": str}``.
+    """
+    if ok:
+        return {"decision_framework": True, "reason": "Start with regex when the format is consistent and reserve LLM for free-form text"}
+    return {"decision_framework": False, "reason": "the decision_framework idiom is not satisfied"}
+def regex_vs_llm_structured_text_patterns_regex_parsing_decision(ok: bool) -> dict:
+    """Decide the regex_parsing decision.
+
+    Grounded in the regex_vs_llm_structured_text_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"regex_parsing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"regex_parsing": True, "reason": "Extract the repeating majority with compiled regex patterns"}
+    return {"regex_parsing": False, "reason": "the regex_parsing idiom is not satisfied"}
+def regex_vs_llm_structured_text_patterns_text_cleaning_decision(ok: bool) -> dict:
+    """Decide the text_cleaning decision.
+
+    Grounded in the regex_vs_llm_structured_text_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"text_cleaning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"text_cleaning": True, "reason": "Remove markers and artifacts before scoring"}
+    return {"text_cleaning": False, "reason": "the text_cleaning idiom is not satisfied"}
+def regex_vs_llm_structured_text_patterns_confidence_scoring_decision(ok: bool) -> dict:
+    """Decide the confidence_scoring decision.
+
+    Grounded in the regex_vs_llm_structured_text_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"confidence_scoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"confidence_scoring": True, "reason": "Flag extractions below the confidence threshold for review"}
+    return {"confidence_scoring": False, "reason": "the confidence_scoring idiom is not satisfied"}
+def regex_vs_llm_structured_text_patterns_llm_validation_decision(ok: bool) -> dict:
+    """Decide the llm_validation decision.
+
+    Grounded in the regex_vs_llm_structured_text_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"llm_validation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"llm_validation": True, "reason": "Send only flagged edge cases to the LLM validator"}
+    return {"llm_validation": False, "reason": "the llm_validation idiom is not satisfied"}
+def regex_vs_llm_structured_text_patterns_cost_optimization_decision(ok: bool) -> dict:
+    """Decide the cost_optimization decision.
+
+    Grounded in the regex_vs_llm_structured_text_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cost_optimization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cost_optimization": True, "reason": "Keep LLM calls for the edge cases to optimize cost and accuracy"}
+    return {"cost_optimization": False, "reason": "the cost_optimization idiom is not satisfied"}
+def regex_vs_llm_structured_text_patterns_anti_llm_for_majority_decision(clean: bool) -> dict:
+    """Decide the regex_vs_llm_structured_text_patterns anti-llm_for_majority decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: LLM used for the majority"}
+    return {"clean": False, "reason": "anti-pattern present: LLM used for the majority"}
+def regex_vs_llm_structured_text_patterns_anti_regex_for_freeform_decision(clean: bool) -> dict:
+    """Decide the regex_vs_llm_structured_text_patterns anti-regex_for_freeform decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Regex used on free-form text"}
+    return {"clean": False, "reason": "anti-pattern present: Regex used on free-form text"}
+def regex_vs_llm_structured_text_patterns_anti_no_cleaning_decision(clean: bool) -> dict:
+    """Decide the regex_vs_llm_structured_text_patterns anti-no_cleaning decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Extraction without text cleaning"}
+    return {"clean": False, "reason": "anti-pattern present: Extraction without text cleaning"}
+def regex_vs_llm_structured_text_patterns_anti_no_confidence_decision(clean: bool) -> dict:
+    """Decide the regex_vs_llm_structured_text_patterns anti-no_confidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Extractions without confidence scoring"}
+    return {"clean": False, "reason": "anti-pattern present: Extractions without confidence scoring"}
+def regex_vs_llm_structured_text_patterns_anti_all_to_llm_decision(clean: bool) -> dict:
+    """Decide the regex_vs_llm_structured_text_patterns anti-all_to_llm decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: All items sent to the LLM"}
+    return {"clean": False, "reason": "anti-pattern present: All items sent to the LLM"}
+def regex_vs_llm_structured_text_patterns_anti_ignored_flags_decision(clean: bool) -> dict:
+    """Decide the regex_vs_llm_structured_text_patterns anti-ignored_flags decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Low-confidence flags ignored"}
+    return {"clean": False, "reason": "anti-pattern present: Low-confidence flags ignored"}
 
 
 @dataclass(frozen=True)

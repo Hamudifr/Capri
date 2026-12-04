@@ -56,11 +56,11 @@ def test_detect_anti_pattern_clean():
 # --- distillations ----------------------------------------------------
 
 def test_interface_coding():
-    assert m.interface_decision("high-throughput coding agent") == "cli"
+    assert m.interface_decision("high-throughput coding agent")["interface"] == "cli"
 
 
 def test_interface_introspection():
-    assert m.interface_decision("exploratory introspection loop") == "mcp"
+    assert m.interface_decision("exploratory introspection loop")["interface"] == "mcp"
 
 
 def test_action_valid():
@@ -217,11 +217,11 @@ def test_update_check_off():
 # --- Anvil standard round 4 (S801) -----------------
 
 def test_interface_mode_mcp():
-    assert m.interface_mode_decision("mcp") == "mcp"
+    assert m.interface_mode_decision("mcp")["interface_mode"] == "mcp"
 
 
 def test_interface_mode_cli():
-    assert m.interface_mode_decision("cli") == "cli"
+    assert m.interface_mode_decision("cli")["interface_mode"] == "cli"
 
 
 def test_skill_install():
@@ -229,11 +229,11 @@ def test_skill_install():
 
 
 def test_install_target():
-    assert m.install_target_decision("agents") == "agents"
+    assert m.install_target_decision("agents")["install_target"] == "agents"
 
 
 def test_install_target_default():
-    assert m.install_target_decision("") == "default"
+    assert m.install_target_decision("")["install_target"] == "default"
 
 
 # --- Anvil standard round 5 (S802) -------------------
@@ -280,3 +280,147 @@ def test_mcp_config_decision():
 
 def test_mcp_config_decision_off():
     assert m.mcp_config_decision(False)["configured"] is False
+
+
+def test_interface_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.interface_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.interface_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_action_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.action_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.action_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_snapshot_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.snapshot_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.snapshot_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_host_allow_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.host_allow_decision("", None)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.host_allow_decision("", None)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_origin_boundary_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.origin_boundary_decision("", True, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.origin_boundary_decision("", True, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.skill_decision("", True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_decision("", True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_headless_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.headless_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.headless_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_isolation_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_permission_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.permission_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.permission_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_file_access_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.file_access_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.file_access_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_timeout_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.timeout_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.timeout_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_storage_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.storage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.storage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cli_output_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.cli_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cli_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_check_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.skill_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_update_check_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.update_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.update_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_interface_mode_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.interface_mode_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.interface_mode_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_install_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.skill_install_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_install_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_install_target_decision():
+    import capri_runtime.playwright_patterns as m
+    r1 = m.install_target_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.install_target_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

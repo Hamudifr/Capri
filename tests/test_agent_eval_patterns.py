@@ -86,3 +86,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_agent_eval_patterns_task_definitions_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_task_definitions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_task_definitions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_metrics_collected_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_metrics_collected_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_metrics_collected_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_judge_types_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_judge_types_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_judge_types_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_worktree_isolation_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_worktree_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_worktree_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_comparison_runs_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_comparison_runs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_comparison_runs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_report_output_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_report_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_report_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_anti_no_pinned_commit_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_anti_no_pinned_commit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_anti_no_pinned_commit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_anti_no_deterministic_judge_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_anti_no_deterministic_judge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_anti_no_deterministic_judge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_anti_too_few_trials_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_anti_too_few_trials_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_anti_too_few_trials_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_anti_no_cost_tracking_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_anti_no_cost_tracking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_anti_no_cost_tracking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_anti_no_worktree_isolation_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_anti_no_worktree_isolation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_anti_no_worktree_isolation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_eval_patterns_anti_no_report_format_decision():
+    import capri_runtime.agent_eval_patterns as m
+    r1 = m.agent_eval_patterns_anti_no_report_format_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_eval_patterns_anti_no_report_format_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

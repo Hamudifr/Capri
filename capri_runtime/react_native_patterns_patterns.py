@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ReactNativePatternsReview", "review_react_native_patterns_code", "format_review",
-]
+"react_native_patterns_patterns_navigation_decision", "react_native_patterns_patterns_state_separation_decision", "react_native_patterns_patterns_data_fetching_decision", "react_native_patterns_patterns_lists_performance_decision", "react_native_patterns_patterns_styling_system_decision", "react_native_patterns_patterns_native_apis_decision", "react_native_patterns_patterns_anti_web_patterns_in_rn_decision", "react_native_patterns_patterns_anti_unvalidated_params_decision", "react_native_patterns_patterns_anti_duplicated_server_state_decision", "react_native_patterns_patterns_anti_effect_fetching_decision", "react_native_patterns_patterns_anti_map_in_scrollview_decision", "react_native_patterns_patterns_anti_inline_style_objects_decision", ]
 
 AREA_NAV = "navigation"
 AREA_STATE = "state_separation"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def react_native_patterns_patterns_navigation_decision(ok: bool) -> dict:
+    """Decide the navigation decision.
+
+    Grounded in the react_native_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"navigation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"navigation": True, "reason": "Keep route files thin and validate route params with Zod before use"}
+    return {"navigation": False, "reason": "the navigation idiom is not satisfied"}
+def react_native_patterns_patterns_state_separation_decision(ok: bool) -> dict:
+    """Decide the state_separation decision.
+
+    Grounded in the react_native_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"state_separation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"state_separation": True, "reason": "Give each state concern its own home and avoid duplicating server data in client stores"}
+    return {"state_separation": False, "reason": "the state_separation idiom is not satisfied"}
+def react_native_patterns_patterns_data_fetching_decision(ok: bool) -> dict:
+    """Decide the data_fetching decision.
+
+    Grounded in the react_native_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"data_fetching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"data_fetching": True, "reason": "Fetch with a cache library and validate responses with Zod at the boundary"}
+    return {"data_fetching": False, "reason": "the data_fetching idiom is not satisfied"}
+def react_native_patterns_patterns_lists_performance_decision(ok: bool) -> dict:
+    """Decide the lists_performance decision.
+
+    Grounded in the react_native_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"lists_performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"lists_performance": True, "reason": "Virtualize long lists with FlatList or FlashList and memoize render items"}
+    return {"lists_performance": False, "reason": "the lists_performance idiom is not satisfied"}
+def react_native_patterns_patterns_styling_system_decision(ok: bool) -> dict:
+    """Decide the styling_system decision.
+
+    Grounded in the react_native_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"styling_system": bool, "reason": str}``.
+    """
+    if ok:
+        return {"styling_system": True, "reason": "Pick one styling system and use StyleSheet.create or utility classes consistently"}
+    return {"styling_system": False, "reason": "the styling_system idiom is not satisfied"}
+def react_native_patterns_patterns_native_apis_decision(ok: bool) -> dict:
+    """Decide the native_apis decision.
+
+    Grounded in the react_native_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"native_apis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"native_apis": True, "reason": "Use expo modules for device APIs and expo-secure-store for secrets"}
+    return {"native_apis": False, "reason": "the native_apis idiom is not satisfied"}
+def react_native_patterns_patterns_anti_web_patterns_in_rn_decision(clean: bool) -> dict:
+    """Decide the react_native_patterns_patterns anti-web_patterns_in_rn decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Web DOM patterns in React Native"}
+    return {"clean": False, "reason": "anti-pattern present: Web DOM patterns in React Native"}
+def react_native_patterns_patterns_anti_unvalidated_params_decision(clean: bool) -> dict:
+    """Decide the react_native_patterns_patterns anti-unvalidated_params decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unvalidated route params"}
+    return {"clean": False, "reason": "anti-pattern present: Unvalidated route params"}
+def react_native_patterns_patterns_anti_duplicated_server_state_decision(clean: bool) -> dict:
+    """Decide the react_native_patterns_patterns anti-duplicated_server_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Server data duplicated into client stores"}
+    return {"clean": False, "reason": "anti-pattern present: Server data duplicated into client stores"}
+def react_native_patterns_patterns_anti_effect_fetching_decision(clean: bool) -> dict:
+    """Decide the react_native_patterns_patterns anti-effect_fetching decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fetch inside useEffect"}
+    return {"clean": False, "reason": "anti-pattern present: Fetch inside useEffect"}
+def react_native_patterns_patterns_anti_map_in_scrollview_decision(clean: bool) -> dict:
+    """Decide the react_native_patterns_patterns anti-map_in_scrollview decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mapping big arrays in ScrollView"}
+    return {"clean": False, "reason": "anti-pattern present: Mapping big arrays in ScrollView"}
+def react_native_patterns_patterns_anti_inline_style_objects_decision(clean: bool) -> dict:
+    """Decide the react_native_patterns_patterns anti-inline_style_objects decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Inline style objects on hot paths"}
+    return {"clean": False, "reason": "anti-pattern present: Inline style objects on hot paths"}
 
 
 @dataclass(frozen=True)

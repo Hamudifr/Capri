@@ -114,3 +114,115 @@ def test_format_review_with_anti_patterns():
     review = review_skill_scout_code("search with a vague match")
     text = format_review(review)
     assert "vague_match" in text
+
+
+def test_skill_scout_patterns_search_first_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_search_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_search_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_sources_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_sources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_sources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_ranking_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_ranking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_ranking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_matching_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_matching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_matching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_overlap_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_overlap_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_overlap_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_decision_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_decision_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_decision_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_anti_create_first_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_anti_create_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_anti_create_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_anti_skip_local_sources_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_anti_skip_local_sources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_anti_skip_local_sources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_anti_no_ranking_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_anti_no_ranking_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_anti_no_ranking_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_anti_vague_match_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_anti_vague_match_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_anti_vague_match_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_anti_ignore_overlap_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_anti_ignore_overlap_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_anti_ignore_overlap_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_anti_no_coverage_check_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_anti_no_coverage_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_anti_no_coverage_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_anti_over_create_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_anti_over_create_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_anti_over_create_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_scout_patterns_anti_no_justification_decision():
+    import capri_runtime.skill_scout_patterns as m
+    r1 = m.skill_scout_patterns_anti_no_justification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_scout_patterns_anti_no_justification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

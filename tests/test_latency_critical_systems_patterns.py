@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['latency tracked using only average metrics', 'optimization performed without hot path mapping', 'queues growing without depth monitoring or bounds', 'stale cache data served without freshness checks', 'latency claims made without live readback verification', 'bottlenecks identified by guessing instead of profiling'])
     review = m.review_latency_critical_systems_code(code)
     assert set(review.anti_patterns) == {'unbounded_queues', 'stale_cache', 'avg_only_metrics', 'no_readback', 'guess_profiling', 'no_hotpath_map'}
+
+
+def test_latency_critical_systems_patterns_latency_metrics_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_latency_metrics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_latency_metrics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_hot_path_mapping_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_hot_path_mapping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_hot_path_mapping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_queue_depth_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_queue_depth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_queue_depth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_cache_strategy_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_cache_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_cache_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_live_readbacks_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_live_readbacks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_live_readbacks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_profiling_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_profiling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_profiling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_anti_avg_only_metrics_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_anti_avg_only_metrics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_anti_avg_only_metrics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_anti_no_hotpath_map_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_anti_no_hotpath_map_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_anti_no_hotpath_map_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_anti_unbounded_queues_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_anti_unbounded_queues_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_anti_unbounded_queues_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_anti_stale_cache_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_anti_stale_cache_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_anti_stale_cache_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_anti_no_readback_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_anti_no_readback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_anti_no_readback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_latency_critical_systems_patterns_anti_guess_profiling_decision():
+    import capri_runtime.latency_critical_systems_patterns as m
+    r1 = m.latency_critical_systems_patterns_anti_guess_profiling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.latency_critical_systems_patterns_anti_guess_profiling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

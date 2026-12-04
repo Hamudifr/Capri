@@ -85,3 +85,99 @@ def test_format_review_contains_fields():
     assert "Scientific Thinking Scholar Evaluation Review" in text
     assert review.area in text
     assert "score_without_feedback" in text
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_evaluation_scope_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_evaluation_scope_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_evaluation_scope_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_rubric_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_rubric_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_rubric_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_dimensions_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_dimensions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_dimensions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_review_process_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_review_process_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_review_process_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_output_template_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_output_template_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_output_template_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_pitfalls_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_pitfalls_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_pitfalls_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_anti_score_without_feedback_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_anti_score_without_feedback_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_anti_score_without_feedback_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_anti_out_of_scope_penalty_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_anti_out_of_scope_penalty_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_anti_out_of_scope_penalty_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_anti_citation_count_quality_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_anti_citation_count_quality_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_anti_citation_count_quality_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_anti_unsupported_abstract_claims_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_anti_unsupported_abstract_claims_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_anti_unsupported_abstract_claims_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_area_classify_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_scientific_thinking_scholar_evaluation_patterns_idiom_select_decision():
+    import capri_runtime.scientific_thinking_scholar_evaluation_patterns as m
+    r1 = m.scientific_thinking_scholar_evaluation_patterns_idiom_select_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.scientific_thinking_scholar_evaluation_patterns_idiom_select_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

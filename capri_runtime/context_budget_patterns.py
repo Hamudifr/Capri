@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ContextBudgetReview", "review_context_budget_code", "format_review",
-]
+"context_budget_patterns_live_meter_decision", "context_budget_patterns_harness_routing_decision", "context_budget_patterns_static_audit_decision", "context_budget_patterns_component_classes_decision", "context_budget_patterns_assumptions_decision", "context_budget_patterns_native_command_decision", "context_budget_patterns_anti_scan_on_live_request_decision", "context_budget_patterns_anti_estimate_as_exact_decision", "context_budget_patterns_anti_audit_without_optin_decision", "context_budget_patterns_anti_body_in_baseline_decision", "context_budget_patterns_anti_unbounded_file_read_decision", "context_budget_patterns_anti_claim_realized_savings_decision", ]
 
 AREA_LIVE = "live_meter"
 AREA_ROUTE = "harness_routing"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def context_budget_patterns_live_meter_decision(ok: bool) -> dict:
+    """Decide the live_meter decision.
+
+    Grounded in the context_budget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"live_meter": bool, "reason": str}``.
+    """
+    if ok:
+        return {"live_meter": True, "reason": "Answer live requests from the native meter, not a scan"}
+    return {"live_meter": False, "reason": "the live_meter idiom is not satisfied"}
+def context_budget_patterns_harness_routing_decision(ok: bool) -> dict:
+    """Decide the harness_routing decision.
+
+    Grounded in the context_budget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"harness_routing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"harness_routing": True, "reason": "Route the request by the active harness"}
+    return {"harness_routing": False, "reason": "the harness_routing idiom is not satisfied"}
+def context_budget_patterns_static_audit_decision(ok: bool) -> dict:
+    """Decide the static_audit decision.
+
+    Grounded in the context_budget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"static_audit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"static_audit": True, "reason": "Run the static audit only on explicit opt-in"}
+    return {"static_audit": False, "reason": "the static_audit idiom is not satisfied"}
+def context_budget_patterns_component_classes_decision(ok: bool) -> dict:
+    """Decide the component_classes decision.
+
+    Grounded in the context_budget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"component_classes": bool, "reason": str}``.
+    """
+    if ok:
+        return {"component_classes": True, "reason": "Report eager overhead by component class"}
+    return {"component_classes": False, "reason": "the component_classes idiom is not satisfied"}
+def context_budget_patterns_assumptions_decision(ok: bool) -> dict:
+    """Decide the assumptions decision.
+
+    Grounded in the context_budget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"assumptions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"assumptions": True, "reason": "Report assumptions and unavailable measurements"}
+    return {"assumptions": False, "reason": "the assumptions idiom is not satisfied"}
+def context_budget_patterns_native_command_decision(ok: bool) -> dict:
+    """Decide the native_command decision.
+
+    Grounded in the context_budget_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"native_command": bool, "reason": str}``.
+    """
+    if ok:
+        return {"native_command": True, "reason": "Direct users to the native live-context command"}
+    return {"native_command": False, "reason": "the native_command idiom is not satisfied"}
+def context_budget_patterns_anti_scan_on_live_request_decision(clean: bool) -> dict:
+    """Decide the context_budget_patterns anti-scan_on_live_request decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Scan files on a live context request"}
+    return {"clean": False, "reason": "anti-pattern present: Scan files on a live context request"}
+def context_budget_patterns_anti_estimate_as_exact_decision(clean: bool) -> dict:
+    """Decide the context_budget_patterns anti-estimate_as_exact decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Present a static estimate as exact live usage"}
+    return {"clean": False, "reason": "anti-pattern present: Present a static estimate as exact live usage"}
+def context_budget_patterns_anti_audit_without_optin_decision(clean: bool) -> dict:
+    """Decide the context_budget_patterns anti-audit_without_optin decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Run the static installation audit without explicit opt-in"}
+    return {"clean": False, "reason": "anti-pattern present: Run the static installation audit without explicit opt-in"}
+def context_budget_patterns_anti_body_in_baseline_decision(clean: bool) -> dict:
+    """Decide the context_budget_patterns anti-body_in_baseline decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Add full skill and rule bodies to the session baseline"}
+    return {"clean": False, "reason": "anti-pattern present: Add full skill and rule bodies to the session baseline"}
+def context_budget_patterns_anti_unbounded_file_read_decision(clean: bool) -> dict:
+    """Decide the context_budget_patterns anti-unbounded_file_read decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Run a selected-record diagnostic on an unbounded growing file"}
+    return {"clean": False, "reason": "anti-pattern present: Run a selected-record diagnostic on an unbounded growing file"}
+def context_budget_patterns_anti_claim_realized_savings_decision(clean: bool) -> dict:
+    """Decide the context_budget_patterns anti-claim_realized_savings decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Claim estimated savings as realized context savings"}
+    return {"clean": False, "reason": "anti-pattern present: Claim estimated savings as realized context savings"}
 
 
 @dataclass(frozen=True)

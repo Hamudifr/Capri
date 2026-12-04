@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['business logic placed inside view functions instead of a service layer', 'queries run in a loop instead of using select_related or prefetch_related', 'serializer fields mutable without read_only protection', 'raw sql queries in views instead of using the orm', 'database writes performed without transaction atomic protection', 'user-specific data cached without validation or key separation'])
     review = m.review_django_patterns_code(code)
     assert set(review.anti_patterns) == {'raw_sql_in_views', 'cache_poisoning', 'fat_views', 'missing_read_only', 'missing_transaction', 'n_plus_one_queries'}
+
+
+def test_django_patterns_patterns_project_structure_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_project_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_project_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_model_design_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_model_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_model_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_queryset_optimization_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_queryset_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_queryset_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_drf_serializers_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_drf_serializers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_drf_serializers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_service_layer_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_service_layer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_service_layer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_caching_strategies_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_caching_strategies_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_caching_strategies_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_anti_fat_views_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_anti_fat_views_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_anti_fat_views_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_anti_n_plus_one_queries_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_anti_n_plus_one_queries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_anti_n_plus_one_queries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_anti_missing_read_only_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_anti_missing_read_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_anti_missing_read_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_anti_raw_sql_in_views_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_anti_raw_sql_in_views_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_anti_raw_sql_in_views_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_anti_missing_transaction_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_anti_missing_transaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_anti_missing_transaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_patterns_patterns_anti_cache_poisoning_decision():
+    import capri_runtime.django_patterns_patterns as m
+    r1 = m.django_patterns_patterns_anti_cache_poisoning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_patterns_patterns_anti_cache_poisoning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

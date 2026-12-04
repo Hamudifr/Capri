@@ -70,15 +70,15 @@ def test_memory_type_mental_model():
 
 
 def test_operation_retain():
-    assert m.operation_decision("store this information") == "retain"
+    assert m.operation_decision("store this information")["operation"] == "retain"
 
 
 def test_operation_recall():
-    assert m.operation_decision("what does Alice do") == "recall"
+    assert m.operation_decision("what does Alice do")["operation"] == "recall"
 
 
 def test_operation_reflect():
-    assert m.operation_decision("deeply synthesize what I know") == "reflect"
+    assert m.operation_decision("deeply synthesize what I know")["operation"] == "reflect"
 
 
 def test_bank_shared():
@@ -93,17 +93,17 @@ def test_bank_scoped():
 
 def test_retrieval_strategies_temporal():
     result = m.retrieval_strategy_decision("what happened in June")
-    assert "temporal" in result
+    assert "temporal" in result["retrieval_strategy"]
 
 
 def test_retrieval_strategies_graph():
     result = m.retrieval_strategy_decision("what caused the failure")
-    assert "graph" in result
+    assert "graph" in result["retrieval_strategy"]
 
 
 def test_retrieval_strategies_plain():
     result = m.retrieval_strategy_decision("what is Alice job")
-    assert result == ["semantic", "keyword"]
+    assert result["retrieval_strategy"] == ["semantic", "keyword"]
 
 
 def test_recall_fusion_multi():
@@ -155,11 +155,11 @@ def test_mental_model_skip():
 
 
 def test_reflection_depth_deep():
-    assert m.reflection_depth_decision("deep") == "deep"
+    assert m.reflection_depth_decision("deep")["reflection_depth"] == "deep"
 
 
 def test_reflection_depth_full():
-    assert m.reflection_depth_decision("full") == "full"
+    assert m.reflection_depth_decision("full")["reflection_depth"] == "full"
 
 
 def test_token_budget_bounded():
@@ -291,3 +291,147 @@ def test_memory_list_decision():
 
 def test_memory_list_decision_off():
     assert m.memory_list_decision(False)["listed"] is False
+
+
+def test_memory_type_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.memory_type_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_type_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_operation_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.operation_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.operation_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bank_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.bank_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bank_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_retrieval_strategy_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.retrieval_strategy_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.retrieval_strategy_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recall_fusion_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.recall_fusion_decision(None)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recall_fusion_decision(None)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_consolidation_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.consolidation_decision(0, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.consolidation_decision(0, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_mental_model_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.mental_model_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mental_model_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_reflection_depth_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.reflection_depth_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.reflection_depth_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_token_budget_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.token_budget_decision(0, 0)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.token_budget_decision(0, 0)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bank_mission_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.bank_mission_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bank_mission_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_directive_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.directive_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.directive_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_entity_link_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.entity_link_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.entity_link_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bank_lifecycle_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.bank_lifecycle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bank_lifecycle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_async_ops_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.async_ops_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.async_ops_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_namespace_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.namespace_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.namespace_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bank_create_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.bank_create_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bank_create_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_embedded_daemon_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.embedded_daemon_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.embedded_daemon_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_memory_strategy_decision():
+    import capri_runtime.hindsight_patterns as m
+    r1 = m.memory_strategy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_strategy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

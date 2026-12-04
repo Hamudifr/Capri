@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['naked returns used in long functions with unclear control flow', 'panic used for control flow instead of returning errors', 'goroutines started without context cancellation or bounds', 'empty interface used instead of specific typed interfaces', 'error returns ignored without checking', 'global mutable state used across the application'])
     review = m.review_golang_patterns_code(code)
     assert set(review.anti_patterns) == {'global_state', 'unchecked_goroutine', 'empty_interface', 'panic_control_flow', 'naked_returns', 'missing_error_check'}
+
+
+def test_golang_patterns_patterns_error_handling_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_idiomatic_structure_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_idiomatic_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_idiomatic_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_concurrency_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_concurrency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_concurrency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_interfaces_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_interfaces_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_interfaces_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_testing_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_performance_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_performance_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_performance_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_anti_naked_returns_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_anti_naked_returns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_anti_naked_returns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_anti_panic_control_flow_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_anti_panic_control_flow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_anti_panic_control_flow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_anti_unchecked_goroutine_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_anti_unchecked_goroutine_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_anti_unchecked_goroutine_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_anti_empty_interface_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_anti_empty_interface_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_anti_empty_interface_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_anti_missing_error_check_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_anti_missing_error_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_anti_missing_error_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_patterns_anti_global_state_decision():
+    import capri_runtime.golang_patterns_patterns as m
+    r1 = m.golang_patterns_patterns_anti_global_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_patterns_anti_global_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

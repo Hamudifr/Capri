@@ -334,3 +334,131 @@ def test_pre_severity_gate_decision():
 def test_wapt_vs_redteam_decision():
     assert m.wapt_vs_redteam_decision(True)["wapt_class"] is True
     assert "red-team finding" in m.wapt_vs_redteam_decision(False)["reason"]
+
+
+def test_mode_confirmation_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.mode_confirmation_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.mode_confirmation_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_finding_scope_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.finding_scope_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.finding_scope_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hunting_goal_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.hunting_goal_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hunting_goal_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_define_select_execute_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.define_select_execute_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.define_select_execute_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_seven_question_gate_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.seven_question_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.seven_question_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pre_submission_gate_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.pre_submission_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pre_submission_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_severity_tier_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.severity_tier_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.severity_tier_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_do_not_stop_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.do_not_stop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.do_not_stop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_stop_at_poc_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.stop_at_poc_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.stop_at_poc_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_data_minimization_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.data_minimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.data_minimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_evidence_category_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.evidence_category_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.evidence_category_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_cookie_redaction_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.cookie_redaction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.cookie_redaction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_har_sanitization_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.har_sanitization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.har_sanitization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_engagement_frame_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.engagement_frame_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.engagement_frame_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_baseline_404_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.baseline_404_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.baseline_404_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_dispatch_decision():
+    import capri_runtime.claude_bughunter_patterns as m
+    r1 = m.skill_dispatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_dispatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

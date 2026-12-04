@@ -29,7 +29,7 @@ __all__ = [
     "AREA_REVIEW", "AREA_OUTPUT", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ProjectFlowOpsReview", "review_project_flow_ops_code", "format_review",
-]
+"project_flow_ops_patterns_public_surface_decision", "project_flow_ops_patterns_internal_lane_decision", "project_flow_ops_patterns_classification_decision", "project_flow_ops_patterns_linear_decision_decision", "project_flow_ops_patterns_consistency_decision", "project_flow_ops_patterns_review_rules_decision", "project_flow_ops_patterns_output_format_decision", "project_flow_ops_patterns_anti_merge_from_title_decision", "project_flow_ops_patterns_anti_ci_red_ignored_decision", "project_flow_ops_patterns_anti_mechanical_mirror_decision", "project_flow_ops_patterns_anti_external_not_rebuilt_decision", "project_flow_ops_patterns_anti_blocker_hidden_decision", "project_flow_ops_patterns_anti_unclassified_decision", "project_flow_ops_patterns_anti_inconsistent_decision", ]
 
 AREA_PUBLIC = "public_surface"
 AREA_INTERNAL = "internal_lane"
@@ -149,6 +149,190 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def project_flow_ops_patterns_public_surface_decision(ok: bool) -> dict:
+    """Decide the public_surface decision.
+
+    Grounded in the project_flow_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"public_surface": bool, "reason": str}``.
+    """
+    if ok:
+        return {"public_surface": True, "reason": "Read the GitHub public surface first"}
+    return {"public_surface": False, "reason": "the public_surface idiom is not satisfied"}
+def project_flow_ops_patterns_internal_lane_decision(ok: bool) -> dict:
+    """Decide the internal_lane decision.
+
+    Grounded in the project_flow_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"internal_lane": bool, "reason": str}``.
+    """
+    if ok:
+        return {"internal_lane": True, "reason": "Keep Linear as the internal execution truth only"}
+    return {"internal_lane": False, "reason": "the internal_lane idiom is not satisfied"}
+def project_flow_ops_patterns_classification_decision(ok: bool) -> dict:
+    """Decide the classification decision.
+
+    Grounded in the project_flow_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"classification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"classification": True, "reason": "Put every item in merge, port/rebuild, close, or park"}
+    return {"classification": False, "reason": "the classification idiom is not satisfied"}
+def project_flow_ops_patterns_linear_decision_decision(ok: bool) -> dict:
+    """Decide the linear_decision decision.
+
+    Grounded in the project_flow_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"linear_decision": bool, "reason": str}``.
+    """
+    if ok:
+        return {"linear_decision": True, "reason": "Mirror to Linear only when work is active, delegated, or scheduled"}
+    return {"linear_decision": False, "reason": "the linear_decision idiom is not satisfied"}
+def project_flow_ops_patterns_consistency_decision(ok: bool) -> dict:
+    """Decide the consistency decision.
+
+    Grounded in the project_flow_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"consistency": bool, "reason": str}``.
+    """
+    if ok:
+        return {"consistency": True, "reason": "Keep GitHub and Linear consistent for active work"}
+    return {"consistency": False, "reason": "the consistency idiom is not satisfied"}
+def project_flow_ops_patterns_review_rules_decision(ok: bool) -> dict:
+    """Decide the review_rules decision.
+
+    Grounded in the project_flow_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"review_rules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"review_rules": True, "reason": "Classify and fix CI red; never merge on trust alone"}
+    return {"review_rules": False, "reason": "the review_rules idiom is not satisfied"}
+def project_flow_ops_patterns_output_format_decision(ok: bool) -> dict:
+    """Decide the output_format decision.
+
+    Grounded in the project_flow_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"output_format": bool, "reason": str}``.
+    """
+    if ok:
+        return {"output_format": True, "reason": "Return the four-part output format"}
+    return {"output_format": False, "reason": "the output_format idiom is not satisfied"}
+def project_flow_ops_patterns_anti_merge_from_title_decision(clean: bool) -> dict:
+    """Decide the project_flow_ops_patterns anti-merge_from_title decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Merging from title or trust alone without the full diff"}
+    return {"clean": False, "reason": "anti-pattern present: Merging from title or trust alone without the full diff"}
+def project_flow_ops_patterns_anti_ci_red_ignored_decision(clean: bool) -> dict:
+    """Decide the project_flow_ops_patterns anti-ci_red_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: CI red ignored or treated as merge-ready"}
+    return {"clean": False, "reason": "anti-pattern present: CI red ignored or treated as merge-ready"}
+def project_flow_ops_patterns_anti_mechanical_mirror_decision(clean: bool) -> dict:
+    """Decide the project_flow_ops_patterns anti-mechanical_mirror decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Every GitHub item mirrored to Linear mechanically"}
+    return {"clean": False, "reason": "anti-pattern present: Every GitHub item mirrored to Linear mechanically"}
+def project_flow_ops_patterns_anti_external_not_rebuilt_decision(clean: bool) -> dict:
+    """Decide the project_flow_ops_patterns anti-external_not_rebuilt decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Valuable external features not rebuilt inside ECC"}
+    return {"clean": False, "reason": "anti-pattern present: Valuable external features not rebuilt inside ECC"}
+def project_flow_ops_patterns_anti_blocker_hidden_decision(clean: bool) -> dict:
+    """Decide the project_flow_ops_patterns anti-blocker_hidden decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Product-direction blocker hidden behind tooling"}
+    return {"clean": False, "reason": "anti-pattern present: Product-direction blocker hidden behind tooling"}
+def project_flow_ops_patterns_anti_unclassified_decision(clean: bool) -> dict:
+    """Decide the project_flow_ops_patterns anti-unclassified decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Work item left unclassified"}
+    return {"clean": False, "reason": "anti-pattern present: Work item left unclassified"}
+def project_flow_ops_patterns_anti_inconsistent_decision(clean: bool) -> dict:
+    """Decide the project_flow_ops_patterns anti-inconsistent decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: GitHub and Linear states inconsistent for active work"}
+    return {"clean": False, "reason": "anti-pattern present: GitHub and Linear states inconsistent for active work"}
 
 
 @dataclass(frozen=True)

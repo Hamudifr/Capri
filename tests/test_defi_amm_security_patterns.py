@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "DeFi AMM Security Review" in text
     assert review.area in text
     assert "no_slippage_guard" in text
+
+
+def test_defi_amm_security_patterns_reentrancy_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_reentrancy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_reentrancy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_donation_inflation_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_donation_inflation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_donation_inflation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_oracle_manipulation_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_oracle_manipulation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_oracle_manipulation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_slippage_protection_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_slippage_protection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_slippage_protection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_reserve_math_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_reserve_math_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_reserve_math_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_admin_controls_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_admin_controls_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_admin_controls_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_anti_cei_violation_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_anti_cei_violation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_anti_cei_violation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_anti_raw_balanceof_math_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_anti_raw_balanceof_math_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_anti_raw_balanceof_math_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_anti_spot_oracle_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_anti_spot_oracle_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_anti_spot_oracle_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_anti_no_slippage_guard_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_anti_no_slippage_guard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_anti_no_slippage_guard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_anti_naive_reserve_math_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_anti_naive_reserve_math_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_anti_naive_reserve_math_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_defi_amm_security_patterns_anti_uncontrolled_admin_decision():
+    import capri_runtime.defi_amm_security_patterns as m
+    r1 = m.defi_amm_security_patterns_anti_uncontrolled_admin_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.defi_amm_security_patterns_anti_uncontrolled_admin_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

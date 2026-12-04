@@ -16,7 +16,7 @@ __all__ = [
     "AREA_FONTS", "AREA_PRESENTATION",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "VisaDocTranslateReview", "review_visa_doc_translate_code", "format_review",
-]
+"visa_doc_translate_patterns_heic_png_conversion_decision", "visa_doc_translate_patterns_ocr_extraction_decision", "visa_doc_translate_patterns_bilingual_translation_decision", "visa_doc_translate_patterns_pdf_layout_decision", "visa_doc_translate_patterns_font_embedding_decision", "visa_doc_translate_patterns_professional_presentation_decision", "visa_doc_translate_patterns_anti_ocr_skipped_layout_decision", "visa_doc_translate_patterns_anti_raw_text_placed_decision", "visa_doc_translate_patterns_anti_layout_cramped_decision", "visa_doc_translate_patterns_anti_numerals_translated_decision", "visa_doc_translate_patterns_anti_names_altered_decision", "visa_doc_translate_patterns_anti_font_missing_supported_decision", ]
 
 AREA_CONVERT = "heic_png_conversion"
 AREA_OCR = "ocr_extraction"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def visa_doc_translate_patterns_heic_png_conversion_decision(ok: bool) -> dict:
+    """Decide the heic_png_conversion decision.
+
+    Grounded in the visa_doc_translate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"heic_png_conversion": bool, "reason": str}``.
+    """
+    if ok:
+        return {"heic_png_conversion": True, "reason": "Convert HEIC to PNG and apply EXIF rotation before OCR"}
+    return {"heic_png_conversion": False, "reason": "the heic_png_conversion idiom is not satisfied"}
+def visa_doc_translate_patterns_ocr_extraction_decision(ok: bool) -> dict:
+    """Decide the ocr_extraction decision.
+
+    Grounded in the visa_doc_translate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ocr_extraction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ocr_extraction": True, "reason": "Extract text with a reliable OCR engine before translating"}
+    return {"ocr_extraction": False, "reason": "the ocr_extraction idiom is not satisfied"}
+def visa_doc_translate_patterns_bilingual_translation_decision(ok: bool) -> dict:
+    """Decide the bilingual_translation decision.
+
+    Grounded in the visa_doc_translate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bilingual_translation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bilingual_translation": True, "reason": "Translate bilingual text while preserving names, pinyin, and numbers"}
+    return {"bilingual_translation": False, "reason": "the bilingual_translation idiom is not satisfied"}
+def visa_doc_translate_patterns_pdf_layout_decision(ok: bool) -> dict:
+    """Decide the pdf_layout decision.
+
+    Grounded in the visa_doc_translate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pdf_layout": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pdf_layout": True, "reason": "Layout a clean two-page PDF with original image and translated text"}
+    return {"pdf_layout": False, "reason": "the pdf_layout idiom is not satisfied"}
+def visa_doc_translate_patterns_font_embedding_decision(ok: bool) -> dict:
+    """Decide the font_embedding decision.
+
+    Grounded in the visa_doc_translate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"font_embedding": bool, "reason": str}``.
+    """
+    if ok:
+        return {"font_embedding": True, "reason": "Embed professional fonts that support every character used"}
+    return {"font_embedding": False, "reason": "the font_embedding idiom is not satisfied"}
+def visa_doc_translate_patterns_professional_presentation_decision(ok: bool) -> dict:
+    """Decide the professional_presentation decision.
+
+    Grounded in the visa_doc_translate_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"professional_presentation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"professional_presentation": True, "reason": "Keep page margins, spacing, and filenames professional and consistent"}
+    return {"professional_presentation": False, "reason": "the professional_presentation idiom is not satisfied"}
+def visa_doc_translate_patterns_anti_ocr_skipped_layout_decision(clean: bool) -> dict:
+    """Decide the visa_doc_translate_patterns anti-ocr_skipped_layout decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: OCR text extraction is skipped while laying out the PDF"}
+    return {"clean": False, "reason": "anti-pattern present: OCR text extraction is skipped while laying out the PDF"}
+def visa_doc_translate_patterns_anti_raw_text_placed_decision(clean: bool) -> dict:
+    """Decide the visa_doc_translate_patterns anti-raw_text_placed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Raw OCR text is placed directly into the PDF without formatting"}
+    return {"clean": False, "reason": "anti-pattern present: Raw OCR text is placed directly into the PDF without formatting"}
+def visa_doc_translate_patterns_anti_layout_cramped_decision(clean: bool) -> dict:
+    """Decide the visa_doc_translate_patterns anti-layout_cramped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The PDF layout is cramped with margins or spacing ignored"}
+    return {"clean": False, "reason": "anti-pattern present: The PDF layout is cramped with margins or spacing ignored"}
+def visa_doc_translate_patterns_anti_numerals_translated_decision(clean: bool) -> dict:
+    """Decide the visa_doc_translate_patterns anti-numerals_translated decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Numerical data or pinyin is translated instead of being preserved"}
+    return {"clean": False, "reason": "anti-pattern present: Numerical data or pinyin is translated instead of being preserved"}
+def visa_doc_translate_patterns_anti_names_altered_decision(clean: bool) -> dict:
+    """Decide the visa_doc_translate_patterns anti-names_altered decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Names or identity details are altered during translation"}
+    return {"clean": False, "reason": "anti-pattern present: Names or identity details are altered during translation"}
+def visa_doc_translate_patterns_anti_font_missing_supported_decision(clean: bool) -> dict:
+    """Decide the visa_doc_translate_patterns anti-font_missing_supported decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fonts with missing glyphs are used instead of embedded supported fonts"}
+    return {"clean": False, "reason": "anti-pattern present: Fonts with missing glyphs are used instead of embedded supported fonts"}
 
 
 @dataclass(frozen=True)

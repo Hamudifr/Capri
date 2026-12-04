@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PerlPatternsReview", "review_perl_patterns_code", "format_review",
-]
+"perl_patterns_patterns_file_handling_decision", "perl_patterns_patterns_object_orientation_decision", "perl_patterns_patterns_error_handling_decision", "perl_patterns_patterns_collections_decision", "perl_patterns_patterns_modules_decision", "perl_patterns_patterns_modern_syntax_decision", "perl_patterns_patterns_anti_two_arg_open_decision", "perl_patterns_patterns_anti_indirect_syntax_decision", "perl_patterns_patterns_anti_excessive_underscore_decision", "perl_patterns_patterns_anti_no_error_check_decision", "perl_patterns_patterns_anti_bad_module_design_decision", "perl_patterns_patterns_anti_legacy_syntax_decision", ]
 
 AREA_OPEN = "file_handling"
 AREA_OO = "object_orientation"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def perl_patterns_patterns_file_handling_decision(ok: bool) -> dict:
+    """Decide the file_handling decision.
+
+    Grounded in the perl_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"file_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"file_handling": True, "reason": "Use three-arg open with lexical filehandles"}
+    return {"file_handling": False, "reason": "the file_handling idiom is not satisfied"}
+def perl_patterns_patterns_object_orientation_decision(ok: bool) -> dict:
+    """Decide the object_orientation decision.
+
+    Grounded in the perl_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"object_orientation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"object_orientation": True, "reason": "Use blessed references with method call syntax"}
+    return {"object_orientation": False, "reason": "the object_orientation idiom is not satisfied"}
+def perl_patterns_patterns_error_handling_decision(ok: bool) -> dict:
+    """Decide the error_handling decision.
+
+    Grounded in the perl_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"error_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"error_handling": True, "reason": "Check errors with die warn and eval"}
+    return {"error_handling": False, "reason": "the error_handling idiom is not satisfied"}
+def perl_patterns_patterns_collections_decision(ok: bool) -> dict:
+    """Decide the collections decision.
+
+    Grounded in the perl_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"collections": bool, "reason": str}``.
+    """
+    if ok:
+        return {"collections": True, "reason": "Use map grep and sort for collections"}
+    return {"collections": False, "reason": "the collections idiom is not satisfied"}
+def perl_patterns_patterns_modules_decision(ok: bool) -> dict:
+    """Decide the modules decision.
+
+    Grounded in the perl_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"modules": bool, "reason": str}``.
+    """
+    if ok:
+        return {"modules": True, "reason": "Design modules with proper package and export structure"}
+    return {"modules": False, "reason": "the modules idiom is not satisfied"}
+def perl_patterns_patterns_modern_syntax_decision(ok: bool) -> dict:
+    """Decide the modern_syntax decision.
+
+    Grounded in the perl_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"modern_syntax": bool, "reason": str}``.
+    """
+    if ok:
+        return {"modern_syntax": True, "reason": "Use modern syntax like say signatures and isa"}
+    return {"modern_syntax": False, "reason": "the modern_syntax idiom is not satisfied"}
+def perl_patterns_patterns_anti_two_arg_open_decision(clean: bool) -> dict:
+    """Decide the perl_patterns_patterns anti-two_arg_open decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Two-arg open"}
+    return {"clean": False, "reason": "anti-pattern present: Two-arg open"}
+def perl_patterns_patterns_anti_indirect_syntax_decision(clean: bool) -> dict:
+    """Decide the perl_patterns_patterns anti-indirect_syntax decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Indirect object syntax"}
+    return {"clean": False, "reason": "anti-pattern present: Indirect object syntax"}
+def perl_patterns_patterns_anti_excessive_underscore_decision(clean: bool) -> dict:
+    """Decide the perl_patterns_patterns anti-excessive_underscore decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Excessive reliance on $_"}
+    return {"clean": False, "reason": "anti-pattern present: Excessive reliance on $_"}
+def perl_patterns_patterns_anti_no_error_check_decision(clean: bool) -> dict:
+    """Decide the perl_patterns_patterns anti-no_error_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No error checking"}
+    return {"clean": False, "reason": "anti-pattern present: No error checking"}
+def perl_patterns_patterns_anti_bad_module_design_decision(clean: bool) -> dict:
+    """Decide the perl_patterns_patterns anti-bad_module_design decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Poor module design"}
+    return {"clean": False, "reason": "anti-pattern present: Poor module design"}
+def perl_patterns_patterns_anti_legacy_syntax_decision(clean: bool) -> dict:
+    """Decide the perl_patterns_patterns anti-legacy_syntax decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Legacy syntax in modern Perl"}
+    return {"clean": False, "reason": "anti-pattern present: Legacy syntax in modern Perl"}
 
 
 @dataclass(frozen=True)

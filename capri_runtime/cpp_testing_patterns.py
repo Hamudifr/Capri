@@ -27,7 +27,7 @@ __all__ = [
     "AREA_SANITIZERS", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CppTestingReview", "review_cpp_testing_code", "format_review",
-]
+"cpp_testing_patterns_tdd_workflow_decision", "cpp_testing_patterns_fixtures_decision", "cpp_testing_patterns_mocks_vs_fakes_decision", "cpp_testing_patterns_ctest_discovery_decision", "cpp_testing_patterns_coverage_decision", "cpp_testing_patterns_sanitizers_decision", "cpp_testing_patterns_anti_real_time_or_network_dependency_decision", "cpp_testing_patterns_anti_sleeps_for_sync_decision", "cpp_testing_patterns_anti_fixed_temp_paths_decision", "cpp_testing_patterns_anti_over_mocking_value_objects_decision", "cpp_testing_patterns_anti_brittle_string_matching_decision", "cpp_testing_patterns_anti_non_deterministic_seeds_decision", ]
 
 AREA_TDD = "tdd_workflow"
 AREA_FIXTURES = "fixtures"
@@ -135,6 +135,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def cpp_testing_patterns_tdd_workflow_decision(ok: bool) -> dict:
+    """Decide the tdd_workflow decision.
+
+    Grounded in the cpp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_workflow": True, "reason": "Follow RED-GREEN-REFACTOR: failing test first, minimal fix, then cleanup"}
+    return {"tdd_workflow": False, "reason": "the tdd_workflow idiom is not satisfied"}
+def cpp_testing_patterns_fixtures_decision(ok: bool) -> dict:
+    """Decide the fixtures decision.
+
+    Grounded in the cpp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fixtures": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fixtures": True, "reason": "Use gtest fixtures with SetUp for shared state and TearDown for cleanup"}
+    return {"fixtures": False, "reason": "the fixtures idiom is not satisfied"}
+def cpp_testing_patterns_mocks_vs_fakes_decision(ok: bool) -> dict:
+    """Decide the mocks_vs_fakes decision.
+
+    Grounded in the cpp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mocks_vs_fakes": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mocks_vs_fakes": True, "reason": "Mock for interactions, use fakes for stateful behavior"}
+    return {"mocks_vs_fakes": False, "reason": "the mocks_vs_fakes idiom is not satisfied"}
+def cpp_testing_patterns_ctest_discovery_decision(ok: bool) -> dict:
+    """Decide the ctest_discovery decision.
+
+    Grounded in the cpp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ctest_discovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ctest_discovery": True, "reason": "Use gtest_discover_tests() for stable CTest discovery"}
+    return {"ctest_discovery": False, "reason": "the ctest_discovery idiom is not satisfied"}
+def cpp_testing_patterns_coverage_decision(ok: bool) -> dict:
+    """Decide the coverage decision.
+
+    Grounded in the cpp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage": True, "reason": "Prefer target-level coverage flags over global settings"}
+    return {"coverage": False, "reason": "the coverage idiom is not satisfied"}
+def cpp_testing_patterns_sanitizers_decision(ok: bool) -> dict:
+    """Decide the sanitizers decision.
+
+    Grounded in the cpp_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sanitizers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sanitizers": True, "reason": "Enable ASan/UBSan/TSan in CI for memory and race detection"}
+    return {"sanitizers": False, "reason": "the sanitizers idiom is not satisfied"}
+def cpp_testing_patterns_anti_real_time_or_network_dependency_decision(clean: bool) -> dict:
+    """Decide the cpp_testing_patterns anti-real_time_or_network_dependency decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: depending on real time or network in unit tests"}
+    return {"clean": False, "reason": "anti-pattern present: depending on real time or network in unit tests"}
+def cpp_testing_patterns_anti_sleeps_for_sync_decision(clean: bool) -> dict:
+    """Decide the cpp_testing_patterns anti-sleeps_for_sync decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using sleeps for synchronization instead of condition variables"}
+    return {"clean": False, "reason": "anti-pattern present: using sleeps for synchronization instead of condition variables"}
+def cpp_testing_patterns_anti_fixed_temp_paths_decision(clean: bool) -> dict:
+    """Decide the cpp_testing_patterns anti-fixed_temp_paths decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using fixed temp paths instead of unique per-test directories"}
+    return {"clean": False, "reason": "anti-pattern present: using fixed temp paths instead of unique per-test directories"}
+def cpp_testing_patterns_anti_over_mocking_value_objects_decision(clean: bool) -> dict:
+    """Decide the cpp_testing_patterns anti-over_mocking_value_objects decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: over-mocking simple value objects"}
+    return {"clean": False, "reason": "anti-pattern present: over-mocking simple value objects"}
+def cpp_testing_patterns_anti_brittle_string_matching_decision(clean: bool) -> dict:
+    """Decide the cpp_testing_patterns anti-brittle_string_matching decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: brittle string matching for non-critical logs"}
+    return {"clean": False, "reason": "anti-pattern present: brittle string matching for non-critical logs"}
+def cpp_testing_patterns_anti_non_deterministic_seeds_decision(clean: bool) -> dict:
+    """Decide the cpp_testing_patterns anti-non_deterministic_seeds decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: non-deterministic seeds for randomized inputs"}
+    return {"clean": False, "reason": "anti-pattern present: non-deterministic seeds for randomized inputs"}
 
 
 @dataclass(frozen=True)

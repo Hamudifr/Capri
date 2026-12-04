@@ -247,3 +247,139 @@ def test_client_showcase_decision():
 
 def test_client_showcase_decision_off():
     assert m.client_showcase_decision(False)["showcased"] is False
+
+
+def test_skill_structure_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.skill_structure_decision(True, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_structure_decision(False, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_disclosure_stage_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.disclosure_stage_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.disclosure_stage_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_metadata_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.metadata_decision("", "")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metadata_decision("", "")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_description_quality_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.description_quality_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.description_quality_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_frontmatter_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.frontmatter_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.frontmatter_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_bundled_resource_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.bundled_resource_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.bundled_resource_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_instruction_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.instruction_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.instruction_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_name_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.name_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.name_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_disclosure_progression_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.disclosure_progression_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.disclosure_progression_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_version_control_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.version_control_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.version_control_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_activation_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.activation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.activation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_folder_layout_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.folder_layout_decision(True, True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.folder_layout_decision(False, True)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_metadata_fields_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.metadata_fields_decision("", "")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.metadata_fields_decision("", "")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_portable_expertise_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.portable_expertise_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.portable_expertise_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_discovery_stage_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.discovery_stage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.discovery_stage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_execution_stage_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.execution_stage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.execution_stage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_context_footprint_decision():
+    import capri_runtime.agentskills_standard_patterns as m
+    r1 = m.context_footprint_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.context_footprint_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

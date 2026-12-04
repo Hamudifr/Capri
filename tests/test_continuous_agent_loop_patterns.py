@@ -105,3 +105,99 @@ def test_format_review_with_anti_patterns():
     review = review_continuous_agent_loop_code("the loop spins with churn and no measurable progress")
     text = format_review(review)
     assert "loop_churn" in text
+
+
+def test_continuous_agent_loop_patterns_loop_selection_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_loop_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_loop_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_combined_stack_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_combined_stack_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_combined_stack_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_failure_modes_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_failure_modes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_failure_modes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_recovery_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_recovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_recovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_quality_gates_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_quality_gates_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_quality_gates_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_eval_loop_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_eval_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_eval_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_anti_loop_churn_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_anti_loop_churn_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_anti_loop_churn_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_anti_same_root_cause_retries_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_anti_same_root_cause_retries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_anti_same_root_cause_retries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_anti_merge_queue_stall_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_anti_merge_queue_stall_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_anti_merge_queue_stall_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_anti_cost_drift_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_anti_cost_drift_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_anti_cost_drift_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_anti_missing_recovery_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_anti_missing_recovery_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_anti_missing_recovery_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_continuous_agent_loop_patterns_anti_gate_bypass_decision():
+    import capri_runtime.continuous_agent_loop_patterns as m
+    r1 = m.continuous_agent_loop_patterns_anti_gate_bypass_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.continuous_agent_loop_patterns_anti_gate_bypass_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ModuleRegressionReview", "review_module_regression_code", "format_review",
-]
+"module_regression_patterns_regression_ledger_decision", "module_regression_patterns_dependency_scanning_decision", "module_regression_patterns_acceptance_commands_decision", "module_regression_patterns_scope_analysis_decision", "module_regression_patterns_evidence_tracking_decision", "module_regression_patterns_ledger_evolution_decision", "module_regression_patterns_anti_ledger_for_small_repos_decision", "module_regression_patterns_anti_manual_deps_decision", "module_regression_patterns_anti_model_review_only_decision", "module_regression_patterns_anti_static_ledger_decision", "module_regression_patterns_anti_no_blast_radius_decision", "module_regression_patterns_anti_no_evidence_decision", ]
 
 AREA_LEDGER = "regression_ledger"
 AREA_SCAN = "dependency_scanning"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def module_regression_patterns_regression_ledger_decision(ok: bool) -> dict:
+    """Decide the regression_ledger decision.
+
+    Grounded in the module_regression_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"regression_ledger": bool, "reason": str}``.
+    """
+    if ok:
+        return {"regression_ledger": True, "reason": "Maintain a regression ledger for module dependencies"}
+    return {"regression_ledger": False, "reason": "the regression_ledger idiom is not satisfied"}
+def module_regression_patterns_dependency_scanning_decision(ok: bool) -> dict:
+    """Decide the dependency_scanning decision.
+
+    Grounded in the module_regression_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_scanning": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_scanning": True, "reason": "Scan dependencies automatically rather than manually"}
+    return {"dependency_scanning": False, "reason": "the dependency_scanning idiom is not satisfied"}
+def module_regression_patterns_acceptance_commands_decision(ok: bool) -> dict:
+    """Decide the acceptance_commands decision.
+
+    Grounded in the module_regression_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"acceptance_commands": bool, "reason": str}``.
+    """
+    if ok:
+        return {"acceptance_commands": True, "reason": "Use executable acceptance commands for verification"}
+    return {"acceptance_commands": False, "reason": "the acceptance_commands idiom is not satisfied"}
+def module_regression_patterns_scope_analysis_decision(ok: bool) -> dict:
+    """Decide the scope_analysis decision.
+
+    Grounded in the module_regression_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope_analysis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope_analysis": True, "reason": "Analyze blast radius and cross-module impact"}
+    return {"scope_analysis": False, "reason": "the scope_analysis idiom is not satisfied"}
+def module_regression_patterns_evidence_tracking_decision(ok: bool) -> dict:
+    """Decide the evidence_tracking decision.
+
+    Grounded in the module_regression_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"evidence_tracking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"evidence_tracking": True, "reason": "Track regression evidence and verification records"}
+    return {"evidence_tracking": False, "reason": "the evidence_tracking idiom is not satisfied"}
+def module_regression_patterns_ledger_evolution_decision(ok: bool) -> dict:
+    """Decide the ledger_evolution decision.
+
+    Grounded in the module_regression_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ledger_evolution": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ledger_evolution": True, "reason": "Update the ledger as dependencies evolve"}
+    return {"ledger_evolution": False, "reason": "the ledger_evolution idiom is not satisfied"}
+def module_regression_patterns_anti_ledger_for_small_repos_decision(clean: bool) -> dict:
+    """Decide the module_regression_patterns anti-ledger_for_small_repos decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Ledger for repos with no cross-module dependencies"}
+    return {"clean": False, "reason": "anti-pattern present: Ledger for repos with no cross-module dependencies"}
+def module_regression_patterns_anti_manual_deps_decision(clean: bool) -> dict:
+    """Decide the module_regression_patterns anti-manual_deps decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Guessing dependencies manually"}
+    return {"clean": False, "reason": "anti-pattern present: Guessing dependencies manually"}
+def module_regression_patterns_anti_model_review_only_decision(clean: bool) -> dict:
+    """Decide the module_regression_patterns anti-model_review_only decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Replacing exit codes with model review"}
+    return {"clean": False, "reason": "anti-pattern present: Replacing exit codes with model review"}
+def module_regression_patterns_anti_static_ledger_decision(clean: bool) -> dict:
+    """Decide the module_regression_patterns anti-static_ledger decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Treating one scan as permanent truth"}
+    return {"clean": False, "reason": "anti-pattern present: Treating one scan as permanent truth"}
+def module_regression_patterns_anti_no_blast_radius_decision(clean: bool) -> dict:
+    """Decide the module_regression_patterns anti-no_blast_radius decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing blast-radius analysis"}
+    return {"clean": False, "reason": "anti-pattern present: Missing blast-radius analysis"}
+def module_regression_patterns_anti_no_evidence_decision(clean: bool) -> dict:
+    """Decide the module_regression_patterns anti-no_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing regression evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Missing regression evidence"}
 
 
 @dataclass(frozen=True)

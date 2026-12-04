@@ -28,7 +28,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HomelabWireguardVpnReview", "review_homelab_wireguard_vpn_code", "format_review",
-]
+"homelab_wireguard_vpn_patterns_server_setup_decision", "homelab_wireguard_vpn_patterns_client_config_decision", "homelab_wireguard_vpn_patterns_tunnel_routing_decision", "homelab_wireguard_vpn_patterns_key_peer_management_decision", "homelab_wireguard_vpn_patterns_ddns_decision", "homelab_wireguard_vpn_patterns_troubleshooting_decision", "homelab_wireguard_vpn_patterns_anti_keys_in_vcs_decision", "homelab_wireguard_vpn_patterns_anti_full_tunnel_mobile_decision", "homelab_wireguard_vpn_patterns_anti_no_keepalive_decision", "homelab_wireguard_vpn_patterns_anti_port_no_forwarding_decision", "homelab_wireguard_vpn_patterns_anti_shared_keypair_decision", "homelab_wireguard_vpn_patterns_anti_broad_forward_accept_decision", ]
 
 AREA_SERVER = "server_setup"
 AREA_CLIENT = "client_config"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def homelab_wireguard_vpn_patterns_server_setup_decision(ok: bool) -> dict:
+    """Decide the server_setup decision.
+
+    Grounded in the homelab_wireguard_vpn_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"server_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"server_setup": True, "reason": "Set up the server with scoped forwarding rules and IP forwarding enabled"}
+    return {"server_setup": False, "reason": "the server_setup idiom is not satisfied"}
+def homelab_wireguard_vpn_patterns_client_config_decision(ok: bool) -> dict:
+    """Decide the client_config decision.
+
+    Grounded in the homelab_wireguard_vpn_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"client_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"client_config": True, "reason": "Configure each client with a unique keypair and mobile keepalive"}
+    return {"client_config": False, "reason": "the client_config idiom is not satisfied"}
+def homelab_wireguard_vpn_patterns_tunnel_routing_decision(ok: bool) -> dict:
+    """Decide the tunnel_routing decision.
+
+    Grounded in the homelab_wireguard_vpn_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tunnel_routing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tunnel_routing": True, "reason": "Choose split tunneling for mobile and full tunnel only when needed"}
+    return {"tunnel_routing": False, "reason": "the tunnel_routing idiom is not satisfied"}
+def homelab_wireguard_vpn_patterns_key_peer_management_decision(ok: bool) -> dict:
+    """Decide the key_peer_management decision.
+
+    Grounded in the homelab_wireguard_vpn_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"key_peer_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"key_peer_management": True, "reason": "Generate a unique keypair per device and rotate server keys periodically"}
+    return {"key_peer_management": False, "reason": "the key_peer_management idiom is not satisfied"}
+def homelab_wireguard_vpn_patterns_ddns_decision(ok: bool) -> dict:
+    """Decide the ddns decision.
+
+    Grounded in the homelab_wireguard_vpn_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ddns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ddns": True, "reason": "Use DDNS with credentials in env files, not inline"}
+    return {"ddns": False, "reason": "the ddns idiom is not satisfied"}
+def homelab_wireguard_vpn_patterns_troubleshooting_decision(ok: bool) -> dict:
+    """Decide the troubleshooting decision.
+
+    Grounded in the homelab_wireguard_vpn_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"troubleshooting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"troubleshooting": True, "reason": "Troubleshoot handshake, port, key, forwarding, and route coverage"}
+    return {"troubleshooting": False, "reason": "the troubleshooting idiom is not satisfied"}
+def homelab_wireguard_vpn_patterns_anti_keys_in_vcs_decision(clean: bool) -> dict:
+    """Decide the homelab_wireguard_vpn_patterns anti-keys_in_vcs decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing private keys in version control or sharing them"}
+    return {"clean": False, "reason": "anti-pattern present: Storing private keys in version control or sharing them"}
+def homelab_wireguard_vpn_patterns_anti_full_tunnel_mobile_decision(clean: bool) -> dict:
+    """Decide the homelab_wireguard_vpn_patterns anti-full_tunnel_mobile decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using a full tunnel on mobile without considering the impact"}
+    return {"clean": False, "reason": "anti-pattern present: Using a full tunnel on mobile without considering the impact"}
+def homelab_wireguard_vpn_patterns_anti_no_keepalive_decision(clean: bool) -> dict:
+    """Decide the homelab_wireguard_vpn_patterns anti-no_keepalive decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Not setting PersistentKeepalive on mobile clients"}
+    return {"clean": False, "reason": "anti-pattern present: Not setting PersistentKeepalive on mobile clients"}
+def homelab_wireguard_vpn_patterns_anti_port_no_forwarding_decision(clean: bool) -> dict:
+    """Decide the homelab_wireguard_vpn_patterns anti-port_no_forwarding decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Opening the port but forgetting IP forwarding on the server"}
+    return {"clean": False, "reason": "anti-pattern present: Opening the port but forgetting IP forwarding on the server"}
+def homelab_wireguard_vpn_patterns_anti_shared_keypair_decision(clean: bool) -> dict:
+    """Decide the homelab_wireguard_vpn_patterns anti-shared_keypair decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Sharing a keypair across multiple client devices"}
+    return {"clean": False, "reason": "anti-pattern present: Sharing a keypair across multiple client devices"}
+def homelab_wireguard_vpn_patterns_anti_broad_forward_accept_decision(clean: bool) -> dict:
+    """Decide the homelab_wireguard_vpn_patterns anti-broad_forward_accept decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using a broad FORWARD ACCEPT iptables rule"}
+    return {"clean": False, "reason": "anti-pattern present: Using a broad FORWARD ACCEPT iptables rule"}
 
 
 @dataclass(frozen=True)

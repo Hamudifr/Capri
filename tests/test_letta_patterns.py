@@ -425,3 +425,83 @@ def test_shared_repo_decision():
 
 def test_shared_repo_decision_off():
     assert m.shared_repo_decision(False)["managed"] is False
+
+
+def test_core_memory_role_decision():
+    import capri_runtime.letta_patterns as m
+    r1 = m.core_memory_role_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.core_memory_role_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_memory_block_order_decision():
+    import capri_runtime.letta_patterns as m
+    r1 = m.memory_block_order_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_block_order_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deferred_memory_decision():
+    import capri_runtime.letta_patterns as m
+    r1 = m.deferred_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deferred_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_duplicate_context_decision():
+    import capri_runtime.letta_patterns as m
+    r1 = m.duplicate_context_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.duplicate_context_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_memory_identity_decision():
+    import capri_runtime.letta_patterns as m
+    r1 = m.memory_identity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_identity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_generalize_decision():
+    import capri_runtime.letta_patterns as m
+    r1 = m.generalize_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.generalize_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_memory_frontmatter_decision():
+    import capri_runtime.letta_patterns as m
+    r1 = m.memory_frontmatter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_frontmatter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_deferred_knowledge_decision():
+    import capri_runtime.letta_patterns as m
+    r1 = m.deferred_knowledge_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.deferred_knowledge_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_shared_memory_decision():
+    import capri_runtime.letta_patterns as m
+    r1 = m.shared_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.shared_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_commit_message_decision():
+    import capri_runtime.letta_patterns as m
+    r1 = m.commit_message_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.commit_message_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

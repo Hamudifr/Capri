@@ -104,3 +104,99 @@ class TestReview:
         text = format_review(rv)
         assert "Swift Protocol-DI Testing Review" in text
         assert rv.area in text
+
+
+def test_swift_protocol_di_testing_patterns_protocol_design_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_protocol_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_protocol_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_default_implementations_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_default_implementations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_default_implementations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_mock_implementations_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_mock_implementations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_mock_implementations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_dependency_injection_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_dependency_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_dependency_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_sendable_concurrency_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_sendable_concurrency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_sendable_concurrency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_error_simulation_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_error_simulation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_error_simulation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_anti_god_protocol_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_anti_god_protocol_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_anti_god_protocol_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_anti_mock_internal_types_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_anti_mock_internal_types_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_anti_mock_internal_types_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_anti_debug_conditionals_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_anti_debug_conditionals_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_anti_debug_conditionals_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_anti_missing_sendable_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_anti_missing_sendable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_anti_missing_sendable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_anti_over_engineering_protocols_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_anti_over_engineering_protocols_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_anti_over_engineering_protocols_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swift_protocol_di_testing_patterns_area_classify_decision():
+    import capri_runtime.swift_protocol_di_testing_patterns as m
+    r1 = m.swift_protocol_di_testing_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swift_protocol_di_testing_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

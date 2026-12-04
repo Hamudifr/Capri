@@ -85,3 +85,99 @@ def test_format_review_contains_fields():
     assert "Homelab VLAN Segmentation Review" in text
     assert review.area in text
     assert "vlans_no_firewall" in text
+
+
+def test_homelab_vlan_segmentation_patterns_vlan_design_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_vlan_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_vlan_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_unifi_config_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_unifi_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_unifi_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_pfsense_config_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_pfsense_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_pfsense_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_mikrotik_config_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_mikrotik_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_mikrotik_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_trunk_access_ports_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_trunk_access_ports_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_trunk_access_ports_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_firewall_rules_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_firewall_rules_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_firewall_rules_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_anti_vlans_no_firewall_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_anti_vlans_no_firewall_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_anti_vlans_no_firewall_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_anti_pihole_in_iot_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_anti_pihole_in_iot_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_anti_pihole_in_iot_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_anti_native_vlan_mgmt_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_anti_native_vlan_mgmt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_anti_native_vlan_mgmt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_anti_same_wifi_password_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_anti_same_wifi_password_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_anti_same_wifi_password_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_area_classify_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_homelab_vlan_segmentation_patterns_idiom_select_decision():
+    import capri_runtime.homelab_vlan_segmentation_patterns as m
+    r1 = m.homelab_vlan_segmentation_patterns_idiom_select_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.homelab_vlan_segmentation_patterns_idiom_select_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

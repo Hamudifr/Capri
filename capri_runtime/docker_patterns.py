@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DockerReview", "review_docker_code", "format_review",
-]
+"docker_patterns_compose_decision", "docker_patterns_dockerfile_decision", "docker_patterns_networking_decision", "docker_patterns_volumes_decision", "docker_patterns_security_decision", "docker_patterns_debugging_decision", "docker_patterns_anti_compose_in_production_decision", "docker_patterns_anti_data_without_volumes_decision", "docker_patterns_anti_running_as_root_decision", "docker_patterns_anti_latest_tag_decision", "docker_patterns_anti_giant_container_decision", "docker_patterns_anti_secrets_in_compose_decision", ]
 
 AREA_COMPOSE = "compose"
 AREA_DOCKERFILE = "dockerfile"
@@ -149,6 +149,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def docker_patterns_compose_decision(ok: bool) -> dict:
+    """Decide the compose decision.
+
+    Grounded in the docker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"compose": bool, "reason": str}``.
+    """
+    if ok:
+        return {"compose": True, "reason": "Use multi-stage targets (dev/production), healthchecks, and explicit override files"}
+    return {"compose": False, "reason": "the compose idiom is not satisfied"}
+def docker_patterns_dockerfile_decision(ok: bool) -> dict:
+    """Decide the dockerfile decision.
+
+    Grounded in the docker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dockerfile": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dockerfile": True, "reason": "Use a minimal base image, pin versions, run as non-root, and keep secrets out of layers"}
+    return {"dockerfile": False, "reason": "the dockerfile idiom is not satisfied"}
+def docker_patterns_networking_decision(ok: bool) -> dict:
+    """Decide the networking decision.
+
+    Grounded in the docker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"networking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"networking": True, "reason": "Use service names for discovery, custom networks, and expose only the ports needed"}
+    return {"networking": False, "reason": "the networking idiom is not satisfied"}
+def docker_patterns_volumes_decision(ok: bool) -> dict:
+    """Decide the volumes decision.
+
+    Grounded in the docker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"volumes": bool, "reason": str}``.
+    """
+    if ok:
+        return {"volumes": True, "reason": "Use named volumes for data persistence and anonymous volumes to protect build cache"}
+    return {"volumes": False, "reason": "the volumes idiom is not satisfied"}
+def docker_patterns_security_decision(ok: bool) -> dict:
+    """Decide the security decision.
+
+    Grounded in the docker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"security": bool, "reason": str}``.
+    """
+    if ok:
+        return {"security": True, "reason": "Pin base images, drop capabilities, use read-only rootfs, and inject secrets at runtime"}
+    return {"security": False, "reason": "the security idiom is not satisfied"}
+def docker_patterns_debugging_decision(ok: bool) -> dict:
+    """Decide the debugging decision.
+
+    Grounded in the docker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"debugging": bool, "reason": str}``.
+    """
+    if ok:
+        return {"debugging": True, "reason": "Use compose logs/exec/ps and network inspect to diagnose, then prune unused resources"}
+    return {"debugging": False, "reason": "the debugging idiom is not satisfied"}
+def docker_patterns_anti_compose_in_production_decision(clean: bool) -> dict:
+    """Decide the docker_patterns anti-compose_in_production decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using docker compose in production without orchestration"}
+    return {"clean": False, "reason": "anti-pattern present: using docker compose in production without orchestration"}
+def docker_patterns_anti_data_without_volumes_decision(clean: bool) -> dict:
+    """Decide the docker_patterns anti-data_without_volumes decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: storing data in containers without volumes"}
+    return {"clean": False, "reason": "anti-pattern present: storing data in containers without volumes"}
+def docker_patterns_anti_running_as_root_decision(clean: bool) -> dict:
+    """Decide the docker_patterns anti-running_as_root decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: running containers as root instead of a non-root user"}
+    return {"clean": False, "reason": "anti-pattern present: running containers as root instead of a non-root user"}
+def docker_patterns_anti_latest_tag_decision(clean: bool) -> dict:
+    """Decide the docker_patterns anti-latest_tag decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using the :latest tag instead of pinning versions"}
+    return {"clean": False, "reason": "anti-pattern present: using the :latest tag instead of pinning versions"}
+def docker_patterns_anti_giant_container_decision(clean: bool) -> dict:
+    """Decide the docker_patterns anti-giant_container decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: one giant container with all services"}
+    return {"clean": False, "reason": "anti-pattern present: one giant container with all services"}
+def docker_patterns_anti_secrets_in_compose_decision(clean: bool) -> dict:
+    """Decide the docker_patterns anti-secrets_in_compose decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: putting secrets in docker-compose.yml"}
+    return {"clean": False, "reason": "anti-pattern present: putting secrets in docker-compose.yml"}
 
 
 @dataclass(frozen=True)

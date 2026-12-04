@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['unpinned remote scanner or package run as the default audit path', 'repository data uploaded to external services without explicit approval', 'score produced without naming the evidence checked', 'green ci treated as production readiness without risk review', 'audit ending with a generic let me know closing', 'webhook payload parsed without signature verification'])
     review = m.review_production_audit_code(code)
     assert set(review.anti_patterns) == {'remote_scanner_default', 'green_ci_assumed', 'unverified_webhook', 'score_without_evidence', 'generic_ending', 'data_upload'}
+
+
+def test_production_audit_patterns_release_surface_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_release_surface_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_release_surface_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_security_auth_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_security_auth_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_security_auth_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_data_integrity_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_data_integrity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_data_integrity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_payments_webhooks_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_payments_webhooks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_payments_webhooks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_operations_readiness_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_operations_readiness_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_operations_readiness_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_scoring_bands_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_scoring_bands_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_scoring_bands_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_anti_remote_scanner_default_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_anti_remote_scanner_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_anti_remote_scanner_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_anti_data_upload_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_anti_data_upload_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_anti_data_upload_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_anti_score_without_evidence_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_anti_score_without_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_anti_score_without_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_anti_green_ci_assumed_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_anti_green_ci_assumed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_anti_green_ci_assumed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_anti_generic_ending_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_anti_generic_ending_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_anti_generic_ending_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_production_audit_patterns_anti_unverified_webhook_decision():
+    import capri_runtime.production_audit_patterns as m
+    r1 = m.production_audit_patterns_anti_unverified_webhook_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.production_audit_patterns_anti_unverified_webhook_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

@@ -91,3 +91,107 @@ def test_format_review_contains_fields():
     assert "Article Writing Review" in text
     assert review.area in text
     assert "explanation_before_example" in text
+
+
+def test_article_writing_patterns_voice_handling_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_voice_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_voice_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_structure_planning_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_structure_planning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_structure_planning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_proof_and_evidence_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_proof_and_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_proof_and_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_section_writing_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_section_writing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_section_writing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_quality_gate_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_quality_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_quality_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_format_medium_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_format_medium_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_format_medium_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_anti_explanation_before_example_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_anti_explanation_before_example_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_anti_explanation_before_example_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_anti_adjectives_over_proof_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_anti_adjectives_over_proof_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_anti_adjectives_over_proof_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_anti_banned_hype_phrases_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_anti_banned_hype_phrases_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_anti_banned_hype_phrases_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_anti_fake_vulnerability_arc_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_anti_fake_vulnerability_arc_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_anti_fake_vulnerability_arc_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_anti_engagement_juice_question_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_anti_engagement_juice_question_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_anti_engagement_juice_question_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_anti_bio_padding_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_anti_bio_padding_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_anti_bio_padding_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_article_writing_patterns_anti_throat_clearing_decision():
+    import capri_runtime.article_writing_patterns as m
+    r1 = m.article_writing_patterns_anti_throat_clearing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.article_writing_patterns_anti_throat_clearing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

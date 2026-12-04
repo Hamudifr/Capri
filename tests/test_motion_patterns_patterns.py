@@ -87,3 +87,107 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_motion_patterns_patterns_animate_presence_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_animate_presence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_animate_presence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_exit_animations_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_exit_animations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_exit_animations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_page_transitions_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_page_transitions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_page_transitions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_layout_animations_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_layout_animations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_layout_animations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_stagger_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_stagger_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_stagger_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_modal_a11y_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_modal_a11y_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_modal_a11y_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_anti_missing_animate_presence_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_anti_missing_animate_presence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_anti_missing_animate_presence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_anti_missing_exit_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_anti_missing_exit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_anti_missing_exit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_anti_no_mode_wait_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_anti_no_mode_wait_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_anti_no_mode_wait_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_anti_layout_on_large_subtree_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_anti_layout_on_large_subtree_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_anti_layout_on_large_subtree_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_anti_stagger_out_of_range_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_anti_stagger_out_of_range_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_anti_stagger_out_of_range_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_anti_modal_without_a11y_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_anti_modal_without_a11y_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_anti_modal_without_a11y_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_motion_patterns_patterns_anti_no_viewport_once_decision():
+    import capri_runtime.motion_patterns_patterns as m
+    r1 = m.motion_patterns_patterns_anti_no_viewport_once_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.motion_patterns_patterns_anti_no_viewport_once_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

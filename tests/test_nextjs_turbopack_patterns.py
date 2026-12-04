@@ -172,3 +172,99 @@ class TestFormatReview:
         text = format_review(review)
         assert "anti-patterns: none" in text
         assert "Next.js 16.x" in text
+
+
+def test_nextjs_turbopack_patterns_bundler_selection_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_bundler_selection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_bundler_selection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_file_system_caching_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_file_system_caching_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_file_system_caching_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_dev_startup_hmr_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_dev_startup_hmr_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_dev_startup_hmr_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_bundle_analysis_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_bundle_analysis_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_bundle_analysis_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_middleware_file_naming_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_middleware_file_naming_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_middleware_file_naming_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_anti_flag_proxy_as_misnamed_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_anti_flag_proxy_as_misnamed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_anti_flag_proxy_as_misnamed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_anti_disabling_turbopack_unnecessarily_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_anti_disabling_turbopack_unnecessarily_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_anti_disabling_turbopack_unnecessarily_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_anti_clearing_cache_unnecessarily_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_anti_clearing_cache_unnecessarily_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_anti_clearing_cache_unnecessarily_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_anti_flagging_middleware_ts_in_next16_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_anti_flagging_middleware_ts_in_next16_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_anti_flagging_middleware_ts_in_next16_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_anti_webpack_in_dev_without_reason_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_anti_webpack_in_dev_without_reason_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_anti_webpack_in_dev_without_reason_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_anti_wrong_version_turbopack_flag_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_anti_wrong_version_turbopack_flag_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_anti_wrong_version_turbopack_flag_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_nextjs_turbopack_patterns_area_classify_decision():
+    import capri_runtime.nextjs_turbopack_patterns as m
+    r1 = m.nextjs_turbopack_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.nextjs_turbopack_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

@@ -27,7 +27,7 @@ __all__ = [
     "AREA_ONBOARD", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "EccGuideReview", "review_ecc_guide_code", "format_review",
-]
+"ecc_guide_patterns_live_source_decision", "ecc_guide_patterns_surface_map_decision", "ecc_guide_patterns_navigation_decision", "ecc_guide_patterns_install_guidance_decision", "ecc_guide_patterns_response_style_decision", "ecc_guide_patterns_onboarding_decision", "ecc_guide_patterns_anti_memory_answer_decision", "ecc_guide_patterns_anti_full_catalog_dump_decision", "ecc_guide_patterns_anti_catalog_instead_of_skill_decision", "ecc_guide_patterns_anti_unmanaged_install_decision", "ecc_guide_patterns_anti_unverified_component_decision", "ecc_guide_patterns_anti_stale_catalog_decision", "ecc_guide_patterns_anti_retired_shim_decision", "ecc_guide_patterns_anti_claim_without_check_decision", ]
 
 AREA_SOURCE = "live_source"
 AREA_SURFACE = "surface_map"
@@ -151,6 +151,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def ecc_guide_patterns_live_source_decision(ok: bool) -> dict:
+    """Decide the live_source decision.
+
+    Grounded in the ecc_guide_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"live_source": bool, "reason": str}``.
+    """
+    if ok:
+        return {"live_source": True, "reason": "Inspect the relevant files before answering"}
+    return {"live_source": False, "reason": "the live_source idiom is not satisfied"}
+def ecc_guide_patterns_surface_map_decision(ok: bool) -> dict:
+    """Decide the surface_map decision.
+
+    Grounded in the ecc_guide_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"surface_map": bool, "reason": str}``.
+    """
+    if ok:
+        return {"surface_map": True, "reason": "Use the smallest set of live reads for the question"}
+    return {"surface_map": False, "reason": "the surface_map idiom is not satisfied"}
+def ecc_guide_patterns_navigation_decision(ok: bool) -> dict:
+    """Decide the navigation decision.
+
+    Grounded in the ecc_guide_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"navigation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"navigation": True, "reason": "Lead with the answer, then the file to inspect and a next action"}
+    return {"navigation": False, "reason": "the navigation idiom is not satisfied"}
+def ecc_guide_patterns_install_guidance_decision(ok: bool) -> dict:
+    """Decide the install_guidance decision.
+
+    Grounded in the ecc_guide_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"install_guidance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"install_guidance": True, "reason": "Use the managed installer; warn against stacking installs"}
+    return {"install_guidance": False, "reason": "the install_guidance idiom is not satisfied"}
+def ecc_guide_patterns_response_style_decision(ok: bool) -> dict:
+    """Decide the response_style decision.
+
+    Grounded in the ecc_guide_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"response_style": bool, "reason": str}``.
+    """
+    if ok:
+        return {"response_style": True, "reason": "Avoid dumping catalogs; recommend a single path"}
+    return {"response_style": False, "reason": "the response_style idiom is not satisfied"}
+def ecc_guide_patterns_onboarding_decision(ok: bool) -> dict:
+    """Decide the onboarding decision.
+
+    Grounded in the ecc_guide_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"onboarding": bool, "reason": str}``.
+    """
+    if ok:
+        return {"onboarding": True, "reason": "Give a short menu and point to README/project-init"}
+    return {"onboarding": False, "reason": "the onboarding idiom is not satisfied"}
+def ecc_guide_patterns_anti_memory_answer_decision(clean: bool) -> dict:
+    """Decide the ecc_guide_patterns anti-memory_answer decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Answering ECC questions from memory instead of live files"}
+    return {"clean": False, "reason": "anti-pattern present: Answering ECC questions from memory instead of live files"}
+def ecc_guide_patterns_anti_full_catalog_dump_decision(clean: bool) -> dict:
+    """Decide the ecc_guide_patterns anti-full_catalog_dump decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dumping every skill/command by default"}
+    return {"clean": False, "reason": "anti-pattern present: Dumping every skill/command by default"}
+def ecc_guide_patterns_anti_catalog_instead_of_skill_decision(clean: bool) -> dict:
+    """Decide the ecc_guide_patterns anti-catalog_instead_of_skill decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recommending commands when skills are the primary surface"}
+    return {"clean": False, "reason": "anti-pattern present: Recommending commands when skills are the primary surface"}
+def ecc_guide_patterns_anti_unmanaged_install_decision(clean: bool) -> dict:
+    """Decide the ecc_guide_patterns anti-unmanaged_install decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Manual copies instead of the managed installer"}
+    return {"clean": False, "reason": "anti-pattern present: Manual copies instead of the managed installer"}
+def ecc_guide_patterns_anti_unverified_component_decision(clean: bool) -> dict:
+    """Decide the ecc_guide_patterns anti-unverified_component decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Claiming a component exists without checking"}
+    return {"clean": False, "reason": "anti-pattern present: Claiming a component exists without checking"}
+def ecc_guide_patterns_anti_stale_catalog_decision(clean: bool) -> dict:
+    """Decide the ecc_guide_patterns anti-stale_catalog decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hardcoded stale counts or feature lists"}
+    return {"clean": False, "reason": "anti-pattern present: Hardcoded stale counts or feature lists"}
+def ecc_guide_patterns_anti_retired_shim_decision(clean: bool) -> dict:
+    """Decide the ecc_guide_patterns anti-retired_shim decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Recommending retired command shims"}
+    return {"clean": False, "reason": "anti-pattern present: Recommending retired command shims"}
+def ecc_guide_patterns_anti_claim_without_check_decision(clean: bool) -> dict:
+    """Decide the ecc_guide_patterns anti-claim_without_check decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Claiming capability without a filesystem check"}
+    return {"clean": False, "reason": "anti-pattern present: Claiming capability without a filesystem check"}
 
 
 @dataclass(frozen=True)

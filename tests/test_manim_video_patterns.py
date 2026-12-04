@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_manim_video_patterns_thesis_definition_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_thesis_definition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_thesis_definition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_scene_planning_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_scene_planning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_scene_planning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_outline_first_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_outline_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_outline_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_smoke_render_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_smoke_render_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_smoke_render_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_render_conventions_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_render_conventions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_render_conventions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_handoff_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_handoff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_handoff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_anti_diagram_overstuffed_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_anti_diagram_overstuffed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_anti_diagram_overstuffed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_anti_motion_without_meaning_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_anti_motion_without_meaning_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_anti_motion_without_meaning_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_anti_quality_first_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_anti_quality_first_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_anti_quality_first_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_anti_vertical_default_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_anti_vertical_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_anti_vertical_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_anti_thumbnail_skipped_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_anti_thumbnail_skipped_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_anti_thumbnail_skipped_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_manim_video_patterns_anti_code_before_outline_decision():
+    import capri_runtime.manim_video_patterns as m
+    r1 = m.manim_video_patterns_anti_code_before_outline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.manim_video_patterns_anti_code_before_outline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

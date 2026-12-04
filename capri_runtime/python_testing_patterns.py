@@ -28,7 +28,7 @@ __all__ = [
     "ANTI_PATTERNS", "classify_pattern_area", "select_idiom",
     "detect_anti_pattern", "PythonTestingReview", "review_python_testing_code",
     "format_review",
-]
+"python_testing_patterns_tdd_workflow_decision", "python_testing_patterns_fixtures_decision", "python_testing_patterns_parametrization_decision", "python_testing_patterns_mocking_decision", "python_testing_patterns_markers_decision", "python_testing_patterns_coverage_decision", "python_testing_patterns_anti_testing_implementation_details_decision", "python_testing_patterns_anti_shared_mutable_state_decision", "python_testing_patterns_anti_sleeps_for_sync_decision", "python_testing_patterns_anti_real_time_or_network_dependency_decision", "python_testing_patterns_anti_over_mocking_decision", "python_testing_patterns_anti_brittle_assertions_decision", ]
 
 AREA_TDD = "tdd_workflow"
 AREA_FIXTURES = "fixtures"
@@ -132,6 +132,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def python_testing_patterns_tdd_workflow_decision(ok: bool) -> dict:
+    """Decide the tdd_workflow decision.
+
+    Grounded in the python_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_workflow": True, "reason": "Follow RED-GREEN-REFACTOR: failing test first, minimal fix, then refactor"}
+    return {"tdd_workflow": False, "reason": "the tdd_workflow idiom is not satisfied"}
+def python_testing_patterns_fixtures_decision(ok: bool) -> dict:
+    """Decide the fixtures decision.
+
+    Grounded in the python_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fixtures": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fixtures": True, "reason": "Use pytest fixtures with yield for setup/teardown and explicit scopes"}
+    return {"fixtures": False, "reason": "the fixtures idiom is not satisfied"}
+def python_testing_patterns_parametrization_decision(ok: bool) -> dict:
+    """Decide the parametrization decision.
+
+    Grounded in the python_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"parametrization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"parametrization": True, "reason": "Use pytest.mark.parametrize with readable ids"}
+    return {"parametrization": False, "reason": "the parametrization idiom is not satisfied"}
+def python_testing_patterns_mocking_decision(ok: bool) -> dict:
+    """Decide the mocking decision.
+
+    Grounded in the python_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"mocking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"mocking": True, "reason": "Patch dependencies with unittest.mock and assert on calls"}
+    return {"mocking": False, "reason": "the mocking idiom is not satisfied"}
+def python_testing_patterns_markers_decision(ok: bool) -> dict:
+    """Decide the markers decision.
+
+    Grounded in the python_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"markers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"markers": True, "reason": "Mark slow/integration/unit tests for selection"}
+    return {"markers": False, "reason": "the markers idiom is not satisfied"}
+def python_testing_patterns_coverage_decision(ok: bool) -> dict:
+    """Decide the coverage decision.
+
+    Grounded in the python_testing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage": True, "reason": "Target 80%+ coverage; 100% on critical paths with pytest-cov"}
+    return {"coverage": False, "reason": "the coverage idiom is not satisfied"}
+def python_testing_patterns_anti_testing_implementation_details_decision(clean: bool) -> dict:
+    """Decide the python_testing_patterns anti-testing_implementation_details decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: testing implementation details instead of behavior"}
+    return {"clean": False, "reason": "anti-pattern present: testing implementation details instead of behavior"}
+def python_testing_patterns_anti_shared_mutable_state_decision(clean: bool) -> dict:
+    """Decide the python_testing_patterns anti-shared_mutable_state decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: shared mutable test state across tests"}
+    return {"clean": False, "reason": "anti-pattern present: shared mutable test state across tests"}
+def python_testing_patterns_anti_sleeps_for_sync_decision(clean: bool) -> dict:
+    """Decide the python_testing_patterns anti-sleeps_for_sync decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using time.sleep for synchronization"}
+    return {"clean": False, "reason": "anti-pattern present: using time.sleep for synchronization"}
+def python_testing_patterns_anti_real_time_or_network_dependency_decision(clean: bool) -> dict:
+    """Decide the python_testing_patterns anti-real_time_or_network_dependency decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: depending on real time or network in unit tests"}
+    return {"clean": False, "reason": "anti-pattern present: depending on real time or network in unit tests"}
+def python_testing_patterns_anti_over_mocking_decision(clean: bool) -> dict:
+    """Decide the python_testing_patterns anti-over_mocking decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: over-mocking simple value objects"}
+    return {"clean": False, "reason": "anti-pattern present: over-mocking simple value objects"}
+def python_testing_patterns_anti_brittle_assertions_decision(clean: bool) -> dict:
+    """Decide the python_testing_patterns anti-brittle_assertions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: brittle assertions on message/log strings"}
+    return {"clean": False, "reason": "anti-pattern present: brittle assertions on message/log strings"}
 
 
 @dataclass(frozen=True)

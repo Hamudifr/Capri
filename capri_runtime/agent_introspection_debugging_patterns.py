@@ -28,7 +28,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AgentIntrospectionDebuggingReview", "review_agent_introspection_debugging_code",
     "format_review",
-]
+"agent_introspection_debugging_patterns_failure_capture_decision", "agent_introspection_debugging_patterns_root_cause_diagnosis_decision", "agent_introspection_debugging_patterns_contained_recovery_decision", "agent_introspection_debugging_patterns_introspection_report_decision", "agent_introspection_debugging_patterns_recovery_heuristics_decision", "agent_introspection_debugging_patterns_output_standard_decision", "agent_introspection_debugging_patterns_anti_blind_retry_decision", "agent_introspection_debugging_patterns_anti_no_failure_capture_decision", "agent_introspection_debugging_patterns_anti_no_pattern_match_decision", "agent_introspection_debugging_patterns_anti_speculative_recovery_decision", "agent_introspection_debugging_patterns_anti_no_introspection_report_decision", "agent_introspection_debugging_patterns_anti_no_evidence_standard_decision", ]
 
 AREA_CAPTURE = "failure_capture"
 AREA_DIAGNOSIS = "root_cause_diagnosis"
@@ -136,6 +136,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def agent_introspection_debugging_patterns_failure_capture_decision(ok: bool) -> dict:
+    """Decide the failure_capture decision.
+
+    Grounded in the agent_introspection_debugging_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"failure_capture": bool, "reason": str}``.
+    """
+    if ok:
+        return {"failure_capture": True, "reason": "Capture error, last tool call, goal, and context before retrying"}
+    return {"failure_capture": False, "reason": "the failure_capture idiom is not satisfied"}
+def agent_introspection_debugging_patterns_root_cause_diagnosis_decision(ok: bool) -> dict:
+    """Decide the root_cause_diagnosis decision.
+
+    Grounded in the agent_introspection_debugging_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"root_cause_diagnosis": bool, "reason": str}``.
+    """
+    if ok:
+        return {"root_cause_diagnosis": True, "reason": "Match to a known failure pattern table before changing code"}
+    return {"root_cause_diagnosis": False, "reason": "the root_cause_diagnosis idiom is not satisfied"}
+def agent_introspection_debugging_patterns_contained_recovery_decision(ok: bool) -> dict:
+    """Decide the contained_recovery decision.
+
+    Grounded in the agent_introspection_debugging_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"contained_recovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"contained_recovery": True, "reason": "Take the smallest reversible action that validates the diagnosis"}
+    return {"contained_recovery": False, "reason": "the contained_recovery idiom is not satisfied"}
+def agent_introspection_debugging_patterns_introspection_report_decision(ok: bool) -> dict:
+    """Decide the introspection_report decision.
+
+    Grounded in the agent_introspection_debugging_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"introspection_report": bool, "reason": str}``.
+    """
+    if ok:
+        return {"introspection_report": True, "reason": "End with an introspection report making recovery legible"}
+    return {"introspection_report": False, "reason": "the introspection_report idiom is not satisfied"}
+def agent_introspection_debugging_patterns_recovery_heuristics_decision(ok: bool) -> dict:
+    """Decide the recovery_heuristics decision.
+
+    Grounded in the agent_introspection_debugging_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"recovery_heuristics": bool, "reason": str}``.
+    """
+    if ok:
+        return {"recovery_heuristics": True, "reason": "Restate objective, verify state, shrink scope, one check, then retry"}
+    return {"recovery_heuristics": False, "reason": "the recovery_heuristics idiom is not satisfied"}
+def agent_introspection_debugging_patterns_output_standard_decision(ok: bool) -> dict:
+    """Decide the output_standard decision.
+
+    Grounded in the agent_introspection_debugging_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"output_standard": bool, "reason": str}``.
+    """
+    if ok:
+        return {"output_standard": True, "reason": "Always report pattern, hypothesis, action, and evidence"}
+    return {"output_standard": False, "reason": "the output_standard idiom is not satisfied"}
+def agent_introspection_debugging_patterns_anti_blind_retry_decision(clean: bool) -> dict:
+    """Decide the agent_introspection_debugging_patterns anti-blind_retry decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Retrying the same action with different wording"}
+    return {"clean": False, "reason": "anti-pattern present: Retrying the same action with different wording"}
+def agent_introspection_debugging_patterns_anti_no_failure_capture_decision(clean: bool) -> dict:
+    """Decide the agent_introspection_debugging_patterns anti-no_failure_capture decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No failure capture before attempting recovery"}
+    return {"clean": False, "reason": "anti-pattern present: No failure capture before attempting recovery"}
+def agent_introspection_debugging_patterns_anti_no_pattern_match_decision(clean: bool) -> dict:
+    """Decide the agent_introspection_debugging_patterns anti-no_pattern_match decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Fixing without matching to a known failure pattern"}
+    return {"clean": False, "reason": "anti-pattern present: Fixing without matching to a known failure pattern"}
+def agent_introspection_debugging_patterns_anti_speculative_recovery_decision(clean: bool) -> dict:
+    """Decide the agent_introspection_debugging_patterns anti-speculative_recovery decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Claiming unsupported auto-healing actions"}
+    return {"clean": False, "reason": "anti-pattern present: Claiming unsupported auto-healing actions"}
+def agent_introspection_debugging_patterns_anti_no_introspection_report_decision(clean: bool) -> dict:
+    """Decide the agent_introspection_debugging_patterns anti-no_introspection_report decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Claiming fixed without an introspection report"}
+    return {"clean": False, "reason": "anti-pattern present: Claiming fixed without an introspection report"}
+def agent_introspection_debugging_patterns_anti_no_evidence_standard_decision(clean: bool) -> dict:
+    """Decide the agent_introspection_debugging_patterns anti-no_evidence_standard decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Report lacks pattern/hypothesis/action/evidence"}
+    return {"clean": False, "reason": "anti-pattern present: Report lacks pattern/hypothesis/action/evidence"}
 
 
 @dataclass(frozen=True)

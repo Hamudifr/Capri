@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['derived state synced in use effect instead of derived during render', 'hooks called conditionally inside branches or loops', 'memoization added prematurely without profiler proof', 'client component importing a server component directly', 'suspense boundary placed at the route root instead of near the data', 'form state managed outside react form actions'])
     review = m.review_react_patterns_code(code)
     assert set(review.anti_patterns) == {'uncontrolled_form_state', 'derived_state_effect', 'conditional_hooks', 'premature_memoization', 'root_suspense', 'client_import_server'}
+
+
+def test_react_patterns_patterns_render_purity_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_render_purity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_render_purity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_hooks_discipline_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_hooks_discipline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_hooks_discipline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_state_location_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_state_location_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_state_location_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_rsc_boundaries_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_rsc_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_rsc_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_suspense_boundaries_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_suspense_boundaries_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_suspense_boundaries_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_form_actions_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_form_actions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_form_actions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_anti_derived_state_effect_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_anti_derived_state_effect_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_anti_derived_state_effect_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_anti_conditional_hooks_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_anti_conditional_hooks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_anti_conditional_hooks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_anti_premature_memoization_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_anti_premature_memoization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_anti_premature_memoization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_anti_client_import_server_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_anti_client_import_server_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_anti_client_import_server_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_anti_root_suspense_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_anti_root_suspense_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_anti_root_suspense_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_react_patterns_patterns_anti_uncontrolled_form_state_decision():
+    import capri_runtime.react_patterns_patterns as m
+    r1 = m.react_patterns_patterns_anti_uncontrolled_form_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.react_patterns_patterns_anti_uncontrolled_form_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

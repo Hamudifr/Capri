@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "FastAPIPatternsReview", "review_fastapi_patterns_code", "format_review",
-]
+"fastapi_patterns_patterns_project_structure_decision", "fastapi_patterns_patterns_pydantic_schemas_decision", "fastapi_patterns_patterns_dependency_injection_decision", "fastapi_patterns_patterns_async_handlers_decision", "fastapi_patterns_patterns_service_layer_decision", "fastapi_patterns_patterns_testing_decision", "fastapi_patterns_patterns_anti_business_logic_in_handler_decision", "fastapi_patterns_patterns_anti_missing_response_model_decision", "fastapi_patterns_patterns_anti_sync_in_async_decision", "fastapi_patterns_patterns_anti_missing_transaction_decision", "fastapi_patterns_patterns_anti_raw_jwt_parse_decision", "fastapi_patterns_patterns_anti_unvalidated_input_decision", ]
 
 AREA_STRUCTURE = "project_structure"
 AREA_SCHEMAS = "pydantic_schemas"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def fastapi_patterns_patterns_project_structure_decision(ok: bool) -> dict:
+    """Decide the project_structure decision.
+
+    Grounded in the fastapi_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"project_structure": bool, "reason": str}``.
+    """
+    if ok:
+        return {"project_structure": True, "reason": "Use modular routers and an app factory pattern"}
+    return {"project_structure": False, "reason": "the project_structure idiom is not satisfied"}
+def fastapi_patterns_patterns_pydantic_schemas_decision(ok: bool) -> dict:
+    """Decide the pydantic_schemas decision.
+
+    Grounded in the fastapi_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pydantic_schemas": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pydantic_schemas": True, "reason": "Declare typed response_model for every endpoint"}
+    return {"pydantic_schemas": False, "reason": "the pydantic_schemas idiom is not satisfied"}
+def fastapi_patterns_patterns_dependency_injection_decision(ok: bool) -> dict:
+    """Decide the dependency_injection decision.
+
+    Grounded in the fastapi_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dependency_injection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dependency_injection": True, "reason": "Consolidate dependencies via Annotated type-aliasing"}
+    return {"dependency_injection": False, "reason": "the dependency_injection idiom is not satisfied"}
+def fastapi_patterns_patterns_async_handlers_decision(ok: bool) -> dict:
+    """Decide the async_handlers decision.
+
+    Grounded in the fastapi_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"async_handlers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"async_handlers": True, "reason": "Write async handlers with non-blocking operations"}
+    return {"async_handlers": False, "reason": "the async_handlers idiom is not satisfied"}
+def fastapi_patterns_patterns_service_layer_decision(ok: bool) -> dict:
+    """Decide the service_layer decision.
+
+    Grounded in the fastapi_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"service_layer": bool, "reason": str}``.
+    """
+    if ok:
+        return {"service_layer": True, "reason": "Wrap mutations in transactional service methods"}
+    return {"service_layer": False, "reason": "the service_layer idiom is not satisfied"}
+def fastapi_patterns_patterns_testing_decision(ok: bool) -> dict:
+    """Decide the testing decision.
+
+    Grounded in the fastapi_patterns_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testing": True, "reason": "Test with httpx and pytest async patterns"}
+    return {"testing": False, "reason": "the testing idiom is not satisfied"}
+def fastapi_patterns_patterns_anti_business_logic_in_handler_decision(clean: bool) -> dict:
+    """Decide the fastapi_patterns_patterns anti-business_logic_in_handler decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Business logic in route handlers"}
+    return {"clean": False, "reason": "anti-pattern present: Business logic in route handlers"}
+def fastapi_patterns_patterns_anti_missing_response_model_decision(clean: bool) -> dict:
+    """Decide the fastapi_patterns_patterns anti-missing_response_model decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No typed response_model"}
+    return {"clean": False, "reason": "anti-pattern present: No typed response_model"}
+def fastapi_patterns_patterns_anti_sync_in_async_decision(clean: bool) -> dict:
+    """Decide the fastapi_patterns_patterns anti-sync_in_async decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Blocking calls in async handlers"}
+    return {"clean": False, "reason": "anti-pattern present: Blocking calls in async handlers"}
+def fastapi_patterns_patterns_anti_missing_transaction_decision(clean: bool) -> dict:
+    """Decide the fastapi_patterns_patterns anti-missing_transaction decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Mutations without transaction boundaries"}
+    return {"clean": False, "reason": "anti-pattern present: Mutations without transaction boundaries"}
+def fastapi_patterns_patterns_anti_raw_jwt_parse_decision(clean: bool) -> dict:
+    """Decide the fastapi_patterns_patterns anti-raw_jwt_parse decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Parse JWT without defensive casting"}
+    return {"clean": False, "reason": "anti-pattern present: Parse JWT without defensive casting"}
+def fastapi_patterns_patterns_anti_unvalidated_input_decision(clean: bool) -> dict:
+    """Decide the fastapi_patterns_patterns anti-unvalidated_input decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Accept input without Pydantic validation"}
+    return {"clean": False, "reason": "anti-pattern present: Accept input without Pydantic validation"}
 
 
 @dataclass(frozen=True)

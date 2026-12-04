@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "JpaReview", "review_jpa_code", "format_review",
-]
+"jpa_patterns_entity_design_decision", "jpa_patterns_relationships_decision", "jpa_patterns_repository_decision", "jpa_patterns_transactions_decision", "jpa_patterns_pagination_decision", "jpa_patterns_indexing_performance_decision", "jpa_patterns_pooling_caching_decision", "jpa_patterns_anti_eager_collection_decision", "jpa_patterns_anti_n_plus_one_decision", "jpa_patterns_anti_select_star_decision", "jpa_patterns_anti_missing_transactional_decision", "jpa_patterns_anti_missing_readonly_read_decision", "jpa_patterns_anti_auto_ddl_production_decision", "jpa_patterns_anti_missing_index_decision", ]
 
 AREA_ENTITY = "entity_design"
 AREA_RELATIONS = "relationships"
@@ -163,6 +163,190 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def jpa_patterns_entity_design_decision(ok: bool) -> dict:
+    """Decide the entity_design decision.
+
+    Grounded in the jpa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"entity_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"entity_design": True, "reason": "Keep entities lean with explicit @Table indexes and @EntityListeners auditing"}
+    return {"entity_design": False, "reason": "the entity_design idiom is not satisfied"}
+def jpa_patterns_relationships_decision(ok: bool) -> dict:
+    """Decide the relationships decision.
+
+    Grounded in the jpa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"relationships": bool, "reason": str}``.
+    """
+    if ok:
+        return {"relationships": True, "reason": "Default to lazy loading and use JOIN FETCH or DTO projections to prevent N+1"}
+    return {"relationships": False, "reason": "the relationships idiom is not satisfied"}
+def jpa_patterns_repository_decision(ok: bool) -> dict:
+    """Decide the repository decision.
+
+    Grounded in the jpa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"repository": bool, "reason": str}``.
+    """
+    if ok:
+        return {"repository": True, "reason": "Use Spring Data repositories with JPQL and lightweight projections for reads"}
+    return {"repository": False, "reason": "the repository idiom is not satisfied"}
+def jpa_patterns_transactions_decision(ok: bool) -> dict:
+    """Decide the transactions decision.
+
+    Grounded in the jpa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"transactions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"transactions": True, "reason": "Annotate service writes with @Transactional and read paths with readOnly = true"}
+    return {"transactions": False, "reason": "the transactions idiom is not satisfied"}
+def jpa_patterns_pagination_decision(ok: bool) -> dict:
+    """Decide the pagination decision.
+
+    Grounded in the jpa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pagination": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pagination": True, "reason": "Use PageRequest with a stable Sort and cursor-like id pagination for deep pages"}
+    return {"pagination": False, "reason": "the pagination idiom is not satisfied"}
+def jpa_patterns_indexing_performance_decision(ok: bool) -> dict:
+    """Decide the indexing_performance decision.
+
+    Grounded in the jpa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"indexing_performance": bool, "reason": str}``.
+    """
+    if ok:
+        return {"indexing_performance": True, "reason": "Add indexes for common filters and project only needed columns; batch writes"}
+    return {"indexing_performance": False, "reason": "the indexing_performance idiom is not satisfied"}
+def jpa_patterns_pooling_caching_decision(ok: bool) -> dict:
+    """Decide the pooling_caching decision.
+
+    Grounded in the jpa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pooling_caching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pooling_caching": True, "reason": "Size the HikariCP pool for the workload and configure second-level cache cautiously"}
+    return {"pooling_caching": False, "reason": "the pooling_caching idiom is not satisfied"}
+def jpa_patterns_anti_eager_collection_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns anti-eager_collection decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: EAGER fetch on a collection relationship"}
+    return {"clean": False, "reason": "anti-pattern present: EAGER fetch on a collection relationship"}
+def jpa_patterns_anti_n_plus_one_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns anti-n_plus_one decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: collection relationship accessed without a fetch join or projection (N+1 risk)"}
+    return {"clean": False, "reason": "anti-pattern present: collection relationship accessed without a fetch join or projection (N+1 risk)"}
+def jpa_patterns_anti_select_star_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns anti-select_star decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: SELECT * in a JPQL @Query instead of a projection"}
+    return {"clean": False, "reason": "anti-pattern present: SELECT * in a JPQL @Query instead of a projection"}
+def jpa_patterns_anti_missing_transactional_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns anti-missing_transactional decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: write method in a service without @Transactional"}
+    return {"clean": False, "reason": "anti-pattern present: write method in a service without @Transactional"}
+def jpa_patterns_anti_missing_readonly_read_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns anti-missing_readonly_read decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: @Transactional read path without readOnly = true"}
+    return {"clean": False, "reason": "anti-pattern present: @Transactional read path without readOnly = true"}
+def jpa_patterns_anti_auto_ddl_production_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns anti-auto_ddl_production decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hibernate auto DDL enabled in a production profile"}
+    return {"clean": False, "reason": "anti-pattern present: Hibernate auto DDL enabled in a production profile"}
+def jpa_patterns_anti_missing_index_decision(clean: bool) -> dict:
+    """Decide the jpa_patterns anti-missing_index decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: filtered/unique column without a matching @Index"}
+    return {"clean": False, "reason": "anti-pattern present: filtered/unique column without a matching @Index"}
 
 
 @dataclass(frozen=True)

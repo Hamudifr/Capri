@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['counters cleared before saving a baseline', 'link analyzed looking at only one side', 'all historical crcs assumed to be active problems without time window', 'auto-negotiation mixed with fixed speed or duplex on one side', 'output drops treated as a cable problem before checking congestion', 'counter trends analyzed without baseline counters'])
     review = m.review_network_interface_health_code(code)
     assert set(review.anti_patterns) == {'duplex_mismatch', 'drops_as_cable', 'clear_counters', 'all_crcs_active', 'one_side_only', 'no_baseline'}
+
+
+def test_network_interface_health_patterns_interface_errors_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_interface_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_interface_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_interface_drops_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_interface_drops_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_interface_drops_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_duplex_negotiation_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_duplex_negotiation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_duplex_negotiation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_flapping_detection_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_flapping_detection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_flapping_detection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_counter_trends_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_counter_trends_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_counter_trends_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_baseline_capture_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_baseline_capture_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_baseline_capture_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_anti_clear_counters_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_anti_clear_counters_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_anti_clear_counters_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_anti_one_side_only_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_anti_one_side_only_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_anti_one_side_only_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_anti_all_crcs_active_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_anti_all_crcs_active_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_anti_all_crcs_active_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_anti_duplex_mismatch_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_anti_duplex_mismatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_anti_duplex_mismatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_anti_drops_as_cable_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_anti_drops_as_cable_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_anti_drops_as_cable_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_network_interface_health_patterns_anti_no_baseline_decision():
+    import capri_runtime.network_interface_health_patterns as m
+    r1 = m.network_interface_health_patterns_anti_no_baseline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.network_interface_health_patterns_anti_no_baseline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

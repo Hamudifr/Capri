@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "OpenSourcePipelineReview", "review_opensource_pipeline_code", "format_review",
-]
+"opensource_pipeline_patterns_forking_decision", "opensource_pipeline_patterns_sanitization_decision", "opensource_pipeline_patterns_packaging_decision", "opensource_pipeline_patterns_user_approval_decision", "opensource_pipeline_patterns_secret_handling_decision", "opensource_pipeline_patterns_staging_review_decision", "opensource_pipeline_patterns_anti_push_without_approval_decision", "opensource_pipeline_patterns_anti_skip_sanitizer_decision", "opensource_pipeline_patterns_anti_proceed_after_fail_decision", "opensource_pipeline_patterns_anti_multi_commit_push_decision", "opensource_pipeline_patterns_anti_leftover_secrets_decision", "opensource_pipeline_patterns_anti_delete_secrets_decision", ]
 
 AREA_FORK = "forking"
 AREA_SANITIZE = "sanitization"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def opensource_pipeline_patterns_forking_decision(ok: bool) -> dict:
+    """Decide the forking decision.
+
+    Grounded in the opensource_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"forking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"forking": True, "reason": "Fork the private project before release preparation"}
+    return {"forking": False, "reason": "the forking idiom is not satisfied"}
+def opensource_pipeline_patterns_sanitization_decision(ok: bool) -> dict:
+    """Decide the sanitization decision.
+
+    Grounded in the opensource_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"sanitization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"sanitization": True, "reason": "Run the sanitizer as the safety gate before packaging"}
+    return {"sanitization": False, "reason": "the sanitization idiom is not satisfied"}
+def opensource_pipeline_patterns_packaging_decision(ok: bool) -> dict:
+    """Decide the packaging decision.
+
+    Grounded in the opensource_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"packaging": bool, "reason": str}``.
+    """
+    if ok:
+        return {"packaging": True, "reason": "Package the sanitized project for public release"}
+    return {"packaging": False, "reason": "the packaging idiom is not satisfied"}
+def opensource_pipeline_patterns_user_approval_decision(ok: bool) -> dict:
+    """Decide the user_approval decision.
+
+    Grounded in the opensource_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"user_approval": bool, "reason": str}``.
+    """
+    if ok:
+        return {"user_approval": True, "reason": "Require user approval before pushing to GitHub"}
+    return {"user_approval": False, "reason": "the user_approval idiom is not satisfied"}
+def opensource_pipeline_patterns_secret_handling_decision(ok: bool) -> dict:
+    """Decide the secret_handling decision.
+
+    Grounded in the opensource_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"secret_handling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"secret_handling": True, "reason": "Parameterize secrets rather than deleting them"}
+    return {"secret_handling": False, "reason": "the secret_handling idiom is not satisfied"}
+def opensource_pipeline_patterns_staging_review_decision(ok: bool) -> dict:
+    """Decide the staging_review decision.
+
+    Grounded in the opensource_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"staging_review": bool, "reason": str}``.
+    """
+    if ok:
+        return {"staging_review": True, "reason": "Use the staging directory for review before publishing"}
+    return {"staging_review": False, "reason": "the staging_review idiom is not satisfied"}
+def opensource_pipeline_patterns_anti_push_without_approval_decision(clean: bool) -> dict:
+    """Decide the opensource_pipeline_patterns anti-push_without_approval decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pushing to GitHub without user approval"}
+    return {"clean": False, "reason": "anti-pattern present: Pushing to GitHub without user approval"}
+def opensource_pipeline_patterns_anti_skip_sanitizer_decision(clean: bool) -> dict:
+    """Decide the opensource_pipeline_patterns anti-skip_sanitizer decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the sanitizer safety gate"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the sanitizer safety gate"}
+def opensource_pipeline_patterns_anti_proceed_after_fail_decision(clean: bool) -> dict:
+    """Decide the opensource_pipeline_patterns anti-proceed_after_fail decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Proceeding after sanitizer failure"}
+    return {"clean": False, "reason": "anti-pattern present: Proceeding after sanitizer failure"}
+def opensource_pipeline_patterns_anti_multi_commit_push_decision(clean: bool) -> dict:
+    """Decide the opensource_pipeline_patterns anti-multi_commit_push decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Pushing with multiple commits or uncommitted changes"}
+    return {"clean": False, "reason": "anti-pattern present: Pushing with multiple commits or uncommitted changes"}
+def opensource_pipeline_patterns_anti_leftover_secrets_decision(clean: bool) -> dict:
+    """Decide the opensource_pipeline_patterns anti-leftover_secrets decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Leaving secrets in the staging directory"}
+    return {"clean": False, "reason": "anti-pattern present: Leaving secrets in the staging directory"}
+def opensource_pipeline_patterns_anti_delete_secrets_decision(clean: bool) -> dict:
+    """Decide the opensource_pipeline_patterns anti-delete_secrets decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deleting secrets instead of parameterizing"}
+    return {"clean": False, "reason": "anti-pattern present: Deleting secrets instead of parameterizing"}
 
 
 @dataclass(frozen=True)

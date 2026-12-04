@@ -133,3 +133,99 @@ class TestFrozen:
         review = review_go_code("x := 1")
         with pytest.raises(dataclasses.FrozenInstanceError):
             review.area = "changed"
+
+
+def test_golang_patterns_errors_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_errors_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_errors_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_concurrency_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_concurrency_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_concurrency_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_interfaces_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_interfaces_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_interfaces_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_package_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_package_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_package_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_structs_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_structs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_structs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_memory_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_memory_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_memory_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_readability_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_readability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_readability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_anti_naked_returns_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_anti_naked_returns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_anti_naked_returns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_anti_panic_for_control_flow_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_anti_panic_for_control_flow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_anti_panic_for_control_flow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_anti_context_in_struct_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_anti_context_in_struct_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_anti_context_in_struct_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_anti_mixed_receivers_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_anti_mixed_receivers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_anti_mixed_receivers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_golang_patterns_area_classify_decision():
+    import capri_runtime.golang_patterns as m
+    r1 = m.golang_patterns_area_classify_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.golang_patterns_area_classify_decision("")
+    assert isinstance(r2, dict) and "reason" in r2

@@ -87,3 +87,123 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_benchmark_optimization_loop_patterns_goal_and_metric_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_goal_and_metric_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_goal_and_metric_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_required_baseline_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_required_baseline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_required_baseline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_variant_testing_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_variant_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_variant_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_run_ledger_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_run_ledger_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_run_ledger_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_hard_constraints_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_hard_constraints_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_hard_constraints_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_recursive_search_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_recursive_search_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_recursive_search_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_promotion_gate_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_promotion_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_promotion_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_anti_no_baseline_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_anti_no_baseline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_anti_no_baseline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_anti_no_hard_constraints_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_anti_no_hard_constraints_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_anti_no_hard_constraints_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_anti_no_search_budget_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_anti_no_search_budget_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_anti_no_search_budget_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_anti_no_ledger_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_anti_no_ledger_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_anti_no_ledger_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_anti_lowered_standard_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_anti_lowered_standard_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_anti_lowered_standard_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_anti_single_attempt_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_anti_single_attempt_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_anti_single_attempt_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_anti_unbounded_recursion_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_anti_unbounded_recursion_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_anti_unbounded_recursion_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_benchmark_optimization_loop_patterns_anti_no_promotion_gate_decision():
+    import capri_runtime.benchmark_optimization_loop_patterns as m
+    r1 = m.benchmark_optimization_loop_patterns_anti_no_promotion_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.benchmark_optimization_loop_patterns_anti_no_promotion_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

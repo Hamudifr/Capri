@@ -95,3 +95,99 @@ def test_format_review_contains_area_and_anti_patterns():
     assert review.area in out
     for anti in review.anti_patterns:
         assert anti in out
+
+
+def test_make_interfaces_feel_better_patterns_radius_alignment_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_radius_alignment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_radius_alignment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_optical_alignment_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_optical_alignment_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_optical_alignment_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_shadows_borders_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_shadows_borders_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_shadows_borders_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_text_wrapping_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_text_wrapping_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_text_wrapping_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_motion_design_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_motion_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_motion_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_hit_areas_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_hit_areas_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_hit_areas_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_anti_transition_all_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_anti_transition_all_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_anti_transition_all_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_anti_will_change_all_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_anti_will_change_all_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_anti_will_change_all_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_anti_radius_mismatch_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_anti_radius_mismatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_anti_radius_mismatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_anti_tabular_nums_missing_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_anti_tabular_nums_missing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_anti_tabular_nums_missing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_anti_hit_area_small_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_anti_hit_area_small_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_anti_hit_area_small_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_make_interfaces_feel_better_patterns_anti_outline_tinted_decision():
+    import capri_runtime.make_interfaces_feel_better_patterns as m
+    r1 = m.make_interfaces_feel_better_patterns_anti_outline_tinted_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.make_interfaces_feel_better_patterns_anti_outline_tinted_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

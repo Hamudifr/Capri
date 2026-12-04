@@ -295,3 +295,107 @@ def test_tdd_refactor_decision():
 def test_pr_core_scope_decision():
     assert m.pr_core_scope_decision(True)["in_core"] is True
     assert "standalone plugin" in m.pr_core_scope_decision(False)["reason"]
+
+
+def test_brainstorm_gate_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.brainstorm_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.brainstorm_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_design_doc_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.design_doc_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.design_doc_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_debug_root_cause_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.debug_root_cause_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.debug_root_cause_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_debug_phase_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.debug_phase_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.debug_phase_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_red_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.tdd_red_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_red_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tdd_delete_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.tdd_delete_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tdd_delete_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_plan_granularity_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.plan_granularity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.plan_granularity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_verification_evidence_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.verification_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.verification_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_parallel_dispatch_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.parallel_dispatch_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.parallel_dispatch_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pr_identity_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.pr_identity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pr_identity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pr_human_review_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.pr_human_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pr_human_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pr_target_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.pr_target_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pr_target_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_skill_eval_decision():
+    import capri_runtime.superpowers_patterns as m
+    r1 = m.skill_eval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.skill_eval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

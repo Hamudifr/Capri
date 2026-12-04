@@ -96,3 +96,115 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_django_verification_patterns_environment_check_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_environment_check_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_environment_check_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_lint_format_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_lint_format_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_lint_format_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_migrations_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_migrations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_migrations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_tests_coverage_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_tests_coverage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_tests_coverage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_security_scan_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_security_scan_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_security_scan_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_config_review_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_config_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_config_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_diff_review_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_diff_review_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_diff_review_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_anti_debug_in_production_config_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_anti_debug_in_production_config_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_anti_debug_in_production_config_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_anti_unapplied_migrations_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_anti_unapplied_migrations_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_anti_unapplied_migrations_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_anti_missing_coverage_gate_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_anti_missing_coverage_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_anti_missing_coverage_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_anti_vulnerable_dependencies_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_anti_vulnerable_dependencies_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_anti_vulnerable_dependencies_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_anti_hardcoded_secrets_in_diff_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_anti_hardcoded_secrets_in_diff_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_anti_hardcoded_secrets_in_diff_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_anti_debug_statements_left_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_anti_debug_statements_left_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_anti_debug_statements_left_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_verification_patterns_anti_missing_type_hints_decision():
+    import capri_runtime.django_verification_patterns as m
+    r1 = m.django_verification_patterns_anti_missing_type_hints_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_verification_patterns_anti_missing_type_hints_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

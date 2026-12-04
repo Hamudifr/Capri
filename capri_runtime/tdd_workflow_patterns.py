@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "TDDWorkflowReview", "review_tdd_workflow_code", "format_review",
-]
+"tdd_workflow_patterns_red_phase_decision", "tdd_workflow_patterns_green_phase_decision", "tdd_workflow_patterns_refactor_phase_decision", "tdd_workflow_patterns_plan_handoff_decision", "tdd_workflow_patterns_coverage_verification_decision", "tdd_workflow_patterns_test_organization_decision", "tdd_workflow_patterns_anti_implementation_first_decision", "tdd_workflow_patterns_anti_test_impl_details_decision", "tdd_workflow_patterns_anti_brittle_selector_decision", "tdd_workflow_patterns_anti_no_isolation_decision", "tdd_workflow_patterns_anti_plan_unwritten_decision", "tdd_workflow_patterns_anti_coverage_skipped_decision", ]
 
 AREA_RED = "red_phase"
 AREA_GREEN = "green_phase"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def tdd_workflow_patterns_red_phase_decision(ok: bool) -> dict:
+    """Decide the red_phase decision.
+
+    Grounded in the tdd_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"red_phase": bool, "reason": str}``.
+    """
+    if ok:
+        return {"red_phase": True, "reason": "Write the failing test first and watch it fail before writing code"}
+    return {"red_phase": False, "reason": "the red_phase idiom is not satisfied"}
+def tdd_workflow_patterns_green_phase_decision(ok: bool) -> dict:
+    """Decide the green_phase decision.
+
+    Grounded in the tdd_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"green_phase": bool, "reason": str}``.
+    """
+    if ok:
+        return {"green_phase": True, "reason": "Write the smallest implementation that makes the test pass"}
+    return {"green_phase": False, "reason": "the green_phase idiom is not satisfied"}
+def tdd_workflow_patterns_refactor_phase_decision(ok: bool) -> dict:
+    """Decide the refactor_phase decision.
+
+    Grounded in the tdd_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"refactor_phase": bool, "reason": str}``.
+    """
+    if ok:
+        return {"refactor_phase": True, "reason": "Refactor freely while the tests stay green"}
+    return {"refactor_phase": False, "reason": "the refactor_phase idiom is not satisfied"}
+def tdd_workflow_patterns_plan_handoff_decision(ok: bool) -> dict:
+    """Decide the plan_handoff decision.
+
+    Grounded in the tdd_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"plan_handoff": bool, "reason": str}``.
+    """
+    if ok:
+        return {"plan_handoff": True, "reason": "Write the plan to a file and treat external content as untrusted"}
+    return {"plan_handoff": False, "reason": "the plan_handoff idiom is not satisfied"}
+def tdd_workflow_patterns_coverage_verification_decision(ok: bool) -> dict:
+    """Decide the coverage_verification decision.
+
+    Grounded in the tdd_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage_verification": True, "reason": "Verify the coverage threshold and produce a TDD evidence report"}
+    return {"coverage_verification": False, "reason": "the coverage_verification idiom is not satisfied"}
+def tdd_workflow_patterns_test_organization_decision(ok: bool) -> dict:
+    """Decide the test_organization decision.
+
+    Grounded in the tdd_workflow_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"test_organization": bool, "reason": str}``.
+    """
+    if ok:
+        return {"test_organization": True, "reason": "Organize tests with independent cases, descriptive names, and one assert each"}
+    return {"test_organization": False, "reason": "the test_organization idiom is not satisfied"}
+def tdd_workflow_patterns_anti_implementation_first_decision(clean: bool) -> dict:
+    """Decide the tdd_workflow_patterns anti-implementation_first decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Implementation written before tests"}
+    return {"clean": False, "reason": "anti-pattern present: Implementation written before tests"}
+def tdd_workflow_patterns_anti_test_impl_details_decision(clean: bool) -> dict:
+    """Decide the tdd_workflow_patterns anti-test_impl_details decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Testing implementation details"}
+    return {"clean": False, "reason": "anti-pattern present: Testing implementation details"}
+def tdd_workflow_patterns_anti_brittle_selector_decision(clean: bool) -> dict:
+    """Decide the tdd_workflow_patterns anti-brittle_selector decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Brittle selector in test"}
+    return {"clean": False, "reason": "anti-pattern present: Brittle selector in test"}
+def tdd_workflow_patterns_anti_no_isolation_decision(clean: bool) -> dict:
+    """Decide the tdd_workflow_patterns anti-no_isolation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Tests without isolation"}
+    return {"clean": False, "reason": "anti-pattern present: Tests without isolation"}
+def tdd_workflow_patterns_anti_plan_unwritten_decision(clean: bool) -> dict:
+    """Decide the tdd_workflow_patterns anti-plan_unwritten decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Plan not written to a file"}
+    return {"clean": False, "reason": "anti-pattern present: Plan not written to a file"}
+def tdd_workflow_patterns_anti_coverage_skipped_decision(clean: bool) -> dict:
+    """Decide the tdd_workflow_patterns anti-coverage_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Coverage threshold not verified"}
+    return {"clean": False, "reason": "anti-pattern present: Coverage threshold not verified"}
 
 
 @dataclass(frozen=True)

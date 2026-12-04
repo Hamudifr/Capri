@@ -30,7 +30,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DataThroughputAcceleratorReview", "review_data_throughput_accelerator_code",
     "format_review",
-]
+"data_throughput_accelerator_patterns_bottleneck_isolation_decision", "data_throughput_accelerator_patterns_fast_path_decision", "data_throughput_accelerator_patterns_benchmarking_decision", "data_throughput_accelerator_patterns_accounting_decision", "data_throughput_accelerator_patterns_guardrails_decision", "data_throughput_accelerator_patterns_codify_decision", "data_throughput_accelerator_patterns_anti_no_bottleneck_isolation_decision", "data_throughput_accelerator_patterns_anti_missing_accounting_decision", "data_throughput_accelerator_patterns_anti_destructive_speed_decision", "data_throughput_accelerator_patterns_anti_silent_file_skip_decision", "data_throughput_accelerator_patterns_anti_mixed_tail_backfill_decision", "data_throughput_accelerator_patterns_anti_no_codify_decision", ]
 
 AREA_BOTTLENECK = "bottleneck_isolation"
 AREA_FASTPATH = "fast_path"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def data_throughput_accelerator_patterns_bottleneck_isolation_decision(ok: bool) -> dict:
+    """Decide the bottleneck_isolation decision.
+
+    Grounded in the data_throughput_accelerator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"bottleneck_isolation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"bottleneck_isolation": True, "reason": "Isolate the real bottleneck with measurements before optimizing"}
+    return {"bottleneck_isolation": False, "reason": "the bottleneck_isolation idiom is not satisfied"}
+def data_throughput_accelerator_patterns_fast_path_decision(ok: bool) -> dict:
+    """Decide the fast_path decision.
+
+    Grounded in the data_throughput_accelerator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"fast_path": bool, "reason": str}``.
+    """
+    if ok:
+        return {"fast_path": True, "reason": "Move compute to the data and batch small requests and writes"}
+    return {"fast_path": False, "reason": "the fast_path idiom is not satisfied"}
+def data_throughput_accelerator_patterns_benchmarking_decision(ok: bool) -> dict:
+    """Decide the benchmarking decision.
+
+    Grounded in the data_throughput_accelerator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"benchmarking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"benchmarking": True, "reason": "Compare variants on a safe sample benchmark before promoting"}
+    return {"benchmarking": False, "reason": "the benchmarking idiom is not satisfied"}
+def data_throughput_accelerator_patterns_accounting_decision(ok: bool) -> dict:
+    """Decide the accounting decision.
+
+    Grounded in the data_throughput_accelerator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"accounting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"accounting": True, "reason": "Prove correctness with a hard accounting block, not a speed claim"}
+    return {"accounting": False, "reason": "the accounting idiom is not satisfied"}
+def data_throughput_accelerator_patterns_guardrails_decision(ok: bool) -> dict:
+    """Decide the guardrails decision.
+
+    Grounded in the data_throughput_accelerator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"guardrails": bool, "reason": str}``.
+    """
+    if ok:
+        return {"guardrails": True, "reason": "Never delete raw data or skip failed files to make a metric look better"}
+    return {"guardrails": False, "reason": "the guardrails idiom is not satisfied"}
+def data_throughput_accelerator_patterns_codify_decision(ok: bool) -> dict:
+    """Decide the codify decision.
+
+    Grounded in the data_throughput_accelerator_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"codify": bool, "reason": str}``.
+    """
+    if ok:
+        return {"codify": True, "reason": "Codify the winning path so the acceleration is repeatable"}
+    return {"codify": False, "reason": "the codify idiom is not satisfied"}
+def data_throughput_accelerator_patterns_anti_no_bottleneck_isolation_decision(clean: bool) -> dict:
+    """Decide the data_throughput_accelerator_patterns anti-no_bottleneck_isolation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Optimizing a pipeline without isolating and measuring the true bottleneck first"}
+    return {"clean": False, "reason": "anti-pattern present: Optimizing a pipeline without isolating and measuring the true bottleneck first"}
+def data_throughput_accelerator_patterns_anti_missing_accounting_decision(clean: bool) -> dict:
+    """Decide the data_throughput_accelerator_patterns anti-missing_accounting decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Calling a pipeline complete without a hard accounting block proving counts and timestamps"}
+    return {"clean": False, "reason": "anti-pattern present: Calling a pipeline complete without a hard accounting block proving counts and timestamps"}
+def data_throughput_accelerator_patterns_anti_destructive_speed_decision(clean: bool) -> dict:
+    """Decide the data_throughput_accelerator_patterns anti-destructive_speed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Deleting raw data to make a throughput metric look better"}
+    return {"clean": False, "reason": "anti-pattern present: Deleting raw data to make a throughput metric look better"}
+def data_throughput_accelerator_patterns_anti_silent_file_skip_decision(clean: bool) -> dict:
+    """Decide the data_throughput_accelerator_patterns anti-silent_file_skip decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping failed files or files silently instead of reporting them"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping failed files or files silently instead of reporting them"}
+def data_throughput_accelerator_patterns_anti_mixed_tail_backfill_decision(clean: bool) -> dict:
+    """Decide the data_throughput_accelerator_patterns anti-mixed_tail_backfill decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Conflating live-tail freshness with historical backfill status"}
+    return {"clean": False, "reason": "anti-pattern present: Conflating live-tail freshness with historical backfill status"}
+def data_throughput_accelerator_patterns_anti_no_codify_decision(clean: bool) -> dict:
+    """Decide the data_throughput_accelerator_patterns anti-no_codify decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Benchmarking a faster path but never codifying it into a repeatable job"}
+    return {"clean": False, "reason": "anti-pattern present: Benchmarking a faster path but never codifying it into a repeatable job"}
 
 
 @dataclass(frozen=True)

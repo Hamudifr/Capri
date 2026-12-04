@@ -36,7 +36,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ExposedReview", "review_exposed_code", "format_review",
-]
+"kotlin_exposed_patterns_connection_pooling_decision", "kotlin_exposed_patterns_migrations_decision", "kotlin_exposed_patterns_table_definitions_decision", "kotlin_exposed_patterns_dsl_queries_decision", "kotlin_exposed_patterns_dao_pattern_decision", "kotlin_exposed_patterns_transactions_decision", "kotlin_exposed_patterns_repository_pattern_decision", "kotlin_exposed_patterns_json_columns_decision", "kotlin_exposed_patterns_anti_missing_transaction_scope_decision", "kotlin_exposed_patterns_anti_non_suspended_transaction_decision", "kotlin_exposed_patterns_anti_select_all_without_pagination_decision", "kotlin_exposed_patterns_anti_hardcoded_db_url_decision", "kotlin_exposed_patterns_anti_inline_table_without_dao_decision", "kotlin_exposed_patterns_anti_unsuspended_query_decision", ]
 
 AREA_POOLING = "connection_pooling"
 AREA_MIGRATIONS = "migrations"
@@ -165,6 +165,192 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def kotlin_exposed_patterns_connection_pooling_decision(ok: bool) -> dict:
+    """Decide the connection_pooling decision.
+
+    Grounded in the kotlin_exposed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"connection_pooling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"connection_pooling": True, "reason": "Configure HikariCP with HikariConfig and connect via DatabaseFactory"}
+    return {"connection_pooling": False, "reason": "the connection_pooling idiom is not satisfied"}
+def kotlin_exposed_patterns_migrations_decision(ok: bool) -> dict:
+    """Decide the migrations decision.
+
+    Grounded in the kotlin_exposed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"migrations": bool, "reason": str}``.
+    """
+    if ok:
+        return {"migrations": True, "reason": "Run versioned Flyway migrations at startup before connecting"}
+    return {"migrations": False, "reason": "the migrations idiom is not satisfied"}
+def kotlin_exposed_patterns_table_definitions_decision(ok: bool) -> dict:
+    """Decide the table_definitions decision.
+
+    Grounded in the kotlin_exposed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"table_definitions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"table_definitions": True, "reason": "Define tables as objects with UUIDTable and column declarations"}
+    return {"table_definitions": False, "reason": "the table_definitions idiom is not satisfied"}
+def kotlin_exposed_patterns_dsl_queries_decision(ok: bool) -> dict:
+    """Decide the dsl_queries decision.
+
+    Grounded in the kotlin_exposed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dsl_queries": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dsl_queries": True, "reason": "Use the Exposed DSL (selectAll/where/insert/update/deleteWhere) inside transactions"}
+    return {"dsl_queries": False, "reason": "the dsl_queries idiom is not satisfied"}
+def kotlin_exposed_patterns_dao_pattern_decision(ok: bool) -> dict:
+    """Decide the dao_pattern decision.
+
+    Grounded in the kotlin_exposed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dao_pattern": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dao_pattern": True, "reason": "Use the DAO style with UUIDEntity entities for entity lifecycle management"}
+    return {"dao_pattern": False, "reason": "the dao_pattern idiom is not satisfied"}
+def kotlin_exposed_patterns_transactions_decision(ok: bool) -> dict:
+    """Decide the transactions decision.
+
+    Grounded in the kotlin_exposed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"transactions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"transactions": True, "reason": "Run all database operations inside newSuspendedTransaction for coroutine safety"}
+    return {"transactions": False, "reason": "the transactions idiom is not satisfied"}
+def kotlin_exposed_patterns_repository_pattern_decision(ok: bool) -> dict:
+    """Decide the repository_pattern decision.
+
+    Grounded in the kotlin_exposed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"repository_pattern": bool, "reason": str}``.
+    """
+    if ok:
+        return {"repository_pattern": True, "reason": "Wrap Exposed queries behind a repository interface for testability"}
+    return {"repository_pattern": False, "reason": "the repository_pattern idiom is not satisfied"}
+def kotlin_exposed_patterns_json_columns_decision(ok: bool) -> dict:
+    """Decide the json_columns decision.
+
+    Grounded in the kotlin_exposed_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"json_columns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"json_columns": True, "reason": "Use a jsonb column type backed by kotlinx.serialization for JSON columns"}
+    return {"json_columns": False, "reason": "the json_columns idiom is not satisfied"}
+def kotlin_exposed_patterns_anti_missing_transaction_scope_decision(clean: bool) -> dict:
+    """Decide the kotlin_exposed_patterns anti-missing_transaction_scope decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: database operation not wrapped in a transaction block"}
+    return {"clean": False, "reason": "anti-pattern present: database operation not wrapped in a transaction block"}
+def kotlin_exposed_patterns_anti_non_suspended_transaction_decision(clean: bool) -> dict:
+    """Decide the kotlin_exposed_patterns anti-non_suspended_transaction decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: blocking transaction() used instead of coroutine-safe newSuspendedTransaction"}
+    return {"clean": False, "reason": "anti-pattern present: blocking transaction() used instead of coroutine-safe newSuspendedTransaction"}
+def kotlin_exposed_patterns_anti_select_all_without_pagination_decision(clean: bool) -> dict:
+    """Decide the kotlin_exposed_patterns anti-select_all_without_pagination decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: selectAll() without limit/offset/count pagination"}
+    return {"clean": False, "reason": "anti-pattern present: selectAll() without limit/offset/count pagination"}
+def kotlin_exposed_patterns_anti_hardcoded_db_url_decision(clean: bool) -> dict:
+    """Decide the kotlin_exposed_patterns anti-hardcoded_db_url decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: hardcoded JDBC URL instead of config/env value"}
+    return {"clean": False, "reason": "anti-pattern present: hardcoded JDBC URL instead of config/env value"}
+def kotlin_exposed_patterns_anti_inline_table_without_dao_decision(clean: bool) -> dict:
+    """Decide the kotlin_exposed_patterns anti-inline_table_without_dao decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: table object defined without DAO/repository encapsulation"}
+    return {"clean": False, "reason": "anti-pattern present: table object defined without DAO/repository encapsulation"}
+def kotlin_exposed_patterns_anti_unsuspended_query_decision(clean: bool) -> dict:
+    """Decide the kotlin_exposed_patterns anti-unsuspended_query decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: suspend query function not using newSuspendedTransaction"}
+    return {"clean": False, "reason": "anti-pattern present: suspend query function not using newSuspendedTransaction"}
 
 
 @dataclass(frozen=True)

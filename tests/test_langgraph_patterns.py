@@ -312,11 +312,11 @@ def test_subgraph():
 
 
 def test_stream_mode_updates():
-    assert m.stream_mode_decision("updates") == "updates"
+    assert m.stream_mode_decision("updates")["stream_mode"] == "updates"
 
 
 def test_stream_mode_messages():
-    assert m.stream_mode_decision("messages") == "messages"
+    assert m.stream_mode_decision("messages")["stream_mode"] == "messages"
 
 
 # --- Anvil standard round 4 (S801) -----------------
@@ -385,3 +385,99 @@ def test_control_branch_decision():
 
 def test_control_branch_decision_off():
     assert m.control_branch_decision(False)["branched"] is False
+
+
+def test_node_cache_policy_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.node_cache_policy_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.node_cache_policy_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_node_timeout_policy_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.node_timeout_policy_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.node_timeout_policy_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_node_trace_policy_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.node_trace_policy_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.node_trace_policy_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_node_error_handling_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.node_error_handling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.node_error_handling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_stream_writer_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.stream_writer_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.stream_writer_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_node_store_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.node_store_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.node_store_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_checkpoint_saver_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.checkpoint_saver_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.checkpoint_saver_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_subgraph_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.subgraph_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.subgraph_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_stream_mode_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.stream_mode_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.stream_mode_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_durable_execution_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.durable_execution_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.durable_execution_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_human_in_the_loop_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.human_in_the_loop_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.human_in_the_loop_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_memory_tier_persistence_decision():
+    import capri_runtime.langgraph_patterns as m
+    r1 = m.memory_tier_persistence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.memory_tier_persistence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

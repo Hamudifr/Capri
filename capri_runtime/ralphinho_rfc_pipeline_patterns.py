@@ -30,7 +30,7 @@ __all__ = [
     "AREA_RECOVERY", "AREA_VERIFICATION", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RalphinhoRfcPipelineReview", "review_ralphinho_rfc_pipeline_code", "format_review",
-]
+"ralphinho_rfc_pipeline_patterns_dag_decomposition_decision", "ralphinho_rfc_pipeline_patterns_unit_specs_decision", "ralphinho_rfc_pipeline_patterns_quality_pipeline_decision", "ralphinho_rfc_pipeline_patterns_merge_queue_decision", "ralphinho_rfc_pipeline_patterns_rebase_branches_decision", "ralphinho_rfc_pipeline_patterns_stall_recovery_decision", "ralphinho_rfc_pipeline_patterns_final_verification_decision", "ralphinho_rfc_pipeline_patterns_anti_merged_bad_deps_decision", "ralphinho_rfc_pipeline_patterns_anti_stale_branch_decision", "ralphinho_rfc_pipeline_patterns_anti_skipped_integration_decision", "ralphinho_rfc_pipeline_patterns_anti_no_acceptance_decision", "ralphinho_rfc_pipeline_patterns_anti_no_rollback_decision", "ralphinho_rfc_pipeline_patterns_anti_stall_ignored_decision", "ralphinho_rfc_pipeline_patterns_anti_no_final_verify_decision", ]
 
 AREA_DECOMPOSITION = "dag_decomposition"
 AREA_UNITS = "unit_specs"
@@ -150,6 +150,190 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def ralphinho_rfc_pipeline_patterns_dag_decomposition_decision(ok: bool) -> dict:
+    """Decide the dag_decomposition decision.
+
+    Grounded in the ralphinho_rfc_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dag_decomposition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dag_decomposition": True, "reason": "Decompose the RFC into a dependency-ordered unit DAG"}
+    return {"dag_decomposition": False, "reason": "the dag_decomposition idiom is not satisfied"}
+def ralphinho_rfc_pipeline_patterns_unit_specs_decision(ok: bool) -> dict:
+    """Decide the unit_specs decision.
+
+    Grounded in the ralphinho_rfc_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"unit_specs": bool, "reason": str}``.
+    """
+    if ok:
+        return {"unit_specs": True, "reason": "Give each unit an id, depends_on, scope, and acceptance tests"}
+    return {"unit_specs": False, "reason": "the unit_specs idiom is not satisfied"}
+def ralphinho_rfc_pipeline_patterns_quality_pipeline_decision(ok: bool) -> dict:
+    """Decide the quality_pipeline decision.
+
+    Grounded in the ralphinho_rfc_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"quality_pipeline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"quality_pipeline": True, "reason": "Run research -> plan -> implement -> tests -> review per unit"}
+    return {"quality_pipeline": False, "reason": "the quality_pipeline idiom is not satisfied"}
+def ralphinho_rfc_pipeline_patterns_merge_queue_decision(ok: bool) -> dict:
+    """Decide the merge_queue decision.
+
+    Grounded in the ralphinho_rfc_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"merge_queue": bool, "reason": str}``.
+    """
+    if ok:
+        return {"merge_queue": True, "reason": "Merge only units with resolved dependency failures"}
+    return {"merge_queue": False, "reason": "the merge_queue idiom is not satisfied"}
+def ralphinho_rfc_pipeline_patterns_rebase_branches_decision(ok: bool) -> dict:
+    """Decide the rebase_branches decision.
+
+    Grounded in the ralphinho_rfc_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rebase_branches": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rebase_branches": True, "reason": "Always rebase unit branches on the latest integration branch"}
+    return {"rebase_branches": False, "reason": "the rebase_branches idiom is not satisfied"}
+def ralphinho_rfc_pipeline_patterns_stall_recovery_decision(ok: bool) -> dict:
+    """Decide the stall_recovery decision.
+
+    Grounded in the ralphinho_rfc_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"stall_recovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"stall_recovery": True, "reason": "On stall: evict, snapshot findings, narrow scope, retry"}
+    return {"stall_recovery": False, "reason": "the stall_recovery idiom is not satisfied"}
+def ralphinho_rfc_pipeline_patterns_final_verification_decision(ok: bool) -> dict:
+    """Decide the final_verification decision.
+
+    Grounded in the ralphinho_rfc_pipeline_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"final_verification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"final_verification": True, "reason": "Re-run integration tests after each queued merge"}
+    return {"final_verification": False, "reason": "the final_verification idiom is not satisfied"}
+def ralphinho_rfc_pipeline_patterns_anti_merged_bad_deps_decision(clean: bool) -> dict:
+    """Decide the ralphinho_rfc_pipeline_patterns anti-merged_bad_deps decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unit merged with unresolved dependency failures"}
+    return {"clean": False, "reason": "anti-pattern present: Unit merged with unresolved dependency failures"}
+def ralphinho_rfc_pipeline_patterns_anti_stale_branch_decision(clean: bool) -> dict:
+    """Decide the ralphinho_rfc_pipeline_patterns anti-stale_branch decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unit branch merged without rebase on the integration branch"}
+    return {"clean": False, "reason": "anti-pattern present: Unit branch merged without rebase on the integration branch"}
+def ralphinho_rfc_pipeline_patterns_anti_skipped_integration_decision(clean: bool) -> dict:
+    """Decide the ralphinho_rfc_pipeline_patterns anti-skipped_integration decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Integration tests skipped after queued merges"}
+    return {"clean": False, "reason": "anti-pattern present: Integration tests skipped after queued merges"}
+def ralphinho_rfc_pipeline_patterns_anti_no_acceptance_decision(clean: bool) -> dict:
+    """Decide the ralphinho_rfc_pipeline_patterns anti-no_acceptance decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Work unit without acceptance tests"}
+    return {"clean": False, "reason": "anti-pattern present: Work unit without acceptance tests"}
+def ralphinho_rfc_pipeline_patterns_anti_no_rollback_decision(clean: bool) -> dict:
+    """Decide the ralphinho_rfc_pipeline_patterns anti-no_rollback decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Unit spec without a rollback plan"}
+    return {"clean": False, "reason": "anti-pattern present: Unit spec without a rollback plan"}
+def ralphinho_rfc_pipeline_patterns_anti_stall_ignored_decision(clean: bool) -> dict:
+    """Decide the ralphinho_rfc_pipeline_patterns anti-stall_ignored decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Stalled unit never evicted or recovered"}
+    return {"clean": False, "reason": "anti-pattern present: Stalled unit never evicted or recovered"}
+def ralphinho_rfc_pipeline_patterns_anti_no_final_verify_decision(clean: bool) -> dict:
+    """Decide the ralphinho_rfc_pipeline_patterns anti-no_final_verify decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No final system verification after the queue drains"}
+    return {"clean": False, "reason": "anti-pattern present: No final system verification after the queue drains"}
 
 
 @dataclass(frozen=True)

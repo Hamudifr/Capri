@@ -83,3 +83,99 @@ def test_review_reports_every_detected_anti_pattern():
     code = " ".join(['new code using ObservableObject with @Published', 'async work placed directly in body or init', 'AnyView used to erase view types', 'list keyed by index instead of a stable identifier', 'expensive computation performed directly inside body', 'view model held as state inside a child view that does not own the data'])
     review = m.review_swiftui_patterns_code(code)
     assert set(review.anti_patterns) == {'any_view', 'state_in_child', 'index_keys', 'old_wrappers', 'async_in_body', 'expensive_body'}
+
+
+def test_swiftui_patterns_patterns_state_management_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_state_management_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_state_management_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_navigation_design_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_navigation_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_navigation_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_view_composition_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_view_composition_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_view_composition_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_performance_optimization_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_performance_optimization_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_performance_optimization_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_preview_patterns_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_preview_patterns_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_preview_patterns_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_environment_injection_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_environment_injection_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_environment_injection_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_anti_old_wrappers_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_anti_old_wrappers_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_anti_old_wrappers_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_anti_async_in_body_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_anti_async_in_body_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_anti_async_in_body_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_anti_any_view_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_anti_any_view_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_anti_any_view_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_anti_index_keys_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_anti_index_keys_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_anti_index_keys_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_anti_expensive_body_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_anti_expensive_body_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_anti_expensive_body_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swiftui_patterns_patterns_anti_state_in_child_decision():
+    import capri_runtime.swiftui_patterns_patterns as m
+    r1 = m.swiftui_patterns_patterns_anti_state_in_child_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swiftui_patterns_patterns_anti_state_in_child_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

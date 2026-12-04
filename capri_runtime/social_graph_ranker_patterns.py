@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SocialGraphRankerReview", "review_social_graph_ranker_code",
     "format_review",
-]
+"social_graph_ranker_patterns_field_definition_decision", "social_graph_ranker_patterns_seed_node_selection_decision", "social_graph_ranker_patterns_crawling_walk_decision", "social_graph_ranker_patterns_weight_math_decision", "social_graph_ranker_patterns_score_computation_decision", "social_graph_ranker_patterns_operational_guardrails_decision", "social_graph_ranker_patterns_anti_missing_field_types_decision", "social_graph_ranker_patterns_anti_crawl_without_seed_decision", "social_graph_ranker_patterns_anti_unbounded_crawl_decision", "social_graph_ranker_patterns_anti_unnormalized_weights_decision", "social_graph_ranker_patterns_anti_absolute_scores_decision", "social_graph_ranker_patterns_anti_unlogged_evidence_decision", ]
 
 AREA_FIELDS = "field_definition"
 AREA_SEED = "seed_node_selection"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def social_graph_ranker_patterns_field_definition_decision(ok: bool) -> dict:
+    """Decide the field_definition decision.
+
+    Grounded in the social_graph_ranker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"field_definition": bool, "reason": str}``.
+    """
+    if ok:
+        return {"field_definition": True, "reason": "Define every node and edge field with types before seeding"}
+    return {"field_definition": False, "reason": "the field_definition idiom is not satisfied"}
+def social_graph_ranker_patterns_seed_node_selection_decision(ok: bool) -> dict:
+    """Decide the seed_node_selection decision.
+
+    Grounded in the social_graph_ranker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"seed_node_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"seed_node_selection": True, "reason": "Start the crawl from a known entity as the seed node"}
+    return {"seed_node_selection": False, "reason": "the seed_node_selection idiom is not satisfied"}
+def social_graph_ranker_patterns_crawling_walk_decision(ok: bool) -> dict:
+    """Decide the crawling_walk decision.
+
+    Grounded in the social_graph_ranker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"crawling_walk": bool, "reason": str}``.
+    """
+    if ok:
+        return {"crawling_walk": True, "reason": "Expand the frontier by following outgoing edges behind a visited set"}
+    return {"crawling_walk": False, "reason": "the crawling_walk idiom is not satisfied"}
+def social_graph_ranker_patterns_weight_math_decision(ok: bool) -> dict:
+    """Decide the weight_math decision.
+
+    Grounded in the social_graph_ranker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"weight_math": bool, "reason": str}``.
+    """
+    if ok:
+        return {"weight_math": True, "reason": "Normalize edge weights so they are non-negative and sum to the design target"}
+    return {"weight_math": False, "reason": "the weight_math idiom is not satisfied"}
+def social_graph_ranker_patterns_score_computation_decision(ok: bool) -> dict:
+    """Decide the score_computation decision.
+
+    Grounded in the social_graph_ranker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"score_computation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"score_computation": True, "reason": "Recompute edge scores from neighbor scores with the score-carrying algorithm"}
+    return {"score_computation": False, "reason": "the score_computation idiom is not satisfied"}
+def social_graph_ranker_patterns_operational_guardrails_decision(ok: bool) -> dict:
+    """Decide the operational_guardrails decision.
+
+    Grounded in the social_graph_ranker_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"operational_guardrails": bool, "reason": str}``.
+    """
+    if ok:
+        return {"operational_guardrails": True, "reason": "Cap concurrent crawls, detect loops, and log evidence for every edge"}
+    return {"operational_guardrails": False, "reason": "the operational_guardrails idiom is not satisfied"}
+def social_graph_ranker_patterns_anti_missing_field_types_decision(clean: bool) -> dict:
+    """Decide the social_graph_ranker_patterns anti-missing_field_types decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Node and edge fields are used without typed definitions"}
+    return {"clean": False, "reason": "anti-pattern present: Node and edge fields are used without typed definitions"}
+def social_graph_ranker_patterns_anti_crawl_without_seed_decision(clean: bool) -> dict:
+    """Decide the social_graph_ranker_patterns anti-crawl_without_seed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The crawl runs without a seed entity"}
+    return {"clean": False, "reason": "anti-pattern present: The crawl runs without a seed entity"}
+def social_graph_ranker_patterns_anti_unbounded_crawl_decision(clean: bool) -> dict:
+    """Decide the social_graph_ranker_patterns anti-unbounded_crawl decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The crawl is unbounded with no concurrency cap or loop detection"}
+    return {"clean": False, "reason": "anti-pattern present: The crawl is unbounded with no concurrency cap or loop detection"}
+def social_graph_ranker_patterns_anti_unnormalized_weights_decision(clean: bool) -> dict:
+    """Decide the social_graph_ranker_patterns anti-unnormalized_weights decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Edge weights are not normalized to the design sum"}
+    return {"clean": False, "reason": "anti-pattern present: Edge weights are not normalized to the design sum"}
+def social_graph_ranker_patterns_anti_absolute_scores_decision(clean: bool) -> dict:
+    """Decide the social_graph_ranker_patterns anti-absolute_scores decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Absolute edge scores are cached instead of recomputed"}
+    return {"clean": False, "reason": "anti-pattern present: Absolute edge scores are cached instead of recomputed"}
+def social_graph_ranker_patterns_anti_unlogged_evidence_decision(clean: bool) -> dict:
+    """Decide the social_graph_ranker_patterns anti-unlogged_evidence decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Edge provenance and evidence are not logged"}
+    return {"clean": False, "reason": "anti-pattern present: Edge provenance and evidence are not logged"}
 
 
 @dataclass(frozen=True)

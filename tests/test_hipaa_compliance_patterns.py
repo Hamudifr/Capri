@@ -78,3 +78,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_hipaa_compliance_patterns_phi_identification_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_phi_identification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_phi_identification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_covered_entity_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_covered_entity_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_covered_entity_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_business_associate_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_business_associate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_business_associate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_minimum_necessary_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_minimum_necessary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_minimum_necessary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_auditability_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_auditability_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_auditability_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_guardrails_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_guardrails_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_guardrails_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_anti_phi_in_logs_analytics_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_anti_phi_in_logs_analytics_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_anti_phi_in_logs_analytics_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_anti_phi_in_urls_storage_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_anti_phi_in_urls_storage_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_anti_phi_in_urls_storage_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_anti_missing_baa_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_anti_missing_baa_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_anti_missing_baa_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_anti_no_minimum_necessary_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_anti_no_minimum_necessary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_anti_no_minimum_necessary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_anti_no_audit_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_anti_no_audit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_anti_no_audit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_hipaa_compliance_patterns_anti_third_party_without_baa_decision():
+    import capri_runtime.hipaa_compliance_patterns as m
+    r1 = m.hipaa_compliance_patterns_anti_third_party_without_baa_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.hipaa_compliance_patterns_anti_third_party_without_baa_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

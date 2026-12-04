@@ -195,3 +195,115 @@ class TestFormatReview:
         text = format_review(review)
         assert "anti-patterns: none" in text
         assert "testApplication" in text
+
+
+def test_kotlin_testing_patterns_tdd_workflow_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_tdd_workflow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_tdd_workflow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_kotest_specs_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_kotest_specs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_kotest_specs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_mockk_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_mockk_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_mockk_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_coroutine_testing_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_coroutine_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_coroutine_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_property_based_testing_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_property_based_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_property_based_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_data_driven_testing_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_data_driven_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_data_driven_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_coverage_kover_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_coverage_kover_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_coverage_kover_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_ktor_testing_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_ktor_testing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_ktor_testing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_anti_mixing_frameworks_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_anti_mixing_frameworks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_anti_mixing_frameworks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_anti_mocking_data_classes_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_anti_mocking_data_classes_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_anti_mocking_data_classes_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_anti_thread_sleep_in_coroutine_tests_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_anti_thread_sleep_in_coroutine_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_anti_thread_sleep_in_coroutine_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_anti_skipping_red_phase_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_anti_skipping_red_phase_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_anti_skipping_red_phase_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_anti_testing_private_functions_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_anti_testing_private_functions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_anti_testing_private_functions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_kotlin_testing_patterns_anti_ignoring_flaky_tests_decision():
+    import capri_runtime.kotlin_testing_patterns as m
+    r1 = m.kotlin_testing_patterns_anti_ignoring_flaky_tests_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.kotlin_testing_patterns_anti_ignoring_flaky_tests_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

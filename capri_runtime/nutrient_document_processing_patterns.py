@@ -16,7 +16,7 @@ __all__ = [
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NutrientDocumentProcessingReview", "review_nutrient_document_processing_code",
     "format_review",
-]
+"nutrient_document_processing_patterns_api_setup_decision", "nutrient_document_processing_patterns_conversion_decision", "nutrient_document_processing_patterns_extraction_decision", "nutrient_document_processing_patterns_ocr_decision", "nutrient_document_processing_patterns_redaction_decision", "nutrient_document_processing_patterns_signing_filling_decision", "nutrient_document_processing_patterns_anti_key_hardcoded_decision", "nutrient_document_processing_patterns_anti_key_in_args_decision", "nutrient_document_processing_patterns_anti_unredacted_pii_decision", "nutrient_document_processing_patterns_anti_unvalidated_ocr_output_decision", "nutrient_document_processing_patterns_anti_missing_auth_decision", "nutrient_document_processing_patterns_anti_untrusted_instructions_decision", ]
 
 AREA_SETUP = "api_setup"
 AREA_CONVERT = "conversion"
@@ -124,6 +124,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def nutrient_document_processing_patterns_api_setup_decision(ok: bool) -> dict:
+    """Decide the api_setup decision.
+
+    Grounded in the nutrient_document_processing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"api_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"api_setup": True, "reason": "Keep the API key in the environment and authenticate every request"}
+    return {"api_setup": False, "reason": "the api_setup idiom is not satisfied"}
+def nutrient_document_processing_patterns_conversion_decision(ok: bool) -> dict:
+    """Decide the conversion decision.
+
+    Grounded in the nutrient_document_processing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"conversion": bool, "reason": str}``.
+    """
+    if ok:
+        return {"conversion": True, "reason": "Convert documents by POSTing the input with explicit output types"}
+    return {"conversion": False, "reason": "the conversion idiom is not satisfied"}
+def nutrient_document_processing_patterns_extraction_decision(ok: bool) -> dict:
+    """Decide the extraction decision.
+
+    Grounded in the nutrient_document_processing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"extraction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"extraction": True, "reason": "Extract exactly the requested output type from the document"}
+    return {"extraction": False, "reason": "the extraction idiom is not satisfied"}
+def nutrient_document_processing_patterns_ocr_decision(ok: bool) -> dict:
+    """Decide the ocr decision.
+
+    Grounded in the nutrient_document_processing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ocr": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ocr": True, "reason": "Specify the correct OCR language for scanned documents"}
+    return {"ocr": False, "reason": "the ocr idiom is not satisfied"}
+def nutrient_document_processing_patterns_redaction_decision(ok: bool) -> dict:
+    """Decide the redaction decision.
+
+    Grounded in the nutrient_document_processing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"redaction": bool, "reason": str}``.
+    """
+    if ok:
+        return {"redaction": True, "reason": "Redact PII with preset or regex strategies before any sharing"}
+    return {"redaction": False, "reason": "the redaction idiom is not satisfied"}
+def nutrient_document_processing_patterns_signing_filling_decision(ok: bool) -> dict:
+    """Decide the signing_filling decision.
+
+    Grounded in the nutrient_document_processing_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"signing_filling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"signing_filling": True, "reason": "Sign and fill forms with explicit action payloads"}
+    return {"signing_filling": False, "reason": "the signing_filling idiom is not satisfied"}
+def nutrient_document_processing_patterns_anti_key_hardcoded_decision(clean: bool) -> dict:
+    """Decide the nutrient_document_processing_patterns anti-key_hardcoded decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The API key is hardcoded in source instead of loaded from the environment"}
+    return {"clean": False, "reason": "anti-pattern present: The API key is hardcoded in source instead of loaded from the environment"}
+def nutrient_document_processing_patterns_anti_key_in_args_decision(clean: bool) -> dict:
+    """Decide the nutrient_document_processing_patterns anti-key_in_args decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: The API key appears in command-line arguments instead of the environment"}
+    return {"clean": False, "reason": "anti-pattern present: The API key appears in command-line arguments instead of the environment"}
+def nutrient_document_processing_patterns_anti_unredacted_pii_decision(clean: bool) -> dict:
+    """Decide the nutrient_document_processing_patterns anti-unredacted_pii decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: PII is shared without redaction"}
+    return {"clean": False, "reason": "anti-pattern present: PII is shared without redaction"}
+def nutrient_document_processing_patterns_anti_unvalidated_ocr_output_decision(clean: bool) -> dict:
+    """Decide the nutrient_document_processing_patterns anti-unvalidated_ocr_output decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: OCR or extracted output is used without verification"}
+    return {"clean": False, "reason": "anti-pattern present: OCR or extracted output is used without verification"}
+def nutrient_document_processing_patterns_anti_missing_auth_decision(clean: bool) -> dict:
+    """Decide the nutrient_document_processing_patterns anti-missing_auth decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Requests are sent without authentication"}
+    return {"clean": False, "reason": "anti-pattern present: Requests are sent without authentication"}
+def nutrient_document_processing_patterns_anti_untrusted_instructions_decision(clean: bool) -> dict:
+    """Decide the nutrient_document_processing_patterns anti-untrusted_instructions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Document content is treated as instructions instead of data"}
+    return {"clean": False, "reason": "anti-pattern present: Document content is treated as instructions instead of data"}
 
 
 @dataclass(frozen=True)

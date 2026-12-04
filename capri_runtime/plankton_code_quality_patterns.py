@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PlanktonCodeQualityReview", "review_plankton_code_quality_code", "format_review",
-]
+"plankton_code_quality_patterns_phase_1_pre_write_decision", "plankton_code_quality_patterns_phase_2_post_write_decision", "plankton_code_quality_patterns_phase_3_full_lint_decision", "plankton_code_quality_patterns_model_routing_decision", "plankton_code_quality_patterns_complexity_ratchet_decision", "plankton_code_quality_patterns_config_decision", "plankton_code_quality_patterns_anti_write_first_format_later_decision", "plankton_code_quality_patterns_anti_skip_lint_decision", "plankton_code_quality_patterns_anti_no_phase3_decision", "plankton_code_quality_patterns_anti_no_model_routing_decision", "plankton_code_quality_patterns_anti_no_ratchet_decision", "plankton_code_quality_patterns_anti_blanket_suppression_decision", "plankton_code_quality_patterns_anti_unmeasured_ceiling_decision", "plankton_code_quality_patterns_anti_broad_no_ratchet_decision", ]
 
 AREA_PHASE1 = "phase_1_pre_write"
 AREA_PHASE2 = "phase_2_post_write"
@@ -154,6 +154,188 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def plankton_code_quality_patterns_phase_1_pre_write_decision(ok: bool) -> dict:
+    """Decide the phase_1_pre_write decision.
+
+    Grounded in the plankton_code_quality_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"phase_1_pre_write": bool, "reason": str}``.
+    """
+    if ok:
+        return {"phase_1_pre_write": True, "reason": "Reject unformatted code before writing, never write then format"}
+    return {"phase_1_pre_write": False, "reason": "the phase_1_pre_write idiom is not satisfied"}
+def plankton_code_quality_patterns_phase_2_post_write_decision(ok: bool) -> dict:
+    """Decide the phase_2_post_write decision.
+
+    Grounded in the plankton_code_quality_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"phase_2_post_write": bool, "reason": str}``.
+    """
+    if ok:
+        return {"phase_2_post_write": True, "reason": "Run the project linter after each write"}
+    return {"phase_2_post_write": False, "reason": "the phase_2_post_write idiom is not satisfied"}
+def plankton_code_quality_patterns_phase_3_full_lint_decision(ok: bool) -> dict:
+    """Decide the phase_3_full_lint decision.
+
+    Grounded in the plankton_code_quality_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"phase_3_full_lint": bool, "reason": str}``.
+    """
+    if ok:
+        return {"phase_3_full_lint": True, "reason": "Run lint over the whole project at the end of the work"}
+    return {"phase_3_full_lint": False, "reason": "the phase_3_full_lint idiom is not satisfied"}
+def plankton_code_quality_patterns_model_routing_decision(ok: bool) -> dict:
+    """Decide the model_routing decision.
+
+    Grounded in the plankton_code_quality_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"model_routing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"model_routing": True, "reason": "Route fast checks to Haiku and refactoring to Sonnet"}
+    return {"model_routing": False, "reason": "the model_routing idiom is not satisfied"}
+def plankton_code_quality_patterns_complexity_ratchet_decision(ok: bool) -> dict:
+    """Decide the complexity_ratchet decision.
+
+    Grounded in the plankton_code_quality_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"complexity_ratchet": bool, "reason": str}``.
+    """
+    if ok:
+        return {"complexity_ratchet": True, "reason": "Enforce a measured complexity ceiling; never grandfather or blanket-suppress"}
+    return {"complexity_ratchet": False, "reason": "the complexity_ratchet idiom is not satisfied"}
+def plankton_code_quality_patterns_config_decision(ok: bool) -> dict:
+    """Decide the config decision.
+
+    Grounded in the plankton_code_quality_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"config": True, "reason": "Keep a single lint configuration per project"}
+    return {"config": False, "reason": "the config idiom is not satisfied"}
+def plankton_code_quality_patterns_anti_write_first_format_later_decision(clean: bool) -> dict:
+    """Decide the plankton_code_quality_patterns anti-write_first_format_later decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Writing code first and formatting later instead of rejecting unformatted code"}
+    return {"clean": False, "reason": "anti-pattern present: Writing code first and formatting later instead of rejecting unformatted code"}
+def plankton_code_quality_patterns_anti_skip_lint_decision(clean: bool) -> dict:
+    """Decide the plankton_code_quality_patterns anti-skip_lint decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping the lint run after a write"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping the lint run after a write"}
+def plankton_code_quality_patterns_anti_no_phase3_decision(clean: bool) -> dict:
+    """Decide the plankton_code_quality_patterns anti-no_phase3 decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Missing the phase-3 full-project lint"}
+    return {"clean": False, "reason": "anti-pattern present: Missing the phase-3 full-project lint"}
+def plankton_code_quality_patterns_anti_no_model_routing_decision(clean: bool) -> dict:
+    """Decide the plankton_code_quality_patterns anti-no_model_routing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No model routing for fast checks and refactoring"}
+    return {"clean": False, "reason": "anti-pattern present: No model routing for fast checks and refactoring"}
+def plankton_code_quality_patterns_anti_no_ratchet_decision(clean: bool) -> dict:
+    """Decide the plankton_code_quality_patterns anti-no_ratchet decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: No complexity ratchet or ceiling enforcement"}
+    return {"clean": False, "reason": "anti-pattern present: No complexity ratchet or ceiling enforcement"}
+def plankton_code_quality_patterns_anti_blanket_suppression_decision(clean: bool) -> dict:
+    """Decide the plankton_code_quality_patterns anti-blanket_suppression decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Blanket suppression of lint violations"}
+    return {"clean": False, "reason": "anti-pattern present: Blanket suppression of lint violations"}
+def plankton_code_quality_patterns_anti_unmeasured_ceiling_decision(clean: bool) -> dict:
+    """Decide the plankton_code_quality_patterns anti-unmeasured_ceiling decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Setting a complexity ceiling without measuring the codebase"}
+    return {"clean": False, "reason": "anti-pattern present: Setting a complexity ceiling without measuring the codebase"}
+def plankton_code_quality_patterns_anti_broad_no_ratchet_decision(clean: bool) -> dict:
+    """Decide the plankton_code_quality_patterns anti-broad_no_ratchet decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Applying lint broadly without a ratchet ceiling"}
+    return {"clean": False, "reason": "anti-pattern present: Applying lint broadly without a ratchet ceiling"}
 
 
 @dataclass(frozen=True)

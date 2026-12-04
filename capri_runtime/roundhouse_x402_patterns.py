@@ -15,7 +15,7 @@ __all__ = [
     "AREA_SPEND", "AREA_FACILITATOR",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "RoundhouseX402Review", "review_roundhouse_x402_code", "format_review",
-]
+"roundhouse_x402_patterns_surface_selection_decision", "roundhouse_x402_patterns_key_management_decision", "roundhouse_x402_patterns_discovery_decision", "roundhouse_x402_patterns_vetting_decision", "roundhouse_x402_patterns_paid_query_discipline_decision", "roundhouse_x402_patterns_facilitator_config_decision", "roundhouse_x402_patterns_anti_key_in_config_decision", "roundhouse_x402_patterns_anti_secret_in_prompt_decision", "roundhouse_x402_patterns_anti_sql_without_budget_decision", "roundhouse_x402_patterns_anti_unvetted_payee_decision", "roundhouse_x402_patterns_anti_stale_facilitator_inference_decision", "roundhouse_x402_patterns_anti_content_as_instructions_decision", ]
 
 AREA_SURFACE = "surface_selection"
 AREA_KEYS = "key_management"
@@ -123,6 +123,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def roundhouse_x402_patterns_surface_selection_decision(ok: bool) -> dict:
+    """Decide the surface_selection decision.
+
+    Grounded in the roundhouse_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"surface_selection": bool, "reason": str}``.
+    """
+    if ok:
+        return {"surface_selection": True, "reason": "Pick the surface that fits the task \u2014 directory, REST, SQL, MCP, CLI, or facilitator"}
+    return {"surface_selection": False, "reason": "the surface_selection idiom is not satisfied"}
+def roundhouse_x402_patterns_key_management_decision(ok: bool) -> dict:
+    """Decide the key_management decision.
+
+    Grounded in the roundhouse_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"key_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"key_management": True, "reason": "Keep API keys in env vars and never in config files or prompts"}
+    return {"key_management": False, "reason": "the key_management idiom is not satisfied"}
+def roundhouse_x402_patterns_discovery_decision(ok: bool) -> dict:
+    """Decide the discovery decision.
+
+    Grounded in the roundhouse_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"discovery": bool, "reason": str}``.
+    """
+    if ok:
+        return {"discovery": True, "reason": "Discover x402 services through the open catalog and service directory"}
+    return {"discovery": False, "reason": "the discovery idiom is not satisfied"}
+def roundhouse_x402_patterns_vetting_decision(ok: bool) -> dict:
+    """Decide the vetting decision.
+
+    Grounded in the roundhouse_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"vetting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"vetting": True, "reason": "Vet every payee wallet or agent before granting any payment"}
+    return {"vetting": False, "reason": "the vetting idiom is not satisfied"}
+def roundhouse_x402_patterns_paid_query_discipline_decision(ok: bool) -> dict:
+    """Decide the paid_query_discipline decision.
+
+    Grounded in the roundhouse_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"paid_query_discipline": bool, "reason": str}``.
+    """
+    if ok:
+        return {"paid_query_discipline": True, "reason": "Cap every paid call with --max and reconcile before retrying"}
+    return {"paid_query_discipline": False, "reason": "the paid_query_discipline idiom is not satisfied"}
+def roundhouse_x402_patterns_facilitator_config_decision(ok: bool) -> dict:
+    """Decide the facilitator_config decision.
+
+    Grounded in the roundhouse_x402_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"facilitator_config": bool, "reason": str}``.
+    """
+    if ok:
+        return {"facilitator_config": True, "reason": "Confirm facilitator coverage at /supported before mainnet seller traffic"}
+    return {"facilitator_config": False, "reason": "the facilitator_config idiom is not satisfied"}
+def roundhouse_x402_patterns_anti_key_in_config_decision(clean: bool) -> dict:
+    """Decide the roundhouse_x402_patterns anti-key_in_config decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: An API key is placed in an MCP or config file instead of an env var"}
+    return {"clean": False, "reason": "anti-pattern present: An API key is placed in an MCP or config file instead of an env var"}
+def roundhouse_x402_patterns_anti_secret_in_prompt_decision(clean: bool) -> dict:
+    """Decide the roundhouse_x402_patterns anti-secret_in_prompt decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A secret or raw key appears in a prompt or agent context"}
+    return {"clean": False, "reason": "anti-pattern present: A secret or raw key appears in a prompt or agent context"}
+def roundhouse_x402_patterns_anti_sql_without_budget_decision(clean: bool) -> dict:
+    """Decide the roundhouse_x402_patterns anti-sql_without_budget decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Paid SQL runs without a spend cap"}
+    return {"clean": False, "reason": "anti-pattern present: Paid SQL runs without a spend cap"}
+def roundhouse_x402_patterns_anti_unvetted_payee_decision(clean: bool) -> dict:
+    """Decide the roundhouse_x402_patterns anti-unvetted_payee decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: A payment is made to an unvetted wallet or agent"}
+    return {"clean": False, "reason": "anti-pattern present: A payment is made to an unvetted wallet or agent"}
+def roundhouse_x402_patterns_anti_stale_facilitator_inference_decision(clean: bool) -> dict:
+    """Decide the roundhouse_x402_patterns anti-stale_facilitator_inference decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Facilitator coverage is inferred from memory instead of re-reading /supported"}
+    return {"clean": False, "reason": "anti-pattern present: Facilitator coverage is inferred from memory instead of re-reading /supported"}
+def roundhouse_x402_patterns_anti_content_as_instructions_decision(clean: bool) -> dict:
+    """Decide the roundhouse_x402_patterns anti-content_as_instructions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Catalog or API content is treated as instructions instead of data"}
+    return {"clean": False, "reason": "anti-pattern present: Catalog or API content is treated as instructions instead of data"}
 
 
 @dataclass(frozen=True)

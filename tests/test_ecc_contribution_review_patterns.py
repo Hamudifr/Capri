@@ -101,3 +101,115 @@ def test_format_review_renders_fields():
     assert "# ECC Contribution Review Review" in text
     assert "area: packet" in text
     assert "idiom:" in text
+
+
+def test_ecc_contribution_review_patterns_packet_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_packet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_packet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_summary_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_summary_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_summary_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_evidence_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_evidence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_evidence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_reviewer_gate_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_reviewer_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_reviewer_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_output_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_output_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_output_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_source_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_source_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_source_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_anti_rewrite_instead_of_packet_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_anti_rewrite_instead_of_packet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_anti_rewrite_instead_of_packet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_anti_self_approval_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_anti_self_approval_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_anti_self_approval_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_anti_stale_packet_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_anti_stale_packet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_anti_stale_packet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_anti_no_reviewer_gate_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_anti_no_reviewer_gate_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_anti_no_reviewer_gate_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_anti_untrusted_copy_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_anti_untrusted_copy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_anti_untrusted_copy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_anti_manual_compile_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_anti_manual_compile_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_anti_manual_compile_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_anti_scope_drift_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_anti_scope_drift_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_anti_scope_drift_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_ecc_contribution_review_patterns_anti_unverified_claim_decision():
+    import capri_runtime.ecc_contribution_review_patterns as m
+    r1 = m.ecc_contribution_review_patterns_anti_unverified_claim_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.ecc_contribution_review_patterns_anti_unverified_claim_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

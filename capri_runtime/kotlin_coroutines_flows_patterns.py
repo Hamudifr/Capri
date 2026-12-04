@@ -36,7 +36,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "CoroutineReview", "review_coroutine_code", "format_review",
-]
+"kotlin_coroutines_flows_patterns_structured_concurrency_decision", "kotlin_coroutines_flows_patterns_flow_patterns_decision", "kotlin_coroutines_flows_patterns_dispatchers_decision", "kotlin_coroutines_flows_patterns_cancellation_decision", "kotlin_coroutines_flows_patterns_testing_decision", "kotlin_coroutines_flows_patterns_anti_globalscope_usage_decision", "kotlin_coroutines_flows_patterns_anti_collect_in_init_without_scope_decision", "kotlin_coroutines_flows_patterns_anti_mutable_stateflow_mutable_collections_decision", "kotlin_coroutines_flows_patterns_anti_catching_cancellation_exception_decision", "kotlin_coroutines_flows_patterns_anti_flowon_main_collect_decision", "kotlin_coroutines_flows_patterns_anti_flow_in_composable_without_remember_decision", "kotlin_coroutines_flows_patterns_area_classify_decision", ]
 
 AREA_CONCURRENCY = "structured_concurrency"
 AREA_FLOW = "flow_patterns"
@@ -142,6 +142,161 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def kotlin_coroutines_flows_patterns_structured_concurrency_decision(ok: bool) -> dict:
+    """Decide the structured_concurrency decision.
+
+    Grounded in the kotlin_coroutines_flows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"structured_concurrency": bool, "reason": str}``.
+    """
+    if ok:
+        return {"structured_concurrency": True, "reason": "Use structured concurrency with scoped launch/async instead of GlobalScope"}
+    return {"structured_concurrency": False, "reason": "the structured_concurrency idiom is not satisfied"}
+def kotlin_coroutines_flows_patterns_flow_patterns_decision(ok: bool) -> dict:
+    """Decide the flow_patterns decision.
+
+    Grounded in the kotlin_coroutines_flows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"flow_patterns": bool, "reason": str}``.
+    """
+    if ok:
+        return {"flow_patterns": True, "reason": "Model reactive streams with Flow, StateFlow, and SharedFlow and use operators"}
+    return {"flow_patterns": False, "reason": "the flow_patterns idiom is not satisfied"}
+def kotlin_coroutines_flows_patterns_dispatchers_decision(ok: bool) -> dict:
+    """Decide the dispatchers decision.
+
+    Grounded in the kotlin_coroutines_flows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"dispatchers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"dispatchers": True, "reason": "Select the dispatcher with withContext for CPU/IO/Main work"}
+    return {"dispatchers": False, "reason": "the dispatchers idiom is not satisfied"}
+def kotlin_coroutines_flows_patterns_cancellation_decision(ok: bool) -> dict:
+    """Decide the cancellation decision.
+
+    Grounded in the kotlin_coroutines_flows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"cancellation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"cancellation": True, "reason": "Check ensureActive() in loops and clean up in try/finally"}
+    return {"cancellation": False, "reason": "the cancellation idiom is not satisfied"}
+def kotlin_coroutines_flows_patterns_testing_decision(ok: bool) -> dict:
+    """Decide the testing decision.
+
+    Grounded in the kotlin_coroutines_flows_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testing": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testing": True, "reason": "Test coroutines and Flows with runTest, Turbine, and TestDispatcher"}
+    return {"testing": False, "reason": "the testing idiom is not satisfied"}
+def kotlin_coroutines_flows_patterns_anti_globalscope_usage_decision(clean: bool) -> dict:
+    """Decide the kotlin_coroutines_flows_patterns anti-globalscope_usage decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using GlobalScope.launch, leaking coroutines without structured cancellation"}
+    return {"clean": False, "reason": "anti-pattern present: using GlobalScope.launch, leaking coroutines without structured cancellation"}
+def kotlin_coroutines_flows_patterns_anti_collect_in_init_without_scope_decision(clean: bool) -> dict:
+    """Decide the kotlin_coroutines_flows_patterns anti-collect_in_init_without_scope decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: collecting a Flow in init {} without a coroutine scope"}
+    return {"clean": False, "reason": "anti-pattern present: collecting a Flow in init {} without a coroutine scope"}
+def kotlin_coroutines_flows_patterns_anti_mutable_stateflow_mutable_collections_decision(clean: bool) -> dict:
+    """Decide the kotlin_coroutines_flows_patterns anti-mutable_stateflow_mutable_collections decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: MutableStateFlow holding a mutable collection instead of immutable copies"}
+    return {"clean": False, "reason": "anti-pattern present: MutableStateFlow holding a mutable collection instead of immutable copies"}
+def kotlin_coroutines_flows_patterns_anti_catching_cancellation_exception_decision(clean: bool) -> dict:
+    """Decide the kotlin_coroutines_flows_patterns anti-catching_cancellation_exception decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: catching CancellationException instead of letting it propagate"}
+    return {"clean": False, "reason": "anti-pattern present: catching CancellationException instead of letting it propagate"}
+def kotlin_coroutines_flows_patterns_anti_flowon_main_collect_decision(clean: bool) -> dict:
+    """Decide the kotlin_coroutines_flows_patterns anti-flowon_main_collect decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: using flowOn(Dispatchers.Main) to set the collection dispatcher"}
+    return {"clean": False, "reason": "anti-pattern present: using flowOn(Dispatchers.Main) to set the collection dispatcher"}
+def kotlin_coroutines_flows_patterns_anti_flow_in_composable_without_remember_decision(clean: bool) -> dict:
+    """Decide the kotlin_coroutines_flows_patterns anti-flow_in_composable_without_remember decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: creating a Flow in a @Composable without remember"}
+    return {"clean": False, "reason": "anti-pattern present: creating a Flow in a @Composable without remember"}
+def kotlin_coroutines_flows_patterns_area_classify_decision(concern: str) -> dict:
+    """Decide the kotlin_coroutines_flows_patterns area_classify decision.
+
+    Args:
+        concern: input to the area_classify machinery.
+
+    Returns:
+        ``{"result": ..., "reason": str}``.
+    """
+    area = classify_pattern_area(concern)
+    return {"area": area, "reason": f"classified into {area}"}
 
 
 @dataclass(frozen=True)

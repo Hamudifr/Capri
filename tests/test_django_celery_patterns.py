@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Django Celery Review" in text
     assert review.area in text
     assert "no_time_limit" in text
+
+
+def test_django_celery_patterns_project_setup_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_project_setup_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_project_setup_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_task_design_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_task_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_task_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_retry_behavior_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_retry_behavior_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_retry_behavior_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_beat_scheduling_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_beat_scheduling_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_beat_scheduling_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_canvas_workflows_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_canvas_workflows_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_canvas_workflows_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_monitoring_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_monitoring_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_monitoring_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_anti_orm_object_passed_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_anti_orm_object_passed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_anti_orm_object_passed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_anti_sync_call_in_view_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_anti_sync_call_in_view_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_anti_sync_call_in_view_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_anti_non_idempotent_task_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_anti_non_idempotent_task_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_anti_non_idempotent_task_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_anti_missing_on_commit_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_anti_missing_on_commit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_anti_missing_on_commit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_anti_overlap_schedule_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_anti_overlap_schedule_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_anti_overlap_schedule_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_django_celery_patterns_anti_no_time_limit_decision():
+    import capri_runtime.django_celery_patterns as m
+    r1 = m.django_celery_patterns_anti_no_time_limit_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.django_celery_patterns_anti_no_time_limit_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

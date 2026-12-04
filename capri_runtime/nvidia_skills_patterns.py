@@ -175,12 +175,12 @@ def verification_step_decision(step: str) -> str:
     """
     s = str(step or "").strip().lower()
     if "sign" in s:
-        return "signing"
+        return {"verification_step": "signing", "reason": "Decide the NVIDIA verification step."}
     if "scan" in s:
-        return "scanning"
+        return {"verification_step": "scanning", "reason": "Decide the NVIDIA verification step."}
     if "evaluat" in s or "eval" in s:
-        return "evaluation"
-    return "signing"
+        return {"verification_step": "evaluation", "reason": "Decide the NVIDIA verification step."}
+    return {"verification_step": "signing", "reason": "Decide the NVIDIA verification step."}
 
 
 def signing_decision(signed: bool) -> Dict[str, object]:

@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "JiraIntegrationReview", "review_jira_integration_code", "format_review",
-]
+"jira_integration_patterns_ticket_retrieval_decision", "jira_integration_patterns_status_updates_decision", "jira_integration_patterns_commenting_decision", "jira_integration_patterns_issue_transitions_decision", "jira_integration_patterns_linking_decision", "jira_integration_patterns_scope_clarification_decision", "jira_integration_patterns_anti_batch_update_decision", "jira_integration_patterns_anti_verbose_comments_decision", "jira_integration_patterns_anti_copy_instead_link_decision", "jira_integration_patterns_anti_no_mention_decision", "jira_integration_patterns_anti_skip_linked_decision", "jira_integration_patterns_anti_vague_ac_code_decision", ]
 
 AREA_RETRIEVE = "ticket_retrieval"
 AREA_STATUS = "status_updates"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def jira_integration_patterns_ticket_retrieval_decision(ok: bool) -> dict:
+    """Decide the ticket_retrieval decision.
+
+    Grounded in the jira_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"ticket_retrieval": bool, "reason": str}``.
+    """
+    if ok:
+        return {"ticket_retrieval": True, "reason": "Retrieve and analyze Jira tickets for requirements"}
+    return {"ticket_retrieval": False, "reason": "the ticket_retrieval idiom is not satisfied"}
+def jira_integration_patterns_status_updates_decision(ok: bool) -> dict:
+    """Decide the status_updates decision.
+
+    Grounded in the jira_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"status_updates": bool, "reason": str}``.
+    """
+    if ok:
+        return {"status_updates": True, "reason": "Update ticket status as you go, not all at once"}
+    return {"status_updates": False, "reason": "the status_updates idiom is not satisfied"}
+def jira_integration_patterns_commenting_decision(ok: bool) -> dict:
+    """Decide the commenting decision.
+
+    Grounded in the jira_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"commenting": bool, "reason": str}``.
+    """
+    if ok:
+        return {"commenting": True, "reason": "Add concise but informative comments"}
+    return {"commenting": False, "reason": "the commenting idiom is not satisfied"}
+def jira_integration_patterns_issue_transitions_decision(ok: bool) -> dict:
+    """Decide the issue_transitions decision.
+
+    Grounded in the jira_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"issue_transitions": bool, "reason": str}``.
+    """
+    if ok:
+        return {"issue_transitions": True, "reason": "Transition issues through workflow states"}
+    return {"issue_transitions": False, "reason": "the issue_transitions idiom is not satisfied"}
+def jira_integration_patterns_linking_decision(ok: bool) -> dict:
+    """Decide the linking decision.
+
+    Grounded in the jira_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"linking": bool, "reason": str}``.
+    """
+    if ok:
+        return {"linking": True, "reason": "Link to PRs and reports instead of copying content"}
+    return {"linking": False, "reason": "the linking idiom is not satisfied"}
+def jira_integration_patterns_scope_clarification_decision(ok: bool) -> dict:
+    """Decide the scope_clarification decision.
+
+    Grounded in the jira_integration_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"scope_clarification": bool, "reason": str}``.
+    """
+    if ok:
+        return {"scope_clarification": True, "reason": "Check linked issues and clarify vague acceptance criteria"}
+    return {"scope_clarification": False, "reason": "the scope_clarification idiom is not satisfied"}
+def jira_integration_patterns_anti_batch_update_decision(clean: bool) -> dict:
+    """Decide the jira_integration_patterns anti-batch_update decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Update Jira all at once at the end"}
+    return {"clean": False, "reason": "anti-pattern present: Update Jira all at once at the end"}
+def jira_integration_patterns_anti_verbose_comments_decision(clean: bool) -> dict:
+    """Decide the jira_integration_patterns anti-verbose_comments decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Overly verbose comments"}
+    return {"clean": False, "reason": "anti-pattern present: Overly verbose comments"}
+def jira_integration_patterns_anti_copy_instead_link_decision(clean: bool) -> dict:
+    """Decide the jira_integration_patterns anti-copy_instead_link decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Copy content instead of linking"}
+    return {"clean": False, "reason": "anti-pattern present: Copy content instead of linking"}
+def jira_integration_patterns_anti_no_mention_decision(clean: bool) -> dict:
+    """Decide the jira_integration_patterns anti-no_mention decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Need input without @mentions"}
+    return {"clean": False, "reason": "anti-pattern present: Need input without @mentions"}
+def jira_integration_patterns_anti_skip_linked_decision(clean: bool) -> dict:
+    """Decide the jira_integration_patterns anti-skip_linked decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Not checking linked issues"}
+    return {"clean": False, "reason": "anti-pattern present: Not checking linked issues"}
+def jira_integration_patterns_anti_vague_ac_code_decision(clean: bool) -> dict:
+    """Decide the jira_integration_patterns anti-vague_ac_code decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Code with vague acceptance criteria"}
+    return {"clean": False, "reason": "anti-pattern present: Code with vague acceptance criteria"}
 
 
 @dataclass(frozen=True)

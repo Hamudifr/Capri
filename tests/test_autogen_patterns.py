@@ -345,11 +345,11 @@ def test_swarm_speaker():
 
 
 def test_message_type_handoff():
-    assert m.message_type_decision("handoff") == "handoff"
+    assert m.message_type_decision("handoff")["message_type"] == "handoff"
 
 
 def test_message_type_stop():
-    assert m.message_type_decision("stop") == "stop"
+    assert m.message_type_decision("stop")["message_type"] == "stop"
 
 
 def test_group_chat_termination():
@@ -419,3 +419,91 @@ def test_graph_flow_decision():
 
 def test_graph_flow_decision_off():
     assert m.graph_flow_decision(False)["driven"] is False
+
+
+def test_stop_message_termination_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.stop_message_termination_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.stop_message_termination_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_handoff_target_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.handoff_target_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.handoff_target_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_handoff_description_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.handoff_description_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.handoff_description_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_handoff_message_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.handoff_message_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.handoff_message_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_swarm_speaker_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.swarm_speaker_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.swarm_speaker_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_message_type_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.message_type_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.message_type_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_group_chat_termination_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.group_chat_termination_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.group_chat_termination_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_handoff_tool_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.handoff_tool_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.handoff_tool_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_team_runtime_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.team_runtime_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.team_runtime_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_group_chat_state_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.group_chat_state_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.group_chat_state_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_event_decision():
+    import capri_runtime.autogen_patterns as m
+    r1 = m.agent_event_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_event_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

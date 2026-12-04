@@ -27,7 +27,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "DjangoCeleryReview", "review_django_celery_code", "format_review",
-]
+"django_celery_patterns_project_setup_decision", "django_celery_patterns_task_design_decision", "django_celery_patterns_retry_behavior_decision", "django_celery_patterns_beat_scheduling_decision", "django_celery_patterns_canvas_workflows_decision", "django_celery_patterns_monitoring_decision", "django_celery_patterns_anti_orm_object_passed_decision", "django_celery_patterns_anti_sync_call_in_view_decision", "django_celery_patterns_anti_non_idempotent_task_decision", "django_celery_patterns_anti_missing_on_commit_decision", "django_celery_patterns_anti_overlap_schedule_decision", "django_celery_patterns_anti_no_time_limit_decision", ]
 
 AREA_SETUP = "project_setup"
 AREA_TASK_DESIGN = "task_design"
@@ -135,6 +135,164 @@ def detect_anti_pattern(code: str) -> Tuple[str, ...]:
     return tuple(
         name for name, check in _ANTI_CHECKS.items() if check(code)
     )
+
+
+def django_celery_patterns_project_setup_decision(ok: bool) -> dict:
+    """Decide the project_setup decision.
+
+    Grounded in the django_celery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"project_setup": bool, "reason": str}``.
+    """
+    if ok:
+        return {"project_setup": True, "reason": "Configure the app, broker, serialization, and time limits before writing tasks"}
+    return {"project_setup": False, "reason": "the project_setup idiom is not satisfied"}
+def django_celery_patterns_task_design_decision(ok: bool) -> dict:
+    """Decide the task_design decision.
+
+    Grounded in the django_celery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"task_design": bool, "reason": str}``.
+    """
+    if ok:
+        return {"task_design": True, "reason": "Pass PKs instead of model instances and design tasks to be safely re-runnable"}
+    return {"task_design": False, "reason": "the task_design idiom is not satisfied"}
+def django_celery_patterns_retry_behavior_decision(ok: bool) -> dict:
+    """Decide the retry_behavior decision.
+
+    Grounded in the django_celery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"retry_behavior": bool, "reason": str}``.
+    """
+    if ok:
+        return {"retry_behavior": True, "reason": "Retry only specific transient exceptions with backoff and jitter"}
+    return {"retry_behavior": False, "reason": "the retry_behavior idiom is not satisfied"}
+def django_celery_patterns_beat_scheduling_decision(ok: bool) -> dict:
+    """Decide the beat_scheduling decision.
+
+    Grounded in the django_celery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"beat_scheduling": bool, "reason": str}``.
+    """
+    if ok:
+        return {"beat_scheduling": True, "reason": "Run exactly one scheduler and add a lease when overlap must be prevented"}
+    return {"beat_scheduling": False, "reason": "the beat_scheduling idiom is not satisfied"}
+def django_celery_patterns_canvas_workflows_decision(ok: bool) -> dict:
+    """Decide the canvas_workflows decision.
+
+    Grounded in the django_celery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"canvas_workflows": bool, "reason": str}``.
+    """
+    if ok:
+        return {"canvas_workflows": True, "reason": "Compose chains, groups, and chords from idempotent task signatures"}
+    return {"canvas_workflows": False, "reason": "the canvas_workflows idiom is not satisfied"}
+def django_celery_patterns_monitoring_decision(ok: bool) -> dict:
+    """Decide the monitoring decision.
+
+    Grounded in the django_celery_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"monitoring": bool, "reason": str}``.
+    """
+    if ok:
+        return {"monitoring": True, "reason": "Inspect workers and queues and capture task_failure signals"}
+    return {"monitoring": False, "reason": "the monitoring idiom is not satisfied"}
+def django_celery_patterns_anti_orm_object_passed_decision(clean: bool) -> dict:
+    """Decide the django_celery_patterns anti-orm_object_passed decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Passing Django model instances as task arguments instead of primary keys"}
+    return {"clean": False, "reason": "anti-pattern present: Passing Django model instances as task arguments instead of primary keys"}
+def django_celery_patterns_anti_sync_call_in_view_decision(clean: bool) -> dict:
+    """Decide the django_celery_patterns anti-sync_call_in_view decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Calling tasks synchronously from production views, blocking the request thread"}
+    return {"clean": False, "reason": "anti-pattern present: Calling tasks synchronously from production views, blocking the request thread"}
+def django_celery_patterns_anti_non_idempotent_task_decision(clean: bool) -> dict:
+    """Decide the django_celery_patterns anti-non_idempotent_task decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Designing tasks that can duplicate side effects when retried without guards"}
+    return {"clean": False, "reason": "anti-pattern present: Designing tasks that can duplicate side effects when retried without guards"}
+def django_celery_patterns_anti_missing_on_commit_decision(clean: bool) -> dict:
+    """Decide the django_celery_patterns anti-missing_on_commit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Publishing tasks inside a transaction without publishing after commit"}
+    return {"clean": False, "reason": "anti-pattern present: Publishing tasks inside a transaction without publishing after commit"}
+def django_celery_patterns_anti_overlap_schedule_decision(clean: bool) -> dict:
+    """Decide the django_celery_patterns anti-overlap_schedule decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running periodic tasks that may overlap without a lease or lock"}
+    return {"clean": False, "reason": "anti-pattern present: Running periodic tasks that may overlap without a lease or lock"}
+def django_celery_patterns_anti_no_time_limit_decision(clean: bool) -> dict:
+    """Decide the django_celery_patterns anti-no_time_limit decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running tasks without soft or hard time limits"}
+    return {"clean": False, "reason": "anti-pattern present: Running tasks without soft or hard time limits"}
 
 
 @dataclass(frozen=True)

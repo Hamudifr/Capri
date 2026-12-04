@@ -23,7 +23,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "HookifyRulesReview", "review_hookify_rules_code", "format_review",
-]
+"hookify_rules_patterns_rule_creation_decision", "hookify_rules_patterns_yaml_frontmatter_decision", "hookify_rules_patterns_event_matching_decision", "hookify_rules_patterns_warn_vs_block_decision", "hookify_rules_patterns_pattern_guardrails_decision", "hookify_rules_patterns_config_management_decision", "hookify_rules_patterns_anti_no_frontmatter_decision", "hookify_rules_patterns_anti_match_too_broad_decision", "hookify_rules_patterns_anti_block_without_message_decision", "hookify_rules_patterns_anti_warn_when_block_decision", "hookify_rules_patterns_anti_exempt_sensitive_decision", "hookify_rules_patterns_anti_no_event_type_decision", ]
 
 AREA_CREATION = "rule_creation"
 AREA_FRONTMATTER = "yaml_frontmatter"
@@ -130,6 +130,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             hits.append(name)
     return sorted(hits)
+
+
+def hookify_rules_patterns_rule_creation_decision(ok: bool) -> dict:
+    """Decide the rule_creation decision.
+
+    Grounded in the hookify_rules_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"rule_creation": bool, "reason": str}``.
+    """
+    if ok:
+        return {"rule_creation": True, "reason": "Write hookify rules as markdown files"}
+    return {"rule_creation": False, "reason": "the rule_creation idiom is not satisfied"}
+def hookify_rules_patterns_yaml_frontmatter_decision(ok: bool) -> dict:
+    """Decide the yaml_frontmatter decision.
+
+    Grounded in the hookify_rules_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"yaml_frontmatter": bool, "reason": str}``.
+    """
+    if ok:
+        return {"yaml_frontmatter": True, "reason": "Define event type and match patterns in YAML frontmatter"}
+    return {"yaml_frontmatter": False, "reason": "the yaml_frontmatter idiom is not satisfied"}
+def hookify_rules_patterns_event_matching_decision(ok: bool) -> dict:
+    """Decide the event_matching decision.
+
+    Grounded in the hookify_rules_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"event_matching": bool, "reason": str}``.
+    """
+    if ok:
+        return {"event_matching": True, "reason": "Use regex patterns to match bash, file, prompt, and stop events"}
+    return {"event_matching": False, "reason": "the event_matching idiom is not satisfied"}
+def hookify_rules_patterns_warn_vs_block_decision(ok: bool) -> dict:
+    """Decide the warn_vs_block decision.
+
+    Grounded in the hookify_rules_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"warn_vs_block": bool, "reason": str}``.
+    """
+    if ok:
+        return {"warn_vs_block": True, "reason": "Use warn for advisory and block for enforcement"}
+    return {"warn_vs_block": False, "reason": "the warn_vs_block idiom is not satisfied"}
+def hookify_rules_patterns_pattern_guardrails_decision(ok: bool) -> dict:
+    """Decide the pattern_guardrails decision.
+
+    Grounded in the hookify_rules_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"pattern_guardrails": bool, "reason": str}``.
+    """
+    if ok:
+        return {"pattern_guardrails": True, "reason": "Add guardrails for dangerous commands and sensitive edits"}
+    return {"pattern_guardrails": False, "reason": "the pattern_guardrails idiom is not satisfied"}
+def hookify_rules_patterns_config_management_decision(ok: bool) -> dict:
+    """Decide the config_management decision.
+
+    Grounded in the hookify_rules_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"config_management": bool, "reason": str}``.
+    """
+    if ok:
+        return {"config_management": True, "reason": "Install hookify and manage rule configuration"}
+    return {"config_management": False, "reason": "the config_management idiom is not satisfied"}
+def hookify_rules_patterns_anti_no_frontmatter_decision(clean: bool) -> dict:
+    """Decide the hookify_rules_patterns anti-no_frontmatter decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Hookify rules without YAML frontmatter"}
+    return {"clean": False, "reason": "anti-pattern present: Hookify rules without YAML frontmatter"}
+def hookify_rules_patterns_anti_match_too_broad_decision(clean: bool) -> dict:
+    """Decide the hookify_rules_patterns anti-match_too_broad decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Regex patterns that match too broadly"}
+    return {"clean": False, "reason": "anti-pattern present: Regex patterns that match too broadly"}
+def hookify_rules_patterns_anti_block_without_message_decision(clean: bool) -> dict:
+    """Decide the hookify_rules_patterns anti-block_without_message decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Block without a clear message"}
+    return {"clean": False, "reason": "anti-pattern present: Block without a clear message"}
+def hookify_rules_patterns_anti_warn_when_block_decision(clean: bool) -> dict:
+    """Decide the hookify_rules_patterns anti-warn_when_block decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Warn when blocking is needed"}
+    return {"clean": False, "reason": "anti-pattern present: Warn when blocking is needed"}
+def hookify_rules_patterns_anti_exempt_sensitive_decision(clean: bool) -> dict:
+    """Decide the hookify_rules_patterns anti-exempt_sensitive decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Exempt sensitive paths from rules"}
+    return {"clean": False, "reason": "anti-pattern present: Exempt sensitive paths from rules"}
+def hookify_rules_patterns_anti_no_event_type_decision(clean: bool) -> dict:
+    """Decide the hookify_rules_patterns anti-no_event_type decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Rules without explicit event type"}
+    return {"clean": False, "reason": "anti-pattern present: Rules without explicit event type"}
 
 
 @dataclass(frozen=True)

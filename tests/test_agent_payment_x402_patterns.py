@@ -86,3 +86,99 @@ def test_review_dataclass_is_frozen():
 def test_anti_pattern_names_are_keys():
     for name in detect_anti_pattern("x = 1"):
         assert name in ANTI_PATTERNS
+
+
+def test_agent_payment_x402_patterns_integration_path_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_integration_path_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_integration_path_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_spending_controls_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_spending_controls_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_spending_controls_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_non_custodial_wallet_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_non_custodial_wallet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_non_custodial_wallet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_mcp_tools_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_mcp_tools_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_mcp_tools_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_settlement_flow_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_settlement_flow_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_settlement_flow_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_audit_trail_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_audit_trail_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_audit_trail_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_anti_unpinned_package_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_anti_unpinned_package_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_anti_unpinned_package_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_anti_agent_set_spending_policy_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_anti_agent_set_spending_policy_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_anti_agent_set_spending_policy_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_anti_no_user_confirmation_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_anti_no_user_confirmation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_anti_no_user_confirmation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_anti_custodial_wallet_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_anti_custodial_wallet_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_anti_custodial_wallet_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_anti_no_audit_trail_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_anti_no_audit_trail_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_anti_no_audit_trail_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_agent_payment_x402_patterns_anti_wrong_network_default_decision():
+    import capri_runtime.agent_payment_x402_patterns as m
+    r1 = m.agent_payment_x402_patterns_anti_wrong_network_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.agent_payment_x402_patterns_anti_wrong_network_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

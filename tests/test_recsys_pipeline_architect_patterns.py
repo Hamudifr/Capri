@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert 'Recsys Pipeline Architect Review' in text
     assert review.area in text
     assert 'score_before_filter' in text
+
+
+def test_recsys_pipeline_architect_patterns_stage_framework_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_stage_framework_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_stage_framework_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_use_case_clarification_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_use_case_clarification_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_use_case_clarification_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_candidate_sources_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_candidate_sources_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_candidate_sources_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_filter_design_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_filter_design_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_filter_design_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_scorer_chain_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_scorer_chain_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_scorer_chain_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_side_effects_async_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_side_effects_async_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_side_effects_async_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_anti_score_before_filter_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_anti_score_before_filter_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_anti_score_before_filter_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_anti_sync_side_effects_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_anti_sync_side_effects_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_anti_sync_side_effects_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_anti_single_relevance_score_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_anti_single_relevance_score_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_anti_single_relevance_score_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_anti_joint_scoring_default_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_anti_joint_scoring_default_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_anti_joint_scoring_default_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_anti_pseudocode_scaffold_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_anti_pseudocode_scaffold_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_anti_pseudocode_scaffold_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_recsys_pipeline_architect_patterns_anti_silent_tradeoffs_decision():
+    import capri_runtime.recsys_pipeline_architect_patterns as m
+    r1 = m.recsys_pipeline_architect_patterns_anti_silent_tradeoffs_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.recsys_pipeline_architect_patterns_anti_silent_tradeoffs_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

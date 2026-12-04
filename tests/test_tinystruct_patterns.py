@@ -197,3 +197,115 @@ class TestFormatReview:
         review = TinystructReview(area=AREA_MCP, anti_patterns=(), idiom="Integrate MCP by extending MCPTool/MCPServer and registering tools")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_tinystruct_patterns_dispatcher_tool_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_dispatcher_tool_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_dispatcher_tool_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_application_actions_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_application_actions_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_application_actions_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_routing_registry_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_routing_registry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_routing_registry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_json_data_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_json_data_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_json_data_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_database_persistence_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_database_persistence_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_database_persistence_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_http_features_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_http_features_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_http_features_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_mcp_integration_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_mcp_integration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_mcp_integration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_configuration_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_configuration_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_configuration_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_anti_external_json_library_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_anti_external_json_library_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_anti_external_json_library_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_anti_private_action_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_anti_private_action_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_anti_private_action_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_anti_hardcoded_main_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_anti_hardcoded_main_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_anti_hardcoded_main_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_anti_manual_action_registry_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_anti_manual_action_registry_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_anti_manual_action_registry_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_anti_missing_explicit_mode_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_anti_missing_explicit_mode_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_anti_missing_explicit_mode_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_tinystruct_patterns_anti_comma_separated_imports_decision():
+    import capri_runtime.tinystruct_patterns as m
+    r1 = m.tinystruct_patterns_anti_comma_separated_imports_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.tinystruct_patterns_anti_comma_separated_imports_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

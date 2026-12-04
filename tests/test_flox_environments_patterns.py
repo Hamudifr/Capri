@@ -89,3 +89,99 @@ def test_format_review_contains_fields():
     assert "Flox Environments Review" in text
     assert review.area in text
     assert "secrets_in_manifest" in text
+
+
+def test_flox_environments_patterns_manifest_structure_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_manifest_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_manifest_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_package_installation_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_package_installation_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_package_installation_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_hooks_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_hooks_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_hooks_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_profile_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_profile_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_profile_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_services_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_services_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_services_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_environment_sharing_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_environment_sharing_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_environment_sharing_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_anti_absolute_paths_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_anti_absolute_paths_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_anti_absolute_paths_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_anti_exit_in_hook_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_anti_exit_in_hook_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_anti_exit_in_hook_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_anti_secrets_in_manifest_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_anti_secrets_in_manifest_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_anti_secrets_in_manifest_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_anti_slow_hook_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_anti_slow_hook_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_anti_slow_hook_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_anti_user_cmd_in_hook_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_anti_user_cmd_in_hook_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_anti_user_cmd_in_hook_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_flox_environments_patterns_anti_env_not_committed_decision():
+    import capri_runtime.flox_environments_patterns as m
+    r1 = m.flox_environments_patterns_anti_env_not_committed_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.flox_environments_patterns_anti_env_not_committed_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

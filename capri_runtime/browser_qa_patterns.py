@@ -30,7 +30,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "BrowserQaReview", "review_browser_qa_code", "format_review",
-]
+"browser_qa_patterns_smoke_test_decision", "browser_qa_patterns_interaction_test_decision", "browser_qa_patterns_visual_regression_decision", "browser_qa_patterns_accessibility_audit_decision", "browser_qa_patterns_vitals_check_decision", "browser_qa_patterns_verdict_decision", "browser_qa_patterns_anti_mutating_on_prod_decision", "browser_qa_patterns_anti_real_credentials_decision", "browser_qa_patterns_anti_no_baseline_silent_pass_decision", "browser_qa_patterns_anti_axe_only_claim_decision", "browser_qa_patterns_anti_vitals_skipped_decision", "browser_qa_patterns_anti_no_verdict_decision", ]
 
 AREA_SMOKE = "smoke_test"
 AREA_INTERACT = "interaction_test"
@@ -138,6 +138,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def browser_qa_patterns_smoke_test_decision(ok: bool) -> dict:
+    """Decide the smoke_test decision.
+
+    Grounded in the browser_qa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"smoke_test": bool, "reason": str}``.
+    """
+    if ok:
+        return {"smoke_test": True, "reason": "Run read-only smoke checks and filter analytics noise from console errors"}
+    return {"smoke_test": False, "reason": "the smoke_test idiom is not satisfied"}
+def browser_qa_patterns_interaction_test_decision(ok: bool) -> dict:
+    """Decide the interaction_test decision.
+
+    Grounded in the browser_qa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"interaction_test": bool, "reason": str}``.
+    """
+    if ok:
+        return {"interaction_test": True, "reason": "Exercise real journeys with test credentials only"}
+    return {"interaction_test": False, "reason": "the interaction_test idiom is not satisfied"}
+def browser_qa_patterns_visual_regression_decision(ok: bool) -> dict:
+    """Decide the visual_regression decision.
+
+    Grounded in the browser_qa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"visual_regression": bool, "reason": str}``.
+    """
+    if ok:
+        return {"visual_regression": True, "reason": "Compare against committed baselines and report INCONCLUSIVE when absent"}
+    return {"visual_regression": False, "reason": "the visual_regression idiom is not satisfied"}
+def browser_qa_patterns_accessibility_audit_decision(ok: bool) -> dict:
+    """Decide the accessibility_audit decision.
+
+    Grounded in the browser_qa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"accessibility_audit": bool, "reason": str}``.
+    """
+    if ok:
+        return {"accessibility_audit": True, "reason": "Run axe-core and still verify keyboard and focus manually"}
+    return {"accessibility_audit": False, "reason": "the accessibility_audit idiom is not satisfied"}
+def browser_qa_patterns_vitals_check_decision(ok: bool) -> dict:
+    """Decide the vitals_check decision.
+
+    Grounded in the browser_qa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"vitals_check": bool, "reason": str}``.
+    """
+    if ok:
+        return {"vitals_check": True, "reason": "Measure LCP, CLS, and INP against the web.dev thresholds"}
+    return {"vitals_check": False, "reason": "the vitals_check idiom is not satisfied"}
+def browser_qa_patterns_verdict_decision(ok: bool) -> dict:
+    """Decide the verdict decision.
+
+    Grounded in the browser_qa_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"verdict": bool, "reason": str}``.
+    """
+    if ok:
+        return {"verdict": True, "reason": "Emit an explicit verdict with issue and blocker counts"}
+    return {"verdict": False, "reason": "the verdict idiom is not satisfied"}
+def browser_qa_patterns_anti_mutating_on_prod_decision(clean: bool) -> dict:
+    """Decide the browser_qa_patterns anti-mutating_on_prod decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Running mutating journeys (checkout, payment, delete) against production"}
+    return {"clean": False, "reason": "anti-pattern present: Running mutating journeys (checkout, payment, delete) against production"}
+def browser_qa_patterns_anti_real_credentials_decision(clean: bool) -> dict:
+    """Decide the browser_qa_patterns anti-real_credentials decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Using real production credentials instead of seeded test credentials"}
+    return {"clean": False, "reason": "anti-pattern present: Using real production credentials instead of seeded test credentials"}
+def browser_qa_patterns_anti_no_baseline_silent_pass_decision(clean: bool) -> dict:
+    """Decide the browser_qa_patterns anti-no_baseline_silent_pass decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Passing visual regression silently when no baseline exists"}
+    return {"clean": False, "reason": "anti-pattern present: Passing visual regression silently when no baseline exists"}
+def browser_qa_patterns_anti_axe_only_claim_decision(clean: bool) -> dict:
+    """Decide the browser_qa_patterns anti-axe_only_claim decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Claiming accessible from an automated axe-core pass alone"}
+    return {"clean": False, "reason": "anti-pattern present: Claiming accessible from an automated axe-core pass alone"}
+def browser_qa_patterns_anti_vitals_skipped_decision(clean: bool) -> dict:
+    """Decide the browser_qa_patterns anti-vitals_skipped decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Skipping Core Web Vitals measurement"}
+    return {"clean": False, "reason": "anti-pattern present: Skipping Core Web Vitals measurement"}
+def browser_qa_patterns_anti_no_verdict_decision(clean: bool) -> dict:
+    """Decide the browser_qa_patterns anti-no_verdict decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Producing a QA report without an explicit SHIP / DO-NOT-SHIP verdict"}
+    return {"clean": False, "reason": "anti-pattern present: Producing a QA report without an explicit SHIP / DO-NOT-SHIP verdict"}
 
 
 @dataclass(frozen=True)

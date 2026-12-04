@@ -27,7 +27,7 @@ __all__ = [
     "AREA_COVERAGE", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "SpringBootTddReview", "review_springboot_tdd_code", "format_review",
-]
+"springboot_tdd_patterns_tdd_workflow_decision", "springboot_tdd_patterns_unit_tests_decision", "springboot_tdd_patterns_web_layer_tests_decision", "springboot_tdd_patterns_persistence_tests_decision", "springboot_tdd_patterns_testcontainers_decision", "springboot_tdd_patterns_coverage_decision", "springboot_tdd_patterns_anti_test_after_implementation_decision", "springboot_tdd_patterns_anti_partial_mocks_decision", "springboot_tdd_patterns_anti_h2_instead_of_testcontainers_decision", "springboot_tdd_patterns_anti_coverage_not_enforced_decision", "springboot_tdd_patterns_anti_implementation_detail_assertions_decision", "springboot_tdd_patterns_anti_slow_sequential_tests_decision", ]
 
 AREA_TDD = "tdd_workflow"
 AREA_UNIT = "unit_tests"
@@ -133,6 +133,164 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def springboot_tdd_patterns_tdd_workflow_decision(ok: bool) -> dict:
+    """Decide the tdd_workflow decision.
+
+    Grounded in the springboot_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"tdd_workflow": bool, "reason": str}``.
+    """
+    if ok:
+        return {"tdd_workflow": True, "reason": "Write a failing test first, implement to green, then refactor"}
+    return {"tdd_workflow": False, "reason": "the tdd_workflow idiom is not satisfied"}
+def springboot_tdd_patterns_unit_tests_decision(ok: bool) -> dict:
+    """Decide the unit_tests decision.
+
+    Grounded in the springboot_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"unit_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"unit_tests": True, "reason": "Use AAA pattern with AssertJ and explicit stubbing"}
+    return {"unit_tests": False, "reason": "the unit_tests idiom is not satisfied"}
+def springboot_tdd_patterns_web_layer_tests_decision(ok: bool) -> dict:
+    """Decide the web_layer_tests decision.
+
+    Grounded in the springboot_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"web_layer_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"web_layer_tests": True, "reason": "Test the web layer with @WebMvcTest and MockMvc"}
+    return {"web_layer_tests": False, "reason": "the web_layer_tests idiom is not satisfied"}
+def springboot_tdd_patterns_persistence_tests_decision(ok: bool) -> dict:
+    """Decide the persistence_tests decision.
+
+    Grounded in the springboot_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"persistence_tests": bool, "reason": str}``.
+    """
+    if ok:
+        return {"persistence_tests": True, "reason": "Test persistence with @DataJpaTest"}
+    return {"persistence_tests": False, "reason": "the persistence_tests idiom is not satisfied"}
+def springboot_tdd_patterns_testcontainers_decision(ok: bool) -> dict:
+    """Decide the testcontainers decision.
+
+    Grounded in the springboot_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"testcontainers": bool, "reason": str}``.
+    """
+    if ok:
+        return {"testcontainers": True, "reason": "Use reusable Testcontainers to mirror production"}
+    return {"testcontainers": False, "reason": "the testcontainers idiom is not satisfied"}
+def springboot_tdd_patterns_coverage_decision(ok: bool) -> dict:
+    """Decide the coverage decision.
+
+    Grounded in the springboot_tdd_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"coverage": bool, "reason": str}``.
+    """
+    if ok:
+        return {"coverage": True, "reason": "Enforce 80%+ coverage with JaCoCo"}
+    return {"coverage": False, "reason": "the coverage idiom is not satisfied"}
+def springboot_tdd_patterns_anti_test_after_implementation_decision(clean: bool) -> dict:
+    """Decide the springboot_tdd_patterns anti-test_after_implementation decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: tests written without a failing-first assertion"}
+    return {"clean": False, "reason": "anti-pattern present: tests written without a failing-first assertion"}
+def springboot_tdd_patterns_anti_partial_mocks_decision(clean: bool) -> dict:
+    """Decide the springboot_tdd_patterns anti-partial_mocks decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: partial mocks/spies instead of explicit stubs"}
+    return {"clean": False, "reason": "anti-pattern present: partial mocks/spies instead of explicit stubs"}
+def springboot_tdd_patterns_anti_h2_instead_of_testcontainers_decision(clean: bool) -> dict:
+    """Decide the springboot_tdd_patterns anti-h2_instead_of_testcontainers decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: H2 used where Testcontainers is needed"}
+    return {"clean": False, "reason": "anti-pattern present: H2 used where Testcontainers is needed"}
+def springboot_tdd_patterns_anti_coverage_not_enforced_decision(clean: bool) -> dict:
+    """Decide the springboot_tdd_patterns anti-coverage_not_enforced decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: coverage configured without a fail-under gate"}
+    return {"clean": False, "reason": "anti-pattern present: coverage configured without a fail-under gate"}
+def springboot_tdd_patterns_anti_implementation_detail_assertions_decision(clean: bool) -> dict:
+    """Decide the springboot_tdd_patterns anti-implementation_detail_assertions decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: assertions on implementation details"}
+    return {"clean": False, "reason": "anti-pattern present: assertions on implementation details"}
+def springboot_tdd_patterns_anti_slow_sequential_tests_decision(clean: bool) -> dict:
+    """Decide the springboot_tdd_patterns anti-slow_sequential_tests decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: slow sequential tests without parallelism"}
+    return {"clean": False, "reason": "anti-pattern present: slow sequential tests without parallelism"}
 
 
 @dataclass(frozen=True)

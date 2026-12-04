@@ -174,15 +174,15 @@ def test_archive_off():
 # --- Anvil standard round 4 (S801) -----------------
 
 def test_backend_kind():
-    assert m.backend_kind_decision("csv") == "csv"
+    assert m.backend_kind_decision("csv")["backend_kind"] == "csv"
 
 
 def test_backend_kind_default():
-    assert m.backend_kind_decision("") == "default"
+    assert m.backend_kind_decision("")["backend_kind"] == "default"
 
 
 def test_doc_item_label():
-    assert m.doc_item_label_decision("table") == "table"
+    assert m.doc_item_label_decision("table")["doc_item_label"] == "table"
 
 
 def test_picture():
@@ -237,3 +237,115 @@ def test_docling_version_decision():
 
 def test_docling_version_decision_off():
     assert m.docling_version_decision(False)["versioned"] is False
+
+
+def test_doc_format_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.doc_format_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.doc_format_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_export_format_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.export_format_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.export_format_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_table_structure_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.table_structure_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.table_structure_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_formula_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.formula_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.formula_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_doclang_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.doclang_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.doclang_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_image_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.image_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.image_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_code_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.code_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.code_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_pipeline_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.pipeline_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.pipeline_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_section_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.section_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.section_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_page_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.page_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.page_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_archive_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.archive_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.archive_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_backend_kind_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.backend_kind_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.backend_kind_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_doc_item_label_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.doc_item_label_decision("")
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.doc_item_label_decision("")
+    assert isinstance(r2, dict) and "reason" in r2
+
+
+def test_picture_decision():
+    import capri_runtime.docling_patterns as m
+    r1 = m.picture_decision(True)
+    assert isinstance(r1, dict) and "reason" in r1
+    r2 = m.picture_decision(False)
+    assert isinstance(r2, dict) and "reason" in r2

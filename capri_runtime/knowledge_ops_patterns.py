@@ -28,7 +28,7 @@ __all__ = [
     "AREA_ARCHIVE", "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "KnowledgeOpsReview", "review_knowledge_ops_code", "format_review",
-]
+"knowledge_ops_patterns_source_store_decision", "knowledge_ops_patterns_local_memory_decision", "knowledge_ops_patterns_memory_graph_decision", "knowledge_ops_patterns_knowledge_repo_decision", "knowledge_ops_patterns_external_store_decision", "knowledge_ops_patterns_local_archive_decision", "knowledge_ops_patterns_anti_one_store_decision", "knowledge_ops_patterns_anti_no_layer_decision", "knowledge_ops_patterns_anti_no_dedupe_decision", "knowledge_ops_patterns_anti_no_redaction_decision", "knowledge_ops_patterns_anti_no_routing_decision", "knowledge_ops_patterns_anti_no_index_decision", "knowledge_ops_patterns_anti_full_dump_decision", ]
 
 AREA_SOURCE = "source_store"
 AREA_LOCAL = "local_memory"
@@ -144,6 +144,176 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def knowledge_ops_patterns_source_store_decision(ok: bool) -> dict:
+    """Decide the source_store decision.
+
+    Grounded in the knowledge_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"source_store": bool, "reason": str}``.
+    """
+    if ok:
+        return {"source_store": True, "reason": "Route durable project knowledge to its canonical source store"}
+    return {"source_store": False, "reason": "the source_store idiom is not satisfied"}
+def knowledge_ops_patterns_local_memory_decision(ok: bool) -> dict:
+    """Decide the local_memory decision.
+
+    Grounded in the knowledge_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"local_memory": bool, "reason": str}``.
+    """
+    if ok:
+        return {"local_memory": True, "reason": "Store preferences/context in local memory with a kind and body"}
+    return {"local_memory": False, "reason": "the local_memory idiom is not satisfied"}
+def knowledge_ops_patterns_memory_graph_decision(ok: bool) -> dict:
+    """Decide the memory_graph decision.
+
+    Grounded in the knowledge_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"memory_graph": bool, "reason": str}``.
+    """
+    if ok:
+        return {"memory_graph": True, "reason": "Query the memory graph; attach sources and related entities"}
+    return {"memory_graph": False, "reason": "the memory_graph idiom is not satisfied"}
+def knowledge_ops_patterns_knowledge_repo_decision(ok: bool) -> dict:
+    """Decide the knowledge_repo decision.
+
+    Grounded in the knowledge_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"knowledge_repo": bool, "reason": str}``.
+    """
+    if ok:
+        return {"knowledge_repo": True, "reason": "Keep shared docs in the knowledge repo with clear ownership"}
+    return {"knowledge_repo": False, "reason": "the knowledge_repo idiom is not satisfied"}
+def knowledge_ops_patterns_external_store_decision(ok: bool) -> dict:
+    """Decide the external_store decision.
+
+    Grounded in the knowledge_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"external_store": bool, "reason": str}``.
+    """
+    if ok:
+        return {"external_store": True, "reason": "Use external stores for delegated recall, never as the only copy"}
+    return {"external_store": False, "reason": "the external_store idiom is not satisfied"}
+def knowledge_ops_patterns_local_archive_decision(ok: bool) -> dict:
+    """Decide the local_archive decision.
+
+    Grounded in the knowledge_ops_patterns idiom for this area.
+
+    Args:
+        ok: whether the area idiom is satisfied.
+
+    Returns:
+        ``{"local_archive": bool, "reason": str}``.
+    """
+    if ok:
+        return {"local_archive": True, "reason": "Archive layers so a new session can recover context without re-learning"}
+    return {"local_archive": False, "reason": "the local_archive idiom is not satisfied"}
+def knowledge_ops_patterns_anti_one_store_decision(clean: bool) -> dict:
+    """Decide the knowledge_ops_patterns anti-one_store decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Putting all knowledge in one store instead of using layers"}
+    return {"clean": False, "reason": "anti-pattern present: Putting all knowledge in one store instead of using layers"}
+def knowledge_ops_patterns_anti_no_layer_decision(clean: bool) -> dict:
+    """Decide the knowledge_ops_patterns anti-no_layer decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Acquiring knowledge without a layered store architecture"}
+    return {"clean": False, "reason": "anti-pattern present: Acquiring knowledge without a layered store architecture"}
+def knowledge_ops_patterns_anti_no_dedupe_decision(clean: bool) -> dict:
+    """Decide the knowledge_ops_patterns anti-no_dedupe decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing without deduplicating and merging existing memories"}
+    return {"clean": False, "reason": "anti-pattern present: Storing without deduplicating and merging existing memories"}
+def knowledge_ops_patterns_anti_no_redaction_decision(clean: bool) -> dict:
+    """Decide the knowledge_ops_patterns anti-no_redaction decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing secrets/credentials without redaction"}
+    return {"clean": False, "reason": "anti-pattern present: Storing secrets/credentials without redaction"}
+def knowledge_ops_patterns_anti_no_routing_decision(clean: bool) -> dict:
+    """Decide the knowledge_ops_patterns anti-no_routing decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing without routing each kind to its appropriate layer"}
+    return {"clean": False, "reason": "anti-pattern present: Storing without routing each kind to its appropriate layer"}
+def knowledge_ops_patterns_anti_no_index_decision(clean: bool) -> dict:
+    """Decide the knowledge_ops_patterns anti-no_index decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Storing without index or related pointers for recall"}
+    return {"clean": False, "reason": "anti-pattern present: Storing without index or related pointers for recall"}
+def knowledge_ops_patterns_anti_full_dump_decision(clean: bool) -> dict:
+    """Decide the knowledge_ops_patterns anti-full_dump decision.
+
+    Args:
+        clean: whether the anti-pattern is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "the anti-pattern is absent: Dumping full snapshots instead of actionable, high-value knowledge"}
+    return {"clean": False, "reason": "anti-pattern present: Dumping full snapshots instead of actionable, high-value knowledge"}
 
 
 @dataclass(frozen=True)
