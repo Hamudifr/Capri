@@ -9986,3 +9986,40 @@ reproducible grounding, not a full mirror.
 collisions, 17,049 pattern tests passing under warnings-as-errors. The
 programme continues filling the 103 remaining registry slots by researching
 and distilling new capability repos at the same bar.
+
+## LL-309 — S815: the "is"-insertion trap in anti-pattern affirms and guards, and pre-verification before test-writing
+
+S815 distilled four new repos (Dagster, Zep, Guardrails AI, Meilisearch). The
+recurring hazard this round was a **substring trap in both affirms and guards**:
+a phrase like `"schedule unpartitioned"` is *not* a substring of the realistic
+sentence *"the schedule is unpartitioned"*, because the grammatical verb
+("is", "runs", "has") is inserted between the subject and the predicate. The
+same trap bites guards — `"schedule partitioned"` is not a substring of
+*"the schedule is partitioned"*, so a guarded sentence would still fire.
+
+**Rules that worked:**
+
+- Treat affirms and guards as **fragments that must appear verbatim** in the
+  sentence they are meant to match. When a realistic sentence inserts a verb
+  ("is", "are", "runs", "has", "was"), either add the grammatical form as an
+  alternate affirm/guard (`"schedule is unpartitioned"`) or phrase the test
+  sentence so the fragment appears verbatim (`"a schedule partitioned by day"`).
+- Verify **functionally** with a direct `detect_anti_pattern(negative)` firing
+  assertion and a `detect_anti_pattern(guarded)` suppression assertion for every
+  anti-pattern — the conformance checker only checks shape, never behavior, so
+  a silent false-negative slips through.
+- **Pre-verify before writing test files.** Instead of writing tests and
+  iterating on failures, print all `_ANTI_DEFS` affirms/guards, hand-craft one
+  realistic negative and one guarded sentence per anti-pattern, and confirm
+  every one fires and is suppressed in a throwaway script. This collapses many
+  edit cycles into one pass and catches the verb-insertion traps up front.
+- Confirm the plan/format helper **signature** before asserting on it
+  (`plan_pipeline(concern, cadence, key, trigger, kind)` took different kwargs
+  than the first test assumed).
+
+**Lean source preservation held:** the four repos ranged 25–451 MB; the lean
+`skills/` copies totalled 148 KB (README + AGENTS + package layout + API
+reference), with clones removed before commit.
+
+**Final state:** 427/427 at bar, registry 501/600, 20 pre-existing collisions,
+17,126 pattern tests passing under warnings-as-errors.

@@ -10565,3 +10565,34 @@ four new modules' dedicated tests **66 PASS**.
 
 **Commit:** `947a9f1` — S814, pushed to `arena/0fc404eb-capri`.
 
+## Batch 82 Summary (S815: four more capability repos distilled to the Anvil bar)
+
+The loop continues. Four more external capability repos were researched,
+preserved under `skills/`, and distilled into grounded Anvil-standard pattern
+modules — expanding the corpus **423 → 427** and the registry **497 → 501**.
+
+| Module | Domain | Areas / anti-patterns | Distillations |
+|---|---|---|---|
+| `dagster_patterns` | Orchestration | 7 asset-centric areas / 6 anti | 13 |
+| `zep_patterns` | Orchestration | 7 context-layer areas / 6 anti | 13 |
+| `guardrails_patterns` | Safety | 7 validation areas / 6 anti | 13 |
+| `meilisearch_patterns` | Data | 7 search areas / 7 anti | 14 |
+
+Each module carries the full Anvil surface and ≥12 grounded `_decision`
+distillations plus a composition plan. Each was grounded in the repo's own
+structure: Dagster's assets/ops/schedules/sensors/partitions/graphs/jobs,
+Zep's Context Graphs/session-long-term-user memory/fact triples/skills/ingestion,
+Guardrails AI's validators/actions (filter-reask-refrain)/guards/formatters/
+structured-output/reask/tracing, and Meilisearch's indexes/ranking-rules/
+facets/synonyms/filterable-attributes/sort-rules/indexing-pipeline.
+
+**Conformance result:** at-bar modules **423 → 427**; registry **497 → 501**
+(4 new capabilities registered); the 20 pre-existing collisions are unchanged
+(0 new).
+
+**Verification:** full pattern-module regression **17,126 PASS, 0 failures**
+under `-W error::DeprecationWarning`; `anvil_conformance` suite clean; the four
+new modules' dedicated tests **77 PASS**.
+
+**Commit:** `048440f` — S815, pushed to `arena/0fc404eb-capri`.
+
