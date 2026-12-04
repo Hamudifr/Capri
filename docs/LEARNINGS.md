@@ -10064,3 +10064,32 @@ with clones removed before commit.
 
 **Final state:** 431/431 at bar, registry 505/600, 20 pre-existing collisions,
 17,202 pattern tests passing under warnings-as-errors.
+
+## LL-311 — S817: genuine-newness gate, confirmed on a fresh batch
+
+The LL-310 lesson (never re-distill a repo whose stem already exists) was
+applied directly at the start of S817, before any cloning. Every candidate stem
+(`flask`, `sqlalchemy`, `click`, `pydantic`) was checked with BOTH
+`git ls-files capri_runtime/<stem>_patterns.py` (authoritative tracked-status
+check) AND a `grep` in `capability_registry.py`. All four returned empty, so the
+batch added 4 genuinely new modules (431 → 435) rather than downgrading
+existing distillations. **Always run the two-source name-check before cloning**;
+`git ls-tree -r HEAD -- <path>` can mislead (it returned empty for a tracked
+file earlier), so use `git ls-files` + `git status` as the source of truth.
+
+**A fresh guard-substring-of-affirm collision, caught by pre-verification.** In
+`click_patterns`, the `group_without_subcommand` affirm phrase `"subcommands
+registered"` was accidentally embedded inside the natural negative sentence
+used as a test fixture — the sentence ended with the guard phrase, so the
+affirm fired but the guard also fired, and the guard-suppression check failed.
+**Fix:** phrase the negative test sentence around a different affirm fragment
+(`"group has no subcommands"`), never ending it with a guard phrase. The
+throwaway firing + guarded pre-check script caught this before any test file was
+written.
+
+**Lean source preservation held:** the four repos ranged 2.7–35 MB; the lean
+`skills/` copies (README + AGENTS/CLAUDE + package layout) were kept and the
+clones left in `_research/` for reference (excluded from the commit).
+
+**Final state:** 435/435 at bar, registry 509/600, 20 pre-existing collisions,
+17,278 pattern tests passing under warnings-as-errors.

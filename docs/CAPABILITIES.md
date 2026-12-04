@@ -10627,3 +10627,39 @@ new modules' dedicated tests **76 PASS**.
 
 **Commit:** `f34442a` — S816, pushed to `arena/0fc404eb-capri`.
 
+## Batch 84 — S817: Flask, SQLAlchemy, Click, Pydantic
+
+Four external capability repos distilled into grounded Anvil-standard pattern
+modules and registered:
+
+| Module | Category | Areas / anti | Distillations |
+|---|---|---|---|
+| `flask_patterns` | Backend | 7 routing/context areas / 6 anti | 13 |
+| `sqlalchemy_patterns` | Backend | 7 ORM areas / 6 anti | 13 |
+| `click_patterns` | Engineering | 7 CLI areas / 6 anti | 13 |
+| `pydantic_patterns` | Backend | 7 validation areas / 6 anti | 13 |
+
+Each module carries the full Anvil surface and ≥12 grounded `_decision`
+distillations plus a composition plan. Each was grounded in the repo's own
+structure: Flask's routing/blueprints/request-response/templating/app-context/
+config/extensions, SQLAlchemy's declarative-models/session/queries/core-sql/
+schema/eager-loading/migrations, Click's commands/groups/options/arguments/
+prompts/help/context, and Pydantic v2's models/validation/serialization/
+schema/config/types/settings.
+
+**Genuine-newness gate:** before cloning, each stem was confirmed free with BOTH
+`git ls-files capri_runtime/<stem>_patterns.py` AND a `grep` in
+`capability_registry.py` (the LL-310 lesson) — all four verified absent, so this
+batch added 4 genuinely new modules rather than re-distilling existing ones.
+
+**Conformance result:** at-bar modules **431 → 435**; registry **505 → 509**
+(4 new capabilities registered); the 20 pre-existing collisions are unchanged
+(0 new); `registry_violations ()`.
+
+**Verification:** full pattern-module regression **17,278 PASS, 0 failures**
+under `-W error::DeprecationWarning` (+76 vs S816 = the four new test files);
+`anvil_conformance` suite clean; the four new modules' dedicated tests **76
+PASS**.
+
+**Commit:** `03d6761` — S817, pushed to `arena/0fc404eb-capri`.
+
