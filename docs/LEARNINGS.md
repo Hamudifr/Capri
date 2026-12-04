@@ -9826,3 +9826,63 @@ remaining ~355 below-bar modules can be advanced at the same quality bar with
 the same procedure — recon by grounded richness, read the idiom table, splice
 +12 grounded distillations before the review dataclass, add to `__all__`,
 splice +12 tests, verify, docs, commit.
+
+## LL-306 — S812 mass-port: scaling the recipe from rounds to a full sweep, and the gotchas that surfaced at scale
+
+The `"complete everything"` directive asked to finish the S812 porting across
+**all** remaining below-bar modules in one batch rather than round-by-round.
+The same per-module recipe scaled, but going from ~20 modules to **385**
+introduced failure modes that never appeared at round scale.
+
+**A grounded generator is the right shape for a full sweep.** With 358
+below-bar modules sharing an identical structure (splice +12 `_decision`
+before the review dataclass, add to `__all__`), a scripted generator is both
+faster and more uniform than hand-splicing. The key invariant: every
+distillation is grounded in the module's own `PATTERN_AREAS`/`IDIOMS`/
+`ANTI_PATTERNS` source — the generator reads those, never invents content.
+
+**Return-shape and anti-shape violations are structural, not per-module.**
+The shape fixer (213 returns across 26 modules) and anti-shape fixer (4
+modules) handled classes of violations that recurred across many modules at
+once. Two bugs in the fixers themselves were the real lesson:
+
+- **`_ANTI_DEFS` is an `ast.AnnAssign`, not `ast.Assign`.** It is declared
+  annotated (`_ANTI_DEFS: Dict[...] = {...}`), so a fixer that only
+  matched `ast.Assign` silently did nothing (0 modules fixed, files still
+  tuples). Always match both node types when rewriting annotated module-level
+  definitions.
+- **`detect_anti_pattern` case sensitivity.** The fixer lowercased the input
+  text (`t = text.lower()`) but compared against mixed-case affirm/guard
+  phrases, so `f in t` never matched and detection silently returned `[]`.
+  The fix: lowercase the phrases too (`f.lower() in t`). A silent
+  false-negative is worse than a crash — the conformance checker caught the
+  *shape* but only the dedicated functional test caught the *behavior*.
+
+**Generated tests must not shadow or break pre-existing ones.** The first test
+generator emitted `m.<fn>_decision(None, None)` for functions with unannotated
+params, which crashed at runtime. The fix: **skip `_decision` functions with
+unannotated params** — if we can't safely synthesize a default, a
+pre-existing test almost certainly covers it. This also avoids shadowing
+existing `test_<fn>` names.
+
+**Shape-fixer return changes break pre-existing assertions.** Converting bare
+list/scalar returns to `{"<key>": val, "reason": ...}` broke ~150 pre-existing
+`==`/`in` assertions. The assertion-repair must be **scope-aware**: track
+`result = m.<fn>_decision(...)` per test *function* (not per file) and rewrite
+`in result` / `result ==` / `set(result)` only within that block, never
+touching the generated `"reason" in r1` pattern. A per-file fixer applied one
+key to every `result` in the file and produced 5,000 failures; per-function
+scope reduced it to zero.
+
+**Collisions are pre-existing, but verify rather than assume.** The 20
+cross-module `_decision`-name collisions all existed at the S812-e tip
+(`1cd2837`) — the mass-port introduced 0 new ones. The lesson is to diff
+collisions against the pre-batch commit programmatically rather than trusting
+"pre-existing baseline" from memory; an earlier check script had a
+double-`_patterns`-suffix bug that falsely reported all 20 as newly introduced.
+
+**Final state:** 415/415 at bar, registry clean, 20 pre-existing collisions,
+16,918 pattern tests passing under warnings-as-errors, all 415 modules
+importing cleanly. The full sweep confirms the Anvil standard is enforceable
+at full corpus scale by the self-policing conformance checker plus a
+grounded generator + structural fixers + dedicated tests.

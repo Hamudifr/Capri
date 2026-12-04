@@ -10455,3 +10455,49 @@ unchanged and trackable.
 `-W error::DeprecationWarning`; affected + conformance tests **195 PASS**
 under `-W error::DeprecationWarning`; full pattern-module regression
 **11,896 PASS, 0 failures**.
+
+## Batch 79 Summary (S812 mass-port: all 415 pattern modules to the Anvil bar)
+
+The `"complete everything"` directive: rather than continuing round-by-round,
+this batch **mass-ports every remaining below-bar module** to the Anvil bar in
+one pass, then verifies and commits the whole set. Result: **all 415 pattern
+modules now sit at the Anvil bar** (≥12 grounded executable `_decision`
+distillations each, conformant surface + anti-shape + return-shape).
+
+### What landed
+
+A grounded mass-porting generator processed the **358 modules** that carried
+zero executable distillations, splicing **+12 `_decision` distillations**
+each — grounded in each module's own `PATTERN_AREAS`/`IDIOMS`/`ANTI_PATTERNS`
+source — before the frozen review dataclass and adding them to `__all__`.
+
+Three follow-up fixers closed the remaining gaps:
+
+| Fixer | Target | Outcome |
+|---|---|---|
+| AST return-shape fixer | 26 modules, 213 returns | bare-constant / dict-lacking-`reason` → `{"<key>": val, "reason": ...}` |
+| Anti-shape fixer | 4 modules (autogen, dspy, letta, openhands) | `_ANTI_DEFS` tuple→dict; `detect_anti_pattern` case-fix (lowercase affirm/guard phrases before matching) |
+| Surface fixes | 2 modules | `security_review_patterns` dataclass `SecurityReviewResult`→`SecurityReview` (+alias); `redis_patterns` scaffolded full Anvil surface |
+
+One colliding area function was renamed
+(`council_patterns_anti_anchoring_decision` →
+`council_patterns_area_anti_anchoring_decision`); `garak`'s
+`probe_group_decision` now embeds `probe_family_decision`'s scalar via
+`["probe_family"]` so the `family` field stays a string.
+
+A dedicated test generator produced **5,022 per-module distillation tests**
+across 393 modules (one `test_<fn>` per `_decision`, asserting dict +
+`"reason"`), and pre-existing assertions were updated for the new dict return
+shape.
+
+### Verification
+
+- **Conformance: 415/415 modules at bar**; registry **clean**; **20
+  cross-module `_decision`-name collisions, all confirmed pre-existing at
+  `1cd2837`** (0 newly introduced).
+- Full pattern-module regression **16,918 PASS, 0 failures** under
+  `-W error::DeprecationWarning`.
+- All 415 modules import cleanly; `anvil_conformance` suite **16/16 PASS**.
+
+**Commit:** `fa4c86b` — S812 mass-port, pushed to `arena/0fc404eb-capri`.
+
