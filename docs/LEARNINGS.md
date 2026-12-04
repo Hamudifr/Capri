@@ -9886,3 +9886,56 @@ double-`_patterns`-suffix bug that falsely reported all 20 as newly introduced.
 importing cleanly. The full sweep confirms the Anvil standard is enforceable
 at full corpus scale by the self-policing conformance checker plus a
 grounded generator + structural fixers + dedicated tests.
+
+## LL-307 — S813: distilling new capability repos, and the substring-guard collision that bites anti-pattern detection
+
+With all 415 existing modules at bar, the next phase is researching **new**
+external capability repos and distilling them into fresh pattern modules —
+expanding the corpus and filling the registry toward its 600 cap. Four repos
+(NeMo Guardrails, DeepEval, Semantic Kernel, CrewAI) were cloned, preserved
+under `skills/`, read for their catalogs, and distilled. The recipe is the
+same as the porting rounds, but the input is a live repo rather than an
+already-structured skill, so the recon step is about finding the
+**catalog/taxonomy** the repo already defines.
+
+**Ground the areas in the repo's own taxonomy, not invented ones.** NeMo
+Guardrails ships a *guardrail catalog* (content safety, jailbreak, topic
+control, PII, agentic security, fact-checking, tool-calling, language
+detection, self-check) — that is the `PATTERN_AREAS`. DeepEval ships a
+*metric list* grouped by concern — that is the areas. Semantic Kernel and
+CrewAI ship *concept docs* (plugins/planners/memory/processes; agents/tasks/
+crews/flows/artifacts) — those are the areas. Reading the repo's own
+structure first means the distillations are grounded, not fabricated, and
+the idioms fall out of the repo's own recommendations.
+
+**The substring-guard collision.** A recurring trap in
+`detect_anti_pattern`: the affirm phrase can *contain* a guard phrase as a
+substring, so a genuine anti-pattern is suppressed by its own guard. In
+NeMo Guardrails, the affirm `"not grounded in evidence"` contains the guard
+`"grounded in evidence"` — so text like *"the answer is not grounded in
+evidence"* matched the affirm **and** the guard, and detection returned
+`[]`. The fix is to keep the guard phrases **distinct** from the affirm so
+they cannot be substrings of each other: affirm `"not grounded in
+evidence"` paired with guards like `"grounded in the provided context"`,
+`"supported by the retrieved evidence"`, `"cites the source context"`.
+The rule: after writing each `_ANTI_DEFS` entry, check that no guard phrase
+is a substring of any affirm phrase (case-insensitively) for that entry —
+otherwise a real anti-pattern will be silently swallowed. A silent
+false-negative here is exactly the class of bug the conformance checker
+*cannot* see (it checks shape, not behavior); only a functional
+`detect_anti_pattern` call catches it.
+
+**Test-generator import suffix.** When generating per-module distillation
+tests, the import must be `capri_runtime.{stem}_patterns`, not
+`capri_runtime.{stem}`. The mass-port generator's stems already ended in
+`_patterns`, so `capri_runtime.{stem}` was correct there; for fresh modules
+whose stem is the bare name, the `_patterns` suffix must be added
+explicitly. Getting this wrong produces `ModuleNotFoundError` across every
+distillation test at once — a single, uniform failure that is easy to miss
+if you only run one module.
+
+**Final state:** 419/419 at bar, registry 493/600, 20 pre-existing
+collisions, 16,983 pattern tests passing under warnings-as-errors. The
+programme is now in a steady research-distill-register-verify loop: each new
+repo adds a grounded module at the bar, a registered capability, and a set
+of passing tests, with the conformance checker policing the whole corpus.

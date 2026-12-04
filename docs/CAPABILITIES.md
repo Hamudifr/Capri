@@ -10501,3 +10501,36 @@ shape.
 
 **Commit:** `fa4c86b` — S812 mass-port, pushed to `arena/0fc404eb-capri`.
 
+## Batch 80 Summary (S813: four new capability repos distilled to the Anvil bar)
+
+The programme continues by researching **new external capability repos** and
+distilling each into a grounded Anvil-standard pattern module — expanding the
+corpus beyond the 415 mass-ported modules and filling the registry toward its
+600 cap. Four repos were researched, preserved under `skills/`, and distilled:
+**NeMo Guardrails**, **DeepEval**, **Semantic Kernel**, and **CrewAI**.
+
+| Module | Domain | Areas / anti-patterns | Distillations |
+|---|---|---|---|
+| `nemo_guardrails_patterns` | Safety | 9 guardrail areas / 6 anti | 13 |
+| `deepeval_patterns` | Evaluation | 7 eval areas / 5 anti | 12 |
+| `semantic_kernel_patterns` | Orchestration | 7 kernel areas / 5 anti | 12 |
+| `crewai_patterns` | Orchestration | 7 crew areas / 5 anti | 12 |
+
+Each module carries the full Anvil surface — `PATTERN_AREAS`, `IDIOMS`,
+`ANTI_PATTERNS`, `_ANTI_DEFS` (affirm+guard), `classify_pattern_area`,
+`select_idiom`, `detect_anti_pattern`, a frozen review dataclass, and
+`format_review` — plus ≥12 grounded `_decision` distillations and a
+composition plan (`plan_*` / `format_plan`). Each was grounded in the
+repo's own catalog/docs: NeMo's guardrail catalog, DeepEval's metric list,
+Semantic Kernel's kernel structure, CrewAI's concepts.
+
+**Conformance result:** at-bar modules **415 → 419**; registry **489 → 493**
+(4 new capabilities registered); the 20 pre-existing cross-module
+collisions are unchanged (0 new).
+
+**Verification:** full pattern-module regression **16,983 PASS, 0 failures**
+under `-W error::DeprecationWarning`; `anvil_conformance` suite 16/16; all
+four new modules' dedicated tests **65 PASS**.
+
+**Commit:** `0f4813a` — S813, pushed to `arena/0fc404eb-capri`.
+
