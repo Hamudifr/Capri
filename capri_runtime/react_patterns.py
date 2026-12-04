@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ReactReview", "review_react_code", "format_review",
-]
+"react_render_purity_decision", ]
 
 AREA_RENDER = "render_purity"
 AREA_HOOKS = "hooks_discipline"
@@ -165,6 +165,211 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def react_render_purity_decision(derived_in_render: bool) -> Dict[str, object]:
+    """Decide the React render-purity decision.
+
+    Mirrors the render_purity idiom: derive values during render instead
+    of storing derived state in useEffect.
+
+    Args:
+        derived_in_render: whether derived values are computed during render.
+
+    Returns:
+        ``{"pure": bool, "reason": str}``.
+    """
+    if derived_in_render:
+        return {"pure": True, "reason": "derived values computed during render, not stored in state"}
+    return {"pure": False, "reason": "derived values stored in useEffect; derive them during render"}
+
+
+def react_hooks_discipline_decision(disciplined: bool) -> Dict[str, object]:
+    """Decide the React hooks-discipline decision.
+
+    Mirrors the hooks_discipline idiom: keep hooks top-level, clean up
+    subscriptions, use functional updaters, memoize only when profiled.
+
+    Args:
+        disciplined: whether hooks are top-level and cleaned up.
+
+    Returns:
+        ``{"disciplined": bool, "reason": str}``.
+    """
+    if disciplined:
+        return {"disciplined": True, "reason": "hooks top-level, subscriptions cleaned up, functional updaters used"}
+    return {"disciplined": False, "reason": "hooks not disciplined; keep them top-level and clean up"}
+
+
+def react_state_location_decision(appropriate: bool) -> Dict[str, object]:
+    """Decide the React state-location decision.
+
+    Mirrors the state_location idiom: useState for one component, lift to
+    nearest ancestor, Context for low-frequency shared, external store
+    for high-frequency.
+
+    Args:
+        appropriate: whether state is placed at the right level.
+
+    Returns:
+        ``{"placed": bool, "reason": str}``.
+    """
+    if appropriate:
+        return {"placed": True, "reason": "state placed at the right level with the right shared mechanism"}
+    return {"placed": False, "reason": "state misplaced; lift to the nearest ancestor or use Context/store"}
+
+
+def react_server_client_decision(rsc_default: bool) -> Dict[str, object]:
+    """Decide the React server/client-component decision.
+
+    Mirrors the server_client_components idiom: keep Server Components
+    default; opt into Client Components with use client and serializable
+    props.
+
+    Args:
+        rsc_default: whether Server Components are the default.
+
+    Returns:
+        ``{"rsc_default": bool, "reason": str}``.
+    """
+    if rsc_default:
+        return {"rsc_default": True, "reason": "Server Components default; Client Components opt-in with serializable props"}
+    return {"rsc_default": False, "reason": "everything is a client component; keep Server Components the default"}
+
+
+def react_suspense_boundaries_decision(close_to_data: bool) -> Dict[str, object]:
+    """Decide the React suspense/error-boundaries decision.
+
+    Mirrors the suspense_error_boundaries idiom: place Suspense close to
+    the data; use react-error-boundary for hook-friendly boundaries.
+
+    Args:
+        close_to_data: whether Suspense is placed close to the data.
+
+    Returns:
+        ``{"placed": bool, "reason": str}``.
+    """
+    if close_to_data:
+        return {"placed": True, "reason": "Suspense boundaries close to the data, error boundaries via react-error-boundary"}
+    return {"placed": False, "reason": "Suspense boundaries far from the data; place them close"}
+
+
+def react_forms_decision(form_action: bool) -> Dict[str, object]:
+    """Decide the React forms decision.
+
+    Mirrors the forms idiom: use React 19 form actions for new code;
+    controlled inputs when the value drives UI; a form library past trivial
+    complexity.
+
+    Args:
+        form_action: whether React 19 form actions are used for new code.
+
+    Returns:
+        ``{"form_action": bool, "reason": str}``.
+    """
+    if form_action:
+        return {"form_action": True, "reason": "React 19 form actions for new code, controlled inputs when needed"}
+    return {"form_action": False, "reason": "new forms not on React 19 form actions; adopt them"}
+
+
+def react_data_fetching_decision(appropriate: bool) -> Dict[str, object]:
+    """Decide the React data-fetching decision.
+
+    Mirrors the data_fetching idiom: RSC fetch for per-request data,
+    TanStack Query for cache/mutations, SWR for lightweight revalidation.
+
+    Args:
+        appropriate: whether the fetching tool matches the need.
+
+    Returns:
+        ``{"appropriate": bool, "reason": str}``.
+    """
+    if appropriate:
+        return {"appropriate": True, "reason": "per-request data via RSC fetch, cache/mutations via TanStack Query"}
+    return {"appropriate": False, "reason": "fetching tool mismatched; use RSC fetch or TanStack Query appropriately"}
+
+
+def react_composition_decision(composed: bool) -> Dict[str, object]:
+    """Decide the React composition decision.
+
+    Mirrors the composition idiom: compose with children, named slots,
+    compound components, or render props instead of inheritance.
+
+    Args:
+        composed: whether composition is used instead of inheritance.
+
+    Returns:
+        ``{"composed": bool, "reason": str}``.
+    """
+    if composed:
+        return {"composed": True, "reason": "components composed via children/slots/compound components"}
+    return {"composed": False, "reason": "relying on inheritance; compose via children and compound components"}
+
+
+def react_performance_decision(profiled_memo: bool) -> Dict[str, object]:
+    """Decide the React performance decision.
+
+    Mirrors the performance idiom: wrap in React.memo only when it
+    re-renders frequently with usually-equal props; split contexts;
+    stable list keys.
+
+    Args:
+        profiled_memo: whether memoization is driven by profiling.
+
+    Returns:
+        ``{"profiled": bool, "reason": str}``.
+    """
+    if profiled_memo:
+        return {"profiled": True, "reason": "React.memo applied only after profiling, with split contexts"}
+    return {"profiled": False, "reason": "memoization not driven by profiling; profile before wrapping"}
+
+
+def react_a11y_decision(semantic: bool) -> Dict[str, object]:
+    """Decide the React accessibility decision.
+
+    Mirrors the accessibility idiom: render semantic HTML first, ensure
+    keyboard reachability, label all inputs, manage focus.
+
+    Args:
+        semantic: whether semantic HTML and labels are used.
+
+    Returns:
+        ``{"semantic": bool, "reason": str}``.
+    """
+    if semantic:
+        return {"semantic": True, "reason": "semantic HTML, keyboard reach, labeled inputs, focus managed"}
+    return {"semantic": False, "reason": "non-semantic markup; render semantic HTML and label inputs"}
+
+
+def react_routing_decision(router_agnostic: bool) -> Dict[str, object]:
+    """Decide the React routing decision.
+
+    Mirrors the routing idiom: keep patterns router-agnostic; follow the
+    router's docs for loaders/actions/nested layouts.
+
+    Args:
+        router_agnostic: whether routing patterns stay router-agnostic.
+
+    Returns:
+        ``{"router_agnostic": bool, "reason": str}``.
+    """
+    if router_agnostic:
+        return {"router_agnostic": True, "reason": "routing patterns kept router-agnostic per the router's docs"}
+    return {"router_agnostic": False, "reason": "router-specific patterns leaked; keep them router-agnostic"}
+
+
+def react_anti_conditional_hook_decision(top_level: bool) -> Dict[str, object]:
+    """Decide the React anti-conditional-hook decision.
+
+    Args:
+        top_level: whether hooks are unconditionally top-level.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if top_level:
+        return {"clean": True, "reason": "hooks are unconditionally top-level, not conditionally called"}
+    return {"clean": False, "reason": "hooks called conditionally; keep them top-level unconditionally"}
 
 
 @dataclass(frozen=True)

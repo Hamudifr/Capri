@@ -39,7 +39,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "AngularReview", "review_angular_code", "format_review",
-]
+"angular_projects_decision", ]
 
 AREA_PROJECTS = "projects"
 AREA_COMPONENTS = "components"
@@ -168,6 +168,204 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def angular_projects_decision(latest_cli: bool) -> Dict[str, object]:
+    """Decide the Angular projects decision.
+
+    Mirrors the projects idiom: use the latest stable Angular and the
+    Angular CLI (or npx) to scaffold projects.
+
+    Args:
+        latest_cli: whether the latest stable Angular CLI scaffolds projects.
+
+    Returns:
+        ``{"latest_cli": bool, "reason": str}``.
+    """
+    if latest_cli:
+        return {"latest_cli": True, "reason": "latest stable Angular scaffolded with the Angular CLI"}
+    return {"latest_cli": False, "reason": "outdated scaffolding; use the latest stable Angular via the CLI"}
+
+
+def angular_components_decision(signal_io: bool) -> Dict[str, object]:
+    """Decide the Angular components decision.
+
+    Mirrors the components idiom: signal-based inputs/outputs, model
+    inputs, and @if/@for/@switch control flow.
+
+    Args:
+        signal_io: whether components use signal-based inputs/outputs.
+
+    Returns:
+        ``{"signal_io": bool, "reason": str}``.
+    """
+    if signal_io:
+        return {"signal_io": True, "reason": "signal-based inputs/outputs with @if/@for/@switch control flow"}
+    return {"signal_io": False, "reason": "components not signal-based; use signal inputs and new control flow"}
+
+
+def angular_reactivity_decision(signal_computed: bool) -> Dict[str, object]:
+    """Decide the Angular reactivity decision.
+
+    Mirrors the reactivity_signals idiom: signal/computed for state,
+    linkedSignal for dependent state, resource for async, effect sparingly.
+
+    Args:
+        signal_computed: whether signal/computed are used for state.
+
+    Returns:
+        ``{"signal_computed": bool, "reason": str}``.
+    """
+    if signal_computed:
+        return {"signal_computed": True, "reason": "state via signal/computed, linkedSignal for dependents, resource for async"}
+    return {"signal_computed": False, "reason": "state not signal-based; use signal/computed for state"}
+
+
+def angular_forms_decision(signal_forms: bool) -> Dict[str, object]:
+    """Decide the Angular forms decision.
+
+    Mirrors the forms idiom: prefer signal forms for new apps; reactive
+    forms for complex forms; template-driven for simple forms.
+
+    Args:
+        signal_forms: whether signal forms are preferred for new apps.
+
+    Returns:
+        ``{"signal_forms": bool, "reason": str}``.
+    """
+    if signal_forms:
+        return {"signal_forms": True, "reason": "signal forms for new apps, reactive for complex, template-driven for simple"}
+    return {"signal_forms": False, "reason": "new apps not on signal forms; adopt signal forms"}
+
+
+def angular_di_decision(injection_context: bool) -> Dict[str, object]:
+    """Decide the Angular dependency-injection decision.
+
+    Mirrors the dependency_injection idiom: use inject() within an
+    injection context and providedIn: 'root' for root services.
+
+    Args:
+        injection_context: whether inject() is used within a context.
+
+    Returns:
+        ``{"in_context": bool, "reason": str}``.
+    """
+    if injection_context:
+        return {"in_context": True, "reason": "inject() used within an injection context, root services via providedIn"}
+    return {"in_context": False, "reason": "inject() used outside a context; provide services with providedIn"}
+
+
+def angular_routing_decision(lazy_routes: bool) -> Dict[str, object]:
+    """Decide the Angular routing decision.
+
+    Mirrors the routing idiom: define routes with lazy loading, use
+    guards for access control, and resolvers for prefetch.
+
+    Args:
+        lazy_routes: whether routes are lazy with guards.
+
+    Returns:
+        ``{"lazy_routes": bool, "reason": str}``.
+    """
+    if lazy_routes:
+        return {"lazy_routes": True, "reason": "routes lazy-loaded, with guards for access and resolvers for prefetch"}
+    return {"lazy_routes": False, "reason": "routes not lazy; enable lazy loading and add guards"}
+
+
+def angular_styling_decision(encapsulated: bool) -> Dict[str, object]:
+    """Decide the Angular styling/animations decision.
+
+    Mirrors the styling_animations idiom: component styles with
+    encapsulation, Tailwind for utility styling, native CSS for animations.
+
+    Args:
+        encapsulated: whether component styles use encapsulation.
+
+    Returns:
+        ``{"encapsulated": bool, "reason": str}``.
+    """
+    if encapsulated:
+        return {"encapsulated": True, "reason": "component styles encapsulated, Tailwind for utilities, native CSS for animation"}
+    return {"encapsulated": False, "reason": "styles leak; use component style encapsulation"}
+
+
+def angular_a11y_decision(headless: bool) -> Dict[str, object]:
+    """Decide the Angular accessibility decision.
+
+    Mirrors the accessibility idiom: build headless accessible components
+    with Angular Aria and correct ARIA attributes.
+
+    Args:
+        headless: whether components are headless and accessible.
+
+    Returns:
+        ``{"accessible": bool, "reason": str}``.
+    """
+    if headless:
+        return {"accessible": True, "reason": "headless accessible components with Angular Aria and correct ARIA"}
+    return {"accessible": False, "reason": "components not accessible; build headless components with ARIA"}
+
+
+def angular_testing_decision(testbed: bool) -> Dict[str, object]:
+    """Decide the Angular testing decision.
+
+    Mirrors the testing idiom: TestBed for units, component harnesses for
+    interaction, and Cypress/Playwright for E2E.
+
+    Args:
+        testbed: whether TestBed and harnesses are used.
+
+    Returns:
+        ``{"testbed": bool, "reason": str}``.
+    """
+    if testbed:
+        return {"testbed": True, "reason": "TestBed for units, component harnesses for interaction, E2E via Cypress/Playwright"}
+    return {"testbed": False, "reason": "tests not using TestBed/harnesses; adopt them with E2E"}
+
+
+def angular_tooling_decision(cli_verified: bool) -> Dict[str, object]:
+    """Decide the Angular tooling decision.
+
+    Mirrors the tooling idiom: use the Angular CLI for
+    scaffolding/generation and run ng build to verify.
+
+    Args:
+        cli_verified: whether the CLI is used and ng build verifies.
+
+    Returns:
+        ``{"cli_verified": bool, "reason": str}``.
+    """
+    if cli_verified:
+        return {"cli_verified": True, "reason": "Angular CLI for scaffolding and ng build to verify"}
+    return {"cli_verified": False, "reason": "not verified via ng build; use the Angular CLI and run ng build"}
+
+
+def angular_anti_null_signal_decision(signal: bool) -> Dict[str, object]:
+    """Decide the Angular anti-null-signal-field decision.
+
+    Args:
+        signal: whether state uses a signal rather than a null field.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if signal:
+        return {"clean": True, "reason": "state uses a signal, not a plain null field"}
+    return {"clean": False, "reason": "state held in a plain null field; use a signal instead"}
+
+
+def angular_anti_parent_index_for_decision(stable_key: bool) -> Dict[str, object]:
+    """Decide the Angular anti-parent-index-in-for decision.
+
+    Args:
+        stable_key: whether @for uses a stable key, not the parent index.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if stable_key:
+        return {"clean": True, "reason": "@for uses a stable key, not the parent index"}
+    return {"clean": False, "reason": "@for keyed by the parent index; use a stable key"}
 
 
 @dataclass(frozen=True)

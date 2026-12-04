@@ -38,7 +38,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "MyBatisReview", "review_mybatis_code", "format_review",
-]
+"mybatis_mapper_design_decision", ]
 
 AREA_MAPPER = "mapper_design"
 AREA_BINDING = "parameter_binding"
@@ -187,6 +187,186 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def mybatis_mapper_design_decision(registered: bool) -> Dict[str, object]:
+    """Decide the MyBatis mapper-design decision.
+
+    Mirrors the mapper_design idiom: register mappers once with
+    @Mapper/@MapperScan and keep XML namespace equal to the interface FQN.
+
+    Args:
+        registered: whether mappers are registered once with matching namespace.
+
+    Returns:
+        ``{"registered": bool, "reason": str}``.
+    """
+    if registered:
+        return {"registered": True, "reason": "mappers registered once, XML namespace equal to the interface FQN"}
+    return {"registered": False, "reason": "mappers not registered consistently; register once with matching namespace"}
+
+
+def mybatis_parameter_binding_decision(hash_bound: bool) -> Dict[str, object]:
+    """Decide the MyBatis parameter-binding decision (anti-pattern sql_injection).
+
+    Args:
+        hash_bound: whether values use #{} with a closed ${} allowlist.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if hash_bound:
+        return {"clean": True, "reason": "values use #{}, with any ${} confined to a closed allowlist"}
+    return {"clean": False, "reason": "unsafe parameter binding; use #{} and confine ${} to an allowlist"}
+
+
+def mybatis_result_mapping_decision(explicit: bool) -> Dict[str, object]:
+    """Decide the MyBatis result-mapping decision.
+
+    Mirrors the result_mapping idiom: resultType for simple maps,
+    explicit resultMap with <id> for joins and collections.
+
+    Args:
+        explicit: whether resultMaps are explicit for joins/collections.
+
+    Returns:
+        ``{"explicit": bool, "reason": str}``.
+    """
+    if explicit:
+        return {"explicit": True, "reason": "explicit resultMap with <id> for joins and collections"}
+    return {"explicit": False, "reason": "result mapping not explicit; use resultMap with <id> for joins"}
+
+
+def mybatis_dynamic_sql_decision(tagged: bool) -> Dict[str, object]:
+    """Decide the MyBatis dynamic-sql decision.
+
+    Mirrors the dynamic_sql idiom: use <where>/<set>/<foreach> tags and
+    define empty-list behavior at the service boundary.
+
+    Args:
+        tagged: whether dynamic SQL uses the safe tags.
+
+    Returns:
+        ``{"tagged": bool, "reason": str}``.
+    """
+    if tagged:
+        return {"tagged": True, "reason": "dynamic SQL uses <where>/<set>/<foreach> with empty-list handling"}
+    return {"tagged": False, "reason": "dynamic SQL not tagged; use <where>/<set>/<foreach> and handle empties"}
+
+
+def mybatis_transactions_decision(service_level: bool) -> Dict[str, object]:
+    """Decide the MyBatis transactions/sessions decision.
+
+    Mirrors the transactions_sessions idiom: put @Transactional on
+    service use cases, never on mappers, and never manage sessions manually.
+
+    Args:
+        service_level: whether @Transactional is on service use cases.
+
+    Returns:
+        ``{"service_level": bool, "reason": str}``.
+    """
+    if service_level:
+        return {"service_level": True, "reason": "@Transactional on service use cases, never mappers or manual sessions"}
+    return {"service_level": False, "reason": "transaction on a mapper or manual session; move it to the service"}
+
+
+def mybatis_pagination_decision(keyset: bool) -> Dict[str, object]:
+    """Decide the MyBatis pagination decision (anti-pattern deep_offset_pagination).
+
+    Args:
+        keyset: whether pagination uses keyset with a stable unique order.
+
+    Returns:
+        ``{"keyset": bool, "reason": str}``.
+    """
+    if keyset:
+        return {"keyset": True, "reason": "keyset pagination with a stable order and unique tie-breaker"}
+    return {"keyset": False, "reason": "deep OFFSET pagination; use keyset pagination instead"}
+
+
+def mybatis_batch_writes_decision(batched: bool) -> Dict[str, object]:
+    """Decide the MyBatis batch-writes decision (anti-pattern giant_foreach_batch).
+
+    Args:
+        batched: whether writes use ExecutorType.BATCH with bounded chunks.
+
+    Returns:
+        ``{"batched": bool, "reason": str}``.
+    """
+    if batched:
+        return {"batched": True, "reason": "ExecutorType.BATCH with bounded chunks, explicit transaction, row checks"}
+    return {"batched": False, "reason": "giant foreach batch; use ExecutorType.BATCH with bounded chunks"}
+
+
+def mybatis_query_performance_decision(explicit_cols: bool) -> Dict[str, object]:
+    """Decide the MyBatis query-performance decision (anti-pattern select_star).
+
+    Args:
+        explicit_cols: whether columns are selected explicitly and indexes matched.
+
+    Returns:
+        ``{"explicit_cols": bool, "reason": str}``.
+    """
+    if explicit_cols:
+        return {"explicit_cols": True, "reason": "columns selected explicitly with indexes matched to filters"}
+    return {"explicit_cols": False, "reason": "SELECT * used; select explicit columns and match indexes"}
+
+
+def mybatis_n_plus_one_decision(batched: bool) -> Dict[str, object]:
+    """Decide the MyBatis n-plus-one decision (anti-pattern n_plus_one).
+
+    Args:
+        batched: whether related reads are batched to avoid N+1.
+
+    Returns:
+        ``{"batched": bool, "reason": str}``.
+    """
+    if batched:
+        return {"batched": True, "reason": "related reads batched to prevent N+1 queries"}
+    return {"batched": False, "reason": "N+1 queries; batch the related reads"}
+
+
+def mybatis_automapping_decision(scoped: bool) -> Dict[str, object]:
+    """Decide the MyBatis global-automapping decision (anti-pattern).
+
+    Args:
+        scoped: whether automapping is scoped, not global.
+
+    Returns:
+        ``{"scoped": bool, "reason": str}``.
+    """
+    if scoped:
+        return {"scoped": True, "reason": "automapping scoped, not applied globally across mappers"}
+    return {"scoped": False, "reason": "global automapping; scope it to avoid unintended column mapping"}
+
+
+def mybatis_huge_xml_decision(split: bool) -> Dict[str, object]:
+    """Decide the MyBatis huge-xml-statement decision (anti-pattern).
+
+    Args:
+        split: whether huge XML statements are split.
+
+    Returns:
+        ``{"split": bool, "reason": str}``.
+    """
+    if split:
+        return {"split": True, "reason": "huge XML statements split into smaller, reviewable statements"}
+    return {"split": False, "reason": "single huge XML statement; split it for reviewability"}
+
+
+def mybatis_txn_mapper_decision(not_on_mapper: bool) -> Dict[str, object]:
+    """Decide the MyBatis transaction-on-mapper decision (anti-pattern).
+
+    Args:
+        not_on_mapper: whether transactions are not placed on mappers.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if not_on_mapper:
+        return {"clean": True, "reason": "transactions placed on services, not on mappers"}
+    return {"clean": False, "reason": "transaction on a mapper; move it to the service use case"}
 
 
 @dataclass(frozen=True)

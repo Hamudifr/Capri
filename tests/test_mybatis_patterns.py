@@ -262,3 +262,75 @@ class TestFormatReview:
         review = MyBatisReview(area=AREA_DYNAMIC, anti_patterns=(), idiom="use where/foreach tags")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_mybatis_mapper_design_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_mapper_design_decision(True)["registered"] is True
+    assert m.mybatis_mapper_design_decision(False)["registered"] is False
+
+
+def test_mybatis_parameter_binding_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_parameter_binding_decision(True)["clean"] is True
+    assert m.mybatis_parameter_binding_decision(False)["clean"] is False
+
+
+def test_mybatis_result_mapping_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_result_mapping_decision(True)["explicit"] is True
+    assert m.mybatis_result_mapping_decision(False)["explicit"] is False
+
+
+def test_mybatis_dynamic_sql_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_dynamic_sql_decision(True)["tagged"] is True
+    assert m.mybatis_dynamic_sql_decision(False)["tagged"] is False
+
+
+def test_mybatis_transactions_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_transactions_decision(True)["service_level"] is True
+    assert m.mybatis_transactions_decision(False)["service_level"] is False
+
+
+def test_mybatis_pagination_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_pagination_decision(True)["keyset"] is True
+    assert m.mybatis_pagination_decision(False)["keyset"] is False
+
+
+def test_mybatis_batch_writes_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_batch_writes_decision(True)["batched"] is True
+    assert m.mybatis_batch_writes_decision(False)["batched"] is False
+
+
+def test_mybatis_query_performance_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_query_performance_decision(True)["explicit_cols"] is True
+    assert m.mybatis_query_performance_decision(False)["explicit_cols"] is False
+
+
+def test_mybatis_n_plus_one_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_n_plus_one_decision(True)["batched"] is True
+    assert m.mybatis_n_plus_one_decision(False)["batched"] is False
+
+
+def test_mybatis_automapping_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_automapping_decision(True)["scoped"] is True
+    assert m.mybatis_automapping_decision(False)["scoped"] is False
+
+
+def test_mybatis_huge_xml_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_huge_xml_decision(True)["split"] is True
+    assert m.mybatis_huge_xml_decision(False)["split"] is False
+
+
+def test_mybatis_txn_mapper_decision():
+    import capri_runtime.mybatis_patterns as m
+    assert m.mybatis_txn_mapper_decision(True)["clean"] is True
+    assert m.mybatis_txn_mapper_decision(False)["clean"] is False

@@ -166,3 +166,75 @@ class TestFormatReview:
         review = ReactReview(area=AREA_RENDER, anti_patterns=(), idiom="derive during render")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_react_render_purity_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_render_purity_decision(True)["pure"] is True
+    assert m.react_render_purity_decision(False)["pure"] is False
+
+
+def test_react_hooks_discipline_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_hooks_discipline_decision(True)["disciplined"] is True
+    assert m.react_hooks_discipline_decision(False)["disciplined"] is False
+
+
+def test_react_state_location_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_state_location_decision(True)["placed"] is True
+    assert m.react_state_location_decision(False)["placed"] is False
+
+
+def test_react_server_client_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_server_client_decision(True)["rsc_default"] is True
+    assert m.react_server_client_decision(False)["rsc_default"] is False
+
+
+def test_react_suspense_boundaries_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_suspense_boundaries_decision(True)["placed"] is True
+    assert m.react_suspense_boundaries_decision(False)["placed"] is False
+
+
+def test_react_forms_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_forms_decision(True)["form_action"] is True
+    assert m.react_forms_decision(False)["form_action"] is False
+
+
+def test_react_data_fetching_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_data_fetching_decision(True)["appropriate"] is True
+    assert m.react_data_fetching_decision(False)["appropriate"] is False
+
+
+def test_react_composition_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_composition_decision(True)["composed"] is True
+    assert m.react_composition_decision(False)["composed"] is False
+
+
+def test_react_performance_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_performance_decision(True)["profiled"] is True
+    assert m.react_performance_decision(False)["profiled"] is False
+
+
+def test_react_a11y_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_a11y_decision(True)["semantic"] is True
+    assert m.react_a11y_decision(False)["semantic"] is False
+
+
+def test_react_routing_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_routing_decision(True)["router_agnostic"] is True
+    assert m.react_routing_decision(False)["router_agnostic"] is False
+
+
+def test_react_anti_conditional_hook_decision():
+    import capri_runtime.react_patterns as m
+    assert m.react_anti_conditional_hook_decision(True)["clean"] is True
+    assert m.react_anti_conditional_hook_decision(False)["clean"] is False

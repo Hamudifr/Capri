@@ -177,3 +177,75 @@ class TestFormatReview:
         review = AngularReview(area=AREA_COMPONENTS, anti_patterns=(), idiom="signal-based inputs")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_angular_projects_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_projects_decision(True)["latest_cli"] is True
+    assert m.angular_projects_decision(False)["latest_cli"] is False
+
+
+def test_angular_components_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_components_decision(True)["signal_io"] is True
+    assert m.angular_components_decision(False)["signal_io"] is False
+
+
+def test_angular_reactivity_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_reactivity_decision(True)["signal_computed"] is True
+    assert m.angular_reactivity_decision(False)["signal_computed"] is False
+
+
+def test_angular_forms_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_forms_decision(True)["signal_forms"] is True
+    assert m.angular_forms_decision(False)["signal_forms"] is False
+
+
+def test_angular_di_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_di_decision(True)["in_context"] is True
+    assert m.angular_di_decision(False)["in_context"] is False
+
+
+def test_angular_routing_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_routing_decision(True)["lazy_routes"] is True
+    assert m.angular_routing_decision(False)["lazy_routes"] is False
+
+
+def test_angular_styling_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_styling_decision(True)["encapsulated"] is True
+    assert m.angular_styling_decision(False)["encapsulated"] is False
+
+
+def test_angular_a11y_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_a11y_decision(True)["accessible"] is True
+    assert m.angular_a11y_decision(False)["accessible"] is False
+
+
+def test_angular_testing_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_testing_decision(True)["testbed"] is True
+    assert m.angular_testing_decision(False)["testbed"] is False
+
+
+def test_angular_tooling_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_tooling_decision(True)["cli_verified"] is True
+    assert m.angular_tooling_decision(False)["cli_verified"] is False
+
+
+def test_angular_anti_null_signal_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_anti_null_signal_decision(True)["clean"] is True
+    assert m.angular_anti_null_signal_decision(False)["clean"] is False
+
+
+def test_angular_anti_parent_index_for_decision():
+    import capri_runtime.angular_patterns as m
+    assert m.angular_anti_parent_index_for_decision(True)["clean"] is True
+    assert m.angular_anti_parent_index_for_decision(False)["clean"] is False

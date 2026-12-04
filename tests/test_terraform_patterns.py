@@ -193,3 +193,75 @@ class TestFormatReview:
         review = TerraformReview(area=AREA_SECRETS, anti_patterns=(), idiom="keep secrets out of code")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_terraform_project_layout_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_project_layout_decision(True)["thin"] is True
+    assert m.terraform_project_layout_decision(False)["thin"] is False
+
+
+def test_terraform_remote_state_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_remote_state_decision(True)["remote_locked"] is True
+    assert m.terraform_remote_state_decision(False)["remote_locked"] is False
+
+
+def test_terraform_variables_outputs_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_variables_outputs_decision(True)["typed"] is True
+    assert m.terraform_variables_outputs_decision(False)["typed"] is False
+
+
+def test_terraform_secrets_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_secrets_decision(True)["clean"] is True
+    assert m.terraform_secrets_decision(False)["clean"] is False
+
+
+def test_terraform_resources_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_resources_decision(True)["for_each"] is True
+    assert m.terraform_resources_decision(False)["for_each"] is False
+
+
+def test_terraform_modules_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_modules_decision(True)["small_pinned"] is True
+    assert m.terraform_modules_decision(False)["small_pinned"] is False
+
+
+def test_terraform_safe_workflow_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_safe_workflow_decision(True)["planned"] is True
+    assert m.terraform_safe_workflow_decision(False)["planned"] is False
+
+
+def test_terraform_apply_plan_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_apply_plan_decision(True)["clean"] is True
+    assert m.terraform_apply_plan_decision(False)["clean"] is False
+
+
+def test_terraform_auto_approve_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_auto_approve_decision(True)["explicit"] is True
+    assert m.terraform_auto_approve_decision(False)["explicit"] is False
+
+
+def test_terraform_unpinned_providers_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_unpinned_providers_decision(True)["pinned"] is True
+    assert m.terraform_unpinned_providers_decision(False)["pinned"] is False
+
+
+def test_terraform_locking_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_locking_decision(True)["lock_enabled"] is True
+    assert m.terraform_locking_decision(False)["lock_enabled"] is False
+
+
+def test_terraform_one_huge_state_decision():
+    import capri_runtime.terraform_patterns as m
+    assert m.terraform_one_huge_state_decision(True)["split"] is True
+    assert m.terraform_one_huge_state_decision(False)["split"] is False

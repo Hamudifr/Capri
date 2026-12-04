@@ -9761,3 +9761,24 @@ The second below-bar porting round (vue, vite, perl, kotlin — all 0 → bar,
    collides. Batch size of four keeps each module's content fresh in context
    while the per-batch `ast.parse` + conformance + regression gates make every
    batch independently safe to land.
+
+## LL-303 — S812-c: batch-porting is stable when every module is grounded in its own idiom table
+
+The third below-bar porting round (terraform, react, mybatis, angular — all
+0 → bar, +12 each) confirms the porting recipe is now **stable across three
+consecutive batches** (12 modules, 144 distillations total since S812). The
+differentiator that keeps it safe: before authoring, read each module's
+`IDIOMS` table in full and let the distillation keys and reasons come from
+that module's own recommended technique, not a generic Anvil template. The
+result is that the whole-tree collision grep stays at zero every batch — the
+module-specific prefixes (`terraform_*`, `react_*`, `mybatis_*`, `angular_*`)
+plus content-derived names naturally avoid the 20 pre-existing collisions.
+
+Two operational notes: (1) verify the `@dataclass(frozen=True)` marker exists
+once in the target module before splicing — all four legacies use the frozen
+form, but a module using a bare `@dataclass` would silently splice into the
+wrong location; (2) the `-W error::DeprecationWarning` gate is now a standing
+pre-commit step for string-heavy splices, catching escape-sequence slips
+before they reach a normal (warning-tolerant) run. Three clean batches in a
+row gives confidence the S812 recipe can be applied to the remaining
+~367 below-bar modules at the same quality bar.
