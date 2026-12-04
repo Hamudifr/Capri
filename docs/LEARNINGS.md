@@ -10023,3 +10023,44 @@ reference), with clones removed before commit.
 
 **Final state:** 427/427 at bar, registry 501/600, 20 pre-existing collisions,
 17,126 pattern tests passing under warnings-as-errors.
+
+## LL-310 — S816: check that a "new" module name is actually new before writing it
+
+S816 opened by picking four repos (FastAPI, Celery, LangGraph, Ollama) and
+writing a module for each. Three of the four names — **FastAPI, LangGraph, and
+Django** — already existed in the corpus with *richer* distillations (FastAPI
+15 `_decision`, LangGraph 37, Django 16). Overwriting them with fresh
+13-distillation modules was a silent regression: the corpus count barely moved,
+the pattern-test total *dropped*, and the registry descriptions no longer
+matched the modules.
+
+**Rules that emerged:**
+
+- **Before writing `capri_runtime/<stem>_patterns.py`, confirm the name is
+  free.** Run `git ls-files capri_runtime/<stem>_patterns.py` (or check
+  `git status`) first. A tracked file means the module already exists — pick a
+  different repo rather than overwriting. The module filename is the
+  collision surface, not just the capability name.
+- **A registry entry does not prove the module exists.** Django was registered
+  in `capability_registry.py` yet `django_patterns.py` was absent from disk (a
+  dangling reference, likely a leftover from an environment reset). The
+  conformance registry check only validates description *length*, never
+  module existence, so a dangling entry passes silently. When a module you
+  write fulfills a pre-existing registry entry, update that entry's description
+  to match your distillation instead of adding a duplicate.
+- **Watch the regression signals.** A dropping pattern-test total and a
+  barely-moving module count are the tell-tale signs that you overwrote
+  existing modules. After writing a batch, confirm the corpus delta equals the
+  number of genuinely new modules.
+- The affirm/guard substring traps from LL-308/LL-309 still apply; the
+  pre-verification script (craft one negative + one guarded sentence per
+  anti-pattern, confirm firing + suppression) caught a fresh
+  guard-substring-of-affirm collision in Django's `misordered_middleware`
+  before any test was written.
+
+**Lean source preservation held:** the four repos ranged 12–344 MB; the lean
+`skills/` copies totalled ~140 KB (README + AGENTS/CLAUDE + package layout),
+with clones removed before commit.
+
+**Final state:** 431/431 at bar, registry 505/600, 20 pre-existing collisions,
+17,202 pattern tests passing under warnings-as-errors.

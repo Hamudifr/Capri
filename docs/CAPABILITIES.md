@@ -10596,3 +10596,34 @@ new modules' dedicated tests **77 PASS**.
 
 **Commit:** `048440f` — S815, pushed to `arena/0fc404eb-capri`.
 
+## Batch 83 Summary (S816: four more capability repos distilled to the Anvil bar)
+
+The loop continues. Four more external capability repos were researched,
+preserved under `skills/`, and distilled into grounded Anvil-standard pattern
+modules — expanding the corpus **427 → 431** and the registry **501 → 505**.
+
+| Module | Domain | Areas / anti-patterns | Distillations |
+|---|---|---|---|
+| `celery_patterns` | Orchestration | 7 task-queue areas / 6 anti | 13 |
+| `ollama_patterns` | Infrastructure | 7 LLM-runtime areas / 6 anti | 13 |
+| `streamlit_patterns` | Data | 7 data-app areas / 6 anti | 13 |
+| `airflow_patterns` | Orchestration | 7 workflow areas / 6 anti | 13 |
+
+Each module carries the full Anvil surface and ≥12 grounded `_decision`
+distillations plus a composition plan. Each was grounded in the repo's own
+structure: Celery's tasks/routing/workers/Beat/results/retries/canvas,
+Ollama's model-management/inference/streaming/api/Modelfile/backends/
+integrations, Streamlit's rerun-model/state/caching/components/theming/
+sign-in/AppTest, and Airflow's DAGs/tasks/operators/sensors/hooks/scheduling/
+dependencies.
+
+**Conformance result:** at-bar modules **427 → 431**; registry **501 → 505**
+(4 new capabilities registered); the 20 pre-existing collisions are unchanged
+(0 new).
+
+**Verification:** full pattern-module regression **17,202 PASS, 0 failures**
+under `-W error::DeprecationWarning`; `anvil_conformance` suite clean; the four
+new modules' dedicated tests **76 PASS**.
+
+**Commit:** `f34442a` — S816, pushed to `arena/0fc404eb-capri`.
+
