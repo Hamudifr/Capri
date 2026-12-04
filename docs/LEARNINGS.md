@@ -9500,3 +9500,61 @@ deepening); source preserved under `skills/` across all six repos; docs
 (CAPABILITIES.md Batch 69, LEARNINGS.md LL-296). The six S804/S805
 modules now carry 19–27 grounded, executable distillations, two deepening
 rounds under the Anvil standard.
+
+## LL-297 (S808: folding last30days-skill and diagram-design into the Anvil standard)
+
+Two new capability repos folded into the programme under the Anvil
+standard — mvanhorn/last30days-skill (a slash-command 30-day research
+skill) and cathrynlavery/diagram-design (a slash-command diagram-rendering
+skill). Each entered as a new pattern module with ≥12 grounded, executable
+distillations, dedicated passing tests, and full-regression before commit.
+
+**Key takeaways:**
+
+1. **A rich prose contract is a decision surface, not wallpaper.** Both
+   repos are Agent Skills whose value lives in the SKILL.md prose and its
+   reference set, and both are dense with executable rules: last30days'
+   reference-routing table, first-run gate, eleven output laws and
+   signal-weight table; diagram-design's two-axis selection, six connector
+   rules, complexity budget and ADR-backed motion policy. **The Anvil
+   standard applies as strongly to a prose/skill contract as to a code
+   base — the distillations are the rules the prose encodes, and each is
+   grounded in the exact table, gate or ADR that states it.**
+2. **The collision gate earns its keep at multi-module scale.** The
+   pre-flight grep over all 29 proposed names caught three genuine hits
+   that would otherwise have shipped as duplicate identifiers: two anti-
+   pattern keys (`footer_invented`, `hidden_disclosure`) duplicated
+   *across the two new modules*, and one distillation name
+   (`verification_gate_decision`) colliding with an existing module
+   (`nvidia_skills_patterns`). All were renamed distinctly before commit.
+   **When a batch adds several modules at once, run the collision grep
+   across the whole batch and against the whole tree — duplicates now
+   appear between sibling modules, not only against the established set.**
+3. **Registry descriptions have a hard length ceiling; measure before
+   inserting.** Both new capability descriptions were first drafted at
+   563 and 567 characters, over the `_MAX_DESCRIPTION=500` cap, and the
+   registry raised `CapabilityRegistryError: description is invalid` at
+   load. Trimmed to 471 and 470, they registered cleanly at **489/600**.
+   **Always measure the description length against the cap before inserting
+   — a description that is too long fails at registration time, not at
+   write time.**
+4. **A shared-vocabulary anti-pattern key is a real collision.** Two
+   modules can independently want a key like `hidden_disclosure` because
+   the concept is genuinely shared; the fix is not to drop the concept but
+   to give each module its own precisely-scoped key (`hidden_panel` for
+   last30days' brief-concealment case, `hidden_disclosure` for
+   diagram-design's ADR-0019 case). **Distinguish a collision of
+   *identifier* from a collision of *meaning* — resolve the identifier,
+   keep the meaning grounded in each module's own source.**
+5. **The full-regression gate remains the spine.** After the splice,
+   registry check and dedicated tests, the full pattern-module regression
+   ran clean at **20364 passed** (121 pre-existing SQLite/infra failures
+   unchanged, zero pattern-module failures, +65 new tests). **Two new
+   modules across two unrelated repo shapes is only a verified addition
+   because the full-regression step runs before commit.**
+
+**Status:** Complete — S808 Anvil-standard fold-in (2 modules, 29
+distillations, 65 tests, all PASS; full regression clean for all pattern
+modules); registry **487 → 489/600**; source preserved under
+`skills/last30days/` and `skills/diagram_design/`; docs (CAPABILITIES.md
+Batch 70, LEARNINGS.md LL-297).

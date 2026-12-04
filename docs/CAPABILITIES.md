@@ -10118,3 +10118,66 @@ Full regression ran clean for every pattern module with the 121 failures
 remaining the pre-existing SQLite/infra baseline (unchanged). The six
 modules now carry 19–27 grounded, executable distillations, two deepening
 rounds under the Anvil standard.
+
+## Batch 70 Summary (S808: folding last30days-skill and diagram-design into the Anvil standard)
+
+Two new capability repos folded into the programme under the Anvil
+standard — **mvanhorn/last30days-skill** (a slash-command research skill
+that sweeps Reddit, X, YouTube and web over the last 30 days) and
+**cathrynlavery/diagram-design** (a slash-command skill that renders
+fifty-plus diagram types as accessible, editorially-designed HTML/SVG).
+Each entered as a new pattern module with ≥12 grounded, executable
+distillations, dedicated passing tests, and full-regression before commit.
+
+**New modules (2 modules, 29 distillations, 65 tests):**
+- **last30days (14 distillations):** `reference_routing_decision` (the
+  SKILL.md condition→required-read routing table), `dispatch_fastpath_decision`
+  (library/feed/queue and follow-up fast paths), `first_run_gate_decision`
+  (the `1` / `REDDIT_OFFER` / `FIRST_RUN_DETECTED` gate),
+  `host_lane_decision` (Grok-Bot/modal/prose flow split),
+  `save_dir_resolution_decision` (`--resolve-save-dir`, absent default,
+  explicit-empty disables), `output_law_decision` (the eleven output
+  laws), `citation_inline_decision` (LAW 1 inline citations),
+  `nothing_solid_floor_decision` (honest empty result),
+  `query_type_decision` (PROMPTING/RECOMMENDATIONS/NEWS/COMPARISON/GENERAL),
+  `signal_weight_decision` (the 0-5 recommendation signal weights),
+  `entity_grounding_decision` (head-token grounding + decisive demotion),
+  `discovery_protocol_decision` (the three-command nominate/judge/finalize
+  protocol), `keyless_floor_decision` (the keyless scoring path),
+  `backend_route_decision` (hosted-vs-local gate). Anti-patterns:
+  route_bypassed, citation_dropped, footer_fabricated, counting_not_judging,
+  raw_cluster_emitted, grounding_skipped, hidden_panel, websearch_only,
+  topic_invented.
+- **Diagram Design (15 distillations):** `semantic_pattern_route_decision`
+  (behavior→pattern→nearest type), `visual_type_select_decision` (the
+  54-entry type guide), `type_fit_decision` (would a table/paragraph do
+  it), `focal_accent_decision` (the 1-2 coral focal rule),
+  `complexity_budget_decision` (9 nodes/12 arrows, split if exceeded),
+  `connector_orthogonal_decision` (orthogonal elbows, no diagonals),
+  `label_mask_decision` (opaque label masks),
+  `typography_role_decision` (sans/mono/serif role contract),
+  `style_gate_decision` (first-time style-guide gate),
+  `accessible_svg_decision` (role/title/prefixed-ID contract),
+  `import_extract_decision` (extract-not-render + fidelity ledger),
+  `motion_static_decision` (static by default, one byte-matched controller),
+  `autoplay_reveal_decision` (reveal as the only autoplay),
+  `preoutput_gate_decision` (self_check + verify_geometry),
+  `taxonomy_admission_decision` (new type only for a new layout grammar).
+  Anti-patterns: type_mismatch, coral_overused, budget_exceeded,
+  connector_breach, label_unmasked, mono_blanket, hidden_disclosure,
+  import_rendered, output_contract_invented, table_would_do.
+
+Pre-flight collision grep over all 29 proposed names returned three
+genuine hits, all resolved before commit: `footer_invented` and
+`hidden_disclosure` were duplicated across the two new modules (renamed
+distinctly — `footer_fabricated`/`hidden_panel` for last30days,
+`output_contract_invented`/`hidden_disclosure` for Diagram Design), and
+`verification_gate_decision` collided with `nvidia_skills_patterns`
+(renamed `preoutput_gate_decision`). `ast.parse` passed for both modules;
+the per-module `_decision` def count is 14 and 15. Dedicated tests
+appended to `tests/test_last30days_patterns.py` and
+`tests/test_diagram_design_patterns.py` (65 tests, all PASS). Registry
+rose **487 → 489/600** (two new capability entries; descriptions measured
+under the 500-char cap). Full regression clean for all pattern modules
+(121 pre-existing SQLite/infra failures unchanged, +65 tests). Source
+preserved under `skills/last30days/` and `skills/diagram_design/`.
