@@ -9837,3 +9837,76 @@ revision-redisplay and assumption-flagging rules of Intent-Driven Development.
 - **Originals:** Inspect AI — `log_redaction_decision`, `deferred_scoring_decision`, `log_format_decision`; LangGraph — `state_graph_decision`, `compiled_graph_decision`, `control_branch_decision`; DSPy — `signature_ensure_decision`, `signature_build_decision`, `prefix_inference_decision`; OpenHands — `plugin_spec_decision`, `hook_matcher_decision`, `runtime_metrics_decision`; AutoGen — `swarm_config_decision`, `digraph_edge_decision`, `graph_flow_decision`; Letta — `core_memory_shrink_decision`, `deferred_index_decision`, `shared_repo_decision`; Intent-Driven Development — `ac_priority_decision`, `revision_redisplay_decision`, `assumption_flag_decision`.
 
 No name collisions (pre-flight grep over all 87 proposed names returned zero). Registry-neutral (unchanged 481/600). Full pattern-module regression **1621 → 1795 PASS** (+174 tests). Every module now carries 18–25 distillation functions, deepening six rounds deep under the Anvil standard.
+
+## Batch 66 Summary (S804: folding two new capability repos into the Anvil standard)
+
+A new expansion batch: the Anvil standard is applied to two additional
+capability repos the user supplied — **ARTEX** (BaaRai/ARTEX, a self-hosted
+Go offensive-security/pentest multi-agent platform) and **Claude-BugHunter**
+(elementalsouls/Claude-BugHunter, a Claude bug-bounty/red-team skill plugin).
+Both were cloned, read, and preserved under `skills/` (16 ARTEX + 11
+Claude-BugHunter decision-relevant files), then distilled into two new
+`capri_runtime/{repo}_patterns.py` modules. Each follows the established
+template — `__all__`, area constants, `PATTERN_AREAS`, `IDIOMS`,
+`_ANTI_DEFS` + frozen `ANTI_PATTERNS`, `classify_pattern_area`,
+`select_idiom`, `detect_anti_pattern`, executable `_decision` distillations
+returning `{"<key>": value, "reason": ...}`, and a frozen `@dataclass`
+review with `format_review`.
+
+**ARTEX** (`capri_runtime/artex_patterns.py`, 21 distillations, 8 areas, 6
+anti-patterns): guard/budgets/discovery/constraints/capabilities/findings/
+sandbox/goals. Grounded in `guard/guard.go` (PreToolUse hook allow/block +
+audit, `NewWithInterceptor` vs `NewTargetOnly`, DB-intercept-rule gating);
+`agent/budget.go` (hierarchical task→intent→planner budgets, child effective
+= `min(own, parent remaining above wrap-up reserve)`, 5% / 20k-token /
+2-turn reserve, `ErrTaskBudgetExhausted`); `agent/noise_profile.go`
+(quiet/balanced/aggressive → `-T2/-T3/-T4`); `agent/discovery_gate.go`
+(`DiscoveryArtifact` five mandatory checks, wordlist ≥50); `agent/constraints.go`
+(constraint block above exploration heuristics); `agent/capability.go`
+(shadow/strict); `agent/finding_workflow.go` + `finding_fingerprint.go`
+(`finding_id` vs `finding_node_id`, 3-axis SHA-256 fingerprint dedup);
+`sandbox/policy.go` + `validate.go` (default-denied prefixes incl. cloud
+metadata, `ValidateTaskID`, `IsForbiddenEnvName`); `agent/goals.go`,
+`hypothesis.go`, `coverage.go`, `docs/ARCHITECTURE.md` (two linked
+PostgreSQL graphs), `RSI.md` (Loop-C contract). Anti-patterns:
+`guard_bypassed`, `budget_unbounded`, `discovery_shallow`,
+`constraint_ignored`, `finding_unfingerprinted`, `scope_leak`.
+
+**Claude-BugHunter** (`capri_runtime/claude_bughunter_patterns.py`, 16
+distillations, 5 areas, 6 anti-patterns): methodology/triage/mindset/
+evidence/dispatch. Grounded in `skills/bb-methodology/SKILL.md` (mode
+confirmation, 5-phase workflow, five ultimate goals),
+`skills/triage-validation/SKILL.md` (7-Question Gate, pre-submission gates,
+CVSS 3.1 tiers), `skills/redteam-mindset/SKILL.md` (DO NOT STOP, stop-at-PoC,
+data-minimization), `skills/evidence-hygiene/SKILL.md` (cookie redaction,
+HAR sanitization, triager-useful metadata), `skills/hunt-dispatch/SKILL.md`
+(engagement frame, mandatory 404 baseline), plus `engine/`. Anti-patterns:
+`mode_unconfirmed`, `finding_out_of_scope`, `gate_bypassed`,
+`stop_premature`, `evidence_leak`, `scope_widened`.
+
+**Distillations added (2 modules, 37 total):**
+- **ARTEX:** `guard_hook_decision`, `target_only_decision`,
+  `budget_hierarchy_decision`, `budget_wrapup_decision`,
+  `budget_exhausted_decision`, `noise_profile_decision`,
+  `discovery_wordlist_decision`, `discovery_artifact_decision`,
+  `constraint_priority_decision`, `capability_strict_decision`,
+  `finding_id_decision`, `finding_binding_decision`,
+  `finding_fingerprint_decision`, `scope_deny_decision`,
+  `task_id_validate_decision`, `env_name_forbidden_decision`,
+  `goal_decompose_decision`, `hypothesis_lifecycle_decision`,
+  `coverage_toggle_decision`, `two_graph_decision`, `rsi_loop_decision`.
+- **Claude-BugHunter:** `mode_confirmation_decision`, `finding_scope_decision`,
+  `hunting_goal_decision`, `define_select_execute_decision`,
+  `seven_question_gate_decision`, `pre_submission_gate_decision`,
+  `severity_tier_decision`, `do_not_stop_decision`, `stop_at_poc_decision`,
+  `data_minimization_decision`, `evidence_category_decision`,
+  `cookie_redaction_decision`, `har_sanitization_decision`,
+  `engagement_frame_decision`, `baseline_404_decision`,
+  `skill_dispatch_decision`.
+
+Pre-flight collision grep over all 37 proposed names returned zero collisions.
+Two dedicated test files written (`tests/test_artex_patterns.py`,
+`tests/test_claude_bughunter_patterns.py`; 129 tests). Registry raised
+**481 → 483/600** (+2: ARTEX, Claude-BugHunter). Full pattern-module
+regression **11184 → 11313 PASS** (+129 tests). Both new modules meet the
+Anvil standard with ≥12 grounded, executable `{reason}` distillations.

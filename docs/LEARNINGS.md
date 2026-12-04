@@ -9267,3 +9267,59 @@ Full pattern-module regression **1621 → 1795 PASS** (+174 tests). Every module
 5. **The repo can be reset between turns — recover from the remote, not from the local object store.** This turn opened with the local branch pointer reset to the base commit `23cb0de` and the working tree holding all accumulated files as untracked/modified, with the local object store no longer containing `bcb701d`. The remote `origin/arena/0fc404eb-capri` still held the full history, so `git reset --hard origin/arena/0fc404eb-capri` restored the branch to `bcb701d` and a clean tree in one step. **Lesson: if the local HEAD is unexpectedly at the base and commits are missing, check `git ls-remote`/`git fetch` for the remote tip before assuming work is lost — the remote is the durable copy, and a hard reset to it recovers cleanly when the working tree already matches it.**
 
 **Status:** Complete — S803 Anvil-standard round 6 (29 modules + 87 distillations, +174 tests, 1795/1795 PASS); registry unchanged at 481/600 (in-place deepening); source `skills/` across all 29 repos; docs (CAPABILITIES.md Batch 65, LEARNINGS.md LL-292). **The Capri capability programme now stands at the Anvil standard, deepened six rounds deep: all 29 modules adapted (registry 481), every one carrying 18–25 grounded, executable distillations, and 1795/1795 pattern-module tests passing.**
+
+## LL-293 (S804: folding two new capability repos into the Anvil standard)
+
+A new expansion batch: the Anvil standard is applied to two additional
+capability repos the user supplied — **ARTEX** and **Claude-BugHunter** —
+each producing a new `capri_runtime/{repo}_patterns.py` module with ≥12
+grounded, executable `{reason}` distillations, a dedicated passing test file,
+and a full-regression gate before commit.
+
+**Key takeaways:**
+
+1. **Preservation-first is the whole game for a new repo.** Both repos were
+   cloned and the decision-relevant source was copied into `skills/` before
+   any distillation (16 ARTEX + 11 Claude-BugHunter files: `guard/`,
+   `agent/`, `sandbox/`, `docs/ARCHITECTURE.md`, `RSI.md` for ARTEX; the five
+   core `SKILL.md` files plus `engine/` for Claude-BugHunter). Every
+   distillation is anchored to a concrete symbol or rule in the preserved
+   source, so the module is a faithful, deterministic model of the repo, not
+   a paraphrase. **When extending the programme to a fresh repo, spend the
+   effort on the preservation step; the distillations fall out of it.**
+2. **Area keyword ordering is a real correctness hazard — disambiguate
+   before a collision bites.** ARTEX's `sandbox` area originally carried the
+   bare keyword `deny`, which the constraint text `"allow/deny operation
+   constraints"` matched first, so `classify_pattern_area` returned
+   `sandbox` instead of `constraints`. The fix was to make the sandbox
+   keyword specific (`denied`, `deny list`, `deny rules`) rather than bare
+   `deny`, and to scan most-specific-first. **Lesson: keyword lists are a
+   grammar; a too-loose token silently misclassifies. Grep the test corpus
+   for each keyword's presence in sibling areas and tighten before commit.**
+3. **The registry description is a bounded field, not free text.** The first
+   registry entry drafts were ~600 chars each and tripped
+   `_MAX_DESCRIPTION = 500`, raising `CapabilityRegistryError: description is
+   invalid` at load. The fix was to measure `len(description)` against the
+   cap before inserting and to trim the verbose core, keeping only the
+   essential grounding. **Lesson: the registry validates on construction, so
+   any new capability must fit the description cap — measure before you
+   commit, and treat the cap as a hard budget.**
+4. **Anti-pattern affirm patterns must tolerate natural phrasing.**
+   ARTEX's `scope_leak` affirm was `"scope target in a denied prefix"`, which
+   did not match the test text `"a scope target in a denied metadata
+   prefix"` (an extra word between `denied` and `prefix`). Loosening the
+   affirm to `"scope target in a denied"` matched the intent without
+   over-firing. **Lesson: write affirm/guard patterns to the *concept*, not
+   the exact word sequence, and assert both a positive and a suppressed case
+   in the tests.**
+5. **The full-regression gate is the whole spine.** After both modules were
+   written, deps installed, and the registry updated, the full pattern-module
+   regression ran clean at **11313/11313 PASS** (35s, 409 modules) — the two
+   new modules' 129 tests included. **The Anvil standard's "full-regression
+   before commit" step is what turns two new modules into a verified
+   addition rather than an untested splice.**
+
+**Status:** Complete — S804 Anvil-standard expansion (2 new modules, 37
+distillations, 129 new tests, 11313/11313 PASS); registry 481 → **483/600**;
+source preserved under `skills/artex/` and `skills/claude_bughunter/`; docs
+(CAPABILITIES.md Batch 66, LEARNINGS.md LL-293).

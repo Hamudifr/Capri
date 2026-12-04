@@ -1255,6 +1255,10 @@ def default_registry() -> CapabilityRegistry:
          "vite_patterns core: Vite configuration, plugins, HMR, environment variables, proxy setup, build optimization, library mode, SSR externals, and dependency pre-bundling. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
         ("Vue.js", "vue_patterns", "Frontend", "—",
          "vue_patterns core: Vue 3 Composition API (), component architecture, reactivity, Pinia state management, Vue Router navigation, and Nuxt SSR patterns. classifies a concern into a pattern area, selects the recommended technique, detects documented anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("ARTEX", "artex_patterns", "Security", "—",
+         "artex_patterns core: ARTEX autonomous-pentest discipline — PreToolUse guard (allow/block, audit, target-only), hierarchical budgets with wrap-up reserve, low-and-slow noise profiles, the five-check DiscoveryArtifact gate, constraints as the highest-priority block, shadow/strict capabilities, finding fingerprints, sandbox deny prefixes, and the two linked RSI graphs. classifies a concern into an area, selects the recommended technique, detects anti-patterns, and renders a deterministic review.", "workspace-verified"),
+        ("Claude-BugHunter", "claude_bughunter_patterns", "Security", "—",
+         "claude_bughunter_patterns core: Claude bug-bounty/red-team skill-plugin discipline — the mode-confirmation gate, the 5-phase methodology and five ultimate goals, the 7-Question triage gate and CVSS 3.1 tiers, the DO-NOT-STOP mindset with stop-at-PoC and data-minimization, evidence-hygiene redaction, and hunt-dispatch framing with the 404 baseline. classifies a concern into a pattern area, selects the recommended technique, detects anti-patterns, and renders a deterministic review.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
