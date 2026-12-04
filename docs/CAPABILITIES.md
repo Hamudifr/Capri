@@ -9910,3 +9910,107 @@ Two dedicated test files written (`tests/test_artex_patterns.py`,
 **481 → 483/600** (+2: ARTEX, Claude-BugHunter). Full pattern-module
 regression **11184 → 11313 PASS** (+129 tests). Both new modules meet the
 Anvil standard with ≥12 grounded, executable `{reason}` distillations.
+
+## Batch 67 Summary (S805: folding four new capability repos into the Anvil standard)
+
+A new expansion batch: the Anvil standard is applied to four additional
+capability repos the user supplied — **Firecrawl** (firecrawl/firecrawl, a
+web-data platform), **Cursor plugins** (cursor/plugins, the official Cursor
+plugin marketplace), **CLI-Anything** (HKUDS/CLI-Anything, a GUI-to-CLI
+agent-harness framework) and **Superpowers** (obra/superpowers, a coding-agent
+development methodology). All four were cloned, read, and preserved under
+`skills/` (15 Firecrawl + 8 Cursor plugins + 9 CLI-Anything + 8 Superpowers
+decision-relevant files), then distilled into four new
+`capri_runtime/{repo}_patterns.py` modules following the established
+template.
+
+**Firecrawl** (`capri_runtime/firecrawl_patterns.py`, 14 distillations, 7
+areas, 6 anti-patterns): scope/patterns/search/engines/retries/policy/hooks.
+Grounded in `lib/crawl-scope.ts` (prefix/exact resolution, document-segment
+handling), `lib/crawl-regex.ts` (includePaths/excludePaths budget: 1000
+patterns / 2000 chars per field, 1000 / 100k request-wide),
+`search/operators.ts` (site:/inurl:/intitle: planning and result-side
+relaxation), `search/plan-hook.ts`, `scraper/scrapeURL/engines/index.ts`
+(feature-scored engine selection, profile/lockdown policy gating,
+waterfall fallback), `retryTracker.ts` (per-reason caps, shared prefetch
+budget), `shouldCheckRobots.ts` (lockdown never fetches robots.txt),
+`concurrency-limit.ts`, `transformers/promptInjectionGuard.ts`,
+`crawler/sitemap.ts` (50 MB gunzip bound), `service/hooks.ts`
+(observe/await/transform), `service/engines.ts`. Anti-patterns:
+`scope_leak`, `pattern_over_budget`, `operator_misapplied`,
+`engine_fallback_broken`, `retry_unbounded`, `injection_unchecked`.
+
+**Cursor plugins** (`capri_runtime/plugins_patterns.py`, 14 distillations, 7
+areas, 6 anti-patterns): scaffold/review/compatibility/cli/orchestrate/
+advisor/thermos. Grounded in `create-plugin-scaffold` (kebab-case names,
+manifest + component frontmatter, marketplace.json),
+`review-plugin-submission` (manifest/component/integration/docs
+checklist), `check-agent-compatibility` (workflow = rounded average of
+startup/validation/docs; score = `0.7·scanner + 0.3·workflow`),
+`cli-for-agents` (flags-first, examples in --help, fail fast),
+`orchestrate` (dispatcher/planner/subplanner/worker/verifier, propagation
+not synchronization), `advisor` (checkpoint consults, no file edits),
+`thermo-nuclear-code-quality-review` (code judo, 1000-line guard).
+Anti-patterns: `manifest_invalid`, `scope_unfocused`,
+`compatibility_unweighted`, `cli_interactive_block`, `orchestrate_crosstalk`,
+`review_rubber_stamp`.
+
+**CLI-Anything** (`capri_runtime/cli_anything_patterns.py`, 13
+distillations, 6 areas, 6 anti-patterns): sop/architecture/session/preview/
+skill/commands. Grounded in `HARNESS.md` (the three-phase GUI-to-CLI SOP,
+interaction models, command groups, state model, output format, backend
+wrapper), `guides/session-locking.md` (`_locked_save_json` r+ lock then
+truncate), `guides/auto-save-dry-run.md` (auto-save + --dry-run),
+`guides/preview-methodology.md` (producer/consumer, bundle/session/
+trajectory), `guides/skill-generation.md` (SKILL.md frontmatter),
+`QUICKSTART.md`, the Blender harness sample. Anti-patterns:
+`harness_skips_backend`, `session_unlocked`, `dry_run_missing`,
+`preview_role_confused`, `skill_metadata_missing`, `mutate_before_probe`.
+
+**Superpowers** (`capri_runtime/superpowers_patterns.py`, 13
+distillations, 7 areas, 6 anti-patterns): brainstorm/debug/tdd/plans/
+verification/parallel/contribution. Grounded in `brainstorming` (lay out
+approaches, design doc, approval), `systematic-debugging` (root-cause iron
+law, four phases), `test-driven-development` (watch the test fail, delete
+pre-test code), `writing-plans` (one action per step),
+`verification-before-completion` (fresh evidence before claims),
+`dispatching-parallel-agents` (one agent per independent domain), and the
+`AGENTS.md` contributor gate (disclose identity, human review, target
+`dev`). Anti-patterns: `fix_before_root_cause`, `tdd_skipped`,
+`completion_unverified`, `parallel_related`, `pr_unidentified`,
+`pr_wrong_branch`.
+
+**Distillations added (4 modules, 54 total):**
+- **Firecrawl:** `crawl_scope_decision`, `within_crawl_scope_decision`,
+  `path_pattern_budget_decision`, `operator_plan_decision`,
+  `search_syntax_decision`, `search_category_decision`,
+  `engine_selection_decision`, `engine_policy_decision`,
+  `retry_tracker_decision`, `robots_check_decision`,
+  `concurrency_limit_decision`, `hook_kind_decision`,
+  `prompt_injection_guard_decision`, `sitemap_decision`.
+- **Cursor plugins:** `plugin_name_decision`, `scaffold_decision`,
+  `marketplace_entry_decision`, `plugin_scope_decision`,
+  `submission_review_decision`, `compatibility_workflow_decision`,
+  `compatibility_score_decision`, `cli_noninteractive_decision`,
+  `cli_help_decision`, `orchestrate_role_decision`,
+  `orchestrate_handoff_decision`, `advisor_consult_decision`,
+  `thermos_review_decision`, `file_size_guard_decision`.
+- **CLI-Anything:** `backend_engine_decision`, `interaction_model_decision`,
+  `command_group_decision`, `state_model_decision`, `output_format_decision`,
+  `backend_integration_decision`, `session_lock_decision`, `dry_run_decision`,
+  `preview_role_decision`, `preview_layer_decision`,
+  `skill_frontmatter_decision`, `probe_before_mutate_decision`,
+  `harness_validation_decision`.
+- **Superpowers:** `brainstorm_gate_decision`, `design_doc_decision`,
+  `debug_root_cause_decision`, `debug_phase_decision`, `tdd_red_decision`,
+  `tdd_delete_decision`, `plan_granularity_decision`,
+  `verification_evidence_decision`, `parallel_dispatch_decision`,
+  `pr_identity_decision`, `pr_human_review_decision`, `pr_target_decision`,
+  `skill_eval_decision`.
+
+Pre-flight collision grep over all 54 proposed names returned zero
+collisions. Four dedicated test files written (217 tests). Registry raised
+**483 → 487/600** (+4: Firecrawl, Cursor Plugins, CLI-Anything,
+Superpowers). Full pattern-module regression **11313 → 11530 PASS**
+(+217 tests). All four new modules meet the Anvil standard with ≥12
+grounded, executable `{reason}` distillations.

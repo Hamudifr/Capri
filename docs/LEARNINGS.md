@@ -9323,3 +9323,67 @@ and a full-regression gate before commit.
 distillations, 129 new tests, 11313/11313 PASS); registry 481 → **483/600**;
 source preserved under `skills/artex/` and `skills/claude_bughunter/`; docs
 (CAPABILITIES.md Batch 66, LEARNINGS.md LL-293).
+
+## LL-294 (S805: folding four new capability repos into the Anvil standard)
+
+A new expansion batch: the Anvil standard is applied to four additional
+capability repos the user supplied — **Firecrawl**, **Cursor plugins**,
+**CLI-Anything** and **Superpowers** — each producing a new
+`capri_runtime/{repo}_patterns.py` module with ≥12 grounded, executable
+`{reason}` distillations, a dedicated passing test file, and a
+full-regression gate before commit.
+
+**Key takeaways:**
+
+1. **The affirm-pattern verb-form lesson recurred, and the fix is now
+   mechanical.** Nine of the first-pass tests failed because affirm
+   patterns matched a base verb form (`covers`, `requires`, `rubber
+   stamps`, `lacks`, `mutates`, `hides`, `targets`) while the test text
+   used the `-ing` form (`covering`, `requiring`, `rubber stamping`,
+   `lacking`, `mutating`, `hiding`, `targeting`). The fix is to write
+   affirms with an alternation over the verb forms
+   (``r"plugin (covers|covering) ..."``) and to assert **both a positive
+   and a suppressed case** in the tests so the tolerance is pinned.
+   **Lesson (now standing): write affirm/guard patterns to the concept
+   with verb-form alternation, never to one exact word sequence.**
+2. **Keyword collisions recurred in a new shape — a shared short token.**
+   CLI-Anything's `session` area carried the bare keyword `state`, which
+   the architecture text `"interaction model command group state model"`
+   matched first; and its `commands` area carried bare `command`, which
+   the same text matched before `architecture`. Both were fixed by
+   tightening the sibling keywords (`state` → `session file`/`persist`,
+   `command` → `cli-anything`/`plugin command`) so the more-specific
+   area wins. **Lesson (standing): a keyword list is a grammar; audit
+   every keyword for presence in sibling areas' test texts before
+   committing, and prefer multi-word specific tokens over single broad
+   ones.**
+3. **Preservation-first still holds across four heterogeneous repos.**
+   The four repos span a TypeScript web-data platform, a plugin
+   marketplace, a Python CLI-harness framework and a markdown-skill
+   methodology. In every case the decision-relevant source was copied to
+   `skills/` first (15/8/9/8 files), and the distillations fell out of
+   concrete symbols — `getCrawlScope`, `ScrapeRetryTracker`,
+   `isEngineAllowedByPolicy`, the 0.7/0.3 compatibility weighting,
+   `_locked_save_json`, the producer/consumer preview protocol, the
+   root-cause iron law, the red-green-refactor cycle, the anti-slop
+   contributor gate. **The more heterogeneous the repo, the more the
+   preservation step does the work.**
+4. **The registry description cap is a recurring hard budget.** The
+   Firecrawl entry's first draft was 572 chars; it took three trims to
+   reach 486 under `_MAX_DESCRIPTION = 500`. **Lesson (standing):
+   measure `len(description)` against the cap for every new capability
+   before inserting, and treat the trailing boilerplate as a budgeted
+   expense, not free text.**
+5. **The full-regression gate is the spine, now at four-digit scale.**
+   After the four modules, deps, and registry update, the full
+   pattern-module regression ran clean at **11530/11530 PASS** (35s, 413
+   modules) — the four new modules' 217 tests included. **The Anvil
+   standard's "full-regression before commit" step is what converts four
+   new modules across four different repo shapes into a verified
+   addition rather than four untested splices.**
+
+**Status:** Complete — S805 Anvil-standard expansion (4 new modules, 54
+distillations, 217 new tests, 11530/11530 PASS); registry 483 → **487/600**;
+source preserved under `skills/firecrawl/`, `skills/plugins/`,
+`skills/CLI-Anything/` and `skills/superpowers/`; docs (CAPABILITIES.md
+Batch 67, LEARNINGS.md LL-294).
