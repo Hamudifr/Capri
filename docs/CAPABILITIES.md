@@ -10663,3 +10663,38 @@ PASS**.
 
 **Commit:** S817 batch, pushed to `arena/0fc404eb-capri`.
 
+## Batch 85 — S818: pytest, Requests, NumPy, DuckDB
+
+Four external capability repos distilled into grounded Anvil-standard pattern
+modules and registered:
+
+| Module | Category | Areas / anti | Distillations |
+|---|---|---|---|
+| `pytest_patterns` | Testing | 7 testing areas / 6 anti | 13 |
+| `requests_patterns` | Backend | 7 HTTP-client areas / 6 anti | 13 |
+| `numpy_patterns` | Data | 7 numerical-computing areas / 6 anti | 13 |
+| `duckdb_patterns` | Data | 7 analytics-SQL areas / 6 anti | 13 |
+
+Each module carries the full Anvil surface and ≥12 grounded `_decision`
+distillations plus a composition plan. Each was grounded in the repo's own
+structure: pytest's fixtures/parametrization/markers/configuration/plugin-hooks/
+assertions/reporting, Requests' sessions/requests/responses/adapters/auth/
+cookies/errors, NumPy's array-creation/dtypes/indexing/ufuncs/linalg/random/
+testing, and DuckDB's connections/sql/prepared/results/extensions/schema/
+integration.
+
+**Genuine-newness gate:** before cloning, each stem was confirmed free with BOTH
+`git ls-files capri_runtime/<stem>_patterns.py` AND a `grep` in
+`capability_registry.py` (the LL-310 lesson) — all four verified absent, so this
+batch added 4 genuinely new modules rather than re-distilling existing ones.
+
+**Conformance result:** at-bar modules **435 → 439**; registry **509 → 513**
+(4 new capabilities registered); the 20 pre-existing collisions are unchanged
+(0 new); `registry_violations ()`.
+
+**Verification:** full pattern-module regression **17,354 PASS, 0 failures**
+under `-W error::DeprecationWarning` (+76 vs S817 = the four new test files);
+`anvil_conformance` suite clean; the four new modules' dedicated tests **76
+PASS**.
+
+**Commit:** S818 batch, pushed to `arena/0fc404eb-capri`.

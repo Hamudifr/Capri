@@ -10093,3 +10093,30 @@ clones left in `_research/` for reference (excluded from the commit).
 
 **Final state:** 435/435 at bar, registry 509/600, 20 pre-existing collisions,
 17,278 pattern tests passing under warnings-as-errors.
+
+## LL-312 — S818: the two-source gate, held again; pre-verification caught a subtler phrasing trap
+
+The LL-310/LL-311 two-source genuine-newness gate (`git ls-files` + registry
+`grep`) was applied to a fresh, deliberately diverse batch (pytest/requests/
+numpy/duckdb) and held cleanly — corpus 435 → 439, registry 509 → 513, no
+re-distillation.
+
+**A phrasing trap that is easy to fall into on anti-patterns with a negation in
+the name.** The `duckdb` `missing_transaction` anti-pattern's affirm phrase is
+`"write not wrapped in a transaction"`, whose natural guard phrase
+`"write wrapped in a transaction"` is *almost* a substring of it (differing only
+by the word "not"). This is the mirror image of the guard-inside-affirm trap:
+the negative test sentence must contain the affirm phrase verbatim and must NOT
+contain any guard phrase. The throwaway firing + guarded pre-check script caught
+that the naive negative sentence `"write wrapped in a transaction"` would
+*guard* the affirm; re-phrasing around the negated affirm kept it firing.
+**Rule:** when an affirm phrase contains a negation, the guard phrase is a
+substring-neighbor — verify with the pre-check script rather than trusting
+intuition.
+
+**Lean source preservation held:** the four repos ranged 7.7–439 MB; the lean
+`skills/` copies (README + AGENTS/CLAUDE + package layout) were kept and the
+clones left in `_research/` for reference (excluded from the commit).
+
+**Final state:** 439/439 at bar, registry 513/600, 20 pre-existing collisions,
+17,354 pattern tests passing under warnings-as-errors.

@@ -1,0 +1,46 @@
+S818 layouts (lean, from upstream repos)
+========================================
+
+pytest (pytest-dev/pytest; src/_pytest/)
+  fixtures.py          - fixture definition, scopes, params, lifecycle
+  mark/                - @pytest.mark markers, parametrize, skip/xfail
+  config/              - Config, ini/options, command-line args
+  hookspec.py          - plugin hook specifications
+  assertion/           - assertion rewriting / reinterp
+  capture.py           - stdout/stderr capture
+  reports.py, junitxml.py - reporting & junit output
+  pathlib.py           - tmp_path and path helpers
+  runner.py, main.py   - collection & execution
+  area set: fixtures, parametrization, markers, configuration, plugins_hooks,
+            assertion_inspection, test_reporting
+
+requests (psf/requests; src/requests/)
+  api.py       - request() and top-level HTTP methods
+  sessions.py  - Session: connection pooling, cookies, redirects, reuse
+  models.py    - Request/Response models, status, headers
+  adapters.py  - HTTPAdapter, transport, retries, connection pools
+  auth.py      - basic/digest auth, auth hooks
+  cookies.py   - cookie jar handling
+  utils.py     - URL/header/parameter utilities, encoding
+  area set: sessions, requests, response_handling, adapters_transport,
+            authentication, cookies, error_handling
+
+numpy (numpy/numpy; numpy/)
+  __init__.py / _core - ndarray, array creation
+  dtypes.py           - dtype system
+  _core/indexing.py   - indexing & slicing
+  _core/ufuncs.py     - ufuncs & broadcasting
+  linalg/             - linear algebra
+  random/             - random number generation
+  ma/                 - masked arrays
+  testing/            - array testing helpers
+  area set: array_creation, dtypes, indexing, ufuncs_broadcasting,
+            linear_algebra, random_numbers, array_testing
+
+duckdb (duckdb/duckdb; tools/pythonpkg + src/)
+  Python API (tools/pythonpkg) - duckdb.connect, DuckDBPyConnection
+  in-process analytical SQL database; SQL execution, prepared statements,
+  result handling, extension loading, schema/catalog, pandas/arrow integration,
+  transactions, profiling
+  area set: connections, sql_execution, prepared_statements, result_handling,
+            extensions, schema_catalog, integration
