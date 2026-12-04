@@ -54,6 +54,9 @@ __all__ = [
     "retry_wait_decision",
     "function_signature_decision",
     "fallback_rejection_decision",
+    "output_kind_decision",
+    "tool_definition_decision",
+    "choice_output_decision",
 ]
 
 AREA_TOOLS = "tools"
@@ -644,6 +647,69 @@ Mirrors Pydantic AI's fallback chain: a rejected response raises
                 "reason": "ResponseRejected raised; the fallback chain advances to the next model"}
     return {"rejected": False,
             "reason": "response accepted; the fallback chain does not advance"}
+
+
+def output_kind_decision(kind: str) -> Dict[str, object]:
+    """Decide the output_kind_decision decision.
+
+Mirrors Pydantic AI's output module: the agent output can be a
+ToolOutput, NativeOutput, PromptedOutput or TextOutput.
+
+    Args:
+        kind: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "tool": "ToolOutput emits a tool result as the output",
+        "native": "NativeOutput uses the model native structured output",
+        "prompted": "PromptedOutput prompts for the structured output",
+        "text": "TextOutput emits plain text",
+    }
+    key = kind.strip().lower()
+    return {"kind": key,
+            "reason": choices.get(key, "unrecognised output kind; no output type matched")}
+
+
+
+def tool_definition_decision(defined: bool) -> Dict[str, object]:
+    """Decide the tool_definition_decision decision.
+
+Mirrors Pydantic AI's tools module: a ``ToolDefinition`` describes a
+tool's schema and invocation.
+
+    Args:
+        defined: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if defined:
+        return {"defined": True,
+                "reason": "ToolDefinition describes the tool schema and invocation"}
+    return {"defined": False,
+            "reason": "tool has no explicit ToolDefinition; schema is inferred"}
+
+
+
+def choice_output_decision(restricted: bool) -> Dict[str, object]:
+    """Decide the choice_output_decision decision.
+
+Mirrors Pydantic AI's output module: ``Choice`` restricts output to a
+set of allowed choices.
+
+    Args:
+        restricted: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if restricted:
+        return {"restricted": True,
+                "reason": "Choice restricts the output to the allowed choices"}
+    return {"restricted": False,
+            "reason": "output not restricted to a set of choices"}
 
 
 # --- review -------------------------------------------------------------

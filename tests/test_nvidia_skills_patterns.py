@@ -211,3 +211,24 @@ def test_skill_finder_decision():
 
 def test_skill_finder_decision_off():
     assert m.skill_finder_decision(False)["finder"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_plugin_verification_decision():
+    assert m.plugin_verification_decision(True)["verified"] is True
+
+def test_plugin_verification_decision_off():
+    assert m.plugin_verification_decision(False)["verified"] is False
+
+def test_catalog_entry_decision():
+    assert m.catalog_entry_decision(True)["complete"] is True
+
+def test_catalog_entry_decision_off():
+    assert m.catalog_entry_decision(False)["complete"] is False
+
+def test_roadmap_decision():
+    assert m.roadmap_decision(True)["planned"] is True
+
+def test_roadmap_decision_off():
+    assert m.roadmap_decision(False)["planned"] is False

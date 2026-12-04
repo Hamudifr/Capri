@@ -359,3 +359,24 @@ def test_type_compat_decision():
 
 def test_type_compat_decision_off():
     assert m.type_compat_decision(False)["compatible"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_signature_ensure_decision():
+    assert m.signature_ensure_decision(True)["ensured"] is True
+
+def test_signature_ensure_decision_off():
+    assert m.signature_ensure_decision(False)["ensured"] is False
+
+def test_signature_build_decision():
+    assert m.signature_build_decision(True)["built"] is True
+
+def test_signature_build_decision_off():
+    assert m.signature_build_decision(False)["built"] is False
+
+def test_prefix_inference_decision():
+    assert m.prefix_inference_decision(True)["inferred"] is True
+
+def test_prefix_inference_decision_off():
+    assert m.prefix_inference_decision(False)["inferred"] is False

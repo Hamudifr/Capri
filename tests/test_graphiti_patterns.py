@@ -245,3 +245,32 @@ def test_saga_scope_decision():
 
 def test_saga_scope_decision_off():
     assert m.saga_scope_decision(False)["scoped"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_node_family_decision():
+    result = m.node_family_decision("sample")
+    assert result["family"] == "sample"
+    assert "reason" in result
+
+def test_node_family_decision_default():
+    result = m.node_family_decision("unknown_xyz")
+    assert result["family"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_edge_family_decision():
+    result = m.edge_family_decision("sample")
+    assert result["family"] == "sample"
+    assert "reason" in result
+
+def test_edge_family_decision_default():
+    result = m.edge_family_decision("unknown_xyz")
+    assert result["family"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_episode_type_decision():
+    assert m.episode_type_decision(True)["typed"] is True
+
+def test_episode_type_decision_off():
+    assert m.episode_type_decision(False)["typed"] is False

@@ -241,3 +241,24 @@ def test_intent_probe_decision():
 
 def test_intent_probe_decision_off():
     assert m.intent_probe_decision(False)["intent"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_attempt_mint_decision():
+    assert m.attempt_mint_decision(True)["minted"] is True
+
+def test_attempt_mint_decision_off():
+    assert m.attempt_mint_decision(False)["minted"] is False
+
+def test_attempt_execute_decision():
+    assert m.attempt_execute_decision(True)["executed"] is True
+
+def test_attempt_execute_decision_off():
+    assert m.attempt_execute_decision(False)["executed"] is False
+
+def test_data_prune_decision():
+    assert m.data_prune_decision(True)["pruned"] is True
+
+def test_data_prune_decision_off():
+    assert m.data_prune_decision(False)["pruned"] is False

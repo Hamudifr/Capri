@@ -287,3 +287,28 @@ def test_fallback_rejection_decision():
 
 def test_fallback_rejection_decision_off():
     assert m.fallback_rejection_decision(False)["rejected"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_output_kind_decision():
+    result = m.output_kind_decision("sample")
+    assert result["kind"] == "sample"
+    assert "reason" in result
+
+def test_output_kind_decision_default():
+    result = m.output_kind_decision("unknown_xyz")
+    assert result["kind"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_tool_definition_decision():
+    assert m.tool_definition_decision(True)["defined"] is True
+
+def test_tool_definition_decision_off():
+    assert m.tool_definition_decision(False)["defined"] is False
+
+def test_choice_output_decision():
+    assert m.choice_output_decision(True)["restricted"] is True
+
+def test_choice_output_decision_off():
+    assert m.choice_output_decision(False)["restricted"] is False

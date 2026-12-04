@@ -54,6 +54,9 @@ __all__ = [
     "lazy_export_decision",
     "pipeline_stage_decision",
     "improve_stage_decision",
+    "memory_entry_kind_decision",
+    "scope_normalization_decision",
+    "feedback_entry_decision",
 ]
 
 AREA_OPERATIONS = "operations"
@@ -627,6 +630,68 @@ existing data.
                 "reason": "improve() runs the memify-chained tasks over existing data"}
     return {"improving": False,
             "reason": "no improve stage; only the cognify pipeline runs"}
+
+
+def memory_entry_kind_decision(kind: str) -> Dict[str, object]:
+    """Decide the memory_entry_kind_decision decision.
+
+Mirrors Cognee's memory entries: QA, Trace, Feedback and SkillRun
+entry kinds are supported.
+
+    Args:
+        kind: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "qa": "QAEntry stores question-answer memory",
+        "trace": "TraceEntry stores trace memory",
+        "feedback": "FeedbackEntry stores feedback memory",
+        "skill_run": "SkillRunEntry stores skill-run memory",
+    }
+    key = kind.strip().lower()
+    return {"kind": key,
+            "reason": choices.get(key, "unrecognised memory entry kind; not a MEMORY_ENTRY_TYPE")}
+
+
+
+def scope_normalization_decision(normalized: bool) -> Dict[str, object]:
+    """Decide the scope_normalization_decision decision.
+
+Mirrors Cognee's entries: a scope is normalized to the valid scope
+set.
+
+    Args:
+        normalized: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if normalized:
+        return {"normalized": True,
+                "reason": "normalize_scope maps the scope to the valid scope set"}
+    return {"normalized": False,
+            "reason": "scope not normalized; deprecated aliases may remain"}
+
+
+
+def feedback_entry_decision(recorded: bool) -> Dict[str, object]:
+    """Decide the feedback_entry_decision decision.
+
+Mirrors Cognee's entries: a FeedbackEntry records feedback memory.
+
+    Args:
+        recorded: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if recorded:
+        return {"recorded": True,
+                "reason": "FeedbackEntry records feedback memory"}
+    return {"recorded": False,
+            "reason": "no feedback entry recorded"}
 
 
 # --- review -------------------------------------------------------------

@@ -47,6 +47,9 @@ __all__ = [
     "integration_scope_decision",
     "index_structure_decision",
     "parse_split_decision",
+    "data_connector_decision",
+    "retrieval_interface_decision",
+    "integration_count_decision",
 ]
 
 AREA_INGESTION = "ingestion"
@@ -567,6 +570,65 @@ subcategories.
                 "reason": "LlamaParse Split divides large documents into subcategories"}
     return {"split": False,
             "reason": "documents parsed whole, without splitting"}
+
+
+def data_connector_decision(connected: bool) -> Dict[str, object]:
+    """Decide the data_connector_decision decision.
+
+Mirrors LlamaIndex's data connectors: they ingest existing data
+sources and formats.
+
+    Args:
+        connected: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if connected:
+        return {"connected": True,
+                "reason": "data connectors ingest existing data sources and formats"}
+    return {"connected": False,
+            "reason": "no data connector; data ingested manually"}
+
+
+
+def retrieval_interface_decision(queried: bool) -> Dict[str, object]:
+    """Decide the retrieval_interface_decision decision.
+
+Mirrors LlamaIndex: it provides an advanced retrieval/query interface
+over the data.
+
+    Args:
+        queried: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if queried:
+        return {"queried": True,
+                "reason": "advanced retrieval/query interface over the data"}
+    return {"queried": False,
+            "reason": "no retrieval interface; raw data returned"}
+
+
+
+def integration_count_decision(expanded: bool) -> Dict[str, object]:
+    """Decide the integration_count_decision decision.
+
+Mirrors LlamaIndex's integrations: over 300 integration packages
+work with core.
+
+    Args:
+        expanded: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if expanded:
+        return {"expanded": True,
+                "reason": "over 300 integration packages work with core"}
+    return {"expanded": False,
+            "reason": "core used without the integration ecosystem"}
 
 
 # --- review -------------------------------------------------------------

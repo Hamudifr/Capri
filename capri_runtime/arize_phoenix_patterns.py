@@ -48,6 +48,9 @@ __all__ = [
     "span_processor_decision",
     "vector_store_decision",
     "telemetry_decision",
+    "sandbox_decision",
+    "human_agent_decision",
+    "tracing_integration_decision",
 ]
 
 AREA_TRACING = "tracing"
@@ -563,6 +566,64 @@ opt-in.
                 "reason": "Phoenix privacy telemetry enabled"}
     return {"enabled": False,
             "reason": "Phoenix privacy telemetry disabled"}
+
+
+def sandbox_decision(sandboxed: bool) -> Dict[str, object]:
+    """Decide the sandbox_decision decision.
+
+Mirrors Arize Phoenix's sandboxes: it can run in a sandboxed
+environment.
+
+    Args:
+        sandboxed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if sandboxed:
+        return {"sandboxed": True,
+                "reason": "Phoenix runs in a sandboxed environment"}
+    return {"sandboxed": False,
+            "reason": "Phoenix runs without a sandbox"}
+
+
+
+def human_agent_decision(served: bool) -> Dict[str, object]:
+    """Decide the human_agent_decision decision.
+
+Mirrors Arize Phoenix: it serves both humans and coding agents.
+
+    Args:
+        served: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if served:
+        return {"served": True,
+                "reason": "Phoenix serves both humans and coding agents"}
+    return {"served": False,
+            "reason": "Phoenix configured for a single audience"}
+
+
+
+def tracing_integration_decision(integrated: bool) -> Dict[str, object]:
+    """Decide the tracing_integration_decision decision.
+
+Mirrors Arize Phoenix's tracing integrations: many language
+integrations are supported.
+
+    Args:
+        integrated: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if integrated:
+        return {"integrated": True,
+                "reason": "a language tracing integration is wired up"}
+    return {"integrated": False,
+            "reason": "no tracing integration wired up"}
 
 
 # --- review -------------------------------------------------------------

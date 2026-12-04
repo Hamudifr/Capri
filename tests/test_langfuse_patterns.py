@@ -214,3 +214,24 @@ def test_gateway_key_decision():
 
 def test_gateway_key_decision_off():
     assert m.gateway_key_decision(False)["keyed"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_feedback_collection_decision():
+    assert m.feedback_collection_decision(True)["collected"] is True
+
+def test_feedback_collection_decision_off():
+    assert m.feedback_collection_decision(False)["collected"] is False
+
+def test_metric_dashboard_decision():
+    assert m.metric_dashboard_decision(True)["tracked"] is True
+
+def test_metric_dashboard_decision_off():
+    assert m.metric_dashboard_decision(False)["tracked"] is False
+
+def test_api_workflow_decision():
+    assert m.api_workflow_decision(True)["driven"] is True
+
+def test_api_workflow_decision_off():
+    assert m.api_workflow_decision(False)["driven"] is False

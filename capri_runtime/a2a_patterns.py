@@ -53,6 +53,9 @@ __all__ = [
     "auth_status_decision",
     "user_name_decision",
     "unauth_user_decision",
+    "task_rejected_decision",
+    "message_part_decision",
+    "agent_skill_decision",
 ]
 
 AREA_TASKS = "tasks"
@@ -587,6 +590,68 @@ in the request.
                 "reason": "UnauthenticatedUser used when no user is authenticated"}
     return {"fallback": False,
             "reason": "an authenticated User is supplied"}
+
+
+def task_rejected_decision(rejected: bool) -> Dict[str, object]:
+    """Decide the task_rejected_decision decision.
+
+Mirrors A2A's task states: a task can reach the REJECTED state.
+
+    Args:
+        rejected: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if rejected:
+        return {"rejected": True,
+                "reason": "TaskState.REJECTED marks the task as rejected"}
+    return {"rejected": False,
+            "reason": "task not in the REJECTED state"}
+
+
+
+def message_part_decision(kind: str) -> Dict[str, object]:
+    """Decide the message_part_decision decision.
+
+Mirrors A2A's messages: a Part carries text, raw bytes, a URL or
+data.
+
+    Args:
+        kind: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "text": "Part carries text",
+        "raw": "Part carries raw bytes",
+        "url": "Part carries a URL",
+        "data": "Part carries structured data",
+    }
+    key = kind.strip().lower()
+    return {"kind": key,
+            "reason": choices.get(key, "unrecognised part kind; no part type matched")}
+
+
+
+def agent_skill_decision(offered: bool) -> Dict[str, object]:
+    """Decide the agent_skill_decision decision.
+
+Mirrors A2A's agent card: an AgentSkill describes a skill the agent
+offers.
+
+    Args:
+        offered: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if offered:
+        return {"offered": True,
+                "reason": "AgentSkill describes a skill the agent offers"}
+    return {"offered": False,
+            "reason": "no agent skill offered on the agent card"}
 
 
 # --- review -------------------------------------------------------------

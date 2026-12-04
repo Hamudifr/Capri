@@ -214,3 +214,24 @@ def test_telemetry_decision():
 
 def test_telemetry_decision_off():
     assert m.telemetry_decision(False)["enabled"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_sandbox_decision():
+    assert m.sandbox_decision(True)["sandboxed"] is True
+
+def test_sandbox_decision_off():
+    assert m.sandbox_decision(False)["sandboxed"] is False
+
+def test_human_agent_decision():
+    assert m.human_agent_decision(True)["served"] is True
+
+def test_human_agent_decision_off():
+    assert m.human_agent_decision(False)["served"] is False
+
+def test_tracing_integration_decision():
+    assert m.tracing_integration_decision(True)["integrated"] is True
+
+def test_tracing_integration_decision_off():
+    assert m.tracing_integration_decision(False)["integrated"] is False

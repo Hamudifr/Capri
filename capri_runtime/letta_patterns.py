@@ -50,6 +50,9 @@ __all__ = [
     "memory_constraint_decision",
     "memfs_layout_decision",
     "init_flow_decision",
+    "core_memory_shrink_decision",
+    "deferred_index_decision",
+    "shared_repo_decision",
 ]
 
 AREA_CORE = "core"
@@ -783,6 +786,66 @@ approved history.
     key = flow.strip().lower()
     return {"flow": key,
             "reason": choices.get(key, "unrecognised init step; inspect first")}
+
+
+
+def core_memory_shrink_decision(shrunk: bool) -> Dict[str, object]:
+    """Decide the core_memory_shrink_decision decision.
+
+Mirrors Letta's core-memory maintenance: core memory is shrunk before
+it is grown.
+
+    Args:
+        shrunk: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if shrunk:
+        return {"shrunk": True,
+                "reason": "core memory shrunk before it is grown"}
+    return {"shrunk": False,
+            "reason": "core memory grown without shrinking first"}
+
+
+
+def deferred_index_decision(indexed: bool) -> Dict[str, object]:
+    """Decide the deferred_index_decision decision.
+
+Mirrors Letta's deferred-memory maintenance: deferred memory writes
+its indexes.
+
+    Args:
+        indexed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if indexed:
+        return {"indexed": True,
+                "reason": "deferred memory writes its indexes"}
+    return {"indexed": False,
+            "reason": "deferred memory indexes not written"}
+
+
+
+def shared_repo_decision(managed: bool) -> Dict[str, object]:
+    """Decide the shared_repo_decision decision.
+
+Mirrors Letta's shared memory: repositories are created, attached and
+detached.
+
+    Args:
+        managed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if managed:
+        return {"managed": True,
+                "reason": "shared repositories created, attached and detached"}
+    return {"managed": False,
+            "reason": "shared repositories not managed"}
 
 
 

@@ -364,3 +364,24 @@ def test_node_input_decision_default():
     result = m.node_input_decision("unknown_xyz")
     assert result["input_kind"] == "unknown_xyz"
     assert "reason" in result
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_state_graph_decision():
+    assert m.state_graph_decision(True)["declared"] is True
+
+def test_state_graph_decision_off():
+    assert m.state_graph_decision(False)["declared"] is False
+
+def test_compiled_graph_decision():
+    assert m.compiled_graph_decision(True)["compiled"] is True
+
+def test_compiled_graph_decision_off():
+    assert m.compiled_graph_decision(False)["compiled"] is False
+
+def test_control_branch_decision():
+    assert m.control_branch_decision(True)["branched"] is True
+
+def test_control_branch_decision_off():
+    assert m.control_branch_decision(False)["branched"] is False

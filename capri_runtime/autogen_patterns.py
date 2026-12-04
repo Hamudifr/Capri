@@ -55,6 +55,9 @@ __all__ = [
     "termination_combine_decision",
     "max_message_decision",
     "handoff_tool_config_decision",
+    "swarm_config_decision",
+    "digraph_edge_decision",
+    "graph_flow_decision",
 ]
 
 AREA_TERMINATION = "termination"
@@ -783,6 +786,66 @@ agent.
                 "reason": "Handoff exposes a handoff_tool for the target agent"}
     return {"tool": False,
             "reason": "Handoff configured without an exposed handoff tool"}
+
+
+
+def swarm_config_decision(configured: bool) -> Dict[str, object]:
+    """Decide the swarm_config_decision decision.
+
+Mirrors AutoGen's swarm: a SwarmConfig configures the swarm group
+chat.
+
+    Args:
+        configured: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if configured:
+        return {"configured": True,
+                "reason": "SwarmConfig configures the swarm group chat"}
+    return {"configured": False,
+            "reason": "swarm not configured; no SwarmConfig"}
+
+
+
+def digraph_edge_decision(directed: bool) -> Dict[str, object]:
+    """Decide the digraph_edge_decision decision.
+
+Mirrors AutoGen's digraph: a DiGraphEdge declares a directed edge
+between agents.
+
+    Args:
+        directed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if directed:
+        return {"directed": True,
+                "reason": "DiGraphEdge declares a directed edge between agents"}
+    return {"directed": False,
+            "reason": "no directed edge; digraph edge not declared"}
+
+
+
+def graph_flow_decision(driven: bool) -> Dict[str, object]:
+    """Decide the graph_flow_decision decision.
+
+Mirrors AutoGen's digraph: a GraphFlow drives the digraph group
+chat.
+
+    Args:
+        driven: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if driven:
+        return {"driven": True,
+                "reason": "GraphFlow drives the digraph group chat"}
+    return {"driven": False,
+            "reason": "no graph flow; digraph not driven"}
 
 
 

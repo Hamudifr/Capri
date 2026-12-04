@@ -210,3 +210,24 @@ def test_silence_decision():
 
 def test_silence_decision_off():
     assert m.silence_decision(False)["silent"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_answer_first_decision():
+    assert m.answer_first_decision(True)["answered"] is True
+
+def test_answer_first_decision_off():
+    assert m.answer_first_decision(False)["answered"] is False
+
+def test_brief_suggestion_decision():
+    assert m.brief_suggestion_decision(True)["brief"] is True
+
+def test_brief_suggestion_decision_off():
+    assert m.brief_suggestion_decision(False)["brief"] is False
+
+def test_resource_library_decision():
+    assert m.resource_library_decision(True)["grounded"] is True
+
+def test_resource_library_decision_off():
+    assert m.resource_library_decision(False)["grounded"] is False

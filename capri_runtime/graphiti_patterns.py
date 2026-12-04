@@ -50,6 +50,9 @@ __all__ = [
     "search_kind_decision",
     "episode_add_decision",
     "saga_scope_decision",
+    "node_family_decision",
+    "edge_family_decision",
+    "episode_type_decision",
 ]
 
 AREA_NODES = "nodes"
@@ -601,6 +604,73 @@ episodes are added.
                 "reason": "saga scope validated before episodes are added"}
     return {"scoped": False,
             "reason": "saga scope not validated; episodes may be added outside it"}
+
+
+def node_family_decision(family: str) -> Dict[str, object]:
+    """Decide the node_family_decision decision.
+
+Mirrors Graphiti's nodes: episodic, entity, community and saga node
+families.
+
+    Args:
+        family: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "episodic": "EpisodicNode records an episode",
+        "entity": "EntityNode records an entity",
+        "community": "CommunityNode records a community",
+        "saga": "SagaNode records a saga",
+    }
+    key = family.strip().lower()
+    return {"family": key,
+            "reason": choices.get(key, "unrecognised node family; no node type matched")}
+
+
+
+def edge_family_decision(family: str) -> Dict[str, object]:
+    """Decide the edge_family_decision decision.
+
+Mirrors Graphiti's edges: episodic, entity, community, has-episode and
+next-episode edge families.
+
+    Args:
+        family: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "episodic": "EpisodicEdge links episodes",
+        "entity": "EntityEdge links entities",
+        "community": "CommunityEdge links communities",
+        "has_episode": "HasEpisodeEdge links an entity to its episodes",
+        "next_episode": "NextEpisodeEdge links sequential episodes",
+    }
+    key = family.strip().lower()
+    return {"family": key,
+            "reason": choices.get(key, "unrecognised edge family; no edge type matched")}
+
+
+
+def episode_type_decision(typed: bool) -> Dict[str, object]:
+    """Decide the episode_type_decision decision.
+
+Mirrors Graphiti's EpisodeType: episodes are typed by their kind.
+
+    Args:
+        typed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if typed:
+        return {"typed": True,
+                "reason": "EpisodeType types the episode by its kind"}
+    return {"typed": False,
+            "reason": "episode not typed; default episode type"}
 
 
 # --- review -------------------------------------------------------------

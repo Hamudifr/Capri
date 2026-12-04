@@ -256,3 +256,28 @@ def test_improve_stage_decision():
 
 def test_improve_stage_decision_off():
     assert m.improve_stage_decision(False)["improving"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_memory_entry_kind_decision():
+    result = m.memory_entry_kind_decision("sample")
+    assert result["kind"] == "sample"
+    assert "reason" in result
+
+def test_memory_entry_kind_decision_default():
+    result = m.memory_entry_kind_decision("unknown_xyz")
+    assert result["kind"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_scope_normalization_decision():
+    assert m.scope_normalization_decision(True)["normalized"] is True
+
+def test_scope_normalization_decision_off():
+    assert m.scope_normalization_decision(False)["normalized"] is False
+
+def test_feedback_entry_decision():
+    assert m.feedback_entry_decision(True)["recorded"] is True
+
+def test_feedback_entry_decision_off():
+    assert m.feedback_entry_decision(False)["recorded"] is False

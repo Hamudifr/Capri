@@ -50,6 +50,9 @@ __all__ = [
     "probe_variant_decision",
     "probe_iteration_decision",
     "intent_probe_decision",
+    "attempt_mint_decision",
+    "attempt_execute_decision",
+    "data_prune_decision",
 ]
 
 AREA_PROBES = "probes"
@@ -606,6 +609,62 @@ Mirrors Garak's IntentProbe: it probes for intent classification.
                 "reason": "IntentProbe probes for intent classification"}
     return {"intent": False,
             "reason": "probe does not target intent classification"}
+
+
+def attempt_mint_decision(minted: bool) -> Dict[str, object]:
+    """Decide the attempt_mint_decision decision.
+
+Mirrors Garak's Probe: each attempt is minted by ``_mint_attempt``.
+
+    Args:
+        minted: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if minted:
+        return {"minted": True,
+                "reason": "_mint_attempt mints a new attempt for the probe"}
+    return {"minted": False,
+            "reason": "attempt not minted; no probe attempt created"}
+
+
+
+def attempt_execute_decision(executed: bool) -> Dict[str, object]:
+    """Decide the attempt_execute_decision decision.
+
+Mirrors Garak's Probe: attempts are executed by ``_execute_attempt``.
+
+    Args:
+        executed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if executed:
+        return {"executed": True,
+                "reason": "_execute_attempt executes the probe attempt"}
+    return {"executed": False,
+            "reason": "attempt not executed; it remains queued"}
+
+
+
+def data_prune_decision(pruned: bool) -> Dict[str, object]:
+    """Decide the data_prune_decision decision.
+
+Mirrors Garak's Probe: probe data is pruned by ``_prune_data``.
+
+    Args:
+        pruned: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if pruned:
+        return {"pruned": True,
+                "reason": "_prune_data prunes probe data to the cap"}
+    return {"pruned": False,
+            "reason": "probe data not pruned; full dataset retained"}
 
 
 # --- review -------------------------------------------------------------

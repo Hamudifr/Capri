@@ -49,6 +49,9 @@ __all__ = [
     "agent_target_decision",
     "install_scope_decision",
     "marketplace_decision",
+    "skill_collection_decision",
+    "cursor_rules_decision",
+    "antigravity_decision",
 ]
 
 AREA_PHASES = "phases"
@@ -572,6 +575,65 @@ available.
                 "reason": "plugin marketplace install path used"}
     return {"marketplace": False,
             "reason": "skills installed via the skills CLI, not a marketplace"}
+
+
+def skill_collection_decision(bundled: bool) -> Dict[str, object]:
+    """Decide the skill_collection_decision decision.
+
+Mirrors Addy Osmani's skills: the collection ships a set of skills
+installable together.
+
+    Args:
+        bundled: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if bundled:
+        return {"bundled": True,
+                "reason": "the skill collection ships a set of skills installable together"}
+    return {"bundled": False,
+            "reason": "skills installed individually, not as a collection"}
+
+
+
+def cursor_rules_decision(ruled: bool) -> Dict[str, object]:
+    """Decide the cursor_rules_decision decision.
+
+Mirrors Addy Osmani's skills: Cursor uses short policy rules rather
+than pasted full skills.
+
+    Args:
+        ruled: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if ruled:
+        return {"ruled": True,
+                "reason": "Cursor uses short policy rules rather than pasted full skills"}
+    return {"ruled": False,
+            "reason": "Cursor configured with pasted full skills, not short rules"}
+
+
+
+def antigravity_decision(native: bool) -> Dict[str, object]:
+    """Decide the antigravity_decision decision.
+
+Mirrors Addy Osmani's skills: Antigravity CLI installs the collection
+as a native plugin.
+
+    Args:
+        native: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if native:
+        return {"native": True,
+                "reason": "Antigravity CLI installs the collection as a native plugin"}
+    return {"native": False,
+            "reason": "Antigravity not used; skills CLI install path"}
 
 
 # --- review -------------------------------------------------------------

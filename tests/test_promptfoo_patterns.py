@@ -257,3 +257,24 @@ def test_contains_scope_decision_default():
     result = m.contains_scope_decision("unknown_xyz")
     assert result["scope"] == "unknown_xyz"
     assert "reason" in result
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_grader_lookup_decision():
+    assert m.grader_lookup_decision(True)["found"] is True
+
+def test_grader_lookup_decision_off():
+    assert m.grader_lookup_decision(False)["found"] is False
+
+def test_redteam_grader_set_decision():
+    assert m.redteam_grader_set_decision(True)["mapped"] is True
+
+def test_redteam_grader_set_decision_off():
+    assert m.redteam_grader_set_decision(False)["mapped"] is False
+
+def test_classifier_inverse_decision():
+    assert m.classifier_inverse_decision(True)["inverted"] is True
+
+def test_classifier_inverse_decision_off():
+    assert m.classifier_inverse_decision(False)["inverted"] is False

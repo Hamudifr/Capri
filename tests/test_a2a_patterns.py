@@ -242,3 +242,28 @@ def test_unauth_user_decision():
 
 def test_unauth_user_decision_off():
     assert m.unauth_user_decision(False)["fallback"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_task_rejected_decision():
+    assert m.task_rejected_decision(True)["rejected"] is True
+
+def test_task_rejected_decision_off():
+    assert m.task_rejected_decision(False)["rejected"] is False
+
+def test_message_part_decision():
+    result = m.message_part_decision("sample")
+    assert result["kind"] == "sample"
+    assert "reason" in result
+
+def test_message_part_decision_default():
+    result = m.message_part_decision("unknown_xyz")
+    assert result["kind"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_agent_skill_decision():
+    assert m.agent_skill_decision(True)["offered"] is True
+
+def test_agent_skill_decision_off():
+    assert m.agent_skill_decision(False)["offered"] is False

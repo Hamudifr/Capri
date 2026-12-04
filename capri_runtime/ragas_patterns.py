@@ -48,6 +48,9 @@ __all__ = [
     "evaluation_mode_decision",
     "dataset_schema_decision",
     "metric_weight_decision",
+    "metric_family_decision",
+    "metric_ensember_decision",
+    "metric_mode_decision",
 ]
 
 AREA_METRICS = "metrics"
@@ -599,6 +602,67 @@ Mirrors Ragas' evaluation: metrics can be composed with weights.
                 "reason": "metrics composed with weights in the evaluation"}
     return {"weighted": False,
             "reason": "metrics evaluated with equal weight"}
+
+
+def metric_family_decision(family: str) -> Dict[str, object]:
+    """Decide the metric_family_decision decision.
+
+Mirrors Ragas' metrics: LLM, embedding, single-turn and multi-turn
+metric families.
+
+    Args:
+        family: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "llm": "MetricWithLLM uses an LLM to score",
+        "embedding": "MetricWithEmbeddings uses embeddings to score",
+        "single": "SingleTurnMetric scores single-turn data",
+        "multi": "MultiTurnMetric scores multi-turn data",
+    }
+    key = family.strip().lower()
+    return {"family": key,
+            "reason": choices.get(key, "unrecognised metric family; no metric base matched")}
+
+
+
+def metric_ensember_decision(combined: bool) -> Dict[str, object]:
+    """Decide the metric_ensember_decision decision.
+
+Mirrors Ragas' metrics: an Ensember combines metric outputs.
+
+    Args:
+        combined: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if combined:
+        return {"combined": True,
+                "reason": "Ensember combines metric outputs"}
+    return {"combined": False,
+            "reason": "metric outputs not combined; reported separately"}
+
+
+
+def metric_mode_decision(described: bool) -> Dict[str, object]:
+    """Decide the metric_mode_decision decision.
+
+Mirrors Ragas' metrics: a ModeMetric describes a metric's mode.
+
+    Args:
+        described: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if described:
+        return {"described": True,
+                "reason": "ModeMetric describes the metric mode"}
+    return {"described": False,
+            "reason": "metric mode not described; no ModeMetric"}
 
 
 # --- review -------------------------------------------------------------

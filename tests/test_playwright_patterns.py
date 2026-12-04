@@ -255,3 +255,28 @@ def test_parse_failure_decision():
 
 def test_parse_failure_decision_off():
     assert m.parse_failure_decision(False)["failed"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_mcp_vs_cli_decision():
+    result = m.mcp_vs_cli_decision("sample")
+    assert result["interface"] == "sample"
+    assert "reason" in result
+
+def test_mcp_vs_cli_decision_default():
+    result = m.mcp_vs_cli_decision("unknown_xyz")
+    assert result["interface"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_browser_install_decision():
+    assert m.browser_install_decision(True)["installed"] is True
+
+def test_browser_install_decision_off():
+    assert m.browser_install_decision(False)["installed"] is False
+
+def test_mcp_config_decision():
+    assert m.mcp_config_decision(True)["configured"] is True
+
+def test_mcp_config_decision_off():
+    assert m.mcp_config_decision(False)["configured"] is False

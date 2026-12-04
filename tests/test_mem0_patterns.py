@@ -268,3 +268,24 @@ def test_entity_batch_decision():
 
 def test_entity_batch_decision_off():
     assert m.entity_batch_decision(False)["batched"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_search_param_decision():
+    assert m.search_param_decision(True)["bounded"] is True
+
+def test_search_param_decision_off():
+    assert m.search_param_decision(False)["bounded"] is False
+
+def test_entity_collection_decision():
+    assert m.entity_collection_decision(True)["derived"] is True
+
+def test_entity_collection_decision_off():
+    assert m.entity_collection_decision(False)["derived"] is False
+
+def test_memory_async_decision():
+    assert m.memory_async_decision(True)["async_mode"] is True
+
+def test_memory_async_decision_off():
+    assert m.memory_async_decision(False)["async_mode"] is False

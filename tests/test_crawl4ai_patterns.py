@@ -218,3 +218,28 @@ def test_crawl_error_decision_default():
     result = m.crawl_error_decision("unknown_xyz")
     assert result["error_kind"] == "unknown_xyz"
     assert "reason" in result
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_match_mode_decision():
+    result = m.match_mode_decision("sample")
+    assert result["mode"] == "sample"
+    assert "reason" in result
+
+def test_match_mode_decision_default():
+    result = m.match_mode_decision("unknown_xyz")
+    assert result["mode"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_provenance_decision():
+    assert m.provenance_decision(True)["tracked"] is True
+
+def test_provenance_decision_off():
+    assert m.provenance_decision(False)["tracked"] is False
+
+def test_browser_config_decision():
+    assert m.browser_config_decision(True)["configured"] is True
+
+def test_browser_config_decision_off():
+    assert m.browser_config_decision(False)["configured"] is False

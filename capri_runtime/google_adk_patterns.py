@@ -57,6 +57,9 @@ __all__ = [
     "sequential_flow_decision",
     "loop_flow_decision",
     "model_cache_decision",
+    "tool_declaration_decision",
+    "retry_budget_decision",
+    "agent_state_decision",
 ]
 
 AREA_AGENTS = "agents"
@@ -630,6 +633,65 @@ Mirrors Google ADK's LlmAgent: constructed model clients are cached in
                 "reason": "LlmAgent caches constructed model clients in _ModelCache"}
     return {"cached": False,
             "reason": "model clients are not cached; each call rebuilds them"}
+
+
+def tool_declaration_decision(declared: bool) -> Dict[str, object]:
+    """Decide the tool_declaration_decision decision.
+
+Mirrors Google ADK's tools: a BaseTool (or FunctionTool) declares its
+schema for the model.
+
+    Args:
+        declared: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if declared:
+        return {"declared": True,
+                "reason": "BaseTool/FunctionTool declares its schema for the model"}
+    return {"declared": False,
+            "reason": "tool schema not declared; model sees no tool signature"}
+
+
+
+def retry_budget_decision(bounded: bool) -> Dict[str, object]:
+    """Decide the retry_budget_decision decision.
+
+Mirrors Google ADK's RetryConfig: a retry budget bounds retries on
+transient failures.
+
+    Args:
+        bounded: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if bounded:
+        return {"bounded": True,
+                "reason": "RetryConfig bounds retries on transient failures"}
+    return {"bounded": False,
+            "reason": "retries unbounded; no RetryConfig budget set"}
+
+
+
+def agent_state_decision(typed: bool) -> Dict[str, object]:
+    """Decide the agent_state_decision decision.
+
+Mirrors Google ADK's BaseAgent: each agent carries a typed
+``BaseAgentState``.
+
+    Args:
+        typed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if typed:
+        return {"typed": True,
+                "reason": "agent carries a typed BaseAgentState"}
+    return {"typed": False,
+            "reason": "agent state is untyped; no BaseAgentState"}
 
 
 # --- review -------------------------------------------------------------

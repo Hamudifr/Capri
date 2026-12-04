@@ -244,3 +244,28 @@ def test_capability_policy_decision_default():
     result = m.capability_policy_decision("unknown_xyz")
     assert result["policy"] == "unknown_xyz"
     assert "reason" in result
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_capability_discovery_decision():
+    assert m.capability_discovery_decision(True)["discovered"] is True
+
+def test_capability_discovery_decision_off():
+    assert m.capability_discovery_decision(False)["discovered"] is False
+
+def test_mcp_server_decision():
+    result = m.mcp_server_decision("sample")
+    assert result["kind"] == "sample"
+    assert "reason" in result
+
+def test_mcp_server_decision_default():
+    result = m.mcp_server_decision("unknown_xyz")
+    assert result["kind"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_audio_vad_decision():
+    assert m.audio_vad_decision(True)["configured"] is True
+
+def test_audio_vad_decision_off():
+    assert m.audio_vad_decision(False)["configured"] is False

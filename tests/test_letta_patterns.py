@@ -404,3 +404,24 @@ def test_init_flow_decision_default():
     result = m.init_flow_decision("unknown_xyz")
     assert result["flow"] == "unknown_xyz"
     assert "reason" in result
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_core_memory_shrink_decision():
+    assert m.core_memory_shrink_decision(True)["shrunk"] is True
+
+def test_core_memory_shrink_decision_off():
+    assert m.core_memory_shrink_decision(False)["shrunk"] is False
+
+def test_deferred_index_decision():
+    assert m.deferred_index_decision(True)["indexed"] is True
+
+def test_deferred_index_decision_off():
+    assert m.deferred_index_decision(False)["indexed"] is False
+
+def test_shared_repo_decision():
+    assert m.shared_repo_decision(True)["managed"] is True
+
+def test_shared_repo_decision_off():
+    assert m.shared_repo_decision(False)["managed"] is False

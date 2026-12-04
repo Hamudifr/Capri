@@ -47,6 +47,9 @@ __all__ = [
     "topic_dimension_decision",
     "prompt_cache_decision",
     "gateway_key_decision",
+    "feedback_collection_decision",
+    "metric_dashboard_decision",
+    "api_workflow_decision",
 ]
 
 AREA_TRACING = "tracing"
@@ -570,6 +573,65 @@ gateway keys.
                 "reason": "AI Gateway issues per-user or service-account keys"}
     return {"keyed": False,
             "reason": "AI Gateway not used; provider credentials used directly"}
+
+
+def feedback_collection_decision(collected: bool) -> Dict[str, object]:
+    """Decide the feedback_collection_decision decision.
+
+Mirrors Langfuse's evaluations: user feedback collection is a
+supported evaluation signal.
+
+    Args:
+        collected: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if collected:
+        return {"collected": True,
+                "reason": "user feedback collection is a supported evaluation signal"}
+    return {"collected": False,
+            "reason": "user feedback not collected; no feedback signal"}
+
+
+
+def metric_dashboard_decision(tracked: bool) -> Dict[str, object]:
+    """Decide the metric_dashboard_decision decision.
+
+Mirrors Langfuse's metrics: latency, cost and quality are tracked on
+custom dashboards.
+
+    Args:
+        tracked: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if tracked:
+        return {"tracked": True,
+                "reason": "latency, cost and quality tracked on custom dashboards"}
+    return {"tracked": False,
+            "reason": "metrics not tracked on a dashboard"}
+
+
+
+def api_workflow_decision(driven: bool) -> Dict[str, object]:
+    """Decide the api_workflow_decision decision.
+
+Mirrors Langfuse's comprehensive API: bespoke workflows use the
+OpenAPI spec, SDKs and CLI.
+
+    Args:
+        driven: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if driven:
+        return {"driven": True,
+                "reason": "bespoke workflow driven via the OpenAPI spec, SDKs and CLI"}
+    return {"driven": False,
+            "reason": "workflow uses the SDK directly, not the full API surface"}
 
 
 # --- review -------------------------------------------------------------

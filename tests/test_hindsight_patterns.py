@@ -270,3 +270,24 @@ def test_client_bootstrap_decision():
 
 def test_client_bootstrap_decision_off():
     assert m.client_bootstrap_decision(False)["remote"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_bank_disposition_decision():
+    assert m.bank_disposition_decision(True)["disposed"] is True
+
+def test_bank_disposition_decision_off():
+    assert m.bank_disposition_decision(False)["disposed"] is False
+
+def test_mental_model_refresh_decision():
+    assert m.mental_model_refresh_decision(True)["refreshed"] is True
+
+def test_mental_model_refresh_decision_off():
+    assert m.mental_model_refresh_decision(False)["refreshed"] is False
+
+def test_memory_list_decision():
+    assert m.memory_list_decision(True)["listed"] is True
+
+def test_memory_list_decision_off():
+    assert m.memory_list_decision(False)["listed"] is False

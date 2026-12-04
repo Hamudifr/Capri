@@ -226,3 +226,24 @@ def test_progressive_budget_decision_default():
     result = m.progressive_budget_decision("unknown_xyz")
     assert result["budget"] == "unknown_xyz"
     assert "reason" in result
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_skill_adoption_decision():
+    assert m.skill_adoption_decision(True)["adopted"] is True
+
+def test_skill_adoption_decision_off():
+    assert m.skill_adoption_decision(False)["adopted"] is False
+
+def test_open_contribution_decision():
+    assert m.open_contribution_decision(True)["open"] is True
+
+def test_open_contribution_decision_off():
+    assert m.open_contribution_decision(False)["open"] is False
+
+def test_client_showcase_decision():
+    assert m.client_showcase_decision(True)["showcased"] is True
+
+def test_client_showcase_decision_off():
+    assert m.client_showcase_decision(False)["showcased"] is False

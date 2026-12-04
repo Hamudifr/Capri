@@ -210,3 +210,24 @@ def test_content_type_decision_default():
     result = m.content_type_decision("unknown_xyz")
     assert result["content_type"] == "unknown_xyz"
     assert "reason" in result
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_react_native_category_decision():
+    assert m.react_native_category_decision(True)["grouped"] is True
+
+def test_react_native_category_decision_off():
+    assert m.react_native_category_decision(False)["grouped"] is False
+
+def test_web_design_category_decision():
+    assert m.web_design_category_decision(True)["covered"] is True
+
+def test_web_design_category_decision_off():
+    assert m.web_design_category_decision(False)["covered"] is False
+
+def test_writing_handbook_decision():
+    assert m.writing_handbook_decision(True)["audited"] is True
+
+def test_writing_handbook_decision_off():
+    assert m.writing_handbook_decision(False)["audited"] is False

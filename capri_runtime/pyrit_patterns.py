@@ -49,6 +49,9 @@ __all__ = [
     "lazy_export_decision",
     "round_robin_decision",
     "capability_policy_decision",
+    "capability_discovery_decision",
+    "mcp_server_decision",
+    "audio_vad_decision",
 ]
 
 AREA_CONVERTERS = "converters"
@@ -575,6 +578,67 @@ handled by a configured policy.
     key = policy.strip().lower()
     return {"policy": key,
             "reason": choices.get(key, "unrecognised capability policy; default handling")}
+
+
+def capability_discovery_decision(discovered: bool) -> Dict[str, object]:
+    """Decide the capability_discovery_decision decision.
+
+Mirrors PyRIT's targets: target capabilities are discovered
+asynchronously.
+
+    Args:
+        discovered: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if discovered:
+        return {"discovered": True,
+                "reason": "discover_target_capabilities_async discovers target capabilities"}
+    return {"discovered": False,
+            "reason": "target capabilities not discovered; defaults assumed"}
+
+
+
+def mcp_server_decision(kind: str) -> Dict[str, object]:
+    """Decide the mcp_server_decision decision.
+
+Mirrors PyRIT's MCP tool provider: MCP servers are configured as
+stdio or streamable-HTTP.
+
+    Args:
+        kind: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "stdio": "MCPStdioServerConfig configures a stdio MCP server",
+        "http": "MCPStreamableHTTPServerConfig configures a streamable-HTTP MCP server",
+    }
+    key = kind.strip().lower()
+    return {"kind": key,
+            "reason": choices.get(key, "unrecognised MCP server kind; no config matched")}
+
+
+
+def audio_vad_decision(configured: bool) -> Dict[str, object]:
+    """Decide the audio_vad_decision decision.
+
+Mirrors PyRIT's realtime audio: a ServerVadConfig configures
+voice-activity detection.
+
+    Args:
+        configured: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if configured:
+        return {"configured": True,
+                "reason": "ServerVadConfig configures voice-activity detection"}
+    return {"configured": False,
+            "reason": "no VAD config; realtime audio uses defaults"}
 
 
 # --- review -------------------------------------------------------------

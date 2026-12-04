@@ -50,6 +50,9 @@ __all__ = [
     "update_gate_decision",
     "json_output_decision",
     "parse_failure_decision",
+    "mcp_vs_cli_decision",
+    "browser_install_decision",
+    "mcp_config_decision",
 ]
 
 AREA_INTERFACE = "interface"
@@ -571,6 +574,66 @@ Mirrors Playwright's CLI: a parse failure is reported as an
                 "reason": "parse failure reported as isError in json mode"}
     return {"failed": False,
             "reason": "arguments parsed successfully"}
+
+
+def mcp_vs_cli_decision(interface: str) -> Dict[str, object]:
+    """Decide the mcp_vs_cli_decision decision.
+
+Mirrors Playwright's tooling: the MCP server and the CLI are two
+interfaces.
+
+    Args:
+        interface: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "mcp": "Playwright MCP server interface",
+        "cli": "Playwright CLI interface",
+    }
+    key = interface.strip().lower()
+    return {"interface": key,
+            "reason": choices.get(key, "unrecognised interface; CLI default")}
+
+
+
+def browser_install_decision(installed: bool) -> Dict[str, object]:
+    """Decide the browser_install_decision decision.
+
+Mirrors Playwright's CLI: the install-browser command installs the
+browser binaries.
+
+    Args:
+        installed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if installed:
+        return {"installed": True,
+                "reason": "install-browser command installs the browser binaries"}
+    return {"installed": False,
+            "reason": "browser not installed; install-browser not run"}
+
+
+
+def mcp_config_decision(configured: bool) -> Dict[str, object]:
+    """Decide the mcp_config_decision decision.
+
+Mirrors Playwright's MCP: it is configured for a target editor.
+
+    Args:
+        configured: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if configured:
+        return {"configured": True,
+                "reason": "Playwright MCP configured for the target editor"}
+    return {"configured": False,
+            "reason": "Playwright MCP not configured; manual setup needed"}
 
 
 # --- review -------------------------------------------------------------

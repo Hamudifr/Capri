@@ -51,6 +51,9 @@ __all__ = [
     "contains_comma_decision",
     "contains_case_decision",
     "contains_scope_decision",
+    "grader_lookup_decision",
+    "redteam_grader_set_decision",
+    "classifier_inverse_decision",
 ]
 
 AREA_TESTCASES = "testcases"
@@ -609,6 +612,65 @@ select how many matches are required.
     key = scope.strip().lower()
     return {"scope": key,
             "reason": choices.get(key, "unrecognised contains scope; single-match default")}
+
+
+def grader_lookup_decision(found: bool) -> Dict[str, object]:
+    """Decide the grader_lookup_decision decision.
+
+Mirrors Promptfoo's graders: a grader is looked up by id via
+``getGraderById``.
+
+    Args:
+        found: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if found:
+        return {"found": True,
+                "reason": "getGraderById resolves the grader by id"}
+    return {"found": False,
+            "reason": "no grader found for the id; lookup returns undefined"}
+
+
+
+def redteam_grader_set_decision(mapped: bool) -> Dict[str, object]:
+    """Decide the redteam_grader_set_decision decision.
+
+Mirrors Promptfoo's graders: the GRADERS map holds the redteam grader
+set.
+
+    Args:
+        mapped: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if mapped:
+        return {"mapped": True,
+                "reason": "GRADERS maps redteam assertion types to graders"}
+    return {"mapped": False,
+            "reason": "assertion type not in the GRADERS map"}
+
+
+
+def classifier_inverse_decision(inverted: bool) -> Dict[str, object]:
+    """Decide the classifier_inverse_decision decision.
+
+Mirrors Promptfoo's classifier: the ``inverse`` flag flips the
+classification pass.
+
+    Args:
+        inverted: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if inverted:
+        return {"inverted": True,
+                "reason": "handleClassifier inverts the classification pass"}
+    return {"inverted": False,
+            "reason": "classifier pass not inverted; result reported as-is"}
 
 
 # --- review -------------------------------------------------------------

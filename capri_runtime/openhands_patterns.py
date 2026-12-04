@@ -50,6 +50,9 @@ __all__ = [
     "backend_resolution_decision",
     "acp_provider_decision",
     "webhook_trigger_decision",
+    "plugin_spec_decision",
+    "hook_matcher_decision",
+    "runtime_metrics_decision",
 ]
 
 AREA_BACKEND = "backend"
@@ -663,6 +666,66 @@ created via the automation service.
                 "reason": "CustomWebhook automation created via the automation service"}
     return {"webhook": False,
             "reason": "automation uses a prompt, plugin or custom target, not a webhook"}
+
+
+
+def plugin_spec_decision(specified: bool) -> Dict[str, object]:
+    """Decide the plugin_spec_decision decision.
+
+Mirrors OpenHands' conversation types: a PluginSpec describes an
+installed plugin.
+
+    Args:
+        specified: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if specified:
+        return {"specified": True,
+                "reason": "PluginSpec describes an installed plugin"}
+    return {"specified": False,
+            "reason": "no plugin spec; plugin not described"}
+
+
+
+def hook_matcher_decision(matched: bool) -> Dict[str, object]:
+    """Decide the hook_matcher_decision decision.
+
+Mirrors OpenHands' conversation types: HookDefinition and
+HookMatcher wire hooks to events.
+
+    Args:
+        matched: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if matched:
+        return {"matched": True,
+                "reason": "HookDefinition/HookMatcher wire hooks to events"}
+    return {"matched": False,
+            "reason": "no hook matcher; hooks not wired to events"}
+
+
+
+def runtime_metrics_decision(snapshotted: bool) -> Dict[str, object]:
+    """Decide the runtime_metrics_decision decision.
+
+Mirrors OpenHands' conversation types: RuntimeMetrics snapshots
+runtime stats.
+
+    Args:
+        snapshotted: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if snapshotted:
+        return {"snapshotted": True,
+                "reason": "RuntimeMetrics snapshots runtime stats"}
+    return {"snapshotted": False,
+            "reason": "runtime metrics not snapshotted"}
 
 
 

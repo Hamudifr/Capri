@@ -53,6 +53,9 @@ __all__ = [
     "api_namespace_decision",
     "mental_model_update_decision",
     "client_bootstrap_decision",
+    "bank_disposition_decision",
+    "mental_model_refresh_decision",
+    "memory_list_decision",
 ]
 
 AREA_MEMORY_TYPES = "memory_types"
@@ -605,6 +608,63 @@ or use the embedded daemon.
                 "reason": "HindsightClient connects to the remote API"}
     return {"remote": False,
             "reason": "HindsightClient uses the embedded daemon"}
+
+
+def bank_disposition_decision(disposed: bool) -> Dict[str, object]:
+    """Decide the bank_disposition_decision decision.
+
+Mirrors Hindsight's BanksAPI: a bank's disposition (traits that shape
+retrieval) can be set.
+
+    Args:
+        disposed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if disposed:
+        return {"disposed": True,
+                "reason": "BanksAPI.set_disposition sets the bank disposition"}
+    return {"disposed": False,
+            "reason": "bank disposition not set; retrieval uses defaults"}
+
+
+
+def mental_model_refresh_decision(refreshed: bool) -> Dict[str, object]:
+    """Decide the mental_model_refresh_decision decision.
+
+Mirrors Hindsight's MentalModelsAPI: a mental model can be refreshed.
+
+    Args:
+        refreshed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if refreshed:
+        return {"refreshed": True,
+                "reason": "MentalModelsAPI.refresh refreshes a mental model"}
+    return {"refreshed": False,
+            "reason": "mental model not refreshed; stale content may persist"}
+
+
+
+def memory_list_decision(listed: bool) -> Dict[str, object]:
+    """Decide the memory_list_decision decision.
+
+Mirrors Hindsight's MemoriesAPI: memories are listed within a bank.
+
+    Args:
+        listed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if listed:
+        return {"listed": True,
+                "reason": "MemoriesAPI.list lists memories within a bank"}
+    return {"listed": False,
+            "reason": "memories not listed; retrieval by id only"}
 
 
 # --- review -------------------------------------------------------------

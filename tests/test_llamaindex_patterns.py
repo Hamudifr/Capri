@@ -223,3 +223,24 @@ def test_parse_split_decision():
 
 def test_parse_split_decision_off():
     assert m.parse_split_decision(False)["split"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_data_connector_decision():
+    assert m.data_connector_decision(True)["connected"] is True
+
+def test_data_connector_decision_off():
+    assert m.data_connector_decision(False)["connected"] is False
+
+def test_retrieval_interface_decision():
+    assert m.retrieval_interface_decision(True)["queried"] is True
+
+def test_retrieval_interface_decision_off():
+    assert m.retrieval_interface_decision(False)["queried"] is False
+
+def test_integration_count_decision():
+    assert m.integration_count_decision(True)["expanded"] is True
+
+def test_integration_count_decision_off():
+    assert m.integration_count_decision(False)["expanded"] is False

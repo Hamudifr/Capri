@@ -290,3 +290,24 @@ def test_model_cache_decision():
 
 def test_model_cache_decision_off():
     assert m.model_cache_decision(False)["cached"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_tool_declaration_decision():
+    assert m.tool_declaration_decision(True)["declared"] is True
+
+def test_tool_declaration_decision_off():
+    assert m.tool_declaration_decision(False)["declared"] is False
+
+def test_retry_budget_decision():
+    assert m.retry_budget_decision(True)["bounded"] is True
+
+def test_retry_budget_decision_off():
+    assert m.retry_budget_decision(False)["bounded"] is False
+
+def test_agent_state_decision():
+    assert m.agent_state_decision(True)["typed"] is True
+
+def test_agent_state_decision_off():
+    assert m.agent_state_decision(False)["typed"] is False

@@ -33,6 +33,9 @@ __all__ = [
     "skip_context_guard_decision",
     "risk_review_guard_decision",
     "stale_handoff_guard_decision",
+    "ac_priority_decision",
+    "revision_redisplay_decision",
+    "assumption_flag_decision",
 ]
 
 AREA_INSPECT = "context_inspection"
@@ -637,6 +640,66 @@ reconcile the current state and evidence.
                 "reason": "anti-stale-handoff guard enforced; handoffs reconcile current state"}
     return {"guarded": False,
             "reason": "anti-stale-handoff guard not enforced; handoffs may be stale"}
+
+
+
+def ac_priority_decision(prioritized: bool) -> Dict[str, object]:
+    """Decide the ac_priority_decision decision.
+
+Mirrors intent-driven-development's acceptance criteria: each AC
+carries a priority.
+
+    Args:
+        prioritized: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if prioritized:
+        return {"prioritized": True,
+                "reason": "each acceptance criterion carries a priority"}
+    return {"prioritized": False,
+            "reason": "acceptance criteria carry no priority"}
+
+
+
+def revision_redisplay_decision(redisplayed: bool) -> Dict[str, object]:
+    """Decide the revision_redisplay_decision decision.
+
+Mirrors intent-driven-development's revision handling: only the
+changed criteria are re-presented.
+
+    Args:
+        redisplayed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if redisplayed:
+        return {"redisplayed": True,
+                "reason": "only the changed criteria are re-presented on revision"}
+    return {"redisplayed": False,
+            "reason": "all criteria re-presented, not only the changed ones"}
+
+
+
+def assumption_flag_decision(flagged: bool) -> Dict[str, object]:
+    """Decide the assumption_flag_decision decision.
+
+Mirrors intent-driven-development: assumptions are recorded flagged
+for confirmation, not as discovered facts.
+
+    Args:
+        flagged: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if flagged:
+        return {"flagged": True,
+                "reason": "assumptions recorded flagged for confirmation"}
+    return {"flagged": False,
+            "reason": "assumptions recorded as discovered facts, not flagged"}
 
 
 

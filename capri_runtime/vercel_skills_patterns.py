@@ -49,6 +49,9 @@ __all__ = [
     "rule_category_decision",
     "audit_sequence_decision",
     "content_type_decision",
+    "react_native_category_decision",
+    "web_design_category_decision",
+    "writing_handbook_decision",
 ]
 
 AREA_DOMAINS = "domains"
@@ -549,6 +552,65 @@ how-to, reference or conceptual.
     key = ctype.strip().lower()
     return {"content_type": key,
             "reason": choices.get(key, "unrecognised content type; general prose review")}
+
+
+def react_native_category_decision(grouped: bool) -> Dict[str, object]:
+    """Decide the react_native_category_decision decision.
+
+Mirrors Vercel's react-native-guidelines: rules are grouped across
+performance, architecture and platform categories.
+
+    Args:
+        grouped: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if grouped:
+        return {"grouped": True,
+                "reason": "react-native rules grouped across performance, architecture and platform"}
+    return {"grouped": False,
+            "reason": "react-native rules not grouped by category"}
+
+
+
+def web_design_category_decision(covered: bool) -> Dict[str, object]:
+    """Decide the web_design_category_decision decision.
+
+Mirrors Vercel's web-design-guidelines: 100+ rules across
+accessibility, performance and UX categories.
+
+    Args:
+        covered: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if covered:
+        return {"covered": True,
+                "reason": "web-design rules cover accessibility, performance and UX"}
+    return {"covered": False,
+            "reason": "web-design rules not covering the core categories"}
+
+
+
+def writing_handbook_decision(audited: bool) -> Dict[str, object]:
+    """Decide the writing_handbook_decision decision.
+
+Mirrors Vercel's writing-guidelines: prose is audited against the
+writing handbook.
+
+    Args:
+        audited: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if audited:
+        return {"audited": True,
+                "reason": "prose audited against the writing handbook"}
+    return {"audited": False,
+            "reason": "prose not audited against the writing handbook"}
 
 
 # --- review -------------------------------------------------------------

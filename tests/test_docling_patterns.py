@@ -216,3 +216,24 @@ def test_native_pdf_decision():
 
 def test_native_pdf_decision_off():
     assert m.native_pdf_decision(False)["native"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_input_rejection_decision():
+    assert m.input_rejection_decision(True)["rejected"] is True
+
+def test_input_rejection_decision_off():
+    assert m.input_rejection_decision(False)["rejected"] is False
+
+def test_conversion_result_decision():
+    assert m.conversion_result_decision(True)["completed"] is True
+
+def test_conversion_result_decision_off():
+    assert m.conversion_result_decision(False)["completed"] is False
+
+def test_docling_version_decision():
+    assert m.docling_version_decision(True)["versioned"] is True
+
+def test_docling_version_decision_off():
+    assert m.docling_version_decision(False)["versioned"] is False

@@ -287,3 +287,24 @@ def test_stale_handoff_guard_decision():
 
 def test_stale_handoff_guard_decision_off():
     assert m.stale_handoff_guard_decision(False)["guarded"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_ac_priority_decision():
+    assert m.ac_priority_decision(True)["prioritized"] is True
+
+def test_ac_priority_decision_off():
+    assert m.ac_priority_decision(False)["prioritized"] is False
+
+def test_revision_redisplay_decision():
+    assert m.revision_redisplay_decision(True)["redisplayed"] is True
+
+def test_revision_redisplay_decision_off():
+    assert m.revision_redisplay_decision(False)["redisplayed"] is False
+
+def test_assumption_flag_decision():
+    assert m.assumption_flag_decision(True)["flagged"] is True
+
+def test_assumption_flag_decision_off():
+    assert m.assumption_flag_decision(False)["flagged"] is False

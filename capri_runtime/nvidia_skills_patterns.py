@@ -49,6 +49,9 @@ __all__ = [
     "catalog_sync_decision",
     "signature_check_decision",
     "skill_finder_decision",
+    "plugin_verification_decision",
+    "catalog_entry_decision",
+    "roadmap_decision",
 ]
 
 AREA_SIGNING = "signing"
@@ -583,6 +586,64 @@ right skill.
                 "reason": "Skill Finder searches the catalog and installs the right skill"}
     return {"finder": False,
             "reason": "skill installed by name, without the finder"}
+
+
+def plugin_verification_decision(verified: bool) -> Dict[str, object]:
+    """Decide the plugin_verification_decision decision.
+
+Mirrors NVIDIA's plugins: Verified Plugins carry the trust guarantees
+at the bundle level.
+
+    Args:
+        verified: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if verified:
+        return {"verified": True,
+                "reason": "Verified Plugins carry the trust guarantees at the bundle level"}
+    return {"verified": False,
+            "reason": "plugin not verified; no bundle-level guarantee"}
+
+
+
+def catalog_entry_decision(complete: bool) -> Dict[str, object]:
+    """Decide the catalog_entry_decision decision.
+
+Mirrors NVIDIA's catalog: each skill carries the required artifacts
+(SKILL.md, skill-card, signature, evals).
+
+    Args:
+        complete: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if complete:
+        return {"complete": True,
+                "reason": "skill carries the required catalog artifacts"}
+    return {"complete": False,
+            "reason": "skill missing required catalog artifacts"}
+
+
+
+def roadmap_decision(planned: bool) -> Dict[str, object]:
+    """Decide the roadmap_decision decision.
+
+Mirrors NVIDIA's roadmap: the catalog tracks planned capabilities.
+
+    Args:
+        planned: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if planned:
+        return {"planned": True,
+                "reason": "the catalog roadmap tracks planned capabilities"}
+    return {"planned": False,
+            "reason": "no roadmap; capabilities ship without a plan"}
 
 
 # --- review -------------------------------------------------------------

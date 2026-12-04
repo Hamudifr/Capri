@@ -46,6 +46,9 @@ __all__ = [
     "format_option_decision",
     "embedded_picture_decision",
     "native_pdf_decision",
+    "input_rejection_decision",
+    "conversion_result_decision",
+    "docling_version_decision",
 ]
 
 AREA_FORMATS = "formats"
@@ -553,6 +556,65 @@ backend.
                 "reason": "NativePdfFormatOption uses the platform PDF backend"}
     return {"native": False,
             "reason": "the standard PDF backend is used, not the native one"}
+
+
+def input_rejection_decision(rejected: bool) -> Dict[str, object]:
+    """Decide the input_rejection_decision decision.
+
+Mirrors Docling's document model: an InputDocument can be rejected
+with a cause.
+
+    Args:
+        rejected: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if rejected:
+        return {"rejected": True,
+                "reason": "get_input_rejection_cause rejects the input document"}
+    return {"rejected": False,
+            "reason": "input document accepted; not rejected"}
+
+
+
+def conversion_result_decision(completed: bool) -> Dict[str, object]:
+    """Decide the conversion_result_decision decision.
+
+Mirrors Docling's document model: a ConversionResult carries the
+converted output and assets.
+
+    Args:
+        completed: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if completed:
+        return {"completed": True,
+                "reason": "ConversionResult carries the converted output and assets"}
+    return {"completed": False,
+            "reason": "conversion not completed; no ConversionResult"}
+
+
+
+def docling_version_decision(versioned: bool) -> Dict[str, object]:
+    """Decide the docling_version_decision decision.
+
+Mirrors Docling's document model: the DoclingVersion records the
+version.
+
+    Args:
+        versioned: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if versioned:
+        return {"versioned": True,
+                "reason": "DoclingVersion records the docling version"}
+    return {"versioned": False,
+            "reason": "no DoclingVersion recorded"}
 
 
 # --- review -------------------------------------------------------------

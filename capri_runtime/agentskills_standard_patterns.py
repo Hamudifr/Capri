@@ -54,6 +54,9 @@ __all__ = [
     "client_support_decision",
     "spec_conformance_decision",
     "progressive_budget_decision",
+    "skill_adoption_decision",
+    "open_contribution_decision",
+    "client_showcase_decision",
 ]
 
 AREA_METADATA = "metadata"
@@ -601,6 +604,65 @@ three stages loads a different amount of context.
     key = budget.strip().lower()
     return {"budget": key,
             "reason": choices.get(key, "unrecognised disclosure stage; discovery default")}
+
+
+def skill_adoption_decision(adopted: bool) -> Dict[str, object]:
+    """Decide the skill_adoption_decision decision.
+
+Mirrors the Agent Skills standard: the format is adopted by a growing
+ecosystem of agent products.
+
+    Args:
+        adopted: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if adopted:
+        return {"adopted": True,
+                "reason": "skill format adopted by a growing ecosystem of agent products"}
+    return {"adopted": False,
+            "reason": "skill format not broadly adopted"}
+
+
+
+def open_contribution_decision(open: bool) -> Dict[str, object]:
+    """Decide the open_contribution_decision decision.
+
+Mirrors the Agent Skills standard: the standard is open to
+contributions.
+
+    Args:
+        open: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if open:
+        return {"open": True,
+                "reason": "the standard is open to contributions"}
+    return {"open": False,
+            "reason": "contributions not open; closed standard"}
+
+
+
+def client_showcase_decision(showcased: bool) -> Dict[str, object]:
+    """Decide the client_showcase_decision decision.
+
+Mirrors the Agent Skills standard: a client showcase lists supporting
+tools.
+
+    Args:
+        showcased: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if showcased:
+        return {"showcased": True,
+                "reason": "client showcase lists supporting agent tools"}
+    return {"showcased": False,
+            "reason": "no client showcase; support unlisted"}
 
 
 # --- review -------------------------------------------------------------

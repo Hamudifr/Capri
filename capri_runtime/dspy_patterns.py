@@ -53,6 +53,9 @@ __all__ = [
     "field_kind_decision",
     "metric_function_decision",
     "type_compat_decision",
+    "signature_ensure_decision",
+    "signature_build_decision",
+    "prefix_inference_decision",
 ]
 
 AREA_SIGNATURE = "signature"
@@ -791,6 +794,66 @@ annotated type.
                 "reason": "_check_type validates the value against the annotated type"}
     return {"compatible": False,
             "reason": "value incompatible with the annotated type"}
+
+
+
+def signature_ensure_decision(ensured: bool) -> Dict[str, object]:
+    """Decide the signature_ensure_decision decision.
+
+Mirrors DSPy's signatures: ``ensure_signature`` validates a signature
+or builds one from a string.
+
+    Args:
+        ensured: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if ensured:
+        return {"ensured": True,
+                "reason": "ensure_signature validates or builds the signature"}
+    return {"ensured": False,
+            "reason": "signature not ensured; may be invalid"}
+
+
+
+def signature_build_decision(built: bool) -> Dict[str, object]:
+    """Decide the signature_build_decision decision.
+
+Mirrors DSPy's signatures: ``make_signature`` builds a Signature from
+fields.
+
+    Args:
+        built: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if built:
+        return {"built": True,
+                "reason": "make_signature builds a Signature from fields"}
+    return {"built": False,
+            "reason": "signature not built from fields"}
+
+
+
+def prefix_inference_decision(inferred: bool) -> Dict[str, object]:
+    """Decide the prefix_inference_decision decision.
+
+Mirrors DSPy's signatures: ``infer_prefix`` infers a field's prompt
+prefix.
+
+    Args:
+        inferred: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if inferred:
+        return {"inferred": True,
+                "reason": "infer_prefix infers the field prompt prefix"}
+    return {"inferred": False,
+            "reason": "prefix not inferred; explicit prefix required"}
 
 
 

@@ -48,6 +48,9 @@ __all__ = [
     "state_channel_decision",
     "state_coercion_decision",
     "node_input_decision",
+    "state_graph_decision",
+    "compiled_graph_decision",
+    "control_branch_decision",
 ]
 
 AREA_STATE = "state"
@@ -724,6 +727,65 @@ store inputs depending on their capabilities.
     key = input_kind.strip().lower()
     return {"input_kind": key,
             "reason": choices.get(key, "unrecognised node input kind; plain node default")}
+
+
+
+def state_graph_decision(declared: bool) -> Dict[str, object]:
+    """Decide the state_graph_decision decision.
+
+Mirrors LangGraph's state schema: a StateGraph declares the graph.
+
+    Args:
+        declared: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if declared:
+        return {"declared": True,
+                "reason": "StateGraph declares the graph"}
+    return {"declared": False,
+            "reason": "no StateGraph; graph not declared"}
+
+
+
+def compiled_graph_decision(compiled: bool) -> Dict[str, object]:
+    """Decide the compiled_graph_decision decision.
+
+Mirrors LangGraph's state schema: a StateGraph compiles to a
+CompiledStateGraph.
+
+    Args:
+        compiled: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if compiled:
+        return {"compiled": True,
+                "reason": "StateGraph compiles to a CompiledStateGraph"}
+    return {"compiled": False,
+            "reason": "graph not compiled; remains a StateGraph"}
+
+
+
+def control_branch_decision(branched: bool) -> Dict[str, object]:
+    """Decide the control_branch_decision decision.
+
+Mirrors LangGraph's state schema: ``_control_branch`` computes the
+control flow branch.
+
+    Args:
+        branched: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if branched:
+        return {"branched": True,
+                "reason": "_control_branch computes the control flow branch"}
+    return {"branched": False,
+            "reason": "no control branch; static flow"}
 
 
 

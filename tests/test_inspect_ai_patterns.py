@@ -412,3 +412,24 @@ def test_standard_scorer_decision_default():
     result = m.standard_scorer_decision("unknown_xyz")
     assert result["scorer"] == "unknown_xyz"
     assert "reason" in result
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_log_redaction_decision():
+    assert m.log_redaction_decision(True)["redacted"] is True
+
+def test_log_redaction_decision_off():
+    assert m.log_redaction_decision(False)["redacted"] is False
+
+def test_deferred_scoring_decision():
+    assert m.deferred_scoring_decision(True)["deferred"] is True
+
+def test_deferred_scoring_decision_off():
+    assert m.deferred_scoring_decision(False)["deferred"] is False
+
+def test_log_format_decision():
+    assert m.log_format_decision(True)["formatted"] is True
+
+def test_log_format_decision_off():
+    assert m.log_format_decision(False)["formatted"] is False

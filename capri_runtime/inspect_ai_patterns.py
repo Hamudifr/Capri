@@ -51,6 +51,9 @@ __all__ = [
     "scoring_outcome_decision",
     "metric_reducer_decision",
     "standard_scorer_decision",
+    "log_redaction_decision",
+    "deferred_scoring_decision",
+    "log_format_decision",
 ]
 
 AREA_TASK = "task"
@@ -755,6 +758,64 @@ match are provided.
     key = scorer.strip().lower()
     return {"scorer": key,
             "reason": choices.get(key, "unrecognised standard scorer; custom scorer used")}
+
+
+
+def log_redaction_decision(redacted: bool) -> Dict[str, object]:
+    """Decide the log_redaction_decision decision.
+
+Mirrors Inspect AI's eval logs: credentials are redacted from logs.
+
+    Args:
+        redacted: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if redacted:
+        return {"redacted": True,
+                "reason": "credentials redacted from eval logs"}
+    return {"redacted": False,
+            "reason": "credentials not redacted; logs may leak secrets"}
+
+
+
+def deferred_scoring_decision(deferred: bool) -> Dict[str, object]:
+    """Decide the deferred_scoring_decision decision.
+
+Mirrors Inspect AI's scoring workflow: scoring can be deferred and
+run later with the score command.
+
+    Args:
+        deferred: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if deferred:
+        return {"deferred": True,
+                "reason": "scoring deferred and run later with the score command"}
+    return {"deferred": False,
+            "reason": "scoring runs inline; not deferred"}
+
+
+
+def log_format_decision(formatted: bool) -> Dict[str, object]:
+    """Decide the log_format_decision decision.
+
+Mirrors Inspect AI's eval logs: the log format is selectable.
+
+    Args:
+        formatted: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if formatted:
+        return {"formatted": True,
+                "reason": "log written in the selected format option"}
+    return {"formatted": False,
+            "reason": "log format not selected; default format"}
 
 
 

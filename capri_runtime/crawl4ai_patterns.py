@@ -47,6 +47,9 @@ __all__ = [
     "crawler_strategy_decision",
     "download_path_decision",
     "crawl_error_decision",
+    "match_mode_decision",
+    "provenance_decision",
+    "browser_config_decision",
 ]
 
 AREA_OUTPUT = "output"
@@ -551,6 +554,66 @@ HTTP errors.
     key = error_kind.strip().lower()
     return {"error_kind": key,
             "reason": choices.get(key, "unrecognised crawl error; generic HTTPCrawlerError")}
+
+
+def match_mode_decision(mode: str) -> Dict[str, object]:
+    """Decide the match_mode_decision decision.
+
+Mirrors Crawl4AI's configs: MatchMode selects how extracted content
+is matched.
+
+    Args:
+        mode: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    choices = {
+        "all": "MatchMode.ALL requires all selectors to match",
+        "any": "MatchMode.ANY requires any selector to match",
+    }
+    key = mode.strip().lower()
+    return {"mode": key,
+            "reason": choices.get(key, "unrecognised match mode; ALL default")}
+
+
+
+def provenance_decision(tracked: bool) -> Dict[str, object]:
+    """Decide the provenance_decision decision.
+
+Mirrors Crawl4AI's configs: Provenance tracks the source of a
+config value.
+
+    Args:
+        tracked: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if tracked:
+        return {"tracked": True,
+                "reason": "Provenance tracks the source of a config value"}
+    return {"tracked": False,
+            "reason": "config provenance not tracked"}
+
+
+
+def browser_config_decision(configured: bool) -> Dict[str, object]:
+    """Decide the browser_config_decision decision.
+
+Mirrors Crawl4AI's configs: BrowserConfig configures the browser.
+
+    Args:
+        configured: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if configured:
+        return {"configured": True,
+                "reason": "BrowserConfig configures the browser"}
+    return {"configured": False,
+            "reason": "browser not configured; defaults used"}
 
 
 # --- review -------------------------------------------------------------

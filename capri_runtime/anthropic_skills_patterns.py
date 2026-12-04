@@ -51,6 +51,9 @@ __all__ = [
     "content_kind_decision",
     "strong_match_decision",
     "silence_decision",
+    "answer_first_decision",
+    "brief_suggestion_decision",
+    "resource_library_decision",
 ]
 
 AREA_KINDS = "kinds"
@@ -566,6 +569,65 @@ recommendation.
                 "reason": "silence is better than a weak recommendation"}
     return {"silent": False,
             "reason": "a grounded recommendation is made instead of silence"}
+
+
+def answer_first_decision(answered: bool) -> Dict[str, object]:
+    """Decide the answer_first_decision decision.
+
+Mirrors the Anthropic skill sample: the question is answered first,
+with any suggestion as a supplement.
+
+    Args:
+        answered: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if answered:
+        return {"answered": True,
+                "reason": "the question is answered first; suggestion is a supplement"}
+    return {"answered": False,
+            "reason": "suggestion leads; the direct answer is not given first"}
+
+
+
+def brief_suggestion_decision(brief: bool) -> Dict[str, object]:
+    """Decide the brief_suggestion_decision decision.
+
+Mirrors the Anthropic skill sample: the suggestion is kept brief and
+natural.
+
+    Args:
+        brief: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if brief:
+        return {"brief": True,
+                "reason": "the suggestion is kept brief and natural"}
+    return {"brief": False,
+            "reason": "the suggestion is verbose, not brief"}
+
+
+
+def resource_library_decision(grounded: bool) -> Dict[str, object]:
+    """Decide the resource_library_decision decision.
+
+Mirrors the Anthropic skill sample: only resources from the fetched
+catalog or resources library are shared.
+
+    Args:
+        grounded: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if grounded:
+        return {"grounded": True,
+                "reason": "only resources from the fetched catalog or library are shared"}
+    return {"grounded": False,
+            "reason": "a resource is shared outside the fetched catalog or library"}
 
 
 # --- review -------------------------------------------------------------

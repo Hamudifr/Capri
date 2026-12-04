@@ -344,3 +344,24 @@ def test_webhook_trigger_decision():
 
 def test_webhook_trigger_decision_off():
     assert m.webhook_trigger_decision(False)["webhook"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_plugin_spec_decision():
+    assert m.plugin_spec_decision(True)["specified"] is True
+
+def test_plugin_spec_decision_off():
+    assert m.plugin_spec_decision(False)["specified"] is False
+
+def test_hook_matcher_decision():
+    assert m.hook_matcher_decision(True)["matched"] is True
+
+def test_hook_matcher_decision_off():
+    assert m.hook_matcher_decision(False)["matched"] is False
+
+def test_runtime_metrics_decision():
+    assert m.runtime_metrics_decision(True)["snapshotted"] is True
+
+def test_runtime_metrics_decision_off():
+    assert m.runtime_metrics_decision(False)["snapshotted"] is False

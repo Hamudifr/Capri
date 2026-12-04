@@ -219,3 +219,24 @@ def test_marketplace_decision():
 
 def test_marketplace_decision_off():
     assert m.marketplace_decision(False)["marketplace"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_skill_collection_decision():
+    assert m.skill_collection_decision(True)["bundled"] is True
+
+def test_skill_collection_decision_off():
+    assert m.skill_collection_decision(False)["bundled"] is False
+
+def test_cursor_rules_decision():
+    assert m.cursor_rules_decision(True)["ruled"] is True
+
+def test_cursor_rules_decision_off():
+    assert m.cursor_rules_decision(False)["ruled"] is False
+
+def test_antigravity_decision():
+    assert m.antigravity_decision(True)["native"] is True
+
+def test_antigravity_decision_off():
+    assert m.antigravity_decision(False)["native"] is False

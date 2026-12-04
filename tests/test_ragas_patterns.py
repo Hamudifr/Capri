@@ -262,3 +262,28 @@ def test_metric_weight_decision():
 
 def test_metric_weight_decision_off():
     assert m.metric_weight_decision(False)["weighted"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_metric_family_decision():
+    result = m.metric_family_decision("sample")
+    assert result["family"] == "sample"
+    assert "reason" in result
+
+def test_metric_family_decision_default():
+    result = m.metric_family_decision("unknown_xyz")
+    assert result["family"] == "unknown_xyz"
+    assert "reason" in result
+
+def test_metric_ensember_decision():
+    assert m.metric_ensember_decision(True)["combined"] is True
+
+def test_metric_ensember_decision_off():
+    assert m.metric_ensember_decision(False)["combined"] is False
+
+def test_metric_mode_decision():
+    assert m.metric_mode_decision(True)["described"] is True
+
+def test_metric_mode_decision_off():
+    assert m.metric_mode_decision(False)["described"] is False

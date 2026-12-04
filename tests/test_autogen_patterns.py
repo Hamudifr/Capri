@@ -398,3 +398,24 @@ def test_handoff_tool_config_decision():
 
 def test_handoff_tool_config_decision_off():
     assert m.handoff_tool_config_decision(False)["tool"] is False
+
+
+# --- Anvil standard round 6 (S803) -------------------
+
+def test_swarm_config_decision():
+    assert m.swarm_config_decision(True)["configured"] is True
+
+def test_swarm_config_decision_off():
+    assert m.swarm_config_decision(False)["configured"] is False
+
+def test_digraph_edge_decision():
+    assert m.digraph_edge_decision(True)["directed"] is True
+
+def test_digraph_edge_decision_off():
+    assert m.digraph_edge_decision(False)["directed"] is False
+
+def test_graph_flow_decision():
+    assert m.graph_flow_decision(True)["driven"] is True
+
+def test_graph_flow_decision_off():
+    assert m.graph_flow_decision(False)["driven"] is False

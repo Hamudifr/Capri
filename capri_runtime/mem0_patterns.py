@@ -55,6 +55,9 @@ __all__ = [
     "entity_source_decision",
     "entity_span_decision",
     "entity_batch_decision",
+    "search_param_decision",
+    "entity_collection_decision",
+    "memory_async_decision",
 ]
 
 AREA_OPERATIONS = "operations"
@@ -619,6 +622,64 @@ size batches.
                 "reason": "extract_entities_batch processes many texts in fixed-size batches"}
     return {"batched": False,
             "reason": "entities extracted one document at a time"}
+
+
+def search_param_decision(bounded: bool) -> Dict[str, object]:
+    """Decide the search_param_decision decision.
+
+Mirrors Mem0's search validation: threshold and top_k bound the
+retrieval.
+
+    Args:
+        bounded: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if bounded:
+        return {"bounded": True,
+                "reason": "_validate_search_params bounds retrieval by threshold and top_k"}
+    return {"bounded": False,
+            "reason": "search params not validated; retrieval unbounded"}
+
+
+
+def entity_collection_decision(derived: bool) -> Dict[str, object]:
+    """Decide the entity_collection_decision decision.
+
+Mirrors Mem0's main: an entity collection name is derived from the
+provider and collection.
+
+    Args:
+        derived: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if derived:
+        return {"derived": True,
+                "reason": "_entity_collection_name derives the collection from provider and name"}
+    return {"derived": False,
+            "reason": "entity collection not derived; default collection used"}
+
+
+
+def memory_async_decision(async_mode: bool) -> Dict[str, object]:
+    """Decide the memory_async_decision decision.
+
+Mirrors Mem0's main: the Memory class is sync, AsyncMemory is async.
+
+    Args:
+        async_mode: the input value.
+
+    Returns:
+        A dict: ``{"key", "reason"}``.
+    """
+    if async_mode:
+        return {"async_mode": True,
+                "reason": "AsyncMemory provides the async memory interface"}
+    return {"async_mode": False,
+            "reason": "Memory provides the sync memory interface"}
 
 
 # --- review -------------------------------------------------------------
