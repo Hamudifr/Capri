@@ -1279,6 +1279,14 @@ def default_registry() -> CapabilityRegistry:
          "semantic_kernel_patterns core: Microsoft Semantic Kernel agent-orchestration discipline — plugin composition (native, prompt, OpenAPI, MCP), planners, vector memory, orchestration processes (auto, function-calling, handoff), multi-agent collaboration, model-agnostic connectors, and reliability filters. classifies a concern into a kernel area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
         ("CrewAI", "crewai_patterns", "Orchestration", "—",
          "crewai_patterns core: CrewAI multi-agent orchestration discipline — autonomous agents (role, goal, tools), tasks with expected outcomes, crews with sequential/hierarchical/consensual processes, event-driven flows, versioned artifacts, short/long/entity memory, and validated tool binding. classifies a concern into a CrewAI area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
+        ("LangChain", "langchain_patterns", "Orchestration", "—",
+         "langchain_patterns core: LangChain LLM-application discipline — chains (sequential/map-reduce), agents (conversational/plan-execute), tools with schemas, conversation/long-term memory, retrievers with rerank, prompt templates, vectorstores/embeddings. classifies a concern into a LangChain area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
+        ("Prefect", "prefect_patterns", "Orchestration", "—",
+         "prefect_patterns core: Prefect workflow-orchestration discipline — thin flows, idempotent tasks with results, typed assets for lineage, versioned deployments, event-driven automations, cache policies, and concurrency limits. classifies a concern into a Prefect area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
+        ("Pulumi", "pulumi_patterns", "Infrastructure", "—",
+         "pulumi_patterns core: Pulumi infrastructure-as-code discipline — declarative programs, per-environment stacks, reusable components with schemas, managed resources, provider scoping, state/drift management, and the Automation API. classifies a concern into a Pulumi area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
+        ("Aider", "aider_patterns", "Engineering", "—",
+         "aider_patterns core: Aider AI-coding-assistant discipline — the repo map (tags/outline), edit formats (whole/edit/diff), watch mode with gitignore, slash-commands, browser chat, diff review, and linting. classifies a concern into an Aider area, selects the recommended technique, detects anti-patterns, renders a review.", "workspace-verified"),
     ]
     for name, module, domain, implements, description, maturity in entries:
         reg.register(Capability(
