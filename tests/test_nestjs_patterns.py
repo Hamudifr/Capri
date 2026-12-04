@@ -196,3 +196,75 @@ class TestFormatReview:
         review = NestReview(area=AREA_STRUCTURE, anti_patterns=(), idiom="feature modules")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_nestjs_project_structure_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_project_structure_decision(True)["feature_scoped"] is True
+    assert m.nestjs_project_structure_decision(False)["feature_scoped"] is False
+
+
+def test_nestjs_bootstrap_validation_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_bootstrap_validation_decision(True)["global_wire"] is True
+    assert m.nestjs_bootstrap_validation_decision(False)["global_wire"] is False
+
+
+def test_nestjs_mcp_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_mcp_decision(True)["logic_in_service"] is True
+    assert m.nestjs_mcp_decision(False)["logic_in_service"] is False
+
+
+def test_nestjs_dto_validation_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_dto_validation_decision(True)["validated"] is True
+    assert m.nestjs_dto_validation_decision(False)["validated"] is False
+
+
+def test_nestjs_auth_guards_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_auth_guards_decision(True)["module_local"] is True
+    assert m.nestjs_auth_guards_decision(False)["module_local"] is False
+
+
+def test_nestjs_exception_filters_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_exception_filters_decision(True)["consistent"] is True
+    assert m.nestjs_exception_filters_decision(False)["consistent"] is False
+
+
+def test_nestjs_config_environment_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_config_environment_decision(True)["typed_boot"] is True
+    assert m.nestjs_config_environment_decision(False)["typed_boot"] is False
+
+
+def test_nestjs_persistence_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_persistence_decision(True)["domain_providers"] is True
+    assert m.nestjs_persistence_decision(False)["domain_providers"] is False
+
+
+def test_nestjs_testing_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_testing_decision(True)["mocked"] is True
+    assert m.nestjs_testing_decision(False)["mocked"] is False
+
+
+def test_nestjs_production_defaults_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_production_defaults_decision(True)["secured"] is True
+    assert m.nestjs_production_defaults_decision(False)["secured"] is False
+
+
+def test_nestjs_anti_logic_in_controller_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_anti_logic_in_controller_decision(True)["clean"] is True
+    assert m.nestjs_anti_logic_in_controller_decision(False)["clean"] is False
+
+
+def test_nestjs_anti_public_api_decision():
+    import capri_runtime.nestjs_patterns as m
+    assert m.nestjs_anti_public_api_decision(True)["clean"] is True
+    assert m.nestjs_anti_public_api_decision(False)["clean"] is False

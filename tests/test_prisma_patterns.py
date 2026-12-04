@@ -167,3 +167,75 @@ class TestFormatReview:
         review = PrismaReview(area=AREA_SCHEMA, anti_patterns=(), idiom="use cuid ids")
         text = format_review(review)
         assert "anti-patterns: none" in text
+
+
+def test_prisma_schema_design_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_schema_design_decision(True)["indexed"] is True
+    assert m.prisma_schema_design_decision(False)["indexed"] is False
+
+
+def test_prisma_query_optimization_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_query_optimization_decision(True)["n1_fixed"] is True
+    assert m.prisma_query_optimization_decision(False)["n1_fixed"] is False
+
+
+def test_prisma_transactions_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_transactions_decision(True)["appropriate"] is True
+    assert m.prisma_transactions_decision(False)["appropriate"] is False
+
+
+def test_prisma_pagination_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_pagination_decision(True)["cursor"] is True
+    assert m.prisma_pagination_decision(False)["cursor"] is False
+
+
+def test_prisma_error_handling_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_error_handling_decision(True)["translated"] is True
+    assert m.prisma_error_handling_decision(False)["translated"] is False
+
+
+def test_prisma_connection_pooling_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_connection_pooling_decision(True)["singleton"] is True
+    assert m.prisma_connection_pooling_decision(False)["singleton"] is False
+
+
+def test_prisma_migrations_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_migrations_decision(True)["deploy_flow"] is True
+    assert m.prisma_migrations_decision(False)["deploy_flow"] is False
+
+
+def test_prisma_bulk_operations_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_bulk_operations_decision(True)["safe"] is True
+    assert m.prisma_bulk_operations_decision(False)["safe"] is False
+
+
+def test_prisma_anti_delete_many_no_where_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_anti_delete_many_no_where_decision(True)["clean"] is True
+    assert m.prisma_anti_delete_many_no_where_decision(False)["clean"] is False
+
+
+def test_prisma_anti_soft_delete_leak_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_anti_soft_delete_leak_decision(True)["clean"] is True
+    assert m.prisma_anti_soft_delete_leak_decision(False)["clean"] is False
+
+
+def test_prisma_anti_updated_at_skipped_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_anti_updated_at_skipped_decision(True)["clean"] is True
+    assert m.prisma_anti_updated_at_skipped_decision(False)["clean"] is False
+
+
+def test_prisma_anti_breaking_single_decision():
+    import capri_runtime.prisma_patterns as m
+    assert m.prisma_anti_breaking_single_decision(True)["clean"] is True
+    assert m.prisma_anti_breaking_single_decision(False)["clean"] is False

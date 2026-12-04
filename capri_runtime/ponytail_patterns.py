@@ -38,7 +38,7 @@ __all__ = [
     "detect_anti_patterns_with_provenance",
     "walk_ladder", "level_behavior",
     "PonytailReview", "review_ponytail_code", "format_review",
-]
+"ponytail_scope_decision", ]
 
 AREA_SCOPE = "scope"
 AREA_LADDER = "decision_ladder"
@@ -282,6 +282,192 @@ def walk_ladder(*, needed: bool = True, in_codebase: bool = False,
 def level_behavior(level: str) -> str:
     """Return the behavior description for a level (lite/full/ultra)."""
     return LEVELS.get(level, LEVELS[DEFAULT_LEVEL])
+
+
+def ponytail_scope_decision(scoped: bool) -> Dict[str, object]:
+    """Decide the ponytail scope decision.
+
+    Mirrors the scope idiom: read the task and list every place the
+    change must reach before writing code.
+
+    Args:
+        scoped: whether every reach of the change is listed before coding.
+
+    Returns:
+        ``{"scoped": bool, "reason": str}``.
+    """
+    if scoped:
+        return {"scoped": True, "reason": "every place the change must reach listed before writing code"}
+    return {"scoped": False, "reason": "change scope not enumerated; list every reach before coding"}
+
+
+def ponytail_decision_ladder_decision(rung_taken: bool) -> Dict[str, object]:
+    """Decide the ponytail decision-ladder decision.
+
+    Mirrors the decision_ladder idiom: walk the decision ladder and take
+    the first rung that fully works.
+
+    Args:
+        rung_taken: whether the first fully-working rung was taken.
+
+    Returns:
+        ``{"rung_taken": bool, "reason": str}``.
+    """
+    if rung_taken:
+        return {"rung_taken": True, "reason": "first fully-working rung taken on the decision ladder"}
+    return {"rung_taken": False, "reason": "rung bypassed; take the first rung that fully works"}
+
+
+def ponytail_reuse_first_decision(reuse_checked: bool) -> Dict[str, object]:
+    """Decide the ponytail reuse-first decision.
+
+    Mirrors the reuse_first idiom: reuse the codebase, standard library,
+    platform, or installed dependency before writing new.
+
+    Args:
+        reuse_checked: whether reuse was checked before writing new code.
+
+    Returns:
+        ``{"reuse_checked": bool, "reason": str}``.
+    """
+    if reuse_checked:
+        return {"reuse_checked": True, "reason": "codebase, stdlib, platform, or dependency reused before new code"}
+    return {"reuse_checked": False, "reason": "new code written before checking reuse; reuse first"}
+
+
+def ponytail_minimal_diff_decision(minimal: bool) -> Dict[str, object]:
+    """Decide the ponytail minimal-diff decision.
+
+    Mirrors the minimal_diff idiom: strip unrequested abstraction and
+    boilerplate so deletion beats addition.
+
+    Args:
+        minimal: whether the diff strips unrequested abstraction.
+
+    Returns:
+        ``{"minimal": bool, "reason": str}``.
+    """
+    if minimal:
+        return {"minimal": True, "reason": "diff stripped of unrequested abstraction so deletion beats addition"}
+    return {"minimal": False, "reason": "diff carries unrequested abstraction; strip it for a minimal diff"}
+
+
+def ponytail_correctness_decision(root_caused: bool) -> Dict[str, object]:
+    """Decide the ponytail correctness-discipline decision.
+
+    Mirrors the correctness_discipline idiom: fix the root cause once,
+    handle edge cases, and leave a small test for non-trivial logic.
+
+    Args:
+        root_caused: whether the root cause is fixed once with a test.
+
+    Returns:
+        ``{"root_caused": bool, "reason": str}``.
+    """
+    if root_caused:
+        return {"root_caused": True, "reason": "root cause fixed once, edge cases handled, a test left for logic"}
+    return {"root_caused": False, "reason": "symptom patched; fix the root cause once and leave a test"}
+
+
+def ponytail_never_cut_decision(kept: bool) -> Dict[str, object]:
+    """Decide the ponytail never-cut decision.
+
+    Mirrors the never_cut idiom: never cut trust-boundary validation,
+    error handling, security, or accessibility.
+
+    Args:
+        kept: whether trust-boundary/security/accessibility are kept.
+
+    Returns:
+        ``{"kept": bool, "reason": str}``.
+    """
+    if kept:
+        return {"kept": True, "reason": "trust-boundary validation, error handling, security, accessibility kept"}
+    return {"kept": False, "reason": "validation/error-handling/security/accessibility cut; never cut them"}
+
+
+def ponytail_anti_scope_skipped_decision(scoped: bool) -> Dict[str, object]:
+    """Decide the ponytail anti-scope-skipped decision.
+
+    Args:
+        scoped: whether the scope was enumerated before coding.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if scoped:
+        return {"clean": True, "reason": "scope enumerated before coding, not skipped"}
+    return {"clean": False, "reason": "scope skipped; enumerate every reach before writing code"}
+
+
+def ponytail_anti_ladder_bypassed_decision(rung_taken: bool) -> Dict[str, object]:
+    """Decide the ponytail anti-ladder-bypassed decision.
+
+    Args:
+        rung_taken: whether the first fully-working rung was taken.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if rung_taken:
+        return {"clean": True, "reason": "decision ladder walked; first fully-working rung taken"}
+    return {"clean": False, "reason": "decision ladder bypassed; walk it and take the first working rung"}
+
+
+def ponytail_anti_bloat_added_decision(minimal: bool) -> Dict[str, object]:
+    """Decide the ponytail anti-bloat-added decision.
+
+    Args:
+        minimal: whether the diff is minimal.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if minimal:
+        return {"clean": True, "reason": "no unrequested abstraction or boilerplate added"}
+    return {"clean": False, "reason": "bloat added; strip unrequested abstraction for a minimal diff"}
+
+
+def ponytail_anti_root_cause_ignored_decision(root_caused: bool) -> Dict[str, object]:
+    """Decide the ponytail anti-root-cause-ignored decision.
+
+    Args:
+        root_caused: whether the root cause is fixed.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if root_caused:
+        return {"clean": True, "reason": "root cause fixed once, not ignored"}
+    return {"clean": False, "reason": "root cause ignored; fix it once rather than patching symptoms"}
+
+
+def ponytail_anti_safeguard_cut_decision(kept: bool) -> Dict[str, object]:
+    """Decide the ponytail anti-safeguard-cut decision.
+
+    Args:
+        kept: whether safeguards are kept.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if kept:
+        return {"clean": True, "reason": "trust-boundary/security safeguards kept, not cut"}
+    return {"clean": False, "reason": "safeguards cut; never cut validation, error handling, security"}
+
+
+def ponytail_anti_check_omitted_decision(checked: bool) -> Dict[str, object]:
+    """Decide the ponytail anti-check-omitted decision.
+
+    Args:
+        checked: whether checks were performed and not omitted.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if checked:
+        return {"clean": True, "reason": "required checks performed, not omitted"}
+    return {"clean": False, "reason": "a required check omitted; perform it before declaring done"}
 
 
 @dataclass(frozen=True)

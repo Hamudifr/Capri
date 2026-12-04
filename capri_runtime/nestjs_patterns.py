@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "NestReview", "review_nest_code", "format_review",
-]
+"nestjs_project_structure_decision", ]
 
 AREA_STRUCTURE = "project_structure"
 AREA_BOOTSTRAP = "bootstrap_validation"
@@ -164,6 +164,206 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def nestjs_project_structure_decision(feature_scoped: bool) -> Dict[str, object]:
+    """Decide the NestJS project-structure decision.
+
+    Mirrors the project_structure idiom: keep domain code inside feature
+    modules and cross-cutting code in common/.
+
+    Args:
+        feature_scoped: whether domain code is scoped to feature modules.
+
+    Returns:
+        ``{"feature_scoped": bool, "reason": str}``.
+    """
+    if feature_scoped:
+        return {"feature_scoped": True, "reason": "domain code inside feature modules, cross-cutting code in common/"}
+    return {"feature_scoped": False, "reason": "domain code not feature-scoped; keep it in feature modules"}
+
+
+def nestjs_bootstrap_validation_decision(global_wire: bool) -> Dict[str, object]:
+    """Decide the NestJS bootstrap-validation decision.
+
+    Mirrors the bootstrap_validation idiom: enable
+    whitelist/forbidNonWhitelisted globally and wire pipes/interceptors/
+    filters once at boot.
+
+    Args:
+        global_wire: whether validation and middleware are wired globally at boot.
+
+    Returns:
+        ``{"global_wire": bool, "reason": str}``.
+    """
+    if global_wire:
+        return {"global_wire": True, "reason": "whitelist/forbidNonWhitelisted global, pipes/filters wired once at boot"}
+    return {"global_wire": False, "reason": "validation/middleware not global; wire them once at boot"}
+
+
+def nestjs_mcp_decision(logic_in_service: bool) -> Dict[str, object]:
+    """Decide the NestJS modules/controllers/providers decision.
+
+    Mirrors the modules_controllers_providers idiom: keep controllers
+    thin; put business logic in injectable services; export only needed
+    providers.
+
+    Args:
+        logic_in_service: whether business logic lives in injectable services.
+
+    Returns:
+        ``{"logic_in_service": bool, "reason": str}``.
+    """
+    if logic_in_service:
+        return {"logic_in_service": True, "reason": "controllers thin, business logic in injectable services"}
+    return {"logic_in_service": False, "reason": "logic in controllers; move it to injectable services"}
+
+
+def nestjs_dto_validation_decision(validated: bool) -> Dict[str, object]:
+    """Decide the NestJS DTO-validation decision.
+
+    Mirrors the dto_validation idiom: validate every request DTO with
+    class-validator and return dedicated response DTOs.
+
+    Args:
+        validated: whether every request DTO is validated with class-validator.
+
+    Returns:
+        ``{"validated": bool, "reason": str}``.
+    """
+    if validated:
+        return {"validated": True, "reason": "every request DTO validated with class-validator and response DTOs returned"}
+    return {"validated": False, "reason": "DTOs not validated; validate them with class-validator"}
+
+
+def nestjs_auth_guards_decision(module_local: bool) -> Dict[str, object]:
+    """Decide the NestJS auth-guards decision.
+
+    Mirrors the auth_guards idiom: keep strategies/guards module-local;
+    encode coarse rules in guards, resource auth in services.
+
+    Args:
+        module_local: whether guards and strategies are module-local.
+
+    Returns:
+        ``{"module_local": bool, "reason": str}``.
+    """
+    if module_local:
+        return {"module_local": True, "reason": "strategies/guards module-local, coarse rules in guards, auth in services"}
+    return {"module_local": False, "reason": "guards not module-local; scope them and split coarse vs resource auth"}
+
+
+def nestjs_exception_filters_decision(consistent: bool) -> Dict[str, object]:
+    """Decide the NestJS exception-filters decision.
+
+    Mirrors the exception_filters idiom: keep one consistent error
+    envelope; throw framework exceptions for client errors.
+
+    Args:
+        consistent: whether the error envelope is consistent.
+
+    Returns:
+        ``{"consistent": bool, "reason": str}``.
+    """
+    if consistent:
+        return {"consistent": True, "reason": "one consistent error envelope, framework exceptions for client errors"}
+    return {"consistent": False, "reason": "error envelope inconsistent; unify it and use framework exceptions"}
+
+
+def nestjs_config_environment_decision(typed_boot: bool) -> Dict[str, object]:
+    """Decide the NestJS config-environment decision.
+
+    Mirrors the config_environment idiom: validate env at boot behind
+    typed config helpers and split dev/prod concerns.
+
+    Args:
+        typed_boot: whether env is validated at boot behind typed helpers.
+
+    Returns:
+        ``{"typed_boot": bool, "reason": str}``.
+    """
+    if typed_boot:
+        return {"typed_boot": True, "reason": "env validated at boot behind typed config helpers, dev/prod split"}
+    return {"typed_boot": False, "reason": "env not validated at boot; use typed config helpers"}
+
+
+def nestjs_persistence_decision(domain_providers: bool) -> Dict[str, object]:
+    """Decide the NestJS persistence-transactions decision.
+
+    Mirrors the persistence_transactions idiom: keep repository/ORM
+    behind domain-speaking providers and isolate transactional workflows.
+
+    Args:
+        domain_providers: whether the repository/ORM is behind domain providers.
+
+    Returns:
+        ``{"domain_providers": bool, "reason": str}``.
+    """
+    if domain_providers:
+        return {"domain_providers": True, "reason": "repository/ORM behind domain-speaking providers, workflows isolated"}
+    return {"domain_providers": False, "reason": "ORM leaks into domain; hide it behind domain-speaking providers"}
+
+
+def nestjs_testing_decision(mocked: bool) -> Dict[str, object]:
+    """Decide the NestJS testing decision.
+
+    Mirrors the testing idiom: unit-test providers with mocked
+    dependencies; reuse global pipes/filters in tests.
+
+    Args:
+        mocked: whether providers are tested with mocked dependencies.
+
+    Returns:
+        ``{"mocked": bool, "reason": str}``.
+    """
+    if mocked:
+        return {"mocked": True, "reason": "providers unit-tested with mocked dependencies, global pipes/filters reused"}
+    return {"mocked": False, "reason": "providers not tested with mocks; mock dependencies and reuse global middleware"}
+
+
+def nestjs_production_defaults_decision(secured: bool) -> Dict[str, object]:
+    """Decide the NestJS production-defaults decision.
+
+    Mirrors the production_defaults idiom: enable structured logging,
+    health checks, and explicit rate limiting/auth/audit.
+
+    Args:
+        secured: whether production defaults are enabled.
+
+    Returns:
+        ``{"secured": bool, "reason": str}``.
+    """
+    if secured:
+        return {"secured": True, "reason": "structured logging, health checks, rate limiting/auth/audit enabled"}
+    return {"secured": False, "reason": "production defaults missing; enable logging, health checks, and security"}
+
+
+def nestjs_anti_logic_in_controller_decision(in_service: bool) -> Dict[str, object]:
+    """Decide the NestJS anti-logic-in-controller decision.
+
+    Args:
+        in_service: whether business logic is in services, not controllers.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if in_service:
+        return {"clean": True, "reason": "business logic in services, controllers stay thin"}
+    return {"clean": False, "reason": "logic in controllers; move it to injectable services"}
+
+
+def nestjs_anti_public_api_decision(auth_on_api: bool) -> Dict[str, object]:
+    """Decide the NestJS anti-public-api-no-auth decision.
+
+    Args:
+        auth_on_api: whether public API endpoints are not auth-bypassed.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if auth_on_api:
+        return {"clean": True, "reason": "public API endpoints have auth applied, not left unauthenticated"}
+    return {"clean": False, "reason": "public API without auth; apply guards to exposed endpoints"}
 
 
 @dataclass(frozen=True)

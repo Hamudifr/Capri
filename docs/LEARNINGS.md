@@ -9782,3 +9782,24 @@ pre-commit step for string-heavy splices, catching escape-sequence slips
 before they reach a normal (warning-tolerant) run. Three clean batches in a
 row gives confidence the S812 recipe can be applied to the remaining
 ~367 below-bar modules at the same quality bar.
+
+## LL-304 — S812-d: the ponytail module, origin of the standard, joins the bar
+
+Round four (ponytail, production_scheduling, prisma, nestjs) brought the
+porting count to 16 modules / 192 distillations and closed a meaningful loop:
+**`ponytail_patterns` — the module the Anvil standard was named after — now
+carries the full Anvil distillation bar.** It was the origin of the naming and
+the decision-ladder/scope/minimal-diff discipline, yet it had never itself
+received the executable `_decision` layer; porting it brought its 6 areas and
+12 `_ANTI_DEFS` into the same tested shape as the rest of the corpus.
+
+Operational lesson: `ponytail` is the one below-bar module using the **Anvil
+`_ANTI_DEFS` form** (affirm+guard) rather than the legacy `_check_*` predicate
+form. The conformance checker's `check_anti_shape` already handles both forms,
+so no module-specific accommodation was needed — but it is worth confirming,
+module by module, which anti-form a target uses *before* splicing, since the
+two forms imply different review/test shapes and the checker enforces them
+differently. The round also re-confirmed the standing gates: whole-tree
+collision grep at zero, `-W error::DeprecationWarning` AST check, per-module
+dedicated tests, and full regression — all clean for the 16 modules ported
+across four rounds.

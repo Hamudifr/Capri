@@ -122,3 +122,75 @@ def test_format_review_with_anti_patterns():
     review = review_production_scheduling_code("dbr run with no buffer")
     text = format_review(review)
     assert "no_buffer" in text
+
+
+def test_ps_toc_constraint_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_toc_constraint_decision(True)["scheduled"] is True
+    assert m.ps_toc_constraint_decision(False)["scheduled"] is False
+
+
+def test_ps_dbr_buffer_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_dbr_buffer_decision(True)["buffer_set"] is True
+    assert m.ps_dbr_buffer_decision(False)["buffer_set"] is False
+
+
+def test_ps_smed_changeover_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_smed_changeover_decision(True)["smed_applied"] is True
+    assert m.ps_smed_changeover_decision(False)["smed_applied"] is False
+
+
+def test_ps_oee_losses_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_oee_losses_decision(True)["decomposed"] is True
+    assert m.ps_oee_losses_decision(False)["decomposed"] is False
+
+
+def test_ps_disruption_response_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_disruption_response_decision(True)["protected"] is True
+    assert m.ps_disruption_response_decision(False)["protected"] is False
+
+
+def test_ps_labour_constraints_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_labour_constraints_decision(True)["respected"] is True
+    assert m.ps_labour_constraints_decision(False)["respected"] is False
+
+
+def test_ps_anti_utilization_max_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_anti_utilization_max_decision(True)["clean"] is True
+    assert m.ps_anti_utilization_max_decision(False)["clean"] is False
+
+
+def test_ps_anti_ignore_bottleneck_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_anti_ignore_bottleneck_decision(True)["clean"] is True
+    assert m.ps_anti_ignore_bottleneck_decision(False)["clean"] is False
+
+
+def test_ps_anti_no_buffer_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_anti_no_buffer_decision(True)["clean"] is True
+    assert m.ps_anti_no_buffer_decision(False)["clean"] is False
+
+
+def test_ps_anti_ignore_changeover_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_anti_ignore_changeover_decision(True)["clean"] is True
+    assert m.ps_anti_ignore_changeover_decision(False)["clean"] is False
+
+
+def test_ps_anti_reactive_reschedule_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_anti_reactive_reschedule_decision(True)["clean"] is True
+    assert m.ps_anti_reactive_reschedule_decision(False)["clean"] is False
+
+
+def test_ps_anti_ignore_labour_decision():
+    import capri_runtime.production_scheduling_patterns as m
+    assert m.ps_anti_ignore_labour_decision(True)["clean"] is True
+    assert m.ps_anti_ignore_labour_decision(False)["clean"] is False

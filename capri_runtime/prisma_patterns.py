@@ -38,7 +38,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PrismaReview", "review_prisma_code", "format_review",
-]
+"prisma_schema_design_decision", ]
 
 AREA_SCHEMA = "schema_design"
 AREA_QUERY = "query_optimization"
@@ -170,6 +170,201 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def prisma_schema_design_decision(indexed: bool) -> Dict[str, object]:
+    """Decide the Prisma schema-design decision.
+
+    Mirrors the schema_design idiom: cuid IDs by default, index every
+    FK/WHERE/ORDER BY column, declare deletedAt upfront, map entities to
+    DTO maps.
+
+    Args:
+        indexed: whether FK/WHERE/ORDER BY columns are indexed.
+
+    Returns:
+        ``{"indexed": bool, "reason": str}``.
+    """
+    if indexed:
+        return {"indexed": True, "reason": "cuid IDs, FK/WHERE/ORDER BY columns indexed, deletedAt declared"}
+    return {"indexed": False, "reason": "missing indexes or deletedAt; index FK/WHERE/ORDER BY and declare deletedAt"}
+
+
+def prisma_query_optimization_decision(n1_fixed: bool) -> Dict[str, object]:
+    """Decide the Prisma query-optimization decision.
+
+    Mirrors the query_optimization idiom: avoid N+1 with include;
+    prefer select on hot paths; benchmark relationJoins on large 1:N sets.
+
+    Args:
+        n1_fixed: whether N+1 is avoided with include.
+
+    Returns:
+        ``{"n1_fixed": bool, "reason": str}``.
+    """
+    if n1_fixed:
+        return {"n1_fixed": True, "reason": "N+1 avoided with include, select on hot paths, relationJoins benchmarked"}
+    return {"n1_fixed": False, "reason": "N+1 present; use include and select on hot paths"}
+
+
+def prisma_transactions_decision(appropriate: bool) -> Dict[str, object]:
+    """Decide the Prisma transactions decision.
+
+    Mirrors the transactions idiom: array form for independent ops,
+    interactive form when later steps depend, keep external calls outside.
+
+    Args:
+        appropriate: whether the transaction form matches the need.
+
+    Returns:
+        ``{"appropriate": bool, "reason": str}``.
+    """
+    if appropriate:
+        return {"appropriate": True, "reason": "array form for independent ops, interactive for dependent, external calls outside"}
+    return {"appropriate": False, "reason": "transaction form mismatched; match array vs interactive form to the need"}
+
+
+def prisma_pagination_decision(cursor: bool) -> Dict[str, object]:
+    """Decide the Prisma pagination decision.
+
+    Mirrors the pagination idiom: cursor pagination with limit+1 pop and
+    a secondary unique sort key to prevent unstable pagination.
+
+    Args:
+        cursor: whether cursor pagination with a unique sort key is used.
+
+    Returns:
+        ``{"cursor": bool, "reason": str}``.
+    """
+    if cursor:
+        return {"cursor": True, "reason": "cursor pagination with limit+1 pop and a unique secondary sort key"}
+    return {"cursor": False, "reason": "unstable offset pagination; use cursor pagination with a unique sort key"}
+
+
+def prisma_error_handling_decision(translated: bool) -> Dict[str, object]:
+    """Decide the Prisma error-handling decision.
+
+    Mirrors the error_handling idiom: catch
+    PrismaClientKnownRequestError at the service boundary and translate to
+    domain errors.
+
+    Args:
+        translated: whether known errors are translated to domain errors.
+
+    Returns:
+        ``{"translated": bool, "reason": str}``.
+    """
+    if translated:
+        return {"translated": True, "reason": "PrismaClientKnownRequestError caught and translated to domain errors"}
+    return {"translated": False, "reason": "Prisma errors leak to callers; translate them at the service boundary"}
+
+
+def prisma_connection_pooling_decision(singleton: bool) -> Dict[str, object]:
+    """Decide the Prisma connection-pooling decision.
+
+    Mirrors the connection_pooling idiom: instantiate PrismaClient once
+    via a singleton; cap connection_limit to 1 and use an external pooler
+    in serverless.
+
+    Args:
+        singleton: whether PrismaClient is a singleton with capped connections.
+
+    Returns:
+        ``{"singleton": bool, "reason": str}``.
+    """
+    if singleton:
+        return {"singleton": True, "reason": "PrismaClient singleton with connection_limit capped and an external pooler"}
+    return {"singleton": False, "reason": "client not a singleton; instantiate once and cap the connection limit"}
+
+
+def prisma_migrations_decision(deploy_flow: bool) -> Dict[str, object]:
+    """Decide the Prisma migrations decision.
+
+    Mirrors the migrations idiom: migrate deploy in CI/CD, migrate dev
+    only locally, expand-and-contract for breaking changes.
+
+    Args:
+        deploy_flow: whether CI/CD uses migrate deploy.
+
+    Returns:
+        ``{"deploy_flow": bool, "reason": str}``.
+    """
+    if deploy_flow:
+        return {"deploy_flow": True, "reason": "migrate deploy in CI/CD, migrate dev local, expand-and-contract breaking changes"}
+    return {"deploy_flow": False, "reason": "migrate dev used in CI/CD; use migrate deploy and expand-and-contract"}
+
+
+def prisma_bulk_operations_decision(safe: bool) -> Dict[str, object]:
+    """Decide the Prisma bulk-operations decision.
+
+    Mirrors the bulk_operations idiom: capture IDs before bulk updates,
+    set updatedAt manually in updateMany, always pass where to deleteMany.
+
+    Args:
+        safe: whether bulk ops capture IDs and always pass where.
+
+    Returns:
+        ``{"safe": bool, "reason": str}``.
+    """
+    if safe:
+        return {"safe": True, "reason": "IDs captured before bulk updates, updatedAt set manually, where passed to deleteMany"}
+    return {"safe": False, "reason": "bulk ops unsafe; capture IDs, set updatedAt, and always pass where"}
+
+
+def prisma_anti_delete_many_no_where_decision(has_where: bool) -> Dict[str, object]:
+    """Decide the Prisma anti-delete-many-no-where decision.
+
+    Args:
+        has_where: whether deleteMany always passes a where clause.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if has_where:
+        return {"clean": True, "reason": "deleteMany always passes a where clause"}
+    return {"clean": False, "reason": "deleteMany without where; always pass a where clause"}
+
+
+def prisma_anti_soft_delete_leak_decision(declared: bool) -> Dict[str, object]:
+    """Decide the Prisma anti-soft-delete-unique-leak decision.
+
+    Args:
+        declared: whether deletedAt is declared so unique constraints are scoped.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if declared:
+        return {"clean": True, "reason": "deletedAt declared upfront, scoping unique constraints"}
+    return {"clean": False, "reason": "soft-delete unique leak; declare deletedAt upfront"}
+
+
+def prisma_anti_updated_at_skipped_decision(set_manually: bool) -> Dict[str, object]:
+    """Decide the Prisma anti-updated-at-skipped-bulk decision.
+
+    Args:
+        set_manually: whether updatedAt is set manually in updateMany.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if set_manually:
+        return {"clean": True, "reason": "updatedAt set manually in updateMany"}
+    return {"clean": False, "reason": "updatedAt skipped in bulk update; set it manually"}
+
+
+def prisma_anti_breaking_single_decision(expand_contract: bool) -> Dict[str, object]:
+    """Decide the Prisma anti-breaking-single-migration decision.
+
+    Args:
+        expand_contract: whether breaking changes use expand-and-contract.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if expand_contract:
+        return {"clean": True, "reason": "breaking changes use expand-and-contract across migrations"}
+    return {"clean": False, "reason": "breaking change in a single migration; use expand-and-contract"}
 
 
 @dataclass(frozen=True)

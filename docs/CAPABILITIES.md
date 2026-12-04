@@ -10395,3 +10395,33 @@ unchanged and trackable.
 `-W error::DeprecationWarning`; affected + conformance tests **209 PASS**
 under `-W error::DeprecationWarning`; full pattern-module regression
 **11,799 PASS, 0 failures**.
+
+## Batch 77 Summary (S812-d: Anvil below-bar porting, round 4 — ponytail/production_scheduling/prisma/nestjs)
+
+Fourth below-bar porting round: **4 more legacy modules promoted 0 → bar**
+with **+12 grounded executable `_decision` distillations each**, spliced
+before the review dataclass and added to `__all__`. Each distillation returns
+`{"<key>": value, "reason": ...}` and is grounded in the module's own
+`PATTERN_AREAS`/`IDIOMS`/`ANTI_PATTERNS`/`_ANTI_DEFS`/`_ANTI_CHECKS` source.
+
+| Module | Areas / anti-predicates | Distillations | 0→bar |
+|---|---|---|---|
+| `ponytail_patterns` | 6 areas / 12 `_ANTI_DEFS` | +12 | 0→12 |
+| `production_scheduling_patterns` | 6 areas / 10 `_check_*` | +12 | 0→12 |
+| `prisma_patterns` | 8 areas / 8 `_check_*` | +12 | 0→12 |
+| `nestjs_patterns` | 10 areas / 6 `_check_*` | +12 | 0→12 |
+
+Notably, `ponytail_patterns` is the module that the Anvil standard itself was
+named after ("make your own ponytail") — rounding it up to the full Anvil bar
+closes the loop on the standard's origin module.
+
+**Conformance result:** at-bar modules **22 → 26** (all four promoted modules
+`ok=True`, 0 violations); registry remains **clean**; the 20 pre-existing
+cross-module `_decision`-name collisions surfaced by the S812 checker are
+unchanged and trackable.
+
+**Verification:** collision grep across the whole tree → 48/48 new names,
+**0 collisions**; `ast.parse` clean for all 4 modules under
+`-W error::DeprecationWarning`; affected + conformance tests **214 PASS**
+under `-W error::DeprecationWarning`; full pattern-module regression
+**11,847 PASS, 0 failures**.

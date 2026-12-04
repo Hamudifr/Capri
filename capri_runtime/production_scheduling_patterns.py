@@ -29,7 +29,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ProductionSchedulingReview", "review_production_scheduling_code", "format_review",
-]
+"ps_toc_constraint_decision", ]
 
 AREA_TOC = "toc_constraint"
 AREA_DBR = "dbr_buffer"
@@ -169,6 +169,192 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def ps_toc_constraint_decision(scheduled: bool) -> Dict[str, object]:
+    """Decide the production-scheduling TOC-constraint decision.
+
+    Mirrors the toc_constraint idiom: schedule the constraint; the true
+    constraint has the highest required-to-available hours ratio.
+
+    Args:
+        scheduled: whether the true constraint is scheduled.
+
+    Returns:
+        ``{"scheduled": bool, "reason": str}``.
+    """
+    if scheduled:
+        return {"scheduled": True, "reason": "true constraint scheduled by the highest required-to-available ratio"}
+    return {"scheduled": False, "reason": "constraint not scheduled; schedule the true constraint first"}
+
+
+def ps_dbr_buffer_decision(buffer_set: bool) -> Dict[str, object]:
+    """Decide the production-scheduling DBR-buffer decision.
+
+    Mirrors the dbr_buffer idiom: set a time buffer near 50% of
+    constraint lead time and monitor penetration.
+
+    Args:
+        buffer_set: whether a ~50% time buffer is set and monitored.
+
+    Returns:
+        ``{"buffer_set": bool, "reason": str}``.
+    """
+    if buffer_set:
+        return {"buffer_set": True, "reason": "time buffer near 50% of constraint lead time, penetration monitored"}
+    return {"buffer_set": False, "reason": "no constraint time buffer; set one near 50% of lead time"}
+
+
+def ps_smed_changeover_decision(smed_applied: bool) -> Dict[str, object]:
+    """Decide the production-scheduling SMED-changeover decision.
+
+    Mirrors the smed_changeover idiom: apply SMED to changeovers;
+    compute the changeover vs. carrying cost crossover.
+
+    Args:
+        smed_applied: whether SMED is applied to changeovers.
+
+    Returns:
+        ``{"smed_applied": bool, "reason": str}``.
+    """
+    if smed_applied:
+        return {"smed_applied": True, "reason": "SMED applied to changeovers with the changeover/carrying crossover"}
+    return {"smed_applied": False, "reason": "changeovers not SMED-reduced; apply SMED and compute the crossover"}
+
+
+def ps_oee_losses_decision(decomposed: bool) -> Dict[str, object]:
+    """Decide the production-scheduling OEE-losses decision.
+
+    Mirrors the oee_losses idiom: decompose OEE into availability,
+    performance, and quality losses.
+
+    Args:
+        decomposed: whether OEE is decomposed into its loss buckets.
+
+    Returns:
+        ``{"decomposed": bool, "reason": str}``.
+    """
+    if decomposed:
+        return {"decomposed": True, "reason": "OEE decomposed into availability, performance, and quality losses"}
+    return {"decomposed": False, "reason": "OEE not decomposed; break it into availability/performance/quality"}
+
+
+def ps_disruption_response_decision(protected: bool) -> Dict[str, object]:
+    """Decide the production-scheduling disruption-response decision.
+
+    Mirrors the disruption_response idiom: on disruption, protect
+    constraint uptime, then commitments, then changeover cost.
+
+    Args:
+        protected: whether disruption response protects constraint uptime first.
+
+    Returns:
+        ``{"protected": bool, "reason": str}``.
+    """
+    if protected:
+        return {"protected": True, "reason": "disruption response protects constraint uptime, then commitments, then cost"}
+    return {"protected": False, "reason": "disruption response mis-ordered; protect constraint uptime first"}
+
+
+def ps_labour_constraints_decision(respected: bool) -> Dict[str, object]:
+    """Decide the production-scheduling labour-constraints decision.
+
+    Mirrors the labour_constraints idiom: treat skill matrices and union
+    rules as hard scheduling constraints.
+
+    Args:
+        respected: whether skill matrices and union rules are hard constraints.
+
+    Returns:
+        ``{"respected": bool, "reason": str}``.
+    """
+    if respected:
+        return {"respected": True, "reason": "skill matrices and union rules treated as hard scheduling constraints"}
+    return {"respected": False, "reason": "labour rules ignored; treat skill matrices and union rules as hard constraints"}
+
+
+def ps_anti_utilization_max_decision(not_maximized: bool) -> Dict[str, object]:
+    """Decide the production-scheduling anti-utilization-maximization decision.
+
+    Args:
+        not_maximized: whether utilization is not maximized at the constraint's expense.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if not_maximized:
+        return {"clean": True, "reason": "utilization not maximized blindly; constraint throughput protected"}
+    return {"clean": False, "reason": "utilization maximized blindly; protect constraint throughput instead"}
+
+
+def ps_anti_ignore_bottleneck_decision(scheduled: bool) -> Dict[str, object]:
+    """Decide the production-scheduling anti-ignore-bottleneck decision.
+
+    Args:
+        scheduled: whether the bottleneck is scheduled.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if scheduled:
+        return {"clean": True, "reason": "bottleneck scheduled and protected"}
+    return {"clean": False, "reason": "bottleneck ignored; schedule the true constraint"}
+
+
+def ps_anti_no_buffer_decision(buffer_set: bool) -> Dict[str, object]:
+    """Decide the production-scheduling anti-no-buffer decision.
+
+    Args:
+        buffer_set: whether a time buffer is set.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if buffer_set:
+        return {"clean": True, "reason": "constraint time buffer set and monitored"}
+    return {"clean": False, "reason": "no time buffer; set a buffer near 50% of constraint lead time"}
+
+
+def ps_anti_ignore_changeover_decision(smed_applied: bool) -> Dict[str, object]:
+    """Decide the production-scheduling anti-ignore-changeover decision.
+
+    Args:
+        smed_applied: whether SMED is applied to changeovers.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if smed_applied:
+        return {"clean": True, "reason": "changeovers reduced with SMED"}
+    return {"clean": False, "reason": "changeover cost ignored; apply SMED and compute the crossover"}
+
+
+def ps_anti_reactive_reschedule_decision(planned: bool) -> Dict[str, object]:
+    """Decide the production-scheduling anti-reactive-reschedule decision.
+
+    Args:
+        planned: whether reschedules are planned, not purely reactive.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if planned:
+        return {"clean": True, "reason": "reschedules planned proactively, not purely reactive"}
+    return {"clean": False, "reason": "purely reactive reschedules; plan disruption response up front"}
+
+
+def ps_anti_ignore_labour_decision(respected: bool) -> Dict[str, object]:
+    """Decide the production-scheduling anti-ignore-labour-matrix decision.
+
+    Args:
+        respected: whether labour constraints are respected.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if respected:
+        return {"clean": True, "reason": "skill matrix and union rules respected as hard constraints"}
+    return {"clean": False, "reason": "labour matrix ignored; treat it as a hard scheduling constraint"}
 
 
 @dataclass(frozen=True)

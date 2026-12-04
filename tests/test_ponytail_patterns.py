@@ -241,3 +241,75 @@ def test_format_review_renders_inferred_tag():
     review = m.review_ponytail_code(code)
     out = m.format_review(review)
     assert "scope_skipped [INFERRED]" in out
+
+
+def test_ponytail_scope_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_scope_decision(True)["scoped"] is True
+    assert m.ponytail_scope_decision(False)["scoped"] is False
+
+
+def test_ponytail_decision_ladder_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_decision_ladder_decision(True)["rung_taken"] is True
+    assert m.ponytail_decision_ladder_decision(False)["rung_taken"] is False
+
+
+def test_ponytail_reuse_first_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_reuse_first_decision(True)["reuse_checked"] is True
+    assert m.ponytail_reuse_first_decision(False)["reuse_checked"] is False
+
+
+def test_ponytail_minimal_diff_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_minimal_diff_decision(True)["minimal"] is True
+    assert m.ponytail_minimal_diff_decision(False)["minimal"] is False
+
+
+def test_ponytail_correctness_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_correctness_decision(True)["root_caused"] is True
+    assert m.ponytail_correctness_decision(False)["root_caused"] is False
+
+
+def test_ponytail_never_cut_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_never_cut_decision(True)["kept"] is True
+    assert m.ponytail_never_cut_decision(False)["kept"] is False
+
+
+def test_ponytail_anti_scope_skipped_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_anti_scope_skipped_decision(True)["clean"] is True
+    assert m.ponytail_anti_scope_skipped_decision(False)["clean"] is False
+
+
+def test_ponytail_anti_ladder_bypassed_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_anti_ladder_bypassed_decision(True)["clean"] is True
+    assert m.ponytail_anti_ladder_bypassed_decision(False)["clean"] is False
+
+
+def test_ponytail_anti_bloat_added_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_anti_bloat_added_decision(True)["clean"] is True
+    assert m.ponytail_anti_bloat_added_decision(False)["clean"] is False
+
+
+def test_ponytail_anti_root_cause_ignored_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_anti_root_cause_ignored_decision(True)["clean"] is True
+    assert m.ponytail_anti_root_cause_ignored_decision(False)["clean"] is False
+
+
+def test_ponytail_anti_safeguard_cut_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_anti_safeguard_cut_decision(True)["clean"] is True
+    assert m.ponytail_anti_safeguard_cut_decision(False)["clean"] is False
+
+
+def test_ponytail_anti_check_omitted_decision():
+    import capri_runtime.ponytail_patterns as m
+    assert m.ponytail_anti_check_omitted_decision(True)["clean"] is True
+    assert m.ponytail_anti_check_omitted_decision(False)["clean"] is False
