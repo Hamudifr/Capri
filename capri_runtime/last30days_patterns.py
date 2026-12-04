@@ -667,6 +667,80 @@ def agent_mode_output_decision(machine: bool) -> Dict[str, object]:
     }
 
 
+def save_html_gate_decision(requested: bool) -> Dict[str, object]:
+    """Decide the last30days save-html-gate decision.
+
+    Mirrors the HTML-brief contract: the HTML artifact is produced only
+    when the user asked, saved to a local file first, and never uploaded
+    or published without an explicit sharing request and disclosure that
+    the link may be public or indexed.
+
+    Args:
+        requested: whether the user explicitly asked for an HTML brief.
+
+    Returns:
+        ``{"html": bool, "reason": str}``.
+    """
+    if requested:
+        return {
+            "html": True,
+            "reason": "explicit HTML request: render the local artifact and give a concise handoff; publish only on an explicit sharing request",
+        }
+    return {
+        "html": False,
+        "reason": "HTML is saved only when the user asked for it; do not save HTML unprompted",
+    }
+
+
+def reddit_session_consent_decision(consented: bool) -> Dict[str, object]:
+    """Decide the last30days reddit-session-consent decision.
+
+    Mirrors the Reddit session offer: the logged-in Reddit layer needs its
+    own yes, asked once as its own question; X consent never implies it,
+    a skip is a no, and the offer is never made on a Grok Bot host.
+
+    Args:
+        consented: whether the user gave an explicit Reddit-session yes.
+
+    Returns:
+        ``{"consented": bool, "reason": str}``.
+    """
+    if consented:
+        return {
+            "consented": True,
+            "reason": "explicit Reddit-session yes; read only the reddit_session cookie, sent only to reddit.com",
+        }
+    return {
+        "consented": False,
+        "reason": "no explicit Reddit yes; keep Reddit logged out, X consent never implies it",
+    }
+
+
+def comparison_local_gate_decision(local: bool) -> Dict[str, object]:
+    """Decide the last30days comparison-local-gate decision.
+
+    Mirrors the comparison backend gate: comparison execution uses the
+    local engine only, and if the runbook selects the hosted API the model
+    asks whether to run locally and waits before resolving entities,
+    planning or submitting.
+
+    Args:
+        local: whether the comparison is routed to the local engine.
+
+    Returns:
+        ``{"local": bool, "reason": str}``.
+    """
+    if local:
+        return {
+            "local": True,
+            "reason": "comparison runs on the local engine; fan out one pipeline per entity",
+        }
+    return {
+        "local": False,
+        "reason": "hosted selected for a comparison; ask whether to run locally and wait before planning",
+    }
+
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

@@ -640,6 +640,82 @@ def import_dials_decision(dials_set: bool) -> Dict[str, object]:
     }
 
 
+def template_variant_decision(variant: str) -> Dict[str, object]:
+    """Decide the diagram_design template-variant decision.
+
+    Mirrors the variant set: minimal light is the default, with minimal
+    dark, full editorial, the quadrant consultant special, an optional
+    sketchy hand-drawn stroke and an optional terminal chrome variant.
+
+    Args:
+        variant: the chosen variant (``"minimal"``, ``"dark"``,
+            ``"full"``, ``"sketchy"`` or ``"terminal"``).
+
+    Returns:
+        ``{"variant": str, "reason": str}``.
+    """
+    norm = variant.strip().lower()
+    choices = {
+        "minimal": "minimal light is the default, screenshot-ready",
+        "dark": "minimal dark for dark-mode sites, slides and high-contrast posts",
+        "full": "full editorial for long-form posts where the diagram is the hero",
+        "sketchy": "optional hand-drawn stroke filter for essays, not technical docs",
+        "terminal": "optional CLI-window chrome for dev-tool posts",
+    }
+    if norm in choices:
+        return {"variant": norm, "reason": choices[norm]}
+    return {"variant": "unknown", "reason": f"unrecognised variant '{variant}'; minimal, dark, full, sketchy or terminal"}
+
+
+def report_issue_decision(is_bug: bool) -> Dict[str, object]:
+    """Decide the diagram_design report-issue decision.
+
+    Mirrors reporting a problem: a shipped script that crashes, an import
+    or export that breaks, contradictory docs or an unservable request is
+    a bug; a user mistake or a taste difference is not. The draft is
+    scrubbed and shown, and submitted only after the user says yes.
+
+    Args:
+        is_bug: whether the problem is a genuine skill bug or gap.
+
+    Returns:
+        ``{"report": bool, "reason": str}``.
+    """
+    if is_bug:
+        return {
+            "report": True,
+            "reason": "a genuine skill bug or gap: draft the issue, show the scrubbed draft, submit only after the user says yes",
+        }
+    return {
+        "report": False,
+        "reason": "a user mistake or a difference in taste is not a bug; do not report it",
+    }
+
+
+def semantic_primitive_decision(redundant: bool) -> Dict[str, object]:
+    """Decide the diagram_design semantic-primitive decision.
+
+    Mirrors the semantic-primitive rule: every primitive carries text,
+    count, symbol, pattern or outline in addition to color, so meaning
+    survives without color and the figure stays accessible.
+
+    Args:
+        redundant: whether the primitive carries a non-color channel.
+
+    Returns:
+        ``{"semantic": bool, "reason": str}``.
+    """
+    if redundant:
+        return {
+            "semantic": True,
+            "reason": "primitive carries a text, count, symbol, pattern or outline channel in addition to color",
+        }
+    return {
+        "semantic": False,
+        "reason": "primitive relies on color alone; add a text, count, symbol, pattern or outline channel",
+    }
+
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

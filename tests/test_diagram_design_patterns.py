@@ -212,3 +212,24 @@ def test_import_dials_decision():
     assert m.import_dials_decision(True)["dials"] is True
     assert "dials" in m.import_dials_decision(True)["reason"]
     assert m.import_dials_decision(False)["dials"] is False
+
+
+def test_template_variant_decision():
+    assert m.template_variant_decision("dark")["variant"] == "dark"
+    assert m.template_variant_decision("minimal")["variant"] == "minimal"
+    assert "default" in m.template_variant_decision("minimal")["reason"]
+    assert "unrecognised" in m.template_variant_decision("zebra")["reason"]
+
+
+def test_report_issue_decision():
+    assert m.report_issue_decision(True)["report"] is True
+    assert "scrub" in m.report_issue_decision(True)["reason"]
+    assert m.report_issue_decision(False)["report"] is False
+    assert "taste" in m.report_issue_decision(False)["reason"]
+
+
+def test_semantic_primitive_decision():
+    assert m.semantic_primitive_decision(True)["semantic"] is True
+    assert "color" in m.semantic_primitive_decision(True)["reason"]
+    assert m.semantic_primitive_decision(False)["semantic"] is False
+    assert "color alone" in m.semantic_primitive_decision(False)["reason"]

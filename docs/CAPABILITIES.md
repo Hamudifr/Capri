@@ -10218,3 +10218,40 @@ deepening). Full regression clean for every pattern module with the 121
 failures remaining the pre-existing SQLite/infra baseline (unchanged).
 Both S808 modules now carry 18–19 grounded, executable distillations,
 reaching the 18–25 depth of the original 29 in a single deepening round.
+
+## Batch 72 Summary (S810: Anvil deepening round 2 for the two S808 modules)
+
+A second deepening pass under the Anvil standard, applied to the two
+modules added in S808 — **last30days** and **Diagram Design** — which
+reached 18–19 distillations in S809. This round adds a further **+3
+grounded distillations per module (6 total)**, each anchored to a new
+structural layer of the preserved source, bringing both modules to
+21–22 and into the 20–25 depth band the six S804/S805 modules reached
+after their second round (S807).
+
+**New distillations (2 modules × 3, 6 total):**
+- **last30days (18 → 21):** `save_html_gate_decision` (the HTML-brief
+  contract — produce only when asked, local file first, never publish
+  without an explicit sharing request), `reddit_session_consent_decision`
+  (the Reddit session needs its own yes, asked once; X consent never
+  implies it; never on a Grok Bot host), `comparison_local_gate_decision`
+  (comparison runs on the local engine only; ask before a hosted
+  comparison).
+- **Diagram Design (19 → 22):** `template_variant_decision` (the variant
+  set — minimal light default, dark, full editorial, sketchy, terminal),
+  `report_issue_decision` (a genuine skill bug or gap is reported; a user
+  mistake or taste difference is not; submit only after the user says
+  yes), `semantic_primitive_decision` (every primitive carries a text,
+  count, symbol, pattern or outline channel in addition to color).
+
+Pre-flight collision grep over all 6 proposed names returned zero
+collisions. The splice script was idempotent and inserted each block before
+the `# --- review` marker; `ast.parse` passed for both modules and the
+per-module `_decision` def count rose +3 each (21 and 22). Dedicated tests
+appended to both `tests/test_{mod}_patterns.py` files (+6 tests, the two
+files now **79 PASS**). Registry unchanged at **489/600** (in-place
+deepening). Full regression clean for every pattern module with the 121
+failures remaining the pre-existing SQLite/infra baseline (unchanged).
+Both S808 modules now carry 21–22 grounded, executable distillations,
+two deepening rounds under the Anvil standard, matching the depth of the
+six S804/S805 modules after their second round.

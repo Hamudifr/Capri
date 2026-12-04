@@ -205,3 +205,24 @@ def test_agent_mode_output_decision():
     assert m.agent_mode_output_decision(True)["structured"] is True
     assert "--emit=json" in m.agent_mode_output_decision(True)["reason"]
     assert m.agent_mode_output_decision(False)["structured"] is False
+
+
+def test_save_html_gate_decision():
+    assert m.save_html_gate_decision(True)["html"] is True
+    assert "explicit" in m.save_html_gate_decision(True)["reason"]
+    assert m.save_html_gate_decision(False)["html"] is False
+    assert "unprompted" in m.save_html_gate_decision(False)["reason"]
+
+
+def test_reddit_session_consent_decision():
+    assert m.reddit_session_consent_decision(True)["consented"] is True
+    assert "reddit.com" in m.reddit_session_consent_decision(True)["reason"]
+    assert m.reddit_session_consent_decision(False)["consented"] is False
+    assert "X consent" in m.reddit_session_consent_decision(False)["reason"]
+
+
+def test_comparison_local_gate_decision():
+    assert m.comparison_local_gate_decision(True)["local"] is True
+    assert "local engine" in m.comparison_local_gate_decision(True)["reason"]
+    assert m.comparison_local_gate_decision(False)["local"] is False
+    assert "ask whether" in m.comparison_local_gate_decision(False)["reason"]
