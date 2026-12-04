@@ -315,3 +315,18 @@ def test_review_is_frozen():
 def test_format_review():
     text = m.format_review(m.review_firecrawl_code("a retry budget"))
     assert "Firecrawl review" in text and "idiom:" in text
+
+
+def test_operator_parse_decision():
+    assert m.operator_parse_decision(True)["parsed"] is True
+    assert m.operator_parse_decision(False)["parsed"] is False
+
+
+def test_unsupported_or_decision():
+    assert m.unsupported_or_decision(True)["passthrough"] is True
+    assert m.unsupported_or_decision(False)["passthrough"] is False
+
+
+def test_engine_time_budget_decision():
+    assert m.engine_time_budget_decision(True)["within_budget"] is True
+    assert "waterfall" in m.engine_time_budget_decision(False)["reason"]

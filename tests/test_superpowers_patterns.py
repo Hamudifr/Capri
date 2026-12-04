@@ -263,3 +263,18 @@ def test_review_is_frozen():
 def test_format_review():
     text = m.format_review(m.review_superpowers_code("a verification gate"))
     assert "Superpowers review" in text and "idiom:" in text
+
+
+def test_brainstorm_look_before_ask_decision():
+    assert m.brainstorm_look_before_ask_decision(True)["looked"] is True
+    assert "already answers" in m.brainstorm_look_before_ask_decision(False)["reason"]
+
+
+def test_debug_reproduce_decision():
+    assert m.debug_reproduce_decision(True)["reproduced"] is True
+    assert "gather" in m.debug_reproduce_decision(False)["reason"]
+
+
+def test_pr_template_decision():
+    assert m.pr_template_decision(True)["complete"] is True
+    assert "closed without review" in m.pr_template_decision(False)["reason"]

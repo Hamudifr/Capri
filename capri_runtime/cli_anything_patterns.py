@@ -433,6 +433,63 @@ def harness_validation_decision(validated: bool) -> Dict[str, object]:
             "reason": "harness not tested or validated; the CLI may not work end-to-end"}
 
 
+def data_layer_first_decision(data_first: bool) -> Dict[str, object]:
+    """Decide the CLI-Anything data-layer-first decision.
+
+    Mirrors CLI-Anything's Phase 3: implementation starts with the data
+    layer — XML/JSON manipulation of project files — before probe, mutation
+    and backend commands are added.
+
+    Args:
+        data_first: whether the data layer was built first.
+
+    Returns:
+        A dict: ``{"data_first", "reason"}``.
+    """
+    if data_first:
+        return {"data_first": True,
+                "reason": "implementation started with the data layer (XML/JSON project manipulation) before commands"}
+    return {"data_first": False,
+            "reason": "implementation skipped the data layer; mutations operate on unmodelled state"}
+
+def backend_executable_decision(found: bool) -> Dict[str, object]:
+    """Decide the CLI-Anything backend-executable decision.
+
+    Mirrors CLI-Anything's backend module: it finds the software executable
+    via shutil.which() and invokes it via subprocess.run(), raising clear
+    install instructions if the executable is not found.
+
+    Args:
+        found: whether the real backend executable was located.
+
+    Returns:
+        A dict: ``{"found", "reason"}``.
+    """
+    if found:
+        return {"found": True,
+                "reason": "real backend executable located via shutil.which and invoked via subprocess.run"}
+    return {"found": False,
+            "reason": "backend executable not found; the module raises clear install instructions"}
+
+def bundle_immutable_decision(immutable: bool) -> Dict[str, object]:
+    """Decide the CLI-Anything bundle-immutable decision.
+
+    Mirrors CLI-Anything's preview protocol: a bundle directory is one
+    concrete preview result and is treated as immutable once published,
+    so history is preserved as immutable snapshots rather than overwritten.
+
+    Args:
+        immutable: whether the bundle is immutable once published.
+
+    Returns:
+        A dict: ``{"immutable", "reason"}``.
+    """
+    if immutable:
+        return {"immutable": True,
+                "reason": "bundle directory treated as immutable once published, preserving history as snapshots"}
+    return {"immutable": False,
+            "reason": "bundle directory is mutated after publication; history is lost"}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

@@ -359,3 +359,23 @@ def test_review_is_frozen():
 def test_format_review():
     text = m.format_review(m.review_artex_code("a finding fingerprint"))
     assert "ARTEX review" in text and "idiom:" in text
+
+
+def test_audit_entry_decision_block():
+    r = m.audit_entry_decision("block")
+    assert r["action"] == "block" and "final recorded" in r["reason"]
+
+
+def test_audit_entry_decision_allow():
+    r = m.audit_entry_decision("allow")
+    assert r["action"] == "allow"
+
+
+def test_target_gate_passes_decision():
+    assert m.target_gate_passes_decision(2)["bounded"] is True
+    assert m.target_gate_passes_decision(5)["bounded"] is False
+
+
+def test_goal_scope_decision():
+    assert m.goal_scope_decision(True)["scoped"] is True
+    assert "minimal-scope" in m.goal_scope_decision(False)["reason"]

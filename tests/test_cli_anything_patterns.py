@@ -272,3 +272,19 @@ def test_review_is_frozen():
 def test_format_review():
     text = m.format_review(m.review_cli_anything_code("a preview bundle"))
     assert "CLI-Anything review" in text and "idiom:" in text
+
+
+def test_data_layer_first_decision():
+    assert m.data_layer_first_decision(True)["data_first"] is True
+    assert "unmodelled" in m.data_layer_first_decision(False)["reason"]
+
+
+def test_backend_executable_decision():
+    r = m.backend_executable_decision(True)
+    assert r["found"] is True and "subprocess" in r["reason"]
+    assert "install" in m.backend_executable_decision(False)["reason"]
+
+
+def test_bundle_immutable_decision():
+    assert m.bundle_immutable_decision(True)["immutable"] is True
+    assert "history is lost" in m.bundle_immutable_decision(False)["reason"]

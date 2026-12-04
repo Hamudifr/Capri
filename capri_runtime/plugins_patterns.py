@@ -450,6 +450,76 @@ def file_size_guard_decision(lines: int) -> Dict[str, object]:
             "reason": f"file at {lines} lines is within the 1000-line threshold"}
 
 
+def component_frontmatter_decision(component: str) -> Dict[str, object]:
+    """Decide the Cursor plugins component-frontmatter decision.
+
+    Mirrors create-plugin-scaffold: each component type carries specific
+    frontmatter — Rules as .mdc with description/alwaysApply/globs, Skills
+    with name/description, Agents with name/description, Commands with
+    name/description.
+
+    Args:
+        component: the component type.
+
+    Returns:
+        A dict: ``{"component", "reason"}``.
+    """
+    choices = {
+        "rules": "rules: .mdc with description, alwaysApply and optional globs",
+        "skills": "skills: skills/<name>/SKILL.md with name and description",
+        "agents": "agents: agents/*.md with name and description",
+        "commands": "commands: commands/*.(md|txt) with name and description",
+        "hooks": "hooks: hooks/hooks.json",
+        "mcp": "mcpServers: mcp.json or mcpServers override",
+    }
+    key = str(component or "").strip().lower()
+    return {"component": key,
+            "reason": choices.get(key, "unrecognised component; each carries its own valid frontmatter")}
+
+def cli_actionable_error_decision(actionable: bool) -> Dict[str, object]:
+    """Decide the Cursor plugins CLI-actionable-error decision.
+
+    Mirrors cli-for-agents: on missing required flags, exit immediately with
+    a clear message and a correct example invocation, not a hang; errors
+    must be fast and actionable.
+
+    Args:
+        actionable: whether errors exit fast with a correct example.
+
+    Returns:
+        A dict: ``{"actionable", "reason"}``.
+    """
+    if actionable:
+        return {"actionable": True,
+                "reason": "errors exit fast with a clear message and a correct example invocation, not a hang"}
+    return {"actionable": False,
+            "reason": "errors hang or lack a correct example; agents cannot recover headlessly"}
+
+def orchestrate_node_decision(node: str) -> Dict[str, object]:
+    """Decide the Cursor plugins orchestrate-node decision.
+
+    Mirrors orchestrate: the tree is made of node types — Planner (runs
+    the loop, entire goal), Subplanner (recursive, one slice), Worker
+    isolated one task, Verifier one acceptance criteria, Git the shared
+    medium of branches and handoffs.
+
+    Args:
+        node: the orchestrate node type.
+
+    Returns:
+        A dict: ``{"node", "reason"}``.
+    """
+    choices = {
+        "planner": "planner: runs the loop over the entire user goal, outputs a user-facing message plus optional PR",
+        "subplanner": "subplanner: a recursive planner owning one slice of the parent's scope",
+        "worker": "worker: isolated, one concrete task, one handoff when done",
+        "verifier": "verifier: judges one target's acceptance criteria, returns a verdict handoff",
+        "git": "git: the shared medium of branches (code) and handoffs (meaning)",
+    }
+    key = str(node or "").strip().lower()
+    return {"node": key,
+            "reason": choices.get(key, "unrecognised node; use planner, subplanner, worker, verifier or git")}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

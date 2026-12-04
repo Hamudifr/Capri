@@ -300,3 +300,20 @@ def test_review_is_frozen():
 def test_format_review():
     text = m.format_review(m.review_claude_bughunter_code("a 404 baseline"))
     assert "Claude-BugHunter review" in text and "idiom:" in text
+
+
+def test_hunting_phase_decision():
+    r = m.hunting_phase_decision("3")
+    assert r["phase"] == "3" and "Vulnerability Discovery" in r["reason"]
+    assert "non-linear" in m.hunting_phase_decision("zebra")["reason"]
+
+
+def test_always_rejected_decision():
+    assert m.always_rejected_decision(True)["rejected"] is True
+    assert m.always_rejected_decision(False)["rejected"] is False
+
+
+def test_discipline_rule_decision():
+    r = m.discipline_rule_decision("marker")
+    assert r["rule"] == "marker" and "payloads" in r["reason"]
+    assert "findings" in m.discipline_rule_decision("zebra")["reason"]

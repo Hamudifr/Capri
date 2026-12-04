@@ -268,3 +268,20 @@ def test_review_is_frozen():
 def test_format_review():
     text = m.format_review(m.review_plugins_code("a thermo-nuclear review"))
     assert "Cursor plugins review" in text and "idiom:" in text
+
+
+def test_component_frontmatter_decision():
+    r = m.component_frontmatter_decision("rules")
+    assert r["component"] == "rules" and "alwaysApply" in r["reason"]
+    assert "frontmatter" in m.component_frontmatter_decision("zebra")["reason"]
+
+
+def test_cli_actionable_error_decision():
+    assert m.cli_actionable_error_decision(True)["actionable"] is True
+    assert "headlessly" in m.cli_actionable_error_decision(False)["reason"]
+
+
+def test_orchestrate_node_decision():
+    r = m.orchestrate_node_decision("verifier")
+    assert r["node"] == "verifier" and "acceptance" in r["reason"]
+    assert "unrecognised node" in m.orchestrate_node_decision("zebra")["reason"]

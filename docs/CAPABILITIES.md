@@ -10014,3 +10014,49 @@ collisions. Four dedicated test files written (217 tests). Registry raised
 Superpowers). Full pattern-module regression **11313 → 11530 PASS**
 (+217 tests). All four new modules meet the Anvil standard with ≥12
 grounded, executable `{reason}` distillations.
+
+## Batch 68 Summary (S806: Anvil deepening round 1 for the six S804/S805 modules)
+
+A deepening pass under the Anvil standard, applied to the six modules added
+in S804/S805 — **ARTEX**, **Claude-BugHunter**, **Firecrawl**, **Cursor
+plugins**, **CLI-Anything** and **Superpowers** — which entered the
+programme at 13–21 distillations (above the ≥12 bar but below the 18–25
+depth the original 29 modules reached over S800–S803). This round adds a
+further **+3 grounded distillations per module (18 total)**, each anchored
+to a concrete, previously-untapped symbol or rule in the preserved source.
+
+**New distillations (6 modules × 3, 18 total):**
+- **ARTEX (21 → 24):** `audit_entry_decision` (AuditEntry records only the
+  final allow/block decision), `target_gate_passes_decision` (the
+  `targetPasses=3` bound on the request-and-recheck loop),
+  `goal_scope_decision` (the minimal-scope principle — register only the
+  explicitly named target).
+- **Claude-BugHunter (16 → 19):** `hunting_phase_decision` (the 5-phase
+  non-linear workflow), `always_rejected_decision` (the always-rejected /
+  Never Submit list and chain lookup), `discipline_rule_decision`
+  (discipline rules judge findings, not effort).
+- **Firecrawl (14 → 17):** `operator_parse_decision` (parseQueryOperators
+  extraction), `unsupported_or_decision` (hasUnsupportedOr passthrough),
+  `engine_time_budget_decision` (the maxReasonableTime waterfall bound).
+- **Cursor plugins (14 → 17):** `component_frontmatter_decision` (per-
+  component frontmatter), `cli_actionable_error_decision` (fail fast with
+  a correct example), `orchestrate_node_decision` (the planner/
+  subplanner/worker/verifier/git node types).
+- **CLI-Anything (13 → 16):** `data_layer_first_decision` (Phase 3 starts
+  with the data layer), `backend_executable_decision` (shutil.which +
+  subprocess.run backend discovery), `bundle_immutable_decision` (bundle
+  directories are immutable once published).
+- **Superpowers (13 → 16):** `brainstorm_look_before_ask_decision` (read
+  the project before asking), `debug_reproduce_decision` (reproduce
+  consistently before guessing), `pr_template_decision` (fill every PR
+  template section with real answers).
+
+Pre-flight collision grep over all 18 proposed names returned zero
+collisions. The splice script was idempotent and inserted each block before
+the `# --- review` marker; `ast.parse` passed for all six modules and the
+per-module `_decision` def count rose +3 each. Dedicated tests appended to
+all six `tests/test_{mod}_patterns.py` files (+19 tests). Registry
+unchanged at **487/600** (in-place deepening). Full pattern-module
+regression **11530 → 11549 PASS** (+19 tests). The six modules now carry
+16–24 grounded, executable distillations, deepening one round under the
+Anvil standard.

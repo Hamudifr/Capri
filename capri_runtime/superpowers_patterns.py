@@ -429,6 +429,63 @@ def skill_eval_decision(evaluated: bool) -> Dict[str, object]:
             "reason": "skill content changed without evaluation evidence; the change will not be accepted"}
 
 
+def brainstorm_look_before_ask_decision(looked: bool) -> Dict[str, object]:
+    """Decide the Superpowers brainstorm look-before-ask decision.
+
+    Mirrors brainstorming: before the first message, dig into the project
+    and context and read what the partner referred to; never ask what the
+    project already answers or reopen what is already decided.
+
+    Args:
+        looked: whether the project/context was read before asking.
+
+    Returns:
+        A dict: ``{"looked", "reason"}``.
+    """
+    if looked:
+        return {"looked": True,
+                "reason": "project and context read before asking; never asked what the project already answers"}
+    return {"looked": False,
+            "reason": "asked before reading; questions the project or context already answers"}
+
+def debug_reproduce_decision(reproduced: bool) -> Dict[str, object]:
+    """Decide the Superpowers debug-reproduce decision.
+
+    Mirrors systematic-debugging: reproduce the issue consistently before
+    guessing; if it is not reproducible, gather more data rather than
+    guessing at a fix.
+
+    Args:
+        reproduced: whether the issue was reproduced consistently.
+
+    Returns:
+        A dict: ``{"reproduced", "reason"}``.
+    """
+    if reproduced:
+        return {"reproduced": True,
+                "reason": "issue reproduced consistently before any fix; evidence gathered over guessing"}
+    return {"reproduced": False,
+            "reason": "issue not reproduced; more data must be gathered rather than guessing a fix"}
+
+def pr_template_decision(complete: bool) -> Dict[str, object]:
+    """Decide the Superpowers PR-template decision.
+
+    Mirrors superpowers' contributor gate: read the entire PR template and
+    fill in every section with real, specific answers — no summaries, no
+    placeholders; PRs that skip sections are closed without review.
+
+    Args:
+        complete: whether every template section is filled with real answers.
+
+    Returns:
+        A dict: ``{"complete", "reason"}``.
+    """
+    if complete:
+        return {"complete": True,
+                "reason": "entire PR template filled with real, specific answers in every section"}
+    return {"complete": False,
+            "reason": "PR template has blank or placeholder sections; it will be closed without review"}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

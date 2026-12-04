@@ -604,6 +604,64 @@ def rsi_loop_decision(loop: str) -> Dict[str, object]:
             "reason": choices.get(key, "unrecognised loop; the three loops are a, b and c")}
 
 
+def audit_entry_decision(decision: str) -> Dict[str, object]:
+    """Decide the ARTEX audit-entry decision.
+
+    Mirrors ARTEX's guard: an AuditEntry records one gated tool call with
+    an allow/block action, and only the FINAL decision is recorded — an
+    allow written before a later block is not shown as allowed in Audit().
+
+    Args:
+        decision: the final allow/block decision.
+
+    Returns:
+        A dict: ``{"action", "reason"}``.
+    """
+    key = str(decision or "").strip().lower()
+    if key == "block":
+        return {"action": "block",
+                "reason": "the gated call was blocked; the block is the final recorded audit entry"}
+    return {"action": "allow",
+            "reason": "the gated call was allowed; the allow is the final recorded audit entry"}
+
+def target_gate_passes_decision(passes: int) -> Dict[str, object]:
+    """Decide the ARTEX target-gate recheck-loop decision.
+
+    Mirrors ARTEX's guard: ``targetPasses`` (3) bounds the request-and-
+    recheck loop of one tool call, so the target gate cannot loop
+    indefinitely.
+
+    Args:
+        passes: the number of target-gate passes used.
+
+    Returns:
+        A dict: ``{"bounded", "reason"}``.
+    """
+    if passes > 3:
+        return {"bounded": False,
+                "reason": f"target-gate recheck loop used {passes} passes, over the targetPasses=3 bound"}
+    return {"bounded": True,
+            "reason": f"target-gate recheck loop used {passes} passes, within the targetPasses=3 bound"}
+
+def goal_scope_decision(scoped: bool) -> Dict[str, object]:
+    """Decide the ARTEX goal-scope decision.
+
+    Mirrors ARTEX's goals: the minimal-scope principle — register only the
+    one target the user explicitly named, never enlarge it; scope is the
+    denominator of asset test coverage.
+
+    Args:
+        scoped: whether the scope was registered minimally from explicit targets.
+
+    Returns:
+        A dict: ``{"scoped", "reason"}``.
+    """
+    if scoped:
+        return {"scoped": True,
+                "reason": "scope registered minimally from the explicitly named target, never enlarged"}
+    return {"scoped": False,
+            "reason": "scope enlarged beyond the explicitly named target; violates the minimal-scope principle"}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

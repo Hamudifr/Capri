@@ -491,6 +491,80 @@ def skill_dispatch_decision(dispatched: bool) -> Dict[str, object]:
             "reason": "skill set not dispatched; hunt-* skills may run against the wrong mode/box"}
 
 
+def hunting_phase_decision(phase: str) -> Dict[str, object]:
+    """Decide the Claude-BugHunter hunting-phase decision.
+
+    Mirrors bb-methodology: the 5-phase non-linear workflow — Phase 0
+    Session Start, 1 Recon, 2 Mapping & Analysis, 3 Vulnerability
+    Discovery, 4 Prove & Escalate, 5 Validate & Report — and the flow is
+    non-linear: stuck at any phase returns to a previous one.
+
+    Args:
+        phase: the current hunting phase.
+
+    Returns:
+        A dict: ``{"phase", "reason"}``.
+    """
+    choices = {
+        "0": "Phase 0: Session Start — confirm mode, set the goal, write hunt notes",
+        "1": "Phase 1: Recon — maximize attack surface, find what others missed",
+        "2": "Phase 2: Mapping & Analysis — understand the app like its developer",
+        "3": "Phase 3: Vulnerability Discovery — find the bug, error-based then blind-based",
+        "4": "Phase 4: Prove & Escalate — prove maximum business impact",
+        "5": "Phase 5: Validate & Report — make the triager's job easy",
+    }
+    key = str(phase or "").strip()
+    if key not in choices:
+        return {"phase": key,
+                "reason": "unrecognised hunting phase; the 5-phase flow is non-linear, return to a previous phase when stuck"}
+    return {"phase": key, "reason": choices[key]}
+
+def always_rejected_decision(rejected: bool) -> Dict[str, object]:
+    """Decide the Claude-BugHunter always-rejected decision.
+
+    Mirrors triage-validation: the always-rejected / Never Submit list
+    aligns with security-arsenal's Always Rejected table; an entry-point
+    lookup decides whether a primitive is reportable alone or only with
+    a chain.
+
+    Args:
+        rejected: whether the primitive is on the always-rejected list.
+
+    Returns:
+        A dict: ``{"rejected", "reason"}``.
+    """
+    if rejected:
+        return {"rejected": True,
+                "reason": "primitive on the always-rejected list; not reportable alone, only possibly with a chain"}
+    return {"rejected": False,
+            "reason": "primitive not on the always-rejected list; reportable per the entry-point lookup"}
+
+def discipline_rule_decision(rule: str) -> Dict[str, object]:
+    """Decide the Claude-BugHunter discipline-rule decision.
+
+    Mirrors redteam-mindset: the discipline rules (OOB-Or-It-Didn't-Happen,
+    Marker Discipline, Body-Diff, Pre-Severity Gate, Server-Policy-vs-State,
+    Statistical Sampling) answer "is this signal actually a finding?",
+    never "should I send the next probe?".
+
+    Args:
+        rule: the discipline rule name.
+
+    Returns:
+        A dict: ``{"rule", "reason"}``.
+    """
+    choices = {
+        "oob": "OOB-Or-It-Didn't-Happen: out-of-band proof or the signal did not happen",
+        "marker": "Marker Discipline: which payloads to use, never how many",
+        "body_diff": "Body-Diff: diff the response to see what changed",
+        "pre_severity": "Pre-Severity Gate: check the severity class before labelling",
+        "server_policy": "Server-Policy-vs-State: do not mistake a deny-list for a state oracle",
+        "sampling": "Statistical Sampling: sample to confirm a pattern, not to prove absence",
+    }
+    key = str(rule or "").strip().lower()
+    return {"rule": key,
+            "reason": choices.get(key, "unrecognised discipline rule; discipline rules judge findings, not effort")}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

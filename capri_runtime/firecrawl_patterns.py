@@ -482,6 +482,63 @@ def sitemap_decision(gzipped_size: int) -> Dict[str, object]:
             "reason": "gzipped sitemap decompressed within the 50 MB bound"}
 
 
+def operator_parse_decision(has_operators: bool) -> Dict[str, object]:
+    """Decide the Firecrawl operator-parse decision.
+
+    Mirrors firecrawl's parseQueryOperators: site:/inurl:/intitle: (and
+    their negated forms) are extracted from the query, skipping
+    operator-like text inside quoted phrases.
+
+    Args:
+        has_operators: whether the query parsed to any operators.
+
+    Returns:
+        A dict: ``{"parsed", "reason"}``.
+    """
+    if has_operators:
+        return {"parsed": True,
+                "reason": "site/inurl/intitle operators (and negations) parsed from the query, quoted phrases skipped"}
+    return {"parsed": False,
+            "reason": "no operators parsed from the query; sent as plain terms"}
+
+def unsupported_or_decision(unsupported: bool) -> Dict[str, object]:
+    """Decide the Firecrawl unsupported-OR decision.
+
+    Mirrors firecrawl's hasUnsupportedOr: OR/| joining anything other than
+    site: operators cannot be represented by the matcher, so the query is
+    sent as-is with no operators and no relaxation.
+
+    Args:
+        unsupported: whether the query has an unsupported OR/| join.
+
+    Returns:
+        A dict: ``{"passthrough", "reason"}``.
+    """
+    if unsupported:
+        return {"passthrough": True,
+                "reason": "OR/| joins non-site terms; the matcher cannot represent it, so the query passes through unmodified"}
+    return {"passthrough": False,
+            "reason": "no unsupported OR/| join; operators are planned normally"}
+
+def engine_time_budget_decision(within: bool) -> Dict[str, object]:
+    """Decide the Firecrawl engine-time-budget decision.
+
+    Mirrors firecrawl's engine registry: each engine carries a
+    maxReasonableTime (default 30000 ms) upper bound before it waterfalls
+    to the next engine in the fallback chain.
+
+    Args:
+        within: whether the engine completed within its maxReasonableTime.
+
+    Returns:
+        A dict: ``{"within_budget", "reason"}``.
+    """
+    if within:
+        return {"within_budget": True,
+                "reason": "engine completed within its maxReasonableTime bound; no waterfall needed"}
+    return {"within_budget": False,
+            "reason": "engine exceeded its maxReasonableTime bound; waterfall to the next engine"}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

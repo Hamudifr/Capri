@@ -9387,3 +9387,55 @@ distillations, 217 new tests, 11530/11530 PASS); registry 483 → **487/600**;
 source preserved under `skills/firecrawl/`, `skills/plugins/`,
 `skills/CLI-Anything/` and `skills/superpowers/`; docs (CAPABILITIES.md
 Batch 67, LEARNINGS.md LL-294).
+
+## LL-295 (S806: Anvil deepening round 1 for the six S804/S805 modules)
+
+A deepening pass under the Anvil standard, applied to the six modules
+added in S804/S805 — ARTEX, Claude-BugHunter, Firecrawl, Cursor plugins,
+CLI-Anything and Superpowers. They entered the programme at 13–21
+distillations (above the ≥12 bar but below the 18–25 depth the original
+29 modules reached over S800–S803). This round adds a further **+3
+grounded distillations per module (18 total)**, each anchored to a
+concrete, previously-untapped symbol or rule in the preserved source.
+
+**Key takeaways:**
+
+1. **A fresh module is a floor, not a finish line — deepen it on the same
+   cadence as the originals.** The S804/S805 modules cleared the ≥12 bar
+   but sat at 13–21, below the 18–25 the original 29 reached over four
+   rounds. S806 applies the same +3-per-module deepening cadence to them,
+   bringing them to 16–24. **The Anvil standard is a sustained depth, not
+   a one-shot threshold: a module that clears 12 on arrival still owes the
+   programme the deepening rounds.**
+2. **Deepen by tapping a *new structural layer* of the same source.**
+   Each new distillation was anchored to a symbol the first pass treated
+   as a black box: the `AuditEntry` final-decision recording and
+   `targetPasses=3` recheck bound in ARTEX's guard; the 5-phase flow and
+   the always-rejected/discipline-rule tables in Claude-BugHunter;
+   `parseQueryOperators`/`hasUnsupportedOr`/`maxReasonableTime` in
+   Firecrawl's search and engine layers; per-component frontmatter,
+   actionable CLI errors and the orchestrate node types in Cursor plugins;
+   the data-layer-first order, backend executable discovery and bundle
+   immutability in CLI-Anything; and look-before-ask, reproduce-first and
+   the PR-template gate in Superpowers. **Anchoring to a concrete,
+   previously-untapped symbol keeps the rounds distinct and the
+   distillations honest.**
+3. **The collision gate and idempotent splice hold at smaller scale.**
+   The pre-flight grep over all 18 proposed names returned zero collisions
+   against the whole `capri_runtime/` tree, and the idempotent splice
+   (insert-before-`# --- review`-marker, skip-if-present) applied cleanly
+   to all six modules with `ast.parse` passing and the def count rising +3
+   each. **The S800–S803 machinery is now proven portable to a six-module
+   deepening batch as well as a 29-module one.**
+4. **The full-regression gate remains the spine.** After the splice, tests
+   and registry check, the full pattern-module regression ran clean at
+   **11549/11549 PASS** (37s, 413 modules) — the six modules' +19 tests
+   included. **Deepening six modules across six different repo shapes is
+   only a verified addition because the full-regression step runs before
+   commit.**
+
+**Status:** Complete — S806 Anvil-standard deepening round 1 (6 modules,
++18 distillations, +19 tests, 11549/11549 PASS); registry unchanged at
+**487/600** (in-place deepening); source preserved under `skills/` across
+all six repos; docs (CAPABILITIES.md Batch 68, LEARNINGS.md LL-295). The
+six S804/S805 modules now carry 16–24 grounded, executable distillations.
