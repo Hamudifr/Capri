@@ -379,3 +379,18 @@ def test_target_gate_passes_decision():
 def test_goal_scope_decision():
     assert m.goal_scope_decision(True)["scoped"] is True
     assert "minimal-scope" in m.goal_scope_decision(False)["reason"]
+
+
+def test_budget_child_effective_decision():
+    r = m.budget_child_effective_decision(1000, 10, 2000, 5)
+    assert r["tokens"] == 1000 and r["turns"] == 5 and "min(own" in r["reason"]
+
+
+def test_constraint_whitelist_decision():
+    assert m.constraint_whitelist_decision(True)["whitelist"] is True
+    assert "whitelist" in m.constraint_whitelist_decision(False)["reason"]
+
+
+def test_noise_packet_cap_decision():
+    assert m.noise_packet_cap_decision(True)["capped"] is True
+    assert "packets" in m.noise_packet_cap_decision(False)["reason"]

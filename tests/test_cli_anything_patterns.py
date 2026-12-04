@@ -288,3 +288,20 @@ def test_backend_executable_decision():
 def test_bundle_immutable_decision():
     assert m.bundle_immutable_decision(True)["immutable"] is True
     assert "history is lost" in m.bundle_immutable_decision(False)["reason"]
+
+
+def test_undo_system_decision():
+    assert m.undo_system_decision(True)["catalogued"] is True
+    assert "command pattern" in m.undo_system_decision(True)["reason"]
+    assert m.undo_system_decision(False)["catalogued"] is False
+
+
+def test_repl_default_decision():
+    assert m.repl_default_decision(True)["default"] is True
+    assert "invoke_without_command" in m.repl_default_decision(True)["reason"]
+    assert m.repl_default_decision(False)["default"] is False
+
+
+def test_source_fingerprint_decision():
+    assert m.source_fingerprint_decision(True)["fingerprinted"] is True
+    assert "re-process" in m.source_fingerprint_decision(False)["reason"]

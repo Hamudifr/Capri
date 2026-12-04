@@ -662,6 +662,66 @@ def goal_scope_decision(scoped: bool) -> Dict[str, object]:
     return {"scoped": False,
             "reason": "scope enlarged beyond the explicitly named target; violates the minimal-scope principle"}
 
+def budget_child_effective_decision(own_tokens: int, own_turns: int, parent_tokens: int, parent_turns: int) -> Dict[str, object]:
+    """Decide the ARTEX budget-child-effective decision.
+
+    Mirrors ARTEX's ``EffectiveBudget``: per dimension, a child never gets
+    more than its parent has left — the child's effective budget is
+    ``min(own, parentRemaining)`` across both tokens and turns.
+
+    Args:
+        own_tokens: the child's own token budget.
+        own_turns: the child's own turn budget.
+        parent_tokens: the parent's remaining token budget.
+        parent_turns: the parent's remaining turn budget.
+
+    Returns:
+        A dict: ``{"tokens", "turns", "reason"}``.
+    """
+    tokens = min(own_tokens, parent_tokens)
+    turns = min(own_turns, parent_turns)
+    return {"tokens": tokens, "turns": turns,
+            "reason": "child effective budget is min(own, parent remaining) per dimension, so a child never exceeds the parent's remaining"}
+
+def constraint_whitelist_decision(whitelist: bool) -> Dict[str, object]:
+    """Decide the ARTEX constraint-whitelist decision.
+
+    Mirrors ARTEX's constraints: an allow entry naming a target, host,
+    domain, URL, IP address, CIDR or port is itself a binding
+    target-scope boundary (a whitelist), even without an "Authorized
+    target scope:" prefix or the word "only".
+
+    Args:
+        whitelist: whether the allow entry names a concrete target boundary.
+
+    Returns:
+        A dict: ``{"whitelist", "reason"}``.
+    """
+    if whitelist:
+        return {"whitelist": True,
+                "reason": "an allow entry naming a concrete target/host/domain/CIDR/port is itself a binding whitelist boundary"}
+    return {"whitelist": False,
+            "reason": "the allow entry does not name a concrete target boundary; it is not a whitelist"}
+
+def noise_packet_cap_decision(capped: bool) -> Dict[str, object]:
+    """Decide the ARTEX noise-packet-cap decision.
+
+    Mirrors ARTEX's noise profile: nmap and masscan count packets, not
+    requests, so the profile's RPS is used as a deliberately conservative
+    packet cap for scanner traffic.
+
+    Args:
+        capped: whether the scanner packet rate is capped by the profile RPS.
+
+    Returns:
+        A dict: ``{"capped", "reason"}``.
+    """
+    if capped:
+        return {"capped": True,
+                "reason": "scanner packet rate capped by the profile RPS, since nmap/masscan count packets not requests"}
+    return {"capped": False,
+            "reason": "scanner packet rate uncapped; a scanner can send packets far beyond the profile RPS"}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

@@ -10060,3 +10060,61 @@ unchanged at **487/600** (in-place deepening). Full pattern-module
 regression **11530 → 11549 PASS** (+19 tests). The six modules now carry
 16–24 grounded, executable distillations, deepening one round under the
 Anvil standard.
+
+## Batch 69 Summary (S807: Anvil deepening round 2 for the six S804/S805 modules)
+
+A second deepening pass under the Anvil standard, applied to the six
+modules added in S804/S805 — **ARTEX**, **Claude-BugHunter**, **Firecrawl**,
+**Cursor plugins**, **CLI-Anything** and **Superpowers** — which reached
+16–24 distillations in S806. This round adds a further **+3 grounded
+distillations per module (18 total)**, each anchored to a *new structural
+layer* of the preserved source: decision tables, policy whitelists and
+cost-bound formulas that the first two passes treated as internal detail.
+
+**New distillations (6 modules × 3, 18 total):**
+- **ARTEX (24 → 27):** `budget_child_effective_decision` (the
+  `EffectiveBudget = min(own, parentRemaining)` per-dimension formula),
+  `constraint_whitelist_decision` (an allow entry naming target/host/
+  domain/URL/IP/CIDR/port *is* the binding whitelist boundary),
+  `noise_packet_cap_decision` (nmap/masscan packet counts → RPS used as a
+  conservative packet cap).
+- **Claude-BugHunter (19 → 22):** `thinking_domain_decision` (the four
+  thinking domains — critical / multi-perspective / tactical / strategic),
+  `pre_severity_gate_decision` (the Pre-Severity Gate's 7 questions run
+  against the Critical claim), `wapt_vs_redteam_decision` (an
+  exploited-fully finding with no foothold/exfil is WAPT-class, not a
+  red-team stop).
+- **Firecrawl (17 → 20):** `path_pattern_issue_decision` (the four
+  path-pattern issue kinds — shape / field-cap / budget / syntax),
+  `domain_filter_decision` (OR-joined `site:` includes + `-site:`
+  excludes), `job_kind_decision` (`scrapeJobKind`: crawl / batchScrape /
+  scrape, driving the concurrency-limit lookup).
+- **Cursor plugins (17 → 20):** `path_safety_decision` (relative paths
+  only, no absolute or parent traversal in the scaffold),
+  `compat_subagent_decision` (one subagent per task, never collapsed, with
+  one score as a level-two heading), `advisor_model_resolution_decision`
+  (exact slug → family latest → no-match keeps the current model).
+- **CLI-Anything (16 → 19):** `undo_system_decision` (the catalog
+  command/undo system), `repl_default_decision` (REPL must be the default
+  via `invoke_without_command=True`), `source_fingerprint_decision`
+  (source fingerprints computed and checked before rendering).
+- **Superpowers (16 → 19):** `brainstorm_first_message_decision` (the
+  ~200-word echo + one open question that opens every brainstorm),
+  `tdd_refactor_decision` (REFACTOR stays green under Red-Green-Refactor),
+  `pr_core_scope_decision` (the change-belongs-in-core vs standalone-plugin
+  test in `AGENTS.md`).
+
+Pre-flight collision grep over all 18 proposed names returned zero
+collisions. The splice script was idempotent and inserted each block before
+the `# --- review` marker; `ast.parse` passed for all six modules and the
+per-module `_decision` def count rose +3 each (27/22/20/20/19/19).
+Dedicated tests appended to all six `tests/test_{mod}_patterns.py` files
+(+18 tests, six-module suite **365 → 383 PASS**). One genuine
+distillation defect was caught and fixed before commit:
+`job_kind_decision`'s choices dict used camelCase `batchScrape` while the
+normalised key is lowercase `batchscrape` — corrected so the reason string
+and key agree. Registry unchanged at **487/600** (in-place deepening).
+Full regression ran clean for every pattern module with the 121 failures
+remaining the pre-existing SQLite/infra baseline (unchanged). The six
+modules now carry 19–27 grounded, executable distillations, two deepening
+rounds under the Anvil standard.

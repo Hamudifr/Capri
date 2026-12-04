@@ -565,6 +565,68 @@ def discipline_rule_decision(rule: str) -> Dict[str, object]:
     return {"rule": key,
             "reason": choices.get(key, "unrecognised discipline rule; discipline rules judge findings, not effort")}
 
+def thinking_domain_decision(domain: str) -> Dict[str, object]:
+    """Decide the Claude-BugHunter thinking-domain decision.
+
+    Mirrors bb-methodology's four thinking domains: Critical Thinking
+    (deep analysis), Multi-Perspective (multiple angles), Tactical
+    Thinking (pattern detection) and Strategic Thinking (big picture).
+
+    Args:
+        domain: the thinking domain.
+
+    Returns:
+        A dict: ``{"domain", "reason"}``.
+    """
+    choices = {
+        "critical": "Critical Thinking: deep analysis — trust boundaries, developer psychology, What-If experiments",
+        "multi_perspective": "Multi-Perspective: multiple angles — horizontal, vertical, data flow, time/state, client, business impact",
+        "tactical": "Tactical Thinking: pattern detection — naming, error, environment, version, supply-chain anomalies",
+        "strategic": "Strategic Thinking: big picture — asymmetry, intuition engineering, unknown management",
+    }
+    key = str(domain or "").strip().lower()
+    return {"domain": key,
+            "reason": choices.get(key, "unrecognised thinking domain; use critical, multi_perspective, tactical or strategic")}
+
+def pre_severity_gate_decision(gated: bool) -> Dict[str, object]:
+    """Decide the Claude-BugHunter pre-severity-gate decision.
+
+    Mirrors triage-validation: the Pre-Severity Gate runs all seven
+    questions specifically against the Critical claim, not the generic
+    "is this a bug" claim, before a Critical is reported — catching
+    chains that did not actually complete end-to-end.
+
+    Args:
+        gated: whether the Pre-Severity Gate was run against the Critical claim.
+
+    Returns:
+        A dict: ``{"gated", "reason"}``.
+    """
+    if gated:
+        return {"gated": True,
+                "reason": "Pre-Severity Gate ran all seven questions against the Critical claim before reporting"}
+    return {"gated": False,
+            "reason": "no Pre-Severity Gate; a Critical may be reported on an incomplete chain"}
+
+def wapt_vs_redteam_decision(wapt: bool) -> Dict[str, object]:
+    """Decide the Claude-BugHunter WAPT-vs-red-team decision.
+
+    Mirrors redteam-mindset's decision rule: if the bug, exploited fully,
+    does not lead to a session/token/foothold or sensitive-data exfil, it
+    is WAPT-class — note it briefly but do not burn time on it.
+
+    Args:
+        wapt: whether the bug is WAPT-class (no access/impact chain).
+
+    Returns:
+        A dict: ``{"wapt_class", "reason"}``.
+    """
+    if wapt:
+        return {"wapt_class": True,
+                "reason": "the bug exploited fully leads to no session/token/foothold or sensitive-data exfil; it is WAPT-class"}
+    return {"wapt_class": False,
+            "reason": "the bug leads to a session/token/foothold or sensitive-data exfil; it is a red-team finding"}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

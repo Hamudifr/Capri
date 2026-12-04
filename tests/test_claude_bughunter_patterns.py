@@ -317,3 +317,20 @@ def test_discipline_rule_decision():
     r = m.discipline_rule_decision("marker")
     assert r["rule"] == "marker" and "payloads" in r["reason"]
     assert "findings" in m.discipline_rule_decision("zebra")["reason"]
+
+
+def test_thinking_domain_decision():
+    r = m.thinking_domain_decision("tactical")
+    assert r["domain"] == "tactical" and "pattern detection" in r["reason"]
+    assert "unrecognised" in m.thinking_domain_decision("zebra")["reason"]
+
+
+def test_pre_severity_gate_decision():
+    assert m.pre_severity_gate_decision(True)["gated"] is True
+    assert "Critical claim" in m.pre_severity_gate_decision(True)["reason"]
+    assert m.pre_severity_gate_decision(False)["gated"] is False
+
+
+def test_wapt_vs_redteam_decision():
+    assert m.wapt_vs_redteam_decision(True)["wapt_class"] is True
+    assert "red-team finding" in m.wapt_vs_redteam_decision(False)["reason"]

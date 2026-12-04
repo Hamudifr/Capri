@@ -9439,3 +9439,64 @@ concrete, previously-untapped symbol or rule in the preserved source.
 **487/600** (in-place deepening); source preserved under `skills/` across
 all six repos; docs (CAPABILITIES.md Batch 68, LEARNINGS.md LL-295). The
 six S804/S805 modules now carry 16–24 grounded, executable distillations.
+
+## LL-296 (S807: Anvil deepening round 2 for the six S804/S805 modules)
+
+A second deepening pass under the Anvil standard, applied to the six
+modules added in S804/S805 — ARTEX, Claude-BugHunter, Firecrawl, Cursor
+plugins, CLI-Anything and Superpowers. They reached 16–24 distillations in
+S806. This round adds a further **+3 grounded distillations per module (18
+total)**, each anchored to a new structural layer of the same preserved
+source.
+
+**Key takeaways:**
+
+1. **The second deepening round should tap a layer the first pass treated
+   as internal detail, not re-mine the headline flow.** Each S807 distillation
+   is anchored to a decision table, policy whitelist or cost-bound formula
+   that the earlier rounds read past: ARTEX's `EffectiveBudget` min-formula
+   and the allow-entry-as-whitelist boundary; Claude-BugHunter's four
+   thinking domains, the Pre-Severity Gate's 7 questions and the WAPT vs
+   red-team class rule; Firecrawl's path-pattern issue taxonomy, the
+   OR-joined `site:` filter builder and `scrapeJobKind`; Cursor plugins'
+   path-safety scaffold rule, one-subagent-per-task and the advisor's
+   three-step model resolution; CLI-Anything's catalog/undo system, the
+   `invoke_without_command` REPL default and the pre-render source
+   fingerprint; Superpowers' brainstorm first-message shape, the
+   REFACTOR-stays-green rule and the core-vs-plugin scope test. **When the
+   headline flow is exhausted, the next honest layer is the internal
+   bound, table or policy that enforces it — deepen into the mechanism,
+   not the prose.**
+2. **A normalisation defect in the distillation surfaced only through its
+   own test.** `job_kind_decision` returned the normalised key `batchscrape`
+   while its choices dict was keyed `batchScrape`, so the reason string
+   named one case and the key carried another. The dedicated test caught it
+   (`kind == "batchscrape"` and `crawlerOptions` in the reason) before
+   commit and it was fixed by aligning the dict key to the normalised form.
+   **A distillation's key and its reason must tell the same story — write
+   the test to assert both, because a mismatch between a returned key and
+   the prose that describes it is invisible until the test checks it.**
+3. **The deepening gate is cumulative: two rounds are not a repeat, a
+   re-statement.** After two rounds the six modules sit at 19–27
+   distillations, closing on the 18–25 depth the original 29 reached across
+   four rounds. **The Anvil standard rewards sustained depth over a single
+   threshold: the second round's job is to move the module a full layer
+   deeper, and it is only verifiable because every new distillation gets a
+   dedicated test and the full-regression step runs before commit.**
+4. **The collision gate and idempotent splice remain the reliable spine.**
+   The pre-flight grep over all 18 proposed names returned zero collisions
+   against the whole `capri_runtime/` tree, and the idempotent splice
+   (insert-before-`# --- review`-marker, skip-if-present) applied cleanly
+   to all six modules with `ast.parse` passing and the def count rising +3
+   each (27/22/20/20/19/19). **Even at the second round the same machinery
+   holds — the gate is worth re-running every batch, because the names
+   accumulate across rounds.**
+
+**Status:** Complete — S807 Anvil-standard deepening round 2 (6 modules,
++18 distillations, +18 tests, six-module suite 383 PASS, full regression
+clean for all pattern modules with the 121 pre-existing SQLite/infra
+baseline unchanged); registry unchanged at **487/600** (in-place
+deepening); source preserved under `skills/` across all six repos; docs
+(CAPABILITIES.md Batch 69, LEARNINGS.md LL-296). The six S804/S805
+modules now carry 19–27 grounded, executable distillations, two deepening
+rounds under the Anvil standard.

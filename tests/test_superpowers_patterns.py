@@ -278,3 +278,20 @@ def test_debug_reproduce_decision():
 def test_pr_template_decision():
     assert m.pr_template_decision(True)["complete"] is True
     assert "closed without review" in m.pr_template_decision(False)["reason"]
+
+
+def test_brainstorm_first_message_decision():
+    assert m.brainstorm_first_message_decision(True)["focused"] is True
+    assert "200-word" in m.brainstorm_first_message_decision(True)["reason"]
+    assert m.brainstorm_first_message_decision(False)["focused"] is False
+
+
+def test_tdd_refactor_decision():
+    assert m.tdd_refactor_decision(True)["refactored"] is True
+    assert "stayed green" in m.tdd_refactor_decision(True)["reason"]
+    assert "red-green" in m.tdd_refactor_decision(False)["reason"]
+
+
+def test_pr_core_scope_decision():
+    assert m.pr_core_scope_decision(True)["in_core"] is True
+    assert "standalone plugin" in m.pr_core_scope_decision(False)["reason"]

@@ -520,6 +520,66 @@ def orchestrate_node_decision(node: str) -> Dict[str, object]:
     return {"node": key,
             "reason": choices.get(key, "unrecognised node; use planner, subplanner, worker, verifier or git")}
 
+def path_safety_decision(safe: bool) -> Dict[str, object]:
+    """Decide the Cursor plugins path-safety decision.
+
+    Mirrors create-plugin-scaffold: all manifest paths must be relative,
+    valid, and do not use absolute paths or parent traversal, and the
+    plugin is saved under ``~/.cursor/plugins/local/`` unless the user
+    specifies otherwise.
+
+    Args:
+        safe: whether all paths are relative and traversal-free.
+
+    Returns:
+        A dict: ``{"safe", "reason"}``.
+    """
+    if safe:
+        return {"safe": True,
+                "reason": "all manifest paths are relative and valid, with no absolute paths or parent traversal"}
+    return {"safe": False,
+            "reason": "a manifest path is absolute or uses parent traversal; the plugin is not safe to install"}
+
+def compat_subagent_decision(per_task: bool) -> Dict[str, object]:
+    """Decide the Cursor plugins compatibility-subagent decision.
+
+    Mirrors check-agent-compatibility: use one subagent per task and do
+    not collapse the startup, validation and docs checks into one agent
+    prompt, so each check is independent and parallel.
+
+    Args:
+        per_task: whether one subagent is used per compatibility check.
+
+    Returns:
+        A dict: ``{"per_task", "reason"}``.
+    """
+    if per_task:
+        return {"per_task": True,
+                "reason": "one subagent per compatibility check; the checks are not collapsed into one prompt"}
+    return {"per_task": False,
+            "reason": "compatibility checks collapsed into one agent prompt; the checks are not independent"}
+
+def advisor_model_resolution_decision(resolved: bool) -> Dict[str, object]:
+    """Decide the Cursor plugins advisor-model-resolution decision.
+
+    Mirrors advisor: the model request is resolved against subagent slugs
+    — an exact slug is used as-is, a family/version name resolves to that
+    family's latest model at its highest reasoning tier, and no match
+    names close options and keeps the current model without blocking the
+    consult.
+
+    Args:
+        resolved: whether the model request resolved to a usable slug.
+
+    Returns:
+        A dict: ``{"resolved", "reason"}``.
+    """
+    if resolved:
+        return {"resolved": True,
+                "reason": "model request resolved to a subagent slug (exact, or family latest at highest tier)"}
+    return {"resolved": False,
+            "reason": "model request had no match; close options named and the current model kept, without blocking the consult"}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

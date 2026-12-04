@@ -330,3 +330,20 @@ def test_unsupported_or_decision():
 def test_engine_time_budget_decision():
     assert m.engine_time_budget_decision(True)["within_budget"] is True
     assert "waterfall" in m.engine_time_budget_decision(False)["reason"]
+
+
+def test_path_pattern_issue_decision():
+    r = m.path_pattern_issue_decision("syntax")
+    assert r["kind"] == "syntax" and "compile" in r["reason"]
+    assert "unrecognised" in m.path_pattern_issue_decision("zebra")["reason"]
+
+
+def test_domain_filter_decision():
+    assert m.domain_filter_decision(True)["filtered"] is True
+    assert "off-domain" in m.domain_filter_decision(False)["reason"]
+
+
+def test_job_kind_decision():
+    r = m.job_kind_decision("batchScrape")
+    assert r["kind"] == "batchscrape" and "crawlerOptions" in r["reason"]
+    assert "unrecognised" in m.job_kind_decision("zebra")["reason"]

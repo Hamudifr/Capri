@@ -490,6 +490,63 @@ def bundle_immutable_decision(immutable: bool) -> Dict[str, object]:
     return {"immutable": False,
             "reason": "bundle directory is mutated after publication; history is lost"}
 
+def undo_system_decision(catalogued: bool) -> Dict[str, object]:
+    """Decide the CLI-Anything undo-system decision.
+
+    Mirrors CLI-Anything's Phase 1 SOP: catalog the app's command/undo
+    system — if the app has undo/redo it likely uses a command pattern,
+    and those commands are the CLI's operations.
+
+    Args:
+        catalogued: whether the command/undo system was catalogued.
+
+    Returns:
+        A dict: ``{"catalogued", "reason"}``.
+    """
+    if catalogued:
+        return {"catalogued": True,
+                "reason": "command/undo system catalogued; the app's command pattern becomes the CLI's operations"}
+    return {"catalogued": False,
+            "reason": "no command/undo system catalogued; the CLI operations are not mapped to the app"}
+
+def repl_default_decision(default: bool) -> Dict[str, object]:
+    """Decide the CLI-Anything REPL-default decision.
+
+    Mirrors CLI-Anything's harness rule: the REPL MUST be the default
+    behavior — use ``invoke_without_command=True`` on the main Click
+    group and invoke the ``repl`` command when no subcommand is given.
+
+    Args:
+        default: whether the REPL is the default invocation.
+
+    Returns:
+        A dict: ``{"default", "reason"}``.
+    """
+    if default:
+        return {"default": True,
+                "reason": "REPL is the default behavior via invoke_without_command=True, invoking repl when no subcommand is given"}
+    return {"default": False,
+            "reason": "REPL is not the default; a no-subcommand invocation does not enter the interactive session"}
+
+def source_fingerprint_decision(fingerprinted: bool) -> Dict[str, object]:
+    """Decide the CLI-Anything source-fingerprint decision.
+
+    Mirrors CLI-Anything's preview protocol: the producer computes source
+    fingerprints and chooses recipes, and source-fingerprint checks run
+    before rendering so stale or unchanged sources are not re-rendered.
+
+    Args:
+        fingerprinted: whether source fingerprints are computed before rendering.
+
+    Returns:
+        A dict: ``{"fingerprinted", "reason"}``.
+    """
+    if fingerprinted:
+        return {"fingerprinted": True,
+                "reason": "source fingerprints computed and checked before rendering, so stale sources are not re-rendered"}
+    return {"fingerprinted": False,
+            "reason": "no source fingerprint; rendering may re-process unchanged sources"}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

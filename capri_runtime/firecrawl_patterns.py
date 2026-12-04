@@ -539,6 +539,72 @@ def engine_time_budget_decision(within: bool) -> Dict[str, object]:
     return {"within_budget": False,
             "reason": "engine exceeded its maxReasonableTime bound; waterfall to the next engine"}
 
+def path_pattern_issue_decision(kind: str) -> Dict[str, object]:
+    """Decide the Firecrawl path-pattern-issue decision.
+
+    Mirrors firecrawl's ``collectPathPatternIssues``: an issue is one of
+    four kinds — ``shape`` (not an array of strings), ``field-cap`` (a
+    field exceeds its cap), ``budget`` (the request-wide budget is
+    exceeded) or ``syntax`` (a pattern does not compile) — and nothing is
+    compiled once any cap is exceeded.
+
+    Args:
+        kind: the path-pattern issue kind.
+
+    Returns:
+        A dict: ``{"kind", "reason"}``.
+    """
+    choices = {
+        "shape": "shape: the field is not an array of strings",
+        "field-cap": "field-cap: a single field exceeds its count or length cap",
+        "budget": "budget: both fields together exceed the request-wide budget",
+        "syntax": "syntax: a pattern does not compile with the engine",
+    }
+    key = str(kind or "").strip().lower()
+    return {"kind": key,
+            "reason": choices.get(key, "unrecognised issue kind; use shape, field-cap, budget or syntax")}
+
+def domain_filter_decision(filtered: bool) -> Dict[str, object]:
+    """Decide the Firecrawl domain-filter decision.
+
+    Mirrors firecrawl's search-query builder: the domain filter builds
+    OR-joined ``site:`` includes and ``-site:`` excludes; dropping the
+    filter would leak off-domain results, so it must be applied.
+
+    Args:
+        filtered: whether the domain filter was applied.
+
+    Returns:
+        A dict: ``{"filtered", "reason"}``.
+    """
+    if filtered:
+        return {"filtered": True,
+                "reason": "domain filter applied as OR-joined site: includes and -site: excludes, preventing off-domain leakage"}
+    return {"filtered": False,
+            "reason": "domain filter dropped; off-domain results leak into the search"}
+
+def job_kind_decision(kind: str) -> Dict[str, object]:
+    """Decide the Firecrawl job-kind decision.
+
+    Mirrors firecrawl's ``scrapeJobKind``: a job is a ``crawl`` (kickoff,
+    kickoff_sitemap, or a crawl_id with crawlerOptions), a ``batchScrape``
+    (a crawl_id without crawlerOptions) or a ``scrape``.
+
+    Args:
+        kind: the job kind.
+
+    Returns:
+        A dict: ``{"kind", "reason"}``.
+    """
+    choices = {
+        "crawl": "crawl: kickoff, kickoff_sitemap, or a crawl_id carrying crawlerOptions",
+        "batchscrape": "batchScrape: a crawl_id without crawlerOptions",
+        "scrape": "scrape: a single-URL scrape job",
+    }
+    key = str(kind or "").strip().lower()
+    return {"kind": key,
+            "reason": choices.get(key, "unrecognised job kind; use crawl, batchScrape or scrape")}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

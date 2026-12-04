@@ -486,6 +486,64 @@ def pr_template_decision(complete: bool) -> Dict[str, object]:
     return {"complete": False,
             "reason": "PR template has blank or placeholder sections; it will be closed without review"}
 
+def brainstorm_first_message_decision(focused: bool) -> Dict[str, object]:
+    """Decide the Superpowers brainstorm-first-message decision.
+
+    Mirrors brainstorming: the first message aims for about 200 words,
+    echoes the partner's request back in your own words, and ends with
+    one open question in their own terms.
+
+    Args:
+        focused: whether the first message is a focused ~200-word echo with one open question.
+
+    Returns:
+        A dict: ``{"focused", "reason"}``.
+    """
+    if focused:
+        return {"focused": True,
+                "reason": "first message is a focused ~200-word echo of the request ending with one open question"}
+    return {"focused": False,
+            "reason": "first message is not a focused echo; it lacks the one open question that moves the work forward"}
+
+def tdd_refactor_decision(refactored: bool) -> Dict[str, object]:
+    """Decide the Superpowers TDD-refactor decision.
+
+    Mirrors test-driven-development's Red-Green-Refactor cycle: the
+    REFACTOR phase cleans up the green implementation while staying
+    green — refactor returns to verify_green, which must stay green before
+    moving on.
+
+    Args:
+        refactored: whether the refactor phase kept the tests green.
+
+    Returns:
+        A dict: ``{"refactored", "reason"}``.
+    """
+    if refactored:
+        return {"refactored": True,
+                "reason": "refactor phase cleaned up the green implementation while the tests stayed green"}
+    return {"refactored": False,
+            "reason": "refactor broke the green state; the cycle must return to red-green before proceeding"}
+
+def pr_core_scope_decision(in_core: bool) -> Dict[str, object]:
+    """Decide the Superpowers PR-core-scope decision.
+
+    Mirrors superpowers' contributor gate: confirm the change belongs in
+    core; if it is domain-specific, tool-specific, or promotes a
+    third-party project, it belongs in a standalone plugin.
+
+    Args:
+        in_core: whether the change belongs in core.
+
+    Returns:
+        A dict: ``{"in_core", "reason"}``.
+    """
+    if in_core:
+        return {"in_core": True,
+                "reason": "the change is general-purpose and belongs in core superpowers"}
+    return {"in_core": False,
+            "reason": "the change is domain/tool-specific or promotes a third-party project; it belongs in a standalone plugin"}
+
 # --- review -------------------------------------------------------------
 
 @dataclass(frozen=True)

@@ -285,3 +285,18 @@ def test_orchestrate_node_decision():
     r = m.orchestrate_node_decision("verifier")
     assert r["node"] == "verifier" and "acceptance" in r["reason"]
     assert "unrecognised node" in m.orchestrate_node_decision("zebra")["reason"]
+
+
+def test_path_safety_decision():
+    assert m.path_safety_decision(True)["safe"] is True
+    assert "traversal" in m.path_safety_decision(False)["reason"]
+
+
+def test_compat_subagent_decision():
+    assert m.compat_subagent_decision(True)["per_task"] is True
+    assert "collapsed" in m.compat_subagent_decision(False)["reason"]
+
+
+def test_advisor_model_resolution_decision():
+    assert m.advisor_model_resolution_decision(True)["resolved"] is True
+    assert "blocking" in m.advisor_model_resolution_decision(False)["reason"]
