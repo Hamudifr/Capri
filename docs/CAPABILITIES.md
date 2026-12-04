@@ -10342,3 +10342,30 @@ before, now measurable and trackable.
 **Verification:** collision grep across the whole tree → 48/48 new names,
 **0 collisions**; `ast.parse` clean for all 4 modules; affected + conformance
 tests **172 PASS**; full pattern-module regression **11,703 PASS, 0 failures**.
+
+## Batch 75 Summary (S812-b: Anvil below-bar porting, round 2 — vue/vite/perl/kotlin)
+
+Continuing the S812 below-bar porting: **4 more legacy modules promoted
+0 → bar** with **+12 grounded executable `_decision` distillations each**,
+spliced before the review dataclass and added to `__all__`. Each distillation
+returns `{"<key>": value, "reason": ...}` and is grounded in the module's own
+`PATTERN_AREAS`/`IDIOMS`/`ANTI_PATTERNS`/`_ANTI_CHECKS` source.
+
+| Module | Areas / anti-predicates | Distillations | 0→bar |
+|---|---|---|---|
+| `vue_patterns` | 10 areas / 8 `_check_*` | +12 | 0→12 |
+| `vite_patterns` | 12 areas / 6 `_check_*` | +12 | 0→12 |
+| `perl_patterns` | 12 areas / 6 `_check_*` | +12 | 0→12 |
+| `kotlin_patterns` | 13 areas / 5 `_check_*` | +12 | 0→12 |
+
+**Conformance result:** at-bar modules **14 → 18** (all four promoted modules
+`ok=True`, 0 violations); registry remains **clean**; the 20 pre-existing
+cross-module `_decision`-name collisions surfaced by the S812 checker are
+unchanged and trackable.
+
+**Verification:** collision grep across the whole tree → 48/48 new names,
+**0 collisions**; `ast.parse` clean for all 4 modules (one invalid `\$`
+escape in a Perl reason string caught by a `DeprecationWarning`-as-error run
+and fixed to a literal `$@`); affected + conformance tests **214 PASS** under
+`-W error::DeprecationWarning`; full pattern-module regression **11,751 PASS,
+0 failures**.

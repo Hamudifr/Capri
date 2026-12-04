@@ -180,3 +180,75 @@ class TestFormatReview:
     def test_anti_patterns_listed(self):
         text = format_review(review_vite_code("envPrefix: ''"))
         assert "empty_envprefix" in text
+
+
+def test_vite_config_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_config_decision(True)["configured"] is True
+    assert m.vite_config_decision(False)["configured"] is False
+
+
+def test_vite_plugin_choice_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_plugin_choice_decision(True)["official"] is True
+    assert m.vite_plugin_choice_decision(False)["official"] is False
+
+
+def test_vite_hmr_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_hmr_decision(True)["hmr"] is True
+    assert m.vite_hmr_decision(False)["hmr"] is False
+
+
+def test_vite_env_prefix_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_env_prefix_decision(True)["prefixed"] is True
+    assert m.vite_env_prefix_decision(False)["prefixed"] is False
+
+
+def test_vite_proxy_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_proxy_decision(True)["proxied"] is True
+    assert m.vite_proxy_decision(False)["proxied"] is False
+
+
+def test_vite_build_optimization_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_build_optimization_decision(True)["optimized"] is True
+    assert m.vite_build_optimization_decision(False)["optimized"] is False
+
+
+def test_vite_library_mode_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_library_mode_decision(True)["library"] is True
+    assert m.vite_library_mode_decision(False)["library"] is False
+
+
+def test_vite_ssr_externals_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_ssr_externals_decision(True)["externalized"] is True
+    assert m.vite_ssr_externals_decision(False)["externalized"] is False
+
+
+def test_vite_dependency_prebundle_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_dependency_prebundle_decision(True)["prebundled"] is True
+    assert m.vite_dependency_prebundle_decision(False)["prebundled"] is False
+
+
+def test_vite_performance_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_performance_decision(True)["perf"] is True
+    assert m.vite_performance_decision(False)["perf"] is False
+
+
+def test_vite_security_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_security_decision(True)["secure"] is True
+    assert m.vite_security_decision(False)["secure"] is False
+
+
+def test_vite_anti_require_esm_decision():
+    import capri_runtime.vite_patterns as m
+    assert m.vite_anti_require_esm_decision(True)["clean"] is True
+    assert m.vite_anti_require_esm_decision(False)["clean"] is False

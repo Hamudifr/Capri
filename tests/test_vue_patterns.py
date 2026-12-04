@@ -179,3 +179,75 @@ class TestFormatReview:
     def test_anti_patterns_listed(self):
         text = format_review(review_vue_code("<div v-html=\"x\"></div>"))
         assert "vhtml_user_content" in text
+
+
+def test_vue_area_structure_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_area_structure_decision(True)["ok"] is True
+    assert m.vue_area_structure_decision(False)["ok"] is False
+
+
+def test_vue_component_sfc_order_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_component_sfc_order_decision(True)["ordered"] is True
+    assert m.vue_component_sfc_order_decision(False)["ordered"] is False
+
+
+def test_vue_composable_naming_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_composable_naming_decision(True)["prefixed"] is True
+    assert m.vue_composable_naming_decision(False)["prefixed"] is False
+
+
+def test_vue_state_choice_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_state_choice_decision(True)["uses_pinia"] is True
+    assert m.vue_state_choice_decision(False)["uses_pinia"] is False
+
+
+def test_vue_router_lazy_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_router_lazy_decision(True)["lazy"] is True
+    assert m.vue_router_lazy_decision(False)["lazy"] is False
+
+
+def test_vue_template_key_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_template_key_decision(True)["stable"] is True
+    assert m.vue_template_key_decision(False)["stable"] is False
+
+
+def test_vue_performance_memo_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_performance_memo_decision(True)["optimized"] is True
+    assert m.vue_performance_memo_decision(False)["optimized"] is False
+
+
+def test_vue_testing_idiom_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_testing_idiom_decision(True)["vitest"] is True
+    assert m.vue_testing_idiom_decision(False)["vitest"] is False
+
+
+def test_vue_nuxt_data_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_nuxt_data_decision(True)["keyed"] is True
+    assert m.vue_nuxt_data_decision(False)["keyed"] is False
+
+
+def test_vue_vue35_api_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_vue35_api_decision(True)["modern"] is True
+    assert m.vue_vue35_api_decision(False)["modern"] is False
+
+
+def test_vue_anti_destructure_props_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_anti_destructure_props_decision(True)["safe"] is True
+    assert m.vue_anti_destructure_props_decision(False)["safe"] is False
+
+
+def test_vue_anti_vfor_key_index_decision():
+    import capri_runtime.vue_patterns as m
+    assert m.vue_anti_vfor_key_index_decision(False)["clean"] is True
+    assert m.vue_anti_vfor_key_index_decision(True)["clean"] is False

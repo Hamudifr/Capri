@@ -35,7 +35,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "PerlReview", "review_perl_code", "format_review",
-]
+"perl_preamble_decision", ]
 
 AREA_PREAMBLE = "preamble"
 AREA_SIGNATURES = "signatures"
@@ -168,6 +168,207 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def perl_preamble_decision(uses_preamble: bool) -> Dict[str, object]:
+    """Decide the Perl preamble decision.
+
+    Mirrors the preamble idiom: use strict, use warnings, and declare a
+    UTF-8 encoding in the preamble.
+
+    Args:
+        uses_preamble: whether strict/warnings/encoding are present.
+
+    Returns:
+        ``{"preamble": bool, "reason": str}``.
+    """
+    if uses_preamble:
+        return {"preamble": True, "reason": "preamble has use strict, use warnings, and a UTF-8 encoding"}
+    return {"preamble": False, "reason": "preamble lacks strict/warnings/encoding; add them"}
+
+
+def perl_signature_decision(uses_signatures: bool) -> Dict[str, object]:
+    """Decide the Perl signature decision.
+
+    Mirrors the signatures idiom: use the `use v5.36 signatures`
+    subroutine signatures.
+
+    Args:
+        uses_signatures: whether sub signatures are used.
+
+    Returns:
+        ``{"signatures": bool, "reason": str}``.
+    """
+    if uses_signatures:
+        return {"signatures": True, "reason": "subroutine signatures declared via use v5.36 signatures"}
+    return {"signatures": False, "reason": "subroutines lack signatures; use use v5.36 signatures"}
+
+
+def perl_context_decision(contextual: bool) -> Dict[str, object]:
+    """Decide the Perl context decision.
+
+    Mirrors the context idiom: pass scalars/refs explicitly and avoid
+    accidental list/scalar context surprises.
+
+    Args:
+        contextual: whether context (scalar vs list) is handled explicitly.
+
+    Returns:
+        ``{"contextual": bool, "reason": str}``.
+    """
+    if contextual:
+        return {"contextual": True, "reason": "scalar/list context handled explicitly"}
+    return {"contextual": False, "reason": "context not handled explicitly; avoid context surprises"}
+
+
+def perl_dereferencing_decision(clean: bool) -> Dict[str, object]:
+    """Decide the Perl dereferencing decision.
+
+    Mirrors the dereferencing idiom: use the postfix dereference and the
+    safe-dereference operators.
+
+    Args:
+        clean: whether dereferencing uses postfix/safe operators.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if clean:
+        return {"clean": True, "reason": "postfix and safe-dereference operators used"}
+    return {"clean": False, "reason": "dereferencing is clumsy; use postfix/safe dereference operators"}
+
+
+def perl_type_check_decision(typed: bool) -> Dict[str, object]:
+    """Decide the Perl type-check decision.
+
+    Mirrors the type-check idiom: use typed parameters/returns via Moose
+    or Type::Tiny.
+
+    Args:
+        typed: whether typed params/returns are used.
+
+    Returns:
+        ``{"typed": bool, "reason": str}``.
+    """
+    if typed:
+        return {"typed": True, "reason": "typed parameters and returns via typed declarations"}
+    return {"typed": False, "reason": "no types; add typed parameters and returns"}
+
+
+def perl_error_handling_decision(handled: bool) -> Dict[str, object]:
+    """Decide the Perl error-handling decision.
+
+    Mirrors the error-handling idiom: die with a message, use eval/try,
+    and check $@.
+
+    Args:
+        handled: whether errors are handled with die/eval/try.
+
+    Returns:
+        ``{"handled": bool, "reason": str}``.
+    """
+    if handled:
+        return {"handled": True, "reason": "errors handled with die and eval/try, checking $@"}
+    return {"handled": False, "reason": "errors not handled; use die and eval/try"}
+
+
+def perl_oo_decision(oo: bool) -> Dict[str, object]:
+    """Decide the Perl object-orientation decision.
+
+    Mirrors the OO idiom: use a blessed hash/object with accessors or a
+    class framework.
+
+    Args:
+        oo: whether objects use a consistent blessed-object pattern.
+
+    Returns:
+        ``{"oo": bool, "reason": str}``.
+    """
+    if oo:
+        return {"oo": True, "reason": "objects use a consistent blessed-hash/accessor pattern"}
+    return {"oo": False, "reason": "object pattern is ad-hoc; use a consistent blessed-object pattern"}
+
+
+def perl_regex_decision(safe_regex: bool) -> Dict[str, object]:
+    """Decide the Perl regex decision.
+
+    Mirrors the regex idiom: use non-greedy quantifiers, anchor patterns,
+    and prefer qr//.
+
+    Args:
+        safe_regex: whether regexes are anchored and non-greedy.
+
+    Returns:
+        ``{"safe": bool, "reason": str}``.
+    """
+    if safe_regex:
+        return {"safe": True, "reason": "regexes anchored and non-greedy, preferring qr//"}
+    return {"safe": False, "reason": "regexes unanchored/greedy; anchor them and prefer qr//"}
+
+
+def perl_data_structures_decision(hash_array: bool) -> Dict[str, object]:
+    """Decide the Perl data-structures decision.
+
+    Mirrors the data-structures idiom: use hashrefs/arrayrefs, not bare
+    lists, for structured data.
+
+    Args:
+        hash_array: whether structured data uses hashrefs/arrayrefs.
+
+    Returns:
+        ``{"structured": bool, "reason": str}``.
+    """
+    if hash_array:
+        return {"structured": True, "reason": "structured data uses hashrefs and arrayrefs, not bare lists"}
+    return {"structured": False, "reason": "bare lists used for structured data; use hashrefs/arrayrefs"}
+
+
+def perl_file_io_decision(safe_io: bool) -> Dict[str, object]:
+    """Decide the Perl file-io decision.
+
+    Mirrors the file-io idiom: use three-argument open with autodie and
+    lexical filehandles.
+
+    Args:
+        safe_io: whether open uses three-argument form with autodie.
+
+    Returns:
+        ``{"safe": bool, "reason": str}``.
+    """
+    if safe_io:
+        return {"safe": True, "reason": "three-argument open with lexical handles and autodie"}
+    return {"safe": False, "reason": "two-arg open without autodie; use three-argument open and autodie"}
+
+
+def perl_module_org_decision(organized: bool) -> Dict[str, object]:
+    """Decide the Perl module-org decision.
+
+    Mirrors the module-org idiom: use lib/ paths, a package layout, and
+    a module basename matching the file.
+
+    Args:
+        organized: whether the module layout is consistent.
+
+    Returns:
+        ``{"organized": bool, "reason": str}``.
+    """
+    if organized:
+        return {"organized": True, "reason": "module layout consistent with lib/ and matching basenames"}
+    return {"organized": False, "reason": "module layout inconsistent; align lib/ paths and basenames"}
+
+
+def perl_anti_two_arg_open_decision(three_arg: bool) -> Dict[str, object]:
+    """Decide the Perl anti-two_arg_open decision.
+
+    Args:
+        three_arg: whether open uses the three-argument form.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if three_arg:
+        return {"clean": True, "reason": "open uses the three-argument form"}
+    return {"clean": False, "reason": "two-argument open; use the three-argument form"}
 
 
 @dataclass(frozen=True)

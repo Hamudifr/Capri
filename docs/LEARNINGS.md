@@ -9737,3 +9737,27 @@ that can be re-run on every round. Two lessons:
    is to see and fix the gap, not to hide it. The ported round took 4 modules
    from 0 → bar, moving at-bar from 10 → 14 with zero registry or regression
    cost.
+
+## LL-302 — S812-b: porting in batches of four keeps the standard honest and the reviews grounded
+
+The second below-bar porting round (vue, vite, perl, kotlin — all 0 → bar,
++12 each) confirms the S812 porting recipe scales. Two refinements learned:
+
+1. **Let a warnings-as-errors run catch escape-sequence slips.** One Perl
+   distillation reason string contained a literal `\$`; a normal test run only
+   emitted a `DeprecationWarning`, but re-running the affected suite under
+   `-W error::DeprecationWarning` turned it into a hard failure, forcing the
+   fix (a literal `$@`). When splicing many string-bearing distillations, run
+   the affected tests with warnings promoted to errors once before committing —
+   it is the cheapest way to catch malformed escapes, dangling f-strings, and
+   other latent syntax problems that `ast.parse` alone tolerates.
+
+2. **Ground each distillation in that module's own source, never a generic
+   template.** All 48 new distillations in this round derive their keys and
+   reasons from the module's own area constants, idioms, and anti-pattern
+   predicates (Vue's `use*` composables, Vite's `envPrefix`/library-mode
+   rules, Perl's three-arg `open`/`use strict`, Kotlin's `!!`/coroutine
+   idioms). The whole-tree collision grep then confirms none of the 48 names
+   collides. Batch size of four keeps each module's content fresh in context
+   while the per-batch `ast.parse` + conformance + regression gates make every
+   batch independently safe to land.

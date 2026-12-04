@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "VueReview", "review_vue_code", "format_review",
-]
+"vue_area_structure_decision", ]
 
 AREA_STRUCTURE = "project_structure"
 AREA_COMPONENT = "component_architecture"
@@ -175,6 +175,204 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def vue_area_structure_decision(feature_first: bool) -> Dict[str, object]:
+    """Decide the Vue project-structure decision.
+
+    Mirrors the structure idiom: a feature-first layout with PascalCase
+    components, useCamelCase composables, camelCase utils.
+
+    Args:
+        feature_first: whether the layout is feature-first.
+
+    Returns:
+        ``{"ok": bool, "reason": str}``.
+    """
+    if feature_first:
+        return {"ok": True, "reason": "feature-first layout with PascalCase components and use/camelCase utils"}
+    return {"ok": False, "reason": "layout is not feature-first; use a feature-first layout with naming conventions"}
+
+
+def vue_component_sfc_order_decision(ordered: bool) -> Dict[str, object]:
+    """Decide the Vue SFC-order decision.
+
+    Mirrors the component area: order SFC imports/props/composables/state/
+    computed/methods/watchers/hooks and split presentational vs container.
+
+    Args:
+        ordered: whether the SFC sections are ordered.
+
+    Returns:
+        ``{"ordered": bool, "reason": str}``.
+    """
+    if ordered:
+        return {"ordered": True, "reason": "SFC sections ordered, presentational vs container split"}
+    return {"ordered": False, "reason": "SFC sections out of order; order imports/props/state/computed/methods/hooks"}
+
+
+def vue_composable_naming_decision(prefixed: bool) -> Dict[str, object]:
+    """Decide the Vue composable-naming decision.
+
+    Mirrors the composables idiom: name composables with a use prefix,
+    return reactive values, clean up in onUnmounted.
+
+    Args:
+        prefixed: whether composables use the use prefix.
+
+    Returns:
+        ``{"prefixed": bool, "reason": str}``.
+    """
+    if prefixed:
+        return {"prefixed": True, "reason": "composables use the use prefix and return reactive values"}
+    return {"prefixed": False, "reason": "composable lacks the use prefix; name it with a use prefix"}
+
+
+def vue_state_choice_decision(global_shared: bool) -> Dict[str, object]:
+    """Decide the Vue state-management decision.
+
+    Mirrors the state idiom: ref/reactive for local state, props/emits
+    for parent-child, Pinia for global shared state.
+
+    Args:
+        global_shared: whether global shared state uses Pinia.
+
+    Returns:
+        ``{"uses_pinia": bool, "reason": str}``.
+    """
+    if global_shared:
+        return {"uses_pinia": True, "reason": "global shared state uses Pinia, local state uses ref/reactive"}
+    return {"uses_pinia": False, "reason": "global shared state uses local state; use Pinia for shared state"}
+
+
+def vue_router_lazy_decision(lazy: bool) -> Dict[str, object]:
+    """Decide the Vue router-lazy decision.
+
+    Mirrors the router idiom: define lazy routes with named paths, use
+    beforeEach guards, compute reactive route params.
+
+    Args:
+        lazy: whether routes are lazy.
+
+    Returns:
+        ``{"lazy": bool, "reason": str}``.
+    """
+    if lazy:
+        return {"lazy": True, "reason": "routes are lazy with named paths and beforeEach guards"}
+    return {"lazy": False, "reason": "routes are eager; define lazy routes with named paths and guards"}
+
+
+def vue_template_key_decision(stable_key: bool) -> Dict[str, object]:
+    """Decide the Vue v-for-key decision.
+
+    Mirrors the template idiom: stable v-for keys, v-if/v-else chains,
+    v-model, and @event handlers.
+
+    Args:
+        stable_key: whether v-for keys are stable (not index).
+
+    Returns:
+        ``{"stable": bool, "reason": str}``.
+    """
+    if stable_key:
+        return {"stable": True, "reason": "v-for uses stable keys instead of the index"}
+    return {"stable": False, "reason": "v-for key is the index; use a stable key"}
+
+
+def vue_performance_memo_decision(uses_memo: bool) -> Dict[str, object]:
+    """Decide the Vue performance decision.
+
+    Mirrors the performance idiom: v-memo, v-once, shallowRef,
+    KeepAlive, and lazy routes for large lists and toggles.
+
+    Args:
+        uses_memo: whether memoization/KeepAlive is used.
+
+    Returns:
+        ``{"optimized": bool, "reason": str}``.
+    """
+    if uses_memo:
+        return {"optimized": True, "reason": "v-memo/v-once/KeepAlive used for large lists and toggles"}
+    return {"optimized": False, "reason": "no memoization; use v-memo/v-once/KeepAlive for large lists"}
+
+
+def vue_testing_idiom_decision(uses_vitest: bool) -> Dict[str, object]:
+    """Decide the Vue testing decision.
+
+    Mirrors the testing idiom: Vitest with Vue Test Utils for components
+    and @pinia/testing for stores.
+
+    Args:
+        uses_vitest: whether Vitest is used.
+
+    Returns:
+        ``{"vitest": bool, "reason": str}``.
+    """
+    if uses_vitest:
+        return {"vitest": True, "reason": "Vitest with Vue Test Utils and @pinia/testing for stores"}
+    return {"vitest": False, "reason": "tests not on Vitest; use Vitest with Vue Test Utils"}
+
+
+def vue_nuxt_data_decision(uses_async_data: bool) -> Dict[str, object]:
+    """Decide the Vue Nuxt-data decision.
+
+    Mirrors the Nuxt idiom: auto-imports, useAsyncData/useFetch with keys,
+    server routes with defineEventHandler.
+
+    Args:
+        uses_async_data: whether useAsyncData/useFetch is used with keys.
+
+    Returns:
+        ``{"keyed": bool, "reason": str}``.
+    """
+    if uses_async_data:
+        return {"keyed": True, "reason": "useAsyncData/useFetch used with keys and auto-imports"}
+    return {"keyed": False, "reason": "Nuxt data not via useAsyncData/useFetch with keys"}
+
+
+def vue_vue35_api_decision(uses_new_api: bool) -> Dict[str, object]:
+    """Decide the Vue 3.5-api decision.
+
+    Mirrors the Vue 3.5+ idiom: reactive props destructure,
+    useTemplateRef, onWatcherCleanup, and useId.
+
+    Args:
+        uses_new_api: whether a Vue 3.5+ API is used.
+
+    Returns:
+        ``{"modern": bool, "reason": str}``.
+    """
+    if uses_new_api:
+        return {"modern": True, "reason": "Vue 3.5+ reactive props destructure/useTemplateRef/onWatcherCleanup used"}
+    return {"modern": False, "reason": "Vue 3.5+ APIs not used; adopt reactive props destructure and friends"}
+
+
+def vue_anti_destructure_props_decision(safe: bool) -> Dict[str, object]:
+    """Decide the Vue anti-destructure_props decision.
+
+    Args:
+        safe: whether defineProps is not destructured (or uses Vue 3.5+).
+
+    Returns:
+        ``{"safe": bool, "reason": str}``.
+    """
+    if safe:
+        return {"safe": True, "reason": "defineProps is not destructured; reactivity is preserved"}
+    return {"safe": False, "reason": "defineProps destructured losing reactivity; use a whole props object or Vue 3.5+"}
+
+
+def vue_anti_vfor_key_index_decision(index_key: bool) -> Dict[str, object]:
+    """Decide the Vue anti-vfor_key_index decision.
+
+    Args:
+        index_key: whether the v-for key is the index.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if index_key:
+        return {"clean": False, "reason": "v-for key is the index, breaking state on reorder"}
+    return {"clean": True, "reason": "v-for key is a stable identifier, not the index"}
 
 
 @dataclass(frozen=True)

@@ -169,3 +169,75 @@ class TestFormatReview:
     def test_anti_patterns_listed(self):
         text = format_review(review_perl_code("open FH, $f;"))
         assert "two_arg_open" in text
+
+
+def test_perl_preamble_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_preamble_decision(True)["preamble"] is True
+    assert m.perl_preamble_decision(False)["preamble"] is False
+
+
+def test_perl_signature_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_signature_decision(True)["signatures"] is True
+    assert m.perl_signature_decision(False)["signatures"] is False
+
+
+def test_perl_context_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_context_decision(True)["contextual"] is True
+    assert m.perl_context_decision(False)["contextual"] is False
+
+
+def test_perl_dereferencing_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_dereferencing_decision(True)["clean"] is True
+    assert m.perl_dereferencing_decision(False)["clean"] is False
+
+
+def test_perl_type_check_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_type_check_decision(True)["typed"] is True
+    assert m.perl_type_check_decision(False)["typed"] is False
+
+
+def test_perl_error_handling_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_error_handling_decision(True)["handled"] is True
+    assert m.perl_error_handling_decision(False)["handled"] is False
+
+
+def test_perl_oo_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_oo_decision(True)["oo"] is True
+    assert m.perl_oo_decision(False)["oo"] is False
+
+
+def test_perl_regex_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_regex_decision(True)["safe"] is True
+    assert m.perl_regex_decision(False)["safe"] is False
+
+
+def test_perl_data_structures_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_data_structures_decision(True)["structured"] is True
+    assert m.perl_data_structures_decision(False)["structured"] is False
+
+
+def test_perl_file_io_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_file_io_decision(True)["safe"] is True
+    assert m.perl_file_io_decision(False)["safe"] is False
+
+
+def test_perl_module_org_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_module_org_decision(True)["organized"] is True
+    assert m.perl_module_org_decision(False)["organized"] is False
+
+
+def test_perl_anti_two_arg_open_decision():
+    import capri_runtime.perl_patterns as m
+    assert m.perl_anti_two_arg_open_decision(True)["clean"] is True
+    assert m.perl_anti_two_arg_open_decision(False)["clean"] is False

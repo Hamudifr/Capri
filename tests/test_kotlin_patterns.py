@@ -164,3 +164,75 @@ class TestFormatReview:
     def test_anti_patterns_listed(self):
         text = format_review(review_kotlin_code("val n = user!!.name"))
         assert "force_unwrap" in text
+
+
+def test_kotlin_null_safety_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_null_safety_decision(True)["safe"] is True
+    assert m.kotlin_null_safety_decision(False)["safe"] is False
+
+
+def test_kotlin_immutability_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_immutability_decision(True)["immutable"] is True
+    assert m.kotlin_immutability_decision(False)["immutable"] is False
+
+
+def test_kotlin_expression_body_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_expression_body_decision(True)["concise"] is True
+    assert m.kotlin_expression_body_decision(False)["concise"] is False
+
+
+def test_kotlin_data_class_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_data_class_decision(True)["value_object"] is True
+    assert m.kotlin_data_class_decision(False)["value_object"] is False
+
+
+def test_kotlin_sealed_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_sealed_decision(True)["sealed"] is True
+    assert m.kotlin_sealed_decision(False)["sealed"] is False
+
+
+def test_kotlin_scope_function_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_scope_function_decision(True)["chained"] is True
+    assert m.kotlin_scope_function_decision(False)["chained"] is False
+
+
+def test_kotlin_extension_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_extension_decision(True)["scoped"] is True
+    assert m.kotlin_extension_decision(False)["scoped"] is False
+
+
+def test_kotlin_coroutine_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_coroutine_decision(True)["structured"] is True
+    assert m.kotlin_coroutine_decision(False)["structured"] is False
+
+
+def test_kotlin_delegation_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_delegation_decision(True)["delegated"] is True
+    assert m.kotlin_delegation_decision(False)["delegated"] is False
+
+
+def test_kotlin_sequence_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_sequence_decision(True)["lazy"] is True
+    assert m.kotlin_sequence_decision(False)["lazy"] is False
+
+
+def test_kotlin_error_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_error_decision(True)["typed"] is True
+    assert m.kotlin_error_decision(False)["typed"] is False
+
+
+def test_kotlin_anti_force_unwrap_decision():
+    import capri_runtime.kotlin_patterns as m
+    assert m.kotlin_anti_force_unwrap_decision(True)["clean"] is True
+    assert m.kotlin_anti_force_unwrap_decision(False)["clean"] is False

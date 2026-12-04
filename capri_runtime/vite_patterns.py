@@ -37,7 +37,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "ViteReview", "review_vite_code", "format_review",
-]
+"vite_config_decision", ]
 
 AREA_CONFIG = "config"
 AREA_PLUGINS = "plugins"
@@ -169,6 +169,204 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def vite_config_decision(configured: bool) -> Dict[str, object]:
+    """Decide the Vite config decision.
+
+    Mirrors the config idiom: a minimal, explicit vite.config with the
+    right environment and build targets.
+
+    Args:
+        configured: whether vite.config is minimal and explicit.
+
+    Returns:
+        ``{"configured": bool, "reason": str}``.
+    """
+    if configured:
+        return {"configured": True, "reason": "vite.config is minimal and explicit with correct targets"}
+    return {"configured": False, "reason": "vite.config is missing or bloated; keep it minimal and explicit"}
+
+
+def vite_plugin_choice_decision(official: bool) -> Dict[str, object]:
+    """Decide the Vite plugin-choice decision.
+
+    Mirrors the plugins idiom: use official plugins, order them, and pin
+    versions.
+
+    Args:
+        official: whether official, pinned plugins are used.
+
+    Returns:
+        ``{"official": bool, "reason": str}``.
+    """
+    if official:
+        return {"official": True, "reason": "official, pinned plugins in the correct order"}
+    return {"official": False, "reason": "non-official or unpinned plugins; use official, pinned plugins"}
+
+
+def vite_hmr_decision(hmr_enabled: bool) -> Dict[str, object]:
+    """Decide the Vite HMR decision.
+
+    Mirrors the HMR idiom: keep HMR on in dev and configure accept/
+    disconnect only where needed.
+
+    Args:
+        hmr_enabled: whether HMR is enabled in dev.
+
+    Returns:
+        ``{"hmr": bool, "reason": str}``.
+    """
+    if hmr_enabled:
+        return {"hmr": True, "reason": "HMR enabled in dev with scoped accept/disconnect only"}
+    return {"hmr": False, "reason": "HMR is off in dev; keep it on and scope custom accept calls"}
+
+
+def vite_env_prefix_decision(prefixed: bool) -> Dict[str, object]:
+    """Decide the Vite env-prefix decision (anti-pattern empty_envprefix).
+
+    Args:
+        prefixed: whether an envPrefix is set to expose the needed vars.
+
+    Returns:
+        ``{"prefixed": bool, "reason": str}``.
+    """
+    if prefixed:
+        return {"prefixed": True, "reason": "envPrefix is set so intended vars are exposed to the client"}
+    return {"prefixed": False, "reason": "envPrefix is empty; intended vars are not exposed to the client"}
+
+
+def vite_proxy_decision(proxied: bool) -> Dict[str, object]:
+    """Decide the Vite server-proxy decision.
+
+    Mirrors the server-proxy idiom: proxy the dev API to the backend
+    rather than hardcoding a cross-origin URL.
+
+    Args:
+        proxied: whether the dev API is proxied.
+
+    Returns:
+        ``{"proxied": bool, "reason": str}``.
+    """
+    if proxied:
+        return {"proxied": True, "reason": "dev server proxies the API to the backend"}
+    return {"proxied": False, "reason": "API not proxied; proxy it instead of a hardcoded cross-origin URL"}
+
+
+def vite_build_optimization_decision(optimized: bool) -> Dict[str, object]:
+    """Decide the Vite build-optimization decision.
+
+    Mirrors the build-optimization idiom: manualChunks, compression,
+    and a cached build output.
+
+    Args:
+        optimized: whether build output is optimized.
+
+    Returns:
+        ``{"optimized": bool, "reason": str}``.
+    """
+    if optimized:
+        return {"optimized": True, "reason": "build output optimized with chunking and compression"}
+    return {"optimized": False, "reason": "build output not optimized; add chunking and compression"}
+
+
+def vite_library_mode_decision(library: bool) -> Dict[str, object]:
+    """Decide the Vite library-mode decision.
+
+    Mirrors the library-mode idiom: externalize peers, set the format,
+    and keep a clean package entry.
+
+    Args:
+        library: whether library mode externalizes peers and sets formats.
+
+    Returns:
+        ``{"library": bool, "reason": str}``.
+    """
+    if library:
+        return {"library": True, "reason": "library mode externalizes peers and sets the output formats"}
+    return {"library": False, "reason": "library mode misconfigured; externalize peers and set formats"}
+
+
+def vite_ssr_externals_decision(externalized: bool) -> Dict[str, object]:
+    """Decide the Vite SSR-externals decision.
+
+    Mirrors the SSR idiom: externalize server deps so they are not bundled
+    into SSR output.
+
+    Args:
+        externalized: whether SSR server deps are externalized.
+
+    Returns:
+        ``{"externalized": bool, "reason": str}``.
+    """
+    if externalized:
+        return {"externalized": True, "reason": "SSR server deps are externalized from the bundle"}
+    return {"externalized": False, "reason": "SSR server deps bundled; externalize them"}
+
+
+def vite_dependency_prebundle_decision(prebundled: bool) -> Dict[str, object]:
+    """Decide the Vite dependency-prebundle decision.
+
+    Mirrors the dependency-prebundling idiom: prebundle deps and include
+    the right entries in optimizeDeps.include.
+
+    Args:
+        prebundled: whether deps are prebundled with include configured.
+
+    Returns:
+        ``{"prebundled": bool, "reason": str}``.
+    """
+    if prebundled:
+        return {"prebundled": True, "reason": "deps prebundled with optimizeDeps.include configured"}
+    return {"prebundled": False, "reason": "deps not prebundled; configure optimizeDeps.include"}
+
+
+def vite_performance_decision(perf: bool) -> Dict[str, object]:
+    """Decide the Vite performance decision.
+
+    Mirrors the performance idiom: code-split routes, lazy deps, and a
+    tuned worker/build config.
+
+    Args:
+        perf: whether performance-oriented config is present.
+
+    Returns:
+        ``{"perf": bool, "reason": str}``.
+    """
+    if perf:
+        return {"perf": True, "reason": "code-split routes and lazy deps for a tuned build"}
+    return {"perf": False, "reason": "no code-splitting or lazy deps; tune the build for performance"}
+
+
+def vite_security_decision(secure: bool) -> Dict[str, object]:
+    """Decide the Vite security decision.
+
+    Mirrors the security idiom: set the COOP/CORP headers and avoid
+    exposing secrets in the client bundle.
+
+    Args:
+        secure: whether security headers are set and secrets are not exposed.
+
+    Returns:
+        ``{"secure": bool, "reason": str}``.
+    """
+    if secure:
+        return {"secure": True, "reason": "COOP/CORP headers set and no secrets in the client bundle"}
+    return {"secure": False, "reason": "missing security headers or an exposed secret; fix the bundle"}
+
+
+def vite_anti_require_esm_decision(uses_import: bool) -> Dict[str, object]:
+    """Decide the Vite anti-require_in_esm decision.
+
+    Args:
+        uses_import: whether ESM source uses import rather than require.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if uses_import:
+        return {"clean": True, "reason": "ESM source uses import, not require"}
+    return {"clean": False, "reason": "require() in ESM source; use import instead"}
 
 
 @dataclass(frozen=True)

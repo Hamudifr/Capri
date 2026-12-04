@@ -35,7 +35,7 @@ __all__ = [
     "PATTERN_AREAS", "IDIOMS", "ANTI_PATTERNS",
     "classify_pattern_area", "select_idiom", "detect_anti_pattern",
     "KotlinReview", "review_kotlin_code", "format_review",
-]
+"kotlin_null_safety_decision", ]
 
 AREA_NULL_SAFETY = "null_safety"
 AREA_IMMUTABILITY = "immutability"
@@ -165,6 +165,207 @@ def detect_anti_pattern(code: str) -> List[str]:
         if check(code):
             found.append(name)
     return found
+
+
+def kotlin_null_safety_decision(safe_call: bool) -> Dict[str, object]:
+    """Decide the Kotlin null-safety decision.
+
+    Mirrors the null-safety idiom: non-nullable types by default; safe
+    calls ?. and Elvis ?: instead of !!.
+
+    Args:
+        safe_call: whether ?./?: are used instead of !!.
+
+    Returns:
+        ``{"safe": bool, "reason": str}``.
+    """
+    if safe_call:
+        return {"safe": True, "reason": "nullable handling via ?. and ?: instead of force-unwrapping"}
+    return {"safe": False, "reason": "force-unwrapping !! used; use ?. and ?: for null safety"}
+
+
+def kotlin_immutability_decision(uses_val: bool) -> Dict[str, object]:
+    """Decide the Kotlin immutability decision.
+
+    Mirrors the immutability idiom: val over var, immutable collections,
+    transform with copy().
+
+    Args:
+        uses_val: whether val/immutable collections are preferred.
+
+    Returns:
+        ``{"immutable": bool, "reason": str}``.
+    """
+    if uses_val:
+        return {"immutable": True, "reason": "val over var and immutable collections with copy()"}
+    return {"immutable": False, "reason": "mutable var/collections; prefer val and immutable collections"}
+
+
+def kotlin_expression_body_decision(expr_body: bool) -> Dict[str, object]:
+    """Decide the Kotlin expression-body decision.
+
+    Mirrors the expression-bodies idiom: expression bodies and
+    expression when for concise, readable functions.
+
+    Args:
+        expr_body: whether expression bodies/when are used.
+
+    Returns:
+        ``{"concise": bool, "reason": str}``.
+    """
+    if expr_body:
+        return {"concise": True, "reason": "expression bodies and expression when for readable functions"}
+    return {"concise": False, "reason": "block bodies used where expression bodies fit; use expression bodies"}
+
+
+def kotlin_data_class_decision(is_value_object: bool) -> Dict[str, object]:
+    """Decide the Kotlin data-class decision.
+
+    Mirrors the data-classes idiom: data class for value objects;
+    @JvmInline value class for zero-overhead type safety.
+
+    Args:
+        is_value_object: whether a data/value class is appropriate.
+
+    Returns:
+        ``{"value_object": bool, "reason": str}``.
+    """
+    if is_value_object:
+        return {"value_object": True, "reason": "value object modeled as a data or @JvmInline value class"}
+    return {"value_object": False, "reason": "value object not modeled as a data class; use data/value class"}
+
+
+def kotlin_sealed_decision(sealed: bool) -> Dict[str, object]:
+    """Decide the Kotlin sealed-class decision.
+
+    Mirrors the sealed idiom: sealed class/interface for restricted
+    hierarchies with exhaustive when.
+
+    Args:
+        sealed: whether a restricted hierarchy uses a sealed class.
+
+    Returns:
+        ``{"sealed": bool, "reason": str}``.
+    """
+    if sealed:
+        return {"sealed": True, "reason": "restricted hierarchy as a sealed class/interface with exhaustive when"}
+    return {"sealed": False, "reason": "restricted hierarchy not sealed; use a sealed class/interface"}
+
+
+def kotlin_scope_function_decision(chained: bool) -> Dict[str, object]:
+    """Decide the Kotlin scope-function decision.
+
+    Mirrors the scope-functions idiom: chain safe calls instead of
+    nesting scope functions.
+
+    Args:
+        chained: whether scope functions are chained, not deeply nested.
+
+    Returns:
+        ``{"chained": bool, "reason": str}``.
+    """
+    if chained:
+        return {"chained": True, "reason": "scope functions chained, not deeply nested"}
+    return {"chained": False, "reason": "deeply nested scope functions; chain safe calls instead"}
+
+
+def kotlin_extension_decision(scoped_ext: bool) -> Dict[str, object]:
+    """Decide the Kotlin extension-function decision.
+
+    Mirrors the extensions idiom: domain-specific extension functions;
+    scoped extensions to avoid namespace pollution.
+
+    Args:
+        scoped_ext: whether extensions are scoped to their receiver.
+
+    Returns:
+        ``{"scoped": bool, "reason": str}``.
+    """
+    if scoped_ext:
+        return {"scoped": True, "reason": "extensions are domain-specific and scoped to receivers"}
+    return {"scoped": False, "reason": "extensions pollute the namespace; scope them to receivers"}
+
+
+def kotlin_coroutine_decision(structured: bool) -> Dict[str, object]:
+    """Decide the Kotlin coroutine decision.
+
+    Mirrors the coroutines idiom: structured concurrency with
+    coroutineScope/supervisorScope; Flow for reactive streams.
+
+    Args:
+        structured: whether coroutines use structured concurrency.
+
+    Returns:
+        ``{"structured": bool, "reason": str}``.
+    """
+    if structured:
+        return {"structured": True, "reason": "structured concurrency with coroutineScope/supervisorScope and Flow"}
+    return {"structured": False, "reason": "coroutines not structured; use coroutineScope/supervisorScope"}
+
+
+def kotlin_delegation_decision(delegated: bool) -> Dict[str, object]:
+    """Decide the Kotlin delegation decision.
+
+    Mirrors the delegation idiom: property delegation by lazy/observable/
+    map; delegate interfaces by delegate.
+
+    Args:
+        delegated: whether delegation is used.
+
+    Returns:
+        ``{"delegated": bool, "reason": str}``.
+    """
+    if delegated:
+        return {"delegated": True, "reason": "property/interface delegation by lazy/observable/map/delegate"}
+    return {"delegated": False, "reason": "no delegation; use property/interface delegation"}
+
+
+def kotlin_sequence_decision(uses_sequence: bool) -> Dict[str, object]:
+    """Decide the Kotlin sequence decision.
+
+    Mirrors the sequences idiom: use Sequence for large collections and
+    infinite generators.
+
+    Args:
+        uses_sequence: whether Sequence is used for large/lazy data.
+
+    Returns:
+        ``{"lazy": bool, "reason": str}``.
+    """
+    if uses_sequence:
+        return {"lazy": True, "reason": "Sequence used for large collections and lazy evaluation"}
+    return {"lazy": False, "reason": "large/lazy data not using Sequence; use Sequence"}
+
+
+def kotlin_error_decision(uses_result: bool) -> Dict[str, object]:
+    """Decide the Kotlin error-handling decision.
+
+    Mirrors the errors idiom: Result type for domain operations;
+    require/check preconditions; runCatching to chain.
+
+    Args:
+        uses_result: whether Result/runCatching is used.
+
+    Returns:
+        ``{"typed": bool, "reason": str}``.
+    """
+    if uses_result:
+        return {"typed": True, "reason": "Result type and runCatching used, with require/check preconditions"}
+    return {"typed": False, "reason": "errors not modeled with Result; use Result and runCatching"}
+
+
+def kotlin_anti_force_unwrap_decision(no_unwrap: bool) -> Dict[str, object]:
+    """Decide the Kotlin anti-force_unwrap decision.
+
+    Args:
+        no_unwrap: whether force-unwrapping !! is absent.
+
+    Returns:
+        ``{"clean": bool, "reason": str}``.
+    """
+    if no_unwrap:
+        return {"clean": True, "reason": "no force-unwrapping !!; null safety via ?./?:"}
+    return {"clean": False, "reason": "force-unwrapping !! present; use safe calls instead"}
 
 
 @dataclass(frozen=True)
