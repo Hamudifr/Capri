@@ -327,7 +327,7 @@ class LearningStoreTests(unittest.TestCase):
         result = self.store.export_jsonl(output)
         rows = [json.loads(line) for line in output.read_text().splitlines()]
         rows[0]["schema_version"] = 99
-        output.write_text(json.dumps(rows[0]) + "\\n", encoding="utf-8")
+        output.write_text(json.dumps(rows[0]) + "\n", encoding="utf-8")
         artifact_hash = __import__("hashlib").sha256(output.read_bytes()).hexdigest()
         status = self.store.get_export_status(result["export_id"])
         manifest = json.loads(status["manifest_json"])
