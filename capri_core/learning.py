@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import sqlite3
@@ -40,6 +41,11 @@ MAX_EXPORT_CONSENTS = 4096
 MAX_TRAINING_READINESS_THRESHOLD = 1_000_000
 SFT_DATASET_SCHEMA = "capri.sft.v1"
 SPLIT_ALGORITHM = "sha256-task-id-bucket-80-10-10-v1"
+SFT_ROW_FIELDS = frozenset({
+    "schema_version", "example_id", "task_id", "capability", "prompt",
+    "completion", "evidence_ref", "quality_score", "consent_id",
+    "consent_policy_version", "split",
+})
 
 
 @dataclass(frozen=True)
@@ -1306,8 +1312,35 @@ class LearningStore:
                     row = json.loads(raw_line.decode("utf-8"))
                 except (UnicodeDecodeError, ValueError, TypeError):
                     return "invalid_jsonl"
-                if not isinstance(row, dict):
-                    return "invalid_jsonl"
+                if not isinstance(row, dict) or set(row) != SFT_ROW_FIELDS:
+                    return "invalid_row_schema"
+                if type(row.get("schema_version")) is not int or row["schema_version"] != 1:
+                    return "unsupported_row_schema"
+                bounded_fields = (
+                    ("example_id", MAX_EXAMPLE_ID_CHARS),
+                    ("task_id", MAX_TASK_ID_CHARS),
+                    ("capability", MAX_CAPABILITY_CHARS),
+                    ("prompt", MAX_PROMPT_CHARS),
+                    ("completion", MAX_COMPLETION_CHARS),
+                    ("evidence_ref", MAX_EVIDENCE_REF_CHARS),
+                    ("consent_id", 128),
+                    ("consent_policy_version", 64),
+                )
+                for field, limit in bounded_fields:
+                    value = row.get(field)
+                    if (
+                        not isinstance(value, str) or not value
+                        or len(value) > limit or contains_surrogate(value)
+                    ):
+                        return "invalid_row_field"
+                quality_score = row.get("quality_score")
+                if (
+                    isinstance(quality_score, bool)
+                    or not isinstance(quality_score, (int, float))
+                    or not math.isfinite(quality_score)
+                    or not 0.0 <= quality_score <= 1.0
+                ):
+                    return "invalid_quality_score"
                 task_id = row.get("task_id")
                 split = row.get("split")
                 if (
