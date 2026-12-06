@@ -301,7 +301,7 @@ class LearningStoreTests(unittest.TestCase):
         rows = [json.loads(line) for line in output.read_text().splitlines()]
         self.assertEqual(len(rows), 1)
         rows[0]["split"] = "validation"
-        output.write_text(json.dumps(rows[0]) + "\\n", encoding="utf-8")
+        output.write_text(json.dumps(rows[0]) + "\n", encoding="utf-8")
         artifact_hash = __import__("hashlib").sha256(output.read_bytes()).hexdigest()
         status = self.store.get_export_status(result["export_id"])
         manifest = json.loads(status["manifest_json"])
