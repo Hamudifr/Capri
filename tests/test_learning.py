@@ -320,6 +320,31 @@ class LearningStoreTests(unittest.TestCase):
         self.assertFalse(readiness["ready"])
         self.assertEqual(readiness["reason"], "task_split_mismatch")
 
+    def test_training_readiness_rejects_unknown_row_schema_even_with_recomputed_hash(self):
+        task_id = task_id_for_split("train", "tampered-row-schema")
+        self.store.record(example(task_id=task_id))
+        output = self.root / "tampered-row-schema.jsonl"
+        result = self.store.export_jsonl(output)
+        rows = [json.loads(line) for line in output.read_text().splitlines()]
+        rows[0]["schema_version"] = 99
+        output.write_text(json.dumps(rows[0]) + "\\n", encoding="utf-8")
+        artifact_hash = __import__("hashlib").sha256(output.read_bytes()).hexdigest()
+        status = self.store.get_export_status(result["export_id"])
+        manifest = json.loads(status["manifest_json"])
+        manifest["artifact_sha256"] = artifact_hash
+        with self.store._connection() as connection:
+            connection.execute(
+                "UPDATE learning_exports SET bundle_sha256=?, manifest_json=? WHERE export_id=?",
+                (artifact_hash, json.dumps(manifest), result["export_id"]),
+            )
+        self.assertTrue(self.store.verify_export(result["export_id"], output)["valid"])
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(readiness["reason"], "unsupported_row_schema")
+
     def test_training_readiness_rejects_revoked_export(self):
         self.store.record(example())
         output = self.root / "revoked-training.jsonl"
