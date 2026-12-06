@@ -1310,7 +1310,10 @@ class LearningStore:
                     return "invalid_jsonl"
                 task_id = row.get("task_id")
                 split = row.get("split")
-                if not isinstance(task_id, str) or not task_id or split not in split_counts:
+                if (
+                    not isinstance(task_id, str) or not task_id
+                    or not isinstance(split, str) or split not in split_counts
+                ):
                     return "invalid_task_or_split"
                 expected_split = self._split(task_id)
                 if split != expected_split:
