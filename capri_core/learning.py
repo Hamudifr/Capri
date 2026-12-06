@@ -37,6 +37,9 @@ MAX_EVIDENCE_REF_CHARS = 256
 MAX_SOURCE_CHARS = 64
 MAX_ALLOWED_CAPABILITIES = 256
 MAX_EXPORT_CONSENTS = 4096
+MAX_TRAINING_READINESS_THRESHOLD = 1_000_000
+SFT_DATASET_SCHEMA = "capri.sft.v1"
+SPLIT_ALGORITHM = "sha256-task-id-bucket-80-10-10-v1"
 
 
 @dataclass(frozen=True)
@@ -687,6 +690,8 @@ class LearningStore:
                 "manifest_version": 1,
                 "export_id": export_id,
                 "artifact_kind": "jsonl",
+                "dataset_schema": SFT_DATASET_SCHEMA,
+                "split_algorithm": SPLIT_ALGORITHM,
                 "created_at": created_at,
                 "artifact_sha256": artifact_sha256,
                 "row_count": row_count,
@@ -1128,6 +1133,8 @@ class LearningStore:
             manifest = {
                 "manifest_version": 1,
                 "export_id": export_id,
+                "dataset_schema": SFT_DATASET_SCHEMA,
+                "split_algorithm": SPLIT_ALGORITHM,
                 "created_at": created_at,
                 "dataset_file": "dataset.jsonl",
                 "dataset_sha256": dataset_sha256,
@@ -1230,6 +1237,158 @@ class LearningStore:
                     temporary.unlink()
                 except FileNotFoundError:
                     pass
+
+    def validate_training_readiness(
+        self,
+        export_id: str,
+        artifact_path: str | Path,
+        *,
+        min_examples_per_split: int = 20,
+        min_task_groups_per_split: int = 5,
+    ) -> dict[str, object]:
+        """Fail closed unless a registered SFT artifact is structurally trainable.
+
+        This checks provenance, active registry state, schema/split contract,
+        partition coverage and task-level isolation. It does not certify data
+        quality, model performance, or permission to train outside this store.
+        """
+        for value, label in (
+            (min_examples_per_split, "min_examples_per_split"),
+            (min_task_groups_per_split, "min_task_groups_per_split"),
+        ):
+            if (
+                isinstance(value, bool) or not isinstance(value, int)
+                or value < 1 or value > MAX_TRAINING_READINESS_THRESHOLD
+            ):
+                raise LearningDataError(
+                    f"{label} must be an integer between 1 and "
+                    f"{MAX_TRAINING_READINESS_THRESHOLD}"
+                )
+
+        record = self.get_export_status(export_id)
+        if record is None:
+            return {"ready": False, "reason": "unregistered"}
+        if record["export_kind"] not in {"jsonl", "zip"}:
+            return {"ready": False, "reason": "unsupported_artifact_type"}
+        try:
+            manifest = json.loads(record["manifest_json"])
+        except (TypeError, ValueError):
+            return {"ready": False, "reason": "invalid_manifest"}
+        if not isinstance(manifest, dict):
+            return {"ready": False, "reason": "invalid_manifest"}
+        if manifest.get("dataset_schema") != SFT_DATASET_SCHEMA:
+            return {"ready": False, "reason": "unsupported_dataset_schema"}
+        if manifest.get("split_algorithm") != SPLIT_ALGORITHM:
+            return {"ready": False, "reason": "unsupported_split_algorithm"}
+
+        initial_verification = self.verify_export(export_id, artifact_path)
+        if not initial_verification.get("valid"):
+            return {
+                "ready": False,
+                "reason": str(initial_verification.get("reason", "artifact_invalid")),
+                "status": initial_verification.get("status", record["status"]),
+            }
+        if initial_verification.get("status") != "active":
+            return {"ready": False, "reason": "export_not_active"}
+
+        path = Path(artifact_path)
+        split_counts = {"train": 0, "validation": 0, "test": 0}
+        task_counts = {"train": 0, "validation": 0, "test": 0}
+        task_splits: dict[str, str] = {}
+        row_count = 0
+
+        def consume(stream: object) -> str | None:
+            nonlocal row_count
+            for raw_line in stream:  # type: ignore[union-attr]
+                if not raw_line.strip():
+                    return "invalid_jsonl"
+                try:
+                    row = json.loads(raw_line.decode("utf-8"))
+                except (UnicodeDecodeError, ValueError, TypeError):
+                    return "invalid_jsonl"
+                if not isinstance(row, dict):
+                    return "invalid_jsonl"
+                task_id = row.get("task_id")
+                split = row.get("split")
+                if not isinstance(task_id, str) or not task_id or split not in split_counts:
+                    return "invalid_task_or_split"
+                expected_split = self._split(task_id)
+                if split != expected_split:
+                    return "task_split_mismatch"
+                prior_split = task_splits.get(task_id)
+                if prior_split is not None and prior_split != split:
+                    return "task_split_leakage"
+                if prior_split is None:
+                    task_splits[task_id] = split
+                    task_counts[split] += 1
+                split_counts[split] += 1
+                row_count += 1
+            return None
+
+        try:
+            if record["export_kind"] == "jsonl":
+                with path.open("rb") as stream:
+                    parse_error = consume(stream)
+            else:
+                with zipfile.ZipFile(path, "r") as archive:
+                    if set(archive.namelist()) != {"dataset.jsonl", "manifest.json"}:
+                        return {"ready": False, "reason": "unexpected_bundle_members"}
+                    with archive.open("dataset.jsonl", "r") as stream:
+                        parse_error = consume(stream)
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+            return {"ready": False, "reason": "unreadable_artifact"}
+        if parse_error is not None:
+            return {"ready": False, "reason": parse_error}
+        if row_count != manifest.get("row_count"):
+            return {"ready": False, "reason": "row_count_mismatch"}
+        if split_counts != manifest.get("split_counts"):
+            return {"ready": False, "reason": "split_count_mismatch"}
+
+        insufficient = {
+            split: {
+                "examples": split_counts[split],
+                "task_groups": task_counts[split],
+            }
+            for split in split_counts
+            if (
+                split_counts[split] < min_examples_per_split
+                or task_counts[split] < min_task_groups_per_split
+            )
+        }
+        if insufficient:
+            return {
+                "ready": False,
+                "reason": "insufficient_partition_coverage",
+                "split_counts": split_counts,
+                "task_counts": task_counts,
+                "insufficient_partitions": insufficient,
+            }
+
+        final_verification = self.verify_export(export_id, artifact_path)
+        if (
+            not final_verification.get("valid")
+            or final_verification.get("status") != "active"
+            or final_verification.get("artifact_sha256")
+            != initial_verification.get("artifact_sha256")
+        ):
+            return {
+                "ready": False,
+                "reason": str(final_verification.get("reason", "artifact_changed_during_validation")),
+                "status": final_verification.get("status"),
+            }
+        return {
+            "ready": True,
+            "reason": "ok",
+            "export_id": export_id,
+            "artifact_sha256": final_verification["artifact_sha256"],
+            "row_count": row_count,
+            "split_counts": split_counts,
+            "task_counts": task_counts,
+            "dataset_schema": SFT_DATASET_SCHEMA,
+            "split_algorithm": SPLIT_ALGORITHM,
+            "minimum_examples_per_split": min_examples_per_split,
+            "minimum_task_groups_per_split": min_task_groups_per_split,
+        }
 
     def get_export_status(self, export_id: str) -> dict[str, str] | None:
         """Return the local registry status for a known export, or None."""
