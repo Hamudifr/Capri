@@ -214,7 +214,7 @@ Implemented on the research branch as a separate validation API. It does not cha
 - Requires a registered JSONL or ZIP export and verifies artifact bytes against the export registry.
 - Requires an active export. Revoked, invalidated, failed, missing, or unregistered artifacts fail closed.
 - Requires explicit dataset schema and split algorithm identifiers in the manifest.
-- Parses the dataset and independently checks row count, split counts, deterministic task-to-split assignment, and task-level isolation.
+- Parses the dataset and independently checks the exact v1 row-field allowlist, row schema version, bounded text fields, finite quality scores, row count, split counts, deterministic task-to-split assignment, and task-level isolation. Unknown fields or malformed values fail closed.
 - Requires configurable minimum examples and distinct task groups in every train, validation, and test partition. Defaults: 20 examples and 5 task groups per partition.
 - Re-verifies the registered artifact and active status after inspection to detect revocation or artifact changes during validation.
 - Returns a structured readiness report; it does not export data, start training, or authorize an external trainer by itself.
@@ -223,7 +223,7 @@ New manifests identify `capri.sft.v1` and `sha256-task-id-bucket-80-10-10-v1`. E
 
 ### Regression coverage added
 
-Seven focused tests cover empty partitions, complete JSONL coverage, ZIP coverage, task-split tampering with a self-consistent re-hashed artifact/manifest, revoked exports, legacy manifests without the split contract, and invalid thresholds.
+Eight focused tests cover empty partitions, complete JSONL coverage, ZIP coverage, task-split tampering with a self-consistent re-hashed artifact/manifest, unsupported row-schema tampering, revoked exports, legacy manifests without the split contract, and invalid thresholds.
 
 ### Current implementation status
 
