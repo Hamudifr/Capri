@@ -156,3 +156,48 @@ If no free accelerator is available, continue with tests, schema work and reprod
 ## 12. Current execution status
 
 This document defines the architecture only. It does not claim that preference-pair support, a trainer, an adapter registry, a model download, weight changes, or model serving have been implemented. Those are subsequent milestones requiring code, tests, and verified compute.
+
+
+## 13. Current-main implementation readiness review — 2026-12-06
+
+This review was performed against the current default-branch `capri_core/learning.py`, `tests/test_learning.py`, `docs/LEARNING_ENGINE_V1.md` and `pyproject.toml`. It supersedes assumptions based only on older Learning Engine snapshots.
+
+### Verified current contracts and constraints
+
+- `LearningConsent` currently accepts exactly one scope: `curated_training_examples`. The trusted host verifier authenticates the supplied consent object, but the library itself does not provide a production consent UI or identity/session integration.
+- `LearningExample` stores one prompt/completion pair. Existing export eligibility is restricted to `verified_success`; failed and unverified outcomes are excluded from positive SFT exports.
+- The current export path records row counts for train/validation/test, consent IDs and policy versions, artifact hash, export ID and creation time. The manifest does not currently record the split algorithm/version, source snapshot hash, dataset schema identifier, or a minimum-coverage decision.
+- The deterministic task split is assigned during export. Existing tests verify determinism and that examples sharing a task ID land in the same split.
+- Export publication and registry verification already bind artifacts to consent dependencies. Revocation invalidates dependent exports and deletes source examples.
+- Backup validation currently treats the Learning Engine as four tables and accepts only `jsonl` and `zip` export kinds. A new persisted preference table or export kind must update backup validation, integrity checks, migration tests, restore behavior and export verification together.
+- The current `pyproject.toml` keeps runtime dependencies empty and package discovery limited to `capri_core` and `capri_runtime`. Training libraries must remain outside mandatory runtime dependencies.
+
+### Consequence for preference learning
+
+Do not implement preference pairs by simply adding `chosen` and `rejected` fields to `LearningExample`. That would blur the existing verified-success/failure semantics and risk letting a preference pair enter the positive SFT export path.
+
+The safe design is a separate immutable preference record and separate export contract. Before storing preference text, the host must authenticate consent for the exact preference-learning purpose. The current single-scope consent validator does not yet express that distinction. The implementation must therefore explicitly decide whether to add a narrowly named preference scope or use a separately versioned consent type; it must not silently reuse the SFT scope.
+
+A preference pair should bind both responses to one prompt/task/capability and retain an evidence reference, adjudication source, schema version, quality/adjudication status, stable content hash and consent provenance. Reject pairs with mismatched task/context, missing evidence, ambiguous adjudication, sensitive content, or unverified chosen/rejected outcomes. Never treat a model's unreviewed self-rating as ground truth.
+
+### Required migration and regression work
+
+When implementation begins, make the schema and lifecycle change as one coherent unit:
+
+1. Add a versioned preference-pair record/table with strict field and size bounds, content hashing and foreign-key relationships to its consent record.
+2. Extend consent validation only for the exact new scope, and test that the host verifier receives and authenticates that exact scope. Keep default-deny behavior.
+3. Ensure consent revocation deletes dependent source preference pairs and invalidates every registered export that depends on that consent. Already distributed copies remain outside local recall.
+4. Extend SQLite migration, backup snapshot validation, integrity checking, backup/restore round trips and concurrent revocation tests for the new table.
+5. Add a distinct preference export format or an explicit typed manifest format. Do not let preference rows pass through the existing SFT JSONL eligibility query.
+6. Verify exported pair counts, unique task grouping, consent IDs/policy versions, content hashes and registry dependencies from the artifact bytes before downstream use.
+7. Keep the trainer loader separate and allow it to read only the train partition for gradient updates. Validation is evaluation-only; test and frozen external holdout data must not be exposed to training or hyperparameter search.
+
+### SFT dataset readiness gap
+
+The existing export manifest records split counts but does not reject a dataset whose validation or test partition is empty. This is acceptable for a general-purpose evidence export, but it is not sufficient authorization for a training run. Add a separate fail-closed training-readiness validator (or an explicit opt-in export mode) that checks all required partitions, minimum sample/group counts, task-level isolation, exact manifest-to-artifact consistency and current registry status. Preserve ordinary archival exports rather than breaking existing callers and tests.
+
+The first implementation slice should therefore be a tested training-readiness contract and its manifest metadata, followed by preference-pair persistence and export. Do not begin with a trainer or a model download.
+
+### Validation status
+
+This is a source-level architecture review, not an executed test run. No source code or database schema was changed by this review. The current main-branch implementation and test files were fetched successfully; repository-wide tests, package installation and runtime integration were not run in this session.
