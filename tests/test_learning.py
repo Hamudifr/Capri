@@ -30,6 +30,14 @@ def example(**overrides):
     return LearningExample(**values)
 
 
+def task_id_for_split(split, prefix):
+    for index in range(10_000):
+        task_id = f"{prefix}-{index}"
+        if LearningStore._split(task_id) == split:
+            return task_id
+    raise AssertionError(f"could not find a task id for {split}")
+
+
 def _reconcile_learning_exports_worker(database, start_event, result_queue):
     if not start_event.wait(10):
         result_queue.put(("error", "start_timeout"))
@@ -238,6 +246,98 @@ class LearningStoreTests(unittest.TestCase):
                 "consent-001", "2026-11-05T12:00:00+00:00"
             )
         self.store.record(example(example_id="still-active"))
+
+    def test_training_readiness_rejects_empty_partitions(self):
+        output = self.root / "empty-training.jsonl"
+        result = self.store.export_jsonl(output)
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(readiness["reason"], "insufficient_partition_coverage")
+        self.assertEqual(readiness["split_counts"], {"train": 0, "validation": 0, "test": 0})
+
+    def test_training_readiness_accepts_verified_jsonl_with_all_partitions(self):
+        for split in ("train", "validation", "test"):
+            task_id = task_id_for_split(split, f"readiness-{split}")
+            self.store.record(example(
+                example_id=f"readiness-{split}", task_id=task_id,
+                prompt=f"Prompt for {split}", completion=f"Verified completion for {split}",
+            ))
+        output = self.root / "ready-training.jsonl"
+        result = self.store.export_jsonl(output)
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertTrue(readiness["ready"], readiness)
+        self.assertEqual(readiness["split_counts"], {"train": 1, "validation": 1, "test": 1})
+        self.assertEqual(readiness["task_counts"], {"train": 1, "validation": 1, "test": 1})
+        self.assertEqual(readiness["dataset_schema"], learning_module.SFT_DATASET_SCHEMA)
+        self.assertEqual(readiness["split_algorithm"], learning_module.SPLIT_ALGORITHM)
+
+    def test_training_readiness_accepts_verified_zip_bundle(self):
+        for split in ("train", "validation", "test"):
+            task_id = task_id_for_split(split, f"bundle-readiness-{split}")
+            self.store.record(example(
+                example_id=f"bundle-readiness-{split}", task_id=task_id,
+                prompt=f"Bundle prompt for {split}", completion=f"Bundle completion for {split}",
+            ))
+        output = self.root / "ready-training.zip"
+        result = self.store.export_bundle(output)
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertTrue(readiness["ready"], readiness)
+        self.assertEqual(readiness["row_count"], 3)
+
+    def test_training_readiness_rejects_revoked_export(self):
+        self.store.record(example())
+        output = self.root / "revoked-training.jsonl"
+        result = self.store.export_jsonl(output)
+        self.store.revoke_consent("consent-001", "2026-11-07T12:00:00+00:00")
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(readiness["reason"], "invalidated")
+
+    def test_training_readiness_rejects_legacy_manifest_without_split_contract(self):
+        self.store.record(example())
+        output = self.root / "legacy-training.jsonl"
+        result = self.store.export_jsonl(output)
+        with self.store._connection() as connection:
+            row = connection.execute(
+                "SELECT manifest_json FROM learning_exports WHERE export_id=?",
+                (result["export_id"],),
+            ).fetchone()
+            manifest = json.loads(row["manifest_json"])
+            manifest.pop("split_algorithm")
+            connection.execute(
+                "UPDATE learning_exports SET manifest_json=? WHERE export_id=?",
+                (json.dumps(manifest), result["export_id"]),
+            )
+        self.assertTrue(self.store.verify_export(result["export_id"], output)["valid"])
+        readiness = self.store.validate_training_readiness(
+            result["export_id"], output,
+            min_examples_per_split=1, min_task_groups_per_split=1,
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(readiness["reason"], "unsupported_split_algorithm")
+
+    def test_training_readiness_validates_thresholds(self):
+        output = self.root / "threshold-training.jsonl"
+        result = self.store.export_jsonl(output)
+        for value in (0, -1, True, 1.5, "1", 10**100):
+            with self.subTest(value=value):
+                with self.assertRaises(LearningDataError):
+                    self.store.validate_training_readiness(
+                        result["export_id"], output,
+                        min_examples_per_split=value,
+                    )
 
     def test_export_includes_consent_provenance(self):
         self.store.record(example())
