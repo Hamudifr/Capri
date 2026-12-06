@@ -1335,9 +1335,8 @@ class LearningStore:
                         return "invalid_row_field"
                 quality_score = row.get("quality_score")
                 if (
-                    isinstance(quality_score, bool)
-                    or not isinstance(quality_score, (int, float))
-                    or not math.isfinite(quality_score)
+                    type(quality_score) not in (int, float)
+                    or (type(quality_score) is float and not math.isfinite(quality_score))
                     or not 0.0 <= quality_score <= 1.0
                 ):
                     return "invalid_quality_score"
