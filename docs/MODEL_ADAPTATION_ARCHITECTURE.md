@@ -201,3 +201,39 @@ The first implementation slice should therefore be a tested training-readiness c
 ### Validation status
 
 This is a source-level architecture review, not an executed test run. No source code or database schema was changed by this review. The current main-branch implementation and test files were fetched successfully; repository-wide tests, package installation and runtime integration were not run in this session.
+
+
+## 14. First implementation slice — SFT training-readiness gate
+
+Implemented on the research branch as a separate validation API. It does not change the existing archive/export contract or introduce a trainer.
+
+### Contract
+
+`LearningStore.validate_training_readiness(export_id, artifact_path, ...)`:
+
+- Requires a registered JSONL or ZIP export and verifies artifact bytes against the export registry.
+- Requires an active export. Revoked, invalidated, failed, missing, or unregistered artifacts fail closed.
+- Requires explicit dataset schema and split algorithm identifiers in the manifest.
+- Parses the dataset and independently checks row count, split counts, deterministic task-to-split assignment, and task-level isolation.
+- Requires configurable minimum examples and distinct task groups in every train, validation, and test partition. Defaults: 20 examples and 5 task groups per partition.
+- Re-verifies the registered artifact and active status after inspection to detect revocation or artifact changes during validation.
+- Returns a structured readiness report; it does not export data, start training, or authorize an external trainer by itself.
+
+New manifests identify `capri.sft.v1` and `sha256-task-id-bucket-80-10-10-v1`. Existing archival exports remain verifiable, but manifests without the explicit schema/split contract are not training-ready. This preserves compatibility while requiring new evidence for training.
+
+### Regression coverage added
+
+Seven focused tests cover empty partitions, complete JSONL coverage, ZIP coverage, task-split tampering with a self-consistent re-hashed artifact/manifest, revoked exports, legacy manifests without the split contract, and invalid thresholds.
+
+### Current implementation status
+
+- Source implementation: committed on the research branch.
+- Test additions: committed on the research branch.
+- GitHub readback: pending final verification after latest commit.
+- CI: pending for latest commits.
+- No local test runner was available through the connected GitHub workflow; do not report tests passed until CI concludes.
+- No training, model download, dataset export, weight modification, or paid compute occurred.
+
+### Limitations
+
+This gate checks structural readiness and provenance, not semantic quality, representativeness, bias, leakage through external information, or expected model improvement. It is not a substitute for human dataset review, evaluation baselines, or host authorization. A downstream trainer must still consume only the train partition for gradient updates and reserve validation/test for their stated purposes.
