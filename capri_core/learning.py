@@ -852,6 +852,15 @@ class LearningStore:
                 or export["bundle_sha256"] != artifact_sha256
             ):
                 raise LearningDataError("export changed or was invalidated before review persistence")
+            existing_reviews = connection.execute(
+                """SELECT COUNT(*) AS review_count FROM learning_dataset_reviews
+                   WHERE export_id=? AND artifact_sha256=?""",
+                (export_id, artifact_sha256),
+            ).fetchone()["review_count"]
+            if existing_reviews:
+                raise LearningDataError(
+                    "review sets are immutable; create a new export to submit a revised review"
+                )
             try:
                 for review in reviews:
                     validate_dataset_review_record(review)
