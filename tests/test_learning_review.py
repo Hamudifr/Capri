@@ -126,6 +126,16 @@ class DatasetReviewTests(unittest.TestCase):
                 reviewer_verifier=lambda item: True,
             )
 
+
+    def test_review_timestamp_is_bounded(self):
+        review = make_review("reviewer-a")
+        bad = DatasetReview(**{**review.__dict__, "reviewed_at": "2" * 65})
+        with self.assertRaises(DatasetReviewError):
+            validate_dataset_reviews(
+                EXPORT_ID, ARTIFACT_HASH, [bad, make_review("reviewer-b")],
+                reviewer_verifier=lambda item: True,
+            )
+
     def test_digest_is_deterministic_for_review_order(self):
         first_review, second_review = make_review("reviewer-a"), make_review("reviewer-b")
         first = validate_dataset_reviews(
