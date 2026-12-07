@@ -1366,7 +1366,8 @@ class LearningStore:
                     parse_error = consume(stream)
             else:
                 with zipfile.ZipFile(path, "r") as archive:
-                    if set(archive.namelist()) != {"dataset.jsonl", "manifest.json"}:
+                    members = archive.namelist()
+                    if len(members) != 2 or set(members) != {"dataset.jsonl", "manifest.json"}:
                         return {"ready": False, "reason": "unexpected_bundle_members"}
                     with archive.open("dataset.jsonl", "r") as stream:
                         parse_error = consume(stream)
@@ -1520,7 +1521,8 @@ class LearningStore:
             if record["export_kind"] != "zip":
                 return {"valid": False, "reason": "unsupported_artifact_type"}
             with zipfile.ZipFile(path, "r") as archive:
-                if set(archive.namelist()) != {"dataset.jsonl", "manifest.json"}:
+                members = archive.namelist()
+                if len(members) != 2 or set(members) != {"dataset.jsonl", "manifest.json"}:
                     return {"valid": False, "reason": "unexpected_bundle_members"}
                 manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
                 if not isinstance(manifest, dict):
