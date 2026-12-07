@@ -23,6 +23,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Iterable, Literal
 
+from .learning_review import (
+    DatasetReview,
+    DatasetReviewError,
+    validate_dataset_review_record,
+    validate_dataset_reviews,
+)
 from .validation import contains_surrogate
 
 
@@ -190,11 +196,15 @@ class LearningStore:
         database: str | Path,
         *,
         consent_verifier: Callable[[LearningConsent], bool] | None = None,
+        reviewer_verifier: Callable[[DatasetReview], bool] | None = None,
     ) -> None:
         if consent_verifier is not None and not callable(consent_verifier):
             raise LearningDataError("consent_verifier must be callable")
+        if reviewer_verifier is not None and not callable(reviewer_verifier):
+            raise LearningDataError("reviewer_verifier must be callable")
         self._backup_lock = threading.RLock()
         self._consent_verifier = consent_verifier
+        self._reviewer_verifier = reviewer_verifier
         path = Path(database)
         _require_private_directory(path.parent)
         _ensure_private_database_file(path)
@@ -281,6 +291,27 @@ class LearningStore:
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_learning_export_consent "
                 "ON learning_export_consents(consent_id)"
+            )
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS learning_dataset_reviews (
+                    review_id TEXT PRIMARY KEY,
+                    export_id TEXT NOT NULL REFERENCES learning_exports(export_id) ON DELETE CASCADE,
+                    artifact_sha256 TEXT NOT NULL,
+                    reviewer_id TEXT NOT NULL,
+                    rubric_version TEXT NOT NULL,
+                    reviewed_at TEXT NOT NULL,
+                    decision TEXT NOT NULL CHECK (decision IN ('approve', 'reject')),
+                    dimension_results_json TEXT NOT NULL,
+                    attestation_ref TEXT NOT NULL,
+                    evidence_refs_json TEXT NOT NULL,
+                    UNIQUE(export_id, artifact_sha256, reviewer_id)
+                )
+                """
+            )
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS idx_learning_dataset_reviews_export "
+                "ON learning_dataset_reviews(export_id, artifact_sha256)"
             )
             # Migrate databases created before consent provenance was introduced.
             columns = {
@@ -783,6 +814,149 @@ class LearningStore:
                 staged_path.unlink()
             except FileNotFoundError:
                 pass
+
+    def record_dataset_reviews(
+        self,
+        export_id: str,
+        artifact_path: str | Path,
+        reviews: list[DatasetReview] | tuple[DatasetReview, ...],
+    ) -> dict[str, object]:
+        """Persist a complete authenticated review set for the active exact artifact."""
+        if self._reviewer_verifier is None:
+            raise LearningDataError("a trusted reviewer_verifier is required to record dataset reviews")
+        if type(reviews) not in (list, tuple):
+            raise LearningDataError("reviews must be a bounded list or tuple")
+        try:
+            verification = self.verify_export(export_id, artifact_path)
+            if not verification.get("valid") or verification.get("status") != "active":
+                raise LearningDataError("dataset reviews require a currently active verified export")
+            artifact_sha256 = verification.get("artifact_sha256")
+            report = validate_dataset_reviews(
+                export_id,
+                artifact_sha256,
+                reviews,
+                reviewer_verifier=self._reviewer_verifier,
+            )
+        except DatasetReviewError as exc:
+            raise LearningDataError("dataset review validation failed") from exc
+
+        with self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            export = connection.execute(
+                "SELECT bundle_sha256, status FROM learning_exports WHERE export_id=?",
+                (export_id,),
+            ).fetchone()
+            if (
+                export is None
+                or export["status"] != "active"
+                or export["bundle_sha256"] != artifact_sha256
+            ):
+                raise LearningDataError("export changed or was invalidated before review persistence")
+            try:
+                for review in reviews:
+                    validate_dataset_review_record(review)
+                    connection.execute(
+                        """INSERT INTO learning_dataset_reviews
+                        (review_id, export_id, artifact_sha256, reviewer_id,
+                         rubric_version, reviewed_at, decision, dimension_results_json,
+                         attestation_ref, evidence_refs_json)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (
+                            review.review_id,
+                            export_id,
+                            artifact_sha256,
+                            review.reviewer_id,
+                            review.rubric_version,
+                            review.reviewed_at,
+                            review.decision,
+                            json.dumps(
+                                review.dimension_results,
+                                sort_keys=True,
+                                ensure_ascii=True,
+                                separators=(",", ":"),
+                            ),
+                            review.attestation_ref,
+                            json.dumps(
+                                list(review.evidence_refs),
+                                ensure_ascii=True,
+                                separators=(",", ":"),
+                            ),
+                        ),
+                    )
+            except sqlite3.IntegrityError as exc:
+                raise LearningDataError(
+                    "a review ID or reviewer has already been recorded for this artifact"
+                ) from exc
+        return report
+
+    def get_dataset_review_status(
+        self,
+        export_id: str,
+        artifact_path: str | Path,
+    ) -> dict[str, object]:
+        """Re-authenticate persisted reviews and bind approval to current export state."""
+        if self._reviewer_verifier is None:
+            return {"approved": False, "reason": "review_verifier_unavailable"}
+        verification = self.verify_export(export_id, artifact_path)
+        if not verification.get("valid") or verification.get("status") != "active":
+            return {
+                "approved": False,
+                "reason": str(verification.get("reason", "export_not_active")),
+                "status": verification.get("status"),
+            }
+        artifact_sha256 = verification.get("artifact_sha256")
+        with self._connection() as connection:
+            rows = connection.execute(
+                """SELECT review_id, export_id, artifact_sha256, reviewer_id,
+                          rubric_version, reviewed_at, decision, dimension_results_json,
+                          attestation_ref, evidence_refs_json
+                   FROM learning_dataset_reviews
+                   WHERE export_id=? AND artifact_sha256=?
+                   ORDER BY review_id""",
+                (export_id, artifact_sha256),
+            ).fetchall()
+        if not rows:
+            return {"approved": False, "reason": "review_missing"}
+        try:
+            reviews = []
+            for row in rows:
+                dimensions = json.loads(row["dimension_results_json"])
+                evidence_refs = json.loads(row["evidence_refs_json"])
+                if type(dimensions) is not dict or type(evidence_refs) is not list:
+                    raise DatasetReviewError("persisted review JSON has an invalid shape")
+                reviews.append(DatasetReview(
+                    review_id=row["review_id"],
+                    export_id=row["export_id"],
+                    artifact_sha256=row["artifact_sha256"],
+                    reviewer_id=row["reviewer_id"],
+                    rubric_version=row["rubric_version"],
+                    reviewed_at=row["reviewed_at"],
+                    decision=row["decision"],
+                    dimension_results=dimensions,
+                    attestation_ref=row["attestation_ref"],
+                    evidence_refs=tuple(evidence_refs),
+                ))
+            report = validate_dataset_reviews(
+                export_id,
+                artifact_sha256,
+                reviews,
+                reviewer_verifier=self._reviewer_verifier,
+            )
+        except (DatasetReviewError, TypeError, ValueError):
+            return {"approved": False, "reason": "review_invalid"}
+
+        final_verification = self.verify_export(export_id, artifact_path)
+        if (
+            not final_verification.get("valid")
+            or final_verification.get("status") != "active"
+            or final_verification.get("artifact_sha256") != artifact_sha256
+        ):
+            return {
+                "approved": False,
+                "reason": str(final_verification.get("reason", "export_changed_during_review_check")),
+                "status": final_verification.get("status"),
+            }
+        return report
 
     def counts(self) -> dict[str, int]:
         with self._connection() as connection:
