@@ -966,7 +966,7 @@ class LearningStore:
         return {row["outcome"]: row["n"] for row in rows}
 
     def _validate_backup_snapshot(self, connection: sqlite3.Connection) -> None:
-        """Validate all four Learning Engine tables before a backup is published."""
+        """Validate all five Learning Engine tables before a backup is published."""
         connection.row_factory = sqlite3.Row
         required_columns = {
             "learning_examples": {
@@ -984,6 +984,11 @@ class LearningStore:
                 "created_at", "export_kind", "artifact_path", "staging_path",
             },
             "learning_export_consents": {"export_id", "consent_id"},
+            "learning_dataset_reviews": {
+                "review_id", "export_id", "artifact_sha256", "reviewer_id",
+                "rubric_version", "reviewed_at", "decision",
+                "dimension_results_json", "attestation_ref", "evidence_refs_json",
+            },
         }
         for table, expected in required_columns.items():
             actual = {
@@ -1182,9 +1187,51 @@ class LearningStore:
 
             exports[export_id] = {
                 "status": status,
+                "bundle_sha256": bundle_hash,
                 "manifest_ids": manifest_ids,
                 "manifest_versions": manifest_versions,
             }
+
+        reviewed_pairs: set[tuple[str, str, str]] = set()
+        for row in connection.execute(
+            """SELECT review_id, export_id, artifact_sha256, reviewer_id,
+                      rubric_version, reviewed_at, decision, dimension_results_json,
+                      attestation_ref, evidence_refs_json
+               FROM learning_dataset_reviews"""
+        ).fetchall():
+            export_id = row["export_id"]
+            export = exports.get(export_id)
+            if export is None or export["status"] not in {"active", "invalidated"}:
+                raise LearningDataError("backup contains a review without an eligible export")
+            if row["artifact_sha256"] != export["bundle_sha256"]:
+                raise LearningDataError("backup review is bound to a different export artifact")
+            try:
+                dimension_results = json.loads(row["dimension_results_json"])
+                evidence_refs = json.loads(row["evidence_refs_json"])
+            except (TypeError, ValueError, json.JSONDecodeError):
+                raise LearningDataError("backup contains invalid dataset review JSON") from None
+            if type(dimension_results) is not dict or type(evidence_refs) is not list:
+                raise LearningDataError("backup contains an invalid dataset review record")
+            review = DatasetReview(
+                review_id=row["review_id"],
+                export_id=export_id,
+                artifact_sha256=row["artifact_sha256"],
+                reviewer_id=row["reviewer_id"],
+                rubric_version=row["rubric_version"],
+                reviewed_at=row["reviewed_at"],
+                decision=row["decision"],
+                dimension_results=dimension_results,
+                attestation_ref=row["attestation_ref"],
+                evidence_refs=tuple(evidence_refs),
+            )
+            try:
+                validate_dataset_review_record(review)
+            except DatasetReviewError as exc:
+                raise LearningDataError("backup contains an invalid dataset review record") from exc
+            reviewer_key = (export_id, row["artifact_sha256"], row["reviewer_id"])
+            if reviewer_key in reviewed_pairs:
+                raise LearningDataError("backup contains duplicate reviewers for one export artifact")
+            reviewed_pairs.add(reviewer_key)
 
         dependencies: dict[str, set[str]] = {}
         for row in connection.execute(
@@ -1214,7 +1261,7 @@ class LearningStore:
                 raise LearningDataError("backup contains an active export with revoked consent")
 
     def backup_to(self, destination_path: str | Path) -> str:
-        """Create a private, consistent snapshot of all four Learning Engine tables.
+        """Create a private, consistent snapshot of all five Learning Engine tables.
 
         The SQLite registry and source examples are included. Published JSONL/ZIP
         artifacts are separate files and must be backed up independently; after
