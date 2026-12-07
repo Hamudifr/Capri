@@ -26,6 +26,7 @@ from typing import Callable, Iterable, Literal
 from .learning_review import (
     DatasetReview,
     DatasetReviewError,
+    MAX_DATASET_REVIEWERS,
     validate_dataset_review_record,
     validate_dataset_reviews,
 )
@@ -1202,6 +1203,8 @@ class LearningStore:
             }
 
         reviewed_pairs: set[tuple[str, str, str]] = set()
+        review_ids: set[str] = set()
+        review_counts: dict[str, int] = {}
         for row in connection.execute(
             """SELECT review_id, export_id, artifact_sha256, reviewer_id,
                       rubric_version, reviewed_at, decision, dimension_results_json,
@@ -1237,6 +1240,12 @@ class LearningStore:
                 validate_dataset_review_record(review)
             except DatasetReviewError as exc:
                 raise LearningDataError("backup contains an invalid dataset review record") from exc
+            if row["review_id"] in review_ids:
+                raise LearningDataError("backup contains duplicate dataset review IDs")
+            review_ids.add(row["review_id"])
+            review_counts[export_id] = review_counts.get(export_id, 0) + 1
+            if review_counts[export_id] > MAX_DATASET_REVIEWERS:
+                raise LearningDataError("backup contains too many reviews for one export artifact")
             reviewer_key = (export_id, row["artifact_sha256"], row["reviewer_id"])
             if reviewer_key in reviewed_pairs:
                 raise LearningDataError("backup contains duplicate reviewers for one export artifact")
