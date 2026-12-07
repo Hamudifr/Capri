@@ -116,6 +116,14 @@ def _validate_review(review: DatasetReview, export_id: str, artifact_sha256: str
         _bounded_text(reference, MAX_REVIEW_REFERENCE_CHARS, "evidence reference")
 
 
+def validate_dataset_review_record(review: DatasetReview) -> DatasetReview:
+    """Validate one review's immutable schema and export/hash binding."""
+    if type(review) is not DatasetReview:
+        raise DatasetReviewError("a DatasetReview record is required")
+    _validate_review(review, review.export_id, review.artifact_sha256)
+    return review
+
+
 def validate_dataset_reviews(
     export_id: str,
     artifact_sha256: str,
