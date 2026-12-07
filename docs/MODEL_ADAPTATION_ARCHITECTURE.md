@@ -277,3 +277,16 @@ Local isolated validation: 11/11 tests passed and compileall passed for the new 
 - Added capri_core/learning_review.py and tests/test_learning_review.py to the existing research branch.
 - Not yet integrated with persistent Learning Engine storage or validate_training_readiness.
 - No dataset was reviewed or exported; no trainer was run; no model was downloaded or trained; no weights were modified.
+
+
+## 16. ZIP duplicate-member hardening — 2026-12-07
+
+An exact-head review identified that comparing only set(archive.namelist()) with the expected two filenames does not reject duplicate ZIP members. Different archive readers may resolve duplicate names differently.
+
+Both ZIP inspection paths now require exactly two entries and the exact expected name set:
+- validate_training_readiness()
+- _inspect_export_artifact()
+
+Regression coverage was added for duplicate dataset.jsonl and duplicate manifest.json members. The tests update the registry's whole-artifact digest so the duplicate-member check, rather than the outer hash check, is exercised. They also isolate the readiness parser to verify its own defensive member-count check.
+
+A local Python ZIP behavior check confirmed that each duplicate case produces three archive entries while the name set still contains only the two expected names. Full LearningStore regression execution and CI on the latest head remain pending.
