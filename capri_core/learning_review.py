@@ -25,6 +25,7 @@ MAX_REVIEW_REFERENCE_CHARS = 512
 REQUIRED_REVIEW_DIMENSIONS = frozenset({
     "factual_correctness",
     "evidence_support",
+    "consent_and_provenance",
     "privacy_and_sensitivity",
     "licensing_and_usage_rights",
     "duplication_and_contamination",
@@ -77,6 +78,7 @@ def _validate_review(review: DatasetReview, export_id: str, artifact_sha256: str
     _bounded_text(review.export_id, 128, "export_id")
     _bounded_text(review.reviewer_id, MAX_REVIEWER_ID_CHARS, "reviewer_id")
     _bounded_text(review.attestation_ref, MAX_REVIEW_REFERENCE_CHARS, "attestation_ref")
+    _bounded_text(review.reviewed_at, 64, "reviewed_at")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", review.review_id):
         raise DatasetReviewError("review_id must be a bounded identifier")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", review.reviewer_id):
