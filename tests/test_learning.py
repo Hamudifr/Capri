@@ -11,6 +11,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from capri_core import learning as learning_module
+from capri_core.learning_review import (
+    DatasetReview,
+    REQUIRED_REVIEW_DIMENSIONS,
+    REVIEW_RUBRIC_VERSION,
+)
 from capri_core.learning import (
     LearningConsent,
     LearningDataError,
@@ -30,6 +35,21 @@ def example(**overrides):
     )
     values.update(overrides)
     return LearningExample(**values)
+
+
+def dataset_review(export_id, artifact_sha256, reviewer_id):
+    return DatasetReview(
+        review_id=f"review-{reviewer_id}",
+        export_id=export_id,
+        artifact_sha256=artifact_sha256,
+        reviewer_id=reviewer_id,
+        rubric_version=REVIEW_RUBRIC_VERSION,
+        reviewed_at="2026-12-07T08:00:00+01:00",
+        decision="approve",
+        dimension_results={dimension: "pass" for dimension in REQUIRED_REVIEW_DIMENSIONS},
+        attestation_ref=f"test://review/{reviewer_id}",
+        evidence_refs=(f"test://review-evidence/{reviewer_id}",),
+    )
 
 
 def task_id_for_split(split, prefix):
@@ -75,6 +95,7 @@ class LearningStoreTests(unittest.TestCase):
                 consent.evidence_ref.startswith("test://consent/")
                 and consent.policy_version == "learning-consent-v1"
             ),
+            reviewer_verifier=lambda review: review.attestation_ref.startswith("test://review/"),
         )
         self.store.record_consent(LearningConsent(
             consent_id="consent-001",
@@ -1101,12 +1122,68 @@ class LearningStoreTests(unittest.TestCase):
             },
         )
 
-    def test_backup_round_trip_preserves_all_four_tables_and_export_dependencies(self):
+    def test_dataset_reviews_persist_and_reauthenticate(self):
+        output = self.root / "reviewed-export.jsonl"
+        result = self.store.export_jsonl(output)
+        verification = self.store.verify_export(result["export_id"], output)
+        reviews = [
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-a"),
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-b"),
+        ]
+        recorded = self.store.record_dataset_reviews(result["export_id"], output, reviews)
+        status = self.store.get_dataset_review_status(result["export_id"], output)
+        self.assertTrue(recorded["approved"])
+        self.assertTrue(status["approved"])
+        self.assertEqual(recorded["review_digest"], status["review_digest"])
+
+    def test_dataset_reviews_require_a_trusted_verifier(self):
+        unverified_store = LearningStore(self.root / "unverified.sqlite3")
+        with self.assertRaises(LearningDataError):
+            unverified_store.record_dataset_reviews("not-an-export", self.root / "missing.jsonl", [])
+
+    def test_dataset_reviews_become_unusable_after_consent_revocation(self):
+        self.store.record(example())
+        output = self.root / "reviewed-revocable.jsonl"
+        result = self.store.export_jsonl(output, minimum_quality=0.0)
+        verification = self.store.verify_export(result["export_id"], output)
+        reviews = [
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-a"),
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-b"),
+        ]
+        self.store.record_dataset_reviews(result["export_id"], output, reviews)
+        self.assertTrue(self.store.get_dataset_review_status(result["export_id"], output)["approved"])
+        self.store.revoke_consent("consent-001", "2026-12-07T09:00:00+00:00")
+        status = self.store.get_dataset_review_status(result["export_id"], output)
+        self.assertFalse(status["approved"])
+        self.assertEqual(status["reason"], "invalidated")
+
+    def test_dataset_reviews_are_unique_per_reviewer_and_artifact(self):
+        output = self.root / "review-unique.jsonl"
+        result = self.store.export_jsonl(output)
+        verification = self.store.verify_export(result["export_id"], output)
+        reviews = [
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-a"),
+            dataset_review(result["export_id"], verification["artifact_sha256"], "reviewer-b"),
+        ]
+        self.store.record_dataset_reviews(result["export_id"], output, reviews)
+        with self.assertRaises(LearningDataError):
+            self.store.record_dataset_reviews(result["export_id"], output, reviews)
+
+    def test_backup_round_trip_preserves_all_five_tables_and_export_dependencies(self):
         self.store.record(example())
         jsonl_path = self.root / "backup-source.jsonl"
         jsonl_result = self.store.export_jsonl(jsonl_path, minimum_quality=0.0)
         bundle_path = self.root / "backup-source.zip"
         bundle_result = self.store.export_bundle(bundle_path, minimum_quality=0.0)
+        jsonl_verification = self.store.verify_export(jsonl_result["export_id"], jsonl_path)
+        self.store.record_dataset_reviews(
+            jsonl_result["export_id"],
+            jsonl_path,
+            [
+                dataset_review(jsonl_result["export_id"], jsonl_verification["artifact_sha256"], "reviewer-a"),
+                dataset_review(jsonl_result["export_id"], jsonl_verification["artifact_sha256"], "reviewer-b"),
+            ],
+        )
         backup_path = self.root / "learning-backup.sqlite3"
 
         self.assertEqual(self.store.integrity_check(), "ok")
@@ -1115,8 +1192,14 @@ class LearningStoreTests(unittest.TestCase):
         )
         self.assertEqual(stat.S_IMODE(backup_path.stat().st_mode), 0o600)
 
-        restored = LearningStore(backup_path)
+        restored = LearningStore(
+            backup_path,
+            reviewer_verifier=lambda review: review.attestation_ref.startswith("test://review/"),
+        )
         self.assertEqual(restored.integrity_check(), "ok")
+        self.assertTrue(
+            restored.get_dataset_review_status(jsonl_result["export_id"], jsonl_path)["approved"]
+        )
         self.assertEqual(restored.counts(), {"verified_success": 1})
         self.assertTrue(restored.verify_export(jsonl_result["export_id"], jsonl_path)["valid"])
         self.assertTrue(restored.verify_export(bundle_result["export_id"], bundle_path)["valid"])
@@ -1128,6 +1211,7 @@ class LearningStoreTests(unittest.TestCase):
                 for table in (
                     "learning_examples", "learning_consents",
                     "learning_exports", "learning_export_consents",
+                    "learning_dataset_reviews",
                 )
             }
         finally:
@@ -1139,6 +1223,7 @@ class LearningStoreTests(unittest.TestCase):
                 "learning_consents": 1,
                 "learning_exports": 2,
                 "learning_export_consents": 2,
+                "learning_dataset_reviews": 2,
             },
         )
 
