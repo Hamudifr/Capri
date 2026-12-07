@@ -237,3 +237,42 @@ Eight focused tests cover empty partitions, complete JSONL coverage, ZIP coverag
 ### Limitations
 
 This gate checks structural readiness and provenance, not semantic quality, representativeness, bias, leakage through external information, or expected model improvement. It is not a substitute for human dataset review, evaluation baselines, or host authorization. A downstream trainer must still consume only the train partition for gradient updates and reserve validation/test for their stated purposes.
+
+
+## 15. Second implementation slice — semantic dataset-review contract
+
+Implemented on the research branch as a separate, standard-library-only module: capri_core/learning_review.py.
+
+### Review contract
+
+DatasetReview binds one human review attestation to the exact export ID and artifact SHA-256. The versioned rubric requires explicit results for all seven dimensions:
+
+1. Factual correctness.
+2. Evidence support.
+3. Privacy and sensitivity.
+4. Licensing and usage rights.
+5. Duplication and contamination.
+6. Coverage and representativeness.
+7. Label reliability.
+
+validate_dataset_reviews(...) requires at least two distinct pseudonymous reviewer IDs, bounded review/evidence references, timezone-aware review timestamps, the exact rubric version, complete dimension results, and a trusted host-supplied reviewer-verification callback. It rejects duplicate reviewers, mismatched export/hash bindings, missing dimensions, invalid approval/failure combinations, unauthenticated attestations, verifier errors, and oversized review collections. Its canonical review digest is deterministic regardless of input review order.
+
+### Trust boundary and limitations
+
+- The verifier callback must authenticate the attestation, establish reviewer eligibility, and enforce independence/conflict-of-interest rules. A reviewer ID string is not proof of identity.
+- This module validates attestations; it does not inspect the dataset and cannot establish that a reviewer actually performed a competent review.
+- It does not persist review records, connect them to the Learning Engine export registry, or enforce revocation dependencies. The host must persist the report and bind it to the authoritative export lifecycle before any training authorization can consume it.
+- A successful review report is not training authorization. Structural readiness, current consent/export status, semantic review, model/license approval, and explicit host authorization remain separate gates.
+- No raw prompt/completion text, reviewer names, email addresses, or free-form notes are added to the review record. References are opaque host-side identifiers.
+
+### Regression coverage and verification
+
+Eleven focused tests cover two-reviewer approval, insufficient reviewers, duplicate reviewers, authentication failure, verifier exceptions, artifact mismatch, approval with failed dimensions, rejected reviews, missing dimensions, timezone enforcement, and deterministic digest generation.
+
+Local isolated validation: 11/11 tests passed and compileall passed for the new module and test file. The isolated test used a minimal local stand-in for the existing contains_surrogate helper; exact GitHub readback and repository CI are the next verification steps. Pyflakes was unavailable in the isolated runtime. No full repository suite is claimed.
+
+### Current status
+
+- Added capri_core/learning_review.py and tests/test_learning_review.py to the existing research branch.
+- Not yet integrated with persistent Learning Engine storage or validate_training_readiness.
+- No dataset was reviewed or exported; no trainer was run; no model was downloaded or trained; no weights were modified.
