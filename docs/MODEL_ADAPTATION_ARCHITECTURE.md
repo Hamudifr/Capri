@@ -245,15 +245,16 @@ Implemented on the research branch as a separate, standard-library-only module: 
 
 ### Review contract
 
-DatasetReview binds one human review attestation to the exact export ID and artifact SHA-256. The versioned rubric requires explicit results for all seven dimensions:
+DatasetReview binds one human review attestation to the exact export ID and artifact SHA-256. The versioned rubric requires explicit results for all eight dimensions:
 
 1. Factual correctness.
 2. Evidence support.
-3. Privacy and sensitivity.
-4. Licensing and usage rights.
-5. Duplication and contamination.
-6. Coverage and representativeness.
-7. Label reliability.
+3. Consent and provenance.
+4. Privacy and sensitivity.
+5. Licensing and usage rights.
+6. Duplication and contamination.
+7. Coverage and representativeness.
+8. Label reliability.
 
 validate_dataset_reviews(...) requires at least two distinct pseudonymous reviewer IDs, bounded review/evidence references, timezone-aware review timestamps, the exact rubric version, complete dimension results, and a trusted host-supplied reviewer-verification callback. It rejects duplicate reviewers, mismatched export/hash bindings, missing dimensions, invalid approval/failure combinations, unauthenticated attestations, verifier errors, and oversized review collections. Its canonical review digest is deterministic regardless of input review order.
 
@@ -267,7 +268,7 @@ validate_dataset_reviews(...) requires at least two distinct pseudonymous review
 
 ### Regression coverage and verification
 
-Eleven focused tests cover two-reviewer approval, insufficient reviewers, duplicate reviewers, authentication failure, verifier exceptions, artifact mismatch, approval with failed dimensions, rejected reviews, missing dimensions, timezone enforcement, and deterministic digest generation.
+Twelve focused tests cover two-reviewer approval, insufficient reviewers, duplicate reviewers, authentication failure, verifier exceptions, artifact mismatch, approval with failed dimensions, rejected reviews, missing dimensions, timezone enforcement, and deterministic digest generation.
 
 Local isolated validation: 11/11 tests passed and compileall passed for the new module and test file. The isolated test used a minimal local stand-in for the existing contains_surrogate helper; exact GitHub readback and repository CI are the next verification steps. Pyflakes was unavailable in the isolated runtime. No full repository suite is claimed.
 
