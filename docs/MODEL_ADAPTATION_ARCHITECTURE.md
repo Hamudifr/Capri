@@ -261,8 +261,8 @@ validate_dataset_reviews(...) requires at least two distinct pseudonymous review
 ### Trust boundary and limitations
 
 - The verifier callback must authenticate the attestation, establish reviewer eligibility, and enforce independence/conflict-of-interest rules. A reviewer ID string is not proof of identity.
-- This module validates attestations; it does not inspect the dataset and cannot establish that a reviewer actually performed a competent review.
-- It does not persist review records, connect them to the Learning Engine export registry, or enforce revocation dependencies. The host must persist the report and bind it to the authoritative export lifecycle before any training authorization can consume it.
+- This module validates attestations; it does not inspect the dataset and cannot establish that a reviewer actually performed a competent review. Persisted attestations are stored by the Learning Engine and bound to the exact registered export/hash. The host verifier is re-run when review status is queried. Consent revocation invalidates the dependent export, making its review unusable.
+- The review report still does not authorize training. A separate host-side training authorization gate remains required.
 - A successful review report is not training authorization. Structural readiness, current consent/export status, semantic review, model/license approval, and explicit host authorization remain separate gates.
 - No raw prompt/completion text, reviewer names, email addresses, or free-form notes are added to the review record. References are opaque host-side identifiers.
 
@@ -275,7 +275,7 @@ Local isolated validation: 11/11 tests passed and compileall passed for the new 
 ### Current status
 
 - Added capri_core/learning_review.py and tests/test_learning_review.py to the existing research branch.
-- Not yet integrated with persistent Learning Engine storage or validate_training_readiness.
+- Persisted review storage and export/hash binding are implemented. The review decision remains a separate gate and is not yet integrated into validate_training_readiness or an external trainer.
 - No dataset was reviewed or exported; no trainer was run; no model was downloaded or trained; no weights were modified.
 
 
@@ -290,3 +290,30 @@ Both ZIP inspection paths now require exactly two entries and the exact expected
 Regression coverage was added for duplicate dataset.jsonl and duplicate manifest.json members. The tests update the registry's whole-artifact digest so the duplicate-member check, rather than the outer hash check, is exercised. They also isolate the readiness parser to verify its own defensive member-count check.
 
 A local Python ZIP behavior check confirmed that each duplicate case produces three archive entries while the name set still contains only the two expected names. Full LearningStore regression execution and CI on the latest head remain pending.
+
+
+## 17. Persisted review lifecycle and revocation binding — 2026-12-07
+
+The semantic review contract is now integrated with LearningStore persistence.
+
+### Storage and APIs
+
+- A new learning_dataset_reviews SQLite table stores bounded reviewer attestations, rubric version, decision, dimension results, opaque attestation/evidence references, export ID and artifact SHA-256.
+- The table has a foreign key to learning_exports and a uniqueness constraint on (export_id, artifact_sha256, reviewer_id).
+- LearningStore accepts an optional trusted reviewer_verifier callback. Recording reviews fails closed if it is absent.
+- record_dataset_reviews verifies the registered artifact, authenticates the complete review set, then inserts the entire set in one immediate transaction only if the export remains active and its hash is unchanged.
+- Review sets are immutable for an export/hash. A revised review requires a new export artifact, preventing a later reviewer from silently changing the meaning of an already approved set.
+- get_dataset_review_status reloads stored attestations, re-authenticates each reviewer, recomputes the deterministic review digest, and checks export status/hash both before and after review validation.
+- Consent revocation invalidates the dependent export. Persisted reviews remain as audit history but get_dataset_review_status returns non-approved for the invalidated export.
+
+### Backup and integrity
+
+The Learning Engine backup contract now validates five tables, including learning_dataset_reviews. It checks export references, exact artifact hash binding, review schema/rubric, timestamps, unique review IDs/reviewers, and the maximum review count. Backup round-trip tests now preserve and re-authenticate review records.
+
+### Remaining trust boundary
+
+The reviewer verifier is supplied by the host and must authenticate the attestation, reviewer eligibility, and independence/conflict-of-interest policy. If no verifier is configured after restore, review status fails closed. Review persistence is not an external training authorization, and it does not atomically lock the dataset against revocation for the entire duration of a future training job. A trainer must re-check export status and consent immediately before loading data and define cancellation/withdrawal behavior for an active run.
+
+### Tests and verification
+
+Added LearningStore tests for review persistence/re-authentication, missing verifier rejection, consent-revocation invalidation, immutable reviewer sets, and backup round-trip. Existing ZIP duplicate-member tests remain included. The focused review module tests passed 12/12 in isolation earlier. The latest full repository contract and CodeQL runs for the persistence changes are pending; do not claim those changes validated until they complete.
