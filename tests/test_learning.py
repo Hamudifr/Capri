@@ -5,6 +5,8 @@ import sqlite3
 import stat
 import tempfile
 import unittest
+import warnings
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -344,6 +346,42 @@ class LearningStoreTests(unittest.TestCase):
         )
         self.assertFalse(readiness["ready"])
         self.assertEqual(readiness["reason"], "unsupported_row_schema")
+
+    def test_zip_export_rejects_duplicate_dataset_and_manifest_members(self):
+        for duplicate_name in ("dataset.jsonl", "manifest.json"):
+            with self.subTest(duplicate_name=duplicate_name):
+                output = self.root / f"duplicate-{duplicate_name.replace('.', '-')}.zip"
+                result = self.store.export_bundle(output)
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", UserWarning)
+                    with zipfile.ZipFile(output, "a") as archive:
+                        archive.writestr(duplicate_name, b"duplicate member")
+
+                artifact_hash = __import__("hashlib").sha256(output.read_bytes()).hexdigest()
+                with self.store._connection() as connection:
+                    connection.execute(
+                        "UPDATE learning_exports SET bundle_sha256=? WHERE export_id=?",
+                        (artifact_hash, result["export_id"]),
+                    )
+
+                verification = self.store.verify_export(result["export_id"], output)
+                self.assertFalse(verification["valid"])
+                self.assertEqual(verification["reason"], "unexpected_bundle_members")
+
+                with patch.object(
+                    self.store,
+                    "verify_export",
+                    side_effect=[
+                        {"valid": True, "status": "active", "artifact_sha256": artifact_hash},
+                        {"valid": True, "status": "active", "artifact_sha256": artifact_hash},
+                    ],
+                ):
+                    readiness = self.store.validate_training_readiness(
+                        result["export_id"], output,
+                        min_examples_per_split=1, min_task_groups_per_split=1,
+                    )
+                self.assertFalse(readiness["ready"])
+                self.assertEqual(readiness["reason"], "unexpected_bundle_members")
 
     def test_training_readiness_rejects_revoked_export(self):
         self.store.record(example())
