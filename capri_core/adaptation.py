@@ -53,8 +53,8 @@ def _bounded_identifier(value: object, label: str, limit: int = 256) -> str:
 def hash_local_model_directory(model_path: str | Path) -> str:
     """Hash a local model directory deterministically; reject symlinks and special files."""
     path = Path(model_path)
-    if path.is_symlink() or not path.is_dir():
-        raise LearningDataError("model_path must be an existing local directory, not a symlink")
+    if path.is_symlink() or not path.is_dir() or os.path.realpath(path) != os.path.abspath(path):
+        raise LearningDataError("model_path must be an existing local directory without symlink ancestors")
     digest = hashlib.sha256()
     digest.update(b"capri-local-model-directory-v1\0")
     total_bytes = 0
@@ -72,8 +72,10 @@ def hash_local_model_directory(model_path: str | Path) -> str:
             if candidate.is_symlink() or not candidate.is_file():
                 raise LearningDataError("model directory must contain only regular files")
             relative = candidate.relative_to(path).as_posix().encode("utf-8")
+            file_size = candidate.stat().st_size
             digest.update(len(relative).to_bytes(4, "big"))
             digest.update(relative)
+            digest.update(file_size.to_bytes(8, "big"))
             try:
                 with candidate.open("rb") as stream:
                     for chunk in iter(lambda: stream.read(1024 * 1024), b""):
