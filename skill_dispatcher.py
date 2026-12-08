@@ -269,8 +269,33 @@ def _confidence(name: str, stats: dict[str, dict]) -> float:
 # ROUTING
 # ---------------------------------------------------------------------------
 
+def _entry_effectiveness(entry: dict, name: str) -> float:
+    """Effectiveness factor (0..1) for using `name` on this ledger entry.
+
+    Combines task outcome and explicit helpfulness feedback so learned
+    recall learns from whether a skill actually helped, not merely whether
+    it was selected. A skill selected for a task that completed and was
+    marked helpful earns a full factor; one selected for a failed task
+    or marked unhelpful earns a fraction.
+    """
+    helpful_set = set(entry.get("helpful", []))
+    if "helpful" in entry:
+        return 1.0 if name in helpful_set else 0.3
+    outcome = entry.get("outcome")
+    if outcome == "completed":
+        return 0.7
+    if outcome == "failed":
+        return 0.2
+    return 0.5
+
+
 def _recall_boosts(task: str) -> dict[str, float]:
-    """Learned routing: boost skills selected for historically-similar tasks."""
+    """Learned routing: boost skills that HELPED on historically-similar tasks.
+
+    The recall weight is scaled by each entry's effectiveness (outcome +
+    helpfulness) so skills that actually helped on similar past tasks earn a
+    stronger boost than skills that were merely selected but did not help.
+    """
     task_tokens = _tokens(task)
     if not task_tokens:
         return {}
@@ -282,9 +307,10 @@ def _recall_boosts(task: str) -> dict[str, float]:
         shared = task_tokens & entry_tokens
         if not shared:
             continue
-        weight = len(shared) / max(len(entry_tokens), 1)
+        base = len(shared) / max(len(entry_tokens), 1)
         for name in entry.get("skills") or []:
-            boosts[name] = max(boosts.get(name, 0.0), weight)
+            eff = _entry_effectiveness(entry, name)
+            boosts[name] = max(boosts.get(name, 0.0), base * eff)
     return boosts
 
 

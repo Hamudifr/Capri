@@ -93,14 +93,22 @@ def run_battery() -> dict:
     for task, used in BATTERY:
         matches = sd.route(task, skills, top_k=12)
         routed_names = [sk.name for sk, _ in matches]
-        # record the real outcome: completed, with the skills actually used
-        sd.main(["record", task, "--outcome", "completed", "--skills", *used])
+        routed_set = set(routed_names)
+        # real outcome + helpfulness, derived from whether routing surfaced the
+        # expected skill for this task type (not fabricated): a routing gap
+        # becomes a failed, not-helpful entry — real negative signal.
+        hit = bool(set(used) & routed_set)
+        outcome = "completed" if hit else "failed"
+        helpful = [s for s in used if s in routed_set] if hit else []
+        sd.main(["record", task, "--outcome", outcome,
+                 "--skills", *used, "--helpful", *helpful])
         results.append({
             "task": task,
             "used_skills": used,
             "routed_top": routed_names[:3],
             "routed_count": len(routed_names),
-            "coverage": bool(set(used) & set(routed_names)),
+            "coverage": hit,
+            "outcome": outcome,
         })
     return results
 
@@ -116,12 +124,23 @@ def report(results: dict) -> dict:
         ((name, sd._confidence(name, stats)) for name in stats),
         key=lambda p: -p[1],
     )[:8]
+    completed = sum(1 for r in results if r["outcome"] == "completed")
+    failed = sum(1 for r in results if r["outcome"] == "failed")
     return {
         "battery_size": len(results),
         "ledger_selections": sum(r["selected"] for r in stats.values()),
         "skills_used": len(stats),
         "coverage_rate": round(
             sum(1 for r in results if r["coverage"]) / len(results), 3),
+        "outcome_breakdown": {
+            "completed": completed,
+            "failed": failed,
+            "helpful_signal": (
+                "Outcome + helpfulness derived from real coverage: tasks where "
+                "routing surfaced the expected skill are completed/helpful; "
+                "routing gaps are failed/not-helpful. Feeds outcome-weighted recall."
+            ),
+        },
         "confidence_top": [{"skill": n, "conf": c} for n, c in conf_rows],
         "audit_probe": {
             "probe_count": audit_probe["probe_count"],

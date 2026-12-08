@@ -250,7 +250,20 @@ class SkillDispatcher:
     # ROUTING
     # ------------------------------------------------------------------
 
+    def _entry_effectiveness(self, entry: dict, name: str) -> float:
+        """Effectiveness factor (0..1): outcome + helpfulness, not mere selection."""
+        helpful_set = set(entry.get("helpful", []))
+        if "helpful" in entry:
+            return 1.0 if name in helpful_set else 0.3
+        outcome = entry.get("outcome")
+        if outcome == "completed":
+            return 0.7
+        if outcome == "failed":
+            return 0.2
+        return 0.5
+
     def _recall_boosts(self, task: str) -> dict[str, float]:
+        """Learned routing: boost skills that HELPED on historically-similar tasks."""
         task_tokens = _tokens(task)
         if not task_tokens:
             return {}
@@ -262,9 +275,10 @@ class SkillDispatcher:
             shared = task_tokens & entry_tokens
             if not shared:
                 continue
-            weight = len(shared) / max(len(entry_tokens), 1)
+            base = len(shared) / max(len(entry_tokens), 1)
             for name in entry.get("skills") or []:
-                boosts[name] = max(boosts.get(name, 0.0), weight)
+                eff = self._entry_effectiveness(entry, name)
+                boosts[name] = max(boosts.get(name, 0.0), base * eff)
         return boosts
 
     def _capture_prior_boosts(self, task: str) -> dict[str, float]:
