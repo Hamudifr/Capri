@@ -1,0 +1,49 @@
+name: Local LoRA training smoke test
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "capri_core/adaptation.py"
+      - "capri_core/lora_training.py"
+      - "capri_core/learning.py"
+      - "capri_core/learning_review.py"
+      - "scripts/smoke_lora_training.py"
+      - ".github/workflows/lora-smoke.yml"
+      - "pyproject.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lora-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-cpu-lora-smoke:
+    name: Offline tiny-model LoRA run (CPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Capri core
+        run: python -m pip install --no-deps .
+      - name: Install CPU-only training libraries
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "transformers>=4.45,<5" "peft>=0.13,<1" "tokenizers>=0.20,<1"
+      - name: Run offline LoRA training smoke test
+        run: python scripts/smoke_lora_training.py

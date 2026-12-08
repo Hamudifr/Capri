@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import sqlite3
@@ -22,6 +23,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Iterable, Literal
 
+from .learning_review import (
+    DatasetReview,
+    DatasetReviewError,
+    MAX_DATASET_REVIEWERS,
+    validate_dataset_review_record,
+    validate_dataset_reviews,
+)
 from .validation import contains_surrogate
 
 
@@ -37,6 +45,14 @@ MAX_EVIDENCE_REF_CHARS = 256
 MAX_SOURCE_CHARS = 64
 MAX_ALLOWED_CAPABILITIES = 256
 MAX_EXPORT_CONSENTS = 4096
+MAX_TRAINING_READINESS_THRESHOLD = 1_000_000
+SFT_DATASET_SCHEMA = "capri.sft.v1"
+SPLIT_ALGORITHM = "sha256-task-id-bucket-80-10-10-v1"
+SFT_ROW_FIELDS = frozenset({
+    "schema_version", "example_id", "task_id", "capability", "prompt",
+    "completion", "evidence_ref", "quality_score", "consent_id",
+    "consent_policy_version", "split",
+})
 
 
 @dataclass(frozen=True)
@@ -181,11 +197,15 @@ class LearningStore:
         database: str | Path,
         *,
         consent_verifier: Callable[[LearningConsent], bool] | None = None,
+        reviewer_verifier: Callable[[DatasetReview], bool] | None = None,
     ) -> None:
         if consent_verifier is not None and not callable(consent_verifier):
             raise LearningDataError("consent_verifier must be callable")
+        if reviewer_verifier is not None and not callable(reviewer_verifier):
+            raise LearningDataError("reviewer_verifier must be callable")
         self._backup_lock = threading.RLock()
         self._consent_verifier = consent_verifier
+        self._reviewer_verifier = reviewer_verifier
         path = Path(database)
         _require_private_directory(path.parent)
         _ensure_private_database_file(path)
@@ -272,6 +292,27 @@ class LearningStore:
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_learning_export_consent "
                 "ON learning_export_consents(consent_id)"
+            )
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS learning_dataset_reviews (
+                    review_id TEXT PRIMARY KEY,
+                    export_id TEXT NOT NULL REFERENCES learning_exports(export_id) ON DELETE CASCADE,
+                    artifact_sha256 TEXT NOT NULL,
+                    reviewer_id TEXT NOT NULL,
+                    rubric_version TEXT NOT NULL,
+                    reviewed_at TEXT NOT NULL,
+                    decision TEXT NOT NULL CHECK (decision IN ('approve', 'reject')),
+                    dimension_results_json TEXT NOT NULL,
+                    attestation_ref TEXT NOT NULL,
+                    evidence_refs_json TEXT NOT NULL,
+                    UNIQUE(export_id, artifact_sha256, reviewer_id)
+                )
+                """
+            )
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS idx_learning_dataset_reviews_export "
+                "ON learning_dataset_reviews(export_id, artifact_sha256)"
             )
             # Migrate databases created before consent provenance was introduced.
             columns = {
@@ -687,6 +728,8 @@ class LearningStore:
                 "manifest_version": 1,
                 "export_id": export_id,
                 "artifact_kind": "jsonl",
+                "dataset_schema": SFT_DATASET_SCHEMA,
+                "split_algorithm": SPLIT_ALGORITHM,
                 "created_at": created_at,
                 "artifact_sha256": artifact_sha256,
                 "row_count": row_count,
@@ -773,6 +816,158 @@ class LearningStore:
             except FileNotFoundError:
                 pass
 
+    def record_dataset_reviews(
+        self,
+        export_id: str,
+        artifact_path: str | Path,
+        reviews: list[DatasetReview] | tuple[DatasetReview, ...],
+    ) -> dict[str, object]:
+        """Persist a complete authenticated review set for the active exact artifact."""
+        if self._reviewer_verifier is None:
+            raise LearningDataError("a trusted reviewer_verifier is required to record dataset reviews")
+        if type(reviews) not in (list, tuple):
+            raise LearningDataError("reviews must be a bounded list or tuple")
+        try:
+            verification = self.verify_export(export_id, artifact_path)
+            if not verification.get("valid") or verification.get("status") != "active":
+                raise LearningDataError("dataset reviews require a currently active verified export")
+            artifact_sha256 = verification.get("artifact_sha256")
+            report = validate_dataset_reviews(
+                export_id,
+                artifact_sha256,
+                reviews,
+                reviewer_verifier=self._reviewer_verifier,
+            )
+        except DatasetReviewError as exc:
+            raise LearningDataError("dataset review validation failed") from exc
+
+        with self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            export = connection.execute(
+                "SELECT bundle_sha256, status FROM learning_exports WHERE export_id=?",
+                (export_id,),
+            ).fetchone()
+            if (
+                export is None
+                or export["status"] != "active"
+                or export["bundle_sha256"] != artifact_sha256
+            ):
+                raise LearningDataError("export changed or was invalidated before review persistence")
+            existing_reviews = connection.execute(
+                """SELECT COUNT(*) AS review_count FROM learning_dataset_reviews
+                   WHERE export_id=? AND artifact_sha256=?""",
+                (export_id, artifact_sha256),
+            ).fetchone()["review_count"]
+            if existing_reviews:
+                raise LearningDataError(
+                    "review sets are immutable; create a new export to submit a revised review"
+                )
+            try:
+                for review in reviews:
+                    validate_dataset_review_record(review)
+                    connection.execute(
+                        """INSERT INTO learning_dataset_reviews
+                        (review_id, export_id, artifact_sha256, reviewer_id,
+                         rubric_version, reviewed_at, decision, dimension_results_json,
+                         attestation_ref, evidence_refs_json)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (
+                            review.review_id,
+                            export_id,
+                            artifact_sha256,
+                            review.reviewer_id,
+                            review.rubric_version,
+                            review.reviewed_at,
+                            review.decision,
+                            json.dumps(
+                                review.dimension_results,
+                                sort_keys=True,
+                                ensure_ascii=True,
+                                separators=(",", ":"),
+                            ),
+                            review.attestation_ref,
+                            json.dumps(
+                                list(review.evidence_refs),
+                                ensure_ascii=True,
+                                separators=(",", ":"),
+                            ),
+                        ),
+                    )
+            except sqlite3.IntegrityError as exc:
+                raise LearningDataError(
+                    "a review ID or reviewer has already been recorded for this artifact"
+                ) from exc
+        return report
+
+    def get_dataset_review_status(
+        self,
+        export_id: str,
+        artifact_path: str | Path,
+    ) -> dict[str, object]:
+        """Re-authenticate persisted reviews and bind approval to current export state."""
+        if self._reviewer_verifier is None:
+            return {"approved": False, "reason": "review_verifier_unavailable"}
+        verification = self.verify_export(export_id, artifact_path)
+        if not verification.get("valid") or verification.get("status") != "active":
+            return {
+                "approved": False,
+                "reason": str(verification.get("reason", "export_not_active")),
+                "status": verification.get("status"),
+            }
+        artifact_sha256 = verification.get("artifact_sha256")
+        with self._connection() as connection:
+            rows = connection.execute(
+                """SELECT review_id, export_id, artifact_sha256, reviewer_id,
+                          rubric_version, reviewed_at, decision, dimension_results_json,
+                          attestation_ref, evidence_refs_json
+                   FROM learning_dataset_reviews
+                   WHERE export_id=? AND artifact_sha256=?
+                   ORDER BY review_id""",
+                (export_id, artifact_sha256),
+            ).fetchall()
+        if not rows:
+            return {"approved": False, "reason": "review_missing"}
+        try:
+            reviews = []
+            for row in rows:
+                dimensions = json.loads(row["dimension_results_json"])
+                evidence_refs = json.loads(row["evidence_refs_json"])
+                if type(dimensions) is not dict or type(evidence_refs) is not list:
+                    raise DatasetReviewError("persisted review JSON has an invalid shape")
+                reviews.append(DatasetReview(
+                    review_id=row["review_id"],
+                    export_id=row["export_id"],
+                    artifact_sha256=row["artifact_sha256"],
+                    reviewer_id=row["reviewer_id"],
+                    rubric_version=row["rubric_version"],
+                    reviewed_at=row["reviewed_at"],
+                    decision=row["decision"],
+                    dimension_results=dimensions,
+                    attestation_ref=row["attestation_ref"],
+                    evidence_refs=tuple(evidence_refs),
+                ))
+            report = validate_dataset_reviews(
+                export_id,
+                artifact_sha256,
+                reviews,
+                reviewer_verifier=self._reviewer_verifier,
+            )
+        except (DatasetReviewError, TypeError, ValueError):
+            return {"approved": False, "reason": "review_invalid"}
+
+        final_verification = self.verify_export(export_id, artifact_path)
+        if (
+            not final_verification.get("valid")
+            or final_verification.get("status") != "active"
+            or final_verification.get("artifact_sha256") != artifact_sha256
+        ):
+            return {
+                "approved": False,
+                "reason": str(final_verification.get("reason", "export_changed_during_review_check")),
+                "status": final_verification.get("status"),
+            }
+        return report
+
     def counts(self) -> dict[str, int]:
         with self._connection() as connection:
             rows = connection.execute(
@@ -781,7 +976,7 @@ class LearningStore:
         return {row["outcome"]: row["n"] for row in rows}
 
     def _validate_backup_snapshot(self, connection: sqlite3.Connection) -> None:
-        """Validate all four Learning Engine tables before a backup is published."""
+        """Validate all five Learning Engine tables before a backup is published."""
         connection.row_factory = sqlite3.Row
         required_columns = {
             "learning_examples": {
@@ -799,6 +994,11 @@ class LearningStore:
                 "created_at", "export_kind", "artifact_path", "staging_path",
             },
             "learning_export_consents": {"export_id", "consent_id"},
+            "learning_dataset_reviews": {
+                "review_id", "export_id", "artifact_sha256", "reviewer_id",
+                "rubric_version", "reviewed_at", "decision",
+                "dimension_results_json", "attestation_ref", "evidence_refs_json",
+            },
         }
         for table, expected in required_columns.items():
             actual = {
@@ -997,9 +1197,59 @@ class LearningStore:
 
             exports[export_id] = {
                 "status": status,
+                "bundle_sha256": bundle_hash,
                 "manifest_ids": manifest_ids,
                 "manifest_versions": manifest_versions,
             }
+
+        reviewed_pairs: set[tuple[str, str, str]] = set()
+        review_ids: set[str] = set()
+        review_counts: dict[str, int] = {}
+        for row in connection.execute(
+            """SELECT review_id, export_id, artifact_sha256, reviewer_id,
+                      rubric_version, reviewed_at, decision, dimension_results_json,
+                      attestation_ref, evidence_refs_json
+               FROM learning_dataset_reviews"""
+        ).fetchall():
+            export_id = row["export_id"]
+            export = exports.get(export_id)
+            if export is None or export["status"] not in {"active", "invalidated"}:
+                raise LearningDataError("backup contains a review without an eligible export")
+            if row["artifact_sha256"] != export["bundle_sha256"]:
+                raise LearningDataError("backup review is bound to a different export artifact")
+            try:
+                dimension_results = json.loads(row["dimension_results_json"])
+                evidence_refs = json.loads(row["evidence_refs_json"])
+            except (TypeError, ValueError, json.JSONDecodeError):
+                raise LearningDataError("backup contains invalid dataset review JSON") from None
+            if type(dimension_results) is not dict or type(evidence_refs) is not list:
+                raise LearningDataError("backup contains an invalid dataset review record")
+            review = DatasetReview(
+                review_id=row["review_id"],
+                export_id=export_id,
+                artifact_sha256=row["artifact_sha256"],
+                reviewer_id=row["reviewer_id"],
+                rubric_version=row["rubric_version"],
+                reviewed_at=row["reviewed_at"],
+                decision=row["decision"],
+                dimension_results=dimension_results,
+                attestation_ref=row["attestation_ref"],
+                evidence_refs=tuple(evidence_refs),
+            )
+            try:
+                validate_dataset_review_record(review)
+            except DatasetReviewError as exc:
+                raise LearningDataError("backup contains an invalid dataset review record") from exc
+            if row["review_id"] in review_ids:
+                raise LearningDataError("backup contains duplicate dataset review IDs")
+            review_ids.add(row["review_id"])
+            review_counts[export_id] = review_counts.get(export_id, 0) + 1
+            if review_counts[export_id] > MAX_DATASET_REVIEWERS:
+                raise LearningDataError("backup contains too many reviews for one export artifact")
+            reviewer_key = (export_id, row["artifact_sha256"], row["reviewer_id"])
+            if reviewer_key in reviewed_pairs:
+                raise LearningDataError("backup contains duplicate reviewers for one export artifact")
+            reviewed_pairs.add(reviewer_key)
 
         dependencies: dict[str, set[str]] = {}
         for row in connection.execute(
@@ -1029,7 +1279,7 @@ class LearningStore:
                 raise LearningDataError("backup contains an active export with revoked consent")
 
     def backup_to(self, destination_path: str | Path) -> str:
-        """Create a private, consistent snapshot of all four Learning Engine tables.
+        """Create a private, consistent snapshot of all five Learning Engine tables.
 
         The SQLite registry and source examples are included. Published JSONL/ZIP
         artifacts are separate files and must be backed up independently; after
@@ -1128,6 +1378,8 @@ class LearningStore:
             manifest = {
                 "manifest_version": 1,
                 "export_id": export_id,
+                "dataset_schema": SFT_DATASET_SCHEMA,
+                "split_algorithm": SPLIT_ALGORITHM,
                 "created_at": created_at,
                 "dataset_file": "dataset.jsonl",
                 "dataset_sha256": dataset_sha256,
@@ -1231,6 +1483,188 @@ class LearningStore:
                 except FileNotFoundError:
                     pass
 
+    def validate_training_readiness(
+        self,
+        export_id: str,
+        artifact_path: str | Path,
+        *,
+        min_examples_per_split: int = 20,
+        min_task_groups_per_split: int = 5,
+    ) -> dict[str, object]:
+        """Fail closed unless a registered SFT artifact is structurally trainable.
+
+        This checks provenance, active registry state, schema/split contract,
+        partition coverage and task-level isolation. It does not certify data
+        quality, model performance, or permission to train outside this store.
+        """
+        for value, label in (
+            (min_examples_per_split, "min_examples_per_split"),
+            (min_task_groups_per_split, "min_task_groups_per_split"),
+        ):
+            if (
+                isinstance(value, bool) or not isinstance(value, int)
+                or value < 1 or value > MAX_TRAINING_READINESS_THRESHOLD
+            ):
+                raise LearningDataError(
+                    f"{label} must be an integer between 1 and "
+                    f"{MAX_TRAINING_READINESS_THRESHOLD}"
+                )
+
+        record = self.get_export_status(export_id)
+        if record is None:
+            return {"ready": False, "reason": "unregistered"}
+        if record["export_kind"] not in {"jsonl", "zip"}:
+            return {"ready": False, "reason": "unsupported_artifact_type"}
+        try:
+            manifest = json.loads(record["manifest_json"])
+        except (TypeError, ValueError):
+            return {"ready": False, "reason": "invalid_manifest"}
+        if not isinstance(manifest, dict):
+            return {"ready": False, "reason": "invalid_manifest"}
+        if manifest.get("dataset_schema") != SFT_DATASET_SCHEMA:
+            return {"ready": False, "reason": "unsupported_dataset_schema"}
+        if manifest.get("split_algorithm") != SPLIT_ALGORITHM:
+            return {"ready": False, "reason": "unsupported_split_algorithm"}
+
+        initial_verification = self.verify_export(export_id, artifact_path)
+        if not initial_verification.get("valid"):
+            return {
+                "ready": False,
+                "reason": str(initial_verification.get("reason", "artifact_invalid")),
+                "status": initial_verification.get("status", record["status"]),
+            }
+        if initial_verification.get("status") != "active":
+            return {"ready": False, "reason": "export_not_active"}
+
+        path = Path(artifact_path)
+        split_counts = {"train": 0, "validation": 0, "test": 0}
+        task_counts = {"train": 0, "validation": 0, "test": 0}
+        task_splits: dict[str, str] = {}
+        row_count = 0
+
+        def consume(stream: object) -> str | None:
+            nonlocal row_count
+            for raw_line in stream:  # type: ignore[union-attr]
+                if not raw_line.strip():
+                    return "invalid_jsonl"
+                try:
+                    row = json.loads(raw_line.decode("utf-8"))
+                except (UnicodeDecodeError, ValueError, TypeError):
+                    return "invalid_jsonl"
+                if not isinstance(row, dict) or set(row) != SFT_ROW_FIELDS:
+                    return "invalid_row_schema"
+                if type(row.get("schema_version")) is not int or row["schema_version"] != 1:
+                    return "unsupported_row_schema"
+                bounded_fields = (
+                    ("example_id", MAX_EXAMPLE_ID_CHARS),
+                    ("task_id", MAX_TASK_ID_CHARS),
+                    ("capability", MAX_CAPABILITY_CHARS),
+                    ("prompt", MAX_PROMPT_CHARS),
+                    ("completion", MAX_COMPLETION_CHARS),
+                    ("evidence_ref", MAX_EVIDENCE_REF_CHARS),
+                    ("consent_id", 128),
+                    ("consent_policy_version", 64),
+                )
+                for field, limit in bounded_fields:
+                    value = row.get(field)
+                    if (
+                        not isinstance(value, str) or not value
+                        or len(value) > limit or contains_surrogate(value)
+                    ):
+                        return "invalid_row_field"
+                quality_score = row.get("quality_score")
+                if (
+                    type(quality_score) not in (int, float)
+                    or (type(quality_score) is float and not math.isfinite(quality_score))
+                    or not 0.0 <= quality_score <= 1.0
+                ):
+                    return "invalid_quality_score"
+                task_id = row.get("task_id")
+                split = row.get("split")
+                if (
+                    not isinstance(task_id, str) or not task_id
+                    or not isinstance(split, str) or split not in split_counts
+                ):
+                    return "invalid_task_or_split"
+                expected_split = self._split(task_id)
+                if split != expected_split:
+                    return "task_split_mismatch"
+                prior_split = task_splits.get(task_id)
+                if prior_split is not None and prior_split != split:
+                    return "task_split_leakage"
+                if prior_split is None:
+                    task_splits[task_id] = split
+                    task_counts[split] += 1
+                split_counts[split] += 1
+                row_count += 1
+            return None
+
+        try:
+            if record["export_kind"] == "jsonl":
+                with path.open("rb") as stream:
+                    parse_error = consume(stream)
+            else:
+                with zipfile.ZipFile(path, "r") as archive:
+                    members = archive.namelist()
+                    if len(members) != 2 or set(members) != {"dataset.jsonl", "manifest.json"}:
+                        return {"ready": False, "reason": "unexpected_bundle_members"}
+                    with archive.open("dataset.jsonl", "r") as stream:
+                        parse_error = consume(stream)
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+            return {"ready": False, "reason": "unreadable_artifact"}
+        if parse_error is not None:
+            return {"ready": False, "reason": parse_error}
+        if row_count != manifest.get("row_count"):
+            return {"ready": False, "reason": "row_count_mismatch"}
+        if split_counts != manifest.get("split_counts"):
+            return {"ready": False, "reason": "split_count_mismatch"}
+
+        insufficient = {
+            split: {
+                "examples": split_counts[split],
+                "task_groups": task_counts[split],
+            }
+            for split in split_counts
+            if (
+                split_counts[split] < min_examples_per_split
+                or task_counts[split] < min_task_groups_per_split
+            )
+        }
+        if insufficient:
+            return {
+                "ready": False,
+                "reason": "insufficient_partition_coverage",
+                "split_counts": split_counts,
+                "task_counts": task_counts,
+                "insufficient_partitions": insufficient,
+            }
+
+        final_verification = self.verify_export(export_id, artifact_path)
+        if (
+            not final_verification.get("valid")
+            or final_verification.get("status") != "active"
+            or final_verification.get("artifact_sha256")
+            != initial_verification.get("artifact_sha256")
+        ):
+            return {
+                "ready": False,
+                "reason": str(final_verification.get("reason", "artifact_changed_during_validation")),
+                "status": final_verification.get("status"),
+            }
+        return {
+            "ready": True,
+            "reason": "ok",
+            "export_id": export_id,
+            "artifact_sha256": final_verification["artifact_sha256"],
+            "row_count": row_count,
+            "split_counts": split_counts,
+            "task_counts": task_counts,
+            "dataset_schema": SFT_DATASET_SCHEMA,
+            "split_algorithm": SPLIT_ALGORITHM,
+            "minimum_examples_per_split": min_examples_per_split,
+            "minimum_task_groups_per_split": min_task_groups_per_split,
+        }
+
     def get_export_status(self, export_id: str) -> dict[str, str] | None:
         """Return the local registry status for a known export, or None."""
         if not isinstance(export_id, str) or not re.fullmatch(
@@ -1326,7 +1760,8 @@ class LearningStore:
             if record["export_kind"] != "zip":
                 return {"valid": False, "reason": "unsupported_artifact_type"}
             with zipfile.ZipFile(path, "r") as archive:
-                if set(archive.namelist()) != {"dataset.jsonl", "manifest.json"}:
+                members = archive.namelist()
+                if len(members) != 2 or set(members) != {"dataset.jsonl", "manifest.json"}:
                     return {"valid": False, "reason": "unexpected_bundle_members"}
                 manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
                 if not isinstance(manifest, dict):
