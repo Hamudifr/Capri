@@ -1233,8 +1233,13 @@ def routing_audit(*, top_k: int = 8, history: bool = False,
                     routed_names.add(sk.name)
             routed = {sk.name for sk, _ in matches}
             used_names = set(used)
+            # Data-integrity: used-skill names that are not in the catalog are
+            # data errors, not routing misses. Flag them and measure fidelity
+            # only against valid used skills (honest precision, no silent gaps).
+            missing_used = sorted(n for n in used_names if n not in by_name)
+            valid_used = sorted(used_names - set(missing_used))
             used_themes: set[str] = set()
-            for name in used_names:
+            for name in valid_used:
                 for sk in skills:
                     if sk.name == name:
                         used_themes |= _skill_themes(sk)
@@ -1242,18 +1247,23 @@ def routing_audit(*, top_k: int = 8, history: bool = False,
             routed_themes: set[str] = set()
             for sk, _ in matches:
                 routed_themes |= _skill_themes(sk)
-            exact_hit = bool(routed & used_names)
+            exact_hit = bool(routed & set(valid_used))
             theme_hit = bool(routed_themes & used_themes)
+            verified = len(valid_used) > 0
+            hit = (exact_hit or theme_hit) if verified else None
             top_name = matches[0][0].name if matches else "(none)"
             top_themes = _skill_themes(matches[0][0]) if matches else set()
-            used_hit_count = sum(1 for sk, _ in matches if sk.name in used_names)
+            used_hit_count = sum(1 for sk, _ in matches if sk.name in valid_used)
             results.append({
                 "task": task,
                 "expected_theme": "(real usage)",
                 "used_skills": sorted(used_names),
-                "hit": exact_hit or theme_hit,
-                "exact_hit": exact_hit,
-                "theme_hit": theme_hit,
+                "valid_used_skills": valid_used,
+                "missing_used_skills": missing_used,
+                "verified": verified,
+                "hit": hit,
+                "exact_hit": exact_hit if verified else None,
+                "theme_hit": theme_hit if verified else None,
                 "top_match": top_name,
                 "top_themes": sorted(top_themes),
                 "expected_theme_count": used_hit_count,
@@ -1291,6 +1301,8 @@ def routing_audit(*, top_k: int = 8, history: bool = False,
 
     theme_hits: dict[str, dict] = {}
     for r in results:
+        if r.get("hit") is None:  # unverified (history: missing used skills)
+            continue
         t = r["expected_theme"]
         d = theme_hits.setdefault(t, {"hits": 0, "total": 0})
         d["total"] += 1
@@ -1300,13 +1312,31 @@ def routing_audit(*, top_k: int = 8, history: bool = False,
         theme_hits[t]["rate"] = theme_hits[t]["hits"] / theme_hits[t]["total"]
 
     total = len(results)
-    hits = sum(1 for r in results if r["hit"])
+    if mode == "history":
+        verified = [r for r in results if r["hit"] is not None]
+        unverified = total - len(verified)
+        hits = sum(1 for r in verified if r["hit"])
+        ver_total = len(verified)
+        data_integrity = {
+            "unverified_tasks": unverified,
+            "missing_used_skills": sorted({
+                n for r in results for n in r.get("missing_used_skills", [])
+            }),
+        }
+    else:
+        hits = sum(1 for r in results if r["hit"])
+        ver_total = total
+        unverified = 0
+        data_integrity = {"unverified_tasks": 0, "missing_used_skills": []}
     report = {
         "mode": mode,
         "top_k": top_k,
         "probe_count": total,
         "hits": hits,
-        "precision": round(hits / total, 3) if total else 0.0,
+        "verified_tasks": ver_total,
+        "unverified_tasks": unverified,
+        "data_integrity": data_integrity,
+        "precision": round(hits / ver_total, 3) if ver_total else 0.0,
         "per_theme": theme_hits,
         "results": results,
         "action": (
@@ -1338,9 +1368,20 @@ def cmd_audit(args) -> int:
     print("=" * 72)
     print(f"Probes: {report['probe_count']}  |  Hits: {report['hits']}  |  Precision: {report['precision']:.1%}")
     if history:
-        print("\nPER-TASK FIDELITY (real ledger tasks):")
+        di = report.get("data_integrity", {})
+        if di.get("unverified_tasks"):
+            print(f"\nDATA INTEGRITY: {di['unverified_tasks']} task(s) had used-skill names "
+                  f"absent from the catalog (excluded from precision):")
+            for n in di.get("missing_used_skills", []):
+                print(f"  ! unknown used-skill name in ledger: {n}")
+        print(f"\nPER-TASK FIDELITY (real ledger tasks, verified {report.get('verified_tasks', report['probe_count'])}):")
         for r in report["results"]:
-            mark = "HIT " if r["hit"] else "GAP "
+            if r["hit"] is None:
+                mark = "DAT "
+            elif r["hit"]:
+                mark = "HIT "
+            else:
+                mark = "GAP "
             used = "+".join(r["used_skills"]) if r.get("used_skills") else "-"
             print(f"  [{mark}] {r['task'][:52]:52s} used: {used}  -> {r['top_match'][:30]}")
     else:

@@ -479,28 +479,38 @@ class SkillDispatcher:
                     if sk.name not in routed:
                         routed.add(sk.name)
                 used_names = set(used)
+                # Data-integrity: used-skill names not in the catalog are data
+                # errors, not routing misses. Flag them and measure fidelity
+                # only against valid used skills (honest precision).
+                missing_used = sorted(n for n in used_names if n not in by_name)
+                valid_used = sorted(used_names - set(missing_used))
                 used_themes: set[str] = set()
-                for name in used_names:
+                for name in valid_used:
                     sk = by_name.get(name)
                     if sk:
                         used_themes |= self._skill_themes(sk)
                 routed_themes: set[str] = set()
                 for sk, _ in result.matches:
                     routed_themes |= self._skill_themes(sk)
-                exact = bool(routed & used_names)
+                exact = bool(routed & set(valid_used))
                 theme = bool(routed_themes & used_themes)
+                verified = len(valid_used) > 0
+                hit = (exact or theme) if verified else None
                 top = result.matches[0][0] if result.matches else None
                 results.append({
                     "task": task,
                     "expected_theme": "(real usage)",
                     "used_skills": sorted(used_names),
-                    "hit": exact or theme,
-                    "exact_hit": exact,
-                    "theme_hit": theme,
+                    "valid_used_skills": valid_used,
+                    "missing_used_skills": missing_used,
+                    "verified": verified,
+                    "hit": hit,
+                    "exact_hit": exact if verified else None,
+                    "theme_hit": theme if verified else None,
                     "top_match": top.name if top else "(none)",
                     "top_themes": sorted(self._skill_themes(top)) if top else [],
                     "expected_theme_count": sum(
-                        1 for sk, _ in result.matches if sk.name in used_names),
+                        1 for sk, _ in result.matches if sk.name in valid_used),
                     "routed_skill_count": len(result.matches),
                 })
             mode = "history"
@@ -541,6 +551,8 @@ class SkillDispatcher:
 
         theme_hits: dict[str, dict] = {}
         for r in results:
+            if r.get("hit") is None:  # unverified (history: missing used skills)
+                continue
             d = theme_hits.setdefault(r["expected_theme"], {"hits": 0, "total": 0})
             d["total"] += 1
             if r["hit"]:
@@ -548,20 +560,40 @@ class SkillDispatcher:
         for t in theme_hits:
             theme_hits[t]["rate"] = theme_hits[t]["hits"] / theme_hits[t]["total"]
         total = len(results)
-        hits = sum(1 for r in results if r["hit"])
+        if mode == "history":
+            verified = [r for r in results if r["hit"] is not None]
+            unverified = total - len(verified)
+            hits = sum(1 for r in verified if r["hit"])
+            ver_total = len(verified)
+            data_integrity = {
+                "unverified_tasks": unverified,
+                "missing_used_skills": sorted({
+                    n for r in results for n in r.get("missing_used_skills", [])
+                }),
+            }
+        else:
+            hits = sum(1 for r in results if r["hit"])
+            ver_total = total
+            unverified = 0
+            data_integrity = {"unverified_tasks": 0, "missing_used_skills": []}
         report = {
             "mode": mode,
             "top_k": top_k,
             "probe_count": total,
             "hits": hits,
-            "precision": round(hits / total, 3) if total else 0.0,
+            "verified_tasks": ver_total,
+            "unverified_tasks": unverified,
+            "data_integrity": data_integrity,
+            "precision": round(hits / ver_total, 3) if ver_total else 0.0,
             "per_theme": theme_hits,
             "results": results,
             "action": (
                 "Audit routing quality. A hit means the router surfaced at least "
                 "one skill from the task's expected theme (probes) or that was "
                 "actually used for that task (history). Low-hit themes are "
-                "routing gaps to fix. Read-only."
+                "routing gaps to fix. Read-only. History mode also reports "
+                "data_integrity: used-skill names absent from the catalog are "
+                "data-entry errors (excluded from precision), not routing misses."
             ),
         }
         if suggest:

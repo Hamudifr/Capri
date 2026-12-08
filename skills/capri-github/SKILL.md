@@ -1,6 +1,6 @@
 ---
 name: capri-github
-description: Use when Capri inspects, changes, tests, documents, reviews, or releases software in a connected GitHub repository.
+description: Use when Capri inspects, changes, tests, documents, reviews, or releases software in a connected GitHub repository. correctness pull regression request review risks
 ---
 
 # Capri GitHub Repository Operations
