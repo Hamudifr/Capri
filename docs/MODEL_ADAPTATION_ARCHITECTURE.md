@@ -317,3 +317,78 @@ The reviewer verifier is supplied by the host and must authenticate the attestat
 ### Tests and verification
 
 Added LearningStore tests for review persistence/re-authentication, missing verifier rejection, consent-revocation invalidation, immutable reviewer sets, and backup round-trip. Existing ZIP duplicate-member tests remain included. The focused review module tests passed 12/12 in isolation earlier. The latest full repository contract and CodeQL runs for the persistence changes are pending; do not claim those changes validated until they complete.
+
+
+## 18. First executable local training path — 2026-12-08
+
+The branch now contains an optional, local-only LoRA fine-tuning path. This is the first implementation that can actually update trainable model parameters, rather than only preparing or reviewing data.
+
+### Authorization API
+
+capri_core.adaptation adds:
+
+- authorize_training(...): requires a structurally ready active export, a currently approved persisted semantic review, a model-license verifier, and an explicit host training-authorizer callback.
+- The authorization binds the exact export SHA-256, review digest, model ID, license ID, and a deterministic SHA-256 of every file in the local model directory.
+- The model-license verifier receives (model_id, license_id, model_path, model_artifact_sha256) and must verify actual model provenance, license terms, and intended use.
+- The host authorization callback receives the exact export/model hashes, review digest and readiness report. It must enforce operator approval, compute budget, privacy/consent policy, and holdout policy, then return a bounded authorization reference.
+- Mutable export/review state is checked again after callbacks. A process-local capability is issued only after all checks pass.
+- load_authorized_partition(...) exposes only train or validation; test is not an accepted partition value. It rechecks active export and review state before and after loading.
+- check_training_export_active(...) performs a lightweight SQLite registry check before each training batch so consent revocation stops subsequent gradient updates promptly. Full artifact/reviewer verification runs before each epoch and before adapter publication.
+
+### Actual LoRA trainer
+
+capri_core.lora_training.run_local_lora_sft(...):
+
+- Requires compatible torch, transformers, and peft packages in the training environment. Core Capri dependencies remain unchanged.
+- Requires an already-downloaded local causal-language-model directory. Model and tokenizer loading use local_files_only=True and trust_remote_code=False; no model download or remote model code execution is requested.
+- Re-hashes the local model before training, each epoch, and adapter publication. Any change to model files invalidates the authorization.
+- Applies LoRA to recognized attention/MLP projection modules. Only LoRA parameters are optimized; base weights are not saved over or modified in place.
+- Masks prompt tokens with -100 labels, so supervised loss is applied to completion tokens only.
+- Uses the train partition for gradient updates and validation only for per-epoch loss. The test partition is not returned by the authorized loader and is never supplied to the model. The integrity verifier still scans the registered artifact as a whole; this is not a claim that the test bytes are never read by integrity checking.
+- Saves a separate adapter directory and capri_training_run.json containing dataset/model hashes, review and authorization references, hyperparameters, package versions, train/validation counts, and epoch losses.
+- Rechecks consent/review before publishing. The adapter is staged in a private temporary directory and atomically renamed into a previously nonexistent output path. It is not auto-promoted or deployed.
+
+### Minimal host integration shape
+
+    from capri_core.adaptation import authorize_training
+    from capri_core.lora_training import run_local_lora_sft
+
+    authorization = authorize_training(
+        store,
+        export_id,
+        dataset_path,
+        model_path=local_model_directory,
+        model_id="your-local-model-id",
+        license_id="the-verified-license-id",
+        license_verifier=host_policy.verify_model_license,
+        training_authorizer=host_policy.authorize_training_run,
+    )
+
+    result = run_local_lora_sft(
+        store,
+        dataset_path,
+        authorization,
+        model_path=local_model_directory,
+        output_dir=adapter_output_directory,
+        epochs=1,
+        batch_size=1,
+        gradient_accumulation_steps=4,
+    )
+
+The two host_policy callbacks are intentionally not fabricated in Capri core. A deployment must connect them to a real reviewer/identity system and an explicit operator approval policy. A callback that simply returns True is not a production policy.
+
+### Current implementation boundary
+
+- Authorization and partition-loader code is committed on the research branch.
+- The local LoRA loop is implemented with lazy optional imports; importing Capri does not require PyTorch, Transformers or PEFT.
+- Unit tests cover train/validation partition isolation, test-partition denial, model-hash binding, forged/stale capabilities, license/host denial, consent revocation during authorization, and completion-only loss masking.
+- Exact-head repository CI and CodeQL are pending for this implementation.
+- No real user dataset has been exported or approved for training. No compatible model weights are currently supplied to this workflow. No LoRA training run has been executed, no adapter exists, and no performance improvement is claimed.
+- This does not modify hosted GPT-6. It is a path to train a separate local open-weight model once a real approved dataset, a locally available model, trusted host callbacks and adequate free hardware exist.
+
+### Next execution
+
+1. Complete exact-head CI and security checks; fix all failures.
+2. Run the tests on the full package and validate the LoRA loop against a tiny locally initialized causal LM in a disposable test environment, without downloading a pretrained model.
+3. Identify an actually available local model and inspect its license, memory requirements and hardware compatibility before attempting a real run.
+4. Only after the user has supplied/approved a suitable dataset and model, execute a small baseline-versus-adapter experiment. Keep the frozen test set inaccessible until final evaluation.
