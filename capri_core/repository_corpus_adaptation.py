@@ -6,7 +6,6 @@ repository-corpus artifact digest and never exposes the test partition.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from dataclasses import dataclass, field
@@ -100,7 +99,7 @@ def validate_repository_corpus_reviews(
             reviews,
             reviewer_verifier=reviewer_verifier,
         )
-    except DatasetReviewError as exc:
+    except ValueError as exc:
         raise RepositoryCorpusAuthorizationError("repository corpus semantic review failed") from exc
     return {**report, "corpus_id": corpus_id, "source_revision": verified["source_revision"]}
 
@@ -204,14 +203,42 @@ def authorize_repository_corpus_training(
     )
 
 
+
+def _check_host_authorization(
+    authorization: RepositoryCorpusAuthorization,
+    partition: RepositoryPartition,
+    authorization_checker: Callable[[str, dict[str, object]], bool],
+) -> None:
+    request = {
+        "corpus_id": authorization.corpus_id,
+        "artifact_sha256": authorization.artifact_sha256,
+        "review_digest": authorization.review_digest,
+        "model_id": authorization.model_id,
+        "license_id": authorization.license_id,
+        "model_artifact_sha256": authorization.model_artifact_sha256,
+        "partition": partition,
+    }
+    try:
+        active = authorization_checker(authorization.authorization_ref, request)
+    except Exception as exc:
+        raise RepositoryCorpusAuthorizationError("host authorization revalidation failed") from exc
+    if active is not True:
+        raise RepositoryCorpusAuthorizationError("host authorization or reviewer approval has been revoked")
+
+
 def load_authorized_repository_partition(
     artifact: RepositoryCorpusArtifact,
     authorization: RepositoryCorpusAuthorization,
     *,
     partition: RepositoryPartition,
+    authorization_checker: Callable[[str, dict[str, object]], bool],
     max_examples: int = _MAX_PARTITION_ROWS,
 ) -> list[dict[str, object]]:
-    """Return only train or validation rows; test is not a supported option."""
+    """Return only train or validation rows; test is not a supported option.
+
+    The host callback must recheck the persisted authorization and review
+    revocation state. It is checked before and after reading the partition.
+    """
     if partition not in ("train", "validation"):
         raise RepositoryCorpusAuthorizationError("only train and validation partitions are accessible")
     if (
@@ -219,6 +246,8 @@ def load_authorized_repository_partition(
         or authorization._seal is not _AUTHORIZATION_SEAL
     ):
         raise RepositoryCorpusAuthorizationError("a live process-issued corpus authorization is required")
+    if not callable(authorization_checker):
+        raise RepositoryCorpusAuthorizationError("a trusted host authorization checker is required")
     if isinstance(max_examples, bool) or not isinstance(max_examples, int) or not 1 <= max_examples <= _MAX_PARTITION_ROWS:
         raise RepositoryCorpusAuthorizationError("max_examples must be between 1 and 1,000,000")
     try:
@@ -230,6 +259,7 @@ def load_authorized_repository_partition(
         or _corpus_id(str(verified["artifact_sha256"])) != authorization.corpus_id
     ):
         raise RepositoryCorpusAuthorizationError("authorization is stale or bound to a different corpus")
+    _check_host_authorization(authorization, partition, authorization_checker)
     rows: list[dict[str, object]] = []
     for line in artifact.examples_jsonl.splitlines():
         row = json.loads(line)
@@ -239,4 +269,5 @@ def load_authorized_repository_partition(
             rows.append(row)
     if not rows:
         raise RepositoryCorpusAuthorizationError(f"authorized {partition} partition is empty")
+    _check_host_authorization(authorization, partition, authorization_checker)
     return rows

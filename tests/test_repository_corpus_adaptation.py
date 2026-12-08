@@ -107,9 +107,11 @@ class RepositoryCorpusAdaptationTests(unittest.TestCase):
             self.assertEqual(authorization.authorization_ref, "host-approval-1")
             self.assertEqual(len(load_authorized_repository_partition(
                 self.artifact, authorization, partition="train",
+                authorization_checker=lambda ref, request: True,
             )), 5)
             self.assertEqual(len(load_authorized_repository_partition(
                 self.artifact, authorization, partition="validation",
+                authorization_checker=lambda ref, request: True,
             )), 5)
             self.assertEqual(requests[0]["test_partition_policy"],
                              "frozen_holdout_never_available_to_training_or_validation")
@@ -155,6 +157,26 @@ class RepositoryCorpusAdaptationTests(unittest.TestCase):
                     **kwargs,
                 )
 
+    def test_host_revocation_is_rechecked_before_partition_access(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "config.json").write_text("{}", encoding="utf-8")
+            authorization = authorize_repository_corpus_training(
+                self.artifact, self.reviews,
+                reviewer_verifier=lambda review: True,
+                model_path=directory,
+                model_id="local-test-model",
+                license_id="Apache-2.0",
+                license_verifier=lambda *args: True,
+                training_authorizer=lambda request: "approval",
+                min_examples_per_split=5,
+                min_task_groups_per_split=5,
+            )
+            with self.assertRaisesRegex(RepositoryCorpusAuthorizationError, "revoked"):
+                load_authorized_repository_partition(
+                    self.artifact, authorization, partition="train",
+                    authorization_checker=lambda ref, request: False,
+                )
+
     def test_changed_artifact_cannot_use_existing_capability(self):
         from dataclasses import replace
         with tempfile.TemporaryDirectory() as directory:
@@ -174,6 +196,7 @@ class RepositoryCorpusAdaptationTests(unittest.TestCase):
             with self.assertRaises(RepositoryCorpusAuthorizationError):
                 load_authorized_repository_partition(
                     changed, authorization, partition="train",
+                    authorization_checker=lambda ref, request: True,
                 )
 
 
