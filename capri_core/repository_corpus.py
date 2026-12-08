@@ -15,7 +15,10 @@ from typing import Mapping, Sequence
 
 REPOSITORY_CORPUS_SCHEMA = "capri.repository-knowledge.v1"
 REPOSITORY_SPLIT_ALGORITHM = "sha256-task-id-bucket-80-10-10-v1"
-MAX_EXAMPLES = 100_000
+MAX_EXAMPLES = 50_000
+MAX_SOURCE_FILE_BYTES = 2 * 1024 * 1024
+MAX_TOTAL_SOURCE_BYTES = 25 * 1024 * 1024
+MAX_CORPUS_TEXT_BYTES = 64 * 1024 * 1024
 MAX_EXAMPLE_ID_CHARS = 128
 MAX_TASK_ID_CHARS = 128
 MAX_CAPABILITY_CHARS = 64
@@ -115,12 +118,18 @@ def build_repository_corpus(
         raise RepositoryCorpusError("examples must contain between 1 and 100000 records")
 
     source_hashes: dict[str, str] = {}
+    total_source_bytes = 0
     for raw_path, raw_content in source_blobs.items():
         path = _safe_source_path(raw_path)
         if path in source_hashes:
             raise RepositoryCorpusError("duplicate normalized source path")
         if not isinstance(raw_content, bytes):
             raise RepositoryCorpusError("source snapshots must be supplied as exact bytes")
+        if len(raw_content) > MAX_SOURCE_FILE_BYTES:
+            raise RepositoryCorpusError("source snapshot exceeds the per-file size limit")
+        total_source_bytes += len(raw_content)
+        if total_source_bytes > MAX_TOTAL_SOURCE_BYTES:
+            raise RepositoryCorpusError("source snapshots exceed the total size limit")
         try:
             decoded_content = raw_content.decode("utf-8", errors="strict")
         except UnicodeDecodeError as exc:
@@ -134,6 +143,7 @@ def build_repository_corpus(
     seen_pairs: set[str] = set()
     split_counts = {"train": 0, "validation": 0, "test": 0}
     task_splits: dict[str, str] = {}
+    total_example_text_bytes = 0
     required_fields = {
         "example_id", "task_id", "capability", "prompt", "completion", "source_paths",
     }
@@ -149,8 +159,13 @@ def build_repository_corpus(
             raise RepositoryCorpusError("task_id contains unsupported characters")
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", capability):
             raise RepositoryCorpusError("capability contains unsupported characters")
+        if any(_contains_secret_material(value) for value in (example_id, task_id, capability)):
+            raise RepositoryCorpusError("example metadata contains material matching a secret pattern")
         prompt = _bounded_text(raw["prompt"], MAX_PROMPT_CHARS, "prompt")
         completion = _bounded_text(raw["completion"], MAX_COMPLETION_CHARS, "completion")
+        total_example_text_bytes += len(prompt.encode("utf-8")) + len(completion.encode("utf-8"))
+        if total_example_text_bytes > MAX_CORPUS_TEXT_BYTES:
+            raise RepositoryCorpusError("candidate examples exceed the total text size limit")
         if example_id in seen_ids:
             raise RepositoryCorpusError("duplicate example_id")
         seen_ids.add(example_id)
