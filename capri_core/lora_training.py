@@ -2,7 +2,7 @@
 
 Install compatible torch, transformers, and peft packages in the training
 environment. Model weights must already exist locally; this module never
-downloads model files, accesses the network, or reads the test partition.
+downloads model files, accesses the network, or exposes the test partition to the trainer.
 """
 from __future__ import annotations
 
@@ -145,7 +145,7 @@ def run_local_lora_sft(
     max_train_examples: int = 10_000,
     max_validation_examples: int = 2_000,
 ) -> dict[str, object]:
-    """Fine-tune a locally cached causal LM with LoRA; never opens test data.
+    """Fine-tune a locally cached causal LM with LoRA; never exposes test rows.
 
     The output is a new adapter directory, never an in-place base-model edit.
     A successful return is a completed training run, not evidence of improved
@@ -346,7 +346,7 @@ def run_local_lora_sft(
             "base_model_local_path_name": base_path.name,
             "training_partition": "train",
             "evaluation_partition": "validation",
-            "test_partition_accessed": False,
+            "test_partition_exposed": False,
             "train_examples": len(train_items),
             "validation_examples": len(validation_items),
             "epochs": epochs,
