@@ -158,6 +158,8 @@ def run_local_lora_sft(
         gradient_accumulation_steps, "gradient_accumulation_steps", 1024,
     )
     max_length = _positive_int(max_length, "max_length", 8192)
+    if max_length < 8:
+        raise LearningDataError("max_length must be at least 8 tokens")
     lora_rank = _positive_int(lora_rank, "lora_rank", 256)
     lora_alpha = _positive_int(lora_alpha, "lora_alpha", 4096)
     seed = _positive_int(seed, "seed", 2**31 - 1)
@@ -280,9 +282,16 @@ def run_local_lora_sft(
     )
     model.to(selected_device)
     model.config.use_cache = False
-    trainable = [parameter for parameter in model.parameters() if parameter.requires_grad]
-    if not trainable:
+    trainable = [
+        parameter for parameter in model.parameters() if parameter.requires_grad
+    ]
+    trainable_names = [
+        name for name, parameter in model.named_parameters() if parameter.requires_grad
+    ]
+    if not trainable or not trainable_names:
         raise LearningDataError("LoRA configuration produced no trainable parameters")
+    if any("lora_" not in name for name in trainable_names):
+        raise LearningDataError("only LoRA adapter parameters may be trainable")
 
     optimizer = torch.optim.AdamW(trainable, lr=learning_rate)
     total_steps = epochs * math.ceil(len(train_loader) / gradient_accumulation_steps)
