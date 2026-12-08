@@ -68,7 +68,7 @@ def main() -> None:
                 task_id=task_id_for_split(split),
                 capability="smoke_test",
                 prompt=f"Prompt for {split}",
-                completion=f"Verified completion from Capri",
+                completion="Verified completion from Capri",
                 outcome="verified_success",
                 evidence_ref=f"smoke://evidence/{split}",
                 quality_score=0.99,
