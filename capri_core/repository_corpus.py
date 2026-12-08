@@ -11,6 +11,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Mapping, Sequence
 
 REPOSITORY_CORPUS_SCHEMA = "capri.repository-knowledge.v1"
@@ -87,6 +88,11 @@ def _contains_secret_material(value: str) -> bool:
 
 def split_for_repository_task(task_id: str) -> str:
     """Assign a task group deterministically; related examples never cross splits."""
+    if (
+        not isinstance(task_id, str)
+        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", task_id)
+    ):
+        raise RepositoryCorpusError("task_id contains unsupported characters")
     digest = hashlib.sha256(task_id.encode("utf-8")).digest()
     bucket = int.from_bytes(digest[:8], "big") % 100
     if bucket < 80:
@@ -94,6 +100,153 @@ def split_for_repository_task(task_id: str) -> str:
     if bucket < 90:
         return "validation"
     return "test"
+
+def validate_repository_corpus_artifact(
+    artifact: RepositoryCorpusArtifact,
+) -> dict[str, object]:
+    """Revalidate canonical artifact bytes before review or authorization.
+
+    This verifies internal consistency and tamper evidence. It does not prove
+    that source bytes still exist, that answers are entailed by sources, or
+    that privacy/licensing/reviewer gates have passed.
+    """
+    if not isinstance(artifact, RepositoryCorpusArtifact):
+        raise RepositoryCorpusError("artifact must be a RepositoryCorpusArtifact")
+    if not isinstance(artifact.examples_jsonl, str) or not isinstance(artifact.manifest_json, str):
+        raise RepositoryCorpusError("artifact payloads must be UTF-8 text")
+    examples_bytes = artifact.examples_jsonl.encode("utf-8")
+    manifest_bytes = artifact.manifest_json.encode("utf-8")
+    examples_digest = hashlib.sha256(examples_bytes).hexdigest()
+    manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
+    if examples_digest != artifact.examples_sha256 or manifest_digest != artifact.manifest_sha256:
+        raise RepositoryCorpusError("artifact digest mismatch")
+
+    try:
+        manifest = json.loads(artifact.manifest_json)
+    except (TypeError, ValueError) as exc:
+        raise RepositoryCorpusError("manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict):
+        raise RepositoryCorpusError("manifest must be a JSON object")
+    manifest_fields = {
+        "schema_version", "source_revision", "source_hashes", "split_algorithm",
+        "example_count", "task_group_count", "split_counts", "examples_sha256",
+        "training_status",
+    }
+    if set(manifest) != manifest_fields:
+        raise RepositoryCorpusError("manifest contains missing or unknown fields")
+    canonical_manifest = json.dumps(
+        manifest, sort_keys=True, ensure_ascii=True, indent=2,
+    ) + "\n"
+    if canonical_manifest != artifact.manifest_json:
+        raise RepositoryCorpusError("manifest is not in canonical form")
+    if manifest["schema_version"] != REPOSITORY_CORPUS_SCHEMA:
+        raise RepositoryCorpusError("unsupported repository corpus schema")
+    revision = manifest["source_revision"]
+    if not isinstance(revision, str) or not _REVISION_RE.fullmatch(revision):
+        raise RepositoryCorpusError("manifest source revision is invalid")
+    if manifest["split_algorithm"] != REPOSITORY_SPLIT_ALGORITHM:
+        raise RepositoryCorpusError("unsupported repository corpus split algorithm")
+    if manifest["training_status"] != "candidate_unreviewed_not_authorized":
+        raise RepositoryCorpusError("repository corpus artifact is not in candidate state")
+    source_hashes = manifest["source_hashes"]
+    if not isinstance(source_hashes, dict) or not source_hashes:
+        raise RepositoryCorpusError("manifest source hashes are invalid")
+    normalized_source_hashes: dict[str, str] = {}
+    for raw_path, digest in source_hashes.items():
+        source_path = _safe_source_path(raw_path)
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise RepositoryCorpusError("manifest contains an invalid source digest")
+        normalized_source_hashes[source_path] = digest
+    if len(normalized_source_hashes) != len(source_hashes):
+        raise RepositoryCorpusError("manifest contains duplicate normalized source paths")
+    if manifest["examples_sha256"] != examples_digest:
+        raise RepositoryCorpusError("manifest examples digest does not match JSONL")
+
+    if not artifact.examples_jsonl.endswith("\n"):
+        raise RepositoryCorpusError("JSONL artifact must end with a newline")
+    lines = artifact.examples_jsonl.splitlines()
+    if not lines or len(lines) > MAX_EXAMPLES:
+        raise RepositoryCorpusError("JSONL artifact has an invalid example count")
+    required_row_fields = {
+        "schema_version", "example_id", "task_id", "capability", "prompt",
+        "completion", "source_paths", "source_hashes", "source_revision", "split",
+    }
+    seen_ids: set[str] = set()
+    seen_pairs: set[str] = set()
+    task_splits: dict[str, str] = {}
+    split_counts = {"train": 0, "validation": 0, "test": 0}
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except (TypeError, ValueError) as exc:
+            raise RepositoryCorpusError("JSONL contains an invalid row") from exc
+        if not isinstance(row, dict) or set(row) != required_row_fields:
+            raise RepositoryCorpusError("JSONL row contains missing or unknown fields")
+        canonical_row = json.dumps(row, sort_keys=True, ensure_ascii=True, separators=(",", ":"))
+        if canonical_row != line:
+            raise RepositoryCorpusError("JSONL row is not in canonical form")
+        if row["schema_version"] != REPOSITORY_CORPUS_SCHEMA or row["source_revision"] != revision:
+            raise RepositoryCorpusError("JSONL row schema or source revision mismatch")
+        example_id = _bounded_text(row["example_id"], MAX_EXAMPLE_ID_CHARS, "example_id")
+        task_id = _bounded_text(row["task_id"], MAX_TASK_ID_CHARS, "task_id")
+        capability = _bounded_text(row["capability"], MAX_CAPABILITY_CHARS, "capability")
+        prompt = _bounded_text(row["prompt"], MAX_PROMPT_CHARS, "prompt")
+        completion = _bounded_text(row["completion"], MAX_COMPLETION_CHARS, "completion")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", example_id):
+            raise RepositoryCorpusError("example_id contains unsupported characters")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", task_id):
+            raise RepositoryCorpusError("task_id contains unsupported characters")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", capability):
+            raise RepositoryCorpusError("capability contains unsupported characters")
+        if any(_contains_secret_material(value) for value in (example_id, task_id, capability, prompt, completion)):
+            raise RepositoryCorpusError("JSONL row contains material matching a secret pattern")
+        if example_id in seen_ids:
+            raise RepositoryCorpusError("JSONL contains duplicate example IDs")
+        seen_ids.add(example_id)
+        raw_paths = row["source_paths"]
+        if not isinstance(raw_paths, list) or not raw_paths:
+            raise RepositoryCorpusError("JSONL row source paths are invalid")
+        paths = [_safe_source_path(value) for value in raw_paths]
+        if paths != sorted(set(paths)):
+            raise RepositoryCorpusError("JSONL row source paths are not canonical")
+        expected_hashes = {source_path: normalized_source_hashes[source_path]
+                           for source_path in paths if source_path in normalized_source_hashes}
+        if len(expected_hashes) != len(paths) or row["source_hashes"] != expected_hashes:
+            raise RepositoryCorpusError("JSONL row source hashes do not match the manifest")
+        split = split_for_repository_task(task_id)
+        if row["split"] != split:
+            raise RepositoryCorpusError("JSONL row split does not match its task identifier")
+        previous_split = task_splits.setdefault(task_id, split)
+        if previous_split != split:
+            raise RepositoryCorpusError("task group crosses repository corpus partitions")
+        split_counts[split] += 1
+        pair_digest = hashlib.sha256(
+            (prompt.strip().casefold() + "\0" + completion.strip().casefold()).encode("utf-8")
+        ).hexdigest()
+        if pair_digest in seen_pairs:
+            raise RepositoryCorpusError("JSONL contains duplicate normalized prompt/completion pairs")
+        seen_pairs.add(pair_digest)
+
+    if [json.loads(line)["example_id"] for line in lines] != sorted(seen_ids):
+        raise RepositoryCorpusError("JSONL rows are not sorted by example_id")
+    if manifest["example_count"] != len(lines) or artifact.example_count != len(lines):
+        raise RepositoryCorpusError("manifest example count does not match JSONL")
+    if manifest["task_group_count"] != len(task_splits):
+        raise RepositoryCorpusError("manifest task-group count does not match JSONL")
+    if manifest["split_counts"] != split_counts or dict(artifact.split_counts) != split_counts:
+        raise RepositoryCorpusError("manifest split counts do not match JSONL")
+    artifact_digest = hashlib.sha256(examples_bytes + b"\0" + manifest_bytes).hexdigest()
+    return {
+        "artifact_sha256": artifact_digest,
+        "examples_sha256": examples_digest,
+        "manifest_sha256": manifest_digest,
+        "example_count": len(lines),
+        "task_group_count": len(task_splits),
+        "split_counts": dict(split_counts),
+        "source_revision": revision,
+        "training_status": "candidate_unreviewed_not_authorized",
+    }
+
 
 
 def build_repository_corpus(
@@ -227,5 +380,5 @@ def build_repository_corpus(
         examples_sha256=examples_sha256,
         manifest_sha256=manifest_sha256,
         example_count=len(normalized),
-        split_counts=dict(split_counts),
+        split_counts=MappingProxyType(dict(split_counts)),
     )
