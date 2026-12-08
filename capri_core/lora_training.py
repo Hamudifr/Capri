@@ -407,7 +407,7 @@ def run_local_lora_sft(
             "validation_examples": len(validation_items),
             "optimizer_steps": optimizer_steps,
             "epoch_metrics": epoch_metrics,
-            "test_partition_accessed": False,
+            "test_partition_exposed": False,
         }
     except Exception:
         shutil.rmtree(staging, ignore_errors=True)
