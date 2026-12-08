@@ -57,6 +57,9 @@ class AdaptationAuthorizationTests(unittest.TestCase):
                 consent_id="consent-adaptation",
             ))
         self.artifact = self.root / "dataset.jsonl"
+        self.model_path = self.root / "local-model"
+        self.model_path.mkdir()
+        (self.model_path / "config.json").write_text('{"model_type":"test"}', encoding="utf-8")
         self.export = self.store.export_jsonl(self.artifact, minimum_quality=0.0)
         verified = self.store.verify_export(self.export["export_id"], self.artifact)
         self.reviews = [
@@ -87,10 +90,14 @@ class AdaptationAuthorizationTests(unittest.TestCase):
             "store": self.store,
             "export_id": self.export["export_id"],
             "artifact_path": self.artifact,
+            "model_path": self.model_path,
             "model_id": "local/test-model",
             "license_id": "Apache-2.0",
-            "license_verifier": lambda model_id, license_id: (
-                model_id == "local/test-model" and license_id == "Apache-2.0"
+            "license_verifier": lambda model_id, license_id, model_path, model_sha256: (
+                model_id == "local/test-model"
+                and license_id == "Apache-2.0"
+                and Path(model_path) == self.model_path
+                and len(model_sha256) == 64
             ),
             "training_authorizer": lambda request: "host-approval-test-001",
             "min_examples_per_split": 1,
