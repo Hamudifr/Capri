@@ -35,8 +35,8 @@ class LoRATokenizationTests(unittest.TestCase):
 
     def test_long_prompt_is_truncated_before_completion(self):
         encoded = _tokenize_example(FakeTokenizer(), "question", "answer", 4)
-        self.assertEqual(encoded["input_ids"], [1, 2, 3, 4, 99][-4:])
-        self.assertEqual(encoded["labels"], [3, 4, 99][-4:])
+        self.assertEqual(encoded["input_ids"], [2, 3, 4, 99])
+        self.assertEqual(encoded["labels"], [-100, 3, 4, 99])
 
     def test_empty_completion_is_rejected(self):
         class EmptyTokenizer(FakeTokenizer):
