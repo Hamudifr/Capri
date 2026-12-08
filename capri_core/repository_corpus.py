@@ -114,6 +114,10 @@ def validate_repository_corpus_artifact(
         raise RepositoryCorpusError("artifact must be a RepositoryCorpusArtifact")
     if not isinstance(artifact.examples_jsonl, str) or not isinstance(artifact.manifest_json, str):
         raise RepositoryCorpusError("artifact payloads must be UTF-8 text")
+    if not isinstance(artifact.split_counts, Mapping):
+        raise RepositoryCorpusError("artifact split counts must be a mapping")
+    if isinstance(artifact.example_count, bool) or not isinstance(artifact.example_count, int):
+        raise RepositoryCorpusError("artifact example count must be an integer")
     examples_bytes = artifact.examples_jsonl.encode("utf-8")
     manifest_bytes = artifact.manifest_json.encode("utf-8")
     examples_digest = hashlib.sha256(examples_bytes).hexdigest()
@@ -229,9 +233,18 @@ def validate_repository_corpus_artifact(
 
     if [json.loads(line)["example_id"] for line in lines] != sorted(seen_ids):
         raise RepositoryCorpusError("JSONL rows are not sorted by example_id")
-    if manifest["example_count"] != len(lines) or artifact.example_count != len(lines):
+    if (
+        isinstance(manifest["example_count"], bool)
+        or not isinstance(manifest["example_count"], int)
+        or manifest["example_count"] != len(lines)
+        or artifact.example_count != len(lines)
+    ):
         raise RepositoryCorpusError("manifest example count does not match JSONL")
-    if manifest["task_group_count"] != len(task_splits):
+    if (
+        isinstance(manifest["task_group_count"], bool)
+        or not isinstance(manifest["task_group_count"], int)
+        or manifest["task_group_count"] != len(task_splits)
+    ):
         raise RepositoryCorpusError("manifest task-group count does not match JSONL")
     if manifest["split_counts"] != split_counts or dict(artifact.split_counts) != split_counts:
         raise RepositoryCorpusError("manifest split counts do not match JSONL")
