@@ -1,6 +1,6 @@
 ---
 name: skill-evolution-capture-route-evaluate-retire-lifecycle
-description: Use when evolving a skill catalog from real experience — the closed loop capture -> route -> use -> evaluate -> retire/revive. Capture-prior, recall, and ledger-driven suggest.
+description: Use when evolving a skill catalog from real experience — the closed loop capture -> route -> use -> evaluate -> retire/revive. Capture-prior, recall, and ledger-driven suggest. apply deterministic doctrine methodology task
 ---
 
 # Skill Evolution Lifecycle

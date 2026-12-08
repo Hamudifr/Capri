@@ -1,6 +1,6 @@
 ---
 name: skill-routing-always-on-catalog-select-all-relevant
-description: Use when Capri must route every task against the FULL installed skill catalog before acting — never idle, never stop at the first match. Lexical + learned-recall + capture-prior scoring, always-on core skills, use ALL relevant skills together. context indexing knowledge memory retrieve assemble complex compose council multiple
+description: Use when Capri must route every task against the FULL installed skill catalog before acting — never idle, never stop at the first match. Lexical + learned-recall + capture-prior scoring, always-on core skills, use ALL relevant skills together. context indexing knowledge memory retrieve assemble complex compose council multiple cause code debug failing fix root
 ---
 
 # Always-On Catalog Routing
