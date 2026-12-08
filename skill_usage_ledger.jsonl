@@ -83,3 +83,7 @@
 {"ts": "2026-12-08T11:35:06+00:00", "task": "write a documentation page that explains a complex mechanism", "skills": ["ponytail", "skill-routing-always-on-catalog-select-all-relevant"], "outcome": "completed", "helpful": ["ponytail"]}
 {"ts": "2026-12-08T11:35:06+00:00", "task": "optimize a slow query and measure the improvement", "skills": ["ponytail"], "outcome": "completed", "helpful": ["ponytail"]}
 {"ts": "2026-12-08T11:35:06+00:00", "task": "set up a CI pipeline with tests and deployment", "skills": ["capri-github", "ponytail"], "outcome": "completed", "helpful": ["capri-github"]}
+{"ts": "2026-12-08T20:42:40+00:00", "event": "skill_retired", "skill": "skill-portability-packaging-registry-install-migration", "reason": "lifecycle demo"}
+{"ts": "2026-12-08T20:42:40+00:00", "event": "skill_revived", "skill": "skill-portability-packaging-registry-install-migration", "reason": "lifecycle demo"}
+{"ts": "2026-12-08T20:43:39+00:00", "event": "skill_retired", "skill": "skill-portability-packaging-registry-install-migration", "reason": "lifecycle demo"}
+{"ts": "2026-12-08T20:43:46+00:00", "event": "skill_revived", "skill": "skill-portability-packaging-registry-install-migration", "reason": "lifecycle demo"}

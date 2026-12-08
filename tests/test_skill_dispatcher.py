@@ -151,8 +151,11 @@ class DispatcherTest(unittest.TestCase):
         skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
         try:
             # record a failed outcome for alpha (non-core) and capri-github (core)
-            skill_dispatcher.main(["record", "task one", "--outcome", "failed", "--skills", "alpha"])
-            skill_dispatcher.main(["record", "task two", "--outcome", "failed", "--skills", "capri-github"])
+            for _i in range(3):
+                skill_dispatcher.main(["record", "task one", "--outcome",
+                                       "failed", "--skills", "alpha"])
+            skill_dispatcher.main(["record", "task two", "--outcome",
+                                   "failed", "--skills", "capri-github"])
             report = skill_dispatcher.suggest()
             retire_names = {c["skill"] for c in report["retire_candidates"]}
             self.assertIn("alpha", retire_names)
@@ -171,6 +174,34 @@ class DispatcherTest(unittest.TestCase):
             # retired list only shows currently-retired (alpha was revived)
             self.assertNotIn("alpha", skill_dispatcher._retired_skills())
         finally:
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
+    def test_retire_excludes_from_routing_revive_restores(self):
+        # Regression: a retired skill must be EXCLUDED from routing, and a
+        # revived skill must route again. (Retire previously only recorded a
+        # ledger event without affecting routing.)
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = os.path.join(self.tmp.name, "skills")
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            skills = skill_dispatcher.scan_skills()
+            # alpha routes before retire
+            before = {sk.name for sk, _ in skill_dispatcher.route(
+                "do a routing and catalog task", skills)}
+            self.assertIn("alpha", before)
+            # retire alpha -> excluded from routing
+            skill_dispatcher.main(["retire", "alpha", "--reason", "test"])
+            after_retire = {sk.name for sk, _ in skill_dispatcher.route(
+                "do a routing and catalog task", skill_dispatcher.scan_skills())}
+            self.assertNotIn("alpha", after_retire)
+            # revive alpha -> routes again
+            skill_dispatcher.main(["revive", "alpha", "--reason", "test"])
+            after_revive = {sk.name for sk, _ in skill_dispatcher.route(
+                "do a routing and catalog task", skill_dispatcher.scan_skills())}
+            self.assertIn("alpha", after_revive)
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
             skill_dispatcher.LEDGER_PATH = old_ledger
 
     def test_dedup_finds_overlap(self):

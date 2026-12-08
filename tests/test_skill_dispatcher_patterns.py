@@ -92,7 +92,8 @@ class RuntimeDispatcherTest(unittest.TestCase):
         self.assertIn("my-skill", result.names)
 
     def test_suggest_excludes_core(self):
-        self.dispatcher.record("t1", ["alpha"], outcome="failed")
+        for _i in range(3):
+            self.dispatcher.record("t1", ["alpha"], outcome="failed")
         self.dispatcher.record("t2", ["capri-github"], outcome="failed")
         report = self.dispatcher.suggest()
         retire_names = {c["skill"] for c in report["retire_candidates"]}
@@ -104,6 +105,18 @@ class RuntimeDispatcherTest(unittest.TestCase):
         self.assertIn("alpha", self.dispatcher._retired_skills())
         self.dispatcher.revive("alpha", "test")
         self.assertNotIn("alpha", self.dispatcher._retired_skills())
+
+    def test_retire_excludes_from_routing_revive_restores(self):
+        # Regression: a retired skill must be EXCLUDED from routing, and a
+        # revived skill must route again.
+        self.assertIn("alpha", self.dispatcher.route(
+            "do a routing and catalog task").names)
+        self.dispatcher.retire("alpha", "test")
+        self.assertNotIn("alpha", self.dispatcher.route(
+            "do a routing and catalog task").names)
+        self.dispatcher.revive("alpha", "test")
+        self.assertIn("alpha", self.dispatcher.route(
+            "do a routing and catalog task").names)
 
     def test_find_duplicates(self):
         self._write("testbundle", "dup-a", "dup-a",

@@ -311,8 +311,11 @@ class SkillDispatcher:
             return RouteResult(task, [], core)
         recall = self._recall_boosts(task)
         prior = self._capture_prior_boosts(task)
+        retired = set(self._retired_skills())
         scored: list[tuple[Skill, float]] = []
         for sk in skills:
+            if sk.name in retired:
+                continue  # retired skills are excluded from routing (kept on disk)
             desc_tokens = _tokens(sk.name + " " + (sk.description or ""))
             overlap = task_tokens & desc_tokens
             if not overlap:
@@ -661,8 +664,13 @@ class SkillDispatcher:
 
         Read-only: produces suggestions only; never modifies anything.
         """
-        # --- retire candidates ---
+        # --- retire candidates (effectiveness-aware) ---
+        # A skill is a retire candidate when real outcome evidence shows it
+        # does not earn its place: either (a) selected but persistently
+        # unhelpful (low helpful ratio), or (b) low confidence with no
+        # completed outcome. Core skills are never retired.
         retire_candidates = []
+        MIN_SAMPLE = 3
         for sk in skills:
             if sk.name in CORE_SKILLS or sk.name in retired:
                 continue
@@ -670,14 +678,34 @@ class SkillDispatcher:
             if not row or row["selected"] == 0:
                 continue
             conf = self.confidence(sk.name, stats)
-            if conf < 0.45 and row["completed"] == 0 and row["selected"] >= 1:
+            if row["helpful_evals"] > 0:
+                eff = row["helpful"] / row["helpful_evals"]
+                eff_label = f"helpful {row['helpful']}/{row['helpful_evals']}"
+            else:
+                eff = row["completed"] / max(row["selected"], 1)
+                eff_label = f"completed {row['completed']}/{row['selected']}"
+            unhelpful = row["helpful_evals"] >= MIN_SAMPLE and eff < 0.4
+            never_completed = (
+                conf < 0.45 and row["completed"] == 0
+                and row["selected"] >= MIN_SAMPLE
+            )
+            if unhelpful or never_completed:
+                if unhelpful:
+                    reason = (
+                        f"'{sk.name}' was selected {row['selected']}x but only "
+                        f"{eff_label} (eff {eff:.2f}) — persistently unhelpful, "
+                        f"candidate to retire."
+                    )
+                else:
+                    reason = (
+                        f"'{sk.name}' was selected {row['selected']}x with no "
+                        f"completed outcome (conf {conf:.2f}) — candidate to retire."
+                    )
                 retire_candidates.append({
                     "skill": sk.name, "bundle": sk.bundle,
                     "confidence": conf, "selected": row["selected"],
-                    "detail": (
-                        f"'{sk.name}' was selected {row['selected']}x with no "
-                        f"completed outcome (conf {conf:.2f}) — candidate to retire."
-                    ),
+                    "effectiveness": round(eff, 3),
+                    "detail": reason,
                 })
         retire_candidates.sort(key=lambda c: c["confidence"])
 
