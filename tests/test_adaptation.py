@@ -77,10 +77,10 @@ class AdaptationAuthorizationTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def _review(self, reviewer_id, digest):
+    def _review(self, reviewer_id, digest, export_id=None):
         return DatasetReview(
             review_id=f"review-{reviewer_id}",
-            export_id=self.export["export_id"],
+            export_id=export_id or self.export["export_id"],
             artifact_sha256=digest,
             reviewer_id=reviewer_id,
             rubric_version=REVIEW_RUBRIC_VERSION,
@@ -127,6 +127,36 @@ class AdaptationAuthorizationTests(unittest.TestCase):
             load_authorized_partition(
                 self.store, self.artifact, authorization, partition="test",
             )
+
+    def test_zip_export_uses_the_same_authorized_partition_boundary(self):
+        bundle = self.root / "dataset.zip"
+        export = self.store.export_bundle(bundle, minimum_quality=0.0)
+        verified = self.store.verify_export(export["export_id"], bundle)
+        reviews = [
+            self._review("zip-reviewer-a", verified["artifact_sha256"], export["export_id"]),
+            self._review("zip-reviewer-b", verified["artifact_sha256"], export["export_id"]),
+        ]
+        self.store.record_dataset_reviews(export["export_id"], bundle, reviews)
+        authorization = authorize_training(
+            self.store,
+            export["export_id"],
+            bundle,
+            model_path=self.model_path,
+            model_id="local/test-model",
+            license_id="Apache-2.0",
+            license_verifier=lambda model_id, license_id, model_path, model_sha256: True,
+            training_authorizer=lambda request: "host-approval-zip-001",
+            min_examples_per_split=1,
+            min_task_groups_per_split=1,
+        )
+        train = load_authorized_partition(
+            self.store, bundle, authorization, partition="train",
+        )
+        validation = load_authorized_partition(
+            self.store, bundle, authorization, partition="validation",
+        )
+        self.assertEqual([row["split"] for row in train], ["train"])
+        self.assertEqual([row["split"] for row in validation], ["validation"])
 
     def test_model_artifact_change_invalidates_training_authorization(self):
         authorization = self._authorize()
