@@ -17,7 +17,7 @@ SOURCE = b"repository source\n"
 
 def make_artifact():
     examples = []
-    for split_name, bucket_range in (("train", range(0, 80)), ("validation", range(80, 90)), ("test", range(90, 100))):
+    for split_name in ("train", "validation", "test"):
         # Search deterministic IDs until each split has five distinct task groups.
         found = []
         i = 0

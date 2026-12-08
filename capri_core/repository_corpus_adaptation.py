@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Literal
 
 from .adaptation import hash_local_model_directory
-from .learning_review import DatasetReview, DatasetReviewError, validate_dataset_reviews
+from .learning_review import DatasetReview, validate_dataset_reviews
 from .repository_corpus import (
     RepositoryCorpusArtifact,
     RepositoryCorpusError,
