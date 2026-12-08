@@ -107,6 +107,31 @@ class RepositoryCorpusTests(unittest.TestCase):
                 source_revision=REVISION,
             )
 
+
+    def test_rejects_invalid_utf8_source_snapshot(self):
+        with self.assertRaisesRegex(RepositoryCorpusError, "valid UTF-8"):
+            build_repository_corpus(
+                [example()],
+                {"capri_core/tools.py": b"\\xff\\xfe"},
+                source_revision=REVISION,
+            )
+
+    def test_rejects_oversized_source_snapshot(self):
+        with self.assertRaisesRegex(RepositoryCorpusError, "per-file size"):
+            build_repository_corpus(
+                [example()],
+                {"capri_core/tools.py": b"x" * (2 * 1024 * 1024 + 1)},
+                source_revision=REVISION,
+            )
+
+    def test_rejects_secret_like_example_metadata(self):
+        with self.assertRaisesRegex(RepositoryCorpusError, "metadata"):
+            build_repository_corpus(
+                [example(example_id="ghp_" + "A" * 24)],
+                {"capri_core/tools.py": SOURCE},
+                source_revision=REVISION,
+            )
+
     def test_rejects_unknown_fields(self):
         with self.assertRaisesRegex(RepositoryCorpusError, "exactly"):
             build_repository_corpus(
