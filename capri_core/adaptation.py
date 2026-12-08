@@ -7,7 +7,9 @@ an explicit host training-authorization callback all pass.
 from __future__ import annotations
 
 import io
+import hashlib
 import json
+import os
 import re
 import zipfile
 from dataclasses import dataclass, field
@@ -27,6 +29,7 @@ class TrainingAuthorization:
 
     export_id: str
     artifact_sha256: str
+    model_artifact_sha256: str
     review_digest: str
     model_id: str
     license_id: str
@@ -47,14 +50,56 @@ def _bounded_identifier(value: object, label: str, limit: int = 256) -> str:
     return value
 
 
+def hash_local_model_directory(model_path: str | Path) -> str:
+    """Hash a local model directory deterministically; reject symlinks and special files."""
+    path = Path(model_path)
+    if path.is_symlink() or not path.is_dir():
+        raise LearningDataError("model_path must be an existing local directory, not a symlink")
+    digest = hashlib.sha256()
+    digest.update(b"capri-local-model-directory-v1\0")
+    total_bytes = 0
+    file_count = 0
+    for root, directories, filenames in os.walk(path, topdown=True, followlinks=False):
+        directories.sort()
+        filenames.sort()
+        root_path = Path(root)
+        for directory in directories:
+            candidate = root_path / directory
+            if candidate.is_symlink() or not candidate.is_dir():
+                raise LearningDataError("model directory must not contain symlink or non-directory entries")
+        for filename in filenames:
+            candidate = root_path / filename
+            if candidate.is_symlink() or not candidate.is_file():
+                raise LearningDataError("model directory must contain only regular files")
+            relative = candidate.relative_to(path).as_posix().encode("utf-8")
+            digest.update(len(relative).to_bytes(4, "big"))
+            digest.update(relative)
+            try:
+                with candidate.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        total_bytes += len(chunk)
+                        if total_bytes > 100 * 1024 * 1024 * 1024:
+                            raise LearningDataError("local model directory exceeds the 100 GiB safety limit")
+                        digest.update(chunk)
+            except OSError as exc:
+                raise LearningDataError("local model files could not be read") from exc
+            file_count += 1
+            if file_count > 100_000:
+                raise LearningDataError("local model directory contains too many files")
+    if not file_count:
+        raise LearningDataError("local model directory is empty")
+    return digest.hexdigest()
+
+
 def authorize_training(
     store: LearningStore,
     export_id: str,
     artifact_path: str | Path,
     *,
+    model_path: str | Path,
     model_id: str,
     license_id: str,
-    license_verifier: Callable[[str, str], bool],
+    license_verifier: Callable[[str, str, str, str], bool],
     training_authorizer: Callable[[dict[str, object]], str],
     min_examples_per_split: int = 20,
     min_task_groups_per_split: int = 5,
@@ -71,6 +116,8 @@ def authorize_training(
         raise LearningDataError("a LearningStore instance is required")
     model_id = _bounded_identifier(model_id, "model_id")
     license_id = _bounded_identifier(license_id, "license_id")
+    model_path = Path(model_path)
+    model_artifact_sha256 = hash_local_model_directory(model_path)
     if not callable(license_verifier) or not callable(training_authorizer):
         raise LearningDataError("trusted license and training authorization callbacks are required")
 
@@ -102,7 +149,7 @@ def authorize_training(
         )
 
     try:
-        licensed = license_verifier(model_id, license_id)
+        licensed = license_verifier(model_id, license_id, str(model_path), model_artifact_sha256)
     except Exception as exc:
         raise LearningDataError("model license verification failed") from exc
     if licensed is not True:
@@ -114,6 +161,7 @@ def authorize_training(
         "review_digest": review["review_digest"],
         "model_id": model_id,
         "license_id": license_id,
+        "model_artifact_sha256": model_artifact_sha256,
         "readiness_report": dict(readiness),
     }
     try:
@@ -139,6 +187,7 @@ def authorize_training(
         artifact_sha256=str(verification["artifact_sha256"]),
         review_digest=str(review["review_digest"]),
         model_id=model_id,
+        model_artifact_sha256=model_artifact_sha256,
         license_id=license_id,
         authorization_ref=authorization_ref,
         readiness_report=dict(readiness),
