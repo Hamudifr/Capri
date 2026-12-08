@@ -2,7 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from capri_core.adaptation import authorize_training, load_authorized_partition
+from capri_core.adaptation import authorize_training, hash_local_model_directory, load_authorized_partition
+from capri_core.lora_training import run_local_lora_sft
 from capri_core.learning import (
     LearningConsent,
     LearningDataError,
@@ -122,15 +123,20 @@ class AdaptationAuthorizationTests(unittest.TestCase):
                 self.store, self.artifact, authorization, partition="test",
             )
 
-    def test_model_artifact_hash_changes_when_local_weights_change(self):
-        from capri_core.adaptation import hash_local_model_directory
-
+    def test_model_artifact_change_invalidates_training_authorization(self):
+        authorization = self._authorize()
         before = hash_local_model_directory(self.model_path)
         (self.model_path / "weights.bin").write_bytes(b"changed model bytes")
         after = hash_local_model_directory(self.model_path)
         self.assertNotEqual(before, after)
         with self.assertRaises(LearningDataError):
-            self._authorize()
+            run_local_lora_sft(
+                self.store,
+                self.artifact,
+                authorization,
+                model_path=self.model_path,
+                output_dir=self.root / "adapter-output",
+            )
 
     def test_license_denial_fails_closed(self):
         with self.assertRaises(LearningDataError):
