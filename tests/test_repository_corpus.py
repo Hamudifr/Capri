@@ -112,7 +112,7 @@ class RepositoryCorpusTests(unittest.TestCase):
         with self.assertRaisesRegex(RepositoryCorpusError, "valid UTF-8"):
             build_repository_corpus(
                 [example()],
-                {"capri_core/tools.py": b"\\xff\\xfe"},
+                {"capri_core/tools.py": bytes([255, 254])},
                 source_revision=REVISION,
             )
 
