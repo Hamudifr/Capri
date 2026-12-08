@@ -242,6 +242,28 @@ class DispatcherTest(unittest.TestCase):
             skill_dispatcher.SKILLS_DIR = old_skills
             skill_dispatcher.LEDGER_PATH = old_ledger
 
+    def test_suggest_unified_returns_capture_candidates(self):
+        """suggest() must derive capture candidates (unified with audit)."""
+        report = skill_dispatcher.suggest()
+        # The real catalog has thin themes -> capture candidates must be non-empty.
+        self.assertIn("capture_candidates", report)
+        self.assertIn("refine_candidates", report)
+        self.assertGreater(len(report["capture_candidates"]), 0)
+
+    def test_audit_regression_full_catalog(self):
+        """Lock the real-catalog audit at 100% so it cannot silently regress."""
+        report = skill_dispatcher.routing_audit(top_k=8)
+        self.assertEqual(report["probe_count"], 12)
+        self.assertEqual(report["hits"], 12)
+        self.assertEqual(report["precision"], 1.0)
+
+    def test_history_audit_regression_full_catalog(self):
+        """Lock the real-catalog history audit at full fidelity."""
+        report = skill_dispatcher.routing_audit(top_k=8, history=True)
+        self.assertGreater(report["probe_count"], 0)
+        self.assertEqual(report["hits"], report["probe_count"])
+        self.assertEqual(report["precision"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

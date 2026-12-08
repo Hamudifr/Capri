@@ -138,16 +138,29 @@ class RuntimeDispatcherTest(unittest.TestCase):
         self.assertGreater(len(thin), 0)
 
     def test_audit_evolution_actions_direct(self):
-        # synthetic report: a used skill that does not route back
+        # Unified engine: refine candidates derive from the REAL ledger, not
+        # the synthetic report. Record beta used for a task with no token
+        # overlap with beta's description, so it does not route back.
+        self.dispatcher.record("implement a neural network trainer",
+                               ["beta"], outcome="completed")
+        suggestions = self.dispatcher._evolution_suggestions(
+            self.dispatcher.scan_skills(),
+            self.dispatcher.ledger_stats(), set())
+        refine = [c for c in suggestions["refine_candidates"]
+                  if c["skill"] == "beta"]
+        self.assertTrue(refine, "beta should be a refine candidate")
+        # _audit_evolution_actions unifies these + adds theme_route_gap from a
+        # missed probe in the report.
         report = {"results": [{
-            "task": "do a routing and catalog selection",
-            "expected_theme": "(real usage)",
-            "used_skills": ["beta"],
+            "task": "build proficiency through spaced practice and decay",
+            "expected_theme": "Practice & Proficiency",
             "hit": False,
         }]}
         actions = self.dispatcher._audit_evolution_actions(report)
-        refine = [a for a in actions if a["type"] == "refine_description"]
-        self.assertTrue(any(a["skill"] == "beta" for a in refine))
+        types = {a["type"] for a in actions}
+        self.assertIn("refine_description", types)
+        self.assertIn("thin_theme", types)
+        self.assertIn("theme_route_gap", types)
 
     def test_load(self):
         body = self.dispatcher.load("alpha")

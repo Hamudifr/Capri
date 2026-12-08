@@ -304,30 +304,28 @@ class SkillDispatcher:
     # ------------------------------------------------------------------
 
     def suggest(self) -> dict:
+        """Ledger-driven evolution suggestions — unified, evidence-driven.
+
+        Single source of truth: ``_evolution_suggestions`` (shared with
+        ``routing_audit(suggest=True)``). Produces retire (tried and failed),
+        capture (thin mechanism themes), and refine (used skills that do not
+        route back) candidates. Core skills are never retired. Read-only.
+        """
         skills = self.scan_skills()
         stats = self.ledger_stats()
-        retired = self._retired_skills()
-        retire_candidates = []
-        for sk in skills:
-            if sk.name in CORE_SKILLS or sk.name in retired:
-                continue
-            row = stats.get(sk.name)
-            if not row or row["selected"] == 0:
-                continue
-            conf = self.confidence(sk.name, stats)
-            if conf < 0.45 and row["completed"] == 0 and row["selected"] >= 1:
-                retire_candidates.append({
-                    "skill": sk.name, "bundle": sk.bundle,
-                    "confidence": conf, "selected": row["selected"],
-                })
-        retire_candidates.sort(key=lambda c: c["confidence"])
+        retired = set(self._retired_skills())
+        unified = self._evolution_suggestions(skills, stats, retired)
         return {
-            "capture_candidates": [],
-            "retire_candidates": retire_candidates,
+            "capture_candidates": unified["capture_candidates"],
+            "retire_candidates": unified["retire_candidates"],
+            "refine_candidates": unified["refine_candidates"],
             "action": (
-                "Ledger-driven suggestions. Retire candidates are skills tried "
-                "and failed; capture candidates would grow catalog coverage. "
-                "Core skills are never suggested for retirement. Read-only."
+                "Ledger-driven suggestions, unified with the routing audit. "
+                "Retire candidates are skills tried and failed; capture "
+                "candidates fill thin mechanism themes; refine candidates are "
+                "skills that do not route back to the tasks they were used "
+                "for. Core skills are never retired. Read-only — nothing is "
+                "modified."
             ),
         }
 
@@ -573,53 +571,137 @@ class SkillDispatcher:
                     break
         return themes
 
-    def _audit_evolution_actions(self, report: dict) -> list[dict]:
-        actions: list[dict] = []
+    @staticmethod
+    def _theme_slug(theme: str) -> str:
+        """Convert a theme label to a skill-name slug."""
+        return "skill-" + re.sub(r"[^a-z0-9]+", "-", theme.lower()).strip("-") + "-coverage"
+
+    def _evolution_suggestions(self, skills: list, stats: dict[str, dict],
+                               retired: set[str]) -> dict:
+        """Unified, evidence-driven evolution suggestions — single source of truth.
+
+        Both ``suggest()`` and ``routing_audit(suggest=True)`` derive from this,
+        so they never disagree. Produces three candidate classes:
+
+        - retire_candidates: low-confidence skills tried and never completed
+          (core skills excluded).
+        - capture_candidates: thin mechanism themes (< 5 catalog skills) with a
+          suggested skill name.
+        - refine_candidates: skills used for a ledger task that do not route
+          back to it (description lacks the task's keywords).
+
+        Read-only: produces suggestions only; never modifies anything.
+        """
+        # --- retire candidates ---
+        retire_candidates = []
+        for sk in skills:
+            if sk.name in CORE_SKILLS or sk.name in retired:
+                continue
+            row = stats.get(sk.name)
+            if not row or row["selected"] == 0:
+                continue
+            conf = self.confidence(sk.name, stats)
+            if conf < 0.45 and row["completed"] == 0 and row["selected"] >= 1:
+                retire_candidates.append({
+                    "skill": sk.name, "bundle": sk.bundle,
+                    "confidence": conf, "selected": row["selected"],
+                    "detail": (
+                        f"'{sk.name}' was selected {row['selected']}x with no "
+                        f"completed outcome (conf {conf:.2f}) — candidate to retire."
+                    ),
+                })
+        retire_candidates.sort(key=lambda c: c["confidence"])
+
+        # --- capture candidates (thin themes) ---
         theme_sizes: dict[str, int] = {}
-        for sk in self.scan_skills():
+        for sk in skills:
             for t in self._skill_themes(sk):
                 theme_sizes[t] = theme_sizes.get(t, 0) + 1
-        for r in report.get("results", []):
-            if not r.get("hit"):
-                if r.get("used_skills"):
-                    for used_name in r["used_skills"]:
-                        sk = next((s for s in self.scan_skills() if s.name == used_name), None)
-                        if sk is None:
-                            continue
-                        desc_tokens = _tokens(sk.name + " " + (sk.description or ""))
-                        task_tokens = _tokens(r["task"])
-                        missing = sorted(task_tokens - desc_tokens)[:6]
-                        if missing:
-                            actions.append({
-                                "type": "refine_description",
-                                "skill": used_name,
-                                "task": r["task"],
-                                "detail": (
-                                    f"'{used_name}' was used for this task but does not "
-                                    f"route back to it. Consider adding keywords to its "
-                                    f"description, e.g.: {', '.join(missing)}"
-                                ),
-                            })
-                elif r.get("expected_theme") and r["expected_theme"] != "(real usage)":
-                    actions.append({
-                        "type": "theme_route_gap",
-                        "theme": r["expected_theme"],
-                        "task": r["task"],
+        capture_candidates = []
+        for theme in sorted(theme_sizes):
+            size = theme_sizes[theme]
+            if size < 5:
+                capture_candidates.append({
+                    "theme": theme, "skill_count": size,
+                    "suggested_skill": self._theme_slug(theme),
+                    "detail": (
+                        f"Theme '{theme}' has only {size} catalog skill(s) — "
+                        f"capture '{self._theme_slug(theme)}' to grow coverage "
+                        "for this mechanism theme."
+                    ),
+                })
+
+        # --- refine candidates (used but does not route back) ---
+        refine_candidates = []
+        seen_refine: set[str] = set()
+        for entry in self.ledger_entries():
+            task = entry.get("task")
+            used = entry.get("skills") or []
+            if not task or not used:
+                continue
+            matches = self.route(task, top_k=12)
+            routed = {sk.name for sk, _ in matches.matches}
+            for name in used:
+                if name in routed or name in seen_refine:
+                    continue
+                sk = next((s for s in skills if s.name == name), None)
+                if sk is None:
+                    continue
+                seen_refine.add(name)
+                desc_tokens = _tokens(sk.name + " " + (sk.description or ""))
+                task_tokens = _tokens(task)
+                missing = sorted(task_tokens - desc_tokens)[:6]
+                if missing:
+                    refine_candidates.append({
+                        "skill": name, "task": task,
+                        "missing_keywords": missing,
                         "detail": (
-                            f"Routing did not surface a skill from theme "
-                            f"'{r['expected_theme']}' for this probe. Refine "
-                            "descriptions, add recall, or retire misleading skills."
+                            f"'{name}' was used for this task but does not route "
+                            f"back to it. Add keywords to its description, e.g.: "
+                            f"{', '.join(missing)}"
                         ),
                     })
-        for theme, size in sorted(theme_sizes.items()):
-            if size < 5:
+        return {
+            "retire_candidates": retire_candidates,
+            "capture_candidates": capture_candidates,
+            "refine_candidates": refine_candidates,
+        }
+
+    def _audit_evolution_actions(self, report: dict) -> list[dict]:
+        """Derive advisory evolution suggestions from an audit report.
+
+        Unified with ``suggest()`` via ``_evolution_suggestions`` (the single
+        source of truth for retire/capture/refine candidates). Additionally
+        adds ``theme_route_gap`` for probe themes the router missed — that
+        signal is specific to the audit's probe results.
+
+        Read-only: produces suggestions only; never modifies anything.
+        """
+        retired = set(self._retired_skills())
+        stats = self.ledger_stats()
+        skills = self.scan_skills()
+        unified = self._evolution_suggestions(skills, stats, retired)
+
+        actions: list[dict] = []
+        for c in unified["retire_candidates"]:
+            actions.append({"type": "retire", **c})
+        for c in unified["capture_candidates"]:
+            actions.append({"type": "thin_theme", **c})
+        for c in unified["refine_candidates"]:
+            actions.append({"type": "refine_description", **c})
+
+        # theme_route_gap: probe themes the router did not surface
+        for r in report.get("results", []):
+            if not r.get("hit") and r.get("expected_theme") \
+                    and r["expected_theme"] != "(real usage)":
                 actions.append({
-                    "type": "thin_theme",
-                    "theme": theme,
-                    "skill_count": size,
+                    "type": "theme_route_gap",
+                    "theme": r["expected_theme"],
+                    "task": r["task"],
                     "detail": (
-                        f"Theme '{theme}' has only {size} catalog skill(s) — a "
-                        "capture candidate to grow coverage for this mechanism theme."
+                        f"Routing did not surface a skill from theme "
+                        f"'{r['expected_theme']}' for this probe. Refine "
+                        "descriptions, add recall, or retire misleading skills."
                     ),
                 })
         return actions
