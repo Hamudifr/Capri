@@ -122,9 +122,19 @@ class AdaptationAuthorizationTests(unittest.TestCase):
                 self.store, self.artifact, authorization, partition="test",
             )
 
+    def test_model_artifact_hash_changes_when_local_weights_change(self):
+        from capri_core.adaptation import hash_local_model_directory
+
+        before = hash_local_model_directory(self.model_path)
+        (self.model_path / "weights.bin").write_bytes(b"changed model bytes")
+        after = hash_local_model_directory(self.model_path)
+        self.assertNotEqual(before, after)
+        with self.assertRaises(LearningDataError):
+            self._authorize()
+
     def test_license_denial_fails_closed(self):
         with self.assertRaises(LearningDataError):
-            self._authorize(license_verifier=lambda model_id, license_id: False)
+            self._authorize(license_verifier=lambda model_id, license_id, model_path, model_sha256: False)
 
     def test_host_authorization_denial_fails_closed(self):
         with self.assertRaises(LearningDataError):
@@ -155,6 +165,7 @@ class AdaptationAuthorizationTests(unittest.TestCase):
         forged = type(authorization)(
             export_id=authorization.export_id,
             artifact_sha256=authorization.artifact_sha256,
+            model_artifact_sha256=authorization.model_artifact_sha256,
             review_digest=authorization.review_digest,
             model_id=authorization.model_id,
             license_id=authorization.license_id,
