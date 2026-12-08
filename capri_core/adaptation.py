@@ -223,6 +223,25 @@ def _check_authorization(
         raise LearningDataError("training authorization is stale or semantic review is no longer approved")
 
 
+def check_training_export_active(
+    store: LearningStore,
+    authorization: TrainingAuthorization,
+) -> None:
+    """Cheap per-step revocation check against the authoritative SQLite registry."""
+    if (
+        type(authorization) is not TrainingAuthorization
+        or authorization._seal is not _AUTHORIZATION_SEAL
+    ):
+        raise LearningDataError("a live TrainingAuthorization issued by this process is required")
+    record = store.get_export_status(authorization.export_id)
+    if (
+        record is None
+        or record.get("status") != "active"
+        or record.get("bundle_sha256") != authorization.artifact_sha256
+    ):
+        raise LearningDataError("consent or export state changed; training must stop")
+
+
 def check_training_authorization(
     store: LearningStore,
     artifact_path: str | Path,
