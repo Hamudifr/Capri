@@ -22,7 +22,6 @@ MAX_CAPABILITY_CHARS = 64
 MAX_PROMPT_CHARS = 16_000
 MAX_COMPLETION_CHARS = 64_000
 MAX_SOURCE_FILES = 10_000
-_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _REVISION_RE = re.compile(r"^[0-9a-f]{40,64}$")
 _SECRET_PATTERNS = (
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
@@ -63,6 +62,8 @@ def _bounded_text(value: object, limit: int, label: str) -> str:
 
 def _safe_source_path(value: object) -> str:
     path = _bounded_text(value, 512, "source path")
+    if not re.fullmatch(r"[A-Za-z0-9._/-]+", path):
+        raise RepositoryCorpusError("source path contains unsupported characters")
     if (
         path.startswith("/")
         or "\\" in path
@@ -120,7 +121,11 @@ def build_repository_corpus(
             raise RepositoryCorpusError("duplicate normalized source path")
         if not isinstance(raw_content, bytes):
             raise RepositoryCorpusError("source snapshots must be supplied as exact bytes")
-        if _contains_secret_material(raw_content.decode("utf-8", errors="replace")):
+        try:
+            decoded_content = raw_content.decode("utf-8", errors="strict")
+        except UnicodeDecodeError as exc:
+            raise RepositoryCorpusError("source snapshots must be valid UTF-8 text") from exc
+        if _contains_secret_material(decoded_content):
             raise RepositoryCorpusError("source snapshot contains material matching a secret pattern")
         source_hashes[path] = hashlib.sha256(raw_content).hexdigest()
 
@@ -138,6 +143,12 @@ def build_repository_corpus(
         example_id = _bounded_text(raw["example_id"], MAX_EXAMPLE_ID_CHARS, "example_id")
         task_id = _bounded_text(raw["task_id"], MAX_TASK_ID_CHARS, "task_id")
         capability = _bounded_text(raw["capability"], MAX_CAPABILITY_CHARS, "capability")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", example_id):
+            raise RepositoryCorpusError("example_id contains unsupported characters")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", task_id):
+            raise RepositoryCorpusError("task_id contains unsupported characters")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", capability):
+            raise RepositoryCorpusError("capability contains unsupported characters")
         prompt = _bounded_text(raw["prompt"], MAX_PROMPT_CHARS, "prompt")
         completion = _bounded_text(raw["completion"], MAX_COMPLETION_CHARS, "completion")
         if example_id in seen_ids:
