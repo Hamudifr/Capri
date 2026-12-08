@@ -118,6 +118,7 @@ class RepositoryCorpusAdaptationTests(unittest.TestCase):
             with self.assertRaises(RepositoryCorpusAuthorizationError):
                 load_authorized_repository_partition(
                     self.artifact, authorization, partition="test",
+                    authorization_checker=lambda ref, request: True,
                 )
 
     def test_default_minimums_reject_small_corpus_before_callbacks(self):
