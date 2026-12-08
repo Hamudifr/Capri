@@ -172,6 +172,7 @@ def run_local_lora_sft(
     if device not in ("auto", "cpu", "cuda"):
         raise LearningDataError("device must be auto, cpu, or cuda")
 
+    check_training_authorization(store, artifact_path, authorization)
     base_path = Path(model_path)
     target_path = Path(output_dir)
     if base_path.is_symlink() or not base_path.is_dir():
