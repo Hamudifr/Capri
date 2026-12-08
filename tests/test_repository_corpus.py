@@ -7,6 +7,7 @@ from capri_core.repository_corpus import (
     RepositoryCorpusError,
     build_repository_corpus,
     split_for_repository_task,
+    validate_repository_corpus_artifact,
 )
 
 REVISION = "a" * 40
@@ -41,6 +42,11 @@ class RepositoryCorpusTests(unittest.TestCase):
         self.assertEqual(manifest["examples_sha256"], artifact.examples_sha256)
         self.assertEqual(manifest["training_status"], "candidate_unreviewed_not_authorized")
         self.assertEqual(artifact.example_count, 1)
+        verified = validate_repository_corpus_artifact(artifact)
+        self.assertEqual(verified["examples_sha256"], artifact.examples_sha256)
+        self.assertEqual(verified["training_status"], "candidate_unreviewed_not_authorized")
+        with self.assertRaises(TypeError):
+            artifact.split_counts["train"] = 999
 
     def test_output_is_deterministic_independent_of_input_order(self):
         first = build_repository_corpus(
@@ -61,6 +67,37 @@ class RepositoryCorpusTests(unittest.TestCase):
         second = split_for_repository_task("shared-task")
         self.assertEqual(first, second)
         self.assertIn(first, {"train", "validation", "test"})
+
+
+    def test_artifact_revalidation_detects_jsonl_tampering(self):
+        from dataclasses import replace
+
+        artifact = build_repository_corpus(
+            [example()],
+            {"capri_core/tools.py": SOURCE},
+            source_revision=REVISION,
+        )
+        tampered = replace(artifact, examples_jsonl=artifact.examples_jsonl.replace("trusted host", "untrusted host"))
+        with self.assertRaisesRegex(RepositoryCorpusError, "digest mismatch"):
+            validate_repository_corpus_artifact(tampered)
+
+    def test_artifact_revalidation_detects_manifest_tampering(self):
+        from dataclasses import replace
+
+        artifact = build_repository_corpus(
+            [example()],
+            {"capri_core/tools.py": SOURCE},
+            source_revision=REVISION,
+        )
+        tampered = replace(artifact, manifest_json=artifact.manifest_json.replace("candidate_unreviewed_not_authorized", "approved"))
+        with self.assertRaisesRegex(RepositoryCorpusError, "digest mismatch"):
+            validate_repository_corpus_artifact(tampered)
+
+    def test_split_helper_rejects_invalid_task_identifiers(self):
+        for task_id in ("", "bad task", "../path", "x" * 129, None):
+            with self.subTest(task_id=task_id):
+                with self.assertRaises(RepositoryCorpusError):
+                    split_for_repository_task(task_id)
 
     def test_rejects_non_commit_revision(self):
         with self.assertRaises(RepositoryCorpusError):
