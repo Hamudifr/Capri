@@ -178,9 +178,15 @@ def run_local_lora_sft(
         raise LearningDataError("local model bytes do not match the authorized model artifact")
     if target_path.exists() or target_path.is_symlink():
         raise LearningDataError("output_dir must not already exist")
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-    if target_path.parent.is_symlink():
-        raise LearningDataError("output parent must not be a symlink")
+    parent_path = target_path.parent
+    if parent_path.exists() and (
+        parent_path.is_symlink()
+        or os.path.realpath(parent_path) != os.path.abspath(parent_path)
+    ):
+        raise LearningDataError("output parent must not contain symlink ancestors")
+    parent_path.mkdir(parents=True, exist_ok=True)
+    if parent_path.is_symlink() or os.path.realpath(parent_path) != os.path.abspath(parent_path):
+        raise LearningDataError("output parent must not contain symlink ancestors")
     if target_path.resolve().is_relative_to(base_path.resolve()):
         raise LearningDataError("adapter output must not be inside the base model directory")
 
