@@ -20,6 +20,7 @@ from typing import Any
 from .adaptation import (
     TrainingAuthorization,
     check_training_authorization,
+    check_training_export_active,
     hash_local_model_directory,
     load_authorized_partition,
 )
@@ -302,6 +303,7 @@ def run_local_lora_sft(
             total_train_loss = 0.0
             batch_count = len(train_loader)
             for batch_index, batch in enumerate(train_loader):
+                check_training_export_active(store, authorization)
                 moved = {key: value.to(selected_device) for key, value in batch.items()}
                 loss = model(**moved).loss
                 numeric_loss = float(loss.detach().cpu())
