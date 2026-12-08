@@ -2,7 +2,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from capri_core.adaptation import authorize_training, hash_local_model_directory, load_authorized_partition
+from capri_core.adaptation import (
+    authorize_training,
+    check_training_export_active,
+    hash_local_model_directory,
+    load_authorized_partition,
+)
 from capri_core.lora_training import run_local_lora_sft
 from capri_core.learning import (
     LearningConsent,
@@ -155,6 +160,15 @@ class AdaptationAuthorizationTests(unittest.TestCase):
             load_authorized_partition(
                 self.store, self.artifact, authorization, partition="train",
             )
+
+    def test_fast_registry_check_stops_after_consent_revocation(self):
+        authorization = self._authorize()
+        check_training_export_active(self.store, authorization)
+        self.store.revoke_consent(
+            "consent-adaptation", "2026-12-08T09:00:00+00:00",
+        )
+        with self.assertRaises(LearningDataError):
+            check_training_export_active(self.store, authorization)
 
     def test_revocation_during_host_authorization_prevents_capability_issuance(self):
         def revoke_during_authorization(request):
