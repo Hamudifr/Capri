@@ -221,6 +221,15 @@ def _check_authorization(
         raise LearningDataError("training authorization is stale or semantic review is no longer approved")
 
 
+def check_training_authorization(
+    store: LearningStore,
+    artifact_path: str | Path,
+    authorization: TrainingAuthorization,
+) -> None:
+    """Revalidate export and reviewer state; raises if authorization is stale."""
+    _check_authorization(store, artifact_path, authorization)
+
+
 def load_authorized_partition(
     store: LearningStore,
     artifact_path: str | Path,
