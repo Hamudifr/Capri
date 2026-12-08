@@ -40,7 +40,7 @@ check: compile lint test doctor ## Compile + lint + tests + doctor (pre-push gat
 # Always-on skills mechanism (S566): routing + evolution + audit
 # ---------------------------------------------------------------------------
 
-.PHONY: skills-index skills-bootstrap skills-route skills-audit skills-audit-history skills-audit-suggest skills-suggest skills-dedup skills-evolve
+.PHONY: skills-index skills-bootstrap skills-route skills-audit skills-audit-history skills-audit-suggest skills-suggest skills-dedup skills-evolve skills-plan skills-apply
 
 skills-index: ## Build the skill routing index
 	$(PY) skill_dispatcher.py index || python3 skill_dispatcher.py index
@@ -68,3 +68,9 @@ skills-dedup: ## Read-only redundancy detection (merge candidates)
 
 skills-evolve: ## Evolution report: skill system health
 	$(PY) skill_dispatcher.py evolve || python3 skill_dispatcher.py evolve
+
+skills-plan: ## Read-only evolution plan (reviewable capture/retire/refine proposals)
+	$(PY) skill_dispatcher.py plan || python3 skill_dispatcher.py plan
+
+skills-apply: ## Execute the evolution plan (opt-in: make skills-apply CATEGORIES="refine")
+	$(PY) skill_dispatcher.py apply $(addprefix --,$(CATEGORIES)) || python3 skill_dispatcher.py apply $(addprefix --,$(CATEGORIES))

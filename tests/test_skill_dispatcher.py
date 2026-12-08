@@ -264,6 +264,51 @@ class DispatcherTest(unittest.TestCase):
         self.assertEqual(report["hits"], report["probe_count"])
         self.assertEqual(report["precision"], 1.0)
 
+    def test_plan_is_read_only(self):
+        """evolution_plan() produces proposals without modifying the catalog."""
+        before = skill_dispatcher.scan_skills(self._skills_dir())
+        plan = skill_dispatcher.evolution_plan()
+        after = skill_dispatcher.scan_skills(self._skills_dir())
+        self.assertEqual(len(before), len(after))
+        self.assertIn("capture_plans", plan)
+        self.assertIn("retire_plans", plan)
+        self.assertIn("refine_plans", plan)
+
+    def test_apply_refine_updates_description(self):
+        """apply(refine=True) updates a skill's description with meaningful keywords."""
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = self._skills_dir()
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            # alpha is used for a task it does not route back to (no overlap)
+            skill_dispatcher.main(["record", "implement a neural network trainer",
+                                   "--outcome", "completed", "--skills", "alpha"])
+            plan = skill_dispatcher.evolution_plan()
+            self.assertGreater(len(plan["refine_plans"]), 0)
+            executed = skill_dispatcher.apply_plan(refine=True)
+            self.assertIn("alpha", executed["refined"])
+            # description now contains the meaningful appended keywords
+            alpha = next(s for s in skill_dispatcher.scan_skills(self._skills_dir())
+                         if s.name == "alpha")
+            self.assertIn("neural", alpha.description)
+            self.assertIn("implement", alpha.description)
+            # the plan's missing keywords exclude stopwords
+            self.assertTrue(all(w not in skill_dispatcher._STOPWORDS
+                               for p in plan["refine_plans"]
+                               for w in p["missing_keywords"]))
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
+    def test_apply_no_flags_is_noop(self):
+        """apply() with no category flags executes nothing."""
+        executed = skill_dispatcher.apply_plan()
+        self.assertEqual(executed["captured"], [])
+        self.assertEqual(executed["retired"], [])
+        self.assertEqual(executed["refined"], [])
+        self.assertTrue(executed["skipped"])
+
 
 if __name__ == "__main__":
     unittest.main()

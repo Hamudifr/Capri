@@ -92,6 +92,14 @@ three modes — `--history` replays real ledger tasks as ground truth, `--sugges
 derives advisory evolution actions (refine_description, theme_route_gap,
 thin_theme), default probe mode checks 12 taxonomy themes.
 
+**Executable evolution loop:** `plan` builds a concrete, reviewable evolution
+plan (capture/retire/refine proposals derived from the unified suggestion
+engine — read-only). `apply --capture|--retire|--refine` executes selected
+categories: capture writes a real routable SKILL.md, retire excludes from
+routing (keeps the file), refine updates a description with meaningful
+keywords (stopword-filtered, so routing precision is not polluted). This closes
+the loop from suggestion to execution.
+
 **Session protocol:** at session start run `capri skills bootstrap` (or
 `python3 skill_dispatcher.py bootstrap`). For every task: route against the
 full catalog, load ALL relevant skills, use them together, then record the

@@ -389,6 +389,13 @@ def _add_dispatcher_actions(skill_commands):
     sp = skill_commands.add_parser("retired", help="list currently-retired skills")
     sp = skill_commands.add_parser("suggest", help="ledger-driven evolution suggestions (capture/retire)")
     sp.add_argument("--json", action="store_true")
+    sp = skill_commands.add_parser("plan", help="read-only evolution plan: reviewable capture/retire/refine proposals")
+    sp.add_argument("--json", action="store_true")
+    sp = skill_commands.add_parser("apply", help="execute the evolution plan (opt-in categories)")
+    sp.add_argument("--capture", action="store_true")
+    sp.add_argument("--retire", action="store_true")
+    sp.add_argument("--refine", action="store_true")
+    sp.add_argument("--json", action="store_true")
     sp = skill_commands.add_parser("dedup", help="read-only redundancy detection (merge candidates)")
     sp.add_argument("--threshold", type=float, default=0.6)
     sp.add_argument("--json", action="store_true")
@@ -407,6 +414,7 @@ _DISPATCHER_ACTIONS = {
     "evolve": "evolve", "capture": "capture", "retire": "retire",
     "revive": "revive", "retired": "retired", "suggest": "suggest",
     "dedup": "dedup", "audit": "audit",
+    "plan": "plan", "apply": "apply",
 }
 
 

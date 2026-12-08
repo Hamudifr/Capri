@@ -79,6 +79,29 @@ def _tokens(text: str) -> set[str]:
     return set(re.findall(r"[a-zA-Z0-9]+", text.lower()))
 
 
+# Common English stopwords — appending these to a description pollutes routing
+# (a skill would match any task containing the word). Refine appends only
+# meaningful keywords.
+_STOPWORDS: frozenset[str] = frozenset({
+    "a", "an", "and", "or", "the", "to", "of", "in", "on", "for", "with",
+    "at", "by", "from", "is", "are", "was", "were", "be", "been", "being",
+    "it", "its", "this", "that", "these", "those", "as", "if", "then",
+    "than", "so", "such", "into", "over", "under", "about", "up", "out",
+    "do", "does", "did", "not", "no", "yes", "but", "also", "can", "will",
+    "would", "should", "could", "may", "might", "must", "shall", "i", "you",
+    "he", "she", "we", "they", "them", "his", "her", "their", "our", "your",
+    "my", "me", "us", "him", "what", "which", "who", "when", "where", "how",
+    "why", "all", "any", "some", "each", "every", "both", "few", "more",
+    "most", "other", "only", "own", "same", "too", "very", "just", "here",
+    "there", "use", "using", "used", "new", "get", "set", "run", "make",
+})
+
+
+def _meaningful_keywords(tokens: set[str]) -> list[str]:
+    """Return tokens minus stopwords, sorted — the meaningful routing keywords."""
+    return sorted(tokens - _STOPWORDS)
+
+
 @dataclass
 class Skill:
     name: str
@@ -650,7 +673,7 @@ class SkillDispatcher:
                 seen_refine.add(name)
                 desc_tokens = _tokens(sk.name + " " + (sk.description or ""))
                 task_tokens = _tokens(task)
-                missing = sorted(task_tokens - desc_tokens)[:6]
+                missing = _meaningful_keywords(task_tokens - desc_tokens)[:6]
                 if missing:
                     refine_candidates.append({
                         "skill": name, "task": task,
@@ -666,6 +689,149 @@ class SkillDispatcher:
             "capture_candidates": capture_candidates,
             "refine_candidates": refine_candidates,
         }
+
+    @staticmethod
+    def _theme_body(theme: str, keywords: list[str]) -> str:
+        """Generate a theme-aware SKILL.md scaffold body for a thin-theme capture."""
+        kw_list = ", ".join(keywords) if keywords else "the relevant mechanism"
+        return (
+            f"# {theme}\n\n"
+            f"Use for tasks involving {kw_list}. This skill was captured to grow\n"
+            f"catalog coverage for the '{theme}' mechanism theme, which had thin\n"
+            f"skill coverage.\n\n"
+            "## Workflow\n\n"
+            "1. Confirm the task falls in this theme's domain (keywords above).\n"
+            "2. Route against the full catalog; load this skill alongside any other\n"
+            "   relevant skills and use them together.\n"
+            "3. Apply the mechanism: follow the workflow and respect the principles.\n"
+            "4. Record the outcome to the ledger so routing learns from experience.\n"
+            "5. If a pattern emerges beyond this scaffold, refine the body from use.\n\n"
+            "## Principles\n\n"
+            "- Ground decisions in real task-outcome evidence, not impression.\n"
+            "- Use all relevant skills together — relevance is multiplicative.\n"
+            "- Preserve boundaries: this skill yields to user intent and safety.\n"
+            "- Evolve from use: refine the body when evidence shows it over- or\n"
+            "  under-applies."
+        )
+
+    def evolution_plan(self) -> dict:
+        """Build a concrete, reviewable evolution plan from the unified suggestions.
+
+        Read-only: produces a plan only; never modifies the catalog or ledger.
+        """
+        skills = self.scan_skills()
+        stats = self.ledger_stats()
+        retired = set(self._retired_skills())
+        unified = self._evolution_suggestions(skills, stats, retired)
+        by_name = {sk.name: sk for sk in skills}
+
+        capture_plans = []
+        for c in unified["capture_candidates"]:
+            theme = c["theme"]
+            keywords = self._THEME_KEYWORDS.get(theme, [])
+            name = c["suggested_skill"]
+            description = (
+                f"Use for {theme} tasks — covering {', '.join(keywords)}. "
+                f"Captured to grow catalog coverage for the '{theme}' mechanism "
+                f"theme (was thin at {c['skill_count']} skill(s))."
+            )
+            capture_plans.append({
+                "skill": name, "theme": theme,
+                "description": description,
+                "body": self._theme_body(theme, keywords),
+            })
+
+        refine_plans = []
+        for c in unified["refine_candidates"]:
+            sk = by_name.get(c["skill"])
+            old_desc = sk.description if sk else ""
+            new_desc = (old_desc + " " + " ".join(c["missing_keywords"])).strip()
+            refine_plans.append({
+                "skill": c["skill"],
+                "old_description": old_desc,
+                "new_description": new_desc,
+                "missing_keywords": c["missing_keywords"],
+            })
+
+        retire_plans = []
+        for c in unified["retire_candidates"]:
+            retire_plans.append({
+                "skill": c["skill"],
+                "reason": f"low confidence {c['confidence']:.2f}, no completed outcome",
+            })
+
+        return {
+            "capture_plans": capture_plans,
+            "retire_plans": retire_plans,
+            "refine_plans": refine_plans,
+            "summary": {
+                "capture": len(capture_plans),
+                "retire": len(retire_plans),
+                "refine": len(refine_plans),
+            },
+            "action": (
+                "Read-only evolution plan derived from the unified suggestion "
+                "engine. Review it, then call apply_plan(capture/retire/refine=True) "
+                "to execute selected categories."
+            ),
+        }
+
+    def _rewrite_description(self, sk_path: str, new_description: str) -> None:
+        """Rewrite a SKILL.md's description in-place (preserving the body)."""
+        with open(sk_path, "r", encoding="utf-8") as fh:
+            text = fh.read()
+        fm, body = _split_frontmatter(text)
+        meta = _parse_frontmatter(fm)
+        meta["description"] = new_description
+        tools_line = ""
+        if meta.get("tools"):
+            tools_line = "tools: [" + ", ".join(meta["tools"]) + "]\n"
+        new_fm = (
+            f"---\nname: {meta.get('name', '')}\ndescription: {new_description}\n"
+            f"{tools_line}---\n\n{body.strip()}\n"
+        )
+        with open(sk_path, "w", encoding="utf-8") as fh:
+            fh.write(new_fm)
+
+    def apply_plan(self, *, capture: bool = False, retire: bool = False,
+                   refine: bool = False) -> dict:
+        """Execute selected categories of the evolution plan.
+
+        Explicit, evidence-driven mutation. Each category is opt-in via flag:
+        - capture: writes the planned SKILL.md (capture-prior provenance recorded).
+        - retire: excludes the planned skill from routing (file kept on disk).
+        - refine: updates the planned skill's description (rewrites frontmatter).
+
+        Returns a summary of what was executed. Read-only unless a flag is set.
+        """
+        report = self.evolution_plan()
+        executed: dict = {"captured": [], "retired": [], "refined": [], "skipped": []}
+
+        if capture:
+            for p in report["capture_plans"]:
+                cap = self.capture_skill(
+                    p["skill"], p["description"], p["body"],
+                    source_task=f"evolve: thin theme {p['theme']}",
+                )
+                executed["captured"].append(cap["name"])
+
+        if retire:
+            for p in report["retire_plans"]:
+                self.retire(p["skill"], p["reason"])
+                executed["retired"].append(p["skill"])
+
+        if refine:
+            for p in report["refine_plans"]:
+                sk = next((s for s in self.scan_skills() if s.name == p["skill"]), None)
+                if sk is None:
+                    executed["skipped"].append(p["skill"])
+                    continue
+                self._rewrite_description(sk.path, p["new_description"])
+                executed["refined"].append(p["skill"])
+
+        if not (capture or retire or refine):
+            executed["skipped"].append("(no category selected — nothing executed)")
+        return executed
 
     def _audit_evolution_actions(self, report: dict) -> list[dict]:
         """Derive advisory evolution suggestions from an audit report.

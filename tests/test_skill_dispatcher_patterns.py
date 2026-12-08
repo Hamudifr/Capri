@@ -10,7 +10,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from capri_runtime.skill_dispatcher_patterns import SkillDispatcher, Skill, _tokens  # noqa: E402
+from capri_runtime.skill_dispatcher_patterns import SkillDispatcher, Skill, _tokens, _STOPWORDS  # noqa: E402
 
 
 class RuntimeDispatcherTest(unittest.TestCase):
@@ -166,6 +166,36 @@ class RuntimeDispatcherTest(unittest.TestCase):
         body = self.dispatcher.load("alpha")
         self.assertIn("Body of alpha", body)
         self.assertIsNone(self.dispatcher.load("nonexistent"))
+
+    def test_evolution_plan_read_only(self):
+        before = self.dispatcher.scan_skills()
+        plan = self.dispatcher.evolution_plan()
+        after = self.dispatcher.scan_skills()
+        self.assertEqual(len(before), len(after))
+        self.assertIn("capture_plans", plan)
+        self.assertIn("retire_plans", plan)
+        self.assertIn("refine_plans", plan)
+
+    def test_apply_plan_refine(self):
+        self.dispatcher.record("implement a neural network trainer",
+                               ["alpha"], outcome="completed")
+        plan = self.dispatcher.evolution_plan()
+        self.assertGreater(len(plan["refine_plans"]), 0)
+        executed = self.dispatcher.apply_plan(refine=True)
+        self.assertIn("alpha", executed["refined"])
+        alpha = next(s for s in self.dispatcher.scan_skills() if s.name == "alpha")
+        self.assertIn("neural", alpha.description)
+        self.assertIn("implement", alpha.description)
+        self.assertTrue(all(w not in _STOPWORDS
+                           for p in plan["refine_plans"]
+                           for w in p["missing_keywords"]))
+
+    def test_apply_plan_no_flags_noop(self):
+        executed = self.dispatcher.apply_plan()
+        self.assertEqual(executed["captured"], [])
+        self.assertEqual(executed["retired"], [])
+        self.assertEqual(executed["refined"], [])
+        self.assertTrue(executed["skipped"])
 
 
 if __name__ == "__main__":

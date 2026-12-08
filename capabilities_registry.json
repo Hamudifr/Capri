@@ -143,6 +143,16 @@
       "ts": "2026-11-26T00:00:00+00:00",
       "event": "mechanism_rebuilt",
       "detail": "Rebuilt the always-on skills mechanism from design: standalone CLI + runtime contract + official CLI + tests + Makefile + registry + taxonomy. Closed-loop evolution verified: audit surfaced thin themes, captured 5 real skills, routing audit reached 12/12 probes and 8/8 history."
+    },
+    {
+      "ts": "2026-11-26T00:00:00+00:00",
+      "event": "suggestions_unified",
+      "detail": "Unified the evolution suggestion engine into a single source of truth (_evolution_suggestions) shared by suggest() and routing_audit(suggest=True). Added stopword-filtered refine so descriptions are enriched with meaningful keywords only. Added regression tests locking the audit at 100%. 31 tests."
+    },
+    {
+      "ts": "2026-11-26T00:00:00+00:00",
+      "event": "evolution_executable",
+      "detail": "Made the evolution loop executable, not suggestion-only: added plan (read-only, reviewable capture/retire/refine proposals with generated scaffolds) and apply (executes selected categories under explicit --capture/--retire/--refine flags). Capture writes a real routable SKILL.md; refine rewrites descriptions; retire excludes from routing. All three entry points at parity. 37 tests, audit locked at 100%."
     }
   ]
 }

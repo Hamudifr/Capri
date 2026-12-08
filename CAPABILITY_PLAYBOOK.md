@@ -43,7 +43,9 @@ Grounded in real GitHub (ECC, Superpowers, Ponytail, Graphify) and Notion
 - `retire <name> [--reason]` — exclude from routing, keep on disk.
 - `revive <name> [--reason]` — restore to routing.
 - `retired` — list currently-retired skills (revived ones excluded).
-- `suggest` — ledger-driven capture/retire candidates (core excluded).
+- `suggest` — ledger-driven capture/retire/refine candidates (core excluded, unified with the audit).
+- `plan` — read-only, reviewable evolution plan: concrete capture/retire/refine proposals with generated scaffolds.
+- `apply --capture|--retire|--refine` — executes selected plan categories (explicit, evidence-driven).
 - `stats` — per-skill selections, confidence, helpful-feedback.
 - `gaps` — low-confidence or never-selected skills.
 - `evolve` — system health report.
@@ -64,8 +66,27 @@ Grounded in real GitHub (ECC, Superpowers, Ponytail, Graphify) and Notion
 3. **Use ALL relevant**: `capri skills load <names>` for every routed skill;
    apply together. Relevance is multiplicative, not singular.
 4. **Evaluate**: `capri skills record "<task>" --skills <names> --outcome <o>`.
-5. **Evolve**: `capri skills suggest`; capture new patterns; `capri skills
-   audit` to measure quality.
+5. **Evolve**: `capri skills plan` (review the proposals); `capri skills
+   apply --capture|--retire|--refine` to execute selected categories;
+   `capri skills audit` to measure quality.
+
+## 4.5 Executable evolution loop
+
+The loop is not suggestion-only. `plan` derives concrete proposals from the
+unified suggestion engine (read-only):
+
+- **capture** — generates a theme-aware, routable SKILL.md scaffold for each
+  thin mechanism theme.
+- **retire** — lists low-confidence skills tried and never completed.
+- **refine** — lists skills used for a task that do not route back, with the
+  meaningful keywords to append (stopword-filtered so routing precision is not
+  polluted).
+
+`apply` executes selected categories under explicit flags. Capture writes the
+SKILL.md and records `skill_created` provenance (capture-prior routing);
+refine rewrites the frontmatter description; retire appends a `skill_retired`
+ledger event. Re-run `index` then `audit` to verify the change. Regression
+tests lock the audit at 100% so execution cannot silently degrade quality.
 
 ## 5. Routing signals
 
@@ -105,8 +126,10 @@ capture candidates — that is the evolution loop closing.
 - `make skills-audit` — probe mode (expect 12/12 after capture).
 - `make skills-audit-history` — real-usage fidelity.
 - `make skills-audit-suggest` — advisory evolution actions.
+- `make skills-plan` — reviewable evolution plan.
+- `make skills-apply CATEGORIES="refine"` — execute selected plan categories.
 - `python3 -m unittest tests.test_skill_dispatcher tests.test_skill_dispatcher_patterns`
-  — full suite.
+  — full suite (37 tests).
 
 ## 10. Standing directive
 
