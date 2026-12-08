@@ -4,7 +4,7 @@ Repository-derived knowledge is a different provenance class from verified task 
 
 ## Current contract
 
-`capri_core.repository_corpus.build_repository_corpus` validates candidate records against exact source bytes fetched from a full Git commit SHA. It produces canonical JSONL and a manifest containing:
+`capri_core.repository_corpus.build_repository_corpus` validates candidate records against exact source bytes fetched from a full Git commit SHA. It produces canonical JSONL and a manifest containing. The returned artifact is immutable at the object boundary, and `validate_repository_corpus_artifact` rechecks canonical serialization, both payload hashes, source references, task splits, duplicate rules, and count metadata before review or authorization:
 
 - Full source revision and SHA-256 for each source file
 - Source path allowlist and exact source references per example
@@ -13,12 +13,13 @@ Repository-derived knowledge is a different provenance class from verified task 
 - Secret-pattern screening for source snapshots and candidate text
 - Corpus digest, manifest digest, example/task counts and split counts
 - Explicit `candidate_unreviewed_not_authorized` status
+- Combined artifact digest that binds the exact JSONL and manifest bytes
 
 Allowed sources are repository root guidance files (`README.md`, `AGENTS.md`, `CONTRIBUTING.md`) and files beneath `docs/`, `capri_core/`, and `tests/`. Secrets/config formats and paths outside this allowlist are rejected.
 
 ## What this contract does not do
 
-It does not prove that an answer is factually correct, that a source is licensed for redistribution, that a reviewer is independent, or that training is authorized. It does not write into `LearningStore`, create consent records, create review attestations, export a trainable SFT bundle, or run training. The manifest status is deliberately non-trainable.
+Artifact revalidation proves internal consistency and tamper evidence only. It does not prove that the original source bytes still exist, that an answer is factually correct or entailed by its source, that a source is licensed for redistribution, that a reviewer is independent, or that training is authorized. It does not write into `LearningStore`, create consent records, create review attestations, export a trainable SFT bundle, or run training. The manifest status is deliberately non-trainable.
 
 ## Admission sequence
 
