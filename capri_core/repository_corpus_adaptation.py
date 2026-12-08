@@ -185,10 +185,16 @@ def authorize_repository_corpus_training(
     except Exception as exc:
         raise RepositoryCorpusAuthorizationError("host training authorization failed") from exc
 
-    # Revalidate immutable inputs after external callbacks have run.
+    # Revalidate both immutable inputs after external callbacks have run.
     final = validate_repository_corpus_artifact(artifact)
     if final["artifact_sha256"] != verified["artifact_sha256"]:
         raise RepositoryCorpusAuthorizationError("repository corpus changed during authorization")
+    try:
+        final_model_hash = hash_local_model_directory(model_path)
+    except Exception as exc:
+        raise RepositoryCorpusAuthorizationError("local model artifact changed or became unreadable during authorization") from exc
+    if final_model_hash != model_hash:
+        raise RepositoryCorpusAuthorizationError("local model artifact changed during authorization")
     return RepositoryCorpusAuthorization(
         corpus_id=str(review["corpus_id"]),
         artifact_sha256=str(verified["artifact_sha256"]),

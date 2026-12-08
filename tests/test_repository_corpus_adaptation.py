@@ -178,6 +178,28 @@ class RepositoryCorpusAdaptationTests(unittest.TestCase):
                     authorization_checker=lambda ref, request: False,
                 )
 
+    def test_model_artifact_change_during_authorization_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            model_file = Path(directory, "config.json")
+            model_file.write_text("before", encoding="utf-8")
+
+            def mutate_model(request):
+                model_file.write_text("after", encoding="utf-8")
+                return "approval"
+
+            with self.assertRaisesRegex(RepositoryCorpusAuthorizationError, "changed during authorization"):
+                authorize_repository_corpus_training(
+                    self.artifact, self.reviews,
+                    reviewer_verifier=lambda review: True,
+                    model_path=directory,
+                    model_id="local-test-model",
+                    license_id="Apache-2.0",
+                    license_verifier=lambda *args: True,
+                    training_authorizer=mutate_model,
+                    min_examples_per_split=5,
+                    min_task_groups_per_split=5,
+                )
+
     def test_changed_artifact_cannot_use_existing_capability(self):
         from dataclasses import replace
         with tempfile.TemporaryDirectory() as directory:
