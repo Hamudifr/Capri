@@ -44,12 +44,12 @@ class RepositoryCorpusTests(unittest.TestCase):
 
     def test_output_is_deterministic_independent_of_input_order(self):
         first = build_repository_corpus(
-            [example("b", "task-b"), example("a", "task-a")],
+            [example("b", "task-b", prompt="Question B", completion="Answer B"), example("a", "task-a", prompt="Question A", completion="Answer A")],
             {"capri_core/tools.py": SOURCE},
             source_revision=REVISION,
         )
         second = build_repository_corpus(
-            [example("a", "task-a"), example("b", "task-b")],
+            [example("a", "task-a", prompt="Question A", completion="Answer A"), example("b", "task-b", prompt="Question B", completion="Answer B")],
             {"capri_core/tools.py": SOURCE},
             source_revision=REVISION,
         )
@@ -81,7 +81,7 @@ class RepositoryCorpusTests(unittest.TestCase):
             build_repository_corpus([example()], {"docs/other.md": SOURCE}, source_revision=REVISION)
 
     def test_rejects_secret_like_source_material(self):
-        secret = b'OPENAI_API_KEY="sk-proj-12345678901234567890"'
+        secret = b'api_key="sk-proj-12345678901234567890"'
         with self.assertRaisesRegex(RepositoryCorpusError, "secret pattern"):
             build_repository_corpus([example()], {"capri_core/tools.py": secret}, source_revision=REVISION)
 
