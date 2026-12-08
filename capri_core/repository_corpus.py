@@ -118,8 +118,13 @@ def validate_repository_corpus_artifact(
         raise RepositoryCorpusError("artifact split counts must be a mapping")
     if isinstance(artifact.example_count, bool) or not isinstance(artifact.example_count, int):
         raise RepositoryCorpusError("artifact example count must be an integer")
-    examples_bytes = artifact.examples_jsonl.encode("utf-8")
-    manifest_bytes = artifact.manifest_json.encode("utf-8")
+    try:
+        examples_bytes = artifact.examples_jsonl.encode("utf-8")
+        manifest_bytes = artifact.manifest_json.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise RepositoryCorpusError("artifact payloads contain invalid Unicode") from exc
+    if len(examples_bytes) > MAX_CORPUS_TEXT_BYTES or len(manifest_bytes) > 4 * 1024 * 1024:
+        raise RepositoryCorpusError("artifact payload exceeds the validation size limit")
     examples_digest = hashlib.sha256(examples_bytes).hexdigest()
     manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
     if examples_digest != artifact.examples_sha256 or manifest_digest != artifact.manifest_sha256:
@@ -153,7 +158,11 @@ def validate_repository_corpus_artifact(
     if manifest["training_status"] != "candidate_unreviewed_not_authorized":
         raise RepositoryCorpusError("repository corpus artifact is not in candidate state")
     source_hashes = manifest["source_hashes"]
-    if not isinstance(source_hashes, dict) or not source_hashes:
+    if (
+        not isinstance(source_hashes, dict)
+        or not source_hashes
+        or len(source_hashes) > MAX_SOURCE_FILES
+    ):
         raise RepositoryCorpusError("manifest source hashes are invalid")
     normalized_source_hashes: dict[str, str] = {}
     for raw_path, digest in source_hashes.items():
@@ -246,7 +255,16 @@ def validate_repository_corpus_artifact(
         or manifest["task_group_count"] != len(task_splits)
     ):
         raise RepositoryCorpusError("manifest task-group count does not match JSONL")
-    if manifest["split_counts"] != split_counts or dict(artifact.split_counts) != split_counts:
+    manifest_split_counts = manifest["split_counts"]
+    artifact_split_counts = dict(artifact.split_counts)
+    for counts in (manifest_split_counts, artifact_split_counts):
+        if (
+            not isinstance(counts, dict)
+            or set(counts) != {"train", "validation", "test"}
+            or any(isinstance(value, bool) or not isinstance(value, int) for value in counts.values())
+        ):
+            raise RepositoryCorpusError("split counts must contain integer values for all partitions")
+    if manifest_split_counts != split_counts or artifact_split_counts != split_counts:
         raise RepositoryCorpusError("manifest split counts do not match JSONL")
     artifact_digest = hashlib.sha256(examples_bytes + b"\0" + manifest_bytes).hexdigest()
     return {
