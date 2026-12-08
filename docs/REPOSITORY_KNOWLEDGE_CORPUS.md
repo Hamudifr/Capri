@@ -32,3 +32,16 @@ Artifact revalidation proves internal consistency and tamper evidence only. It d
 7. Only then add a repository-corpus adapter loader/trainer path and compare against an untouched baseline.
 
 The 40-example Notion seed is a review starter, not a training-ready dataset. No synthetic review, consent, or authorization evidence may be created to satisfy these gates.
+
+
+## Review and authorization implementation
+
+`capri_core.repository_corpus_adaptation` adds a separate gate for repository-derived examples:
+
+1. `validate_repository_corpus_reviews` revalidates the artifact, derives a stable corpus ID from the combined JSONL/manifest digest, and delegates to the shared eight-dimension review rubric. Review records must bind to that corpus ID and exact artifact digest. At least two distinct reviewer identities must approve. The host-supplied reviewer verifier must authenticate attestations and enforce reviewer eligibility, independence, and conflict-of-interest policy. A reviewer ID string is not authentication.
+2. `authorize_repository_corpus_training` checks all three partitions against configurable minimum example and independent task-group counts (defaults: 20 examples and 5 task groups per split), verifies the local model directory hash and model license, then calls the trusted host authorization callback. The host must persist the approval and enforce explicit operator approval, compute budget, privacy/usage-rights policy, and frozen-holdout restrictions.
+3. `load_authorized_repository_partition` only accepts `train` or `validation`. It revalidates the exact corpus digest and calls a host authorization checker before and after reading rows so persisted approval/review revocation can stop access. `test` is not a supported partition value.
+
+The module is an authorization and partition-access layer, not a complete repository-corpus trainer. It does not persist reviewer attestations itself; the trusted host callbacks own identity verification, durable audit storage, and revocation. It does not yet connect repository-corpus rows to the existing LoRA trainer, whose current authorization contract is based on `LearningStore` exports. No pretrained model was downloaded and no repository-derived training has occurred.
+
+The 40-example seed remains below the default minimums under the current 80/10/10 split (projected 25/7/8), so it cannot pass the default authorization gate.
