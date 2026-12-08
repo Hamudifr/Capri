@@ -59,7 +59,12 @@ def hash_local_model_directory(model_path: str | Path) -> str:
     digest.update(b"capri-local-model-directory-v1\0")
     total_bytes = 0
     file_count = 0
-    for root, directories, filenames in os.walk(path, topdown=True, followlinks=False):
+    def walk_error(error: OSError) -> None:
+        raise LearningDataError("local model directory could not be enumerated") from error
+
+    for root, directories, filenames in os.walk(
+        path, topdown=True, onerror=walk_error, followlinks=False,
+    ):
         directories.sort()
         filenames.sort()
         root_path = Path(root)
@@ -77,14 +82,23 @@ def hash_local_model_directory(model_path: str | Path) -> str:
             digest.update(relative)
             digest.update(file_size.to_bytes(8, "big"))
             try:
-                with candidate.open("rb") as stream:
+                descriptor = os.open(
+                    candidate,
+                    os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0),
+                )
+                with os.fdopen(descriptor, "rb") as stream:
+                    bytes_read = 0
                     for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        bytes_read += len(chunk)
                         total_bytes += len(chunk)
                         if total_bytes > 100 * 1024 * 1024 * 1024:
                             raise LearningDataError("local model directory exceeds the 100 GiB safety limit")
                         digest.update(chunk)
+                after = candidate.stat(follow_symlinks=False)
+                if bytes_read != file_size or after.st_size != file_size:
+                    raise LearningDataError("model files changed while their digest was being computed")
             except OSError as exc:
-                raise LearningDataError("local model files could not be read") from exc
+                raise LearningDataError("local model files could not be read safely") from exc
             file_count += 1
             if file_count > 100_000:
                 raise LearningDataError("local model directory contains too many files")
