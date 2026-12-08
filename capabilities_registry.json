@@ -1,0 +1,148 @@
+{
+  "version": 2,
+  "generated": "2026-11-26T00:00:00+00:00",
+  "capabilities": [
+    {
+      "id": "skills-always-on-routing",
+      "name": "Always-on skill routing",
+      "description": "Route and use ALL installed skills on every task. Never idle, never one-skill-only. Three-signal scoring: lexical token overlap + learned recall (ledger task-outcomes) + capture-prior provenance. Core skills (ponytail, capri-github, capri-notion) are always active.",
+      "entrypoints": {
+        "standalone": "python3 skill_dispatcher.py route|autoroute|coverage",
+        "official": "capri skills route|autoroute|coverage",
+        "runtime": "capri_runtime.skill_dispatcher_patterns.SkillDispatcher.route"
+      },
+      "status": "active",
+      "evidence": "GitHub: ECC/Superpowers/Ponytail/Graphify routing patterns; Notion: session-start bootstrap page"
+    },
+    {
+      "id": "skills-evolution-lifecycle",
+      "name": "Skill evolution lifecycle",
+      "description": "Continuous evolution from experience: capture -> route -> use -> evaluate -> retire/revive. Append-only JSONL ledger with confidence EMA (half-life decay toward 0.5) and effectiveness blend. Proactive capture/retire suggestions.",
+      "entrypoints": {
+        "standalone": "python3 skill_dispatcher.py capture|retire|revive|retired|suggest|evolve|record|stats",
+        "official": "capri skills capture|retire|revive|retired|suggest|evolve|record|stats",
+        "runtime": "SkillDispatcher.capture_skill/retire/revive/suggest/record"
+      },
+      "status": "active",
+      "evidence": "GitHub: agentic skill-evolution repos; Notion: capability-growth doctrine"
+    },
+    {
+      "id": "skills-dedup",
+      "name": "Read-only redundancy detection",
+      "description": "Detect overlapping skills via pairwise Jaccard similarity on name+description token sets. Advisory merge candidates with transitive clusters. Never merges or retires automatically. Core excluded.",
+      "entrypoints": {
+        "standalone": "python3 skill_dispatcher.py dedup",
+        "official": "capri skills dedup",
+        "runtime": "SkillDispatcher.find_duplicates"
+      },
+      "status": "active",
+      "evidence": "GitHub: ECC pattern-pack redundancy; Notion: stewardship doctrine"
+    },
+    {
+      "id": "skills-audit",
+      "name": "Objective routing quality measurement",
+      "description": "Measure routing quality across three modes: probe (12 taxonomy themes), history (replay real ledger tasks as ground truth), and suggest (derive advisory evolution actions: refine_description, theme_route_gap, thin_theme). Read-only.",
+      "entrypoints": {
+        "standalone": "python3 skill_dispatcher.py audit [--history] [--suggest] [--json]",
+        "official": "capri skills audit [--history] [--suggest] [--json]",
+        "runtime": "SkillDispatcher.routing_audit"
+      },
+      "status": "active",
+      "evidence": "GitHub: skillsbench/assay evaluation patterns; Notion: evaluation framework"
+    },
+    {
+      "id": "skills-bootstrap",
+      "name": "Session-start bootstrap",
+      "description": "At session start, list the full catalog, core skills, and recently-used skills so routing begins from live state. Rooted in the Notion session-start bootstrap doctrine.",
+      "entrypoints": {
+        "standalone": "python3 skill_dispatcher.py bootstrap",
+        "official": "capri skills bootstrap",
+        "make": "make skills-bootstrap"
+      },
+      "status": "active",
+      "evidence": "Notion: Capri — Session-Start Skill Bootstrap & Routing"
+    },
+    {
+      "id": "skills-portability",
+      "name": "Skill portability & distribution",
+      "description": "Portable, versioned, installable skill packages with provenance that travels. Registry-driven install; frontmatter is the contract.",
+      "status": "active",
+      "evidence": "GitHub: mattpocock/skills, vercel-labs/skills, wshobson/agents"
+    },
+    {
+      "id": "skills-practice",
+      "name": "Practice & proficiency ledger",
+      "description": "Build and retain proficiency through deliberate spaced practice recorded in the ledger, with half-life decay exposing skills going unused.",
+      "status": "active",
+      "evidence": "GitHub: MemSkill, AgentEvolver retention patterns"
+    },
+    {
+      "id": "skills-persona",
+      "name": "Persona & person modeling",
+      "description": "Model a person as a reusable, routable profile skill. Capture once, route by context, preserve boundaries, evolve from use.",
+      "status": "active",
+      "evidence": "GitHub: colleague/person-profile skill patterns"
+    },
+    {
+      "id": "skills-composition",
+      "name": "Skill composition & assembly",
+      "description": "Use multiple skills together for coverage. Relevance is multiplicative, not singular. Council/delegation patterns.",
+      "status": "active",
+      "evidence": "GitHub: superpowers council/delegation, ECC composition"
+    },
+    {
+      "id": "skills-knowledge-memory",
+      "name": "Knowledge & memory grounding",
+      "description": "Route against knowledge/memory/graph/index skills. Context-engineering and retrieval-grounded routing.",
+      "status": "active",
+      "evidence": "GitHub: Graphify, knowledge-graph-skill patterns"
+    },
+    {
+      "id": "skills-distillation",
+      "name": "Distillation & authoring",
+      "description": "Distill and author new skills from source material. Capture provenance from real tasks.",
+      "status": "active",
+      "evidence": "GitHub: anthropics/skills, scientific-agent-skills"
+    },
+    {
+      "id": "skills-methodology",
+      "name": "Methodology & doctrine",
+      "description": "Apply deterministic methodology and doctrine to routing and evolution decisions. Evidence over impression.",
+      "status": "active",
+      "evidence": "GitHub: superpowers doctrine, security-audit-skill methodology"
+    }
+  ],
+  "protocol": {
+    "steps": [
+      "1. Bootstrap: load the full catalog and always-on core skills.",
+      "2. Route: score every skill by token overlap + learned recall + capture-prior.",
+      "3. Use: load full active instructions for ALL relevant skills; apply together.",
+      "4. Evaluate: record the task outcome to the ledger (completion + helpful feedback).",
+      "5. Evolve: derive capture/retire suggestions; capture new patterns; audit routing quality."
+    ]
+  },
+  "installed_skills": 359,
+  "bundle_count": 12,
+  "bundles": {
+    "CLI-Anything": 1,
+    "capri-github": 1,
+    "capri-learned": 5,
+    "capri-notion": 1,
+    "claude_bughunter": 6,
+    "diagram_design": 1,
+    "ecc": 328,
+    "graphify": 1,
+    "last30days": 1,
+    "plugins": 7,
+    "ponytail": 1,
+    "superpowers": 6
+  },
+  "core_skills": ["ponytail", "capri-github", "capri-notion"],
+  "evolution_log": [
+    {
+      "ts": "2026-11-26T00:00:00+00:00",
+      "event": "mechanism_rebuilt",
+      "detail": "Rebuilt the always-on skills mechanism from design: standalone CLI + runtime contract + official CLI + tests + Makefile + registry + taxonomy. Closed-loop evolution verified: audit surfaced thin themes, captured 5 real skills, routing audit reached 12/12 probes and 8/8 history."
+    }
+  ]
+}

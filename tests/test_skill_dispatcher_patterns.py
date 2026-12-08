@@ -1,0 +1,159 @@
+"""Tests for the SkillDispatcher runtime contract (S566 always-on skills)."""
+
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from capri_runtime.skill_dispatcher_patterns import SkillDispatcher, Skill, _tokens  # noqa: E402
+
+
+class RuntimeDispatcherTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.skills_dir = os.path.join(self.tmp.name, "skills")
+        self.ledger_path = os.path.join(self.tmp.name, "ledger.jsonl")
+        self._write("testbundle", "alpha",
+                    "alpha", "Use for routing and catalog selection tasks.")
+        self._write("testbundle", "beta",
+                    "beta", "Use for security scanning and trust boundaries.")
+        self._write("capri-github", "capri-github",
+                    "capri-github", "Use when Capri inspects or changes software in GitHub.")
+        self._write("testbundle", "routing-selection-skill",
+                    "routing-selection-skill", "Use for routing and selection of skills.")
+        self._write("testbundle", "security-trust-skill",
+                    "security-trust-skill", "Use for security scanning and trust boundaries.")
+        self.dispatcher = SkillDispatcher(skills_dir=self.skills_dir,
+                                          ledger_path=self.ledger_path)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _write(self, bundle, name, fname, desc):
+        d = os.path.join(self.skills_dir, bundle, name)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "SKILL.md"), "w", encoding="utf-8") as fh:
+            fh.write(f"---\nname: {fname}\ndescription: {desc}\n---\n\nBody of {fname}.\n")
+
+    def test_scan_skills(self):
+        names = {s.name for s in self.dispatcher.scan_skills()}
+        self.assertIn("alpha", names)
+        self.assertIn("capri-github", names)
+
+    def test_route_returns_matches_and_core(self):
+        result = self.dispatcher.route("routing and catalog selection")
+        self.assertIn("alpha", result.names)
+        self.assertIn("capri-github", [s.name for s in result.core])
+
+    def test_route_empty_task(self):
+        result = self.dispatcher.route("")
+        self.assertEqual(result.matches, [])
+        self.assertTrue(result.core)
+
+    def test_block_scalar_description(self):
+        self._write("testbundle", "gamma", "gamma", "")
+        path = os.path.join(self.skills_dir, "testbundle", "gamma", "SKILL.md")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("---\nname: gamma\ndescription: >\n  First line of\n  the description.\n---\n\nBody.\n")
+        skills = self.dispatcher.scan_skills()
+        gamma = next(s for s in skills if s.name == "gamma")
+        self.assertIn("First line", gamma.description)
+
+    def test_record_and_confidence(self):
+        self.dispatcher.record("do a routing task", ["alpha"], outcome="completed")
+        stats = self.dispatcher.ledger_stats()
+        self.assertEqual(stats["alpha"]["completed"], 1)
+        conf = self.dispatcher.confidence("alpha", stats)
+        self.assertGreater(conf, 0.5)
+
+    def test_helpful_effectiveness_blend(self):
+        self.dispatcher.record("task", ["alpha"], outcome="completed",
+                               helpful=["alpha"])
+        self.dispatcher.record("task2", ["alpha"], outcome="completed",
+                               helpful=["alpha"])
+        stats = self.dispatcher.ledger_stats()
+        self.assertEqual(stats["alpha"]["helpful_evals"], 2)
+        self.assertEqual(stats["alpha"]["helpful"], 2)
+
+    def test_capture_skill_creates_skill_and_prior(self):
+        self.dispatcher.capture_skill("my-skill", "A new pattern skill.",
+                                      "Body.", source_task="capture a pattern")
+        self.assertTrue(os.path.isfile(os.path.join(
+            self.skills_dir, "capri-learned", "my-skill", "SKILL.md")))
+        prior = self.dispatcher._capture_prior_boosts("capture a pattern")
+        self.assertIn("my-skill", prior)
+        # routed by capture-prior
+        result = self.dispatcher.route("capture a pattern")
+        self.assertIn("my-skill", result.names)
+
+    def test_suggest_excludes_core(self):
+        self.dispatcher.record("t1", ["alpha"], outcome="failed")
+        self.dispatcher.record("t2", ["capri-github"], outcome="failed")
+        report = self.dispatcher.suggest()
+        retire_names = {c["skill"] for c in report["retire_candidates"]}
+        self.assertIn("alpha", retire_names)
+        self.assertNotIn("capri-github", retire_names)
+
+    def test_retire_revive(self):
+        self.dispatcher.retire("alpha", "test")
+        self.assertIn("alpha", self.dispatcher._retired_skills())
+        self.dispatcher.revive("alpha", "test")
+        self.assertNotIn("alpha", self.dispatcher._retired_skills())
+
+    def test_find_duplicates(self):
+        self._write("testbundle", "dup-a", "dup-a",
+                    "golang patterns patterns golang pattern patterns")
+        self._write("testbundle", "dup-b", "dup-b",
+                    "golang patterns patterns golang pattern patterns")
+        report = self.dispatcher.find_duplicates(threshold=0.5)
+        self.assertGreaterEqual(report["pair_count"], 1)
+
+    def test_routing_audit_probe_mode(self):
+        report = self.dispatcher.routing_audit(top_k=8)
+        self.assertEqual(report["mode"], "probes")
+        self.assertEqual(report["probe_count"], 12)
+        sec = next(r for r in report["results"]
+                   if r["expected_theme"] == "Security & Trust")
+        self.assertTrue(sec["hit"])
+
+    def test_routing_audit_history_mode(self):
+        self.dispatcher.record("do a routing and catalog task",
+                               ["alpha"], outcome="completed")
+        report = self.dispatcher.routing_audit(top_k=8, history=True)
+        self.assertEqual(report["mode"], "history")
+        self.assertGreaterEqual(report["probe_count"], 1)
+        task_result = next(r for r in report["results"]
+                           if r["task"] == "do a routing and catalog task")
+        self.assertTrue(task_result["hit"])
+
+    def test_routing_audit_suggest_mode(self):
+        report = self.dispatcher.routing_audit(suggest=True)
+        self.assertIn("evolution_actions", report)
+        thin = [a for a in report["evolution_actions"] if a["type"] == "thin_theme"]
+        self.assertGreater(len(thin), 0)
+
+    def test_audit_evolution_actions_direct(self):
+        # synthetic report: a used skill that does not route back
+        report = {"results": [{
+            "task": "do a routing and catalog selection",
+            "expected_theme": "(real usage)",
+            "used_skills": ["beta"],
+            "hit": False,
+        }]}
+        actions = self.dispatcher._audit_evolution_actions(report)
+        refine = [a for a in actions if a["type"] == "refine_description"]
+        self.assertTrue(any(a["skill"] == "beta" for a in refine))
+
+    def test_load(self):
+        body = self.dispatcher.load("alpha")
+        self.assertIn("Body of alpha", body)
+        self.assertIsNone(self.dispatcher.load("nonexistent"))
+
+
+if __name__ == "__main__":
+    unittest.main()

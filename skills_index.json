@@ -1,0 +1,45 @@
+{
+  "generated": "2026-12-08T10:26:29+00:00",
+  "count": 5,
+  "bundles": {
+    "capri-github": 1,
+    "testbundle": 4
+  },
+  "skills": [
+    {
+      "name": "capri-github",
+      "bundle": "capri-github",
+      "description": "Use when Capri inspects or changes software in GitHub.",
+      "tools": [],
+      "path": "/tmp/tmpvt1wwubw/skills/capri-github/capri-github/SKILL.md"
+    },
+    {
+      "name": "alpha",
+      "bundle": "testbundle",
+      "description": "Use for routing and catalog selection tasks.",
+      "tools": [],
+      "path": "/tmp/tmpvt1wwubw/skills/testbundle/alpha/SKILL.md"
+    },
+    {
+      "name": "beta",
+      "bundle": "testbundle",
+      "description": "Use for security scanning and trust boundaries.",
+      "tools": [],
+      "path": "/tmp/tmpvt1wwubw/skills/testbundle/beta/SKILL.md"
+    },
+    {
+      "name": "routing-selection-skill",
+      "bundle": "testbundle",
+      "description": "Use for routing and selection of skills.",
+      "tools": [],
+      "path": "/tmp/tmpvt1wwubw/skills/testbundle/routing-selection-skill/SKILL.md"
+    },
+    {
+      "name": "security-trust-skill",
+      "bundle": "testbundle",
+      "description": "Use for security scanning and trust boundaries.",
+      "tools": [],
+      "path": "/tmp/tmpvt1wwubw/skills/testbundle/security-trust-skill/SKILL.md"
+    }
+  ]
+}

@@ -35,3 +35,36 @@ profile: ## cProfile the suite; print top cumulative frames
 
 check: compile lint test doctor ## Compile + lint + tests + doctor (pre-push gate)
 	@echo "check: OK"
+
+# ---------------------------------------------------------------------------
+# Always-on skills mechanism (S566): routing + evolution + audit
+# ---------------------------------------------------------------------------
+
+.PHONY: skills-index skills-bootstrap skills-route skills-audit skills-audit-history skills-audit-suggest skills-suggest skills-dedup skills-evolve
+
+skills-index: ## Build the skill routing index
+	$(PY) skill_dispatcher.py index || python3 skill_dispatcher.py index
+
+skills-bootstrap: ## Session-start always-on skill summary
+	$(PY) skill_dispatcher.py bootstrap || python3 skill_dispatcher.py bootstrap
+
+skills-route: ## Route a task: make skills-route "task text"
+	$(PY) skill_dispatcher.py route "$(TASK)" || python3 skill_dispatcher.py route "$(TASK)"
+
+skills-audit: ## Routing quality audit (probe mode)
+	$(PY) skill_dispatcher.py audit || python3 skill_dispatcher.py audit
+
+skills-audit-history: ## Routing audit replaying real ledger tasks (history mode)
+	$(PY) skill_dispatcher.py audit --history || python3 skill_dispatcher.py audit --history
+
+skills-audit-suggest: ## Routing audit with advisory evolution actions
+	$(PY) skill_dispatcher.py audit --suggest || python3 skill_dispatcher.py audit --suggest
+
+skills-suggest: ## Ledger-driven evolution suggestions (capture/retire)
+	$(PY) skill_dispatcher.py suggest || python3 skill_dispatcher.py suggest
+
+skills-dedup: ## Read-only redundancy detection (merge candidates)
+	$(PY) skill_dispatcher.py dedup || python3 skill_dispatcher.py dedup
+
+skills-evolve: ## Evolution report: skill system health
+	$(PY) skill_dispatcher.py evolve || python3 skill_dispatcher.py evolve

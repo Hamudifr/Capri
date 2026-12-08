@@ -341,6 +341,75 @@ def run_skill_validation(root: Path, *, json_output: bool = False) -> int:
     return 0 if report["status"] == "pass" else 1
 
 
+def _add_dispatcher_actions(skill_commands):
+    """Add always-on skill-dispatcher subcommands (delegated to skill_dispatcher)."""
+    sp = skill_commands.add_parser("bootstrap", help="session-start always-on skill summary")
+    sp = skill_commands.add_parser("index", help="scan skills/ and build the routing index")
+    sp = skill_commands.add_parser("list", help="list skills (optionally --bundle)")
+    sp.add_argument("--bundle")
+    sp = skill_commands.add_parser("route", help="route a task description to skills")
+    sp.add_argument("task")
+    sp.add_argument("--top-k", type=int, default=12)
+    sp = skill_commands.add_parser("autoroute", help="one-call turn-level routing: bootstrap + route + action plan")
+    sp.add_argument("task")
+    sp.add_argument("--top-k", type=int, default=12)
+    sp = skill_commands.add_parser("coverage", help="task coverage: matches + never-selected skills that fit")
+    sp.add_argument("task")
+    sp.add_argument("--top-k", type=int, default=12)
+    sp = skill_commands.add_parser("load", help="load full active instructions for named skills")
+    sp.add_argument("skills", nargs="+")
+    sp = skill_commands.add_parser("record", help="record a task outcome for evolution")
+    sp.add_argument("task")
+    sp.add_argument("--outcome", choices=["completed", "failed", "partial"], default="completed")
+    sp.add_argument("--skills", nargs="+", default=[])
+    sp.add_argument("--helpful", nargs="*", default=None)
+    sp.add_argument("--capture-name", default=None)
+    sp.add_argument("--capture-desc", default=None)
+    sp.add_argument("--capture-body", default=None)
+    sp.add_argument("--capture-bundle", default="capri-learned")
+    sp.add_argument("--capture-update", action="store_true")
+    sp = skill_commands.add_parser("stats", help="show skill usage/evolution ledger")
+    sp = skill_commands.add_parser("gaps", help="detect skills with low confidence or never selected")
+    sp = skill_commands.add_parser("evolve", help="self-closing evolution report: skill system health")
+    sp = skill_commands.add_parser("capture", help="capture a learned pattern as a real, routable SKILL.md")
+    sp.add_argument("name")
+    sp.add_argument("--description", required=True)
+    sp.add_argument("--body-file")
+    sp.add_argument("--body")
+    sp.add_argument("--bundle", default="capri-learned")
+    sp.add_argument("--tools", nargs="*", default=None)
+    sp.add_argument("--update", action="store_true")
+    sp.add_argument("--source-task", default=None)
+    sp = skill_commands.add_parser("retire", help="retire a skill: exclude from routing, keep on disk")
+    sp.add_argument("name")
+    sp.add_argument("--reason", default=None)
+    sp = skill_commands.add_parser("revive", help="revive a retired skill: restore to routing")
+    sp.add_argument("name")
+    sp.add_argument("--reason", default=None)
+    sp = skill_commands.add_parser("retired", help="list currently-retired skills")
+    sp = skill_commands.add_parser("suggest", help="ledger-driven evolution suggestions (capture/retire)")
+    sp.add_argument("--json", action="store_true")
+    sp = skill_commands.add_parser("dedup", help="read-only redundancy detection (merge candidates)")
+    sp.add_argument("--threshold", type=float, default=0.6)
+    sp.add_argument("--json", action="store_true")
+    sp = skill_commands.add_parser("audit", help="objective routing quality measurement")
+    sp.add_argument("--top-k", type=int, default=8)
+    sp.add_argument("--history", action="store_true")
+    sp.add_argument("--suggest", action="store_true")
+    sp.add_argument("--json", action="store_true")
+
+
+# Maps official-CLI skills action -> (skill_dispatcher cmd, required)
+_DISPATCHER_ACTIONS = {
+    "bootstrap": "bootstrap", "index": "index", "list": "list",
+    "route": "route", "autoroute": "autoroute", "coverage": "coverage",
+    "load": "load", "record": "record", "stats": "stats", "gaps": "gaps",
+    "evolve": "evolve", "capture": "capture", "retire": "retire",
+    "revive": "revive", "retired": "retired", "suggest": "suggest",
+    "dedup": "dedup", "audit": "audit",
+}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="capri",
@@ -352,11 +421,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     doctor_parser.add_argument("--json", action="store_true", help="emit a versioned machine-readable JSON report")
     verify = commands.add_parser("verify", help="verify an existing ledger without modifying it")
     verify.add_argument("path", type=Path, help="path to an existing JSONL ledger")
-    skills = commands.add_parser("skills", help="inspect and validate repository-local skill packages")
+    skills = commands.add_parser("skills", help="always-on skill routing, evolution, and validation")
     skill_commands = skills.add_subparsers(dest="skills_action", required=True)
     validate = skill_commands.add_parser("validate", help="validate SKILL.md packages without executing them")
     validate.add_argument("--root", type=Path, default=Path.cwd(), help="repository root (default: current directory)")
     validate.add_argument("--json", action="store_true", help="emit a machine-readable JSON report")
+    # always-on dispatcher actions (delegated to the standalone skill_dispatcher)
+    _add_dispatcher_actions(skill_commands)
     args = parser.parse_args(argv)
 
     if args.command == "doctor":
@@ -376,6 +447,15 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "skills" and args.skills_action == "validate":
         return run_skill_validation(args.root, json_output=args.json)
+
+    if args.command == "skills" and args.skills_action in _DISPATCHER_ACTIONS:
+        try:
+            import skill_dispatcher
+        except ImportError as exc:
+            print(f"skill dispatcher unavailable: {exc}", file=sys.stderr)
+            return 2
+        cmd_name = _DISPATCHER_ACTIONS[args.skills_action]
+        return getattr(skill_dispatcher, f"cmd_{cmd_name}")(args)
 
     return 2
 

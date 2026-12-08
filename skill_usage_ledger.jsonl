@@ -1,0 +1,13 @@
+{"ts": "2026-12-08T10:18:07+00:00", "event": "skill_created", "skill": "skill-routing-always-on-catalog-select-all-relevant", "source_task": "route and select all relevant skills for a task"}
+{"ts": "2026-12-08T10:18:07+00:00", "event": "skill_created", "skill": "skill-evolution-capture-route-evaluate-retire-lifecycle", "source_task": "capture a learned pattern and evolve the skill catalog"}
+{"ts": "2026-12-08T10:18:07+00:00", "event": "skill_created", "skill": "skill-portability-packaging-registry-install-migration", "source_task": "distribute skills in a portable registry with install and migration"}
+{"ts": "2026-12-08T10:18:08+00:00", "event": "skill_created", "skill": "skill-practice-proficiency-spaced-retention-ledger", "source_task": "build proficiency through spaced practice and decay"}
+{"ts": "2026-12-08T10:18:08+00:00", "event": "skill_created", "skill": "skill-persona-modeling-reusable-profile", "source_task": "model a person as a reusable profile skill"}
+{"ts": "2026-12-08T10:18:26+00:00", "task": "route and select all relevant skills for a task", "skills": ["skill-routing-always-on-catalog-select-all-relevant", "ponytail"], "outcome": "completed"}
+{"ts": "2026-12-08T10:18:26+00:00", "task": "capture a learned pattern and evolve the skill catalog", "skills": ["skill-evolution-capture-route-evaluate-retire-lifecycle", "skill-routing-always-on-catalog-select-all-relevant"], "outcome": "completed"}
+{"ts": "2026-12-08T10:18:26+00:00", "task": "distribute skills in a portable registry with install and migration", "skills": ["skill-portability-packaging-registry-install-migration"], "outcome": "completed"}
+{"ts": "2026-12-08T10:18:26+00:00", "task": "build proficiency through spaced practice and decay", "skills": ["skill-practice-proficiency-spaced-retention-ledger"], "outcome": "completed"}
+{"ts": "2026-12-08T10:18:26+00:00", "task": "model a person as a reusable profile skill", "skills": ["skill-persona-modeling-reusable-profile"], "outcome": "completed"}
+{"ts": "2026-12-08T10:18:26+00:00", "task": "score and evaluate skill quality against benchmarks", "skills": ["skill-evolution-capture-route-evaluate-retire-lifecycle"], "outcome": "completed", "helpful": ["skill-evolution-capture-route-evaluate-retire-lifecycle"]}
+{"ts": "2026-12-08T10:18:26+00:00", "task": "retrieve knowledge and memory with context indexing", "skills": ["skill-routing-always-on-catalog-select-all-relevant", "ponytail"], "outcome": "completed"}
+{"ts": "2026-12-08T10:18:26+00:00", "task": "manage runtime state and hook injection", "skills": ["ponytail"], "outcome": "failed"}

@@ -1,0 +1,247 @@
+"""Tests for the standalone skill_dispatcher CLI (S566 always-on skills)."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import skill_dispatcher  # noqa: E402
+
+
+def _run(args, tmp):
+    old_skills = skill_dispatcher.SKILLS_DIR
+    old_ledger = skill_dispatcher.LEDGER_PATH
+    old_index = skill_dispatcher.INDEX_PATH
+    skill_dispatcher.SKILLS_DIR = os.path.join(tmp, "skills")
+    skill_dispatcher.LEDGER_PATH = os.path.join(tmp, "ledger.jsonl")
+    skill_dispatcher.INDEX_PATH = os.path.join(tmp, "index.json")
+    try:
+        return skill_dispatcher.main(args)
+    finally:
+        skill_dispatcher.SKILLS_DIR = old_skills
+        skill_dispatcher.LEDGER_PATH = old_ledger
+        skill_dispatcher.INDEX_PATH = old_index
+
+
+class DispatcherTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        skills_dir = os.path.join(self.tmp.name, "skills")
+        os.makedirs(os.path.join(skills_dir, "testbundle", "alpha"))
+        self._write(skills_dir, "testbundle", "alpha",
+                    "alpha", "Use for routing and catalog selection tasks.")
+        os.makedirs(os.path.join(skills_dir, "testbundle", "beta"))
+        self._write(skills_dir, "testbundle", "beta",
+                    "beta", "Use for security scanning and trust boundaries.")
+        # core-like bundle
+        os.makedirs(os.path.join(skills_dir, "capri-github", "capri-github"))
+        self._write(skills_dir, "capri-github", "capri-github",
+                    "capri-github", "Use when Capri inspects or changes software in GitHub.")
+        # theme-named skills so theme mapping + thin_theme detection apply
+        os.makedirs(os.path.join(skills_dir, "testbundle", "routing-selection-skill"))
+        self._write(skills_dir, "testbundle", "routing-selection-skill",
+                    "routing-selection-skill", "Use for routing and selection of skills.")
+        os.makedirs(os.path.join(skills_dir, "testbundle", "security-trust-skill"))
+        self._write(skills_dir, "testbundle", "security-trust-skill",
+                    "security-trust-skill", "Use for security scanning and trust boundaries.")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _write(self, skills_dir, bundle, name, fname, desc):
+        path = os.path.join(skills_dir, bundle, name, "SKILL.md")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(f"---\nname: {fname}\ndescription: {desc}\n---\n\nBody of {fname}.\n")
+
+    def test_scan_skills(self):
+        skills = skill_dispatcher.scan_skills(self._skills_dir())
+        names = {s.name for s in skills}
+        self.assertIn("alpha", names)
+        self.assertIn("beta", names)
+        self.assertIn("capri-github", names)
+
+    def _skills_dir(self):
+        return os.path.join(self.tmp.name, "skills")
+
+    def test_index_action(self):
+        old = skill_dispatcher.SKILLS_DIR
+        skill_dispatcher.SKILLS_DIR = self._skills_dir()
+        try:
+            rc = skill_dispatcher.main(["index"])
+        finally:
+            skill_dispatcher.SKILLS_DIR = old
+        self.assertEqual(rc, 0)
+        idx = skill_dispatcher.INDEX_PATH
+        with open(idx, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        self.assertGreaterEqual(data["count"], 3)
+
+    def test_route_returns_matches(self):
+        skills = skill_dispatcher.scan_skills(self._skills_dir())
+        matches = skill_dispatcher.route("routing and catalog selection", skills)
+        names = [sk.name for sk, _ in matches]
+        self.assertIn("alpha", names)
+
+    def test_route_empty_task(self):
+        skills = skill_dispatcher.scan_skills(self._skills_dir())
+        self.assertEqual(skill_dispatcher.route("", skills), [])
+
+    def test_record_and_stats(self):
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = self._skills_dir()
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            skill_dispatcher.main(["record", "do a routing task",
+                                   "--outcome", "completed", "--skills", "alpha"])
+            stats = skill_dispatcher._ledger_stats()
+            self.assertIn("alpha", stats)
+            self.assertEqual(stats["alpha"]["selected"], 1)
+            self.assertEqual(stats["alpha"]["completed"], 1)
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
+    def test_capture_creates_skill_and_ledger(self):
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = self._skills_dir()
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            rc = skill_dispatcher.main(["capture", "my-skill",
+                                        "--description", "A new pattern skill.",
+                                        "--body", "Body text.", "--source-task", "capture a pattern"])
+            self.assertEqual(rc, 0)
+            path = os.path.join(self._skills_dir(), "capri-learned", "my-skill", "SKILL.md")
+            self.assertTrue(os.path.isfile(path))
+            entries = skill_dispatcher._ledger_entries()
+            events = [e for e in entries if e.get("event") == "skill_created"]
+            self.assertEqual(len(events), 1)
+            self.assertEqual(events[0]["skill"], "my-skill")
+            # capture-prior routing boosts the new skill
+            skills = skill_dispatcher.scan_skills(self._skills_dir())
+            matches = skill_dispatcher.route("capture a pattern", skills)
+            self.assertIn("my-skill", [sk.name for sk, _ in matches])
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
+    def test_block_scalar_description(self):
+        # description: > with indented continuation lines
+        skills_dir = self._skills_dir()
+        os.makedirs(os.path.join(skills_dir, "testbundle", "gamma"))
+        path = os.path.join(skills_dir, "testbundle", "gamma", "SKILL.md")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("---\nname: gamma\ndescription: >\n  First line of\n  the description.\n---\n\nBody.\n")
+        skills = skill_dispatcher.scan_skills(skills_dir)
+        gamma = next(s for s in skills if s.name == "gamma")
+        self.assertIn("First line", gamma.description)
+        self.assertNotEqual(gamma.description, ">")
+
+    def test_suggest_excludes_core(self):
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = self._skills_dir()
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            # record a failed outcome for alpha (non-core) and capri-github (core)
+            skill_dispatcher.main(["record", "task one", "--outcome", "failed", "--skills", "alpha"])
+            skill_dispatcher.main(["record", "task two", "--outcome", "failed", "--skills", "capri-github"])
+            report = skill_dispatcher.suggest()
+            retire_names = {c["skill"] for c in report["retire_candidates"]}
+            self.assertIn("alpha", retire_names)
+            self.assertNotIn("capri-github", retire_names)
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
+    def test_retire_revive(self):
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            skill_dispatcher.main(["retire", "alpha", "--reason", "test"])
+            self.assertIn("alpha", skill_dispatcher._retired_skills())
+            skill_dispatcher.main(["revive", "alpha", "--reason", "test"])
+            # retired list only shows currently-retired (alpha was revived)
+            self.assertNotIn("alpha", skill_dispatcher._retired_skills())
+        finally:
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
+    def test_dedup_finds_overlap(self):
+        skills_dir = self._skills_dir()
+        os.makedirs(os.path.join(skills_dir, "testbundle", "dup-a"))
+        self._write(skills_dir, "testbundle", "dup-a", "dup-a",
+                    "golang patterns patterns golang pattern patterns")
+        os.makedirs(os.path.join(skills_dir, "testbundle", "dup-b"))
+        self._write(skills_dir, "testbundle", "dup-b", "dup-b",
+                    "golang patterns patterns golang pattern patterns")
+        old_skills = skill_dispatcher.SKILLS_DIR
+        skill_dispatcher.SKILLS_DIR = skills_dir
+        try:
+            report = skill_dispatcher.find_duplicates(threshold=0.5)
+            self.assertGreaterEqual(report["pair_count"], 1)
+            pairs = {(p["a"], p["b"]) for p in report["pairs"]}
+            self.assertIn(("dup-a", "dup-b"), pairs)
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+
+    def test_audit_probe_mode(self):
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = self._skills_dir()
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            report = skill_dispatcher.routing_audit(top_k=8)
+            self.assertEqual(report["mode"], "probes")
+            self.assertEqual(report["probe_count"], 12)
+            # Security & Trust probe should hit beta
+            sec = next(r for r in report["results"]
+                       if r["expected_theme"] == "Security & Trust")
+            self.assertTrue(sec["hit"])
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
+    def test_audit_history_mode(self):
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = self._skills_dir()
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            skill_dispatcher.main(["record", "do a routing and catalog task",
+                                   "--outcome", "completed", "--skills", "alpha"])
+            report = skill_dispatcher.routing_audit(top_k=8, history=True)
+            self.assertEqual(report["mode"], "history")
+            self.assertGreaterEqual(report["probe_count"], 1)
+            # alpha should be a hit (used skill)
+            task_result = next(r for r in report["results"]
+                               if r["task"] == "do a routing and catalog task")
+            self.assertTrue(task_result["hit"])
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
+    def test_audit_suggest_mode(self):
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = self._skills_dir()
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            report = skill_dispatcher.routing_audit(suggest=True)
+            self.assertIn("evolution_actions", report)
+            # thin themes should appear (few skills in test bundles)
+            thin = [a for a in report["evolution_actions"] if a["type"] == "thin_theme"]
+            self.assertGreater(len(thin), 0)
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
+
+if __name__ == "__main__":
+    unittest.main()

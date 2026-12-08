@@ -66,6 +66,43 @@ Apply this compact check to substantive claims, recommendations, research, and i
 
 Skills are reusable instructions, not permissions. The live enabled-skill registry is authoritative for Notion runtime availability. If the current runtime does not expose an enabled-skills tool or registry, record that limitation explicitly instead of inferring enablement from a page's existence.
 
+## Always-on skills mechanism (S566)
+
+Capri routes and uses **ALL installed skills on every task** — never idle, never
+one-skill-only — and evolves continuously from experience. The mechanism is
+implemented three ways at parity: a standalone stdlib-only CLI
+(`skill_dispatcher.py`), a runtime contract
+(`capri_runtime/skill_dispatcher_patterns.SkillDispatcher`), and the official
+`capri skills` subcommand.
+
+**Three-signal routing:** (1) lexical token overlap on name+description;
+(2) learned recall from the append-only usage ledger (task-outcomes, cap +3.0);
+(3) capture-prior provenance (`skill_created` source_task, cap +1.5). Core
+skills (`ponytail`, `capri-github`, `capri-notion`) are always active.
+
+**Evolution lifecycle:** capture -> route -> use -> evaluate -> retire/revive.
+The ledger is append-only JSONL at `skill_usage_ledger.jsonl`. Confidence is an
+EMA with half-life decay toward the neutral 0.5 baseline, blended with
+effectiveness when helpful-feedback exists. `suggest` derives proactive
+capture/retire candidates (core skills are never retired).
+
+**Read-only quality measurement:** `dedup` finds overlapping skills (Jaccard,
+advisory merge candidates, never merges); `audit` measures routing quality in
+three modes — `--history` replays real ledger tasks as ground truth, `--suggest`
+derives advisory evolution actions (refine_description, theme_route_gap,
+thin_theme), default probe mode checks 12 taxonomy themes.
+
+**Session protocol:** at session start run `capri skills bootstrap` (or
+`python3 skill_dispatcher.py bootstrap`). For every task: route against the
+full catalog, load ALL relevant skills, use them together, then record the
+outcome. If a pattern emerges, capture it. Ground catalog growth in real
+GitHub/Notion evidence (see [SKILL_THEMATIC_TAXONOMY.md](SKILL_THEMATIC_TAXONOMY.md)
+and [CAPABILITY_PLAYBOOK.md](CAPABILITY_PLAYBOOK.md)).
+
+**Make targets:** `make skills-index`, `skills-bootstrap`, `skills-route
+TASK="..."`, `skills-audit`, `skills-audit-history`, `skills-audit-suggest`,
+`skills-suggest`, `skills-dedup`, `skills-evolve`.
+
 
 ## Tool selection and polyglot execution
 

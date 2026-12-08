@@ -1,0 +1,625 @@
+"""Capri always-on skill dispatcher — runtime contract (S566).
+
+The SkillDispatcher class is the runtime counterpart of the standalone
+``skill_dispatcher`` CLI. It routes and uses ALL installed skills on every
+task (never idle, never one-skill-only) and evolves from experience via an
+append-only JSONL ledger. Stdlib-only; deterministic and read-only where
+marked.
+
+Three-signal routing: lexical token overlap + learned recall (ledger
+task-outcomes) + capture-prior provenance boosts. Plus always-on core skills
+(ponytail, capri-github, capri-notion).
+
+Acceptance criteria:
+  1. Direct always-active routing of ALL skills every task.
+  2. Continuous evolution — learns from task outcomes, improves routing/catalog.
+  3. Grounded in real GitHub/Notion evidence (ECC/Superpowers/Ponytail/
+     Graphify patterns + Notion session-start bootstrap).
+
+Use SkillDispatcher directly; see tests/test_skill_dispatcher_patterns.py.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKILLS_DIR = os.path.join(ROOT, "skills")
+LEDGER_PATH = os.path.join(ROOT, "skill_usage_ledger.jsonl")
+INDEX_PATH = os.path.join(ROOT, "skills_index.json")
+
+CORE_SKILLS = ("ponytail", "capri-github", "capri-notion")
+CONFIDENCE_HALF_LIFE_DAYS = 30
+CONFIDENCE_BASELINE = 0.5
+
+
+def _split_frontmatter(text: str) -> tuple[str, str]:
+    if not text.startswith("---"):
+        return "", text
+    end = text.find("\n---", 3)
+    if end == -1:
+        return "", text
+    return text[3:end], text[end + 4:]
+
+
+def _parse_frontmatter(fm: str) -> dict:
+    """Parse simple YAML frontmatter, handling folded/literal block scalars."""
+    lines = fm.splitlines()
+    out: dict = {}
+    i = 0
+    while i < len(lines):
+        line = lines[i].rstrip()
+        i += 1
+        if not line or line.startswith("#"):
+            continue
+        m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$", line)
+        if not m:
+            continue
+        key, val = m.group(1).lower(), m.group(2).strip()
+        if val in (">", ">-", "|", "|-"):
+            parts = []
+            while i < len(lines) and (lines[i].startswith("  ") or lines[i].startswith("\t")):
+                parts.append(lines[i].strip())
+                i += 1
+            val = " ".join(parts)
+        if key in ("name", "description", "bundle"):
+            out[key] = val
+        elif key == "tools":
+            val = val.strip("[]")
+            out["tools"] = [t.strip().strip("'\"") for t in val.split(",") if t.strip()]
+    return out
+
+
+def _tokens(text: str) -> set[str]:
+    """Split on any non-alphanumeric so hyphenated/underscored names tokenize."""
+    return set(re.findall(r"[a-zA-Z0-9]+", text.lower()))
+
+
+@dataclass
+class Skill:
+    name: str
+    bundle: str
+    description: str
+    body: str
+    tools: list[str] = field(default_factory=list)
+    path: str = ""
+
+    def to_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "bundle": self.bundle,
+            "description": self.description,
+            "tools": self.tools,
+            "path": self.path,
+        }
+
+
+@dataclass
+class RouteResult:
+    task: str
+    matches: list[tuple[Skill, float]]
+    core: list[Skill]
+
+    @property
+    def names(self) -> list[str]:
+        return [sk.name for sk, _ in self.matches]
+
+    def to_dict(self) -> dict:
+        return {
+            "task": self.task,
+            "matches": [
+                {"skill": sk.to_dict(), "score": score} for sk, score in self.matches
+            ],
+            "core": [sk.to_dict() for sk in self.core],
+        }
+
+
+class SkillDispatcher:
+    """Always-on skill router + evolution engine."""
+
+    def __init__(self, *, skills_dir: str = SKILLS_DIR,
+                 ledger_path: str = LEDGER_PATH):
+        self.skills_dir = skills_dir
+        self.ledger_path = ledger_path
+
+    # ------------------------------------------------------------------
+    # SCANNING
+    # ------------------------------------------------------------------
+
+    def scan_skills(self) -> list[Skill]:
+        skills: list[Skill] = []
+        for dirpath, dirnames, filenames in os.walk(self.skills_dir):
+            if "SKILL.md" not in filenames:
+                continue
+            path = os.path.join(dirpath, "SKILL.md")
+            rel = os.path.relpath(dirpath, self.skills_dir)
+            parts = rel.split(os.sep)
+            bundle = parts[0] if parts and parts[0] != "." else "unbundled"
+            try:
+                with open(path, "r", encoding="utf-8") as fh:
+                    text = fh.read()
+            except OSError:
+                continue
+            fm, body = _split_frontmatter(text)
+            meta = _parse_frontmatter(fm)
+            skills.append(Skill(
+                name=meta.get("name") or os.path.basename(dirpath),
+                bundle=bundle,
+                description=meta.get("description", ""),
+                body=body,
+                tools=meta.get("tools", []),
+                path=path,
+            ))
+        skills.sort(key=lambda s: (s.bundle, s.name))
+        return skills
+
+    # ------------------------------------------------------------------
+    # LEDGER
+    # ------------------------------------------------------------------
+
+    def ledger_entries(self) -> list[dict]:
+        entries: list[dict] = []
+        if not os.path.isfile(self.ledger_path):
+            return entries
+        with open(self.ledger_path, "r", encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if line:
+                    try:
+                        entries.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue
+        return entries
+
+    def ledger_stats(self) -> dict[str, dict]:
+        stats: dict[str, dict] = {}
+        for entry in self.ledger_entries():
+            helpful_set = set(entry.get("helpful", []))
+            has_feedback = "helpful" in entry
+            for name in entry.get("skills") or []:
+                row = stats.setdefault(name, {
+                    "selected": 0, "completed": 0, "failed": 0,
+                    "helpful": 0, "helpful_evals": 0,
+                })
+                row["selected"] += 1
+                if entry.get("outcome") == "completed":
+                    row["completed"] += 1
+                elif entry.get("outcome") == "failed":
+                    row["failed"] += 1
+                if has_feedback:
+                    row["helpful_evals"] += 1
+                    if name in helpful_set:
+                        row["helpful"] += 1
+        return stats
+
+    def confidence(self, name: str, stats: dict[str, dict]) -> float:
+        row = stats.get(name)
+        if not row or row["selected"] == 0:
+            return CONFIDENCE_BASELINE
+        quality = row["completed"] / max(row["selected"], 1)
+        blend = quality
+        if row["helpful_evals"] > 0:
+            eff = row["helpful"] / max(row["helpful_evals"], 1)
+            blend = 0.5 * quality + 0.5 * eff
+        conf = CONFIDENCE_BASELINE + (blend - CONFIDENCE_BASELINE) * 0.5
+        return round(max(0.0, min(1.0, conf)), 3)
+
+    def record(self, task: str, skills: list[str], outcome: str = "completed",
+               helpful: list[str] | None = None) -> dict:
+        """Append a task-outcome to the ledger (evolution feedback signal)."""
+        entry = {
+            "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "task": task,
+            "skills": list(skills),
+            "outcome": outcome,
+        }
+        if helpful is not None:
+            entry["helpful"] = list(helpful)
+        with open(self.ledger_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        return entry
+
+    # ------------------------------------------------------------------
+    # ROUTING
+    # ------------------------------------------------------------------
+
+    def _recall_boosts(self, task: str) -> dict[str, float]:
+        task_tokens = _tokens(task)
+        if not task_tokens:
+            return {}
+        boosts: dict[str, float] = {}
+        for entry in self.ledger_entries():
+            entry_tokens = _tokens(entry.get("task", ""))
+            if not entry_tokens:
+                continue
+            shared = task_tokens & entry_tokens
+            if not shared:
+                continue
+            weight = len(shared) / max(len(entry_tokens), 1)
+            for name in entry.get("skills") or []:
+                boosts[name] = max(boosts.get(name, 0.0), weight)
+        return boosts
+
+    def _capture_prior_boosts(self, task: str) -> dict[str, float]:
+        task_tokens = _tokens(task)
+        if not task_tokens:
+            return {}
+        boosts: dict[str, float] = {}
+        for entry in self.ledger_entries():
+            if entry.get("event") != "skill_created":
+                continue
+            src = entry.get("source_task", "")
+            if not src:
+                continue
+            shared = task_tokens & _tokens(src)
+            if not shared:
+                continue
+            weight = len(shared) / max(len(_tokens(src)), 1)
+            name = entry.get("skill")
+            if name:
+                boosts[name] = max(boosts.get(name, 0.0), min(weight, 1.0))
+        return boosts
+
+    def route(self, task: str, top_k: int = 12) -> RouteResult:
+        skills = self.scan_skills()
+        core = [s for s in skills if s.name in CORE_SKILLS]
+        if not task.strip():
+            return RouteResult(task, [], core)
+        task_tokens = _tokens(task)
+        if not task_tokens:
+            return RouteResult(task, [], core)
+        recall = self._recall_boosts(task)
+        prior = self._capture_prior_boosts(task)
+        scored: list[tuple[Skill, float]] = []
+        for sk in skills:
+            desc_tokens = _tokens(sk.name + " " + (sk.description or ""))
+            overlap = task_tokens & desc_tokens
+            if not overlap:
+                continue
+            score = 2.0 * len(overlap & _tokens(sk.name))
+            score += 1.0 * len(overlap & desc_tokens)
+            if sk.bundle in CORE_SKILLS:
+                score += 1.5
+            elif sk.bundle == "ecc":
+                score += 0.75
+            score += min(recall.get(sk.name, 0.0), 3.0)
+            score += min(prior.get(sk.name, 0.0), 1.5)
+            if score > 0:
+                scored.append((sk, round(score, 3)))
+        scored.sort(key=lambda pair: (-pair[1], pair[0].name))
+        return RouteResult(task, scored[:top_k], core)
+
+    def load(self, name: str) -> str | None:
+        for sk in self.scan_skills():
+            if sk.name == name:
+                return sk.body.strip()
+        return None
+
+    # ------------------------------------------------------------------
+    # EVOLUTION
+    # ------------------------------------------------------------------
+
+    def suggest(self) -> dict:
+        skills = self.scan_skills()
+        stats = self.ledger_stats()
+        retired = self._retired_skills()
+        retire_candidates = []
+        for sk in skills:
+            if sk.name in CORE_SKILLS or sk.name in retired:
+                continue
+            row = stats.get(sk.name)
+            if not row or row["selected"] == 0:
+                continue
+            conf = self.confidence(sk.name, stats)
+            if conf < 0.45 and row["completed"] == 0 and row["selected"] >= 1:
+                retire_candidates.append({
+                    "skill": sk.name, "bundle": sk.bundle,
+                    "confidence": conf, "selected": row["selected"],
+                })
+        retire_candidates.sort(key=lambda c: c["confidence"])
+        return {
+            "capture_candidates": [],
+            "retire_candidates": retire_candidates,
+            "action": (
+                "Ledger-driven suggestions. Retire candidates are skills tried "
+                "and failed; capture candidates would grow catalog coverage. "
+                "Core skills are never suggested for retirement. Read-only."
+            ),
+        }
+
+    def capture_skill(self, name: str, description: str, body: str, *,
+                      bundle: str = "capri-learned",
+                      tools: list[str] | None = None,
+                      source_task: str | None = None, update: bool = False) -> dict:
+        path = os.path.join(self.skills_dir, bundle, name)
+        os.makedirs(path, exist_ok=True)
+        sk_path = os.path.join(path, "SKILL.md")
+        tools_line = ""
+        if tools:
+            tools_line = "tools: [" + ", ".join(tools) + "]\n"
+        fm = (
+            f"---\nname: {name}\ndescription: {description}\n"
+            f"{tools_line}---\n\n{body.strip()}\n"
+        )
+        mode = "a" if update and os.path.isfile(sk_path) else "w"
+        with open(sk_path, mode, encoding="utf-8") as fh:
+            fh.write(fm)
+        # record skill_created provenance for capture-prior routing
+        with open(self.ledger_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "event": "skill_created",
+                "skill": name,
+                "source_task": source_task or "",
+            }, ensure_ascii=False) + "\n")
+        return {"name": name, "bundle": bundle, "path": sk_path, "updated": mode == "a"}
+
+    def _retired_skills(self) -> list[str]:
+        """Skills whose most recent lifecycle event is retirement (revived ones excluded)."""
+        last_event: dict[str, str] = {}
+        for entry in self.ledger_entries():
+            ev = entry.get("event")
+            name = entry.get("skill")
+            if ev in ("skill_retired", "skill_revived") and name:
+                last_event[name] = ev
+        return sorted(n for n, e in last_event.items() if e == "skill_retired")
+
+    def retire(self, name: str, reason: str = "") -> None:
+        with open(self.ledger_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "event": "skill_retired", "skill": name, "reason": reason,
+            }, ensure_ascii=False) + "\n")
+
+    def revive(self, name: str, reason: str = "") -> None:
+        with open(self.ledger_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "event": "skill_revived", "skill": name, "reason": reason,
+            }, ensure_ascii=False) + "\n")
+
+    # ------------------------------------------------------------------
+    # READ-ONLY QUALITY MEASUREMENT
+    # ------------------------------------------------------------------
+
+    def _jaccard(self, a: set[str], b: set[str]) -> float:
+        if not a or not b:
+            return 0.0
+        union = a | b
+        return len(a & b) / len(union) if union else 0.0
+
+    def find_duplicates(self, threshold: float = 0.6) -> dict:
+        skills = [s for s in self.scan_skills() if s.name not in CORE_SKILLS]
+        tok = {s.name: _tokens(s.name + " " + (s.description or "")) for s in skills}
+        pairs = []
+        for i in range(len(skills)):
+            for j in range(i + 1, len(skills)):
+                sim = self._jaccard(tok[skills[i].name], tok[skills[j].name])
+                if sim >= threshold:
+                    pairs.append({
+                        "a": skills[i].name, "b": skills[j].name,
+                        "similarity": round(sim, 3),
+                        "shared": sorted(tok[skills[i].name] & tok[skills[j].name]),
+                    })
+        pairs.sort(key=lambda p: -p["similarity"])
+        parent: dict[str, str] = {}
+
+        def find(x: str) -> str:
+            while parent.get(x, x) != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for p in pairs:
+            for n in (p["a"], p["b"]):
+                parent.setdefault(n, n)
+            ra, rb = find(p["a"]), find(p["b"])
+            if ra != rb:
+                parent[ra] = rb
+        clusters: dict[str, list[str]] = {}
+        for n in parent:
+            clusters.setdefault(find(n), []).append(n)
+        cluster_list = [sorted(m) for m in clusters.values() if len(m) > 1]
+        cluster_list.sort(key=len, reverse=True)
+        return {
+            "threshold": threshold,
+            "pair_count": len(pairs),
+            "pairs": pairs,
+            "clusters": cluster_list,
+            "action": "Advisory merge candidates — never merges automatically. Read-only.",
+        }
+
+    def routing_audit(self, *, top_k: int = 8, history: bool = False,
+                      suggest: bool = False) -> dict:
+        """Objective routing quality measurement (probe or history mode)."""
+        skills = self.scan_skills()
+        by_name = {sk.name: sk for sk in skills}
+        core = [by_name[name] for name in CORE_SKILLS if name in by_name]
+
+        if history:
+            seen: set[str] = set()
+            tasks: list[tuple[str, list[str]]] = []
+            for entry in self.ledger_entries():
+                task = entry.get("task")
+                used = entry.get("skills") or []
+                if not task or not used or task in seen:
+                    continue
+                seen.add(task)
+                tasks.append((task, list(used)))
+            results = []
+            for task, used in tasks:
+                result = self.route(task, top_k=top_k)
+                routed = {sk.name for sk, _ in result.matches}
+                for sk in core:
+                    if sk.name not in routed:
+                        routed.add(sk.name)
+                used_names = set(used)
+                used_themes: set[str] = set()
+                for name in used_names:
+                    sk = by_name.get(name)
+                    if sk:
+                        used_themes |= self._skill_themes(sk)
+                routed_themes: set[str] = set()
+                for sk, _ in result.matches:
+                    routed_themes |= self._skill_themes(sk)
+                exact = bool(routed & used_names)
+                theme = bool(routed_themes & used_themes)
+                top = result.matches[0][0] if result.matches else None
+                results.append({
+                    "task": task,
+                    "expected_theme": "(real usage)",
+                    "used_skills": sorted(used_names),
+                    "hit": exact or theme,
+                    "exact_hit": exact,
+                    "theme_hit": theme,
+                    "top_match": top.name if top else "(none)",
+                    "top_themes": sorted(self._skill_themes(top)) if top else [],
+                    "expected_theme_count": sum(
+                        1 for sk, _ in result.matches if sk.name in used_names),
+                    "routed_skill_count": len(result.matches),
+                })
+            mode = "history"
+        else:
+            probes = [
+                ("route and select all relevant skills for a task", "Routing & Selection"),
+                ("capture a learned pattern and evolve the skill catalog", "Lifecycle & Evolution"),
+                ("score and evaluate skill quality against benchmarks", "Quality & Evaluation"),
+                ("scan skills for security and trust boundaries", "Security & Trust"),
+                ("distribute skills in a portable registry with install and migration", "Portability & Distribution"),
+                ("compose and assemble multiple skills into a council", "Composition & Assembly"),
+                ("retrieve knowledge and memory with context indexing", "Knowledge & Memory"),
+                ("distill and author a new skill from source material", "Distillation & Authoring"),
+                ("manage runtime state and hook injection", "State & Runtime"),
+                ("build proficiency through spaced practice and decay", "Practice & Proficiency"),
+                ("apply methodology and doctrine to a task", "Methodology & Doctrine"),
+                ("model a person as a reusable profile skill", "Human & Person Modeling"),
+            ]
+            results = []
+            for task, expected in probes:
+                result = self.route(task, top_k=top_k)
+                routed_themes: set[str] = set()
+                for sk, _ in result.matches:
+                    routed_themes |= self._skill_themes(sk)
+                top = result.matches[0][0] if result.matches else None
+                results.append({
+                    "task": task,
+                    "expected_theme": expected,
+                    "hit": expected in routed_themes,
+                    "top_match": top.name if top else "(none)",
+                    "top_themes": sorted(self._skill_themes(top)) if top else [],
+                    "expected_theme_count": sum(
+                        1 for sk, _ in result.matches
+                        if expected in self._skill_themes(sk)),
+                    "routed_skill_count": len(result.matches),
+                })
+            mode = "probes"
+
+        theme_hits: dict[str, dict] = {}
+        for r in results:
+            d = theme_hits.setdefault(r["expected_theme"], {"hits": 0, "total": 0})
+            d["total"] += 1
+            if r["hit"]:
+                d["hits"] += 1
+        for t in theme_hits:
+            theme_hits[t]["rate"] = theme_hits[t]["hits"] / theme_hits[t]["total"]
+        total = len(results)
+        hits = sum(1 for r in results if r["hit"])
+        report = {
+            "mode": mode,
+            "top_k": top_k,
+            "probe_count": total,
+            "hits": hits,
+            "precision": round(hits / total, 3) if total else 0.0,
+            "per_theme": theme_hits,
+            "results": results,
+            "action": (
+                "Audit routing quality. A hit means the router surfaced at least "
+                "one skill from the task's expected theme (probes) or that was "
+                "actually used for that task (history). Low-hit themes are "
+                "routing gaps to fix. Read-only."
+            ),
+        }
+        if suggest:
+            report["evolution_actions"] = self._audit_evolution_actions(report)
+        return report
+
+    _THEME_KEYWORDS: dict[str, list[str]] = {
+        "Routing & Selection": ["route", "routing", "selection", "recommend", "match", "discovery", "discover", "router"],
+        "Lifecycle & Evolution": ["lifecycle", "evolution", "evolv", "retire", "revive", "deprecation", "capture", "repair", "self-evolving", "evolve"],
+        "Quality & Evaluation": ["quality", "eval", "scoring", "score", "audit", "review", "verif", "benchmark", "measur", "calibrat", "compliance", "linter", "tester", "grader", "checker", "health", "self-diagnostic"],
+        "Security & Trust": ["security", "trust", "scan", "sandbox", "permission", "scoped-credential", "allowlist", "intercept"],
+        "Portability & Distribution": ["portab", "port-", "distribut", "registry", "marketplace", "store", "packag", "install", "migration", "cross-platform", "symlink", "local-first", "versioned", "semver", "manifest", "vetting"],
+        "Composition & Assembly": ["composition", "assembly", "compos", "council", "delegation", "contract", "chained", "multi-component", "multi-perspective", "multi-source", "bundle", "pack-authoring"],
+        "Knowledge & Memory": ["knowledge", "memory", "graph", "index", "retrieval", "rag", "context", "documentation", "self-documenting", "observer-agent", "queryable-kg", "context-engineering"],
+        "Distillation & Authoring": ["distill", "authoring", "creator", "scaffold", "cookebook", "generation", "forge", "meta-skill", "interview", "spec-driven-skill-generation", "no-code"],
+        "State & Runtime": ["state", "runtime", "intercept", "hook", "injection", "auto-inject", "explicit-state", "compile-evaluate", "resumable", "file-based", "compressed-voice", "dynamic-select", "headless-invocation", "marker-based"],
+        "Practice & Proficiency": ["practice", "proficiency", "retention", "spaced", "decay", "ledger-effective", "recurring", "habit"],
+        "Methodology & Doctrine": ["methodology", "doctrine", "principle", "three-spine", "three-mechanism", "harness-free", "meta-harness", "portable-substrate", "proportional-work", "code-for-mechanics", "principle-reframing", "output-discipline", "deterministic"],
+        "Human & Person Modeling": ["person", "profile", "persona", "identity", "colleague", "person-modeling", "role-grouped"],
+    }
+
+    @classmethod
+    def _skill_themes(cls, skill: Skill) -> set[str]:
+        name_l = skill.name.lower()
+        themes: set[str] = set()
+        for theme, kws in cls._THEME_KEYWORDS.items():
+            for kw in kws:
+                if kw in name_l:
+                    themes.add(theme)
+                    break
+        return themes
+
+    def _audit_evolution_actions(self, report: dict) -> list[dict]:
+        actions: list[dict] = []
+        theme_sizes: dict[str, int] = {}
+        for sk in self.scan_skills():
+            for t in self._skill_themes(sk):
+                theme_sizes[t] = theme_sizes.get(t, 0) + 1
+        for r in report.get("results", []):
+            if not r.get("hit"):
+                if r.get("used_skills"):
+                    for used_name in r["used_skills"]:
+                        sk = next((s for s in self.scan_skills() if s.name == used_name), None)
+                        if sk is None:
+                            continue
+                        desc_tokens = _tokens(sk.name + " " + (sk.description or ""))
+                        task_tokens = _tokens(r["task"])
+                        missing = sorted(task_tokens - desc_tokens)[:6]
+                        if missing:
+                            actions.append({
+                                "type": "refine_description",
+                                "skill": used_name,
+                                "task": r["task"],
+                                "detail": (
+                                    f"'{used_name}' was used for this task but does not "
+                                    f"route back to it. Consider adding keywords to its "
+                                    f"description, e.g.: {', '.join(missing)}"
+                                ),
+                            })
+                elif r.get("expected_theme") and r["expected_theme"] != "(real usage)":
+                    actions.append({
+                        "type": "theme_route_gap",
+                        "theme": r["expected_theme"],
+                        "task": r["task"],
+                        "detail": (
+                            f"Routing did not surface a skill from theme "
+                            f"'{r['expected_theme']}' for this probe. Refine "
+                            "descriptions, add recall, or retire misleading skills."
+                        ),
+                    })
+        for theme, size in sorted(theme_sizes.items()):
+            if size < 5:
+                actions.append({
+                    "type": "thin_theme",
+                    "theme": theme,
+                    "skill_count": size,
+                    "detail": (
+                        f"Theme '{theme}' has only {size} catalog skill(s) — a "
+                        "capture candidate to grow coverage for this mechanism theme."
+                    ),
+                })
+        return actions
