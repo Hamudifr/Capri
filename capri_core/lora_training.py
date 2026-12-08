@@ -17,7 +17,12 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from .adaptation import TrainingAuthorization, load_authorized_partition
+from .adaptation import (
+    TrainingAuthorization,
+    check_training_authorization,
+    hash_local_model_directory,
+    load_authorized_partition,
+)
 from .learning import LearningDataError, LearningStore
 
 
@@ -168,6 +173,8 @@ def run_local_lora_sft(
     target_path = Path(output_dir)
     if base_path.is_symlink() or not base_path.is_dir():
         raise LearningDataError("model_path must be an existing local model directory")
+    if hash_local_model_directory(base_path) != authorization.model_artifact_sha256:
+        raise LearningDataError("local model bytes do not match the authorized model artifact")
     if target_path.exists() or target_path.is_symlink():
         raise LearningDataError("output_dir must not already exist")
     target_path.parent.mkdir(parents=True, exist_ok=True)
@@ -241,7 +248,7 @@ def run_local_lora_sft(
     candidate_modules = {
         "q_proj", "k_proj", "v_proj", "o_proj",
         "gate_proj", "up_proj", "down_proj",
-        "query_key_value", "c_attn",
+        "query_key_value",
     }
     available_modules = {
         name.rsplit(".", 1)[-1]
@@ -287,6 +294,9 @@ def run_local_lora_sft(
     try:
         optimizer_steps = 0
         for epoch in range(epochs):
+            check_training_authorization(store, artifact_path, authorization)
+            if hash_local_model_directory(base_path) != authorization.model_artifact_sha256:
+                raise LearningDataError("base model changed during the training run")
             model.train()
             optimizer.zero_grad(set_to_none=True)
             total_train_loss = 0.0
@@ -328,6 +338,7 @@ def run_local_lora_sft(
             "schema": "capri.lora-run.v1",
             "export_id": authorization.export_id,
             "artifact_sha256": authorization.artifact_sha256,
+            "model_artifact_sha256": authorization.model_artifact_sha256,
             "review_digest": authorization.review_digest,
             "model_id": authorization.model_id,
             "license_id": authorization.license_id,
@@ -367,6 +378,8 @@ def run_local_lora_sft(
             store, artifact_path, authorization,
             partition="train", max_examples=max_train_examples,
         )
+        if hash_local_model_directory(base_path) != authorization.model_artifact_sha256:
+            raise LearningDataError("base model changed before adapter publication")
         os.replace(staging, target_path)
         return {
             "trained": True,
