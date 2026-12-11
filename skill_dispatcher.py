@@ -30,6 +30,7 @@ Actions:
   risk         evaluate the unseen: concentration, SPOF, counterfactuals
   compose      emergent composition discovery (unseen composites)
   foresight    evolution foresight: simulate & rank trajectories
+  execute      act on the best foresight trajectory, verify it, calibrate
 
 Read-only actions never modify the catalog or ledger. The ledger is
 append-only JSONL at skill_usage_ledger.jsonl.
@@ -1256,6 +1257,172 @@ def cmd_foresight(args) -> int:
 
 
 # ---------------------------------------------------------------------------
+# ACTION: execute (foresight -> action -> verify -> calibrate)
+# ---------------------------------------------------------------------------
+
+def execute_foresight(top_k: int = 8, min_support: int = 2) -> dict:
+    """Close the loop: act on the mechanism's own foresight and verify it.
+
+    Foresight ranks evolution trajectories; this captures the best one as
+    a real skill, re-measures the ACTUAL coverage gain, and compares it
+    to the PROJECTED gain — recording the delta as a calibration signal.
+    The mechanism thus foresees, acts, and checks whether its foresight
+    was accurate: self-executing evolution with self-verification.
+    """
+    fs = foresight(top_k=top_k, min_support=min_support)
+    best = fs["best_trajectory"]
+    if not best:
+        return {
+            "executed": False,
+            "reason": "no emergent trajectory to execute — drive diverse "
+                      "multi-skill tasks through the loop first",
+            "foresight": fs,
+            "action": (
+                "Nothing to execute: foresight found no emergent composite. "
+                "Read-only; no catalog change."
+            ),
+        }
+
+    # locate the full composition (themes, evidence) for the best trajectory
+    comp = discover_compositions(min_support=min_support)
+    target = None
+    for c in comp["compositions"]:
+        if c["suggested_name"] == best["target"]:
+            target = c
+            break
+    if not target:
+        return {
+            "executed": False,
+            "reason": f"composition '{best['target']}' not found in proposals",
+            "foresight": fs,
+            "action": "Read-only; no catalog change.",
+        }
+
+    themes = set(target["themes"])
+    skills_list = target["composite"]
+    projected = best["projected_coverage_gain"]
+
+    # build the emergent composite skill description + body
+    theme_str = ", ".join(sorted(themes)) if themes else "composite tasks"
+    src_task = target["example_tasks"][0] if target["example_tasks"] else None
+    desc = (
+        f"Use for tasks involving {theme_str} — an emergent composite of "
+        f"{', '.join(skills_list)} that recurred in {target['support']} real "
+        f"task(s). Discovered from co-usage, not taught."
+    )
+    body = (
+        f"# {best['target']}\n\n"
+        f"Emergent composite skill discovered from co-usage: "
+        f"{', '.join(skills_list)} recurred together in "
+        f"{target['support']} task(s). Use for {theme_str} tasks.\n\n"
+        f"## Workflow\n\n"
+        f"1. Confirm the task falls in the composite's domain ({theme_str}).\n"
+        f"2. Load and apply the constituent skills together: "
+        f"{', '.join(skills_list)}.\n"
+        f"3. Record the outcome so the composite's value is measured.\n"
+        f"4. If it underperforms, the effectiveness-aware retire heuristic "
+        f"will flag it."
+    )
+
+    # capture the composite as a real, routable skill
+    cap = capture_skill(best["target"], desc, body, source_task=src_task)
+    _ledger_append({
+        "ts": _now_iso(), "event": "skill_created",
+        "skill": cap["name"], "source_task": src_task or "",
+    })
+
+    # re-index so the catalog reflects the new skill
+    skills = scan_skills()
+    by_bundle: dict[str, int] = {}
+    for sk in skills:
+        by_bundle[sk.bundle] = by_bundle.get(sk.bundle, 0) + 1
+    with open(INDEX_PATH, "w", encoding="utf-8") as fh:
+        json.dump({
+            "generated": _now_iso(), "count": len(skills),
+            "bundles": by_bundle,
+            "skills": [sk.to_dict() for sk in skills],
+        }, fh, ensure_ascii=False, indent=2)
+
+    # verify: measure ACTUAL coverage gain vs PROJECTED
+    retired = set(_retired_skills())
+
+    def _covered_without_new(task: str, expected: str) -> bool:
+        routable = [sk for sk in scan_skills()
+                    if sk.name not in retired and sk.name != best["target"]]
+        return any(expected in _skill_themes(sk)
+                   for sk, _ in route(task, routable, top_k=top_k))
+
+    def _covered_with_new(task: str, expected: str) -> bool:
+        routable = [sk for sk in scan_skills() if sk.name not in retired]
+        return any(expected in _skill_themes(sk)
+                   for sk, _ in route(task, routable, top_k=top_k))
+
+    before = sum(1 for task, expected in _PROBE_TASKS
+                 if expected in themes and _covered_without_new(task, expected))
+    after = sum(1 for task, expected in _PROBE_TASKS
+                if expected in themes and _covered_with_new(task, expected))
+    actual_gain = after - before
+    delta = actual_gain - projected
+
+    if actual_gain > projected:
+        calib = "underestimated (better than projected)"
+    elif actual_gain == projected:
+        calib = "accurate"
+    else:
+        calib = "overestimated"
+
+    # record the foresight-accuracy signal for the ledger
+    _ledger_append({
+        "ts": _now_iso(), "event": "foresight_executed",
+        "skill": cap["name"], "projected_gain": projected,
+        "actual_gain": actual_gain, "delta": delta,
+        "calibration": calib,
+    })
+
+    return {
+        "executed": True,
+        "skill": cap["name"],
+        "composite": skills_list,
+        "projected_gain": projected,
+        "actual_gain": actual_gain,
+        "delta": delta,
+        "calibration": calib,
+        "foresight": fs,
+        "action": (
+            "Loop closed: captured the best foresight trajectory as a real "
+            "skill, re-measured the actual coverage gain, and compared it "
+            "to the projection. The mechanism foresaw, acted, and verified "
+            "its own foresight accuracy."
+        ),
+    }
+
+
+def cmd_execute(args) -> int:
+    top_k = getattr(args, "top_k", 8)
+    min_support = getattr(args, "min_support", 2)
+    report = execute_foresight(top_k=top_k, min_support=min_support)
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    print("=" * 72)
+    print("CAPRI EXECUTE — foresight -> action -> verify -> calibrate")
+    print("=" * 72)
+    if not report["executed"]:
+        print(f"NOT EXECUTED: {report['reason']}")
+        print(f"\nAction: {report['action']}")
+        return 0
+    print(f"EXECUTED: captured '{report['skill']}' "
+          f"(composite: {' + '.join(report['composite'])})")
+    print(f"\nVERIFICATION (projected vs. actual coverage gain):")
+    print(f"  projected gain: {report['projected_gain']}")
+    print(f"  actual   gain: {report['actual_gain']}")
+    print(f"  delta:         {report['delta']:+d}")
+    print(f"  calibration:   {report['calibration']}")
+    print(f"\nAction: {report['action']}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # ACTION: audit (objective routing quality measurement)
 # ---------------------------------------------------------------------------
 
@@ -2004,6 +2171,12 @@ def main(argv=None) -> int:
     p_foresight.add_argument("--min-support", type=int, default=2, help="min co-usage count for compositions (default 2)")
     p_foresight.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     p_foresight.set_defaults(func=cmd_foresight)
+
+    p_execute = sub.add_parser("execute", help="execute the best foresight trajectory & verify")
+    p_execute.add_argument("--top-k", type=int, default=8, help="matches to inspect per task (default 8)")
+    p_execute.add_argument("--min-support", type=int, default=2, help="min co-usage count for compositions (default 2)")
+    p_execute.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    p_execute.set_defaults(func=cmd_execute)
 
     p_audit = sub.add_parser("audit", help="objective routing quality measurement")
     p_audit.add_argument("--top-k", type=int, default=8, help="matches to inspect per probe (default 8)")

@@ -414,6 +414,10 @@ def _add_dispatcher_actions(skill_commands):
     sp.add_argument("--top-k", type=int, default=8)
     sp.add_argument("--min-support", type=int, default=2)
     sp.add_argument("--json", action="store_true")
+    sp = skill_commands.add_parser("execute", help="execute the best foresight trajectory & verify")
+    sp.add_argument("--top-k", type=int, default=8)
+    sp.add_argument("--min-support", type=int, default=2)
+    sp.add_argument("--json", action="store_true")
 
 
 # Maps official-CLI skills action -> (skill_dispatcher cmd, required)
@@ -424,7 +428,7 @@ _DISPATCHER_ACTIONS = {
     "evolve": "evolve", "capture": "capture", "retire": "retire",
     "revive": "revive", "retired": "retired", "suggest": "suggest",
     "dedup": "dedup", "audit": "audit", "risk": "risk",
-    "compose": "compose", "foresight": "foresight",
+    "compose": "compose", "foresight": "foresight", "execute": "execute",
     "plan": "plan", "apply": "apply",
 }
 

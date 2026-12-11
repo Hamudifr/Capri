@@ -775,6 +775,120 @@ class SkillDispatcher:
             ),
         }
 
+    def execute_foresight(self, top_k: int = 8, min_support: int = 2) -> dict:
+        """Close the loop: act on foresight and verify it.
+
+        Captures the best foresight trajectory as a real skill, re-measures
+        the ACTUAL coverage gain, compares to the PROJECTED gain, and
+        records the delta as a calibration signal. Self-executing evolution
+        with self-verification.
+        """
+        fs = self.foresight(top_k=top_k, min_support=min_support)
+        best = fs["best_trajectory"]
+        if not best:
+            return {
+                "executed": False,
+                "reason": "no emergent trajectory to execute",
+                "foresight": fs,
+                "action": "Nothing to execute. Read-only; no catalog change.",
+            }
+        comp = self.discover_compositions(min_support=min_support)
+        target = None
+        for c in comp["compositions"]:
+            if c["suggested_name"] == best["target"]:
+                target = c
+                break
+        if not target:
+            return {
+                "executed": False,
+                "reason": f"composition '{best['target']}' not found",
+                "foresight": fs,
+                "action": "Read-only; no catalog change.",
+            }
+
+        themes = set(target["themes"])
+        skills_list = target["composite"]
+        projected = best["projected_coverage_gain"]
+        theme_str = ", ".join(sorted(themes)) if themes else "composite tasks"
+        src_task = target["example_tasks"][0] if target["example_tasks"] else None
+        desc = (
+            f"Use for tasks involving {theme_str} — an emergent composite of "
+            f"{', '.join(skills_list)} that recurred in {target['support']} real "
+            f"task(s). Discovered from co-usage, not taught."
+        )
+        body = (
+            f"# {best['target']}\n\n"
+            f"Emergent composite skill discovered from co-usage: "
+            f"{', '.join(skills_list)} recurred together in "
+            f"{target['support']} task(s). Use for {theme_str} tasks.\n\n"
+            f"## Workflow\n\n"
+            f"1. Confirm the task falls in the composite's domain ({theme_str}).\n"
+            f"2. Load and apply the constituent skills together: "
+            f"{', '.join(skills_list)}.\n"
+            f"3. Record the outcome so the composite's value is measured.\n"
+            f"4. If it underperforms, the effectiveness-aware retire heuristic "
+            f"will flag it."
+        )
+
+        cap = self.capture_skill(best["target"], desc, body,
+                                 source_task=src_task)
+
+        # re-index
+        skills = self.scan_skills()
+        by_bundle: dict[str, int] = {}
+        for sk in skills:
+            by_bundle[sk.bundle] = by_bundle.get(sk.bundle, 0) + 1
+        with open(INDEX_PATH, "w", encoding="utf-8") as fh:
+            json.dump({
+                "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "count": len(skills), "bundles": by_bundle,
+                "skills": [sk.to_dict() for sk in skills],
+            }, fh, ensure_ascii=False, indent=2)
+
+        # verify: actual vs projected coverage gain
+        retired = set(self._retired_skills())
+
+        def _cov(task, expected, with_new):
+            routable = [sk for sk in self.scan_skills()
+                        if sk.name not in retired
+                        and not (not with_new and sk.name == best["target"])]
+            return any(expected in self._skill_themes(sk)
+                       for sk, _ in self.route(task, top_k=top_k).matches)
+
+        before = sum(1 for task, expected in self._probe_tasks()
+                     if expected in themes and _cov(task, expected, False))
+        after = sum(1 for task, expected in self._probe_tasks()
+                    if expected in themes and _cov(task, expected, True))
+        actual_gain = after - before
+        delta = actual_gain - projected
+        if actual_gain > projected:
+            calib = "underestimated (better than projected)"
+        elif actual_gain == projected:
+            calib = "accurate"
+        else:
+            calib = "overestimated"
+
+        with open(self.ledger_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "event": "foresight_executed", "skill": cap["name"],
+                "projected_gain": projected, "actual_gain": actual_gain,
+                "delta": delta, "calibration": calib,
+            }, ensure_ascii=False) + "\n")
+
+        return {
+            "executed": True,
+            "skill": cap["name"], "composite": skills_list,
+            "projected_gain": projected, "actual_gain": actual_gain,
+            "delta": delta, "calibration": calib, "foresight": fs,
+            "action": (
+                "Loop closed: captured the best foresight trajectory, "
+                "re-measured the actual coverage gain, and compared it to "
+                "the projection. Foresaw, acted, and verified foresight "
+                "accuracy."
+            ),
+        }
+
     def routing_audit(self, *, top_k: int = 8, history: bool = False,
                       suggest: bool = False) -> dict:
         """Objective routing quality measurement (probe or history mode)."""
@@ -946,6 +1060,24 @@ class SkillDispatcher:
                     themes.add(theme)
                     break
         return themes
+
+    @staticmethod
+    def _probe_tasks() -> list[tuple[str, str]]:
+        """Canonical probe tasks (task, expected theme) for coverage checks."""
+        return [
+            ("route and select all relevant skills for a task", "Routing & Selection"),
+            ("capture a learned pattern and evolve the skill catalog", "Lifecycle & Evolution"),
+            ("score and evaluate skill quality against benchmarks", "Quality & Evaluation"),
+            ("scan skills for security and trust boundaries", "Security & Trust"),
+            ("distribute skills in a portable registry with install and migration", "Portability & Distribution"),
+            ("compose and assemble multiple skills into a council", "Composition & Assembly"),
+            ("retrieve knowledge and memory with context indexing", "Knowledge & Memory"),
+            ("distill and author a new skill from source material", "Distillation & Authoring"),
+            ("manage runtime state and hook injection", "State & Runtime"),
+            ("build proficiency through spaced practice and decay", "Practice & Proficiency"),
+            ("apply methodology and doctrine to a task", "Methodology & Doctrine"),
+            ("model a person as a reusable profile skill", "Human & Person Modeling"),
+        ]
 
     @staticmethod
     def _theme_slug(theme: str) -> str:

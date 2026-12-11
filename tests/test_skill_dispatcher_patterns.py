@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sys
+import json
 import tempfile
 import unittest
 
@@ -174,6 +175,37 @@ class RuntimeDispatcherTest(unittest.TestCase):
         ranks = [values[t["projected_value"]] for t in report["trajectories"]]
         self.assertEqual(ranks, sorted(ranks, reverse=True))
         self.assertIsNotNone(report["best_trajectory"])
+
+    def test_execute_closes_loop_and_calibrates(self):
+        # execute must capture the best foresight trajectory and verify it.
+        for i in range(3):
+            self.dispatcher.record(f"compose task {i}", ["alpha", "beta"],
+                                   outcome="completed")
+        result = self.dispatcher.execute_foresight(top_k=8, min_support=2)
+        self.assertTrue(result["executed"])
+        self.assertIn("skill", result)
+        self.assertIn("projected_gain", result)
+        self.assertIn("actual_gain", result)
+        self.assertIn("calibration", result)
+        self.assertIn(result["calibration"],
+                      ("accurate", "underestimated (better than projected)",
+                       "overestimated"))
+        # the composite skill is written to the runtime skills dir
+        captured = os.path.join(
+            self.dispatcher.skills_dir, "capri-learned",
+            result["skill"], "SKILL.md")
+        self.assertTrue(os.path.isfile(captured))
+        # the foresight_executed event is recorded
+        with open(self.dispatcher.ledger_path, encoding="utf-8") as fh:
+            events = [json.loads(l) for l in fh if l.strip()]
+        self.assertTrue(any(e.get("event") == "foresight_executed"
+                           for e in events))
+
+    def test_execute_noop_without_emergence(self):
+        # safe no-op (read-only) when no emergent trajectory exists.
+        result = self.dispatcher.execute_foresight(top_k=8, min_support=99)
+        self.assertFalse(result["executed"])
+        self.assertIn("reason", result)
 
     def test_routing_audit_probe_mode(self):
         report = self.dispatcher.routing_audit(top_k=8)

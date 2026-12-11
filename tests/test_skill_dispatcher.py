@@ -303,6 +303,59 @@ class DispatcherTest(unittest.TestCase):
             skill_dispatcher.SKILLS_DIR = old_skills
             skill_dispatcher.LEDGER_PATH = old_ledger
 
+    def test_execute_closes_loop_and_calibrates(self):
+        # execute must capture the best foresight trajectory as a real skill
+        # and verify projected-vs-actual coverage gain (calibration).
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skills_dir = os.path.join(self.tmp.name, "skills")
+        skill_dispatcher.SKILLS_DIR = skills_dir
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            for i in range(3):
+                skill_dispatcher.main(["record", f"compose task {i}",
+                                       "--outcome", "completed",
+                                       "--skills", "alpha", "beta"])
+            result = skill_dispatcher.execute_foresight(top_k=8, min_support=2)
+            self.assertTrue(result["executed"])
+            self.assertIn("skill", result)
+            # the captured composite skill is written to disk
+            captured = os.path.join(
+                skills_dir, "capri-learned", result["skill"], "SKILL.md")
+            self.assertTrue(os.path.isfile(captured))
+            # verification + calibration present
+            self.assertIn("projected_gain", result)
+            self.assertIn("actual_gain", result)
+            self.assertIn("calibration", result)
+            self.assertIn(result["calibration"],
+                          ("accurate", "underestimated (better than projected)",
+                           "overestimated"))
+            # the foresight_executed event is recorded in the ledger
+            with open(skill_dispatcher.LEDGER_PATH, encoding="utf-8") as fh:
+                events = [json.loads(l) for l in fh if l.strip()]
+            self.assertTrue(any(e.get("event") == "foresight_executed"
+                               for e in events))
+            # catalog grew by one
+            self.assertGreater(len(skill_dispatcher.scan_skills()), 2)
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
+    def test_execute_noop_without_emergence(self):
+        # execute must be a safe no-op (read-only) when there is no emergent
+        # trajectory to act on — it must not fabricate a skill.
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = self._skills_dir()
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            result = skill_dispatcher.execute_foresight(top_k=8, min_support=99)
+            self.assertFalse(result["executed"])
+            self.assertIn("reason", result)
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
     def test_audit_probe_mode(self):
         old_skills = skill_dispatcher.SKILLS_DIR
         old_ledger = skill_dispatcher.LEDGER_PATH
