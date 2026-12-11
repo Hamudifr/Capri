@@ -89,3 +89,4 @@
 {"ts": "2026-12-08T20:43:46+00:00", "event": "skill_revived", "skill": "skill-portability-packaging-registry-install-migration", "reason": "lifecycle demo"}
 {"ts": "2026-12-11T17:08:40+00:00", "event": "skill_created", "skill": "skill-skill-evolution-skill-routing-composite", "source_task": "capture a learned pattern and evolve the skill catalog"}
 {"ts": "2026-12-11T17:08:40+00:00", "event": "foresight_executed", "skill": "skill-skill-evolution-skill-routing-composite", "projected_gain": 0, "actual_gain": 0, "delta": 0, "calibration": "accurate"}
+{"ts": "2026-12-11T17:20:27+00:00", "event": "skill_created", "skill": "image-design-generation", "source_task": "learn image design / 3d design / image creation as Capri"}
