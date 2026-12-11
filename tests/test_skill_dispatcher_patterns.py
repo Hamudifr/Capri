@@ -146,6 +146,33 @@ class RuntimeDispatcherTest(unittest.TestCase):
         self.assertGreater(conc["top3_share"], 0.0)
         self.assertIsInstance(report["retire_blast_radius"], list)
 
+    def test_evaluate_temporal_unseen_across_time(self):
+        # evaluate_temporal must return the temporal-unseen sections and
+        # ground them in the real observed span.
+        for i in range(4):
+            self.dispatcher.record(f"routing task {i}", ["alpha"],
+                                   outcome="completed")
+        report = self.dispatcher.evaluate_temporal(top_k=8)
+        self.assertIn("temporal_window", report)
+        self.assertIn("silent_periods", report)
+        self.assertIn("blind_spot_risk", report)
+        self.assertIn("drift_trends", report)
+        self.assertIn("long_signal_persistence", report)
+        self.assertIn("near_term_horizon", report)
+        w = report["temporal_window"]
+        self.assertIn("span_days", w)
+        self.assertGreaterEqual(w["events"], 0)
+        self.assertIn(report["blind_spot_risk"],
+                      ("none", "moderate", "high"))
+        for d in report["drift_trends"]:
+            self.assertIn(d["trend"], ("stable", "improving", "declining"))
+        for p in report["long_signal_persistence"]:
+            self.assertIn(p["staleness"],
+                          ("fresh", "aging", "stale", "ancient"))
+        for n in report["near_term_horizon"]:
+            self.assertEqual(n["trend"], "declining")
+            self.assertLess(n["late_effectiveness"], 0.5)
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         for i in range(3):

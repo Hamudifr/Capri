@@ -617,6 +617,185 @@ class SkillDispatcher:
             ),
         }
 
+    def evaluate_temporal(self, top_k: int = 8, silence_hours: int = 12) -> dict:
+        """Evaluate the UNSEEN across the time dimension.
+
+        `evaluate_risk` evaluates the unseen at a point in time. This
+        evaluates the unseen ACROSS TIME — the dimension a point-in-time
+        view cannot see:
+
+        - temporal_window: the actual observed history, stated honestly.
+        - silent_periods: gaps in the event timeline where NOTHING was
+          recorded — temporal blind spots (unseen risk).
+        - drift_trends: per-skill effectiveness split early vs. late. A
+          declining skill is a latent failure forming — "likely at any
+          moment" — before it shows in point-in-time metrics.
+        - long_signal_persistence: staleness of each skill's evidence. Old
+          evidence is a signal "told long ago" whose current validity is
+          unseen — flagged as risk, re-verified before acting.
+        - near_term_horizon: skills trending toward failure/retire.
+
+        Temporal inference from the timestamped ledger, not prediction of
+        novel events. Thin-data periods are marked provisional."""
+        skills = self.scan_skills()
+        retired = set(self._retired_skills())
+        routable = [sk for sk in skills if sk.name not in retired]
+        stats = self.ledger_stats()
+
+        timed = [e for e in self.ledger_entries() if e.get("ts")]
+        timed.sort(key=lambda e: e["ts"])
+
+        # 0. temporal window
+        window: dict = {"events": len(timed), "span_days": 0.0}
+        if timed:
+            t0 = datetime.fromisoformat(timed[0]["ts"])
+            t1 = datetime.fromisoformat(timed[-1]["ts"])
+            span = (t1 - t0).total_seconds() / 86400.0
+            window = {
+                "events": len(timed),
+                "start": t0.isoformat(timespec="seconds"),
+                "end": t1.isoformat(timespec="seconds"),
+                "span_days": round(span, 3),
+                "note": (
+                    "Temporal conclusions are bounded by the observed span. "
+                    "If the span is short, drift/persistence findings are "
+                    "provisional — the mechanism is built to refine them as "
+                    "the ledger grows."
+                ),
+            }
+
+        # 1. silent periods (temporal blind spots)
+        silent_periods = []
+        if len(timed) >= 2:
+            for i in range(1, len(timed)):
+                gap = (datetime.fromisoformat(timed[i]["ts"])
+                       - datetime.fromisoformat(timed[i - 1]["ts"]))
+                gap_h = gap.total_seconds() / 3600.0
+                if gap_h >= silence_hours:
+                    silent_periods.append({
+                        "from": timed[i - 1]["ts"][:16],
+                        "to": timed[i]["ts"][:16],
+                        "hours": round(gap_h, 1),
+                        "blind_spot": (
+                            f"{round(gap_h, 1)}h with no recorded event — "
+                            "activity in this interval is unseen/unremembered"
+                        ),
+                    })
+        blind_spot_risk = "none" if not silent_periods else (
+            "high" if len(silent_periods) > 3 else "moderate")
+
+        # 2. drift trends (regime shift: early vs late effectiveness)
+        def _eff(name: str, subset: list[dict]) -> float | None:
+            sel = sum(1 for e in subset
+                      for s in (e.get("skills") or []) if s == name)
+            if sel == 0:
+                return None
+            comp = sum(1 for e in subset if e.get("outcome") == "completed"
+                       for s in (e.get("skills") or []) if s == name)
+            q = comp / sel
+            help_e = sum(1 for e in subset if "helpful" in e
+                         for s in (e.get("skills") or []) if s == name)
+            help_h = sum(1 for e in subset if "helpful" in e
+                         and name in (e.get("helpful") or []))
+            if help_e:
+                eff = 0.5 * q + 0.5 * (help_h / help_e)
+            else:
+                eff = q
+            return eff
+
+        drift_trends = []
+        if len(timed) >= 4:
+            mid = len(timed) // 2
+            early, late = timed[:mid], timed[mid:]
+            names = [sk.name for sk in routable]
+            names += [n for n in stats if n not in names]
+            for name in names:
+                e_early = _eff(name, early)
+                e_late = _eff(name, late)
+                if e_early is None or e_late is None:
+                    continue
+                if e_early < 1e-9 and e_late < 1e-9:
+                    continue
+                delta = e_late - e_early
+                if abs(delta) < 0.05:
+                    trend = "stable"
+                elif delta > 0:
+                    trend = "improving"
+                else:
+                    trend = "declining"
+                drift_trends.append({
+                    "skill": name,
+                    "early_effectiveness": round(e_early, 3),
+                    "late_effectiveness": round(e_late, 3),
+                    "delta": round(delta, 3),
+                    "trend": trend,
+                })
+            drift_trends.sort(key=lambda d: d["delta"])
+
+        # 3. long_signal_persistence (staleness of evidence)
+        now = datetime.now(timezone.utc)
+        last_seen: dict[str, str] = {}
+        for e in timed:
+            for s in (e.get("skills") or []):
+                last_seen[s] = e["ts"]
+            if "skill" in e and e.get("skill"):
+                last_seen.setdefault(e["skill"], e["ts"])
+        persistence = []
+        for name, ts in last_seen.items():
+            age_days = (now - datetime.fromisoformat(ts)).total_seconds() / 86400.0
+            row = stats.get(name, {})
+            persistence.append({
+                "skill": name,
+                "last_evidence": ts[:16],
+                "age_days": round(age_days, 2),
+                "selected": row.get("selected", 0),
+                "staleness": (
+                    "fresh" if age_days < 1
+                    else "aging" if age_days < 7
+                    else "stale" if age_days < 30
+                    else "ancient"
+                ),
+                "unseen_risk": (
+                    f"evidence is {round(age_days, 1)}d old — a signal told "
+                    "long ago whose current validity is unseen and must be "
+                    "re-verified before acting on it"
+                    if age_days >= 7 else None
+                ),
+            })
+        persistence.sort(key=lambda p: -p["age_days"])
+
+        # 4. near_term_horizon
+        near_term = []
+        for d in drift_trends:
+            if d["trend"] == "declining" and d["late_effectiveness"] < 0.5:
+                near_term.append({
+                    "skill": d["skill"],
+                    "late_effectiveness": d["late_effectiveness"],
+                    "trend": "declining",
+                    "horizon": (
+                        "trending toward failure/retire — a latent event "
+                        "likely to materialize soon if the trend continues"
+                    ),
+                })
+
+        return {
+            "top_k": top_k,
+            "silence_threshold_hours": silence_hours,
+            "temporal_window": window,
+            "silent_periods": silent_periods,
+            "blind_spot_risk": blind_spot_risk,
+            "drift_trends": drift_trends,
+            "long_signal_persistence": persistence,
+            "near_term_horizon": near_term,
+            "action": (
+                "Evaluate the unseen ACROSS TIME: temporal blind spots, "
+                "regime-shift drift, stale long-ago signals, and near-term "
+                "failure horizons. Temporal inference from the timestamped "
+                "ledger — grounded in the real observed span, with thin-data "
+                "periods marked provisional rather than over-claimed."
+            ),
+        }
+
     def discover_compositions(self, min_support: int = 2) -> dict:
         """Discover EMERGENT COMPOSITE SKILLS from observed co-usage.
 

@@ -28,6 +28,7 @@ Actions:
   dedup        read-only redundancy detection (merge candidates)
   audit        objective routing quality measurement (probes/history/suggest)
   risk         evaluate the unseen: concentration, SPOF, counterfactuals
+  temporal     evaluate the unseen across time: drift, staleness, horizons
   compose      emergent composition discovery (unseen composites)
   foresight    evolution foresight: simulate & rank trajectories
   execute      act on the best foresight trajectory, verify it, calibrate
@@ -1010,6 +1011,252 @@ def cmd_risk(args) -> int:
                   f"{b['tasks_that_would_lose_match']} task(s)")
     else:
         print("  none — no non-core skill is a sole match for a task")
+    print(f"\nAction: {report['action']}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# ACTION: temporal (evaluate the unseen ACROSS TIME)
+# ---------------------------------------------------------------------------
+
+def evaluate_temporal(top_k: int = 8, silence_hours: int = 12) -> dict:
+    """Evaluate the UNSEEN across the time dimension.
+
+    `risk` evaluates the unseen at a point in time (what is latent NOW).
+    `temporal` evaluates the unseen ACROSS TIME — the dimension the
+    point-in-time view cannot see:
+
+    - temporal_window: the actual observed history, stated honestly so the
+      temporal conclusions are grounded in real span, not assumed depth.
+    - silent_periods (blind spots): gaps in the event timeline where NOTHING
+      was recorded. These are unseen risk — activity that happened, was
+      forgotten, or was never captured. The mechanism flags where its own
+      memory goes dark.
+    - drift_trends (regime shift): per-skill effectiveness split across the
+      early vs. late half of the window. A skill declining across time is a
+      latent failure forming — a failure "likely at any moment" — before it
+      shows in point-in-time metrics.
+    - long_signal_persistence: how stale each skill's evidence is. A skill
+      whose most recent evidence is old is a signal "told years ago" that
+      may no longer hold — the mechanism weighs old evidence by recency and
+      flags stale signals as unseen risk (it may be wrong now).
+    - near_term_horizon: skills trending toward the failure/retire threshold
+      — the unseen "likely to happen at any moment" retirements, surfaced
+      before they materialize.
+
+    This is temporal inference from the timestamped ledger, not prediction
+    of novel events. It reports the real observed span and marks where the
+    data is too thin to conclude."""
+    from datetime import datetime, timezone, timedelta
+
+    skills = scan_skills()
+    retired = set(_retired_skills())
+    routable = [sk for sk in skills if sk.name not in retired]
+    stats = _ledger_stats()
+
+    entries = _ledger_entries()
+    timed = [e for e in entries if e.get("ts")]
+    timed.sort(key=lambda e: e["ts"])
+
+    # --- 0. temporal window (honest about observed span) ---
+    window: dict = {"events": len(timed), "span_days": 0.0}
+    if timed:
+        t0 = datetime.fromisoformat(timed[0]["ts"])
+        t1 = datetime.fromisoformat(timed[-1]["ts"])
+        span = (t1 - t0).total_seconds() / 86400.0
+        window = {
+            "events": len(timed),
+            "start": t0.isoformat(timespec="seconds"),
+            "end": t1.isoformat(timespec="seconds"),
+            "span_days": round(span, 3),
+            "note": (
+                "Temporal conclusions are bounded by the observed span. "
+                "If the span is short, drift/persistence findings are "
+                "provisional — the mechanism is built to refine them as "
+                "the ledger grows."
+            ),
+        }
+
+    # --- 1. silent periods (temporal blind spots) ---
+    silent_periods = []
+    if len(timed) >= 2:
+        for i in range(1, len(timed)):
+            gap = (datetime.fromisoformat(timed[i]["ts"])
+                   - datetime.fromisoformat(timed[i - 1]["ts"]))
+            gap_h = gap.total_seconds() / 3600.0
+            if gap_h >= silence_hours:
+                silent_periods.append({
+                    "from": timed[i - 1]["ts"][:16],
+                    "to": timed[i]["ts"][:16],
+                    "hours": round(gap_h, 1),
+                    "blind_spot": (
+                        f"{round(gap_h, 1)}h with no recorded event — "
+                        "activity in this interval is unseen/unremembered"
+                    ),
+                })
+    blind_spot_risk = "none" if not silent_periods else (
+        "high" if len(silent_periods) > 3 else "moderate")
+
+    # --- 2. drift trends (regime shift: early vs late effectiveness) ---
+    # effectiveness per skill = blend of completed-fraction and helpfulness
+    def _eff(name: str, subset: list[dict]) -> float:
+        sel = sum(1 for e in subset for s in (e.get("skills") or []) if s == name)
+        if sel == 0:
+            return None
+        comp = sum(1 for e in subset if e.get("outcome") == "completed"
+                   for s in (e.get("skills") or []) if s == name)
+        q = comp / sel
+        help_e = sum(1 for e in subset if "helpful" in e
+                     for s in (e.get("skills") or []) if s == name)
+        help_h = sum(1 for e in subset if "helpful" in e and name in (e.get("helpful") or []))
+        if help_e:
+            eff = 0.5 * q + 0.5 * (help_h / help_e)
+        else:
+            eff = q
+        return eff
+
+    drift_trends = []
+    if len(timed) >= 4:
+        mid = len(timed) // 2
+        early, late = timed[:mid], timed[mid:]
+        names = [sk.name for sk in routable]
+        names += [n for n in stats if n not in names]
+        for name in names:
+            e_early = _eff(name, early)
+            e_late = _eff(name, late)
+            if e_early is None or e_late is None:
+                continue
+            if e_early < 1e-9 and e_late < 1e-9:
+                continue
+            delta = e_late - e_early
+            if abs(delta) < 0.05:
+                trend = "stable"
+            elif delta > 0:
+                trend = "improving"
+            else:
+                trend = "declining"
+            drift_trends.append({
+                "skill": name,
+                "early_effectiveness": round(e_early, 3),
+                "late_effectiveness": round(e_late, 3),
+                "delta": round(delta, 3),
+                "trend": trend,
+            })
+        drift_trends.sort(key=lambda d: d["delta"])
+
+    # --- 3. long_signal_persistence (staleness of evidence) ---
+    # how old is each skill's MOST RECENT evidence? old = stale signal.
+    now = datetime.now(timezone.utc)
+    persistence = []
+    last_seen: dict[str, str] = {}
+    for e in timed:
+        for s in (e.get("skills") or []):
+            last_seen[s] = e["ts"]
+        if "skill" in e and e.get("skill"):
+            last_seen.setdefault(e["skill"], e["ts"])
+    for name, ts in last_seen.items():
+        age_days = (now - datetime.fromisoformat(ts)).total_seconds() / 86400.0
+        row = stats.get(name, {})
+        persistence.append({
+            "skill": name,
+            "last_evidence": ts[:16],
+            "age_days": round(age_days, 2),
+            "selected": row.get("selected", 0),
+            "staleness": (
+                "fresh" if age_days < 1
+                else "aging" if age_days < 7
+                else "stale" if age_days < 30
+                else "ancient"
+            ),
+            "unseen_risk": (
+                f"evidence is {round(age_days, 1)}d old — a signal told "
+                "long ago whose current validity is unseen and must be "
+                "re-verified before acting on it"
+                if age_days >= 7 else None
+            ),
+        })
+    persistence.sort(key=lambda p: -p["age_days"])
+
+    # --- 4. near_term_horizon (declining skills approaching failure) ---
+    # a skill with a declining trend AND low late effectiveness is a
+    # retirement "likely at any moment".
+    near_term = []
+    for d in drift_trends:
+        if d["trend"] == "declining" and d["late_effectiveness"] < 0.5:
+            near_term.append({
+                "skill": d["skill"],
+                "late_effectiveness": d["late_effectiveness"],
+                "trend": "declining",
+                "horizon": (
+                    "trending toward failure/retire — a latent event "
+                    "likely to materialize soon if the trend continues"
+                ),
+            })
+
+    return {
+        "top_k": top_k,
+        "silence_threshold_hours": silence_hours,
+        "temporal_window": window,
+        "silent_periods": silent_periods,
+        "blind_spot_risk": blind_spot_risk,
+        "drift_trends": drift_trends,
+        "long_signal_persistence": persistence,
+        "near_term_horizon": near_term,
+        "action": (
+            "Evaluate the unseen ACROSS TIME: temporal blind spots, "
+            "regime-shift drift, stale long-ago signals, and near-term "
+            "failure horizons. Temporal inference from the timestamped "
+            "ledger — grounded in the real observed span, with thin-data "
+            "periods marked provisional rather than over-claimed."
+        ),
+    }
+
+
+def cmd_temporal(args) -> int:
+    top_k = getattr(args, "top_k", 8)
+    silence = getattr(args, "silence_hours", 12)
+    report = evaluate_temporal(top_k=top_k, silence_hours=silence)
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    print("=" * 72)
+    print("CAPRI TEMPORAL — evaluate the unseen across time")
+    print("=" * 72)
+    w = report["temporal_window"]
+    print(f"\nTEMPORAL WINDOW: {w['events']} events, span {w['span_days']}d "
+          f"({w.get('start', '')[:10]} → {w.get('end', '')[:10]})")
+    print(f"\nSILENT PERIODS / BLIND SPOTS (risk: {report['blind_spot_risk'].upper()}):")
+    if report["silent_periods"]:
+        for sp in report["silent_periods"][:8]:
+            print(f"  - {sp['from']} → {sp['to']}  {sp['hours']}h blind "
+                  f"({sp['blind_spot']})")
+    else:
+        print("  none — events recorded continuously within threshold")
+    print(f"\nDRIFT TRENDS (regime shift, early→late effectiveness):")
+    if report["drift_trends"]:
+        for d in report["drift_trends"][:10]:
+            print(f"  - {d['skill']}: {d['early_effectiveness']} → "
+                  f"{d['late_effectiveness']} (delta {d['delta']:+.3f}) "
+                  f"[{d['trend']}]")
+    else:
+        print("  too few events to split for drift — provisional")
+    print("\nLONG-SIGNAL PERSISTENCE (staleness of evidence):")
+    for p in report["long_signal_persistence"][:8]:
+        tag = f" [{p['staleness']}]"
+        if p["unseen_risk"]:
+            print(f"  - {p['skill']}: last seen {p['last_evidence']}, "
+                  f"{p['age_days']}d old{tag}")
+            print(f"      unseen risk: {p['unseen_risk']}")
+        else:
+            print(f"  - {p['skill']}: last seen {p['last_evidence']}, "
+                  f"{p['age_days']}d old{tag}")
+    print("\nNEAR-TERM HORIZON (likely at any moment):")
+    if report["near_term_horizon"]:
+        for n in report["near_term_horizon"][:8]:
+            print(f"  - {n['skill']}: late eff {n['late_effectiveness']} "
+                  f"[{n['trend']}] — {n['horizon']}")
+    else:
+        print("  none — no skill is trending toward near-term failure")
     print(f"\nAction: {report['action']}")
     return 0
 
@@ -2160,6 +2407,12 @@ def main(argv=None) -> int:
     p_risk.add_argument("--top-k", type=int, default=8, help="matches to inspect per task (default 8)")
     p_risk.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     p_risk.set_defaults(func=cmd_risk)
+
+    p_temporal = sub.add_parser("temporal", help="evaluate the unseen across time: drift, staleness, horizons")
+    p_temporal.add_argument("--top-k", type=int, default=8, help="matches to inspect per task (default 8)")
+    p_temporal.add_argument("--silence-hours", type=int, default=12, help="gap threshold for a blind spot (default 12h)")
+    p_temporal.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    p_temporal.set_defaults(func=cmd_temporal)
 
     p_compose = sub.add_parser("compose", help="emergent composition discovery (unseen composites)")
     p_compose.add_argument("--min-support", type=int, default=2, help="min co-usage count to surface a composite (default 2)")

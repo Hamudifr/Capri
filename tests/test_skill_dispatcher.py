@@ -254,6 +254,48 @@ class DispatcherTest(unittest.TestCase):
             skill_dispatcher.SKILLS_DIR = old_skills
             skill_dispatcher.LEDGER_PATH = old_ledger
 
+    def test_temporal_evaluates_unseen_across_time(self):
+        # evaluate_temporal must return the temporal-unseen sections and
+        # ground them in the real observed span.
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = os.path.join(self.tmp.name, "skills")
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            for i in range(4):
+                skill_dispatcher.main(["record", f"routing task {i}",
+                                       "--outcome", "completed",
+                                       "--skills", "alpha"])
+            report = skill_dispatcher.evaluate_temporal(top_k=8)
+            # all temporal-unseen sections present
+            self.assertIn("temporal_window", report)
+            self.assertIn("silent_periods", report)
+            self.assertIn("blind_spot_risk", report)
+            self.assertIn("drift_trends", report)
+            self.assertIn("long_signal_persistence", report)
+            self.assertIn("near_term_horizon", report)
+            # window is honest about the observed span
+            w = report["temporal_window"]
+            self.assertIn("span_days", w)
+            self.assertGreaterEqual(w["events"], 0)
+            # blind_spot_risk is a valid verdict
+            self.assertIn(report["blind_spot_risk"],
+                          ("none", "moderate", "high"))
+            # drift trends carry a valid trend label when present
+            for d in report["drift_trends"]:
+                self.assertIn(d["trend"], ("stable", "improving", "declining"))
+            # persistence entries carry a valid staleness label
+            for p in report["long_signal_persistence"]:
+                self.assertIn(p["staleness"],
+                              ("fresh", "aging", "stale", "ancient"))
+            # near_term horizon only lists declining, low-effectiveness skills
+            for n in report["near_term_horizon"]:
+                self.assertEqual(n["trend"], "declining")
+                self.assertLess(n["late_effectiveness"], 0.5)
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR
