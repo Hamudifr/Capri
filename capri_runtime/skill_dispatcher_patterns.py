@@ -617,6 +617,164 @@ class SkillDispatcher:
             ),
         }
 
+    def discover_compositions(self, min_support: int = 2) -> dict:
+        """Discover EMERGENT COMPOSITE SKILLS from observed co-usage.
+
+        Recurring skill combinations that function as a latent working unit
+        never explicitly created or taught — they EMERGED from usage.
+        Read-only: proposals only.
+        """
+        import re as _re
+        skills = self.scan_skills()
+        by_name = {sk.name: sk for sk in skills}
+        entries = [e for e in self.ledger_entries() if e.get("skills")]
+
+        combo_count: dict[tuple, int] = {}
+        combo_tasks: dict[tuple, list] = {}
+        for e in entries:
+            sks = sorted(set(e.get("skills") or []))
+            if len(sks) < 2:
+                continue
+            key = tuple(sks)
+            combo_count[key] = combo_count.get(key, 0) + 1
+            task = e.get("task", "")
+            if task:
+                combo_tasks.setdefault(key, []).append(task)
+
+        recurring = {k: v for k, v in combo_count.items() if v >= min_support}
+        maximal = []
+        for k in sorted(recurring, key=lambda k: (-len(k), k)):
+            is_subset = any(
+                set(k) < set(other) for other in recurring if other != k
+            )
+            if not is_subset:
+                maximal.append(k)
+
+        proposals = []
+        for combo in maximal:
+            support = recurring[combo]
+            tasks = combo_tasks.get(combo, [])[:3]
+            combo_themes: set[str] = set()
+            for name in combo:
+                sk = by_name.get(name)
+                if sk:
+                    combo_themes |= self._skill_themes(sk)
+            emergent = support >= min_support
+            cross_theme = len(combo_themes) > 1
+            short: list[str] = []
+            for n in combo:
+                s = _re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
+                toks = s.split("-")
+                s = "-".join(toks[:2]) if toks else s
+                short.append(s)
+            name = "skill-" + "-".join(short[:2]) + "-composite"
+            proposals.append({
+                "composite": list(combo),
+                "support": support,
+                "example_tasks": tasks,
+                "themes": sorted(combo_themes),
+                "emergent": emergent,
+                "cross_theme": cross_theme,
+                "suggested_name": name,
+                "detail": (
+                    f"'{name}' ({len(combo)} skills: {', '.join(combo)}) "
+                    f"recurred in {support} task(s); "
+                    f"{'emergent, cross-theme' if cross_theme else 'emergent, single-theme'}"
+                ),
+            })
+        proposals.sort(key=lambda p: (-p["support"], -int(p["cross_theme"])))
+        return {
+            "min_support": min_support,
+            "composition_count": len(proposals),
+            "emergent_count": sum(1 for p in proposals if p["emergent"]),
+            "compositions": proposals,
+            "action": (
+                "Emergent composition discovery: recurring skill "
+                "combinations detected from real co-usage. Never taught or "
+                "created — they EMERGED from usage. Read-only proposals."
+            ),
+        }
+
+    def foresight(self, top_k: int = 8, min_support: int = 2) -> dict:
+        """EVOLUTION FORESIGHT: simulate & rank evolution trajectories.
+
+        Projects capturing each emergent composite and ranks trajectories
+        by projected value (coverage gain + cross-theme signal). Foresees
+        the mechanism's own evolution. Read-only.
+        """
+        skills = self.scan_skills()
+        retired = set(self._retired_skills())
+        routable = [sk for sk in skills if sk.name not in retired]
+        comp = self.discover_compositions(min_support=min_support)
+        risk = self.evaluate_risk(top_k=top_k)
+
+        probes = [
+            ("route and select all relevant skills for a task", "Routing & Selection"),
+            ("capture a learned pattern and evolve the skill catalog", "Lifecycle & Evolution"),
+            ("score and evaluate skill quality against benchmarks", "Quality & Evaluation"),
+            ("scan skills for security and trust boundaries", "Security & Trust"),
+            ("distribute skills in a portable registry with install and migration", "Portability & Distribution"),
+            ("compose and assemble multiple skills into a council", "Composition & Assembly"),
+            ("retrieve knowledge and memory with context indexing", "Knowledge & Memory"),
+            ("distill and author a new skill from source material", "Distillation & Authoring"),
+            ("manage runtime state and hook injection", "State & Runtime"),
+            ("build proficiency through spaced practice and decay", "Practice & Proficiency"),
+            ("apply methodology and doctrine to a task", "Methodology & Doctrine"),
+            ("model a person as a reusable profile skill", "Human & Person Modeling"),
+        ]
+        probe_uncovered: dict[str, int] = {}
+        for task, expected in probes:
+            routed_themes: set[str] = set()
+            for sk, _ in self.route(task, top_k=top_k).matches:
+                routed_themes |= self._skill_themes(sk)
+            if expected not in routed_themes:
+                probe_uncovered[expected] = probe_uncovered.get(expected, 0) + 1
+
+        trajectories = []
+        for p in comp["compositions"]:
+            themes = set(p["themes"])
+            gain = sum(probe_uncovered.get(t, 0) for t in themes)
+            cross = bool(p.get("cross_theme"))
+            if p["emergent"] and (gain > 0 or cross):
+                pv = "high" if (gain > 0 and cross) else "moderate"
+            else:
+                pv = "low"
+            trajectories.append({
+                "action": "capture",
+                "target": p["suggested_name"],
+                "composite": p["composite"],
+                "emergent": p["emergent"],
+                "cross_theme": cross,
+                "support": p["support"],
+                "projected_coverage_gain": gain,
+                "projected_value": pv,
+                "rationale": (
+                    f"capturing '{p['suggested_name']}' would address "
+                    f"{gain} uncovered task(s)" +
+                    (" and bridges multiple themes" if cross else "")
+                    if gain > 0 else
+                    f"capturing '{p['suggested_name']}' adds emergent "
+                    f"{'cross-theme ' if cross else ''}capability"
+                ),
+            })
+        trajectories.sort(key=lambda t: (-int(t["emergent"]),
+                                         -int(t["cross_theme"]),
+                                         -t["projected_coverage_gain"],
+                                         -t["support"]))
+        best = trajectories[0] if trajectories else None
+        return {
+            "top_k": top_k,
+            "trajectories": trajectories,
+            "best_trajectory": best,
+            "concentration_risk": risk["routing_concentration"]["risk"],
+            "action": (
+                "Evolution foresight: simulated capturing each emergent "
+                "composite and projected its coverage gain, ranking "
+                "trajectories by projected value. Grounded counterfactual "
+                "projection, not prediction of novel events. Read-only."
+            ),
+        }
+
     def routing_audit(self, *, top_k: int = 8, history: bool = False,
                       suggest: bool = False) -> dict:
         """Objective routing quality measurement (probe or history mode)."""

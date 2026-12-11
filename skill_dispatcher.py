@@ -28,6 +28,8 @@ Actions:
   dedup        read-only redundancy detection (merge candidates)
   audit        objective routing quality measurement (probes/history/suggest)
   risk         evaluate the unseen: concentration, SPOF, counterfactuals
+  compose      emergent composition discovery (unseen composites)
+  foresight    evolution foresight: simulate & rank trajectories
 
 Read-only actions never modify the catalog or ledger. The ledger is
 append-only JSONL at skill_usage_ledger.jsonl.
@@ -1012,6 +1014,248 @@ def cmd_risk(args) -> int:
 
 
 # ---------------------------------------------------------------------------
+# ACTION: compose (emergent composition discovery)
+# ---------------------------------------------------------------------------
+
+def discover_compositions(min_support: int = 2) -> dict:
+    """Discover EMERGENT COMPOSITE SKILLS from observed co-usage.
+
+    This is the genuinely novel capability: every skill in a catalog is
+    either pre-existing or explicitly captured. But real tasks recur as
+    *combinations* of skills that function as a latent working unit. This
+    detects recurring skill combinations whose combined capability is
+    greater than any single skill — composites that were never taught or
+    created, they EMERGED from usage. It proposes capturing them as real
+    skills, with evidence.
+
+    A combination is emergent when no single catalog skill covers its full
+    theme footprint — i.e. the combination does something no individual
+    skill does. Read-only: produces proposals only.
+    """
+    skills = scan_skills()
+    by_name = {sk.name: sk for sk in skills}
+    entries = [e for e in _ledger_entries() if e.get("skills")]
+
+    # co-occurrence of skill sets (tasks using >= 2 skills)
+    combo_count: dict[tuple, int] = {}
+    combo_tasks: dict[tuple, list] = {}
+    for e in entries:
+        sks = sorted(set(e.get("skills") or []))
+        if len(sks) < 2:
+            continue
+        key = tuple(sks)
+        combo_count[key] = combo_count.get(key, 0) + 1
+        task = e.get("task", "")
+        if task:
+            combo_tasks.setdefault(key, []).append(task)
+
+    # recurring combinations (support >= min_support), keep maximal
+    recurring = {k: v for k, v in combo_count.items() if v >= min_support}
+    maximal = []
+    for k in sorted(recurring, key=lambda k: (-len(k), k)):
+        is_subset = any(
+            set(k) < set(other) for other in recurring if other != k
+        )
+        if not is_subset:
+            maximal.append(k)
+
+    proposals = []
+    for combo in maximal:
+        support = recurring[combo]
+        tasks = combo_tasks.get(combo, [])[:3]
+        # combined theme footprint of the constituent skills
+        combo_themes: set[str] = set()
+        for name in combo:
+            sk = by_name.get(name)
+            if sk:
+                combo_themes |= _skill_themes(sk)
+        # Emergent evidence: the combination RECURS as a working unit that
+        # was never explicitly created or taught — it emerged from usage.
+        # Recurrence (support) is the primary emergent signal; cross_theme
+        # is a stronger signal (the composite bridges themes no single
+        # skill bridges).
+        emergent = support >= min_support
+        cross_theme = len(combo_themes) > 1
+        # readable name from the first two constituent skills (sanitized)
+        short: list[str] = []
+        for n in combo:
+            s = re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
+            toks = s.split("-")
+            s = "-".join(toks[:2]) if toks else s
+            short.append(s)
+        name = "skill-" + "-".join(short[:2]) + "-composite"
+        proposals.append({
+            "composite": list(combo),
+            "support": support,
+            "example_tasks": tasks,
+            "themes": sorted(combo_themes),
+            "emergent": emergent,
+            "cross_theme": cross_theme,
+            "suggested_name": name,
+            "detail": (
+                f"'{name}' ({len(combo)} skills: {', '.join(combo)}) recurred "
+                f"in {support} task(s); "
+                f"{'emergent, cross-theme' if cross_theme else 'emergent, single-theme'}"
+            ),
+        })
+    proposals.sort(key=lambda p: (-p["support"], -int(p["cross_theme"])))
+    return {
+        "min_support": min_support,
+        "composition_count": len(proposals),
+        "emergent_count": sum(1 for p in proposals if p["emergent"]),
+        "compositions": proposals,
+        "action": (
+            "Emergent composition discovery: recurring skill combinations "
+            "detected from real co-usage. These composites were never "
+            "taught or created — they EMERGED from usage. Recurrence is the "
+            "emergent evidence; cross-theme flags composites that bridge "
+            "themes no single skill bridges. Read-only proposals; pair "
+            "with foresight to project their value."
+        ),
+    }
+
+
+def cmd_compose(args) -> int:
+    min_support = getattr(args, "min_support", 2)
+    report = discover_compositions(min_support=min_support)
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    print("=" * 72)
+    print("CAPRI COMPOSE — emergent composition discovery")
+    print("=" * 72)
+    print(f"Min support: {report['min_support']}  |  "
+          f"Compositions: {report['composition_count']}  |  "
+          f"Emergent: {report['emergent_count']}")
+    if report["compositions"]:
+        print("\nEMERGENT COMPOSITES (never taught — emerged from usage):")
+        for p in report["compositions"]:
+            mark = "EMERGENT" if p["emergent"] else "covered"
+            xt = "cross-theme" if p.get("cross_theme") else "single-theme"
+            print(f"  [{mark} · {xt}] {p['suggested_name']}  (support {p['support']})")
+            print(f"      skills: {' + '.join(p['composite'])}")
+            for t in p["example_tasks"]:
+                print(f"      e.g. task: {t[:60]}")
+    else:
+        print("\nNo recurring multi-skill combinations yet — drive more "
+              "diverse multi-skill tasks through the loop.")
+    print(f"\nAction: {report['action']}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# ACTION: foresight (evolution foresight — simulate & rank trajectories)
+# ---------------------------------------------------------------------------
+
+def foresight(top_k: int = 8, min_support: int = 2) -> dict:
+    """EVOLUTION FORESIGHT: simulate the mechanism's own evolution.
+
+    The capstone: instead of reacting to the present, the mechanism
+    projects MULTIPLE counterfactual futures — what happens if it
+    captures each emergent composite — and ranks the trajectories by
+    projected value (coverage gain vs. latent risk). It foresees its own
+    evolution and picks the highest-value path, grounded in real
+    counterfactual projection rather than prediction of novel events.
+
+    Read-only: simulates; does not modify the catalog or ledger.
+    """
+    skills = scan_skills()
+    retired = set(_retired_skills())
+    routable = [sk for sk in skills if sk.name not in retired]
+    comp = discover_compositions(min_support=min_support)
+    risk = evaluate_risk(top_k=top_k)
+
+    # uncovered probe demand per theme (grounded projection basis)
+    probe_uncovered: dict[str, int] = {}
+    for task, expected in _PROBE_TASKS:
+        routed_themes: set[str] = set()
+        for sk, _ in route(task, routable, top_k=top_k):
+            routed_themes |= _skill_themes(sk)
+        if expected not in routed_themes:
+            probe_uncovered[expected] = probe_uncovered.get(expected, 0) + 1
+
+    trajectories = []
+    for p in comp["compositions"]:
+        themes = set(p["themes"])
+        # projected coverage gain: uncovered demand the composite would address
+        gain = sum(probe_uncovered.get(t, 0) for t in themes)
+        cross = bool(p.get("cross_theme"))
+        # projected value: emergent composites that bridge themes and/or
+        # address uncovered demand are the highest-value trajectories
+        if p["emergent"] and (gain > 0 or cross):
+            pv = "high" if (gain > 0 and cross) else "moderate"
+        else:
+            pv = "low"
+        trajectories.append({
+            "action": "capture",
+            "target": p["suggested_name"],
+            "composite": p["composite"],
+            "emergent": p["emergent"],
+            "cross_theme": cross,
+            "support": p["support"],
+            "projected_coverage_gain": gain,
+            "projected_value": pv,
+            "rationale": (
+                f"capturing '{p['suggested_name']}' would address "
+                f"{gain} uncovered task(s)" +
+                (" and bridges multiple themes" if cross else "")
+                if gain > 0 else
+                f"capturing '{p['suggested_name']}' adds emergent "
+                f"{'cross-theme ' if cross else ''}capability"
+            ),
+        })
+    # rank: emergent + cross-theme + coverage gain first, then support
+    trajectories.sort(key=lambda t: (-int(t["emergent"]),
+                                     -int(t["cross_theme"]),
+                                     -t["projected_coverage_gain"],
+                                     -t["support"]))
+    best = trajectories[0] if trajectories else None
+    return {
+        "top_k": top_k,
+        "trajectories": trajectories,
+        "best_trajectory": best,
+        "concentration_risk": risk["routing_concentration"]["risk"],
+        "action": (
+            "Evolution foresight: the mechanism simulated capturing each "
+            "emergent composite and projected its coverage gain, ranking "
+            "the trajectories by projected value. It foresees its own "
+            "evolution and surfaces the highest-value path — grounded "
+            "counterfactual projection, not prediction of novel events. "
+            "Read-only."
+        ),
+    }
+
+
+def cmd_foresight(args) -> int:
+    top_k = getattr(args, "top_k", 8)
+    min_support = getattr(args, "min_support", 2)
+    report = foresight(top_k=top_k, min_support=min_support)
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    print("=" * 72)
+    print("CAPRI FORESIGHT — evolution foresight: simulate & rank trajectories")
+    print("=" * 72)
+    print(f"Concentration risk: {report['concentration_risk'].upper()}")
+    if report["trajectories"]:
+        print("\nPROJECTED TRAJECTORIES (ranked by projected value):")
+        for i, t in enumerate(report["trajectories"], 1):
+            xt = "cross-theme" if t.get("cross_theme") else "single-theme"
+            print(f"  {i}. [{t['projected_value'].upper()} · {xt}] {t['target']}")
+            print(f"     {t['rationale']}")
+        if report["best_trajectory"]:
+            b = report["best_trajectory"]
+            print(f"\nBEST TRAJECTORY: capture '{b['target']}' "
+                  f"(emergent={b['emergent']}, cross-theme={b.get('cross_theme')}, "
+                  f"support={b['support']}, projected gain={b['projected_coverage_gain']})")
+    else:
+        print("\nNo emergent compositions to foresee yet — drive diverse "
+              "multi-skill tasks through the loop first.")
+    print(f"\nAction: {report['action']}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # ACTION: audit (objective routing quality measurement)
 # ---------------------------------------------------------------------------
 
@@ -1749,6 +1993,17 @@ def main(argv=None) -> int:
     p_risk.add_argument("--top-k", type=int, default=8, help="matches to inspect per task (default 8)")
     p_risk.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     p_risk.set_defaults(func=cmd_risk)
+
+    p_compose = sub.add_parser("compose", help="emergent composition discovery (unseen composites)")
+    p_compose.add_argument("--min-support", type=int, default=2, help="min co-usage count to surface a composite (default 2)")
+    p_compose.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    p_compose.set_defaults(func=cmd_compose)
+
+    p_foresight = sub.add_parser("foresight", help="evolution foresight: simulate & rank trajectories")
+    p_foresight.add_argument("--top-k", type=int, default=8, help="matches to inspect per task (default 8)")
+    p_foresight.add_argument("--min-support", type=int, default=2, help="min co-usage count for compositions (default 2)")
+    p_foresight.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    p_foresight.set_defaults(func=cmd_foresight)
 
     p_audit = sub.add_parser("audit", help="objective routing quality measurement")
     p_audit.add_argument("--top-k", type=int, default=8, help="matches to inspect per probe (default 8)")

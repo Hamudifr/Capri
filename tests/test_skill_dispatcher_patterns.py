@@ -145,6 +145,36 @@ class RuntimeDispatcherTest(unittest.TestCase):
         self.assertGreater(conc["top3_share"], 0.0)
         self.assertIsInstance(report["retire_blast_radius"], list)
 
+    def test_compose_discovers_emergent(self):
+        # A recurring multi-skill combination must be detected as emergent.
+        for i in range(3):
+            self.dispatcher.record(f"compose task {i}", ["alpha", "beta"],
+                                   outcome="completed")
+        report = self.dispatcher.discover_compositions(min_support=2)
+        self.assertGreaterEqual(report["composition_count"], 1)
+        self.assertGreater(report["emergent_count"], 0)
+        combos = {tuple(c["composite"]) for c in report["compositions"]}
+        self.assertIn(("alpha", "beta"), combos)
+        comp = next(c for c in report["compositions"]
+                    if tuple(c["composite"]) == ("alpha", "beta"))
+        self.assertEqual(comp["support"], 3)
+        self.assertTrue(comp["emergent"])
+        self.assertTrue(comp["suggested_name"].endswith("-composite"))
+
+    def test_foresight_ranks_trajectories(self):
+        # foresight must project & rank trajectories, surfacing a best one.
+        for i in range(3):
+            self.dispatcher.record(f"compose task {i}", ["alpha", "beta"],
+                                   outcome="completed")
+        report = self.dispatcher.foresight(top_k=8, min_support=2)
+        self.assertIn("trajectories", report)
+        self.assertIn("best_trajectory", report)
+        self.assertGreater(len(report["trajectories"]), 0)
+        values = {"high": 2, "moderate": 1, "low": 0}
+        ranks = [values[t["projected_value"]] for t in report["trajectories"]]
+        self.assertEqual(ranks, sorted(ranks, reverse=True))
+        self.assertIsNotNone(report["best_trajectory"])
+
     def test_routing_audit_probe_mode(self):
         report = self.dispatcher.routing_audit(top_k=8)
         self.assertEqual(report["mode"], "probes")
