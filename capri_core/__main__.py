@@ -411,6 +411,9 @@ def _add_dispatcher_actions(skill_commands):
     sp.add_argument("--top-k", type=int, default=8)
     sp.add_argument("--silence-hours", type=int, default=12)
     sp.add_argument("--json", action="store_true")
+    sp = skill_commands.add_parser("attack", help="structured attack on a frontier open problem")
+    sp.add_argument("--problem", default="p_vs_np")
+    sp.add_argument("--json", action="store_true")
     sp = skill_commands.add_parser("compose", help="emergent composition discovery (unseen composites)")
     sp.add_argument("--min-support", type=int, default=2)
     sp.add_argument("--json", action="store_true")
@@ -432,7 +435,7 @@ _DISPATCHER_ACTIONS = {
     "evolve": "evolve", "capture": "capture", "retire": "retire",
     "revive": "revive", "retired": "retired", "suggest": "suggest",
     "dedup": "dedup", "audit": "audit", "risk": "risk",
-    "temporal": "temporal",
+    "temporal": "temporal", "attack": "attack",
     "compose": "compose", "foresight": "foresight", "execute": "execute",
     "plan": "plan", "apply": "apply",
 }

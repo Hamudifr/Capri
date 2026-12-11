@@ -29,6 +29,7 @@ Actions:
   audit        objective routing quality measurement (probes/history/suggest)
   risk         evaluate the unseen: concentration, SPOF, counterfactuals
   temporal     evaluate the unseen across time: drift, staleness, horizons
+  attack       structured attack on a frontier open problem (barrier-aware)
   compose      emergent composition discovery (unseen composites)
   foresight    evolution foresight: simulate & rank trajectories
   execute      act on the best foresight trajectory, verify it, calibrate
@@ -1262,6 +1263,257 @@ def cmd_temporal(args) -> int:
 
 
 # ---------------------------------------------------------------------------
+# ACTION: attack (structured attack on a FRONTIER open problem)
+# ---------------------------------------------------------------------------
+
+# Profiles of frontier open problems, encoded with their real mathematical
+# structure: components, KNOWN BARRIERS (the unseen constraints any attack
+# must navigate), and candidate attack vectors. The mechanism applies its
+# evolved lens — structural evaluation, risk, foresight ranking, calibration
+# — to produce a disciplined ATTACK PLAN. This is NOT a proof; it is the
+# honest maximum: a rigorous, ranked attack discipline with explicit gaps.
+_PROBLEM_PROFILES: dict[str, dict] = {
+    "p_vs_np": {
+        "name": "P versus NP",
+        "statement": (
+            "Does every problem whose solution can be verified in polynomial "
+            "time (NP) also admit a solution in polynomial time (P)? "
+            "Equivalently: is P = NP, or P ≠ NP?"
+        ),
+        "components": [
+            {"component": "P class",
+             "description": "decision problems solvable in polynomial time"},
+            {"component": "NP class",
+             "description": "decision problems whose YES-instances are "
+                            "verifiable in polynomial time"},
+            {"component": "NP-completeness",
+             "description": "polynomial-time reductions equating all NP "
+                            "problems (SAT is NP-complete)"},
+            {"component": "the relation",
+             "description": "whether P = NP or P ≠ NP — the open question"},
+        ],
+        "known_barriers": [
+            {"barrier": "relativization",
+             "description": "Baker-Gill-Solovay: there exist oracles A, B "
+                            "with P^A = NP^A and P^B ≠ NP^B. Any proof that "
+                            "'relativizes' (works regardless of oracle) "
+                            "cannot resolve P vs NP."},
+            {"barrier": "algebrization",
+             "description": "Impagliazzo-Wigderson: extends relativization; "
+                            "constrains algebraic/geometric approaches — a "
+                            "proof must 'escape' both oracles and algebraic "
+                            "extensions."},
+            {"barrier": "natural proofs",
+             "description": "Razborov-Rudich: under standard cryptographic "
+                            "assumptions, the 'natural' constructive lower-"
+                            "bound method cannot prove the required circuit "
+                            "lower bounds."},
+        ],
+        "attack_vectors": [
+            {"vector": "circuit lower bounds",
+             "approach": "Prove NP requires super-polynomial Boolean circuits "
+                         "(=> P ≠ NP).",
+             "state": "stalled; best explicit bounds are exponentially far "
+                      "from the required 2^n/poly gap."},
+            {"vector": "proof complexity",
+             "approach": "Show SAT has no polynomial-size proofs in strong "
+                         "proof systems (=> P ≠ NP).",
+             "state": "active; strong proof systems exist but no separation "
+                      "from SAT yet."},
+            {"vector": "algebraic / geometric",
+             "approach": "Geometric Complexity Theory (GCT): recast lower "
+                         "bounds as algebraic geometry / representation-"
+                         "theoretic separations.",
+             "state": "exploratory; enormous technical machinery, no "
+                      "breakthrough; must escape algebrization."},
+            {"vector": "descriptive complexity",
+             "approach": "Logical characterizations (Fagin/Immerman-Vardi) "
+                         "relate P to a logical query language; attack via "
+                         "logic.",
+             "state": "theoretical; characterizes P but no separation "
+                      "from NP yet."},
+            {"vector": "meta-complexity",
+             "approach": "Relate NP to compressibility / instance "
+                         "complexity (e.g., MKTP, MCSP) to break the "
+                         "barriers.",
+             "state": "active and promising as a barrier-avoiding angle; "
+                      "no full resolution."},
+            {"vector": "P = NP construction",
+             "approach": "Construct a polynomial-time SAT algorithm "
+                         "(=> P = NP).",
+             "state": "no surviving candidate; every known approach is "
+                      "violated by some instance class; would break "
+                      "modern cryptography if real."},
+        ],
+    },
+}
+
+
+def attack_problem(problem: str = "p_vs_np") -> dict:
+    """Structured ATTACK on a frontier open problem using the full evolved
+    machinery.
+
+    This is NOT a proof. No mechanism can produce a P vs NP proof that no
+    human has. What this does — the honest maximum — is apply every lens
+    the mechanism evolved (structural evaluation, risk, foresight ranking,
+    calibration) to the problem's real structure and produce a DISCIPLINED,
+    RANKED ATTACK PLAN:
+
+    - problem_structure: the problem decomposed into its components.
+    - known_barriers: the UNSEEN CONSTRAINTS — proven impossibility results
+      that any attack must navigate. These are the 'unseen' for a frontier
+      problem: not unknown facts, but known walls that constrain the space
+      of viable proofs.
+    - attack_vectors: candidate approaches, each evaluated with the
+      mechanism's lens: structural_fit (does it address the core relation),
+      risk (latent failure mode / barrier collision), and
+      breakthrough_requirement (what a proof via this vector would need).
+    - ranked_trajectories: vectors foresight-ranked by projected breakthrough
+      value, with explicit uncertainty — NOT a promise.
+    - calibration: an explicit statement of the gap between this attack plan
+      and an actual proof, and what would close it.
+
+    Honest framing: this structures and ranks the attack; it does not
+    resolve the problem. The value is a rigorous, barrier-aware attack
+    discipline — not a fabricated solution.
+    """
+    profile = _PROBLEM_PROFILES.get(problem)
+    if not profile:
+        return {
+            "attacked": False,
+            "reason": f"no profile for problem '{problem}'",
+            "known_problems": list(_PROBLEM_PROFILES),
+            "action": "Read-only; no attack plan produced.",
+        }
+
+    # Barrier lookup for risk evaluation
+    barriers = profile["known_barriers"]
+    barrier_names = {b["barrier"] for b in barriers}
+
+    # Evaluate each attack vector with the mechanism's lens
+    vectors = []
+    for v in profile["attack_vectors"]:
+        # structural_fit: does the vector address the core relation directly?
+        fit = 1.0 if any(
+            kw in v["approach"].lower()
+            for kw in ("=> p", "p = np", "p ≠ np", "p != np",
+                       "lower bound", "separation", "no polynomial")
+        ) else 0.6
+
+        # risk: latent failure mode — does it collide with a known barrier?
+        risk_flags = []
+        vl = v["approach"].lower()
+        if ("algebraic" in vl or "geometric" in vl or "gct" in vl):
+            risk_flags.append("must escape algebrization")
+        if "circuit" in vl or "natural" in vl:
+            risk_flags.append("must avoid natural-proofs barrier")
+        if "relativizing" in vl or "oracle" in vl:
+            risk_flags.append("must escape relativization")
+        if not risk_flags:
+            risk_flags.append("no direct known-barrier collision, but no "
+                              "existing technique reaches the target")
+        risk = "high" if len(risk_flags) > 1 else (
+            "moderate" if risk_flags else "low")
+
+        vectors.append({
+            "vector": v["vector"],
+            "approach": v["approach"],
+            "state": v["state"],
+            "structural_fit": round(fit, 2),
+            "risk": risk,
+            "risk_flags": risk_flags,
+            "breakthrough_requirement": (
+                f"A proof via '{v['vector']}' must produce a new technique "
+                f"that {v['approach'].lower()}, navigating the known "
+                f"barriers without falling into them."
+            ),
+        })
+
+    # Foresight-rank: projected breakthrough value (higher = more likely to
+    # yield a real proof). This is a reasoned ranking with explicit
+    # uncertainty — NOT a probability promise.
+    # Weight: structural_fit (directness) * inverse risk * barrier-avoidance.
+    def _value(v: dict) -> float:
+        risk_w = {"low": 1.0, "moderate": 0.6, "high": 0.3}.get(v["risk"], 0.4)
+        return round(v["structural_fit"] * risk_w, 3)
+
+    for v in vectors:
+        v["projected_breakthrough_value"] = _value(v)
+    ranked = sorted(vectors, key=lambda x: -x["projected_breakthrough_value"])
+
+    # Calibration: explicit gap to a real proof
+    top = ranked[0] if ranked else None
+    calibration = (
+        f"This is a disciplined ATTACK PLAN, not a proof. The top trajectory "
+        f"'{top['vector'] if top else '—'}' carries the highest projected "
+        f"breakthrough value ({top['projected_breakthrough_value'] if top else 0}), "
+        f"but the gap to an actual proof is the gap between a ranked attack "
+        f"vector and a NEW TECHNIQUE that navigates all three known barriers "
+        f"(relativization, algebrization, natural proofs) and reaches the "
+        f"target. That technique does not currently exist in the literature. "
+        f"The mechanism has structured and ranked the attack; producing the "
+        f"proof itself requires a discovery no one has made."
+    )
+
+    return {
+        "attacked": True,
+        "problem": profile["name"],
+        "statement": profile["statement"],
+        "problem_structure": profile["components"],
+        "known_barriers": barriers,
+        "attack_vectors": vectors,
+        "ranked_trajectories": ranked,
+        "calibration": calibration,
+        "action": (
+            "Structured attack on a frontier open problem: decomposed its "
+            "structure, enumerated the KNOWN BARRIERS (the unseen constraints "
+            "any proof must navigate), evaluated each attack vector for "
+            "structural fit and risk, and foresight-ranked the trajectories. "
+            "This is a disciplined attack plan with explicit calibration — "
+            "NOT a proof. The value is rigorous barrier-aware attack "
+            "structuring, not a fabricated solution."
+        ),
+    }
+
+
+def cmd_attack(args) -> int:
+    problem = getattr(args, "problem", "p_vs_np")
+    report = attack_problem(problem=problem)
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    print("=" * 72)
+    print(f"CAPRI ATTACK — structured attack on '{report.get('problem', problem)}'")
+    print("=" * 72)
+    if not report["attacked"]:
+        print(f"\n{report['reason']}")
+        print(f"Known problems: {', '.join(report['known_problems'])}")
+        return 0
+    print(f"\nSTATEMENT:\n  {report['statement']}")
+    print("\nPROBLEM STRUCTURE:")
+    for c in report["problem_structure"]:
+        print(f"  - {c['component']}: {c['description']}")
+    print("\nKNOWN BARRIERS (the unseen constraints any proof must navigate):")
+    for b in report["known_barriers"]:
+        print(f"  - {b['barrier']}: {b['description']}")
+    print("\nATTACK VECTORS (evaluated with the mechanism's lens):")
+    for v in report["ranked_trajectories"]:
+        print(f"  [{v['projected_breakthrough_value']:.2f}] {v['vector']} "
+              f"(fit {v['structural_fit']}, risk {v['risk'].upper()})")
+        print(f"      -> {v['approach']}")
+        for f in v["risk_flags"]:
+            print(f"      ! {f}")
+    print("\nRANKED TRAJECTORIES (foresight, with explicit uncertainty):")
+    for i, v in enumerate(report["ranked_trajectories"], 1):
+        print(f"  {i}. {v['vector']} — projected breakthrough value "
+              f"{v['projected_breakthrough_value']} (NOT a probability)")
+    print("\nCALIBRATION (the honest gap to a real proof):")
+    print(f"  {report['calibration']}")
+    print(f"\nAction: {report['action']}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # ACTION: compose (emergent composition discovery)
 # ---------------------------------------------------------------------------
 
@@ -2413,6 +2665,11 @@ def main(argv=None) -> int:
     p_temporal.add_argument("--silence-hours", type=int, default=12, help="gap threshold for a blind spot (default 12h)")
     p_temporal.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     p_temporal.set_defaults(func=cmd_temporal)
+
+    p_attack = sub.add_parser("attack", help="structured attack on a frontier open problem")
+    p_attack.add_argument("--problem", default="p_vs_np", help="problem profile to attack (default p_vs_np)")
+    p_attack.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    p_attack.set_defaults(func=cmd_attack)
 
     p_compose = sub.add_parser("compose", help="emergent composition discovery (unseen composites)")
     p_compose.add_argument("--min-support", type=int, default=2, help="min co-usage count to surface a composite (default 2)")

@@ -296,6 +296,42 @@ class DispatcherTest(unittest.TestCase):
             skill_dispatcher.SKILLS_DIR = old_skills
             skill_dispatcher.LEDGER_PATH = old_ledger
 
+    def test_attack_produces_structured_plan_not_proof(self):
+        # attack_problem must produce a disciplined barrier-aware attack
+        # plan with honest calibration — NOT a fabricated proof.
+        report = skill_dispatcher.attack_problem(problem="p_vs_np")
+        self.assertTrue(report["attacked"])
+        self.assertEqual(report["problem"], "P versus NP")
+        # structure, barriers, and vectors are present
+        self.assertIn("problem_structure", report)
+        self.assertIn("known_barriers", report)
+        self.assertIn("attack_vectors", report)
+        self.assertIn("ranked_trajectories", report)
+        self.assertIn("calibration", report)
+        # the known barriers are encoded (the unseen constraints)
+        barrier_names = {b["barrier"] for b in report["known_barriers"]}
+        self.assertTrue({"relativization", "algebrization",
+                         "natural proofs"} <= barrier_names)
+        # every vector carries structural_fit, risk, and a breakthrough req
+        for v in report["attack_vectors"]:
+            self.assertIn("structural_fit", v)
+            self.assertIn(v["risk"], ("low", "moderate", "high"))
+            self.assertIn("breakthrough_requirement", v)
+            self.assertIn("projected_breakthrough_value", v)
+        # trajectories are ranked by projected value (best first)
+        values = [t["projected_breakthrough_value"]
+                  for t in report["ranked_trajectories"]]
+        self.assertEqual(values, sorted(values, reverse=True))
+        # calibration explicitly states this is NOT a proof
+        self.assertIn("not a proof", report["calibration"].lower())
+
+    def test_attack_unknown_problem_is_safe_noop(self):
+        # an unknown problem profile must be a safe no-op, not a fabrication.
+        report = skill_dispatcher.attack_problem(problem="does_not_exist")
+        self.assertFalse(report["attacked"])
+        self.assertIn("reason", report)
+        self.assertIn("known_problems", report)
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR
