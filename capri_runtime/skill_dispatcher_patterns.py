@@ -471,6 +471,152 @@ class SkillDispatcher:
             "action": "Advisory merge candidates — never merges automatically. Read-only.",
         }
 
+    def evaluate_risk(self, top_k: int = 8) -> dict:
+        """Evaluate the UNSEEN: latent failure modes and counterfactuals.
+
+        Read-only. Mirrors the standalone evaluate_risk: routing
+        concentration, single points of failure, counterfactual capture
+        value, and retire blast radius. Inference from observed structure,
+        not prediction of novel events.
+        """
+        skills = self.scan_skills()
+        retired = set(self._retired_skills())
+        routable = [sk for sk in skills if sk.name not in retired]
+        stats = self.ledger_stats()
+
+        probes = [
+            ("route and select all relevant skills for a task", "Routing & Selection"),
+            ("capture a learned pattern and evolve the skill catalog", "Lifecycle & Evolution"),
+            ("score and evaluate skill quality against benchmarks", "Quality & Evaluation"),
+            ("scan skills for security and trust boundaries", "Security & Trust"),
+            ("distribute skills in a portable registry with install and migration", "Portability & Distribution"),
+            ("compose and assemble multiple skills into a council", "Composition & Assembly"),
+            ("retrieve knowledge and memory with context indexing", "Knowledge & Memory"),
+            ("distill and author a new skill from source material", "Distillation & Authoring"),
+            ("manage runtime state and hook injection", "State & Runtime"),
+            ("build proficiency through spaced practice and decay", "Practice & Proficiency"),
+            ("apply methodology and doctrine to a task", "Methodology & Doctrine"),
+            ("model a person as a reusable profile skill", "Human & Person Modeling"),
+        ]
+        _route_cache: dict[str, object] = {}
+
+        def _routed(task: str):
+            if task not in _route_cache:
+                _route_cache[task] = self.route(task, top_k=top_k)
+            return _route_cache[task]
+
+        # 1. routing concentration
+        top_match_counts: dict[str, int] = {}
+        total_tasks = 0
+        seen_tasks: set[str] = set()
+        for entry in self.ledger_entries():
+            task = entry.get("task", "")
+            if not task or task in seen_tasks:
+                continue
+            seen_tasks.add(task)
+            matches = _routed(task).matches
+            if matches:
+                top = matches[0][0].name
+                top_match_counts[top] = top_match_counts.get(top, 0) + 1
+                total_tasks += 1
+        concentration = {"tasks_evaluated": total_tasks, "risk": "low"}
+        if top_match_counts:
+            ranked = sorted(top_match_counts.items(), key=lambda x: -x[1])
+            top1_share = ranked[0][1] / total_tasks
+            top3_share = sum(c for _, c in ranked[:3]) / total_tasks
+            if top1_share > 0.30 or top3_share > 0.60:
+                risk = "high"
+            elif top1_share > 0.20:
+                risk = "moderate"
+            else:
+                risk = "low"
+            concentration = {
+                "tasks_evaluated": total_tasks,
+                "top_skill": ranked[0][0],
+                "top_skill_share": round(top1_share, 3),
+                "top3_share": round(top3_share, 3),
+                "dominant": [
+                    {"skill": n, "share": round(c / total_tasks, 3)}
+                    for n, c in ranked[:5]
+                ],
+                "risk": risk,
+            }
+
+        # 2. single points of failure
+        theme_sizes: dict[str, int] = {}
+        for sk in routable:
+            for t in self._skill_themes(sk):
+                theme_sizes[t] = theme_sizes.get(t, 0) + 1
+        spof = [
+            {"theme": t, "skill_count": s}
+            for t, s in sorted(theme_sizes.items()) if s == 1
+        ]
+
+        # 3. counterfactual capture value
+        probe_uncovered: dict[str, int] = {}
+        for task, expected in probes:
+            routed_themes: set[str] = set()
+            for sk, _ in _routed(task).matches:
+                routed_themes |= self._skill_themes(sk)
+            if expected not in routed_themes:
+                probe_uncovered[expected] = probe_uncovered.get(expected, 0) + 1
+        capture_value = []
+        for theme in sorted(theme_sizes):
+            if theme_sizes[theme] < 5:
+                uncovered = probe_uncovered.get(theme, 0)
+                capture_value.append({
+                    "theme": theme,
+                    "skill_count": theme_sizes[theme],
+                    "uncovered_probe_demand": uncovered,
+                    "counterfactual": (
+                        f"capturing a '{theme}' skill would address "
+                        f"{uncovered} uncovered probe task(s)"
+                    ),
+                })
+        capture_value.sort(key=lambda c: -c["uncovered_probe_demand"])
+
+        # 4. retire blast radius
+        blast_radius = []
+        for sk in routable:
+            if sk.name in CORE_SKILLS:
+                continue
+            row = stats.get(sk.name)
+            if not row or row["selected"] == 0:
+                continue
+            lost = 0
+            for entry in self.ledger_entries():
+                used = set(entry.get("skills") or [])
+                if sk.name not in used:
+                    continue
+                task = entry.get("task", "")
+                if not task:
+                    continue
+                routed = {s.name for s, _ in _routed(task).matches}
+                remaining = routed - {sk.name}
+                if not (used & remaining):
+                    lost += 1
+            if lost > 0:
+                blast_radius.append({
+                    "skill": sk.name,
+                    "tasks_that_would_lose_match": lost,
+                    "selected": row["selected"],
+                })
+        blast_radius.sort(key=lambda x: -x["tasks_that_would_lose_match"])
+
+        return {
+            "top_k": top_k,
+            "routing_concentration": concentration,
+            "single_point_of_failure": spof,
+            "counterfactual_capture_value": capture_value,
+            "retire_blast_radius": blast_radius,
+            "action": (
+                "Evaluate the unseen: latent routing concentration, single "
+                "points of failure, counterfactual capture value, and retire "
+                "blast radius. Read-only inference from observed structure — "
+                "not prediction of novel events."
+            ),
+        }
+
     def routing_audit(self, *, top_k: int = 8, history: bool = False,
                       suggest: bool = False) -> dict:
         """Objective routing quality measurement (probe or history mode)."""

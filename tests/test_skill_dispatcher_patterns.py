@@ -126,6 +126,25 @@ class RuntimeDispatcherTest(unittest.TestCase):
         report = self.dispatcher.find_duplicates(threshold=0.5)
         self.assertGreaterEqual(report["pair_count"], 1)
 
+    def test_evaluate_risk_unseen(self):
+        # evaluate_risk must return the four unseen-evaluation sections and
+        # compute concentration from real routing.
+        for i in range(4):
+            self.dispatcher.record(f"routing task {i}", ["alpha"],
+                                   outcome="completed")
+        report = self.dispatcher.evaluate_risk(top_k=8)
+        self.assertIn("routing_concentration", report)
+        self.assertIn("single_point_of_failure", report)
+        self.assertIn("counterfactual_capture_value", report)
+        self.assertIn("retire_blast_radius", report)
+        conc = report["routing_concentration"]
+        self.assertIn(conc["risk"], ("low", "moderate", "high"))
+        self.assertGreater(conc["tasks_evaluated"], 0)
+        self.assertTrue(conc["top_skill"])
+        self.assertGreater(conc["top_skill_share"], 0.5)
+        self.assertGreater(conc["top3_share"], 0.0)
+        self.assertIsInstance(report["retire_blast_radius"], list)
+
     def test_routing_audit_probe_mode(self):
         report = self.dispatcher.routing_audit(top_k=8)
         self.assertEqual(report["mode"], "probes")

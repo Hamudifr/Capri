@@ -404,6 +404,9 @@ def _add_dispatcher_actions(skill_commands):
     sp.add_argument("--history", action="store_true")
     sp.add_argument("--suggest", action="store_true")
     sp.add_argument("--json", action="store_true")
+    sp = skill_commands.add_parser("risk", help="evaluate the unseen: concentration, SPOF, counterfactuals")
+    sp.add_argument("--top-k", type=int, default=8)
+    sp.add_argument("--json", action="store_true")
 
 
 # Maps official-CLI skills action -> (skill_dispatcher cmd, required)
@@ -413,7 +416,7 @@ _DISPATCHER_ACTIONS = {
     "load": "load", "record": "record", "stats": "stats", "gaps": "gaps",
     "evolve": "evolve", "capture": "capture", "retire": "retire",
     "revive": "revive", "retired": "retired", "suggest": "suggest",
-    "dedup": "dedup", "audit": "audit",
+    "dedup": "dedup", "audit": "audit", "risk": "risk",
     "plan": "plan", "apply": "apply",
 }
 

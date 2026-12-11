@@ -27,6 +27,7 @@ Actions:
   suggest      ledger-driven evolution suggestions (capture/retire)
   dedup        read-only redundancy detection (merge candidates)
   audit        objective routing quality measurement (probes/history/suggest)
+  risk         evaluate the unseen: concentration, SPOF, counterfactuals
 
 Read-only actions never modify the catalog or ledger. The ledger is
 append-only JSONL at skill_usage_ledger.jsonl.
@@ -817,6 +818,200 @@ def cmd_dedup(args) -> int:
 
 
 # ---------------------------------------------------------------------------
+# ACTION: risk (structured evaluation of the UNSEEN)
+# ---------------------------------------------------------------------------
+
+def evaluate_risk(top_k: int = 8) -> dict:
+    """Evaluate the UNSEEN: latent failure modes and counterfactuals.
+
+    Read-only. Rather than only measuring what already happened (audit),
+    this evaluates what is latent, absent, or counterfactual — the unseen
+    risks and the unseen value of possible actions:
+
+    - routing_concentration: how many tasks depend on a single skill as
+      their top match. High concentration is a latent failure mode — if
+      the dominant skill underperforms, many tasks lose their best route.
+    - single_point_of_failure: themes covered by exactly one skill. If
+      that skill is retired or fails, the theme has no coverage.
+    - counterfactual_capture_value: for each thin theme, how many probe
+      tasks fall in that theme with NO matching skill routed — the
+      unseen demand a capture would address (a counterfactual: what
+      would improve if we captured this).
+    - retire_blast_radius: for each non-core skill, how many ledger
+      tasks would lose their used-skill match if it were retired — the
+      counterfactual cost of retiring it.
+
+    This is inference from observed structure, not prediction of novel
+    events — and it reports uncertainty rather than fabricating certainty.
+    """
+    skills = scan_skills()
+    retired = set(_retired_skills())
+    routable = [sk for sk in skills if sk.name not in retired]
+    stats = _ledger_stats()
+
+    # cache route results per task string (read-only, deterministic)
+    _route_cache: dict[str, list] = {}
+
+    def _routed(task: str):
+        if task not in _route_cache:
+            _route_cache[task] = route(task, routable, top_k=top_k)
+        return _route_cache[task]
+
+    # --- 1. routing concentration (latent failure mode) ---
+    top_match_counts: dict[str, int] = {}
+    total_tasks = 0
+    seen_tasks: set[str] = set()
+    for entry in _ledger_entries():
+        task = entry.get("task", "")
+        if not task or task in seen_tasks:
+            continue
+        seen_tasks.add(task)
+        matches = _routed(task)
+        if matches:
+            top = matches[0][0].name
+            top_match_counts[top] = top_match_counts.get(top, 0) + 1
+            total_tasks += 1
+    concentration = {"tasks_evaluated": total_tasks, "risk": "low"}
+    if top_match_counts:
+        ranked = sorted(top_match_counts.items(), key=lambda x: -x[1])
+        top1_share = ranked[0][1] / total_tasks
+        top3_share = sum(c for _, c in ranked[:3]) / total_tasks
+        if top1_share > 0.30 or top3_share > 0.60:
+            risk = "high"
+        elif top1_share > 0.20:
+            risk = "moderate"
+        else:
+            risk = "low"
+        concentration = {
+            "tasks_evaluated": total_tasks,
+            "top_skill": ranked[0][0],
+            "top_skill_share": round(top1_share, 3),
+            "top3_share": round(top3_share, 3),
+            "dominant": [
+                {"skill": n, "share": round(c / total_tasks, 3)}
+                for n, c in ranked[:5]
+            ],
+            "risk": risk,
+        }
+
+    # --- 2. single points of failure (themes with one skill) ---
+    theme_sizes: dict[str, int] = {}
+    for sk in routable:
+        for t in _skill_themes(sk):
+            theme_sizes[t] = theme_sizes.get(t, 0) + 1
+    spof = [
+        {"theme": t, "skill_count": s}
+        for t, s in sorted(theme_sizes.items()) if s == 1
+    ]
+
+    # --- 3. counterfactual capture value (unseen demand) ---
+    probe_uncovered: dict[str, int] = {}
+    for task, expected in _PROBE_TASKS:
+        routed_themes: set[str] = set()
+        for sk, _ in _routed(task):
+            routed_themes |= _skill_themes(sk)
+        if expected not in routed_themes:
+            probe_uncovered[expected] = probe_uncovered.get(expected, 0) + 1
+    capture_value = []
+    for theme in sorted(theme_sizes):
+        if theme_sizes[theme] < 5:
+            uncovered = probe_uncovered.get(theme, 0)
+            capture_value.append({
+                "theme": theme,
+                "skill_count": theme_sizes[theme],
+                "uncovered_probe_demand": uncovered,
+                "counterfactual": (
+                    f"capturing a '{theme}' skill would address "
+                    f"{uncovered} uncovered probe task(s)"
+                ),
+            })
+    capture_value.sort(key=lambda c: -c["uncovered_probe_demand"])
+
+    # --- 4. retire blast radius (counterfactual cost of retiring) ---
+    blast_radius = []
+    for sk in routable:
+        if sk.name in CORE_SKILLS:
+            continue
+        row = stats.get(sk.name)
+        if not row or row["selected"] == 0:
+            continue
+        lost = 0
+        for entry in _ledger_entries():
+            used = set(entry.get("skills") or [])
+            if sk.name not in used:
+                continue
+            task = entry.get("task", "")
+            if not task:
+                continue
+            routed = {s.name for s, _ in _routed(task)}
+            remaining = routed - {sk.name}
+            if not (used & remaining):
+                lost += 1
+        if lost > 0:
+            blast_radius.append({
+                "skill": sk.name,
+                "tasks_that_would_lose_match": lost,
+                "selected": row["selected"],
+            })
+    blast_radius.sort(key=lambda x: -x["tasks_that_would_lose_match"])
+
+    return {
+        "top_k": top_k,
+        "routing_concentration": concentration,
+        "single_point_of_failure": spof,
+        "counterfactual_capture_value": capture_value,
+        "retire_blast_radius": blast_radius,
+        "action": (
+            "Evaluate the unseen: latent routing concentration, single "
+            "points of failure, counterfactual capture value, and retire "
+            "blast radius. Read-only inference from observed structure — "
+            "not prediction of novel events. Use it to see which skills "
+            "carry hidden risk and which captures would add real value "
+            "before acting."
+        ),
+    }
+
+
+def cmd_risk(args) -> int:
+    top_k = getattr(args, "top_k", 8)
+    report = evaluate_risk(top_k=top_k)
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    print("=" * 72)
+    print("CAPRI RISK — structured evaluation of the unseen")
+    print("=" * 72)
+    c = report["routing_concentration"]
+    print(f"\nROUTING CONCENTRATION ({c['risk'].upper()}):")
+    if c["tasks_evaluated"]:
+        print(f"  {c['tasks_evaluated']} tasks | top skill '{c['top_skill']}' "
+              f"{c['top_skill_share']:.0%} | top-3 {c['top3_share']:.0%}")
+        for d in c["dominant"]:
+            print(f"    {d['skill']}: {d['share']:.0%} of top matches")
+    else:
+        print("  no routed ledger tasks to evaluate")
+    print(f"\nSINGLE POINTS OF FAILURE ({len(report['single_point_of_failure'])}):")
+    if report["single_point_of_failure"]:
+        for s in report["single_point_of_failure"]:
+            print(f"  - {s['theme']} (1 skill covers it)")
+    else:
+        print("  none — every theme has multiple skills")
+    print("\nCOUNTERFACTUAL CAPTURE VALUE (unseen demand):")
+    for cv in report["counterfactual_capture_value"][:8]:
+        print(f"  - {cv['theme']}: {cv['skill_count']} skill(s), "
+              f"{cv['uncovered_probe_demand']} uncovered task(s)")
+    print("\nRETIRE BLAST RADIUS (counterfactual cost):")
+    if report["retire_blast_radius"]:
+        for b in report["retire_blast_radius"][:8]:
+            print(f"  - {b['skill']}: retiring would strand "
+                  f"{b['tasks_that_would_lose_match']} task(s)")
+    else:
+        print("  none — no non-core skill is a sole match for a task")
+    print(f"\nAction: {report['action']}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # ACTION: audit (objective routing quality measurement)
 # ---------------------------------------------------------------------------
 
@@ -1549,6 +1744,11 @@ def main(argv=None) -> int:
     p_dedup.add_argument("--threshold", type=float, default=0.6, help="Jaccard similarity threshold (0-1)")
     p_dedup.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     p_dedup.set_defaults(func=cmd_dedup)
+
+    p_risk = sub.add_parser("risk", help="evaluate the unseen: concentration, SPOF, counterfactuals")
+    p_risk.add_argument("--top-k", type=int, default=8, help="matches to inspect per task (default 8)")
+    p_risk.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    p_risk.set_defaults(func=cmd_risk)
 
     p_audit = sub.add_parser("audit", help="objective routing quality measurement")
     p_audit.add_argument("--top-k", type=int, default=8, help="matches to inspect per probe (default 8)")

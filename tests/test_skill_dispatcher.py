@@ -222,6 +222,38 @@ class DispatcherTest(unittest.TestCase):
         finally:
             skill_dispatcher.SKILLS_DIR = old_skills
 
+    def test_risk_evaluates_unseen(self):
+        # evaluate_risk must return the four unseen-evaluation sections and
+        # compute concentration from real routing.
+        old_skills = skill_dispatcher.SKILLS_DIR
+        old_ledger = skill_dispatcher.LEDGER_PATH
+        skill_dispatcher.SKILLS_DIR = os.path.join(self.tmp.name, "skills")
+        skill_dispatcher.LEDGER_PATH = os.path.join(self.tmp.name, "ledger.jsonl")
+        try:
+            for i in range(4):
+                skill_dispatcher.main(["record", f"routing task {i}",
+                                       "--outcome", "completed",
+                                       "--skills", "alpha"])
+            report = skill_dispatcher.evaluate_risk(top_k=8)
+            # all four unseen-evaluation sections present
+            self.assertIn("routing_concentration", report)
+            self.assertIn("single_point_of_failure", report)
+            self.assertIn("counterfactual_capture_value", report)
+            self.assertIn("retire_blast_radius", report)
+            conc = report["routing_concentration"]
+            self.assertIn(conc["risk"], ("low", "moderate", "high"))
+            self.assertGreater(conc["tasks_evaluated"], 0)
+            # all recorded routing tasks route to the same top skill ->
+            # concentration is high (the unseen failure mode is real here)
+            self.assertTrue(conc["top_skill"])
+            self.assertGreater(conc["top_skill_share"], 0.5)
+            self.assertGreater(conc["top3_share"], 0.0)
+            # blast radius is a well-formed list of counterfactual costs
+            self.assertIsInstance(report["retire_blast_radius"], list)
+        finally:
+            skill_dispatcher.SKILLS_DIR = old_skills
+            skill_dispatcher.LEDGER_PATH = old_ledger
+
     def test_audit_probe_mode(self):
         old_skills = skill_dispatcher.SKILLS_DIR
         old_ledger = skill_dispatcher.LEDGER_PATH
