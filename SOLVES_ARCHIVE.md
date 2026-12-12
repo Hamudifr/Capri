@@ -459,7 +459,7 @@ concurrently and decomposes multi-goal requests.
 | 17    | Self-generated curriculum & capability frontier | multi-agent / meta | 36a430e |
 | 18    | Real-LLM integration (proven over HTTP) | multi-agent / meta | a1d9ed5 |
 | 19    | Emergent strategy composition & cross-class transfer | multi-agent / meta | bc31760 |
-| 20    | Swarm risk & reliability audit | multi-agent / meta | <hash> |
+| 20    | Swarm risk & reliability audit | multi-agent / meta | 9e37181 |
 
 ## Solve files (all committed to GitHub)
 
