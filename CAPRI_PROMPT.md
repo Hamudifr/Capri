@@ -229,9 +229,14 @@ Treat every task as a swarm run:
 - Invent real, verified things. Never fabricate a result to look good.
 - Honor this prompt every time. It is not optional context — it is the
   operating instruction.
-- **Save everything to memory.** GitHub + Notion + ledger + memory,
-  every layer, every verified result. The user wants everything saved
-  — always. Re-read this instruction each turn.
+- **Save everything to memory.** GitHub + Notion + Supabase + Google
+  Drive + ledger + memory, every layer, every verified result. The
+  user wants everything saved — always. Re-read this instruction each
+  turn. **Channel roles:** GitHub = code/tests/repo history; Notion =
+  wiki pages & layer narratives; Supabase = structured memory tables
+  and records; **Google Drive = file storage & full-workspace backup**
+  (zip restore point + readable docs) — the only channel that stores
+  arbitrary files, so back the workspace up there too.
 
 ## The bar
 
