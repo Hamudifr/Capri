@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>COSMOS — A Universe in Motion</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #scene { display: block; width: 100vw; height: 100vh; }
+  #title {
+    position: fixed; top: 22px; left: 26px; z-index: 10;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: #fff; pointer-events: none; user-select: none;
+    text-shadow: 0 0 22px rgba(120,160,255,.8);
+  }
+  #title .a { font-size: 30px; font-weight: 800; letter-spacing: 8px;
+    background: linear-gradient(90deg,#ffd27a,#ff7eb3,#7ab8ff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; }
+  #title .b { font-size: 11px; opacity: .55; margin-top: 4px; letter-spacing: 3px; }
+  #panel {
+    position: fixed; bottom: 18px; left: 26px; z-index: 10;
+    font-family: ui-monospace, monospace; font-size: 11px; color: #6a7aa8;
+    line-height: 1.8; user-select: none;
+  }
+  #panel b { color: #9bb0e8; font-weight: 600; }
+  #fps { position: fixed; bottom: 18px; right: 22px; z-index: 10;
+    font-family: ui-monospace, monospace; font-size: 11px; color: #445; user-select: none; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title"><div class="a">COSMOS</div><div class="b">A UNIVERSE IN MOTION · SUN · PLANETS · GALAXY · BLACK HOLE</div></div>
+<div id="panel">
+  <b>drag</b> orbit · <b>scroll</b> zoom · <b>click</b> drift toggle
+</div>
+<div id="fps">-- fps</div>
+
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+
+// ===========================================================================
+// Renderer / scene / camera
+// ===========================================================================
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000, 1);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x01020a, 0.0045);
+
+const camera = new THREE.PerspectiveCamera(58,
+  window.innerWidth / window.innerHeight, 0.1, 2000);
+camera.position.set(0, 14, 48);
+
+// ===========================================================================
+// Procedural texture helpers (canvas — no external assets)
+// ===========================================================================
+function makeGlowTexture(inner, outer) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, inner); g.addColorStop(0.4, outer); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+// value-noise-based planet texture
+function makePlanetTexture(opts) {
+  const w = 512, h = 256;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  const { base, bands, craters, spots, type } = opts;
+  // base fill
+  ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+
+  // simple value noise via random blobs
+  const blobs = 600;
+  for (let i = 0; i < blobs; i++) {
+    const x = Math.random() * w;
+    const y = Math.random() * h;
+    const r = Math.random() * (type === 'gas' ? 14 : 7) + 2;
+    ctx.globalAlpha = Math.random() * 0.18;
+    ctx.fillStyle = bands[(Math.random() * bands.length) | 0];
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // gas-giant latitudinal bands
+  if (type === 'gas') {
+    for (let y = 0; y < h; y += 6) {
+      ctx.globalAlpha = 0.10 + Math.random() * 0.12;
+      ctx.fillStyle = bands[(Math.random() * bands.length) | 0];
+      ctx.fillRect(0, y, w, 4);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // craters
+  if (craters) {
+    for (let i = 0; i < 140; i++) {
+      const x = Math.random() * w, y = Math.random() * h;
+      const r = Math.random() * 6 + 1;
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // spots (jupiter-like)
+  if (spots) {
+    for (let i = 0; i < 6; i++) {
+      const x = Math.random() * w, y = h * (0.3 + Math.random() * 0.4);
+      const r = Math.random() * 14 + 8;
+      ctx.fillStyle = spots;
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // polar ice caps
+  ctx.fillStyle = 'rgba(240,248,255,0.5)';
+  ctx.fillRect(0, 0, w, h * 0.06);
+  ctx.fillRect(0, h * 0.94, w, h * 0.06);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+
+function makeRingTexture() {
+  const w = 512, h = 8;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  for (let x = 0; x < w; x++) {
+    const n = Math.random();
+    const a = 0.2 + n * 0.7;
+    ctx.fillStyle = `rgba(${200 + n * 40}, ${190 + n * 30}, ${160 + n * 40}, ${a})`;
+    ctx.fillRect(x, 0, 1, h);
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+const glowTex = makeGlowTexture('rgba(255,255,255,1)', 'rgba(255,180,120,0.4)');
+const glowTexBlue = makeGlowTexture('rgba(255,255,255,1)', 'rgba(120,170,255,0.4)');
+const glowTexPurple = makeGlowTexture('rgba(255,255,255,1)', 'rgba(180,120,255,0.4)');
+
+// ===========================================================================
+// Lighting
+// ===========================================================================
+scene.add(new THREE.AmbientLight(0x1a1f3a, 0.7));
+const sunLight = new THREE.PointLight(0xfff0d0, 3.2, 400, 1.2);
+sunLight.position.set(0, 0, 0);
+scene.add(sunLight);
+const fillBlue = new THREE.DirectionalLight(0x4466aa, 0.5);
+fillBlue.position.set(-40, 20, -30); scene.add(fillBlue);
+
+// ===========================================================================
+// THE SUN — glowing sphere + fresnel corona + halo
+// ===========================================================================
+const sunTex = makePlanetTexture({
+  base: '#ffcc55', bands: ['#ffdd88', '#ffaa33', '#ff8844', '#ffdd88'],
+  craters: false, spots: false, type: 'star' });
+const sunGeo = new THREE.SphereGeometry(4.2, 64, 64);
+const sunMat = new THREE.MeshBasicMaterial({ map: sunTex, color: 0xffd9a0 });
+const sun = new THREE.Mesh(sunGeo, sunMat);
+scene.add(sun);
+
+// corona — fresnel shader (back-side, additive)
+const coronaMat = new THREE.ShaderMaterial({
+  uniforms: { time: { value: 0 },
+    glowColor: { value: new THREE.Color(0xffb060) } },
+  vertexShader: `
+    varying vec3 vN; varying vec3 vV;
+    void main(){
+      vN = normalize(normalMatrix * normal);
+      vec4 mv = modelViewMatrix * vec4(position,1.0);
+      vV = normalize(-mv.xyz);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    uniform vec3 glowColor; uniform float time;
+    varying vec3 vN; varying vec3 vV;
+    void main(){
+      float fres = pow(1.0 - max(dot(vN, vV), 0.0), 3.2);
+      float flick = 0.75 + 0.25 * sin(time * 2.7) + 0.1 * sin(time * 7.0);
+      gl_FragColor = vec4(glowColor, fres * flick);
+    }`,
+  transparent: true, blending: THREE.AdditiveBlending,
+  side: THREE.BackSide, depthWrite: false });
+const corona = new THREE.Mesh(new THREE.SphereGeometry(5.4, 48, 48), coronaMat);
+scene.add(corona);
+
+// halo sprite
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: glowTex, color: 0xffaa55, transparent: true, opacity: 0.9,
+  blending: THREE.AdditiveBlending, depthWrite: false }));
+halo.scale.set(22, 22, 1);
+scene.add(halo);
+
+// ===========================================================================
+// PLANETS — each orbits the sun with texture, rings, moons
+// ===========================================================================
+function makePlanet(opts) {
+  const group = new THREE.Group();
+  const tex = makePlanetTexture(opts);
+  const geo = new THREE.SphereGeometry(opts.radius, 48, 48);
+  const mat = new THREE.MeshStandardMaterial({
+    map: tex, roughness: 0.85, metalness: 0.05,
+    emissive: new THREE.Color(opts.emissive || 0x000000),
+    emissiveIntensity: opts.emissiveIntensity || 0 });
+  const mesh = new THREE.Mesh(geo, mat);
+  group.add(mesh);
+  // subtle atmospheric glow
+  const atmo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTexBlue, color: opts.atmo || 0x6688ff, transparent: true,
+    opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
+  atmo.scale.set(opts.radius * 3.2, opts.radius * 3.2, 1);
+  group.add(atmo);
+  // rings
+  if (opts.rings) {
+    const ringGeo = new THREE.RingGeometry(opts.radius * 1.4, opts.radius * 2.4, 96);
+    // fix UVs so the ring texture maps radially
+    const pos = ringGeo.attributes.position;
+    const uv = ringGeo.attributes.uv;
+    const v3 = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v3.fromBufferAttribute(pos, i);
+      const d = v3.length();
+      uv.setXY(i, (d - opts.radius * 1.4) / (opts.radius), 0.5);
+    }
+    const ringMat = new THREE.MeshBasicMaterial({
+      map: makeRingTexture(), side: THREE.DoubleSide, transparent: true,
+      opacity: 0.75, depthWrite: false });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI / 2 - opts.ringTilt;
+    group.add(ring);
+  }
+  // moons
+  const moons = [];
+  if (opts.moons) {
+    for (let i = 0; i < opts.moons; i++) {
+      const mr = opts.radius * 0.18 + Math.random() * 0.15;
+      const moonGeo = new THREE.SphereGeometry(mr, 20, 20);
+      const moonMat = new THREE.MeshStandardMaterial({
+        color: 0xaaaaaa, roughness: 1, map: makePlanetTexture({
+          base: '#999999', bands: ['#888888', '#bbbbbb'], craters: true,
+          spots: false, type: 'rock' }) });
+      const moon = new THREE.Mesh(moonGeo, moonMat);
+      const dist = opts.radius * (1.8 + Math.random() * 1.5);
+      const orbit = new THREE.Group();
+      moon.position.x = dist;
+      orbit.add(moon);
+      orbit.rotation.x = Math.random() * Math.PI;
+      orbit.rotation.z = Math.random() * Math.PI;
+      group.add(orbit);
+      moons.push({ orbit, speed: 0.4 + Math.random() * 0.8 });
+    }
+  }
+  return { group, mesh, atmo, moons, ...opts };
+}
+
+const planets = [];
+// inner rocky (Mercury-like)
+planets.push(makePlanet({
+  radius: 0.7, orbit: 9, speed: 0.55, base: '#8a6a4a',
+  bands: ['#7a5a3a', '#9a7a5a', '#6a4a3a'], craters: true, spots: false,
+  type: 'rock', atmo: 0x55402a, emissive: 0x000000, emissiveIntensity: 0 }));
+// gas giant with rings and a great spot (Jupiter-like)
+planets.push(makePlanet({
+  radius: 1.5, orbit: 15, speed: 0.32, base: '#c89a6a',
+  bands: ['#d8a878', '#a87848', '#e8b888', '#b88858'],
+  craters: false, spots: '#c44a2a', type: 'gas',
+  atmo: 0xffcc88, rings: true, ringTilt: 0.18, moons: 2 }));
+// outer ice (Neptune-like)
+planets.push(makePlanet({
+  radius: 1.1, orbit: 23, speed: 0.2, base: '#3a6ad8',
+  bands: ['#2a5ac8', '#4a7ae8', '#3560c0'], craters: false, spots: false,
+  type: 'gas', atmo: 0x4488ff, rings: false, moons: 1,
+  emissive: 0x112244, emissiveIntensity: 0.25 }));
+planets.forEach(p => scene.add(p.group));
+
+// ===========================================================================
+// THE GALAXY — spiral arms + bright core, off in the deep
+// ===========================================================================
+function makeGalaxy() {
+  const group = new THREE.Group();
+  const GALAXY = 9000;
+  const gPos = new Float32Array(GALAXY * 3);
+  const gCol = new Float32Array(GALAXY * 3);
+  const core = new THREE.Color(0xfff0c0);
+  const armA = new THREE.Color(0xff88cc);
+  const armB = new THREE.Color(0x66aaff);
+  const dust = new THREE.Color(0x552288);
+  for (let i = 0; i < GALAXY; i++) {
+    const t = Math.random();
+    const r = t * 26;
+    const arm = i % 3;
+    const angle = t * 4.2 + arm * (Math.PI * 2 / 3);
+    const spread = (1 - t) * 2.0 + 0.2;
+    const x = Math.cos(angle) * r + (Math.random() - 0.5) * spread;
+    const z = Math.sin(angle) * r + (Math.random() - 0.5) * spread;
+    const y = (Math.random() - 0.5) * (1.2 * (1 - t) + 0.15);
+    gPos[i * 3] = x; gPos[i * 3 + 1] = y; gPos[i * 3 + 2] = z;
+    // color: bright core -> arms -> dust
+    let c;
+    if (t < 0.12) c = core.clone().lerp(armA, t / 0.12);
+    else c = armA.clone().lerp(armB, (t - 0.12) / 0.5).lerp(dust, Math.max(0, t - 0.6) / 0.4);
+    gCol[i * 3] = c.r; gCol[i * 3 + 1] = c.g; gCol[i * 3 + 2] = c.b;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
+  const mat = new THREE.PointsMaterial({
+    size: 0.7, vertexColors: true, transparent: true, opacity: 0.95,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  const points = new THREE.Points(g, mat);
+  group.add(points);
+  // galaxy core glow
+  const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, color: 0xffeebb, transparent: true, opacity: 0.9,
+    blending: THREE.AdditiveBlending, depthWrite: false }));
+  coreGlow.scale.set(14, 14, 1);
+  group.add(coreGlow);
+  group.position.set(-70, 18, -120);
+  group.rotation.x = 0.5;
+  return group;
+}
+const galaxy = makeGalaxy();
+scene.add(galaxy);
+
+// ===========================================================================
+// THE BLACK HOLE — accretion disk + photon ring + shadow
+// ===========================================================================
+function makeBlackHole() {
+  const group = new THREE.Group();
+  // the shadow (a dark sphere)
+  const shadow = new THREE.Mesh(
+    new THREE.SphereGeometry(2.6, 48, 48),
+    new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  group.add(shadow);
+  // accretion disk: particles in a disc, bright near the hole
+  const DISK = 5000;
+  const dPos = new Float32Array(DISK * 3);
+  const dCol = new Float32Array(DISK * 3);
+  const hot = new THREE.Color(0xffdd88);
+  const warm = new THREE.Color(0xff6633);
+  const cool = new THREE.Color(0x5522ff);
+  for (let i = 0; i < DISK; i++) {
+    const r = 3.2 + Math.random() * 9;
+    const a = Math.random() * Math.PI * 2;
+    // slight vertical thickness, thinner near the hole
+    const y = (Math.random() - 0.5) * (0.15 + (r - 3.2) * 0.05);
+    dPos[i * 3] = Math.cos(a) * r;
+    dPos[i * 3 + 1] = y;
+    dPos[i * 3 + 2] = Math.sin(a) * r;
+    const t = (r - 3.2) / 9;
+    const c = t < 0.3 ? hot.clone().lerp(warm, t / 0.3)
+      : warm.clone().lerp(cool, (t - 0.3) / 0.7);
+    dCol[i * 3] = c.r; dCol[i * 3 + 1] = c.g; dCol[i * 3 + 2] = c.b;
+  }
+  const dg = new THREE.BufferGeometry();
+  dg.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+  dg.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
+  const dm = new THREE.PointsMaterial({
+    size: 0.18, vertexColors: true, transparent: true, opacity: 0.95,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  const disk = new THREE.Points(dg, dm);
+  disk.rotation.x = 0.4;
+  group.add(disk);
+  // photon ring — a thin bright torus
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(3.0, 0.08, 16, 120),
+    new THREE.MeshBasicMaterial({ color: 0xffeecc, transparent: true,
+      opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+  ring.rotation.x = 0.4;
+  group.add(ring);
+  // glow halo
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTexPurple, color: 0xffaa66, transparent: true, opacity: 0.6,
+    blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.set(20, 20, 1);
+  group.add(halo);
+  group.position.set(60, -16, -90);
+  return { group, disk, ring };
+}
+const blackHole = makeBlackHole();
+scene.add(blackHole.group);
+
+// ===========================================================================
+// NEBULA CLOUDS — soft additive sprites in volumes
+// ===========================================================================
+function makeNebula(count, spread, colors, scaleRange) {
+  const group = new THREE.Group();
+  for (let i = 0; i < count; i++) {
+    const v = new THREE.Vector3(
+      (Math.random() - 0.5) * spread,
+      (Math.random() - 0.5) * spread * 0.5,
+      (Math.random() - 0.5) * spread - 40);
+    const c = colors[(Math.random() * colors.length) | 0];
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTex, color: c, transparent: true,
+      opacity: 0.10 + Math.random() * 0.12,
+      blending: THREE.AdditiveBlending, depthWrite: false }));
+    spr.position.copy(v);
+    const s = scaleRange[0] + Math.random() * (scaleRange[1] - scaleRange[0]);
+    spr.scale.set(s, s, 1);
+    group.add(spr);
+  }
+  return group;
+}
+scene.add(makeNebula(140, 220,
+  [0xff5ea0, 0x6a4dff, 0x21e6c1, 0xffae3b], [18, 60]));
+scene.add(makeNebula(90, 160,
+  [0x39a0ff, 0xb06bff, 0xff6ec0], [14, 44]));
+
+// ===========================================================================
+// STARFIELD — deep, multi-layer, twinkling
+// ===========================================================================
+function makeStarfield(count, radius, size, color, twinkle) {
+  const pos = new Float32Array(count * 3);
+  const seed = new Float32Array(count);
+  const col = new Float32Array(count * 3);
+  const base = new THREE.Color(color);
+  for (let i = 0; i < count; i++) {
+    const v = new THREE.Vector3().randomDirection().multiplyScalar(
+      radius * (0.5 + Math.random() * 0.5));
+    pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
+    seed[i] = Math.random();
+    const tint = 0.7 + Math.random() * 0.3;
+    col[i * 3] = base.r * tint; col[i * 3 + 1] = base.g * tint; col[i * 3 + 2] = base.b * tint;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.PointsMaterial({
+    size, vertexColors: true, transparent: true, opacity: 0.9,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  const p = new THREE.Points(g, m);
+  p.userData.seed = seed;
+  p.userData.twinkle = twinkle;
+  return p;
+}
+const starLayers = [
+  makeStarfield(5000, 600, 1.1, 0xffffff, true),
+  makeStarfield(3000, 400, 1.6, 0xaaccff, true),
+  makeStarfield(1500, 280, 2.2, 0xffddbb, false),
+];
+starLayers.forEach(s => scene.add(s));
+
+// ===========================================================================
+// Interaction: orbit + zoom + drift toggle
+// ===========================================================================
+let targetRotY = 0, targetRotX = 0.12;
+let curRotY = 0, curRotX = 0.12;
+let targetZoom = 48, curZoom = 48;
+let autoDrift = true;
+let autoAngle = 0;
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  targetRotY += (e.clientX - lastX) * 0.004;
+  targetRotX += (e.clientY - lastY) * 0.003;
+  targetRotX = Math.max(-1.1, Math.min(1.1, targetRotX));
+  lastX = e.clientX; lastY = e.clientY;
+});
+window.addEventListener('wheel', (e) => {
+  targetZoom += e.deltaY * 0.01;
+  targetZoom = Math.max(22, Math.min(120, targetZoom));
+}, { passive: true });
+canvas.addEventListener('click', () => { autoDrift = !autoDrift; });
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ===========================================================================
+// Animation loop
+// ===========================================================================
+const clock = new THREE.Clock();
+let frames = 0, fpsT = performance.now();
+const fpsEl = document.getElementById('fps');
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // camera: slow cinematic drift + user orbit
+  curRotY += (targetRotY - curRotY) * 0.05;
+  curRotX += (targetRotX - curRotX) * 0.05;
+  curZoom += (targetZoom - curZoom) * 0.05;
+  if (autoDrift) autoAngle += 0.0015;
+  const ry = curRotY + autoAngle;
+  camera.position.x = Math.sin(ry) * Math.cos(curRotX) * curZoom;
+  camera.position.y = Math.sin(curRotX) * curZoom + 6;
+  camera.position.z = Math.cos(ry) * Math.cos(curRotX) * curZoom;
+  camera.lookAt(0, 0, 0);
+
+  // sun: rotate, flicker corona
+  sun.rotation.y = t * 0.05;
+  coronaMat.uniforms.time.value = t;
+  halo.scale.setScalar(22 + Math.sin(t * 1.5) * 1.2);
+  sunLight.intensity = 3.2 + Math.sin(t * 2.0) * 0.2;
+
+  // planets orbit + spin + moons
+  for (const p of planets) {
+    const ang = t * p.speed;
+    p.group.position.x = Math.cos(ang) * p.orbit;
+    p.group.position.z = Math.sin(ang) * p.orbit;
+    p.group.position.y = Math.sin(ang * 0.5) * 0.3;
+    p.mesh.rotation.y = t * 0.3;
+    for (const m of p.moons) m.orbit.rotation.y = t * m.speed;
+  }
+
+  // galaxy slow spin
+  galaxy.rotation.y = t * 0.02;
+
+  // black hole disk spins fast
+  blackHole.disk.rotation.y = t * 0.6;
+  blackHole.ring.rotation.y = -t * 0.4;
+
+  // starfield twinkle
+  for (const s of starLayers) {
+    if (s.userData.twinkle) {
+      const seed = s.userData.seed;
+      const pos = s.geometry.attributes.position;
+      // subtle size pulse via material
+      s.material.opacity = 0.75 + 0.15 * Math.sin(t * 2 + seed[0] * 10);
+    }
+  }
+
+  renderer.render(scene, camera);
+
+  frames++;
+  const now = performance.now();
+  if (now - fpsT >= 500) {
+    fpsEl.textContent = Math.round(frames * 1000 / (now - fpsT)) + ' fps';
+    frames = 0; fpsT = now;
+  }
+}
+animate();
+</script>
+</body>
+</html>
