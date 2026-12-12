@@ -554,6 +554,39 @@ class DispatcherTest(unittest.TestCase):
         self.assertTrue(rep["certificate"]["coverable"])
         self.assertIn("GENERALIZES", rep["action"])
 
+    def test_knapsack_algorithm_invention_engine_generalizes_to_constrained_subset(self):
+        # LAYER 8: the ALGORITHM-INVENTION ENGINE generalizes to
+        # KNAPSACK — a constrained-subset structure (maximize value
+        # under a weight budget), the sixth fundamental structure.
+        import solve_knapsack
+        aie = solve_knapsack.algorithm_invention_engine_knapsack(
+            soundness_trials=20, tightness_trials=4)
+        self.assertGreater(aie["num_compositions_enumerated"], 0)
+        self.assertEqual(aie["num_sound"],
+                         aie["num_compositions_enumerated"])
+        self.assertIsNotNone(aie["selected"])
+        sel = aie["selected"]
+        self.assertIn(sel["item_order"], solve_knapsack.ITEM_ORDERS)
+        self.assertIn(sel["bound"], solve_knapsack.BOUNDS)
+        self.assertGreater(sel["total_nodes"], 0)
+        self.assertIn("invented", aie["action"].lower())
+        # B&B must match brute force on small instances
+        import random
+        for t in range(12):
+            n = random.Random(99000 + t).randint(5, 13)
+            cap = random.Random(99100 + t).randint(n * 2, n * 6)
+            rng = random.Random(99200 + t)
+            w, v = solve_knapsack.generate_knapsack(n, cap, rng)
+            bf = solve_knapsack.brute_force_knapsack(w, v, cap)
+            got = solve_knapsack.knapsack_bnb(w, v, cap, "density", "lp")
+            self.assertEqual(bf, got)
+        # a hard instance solved to proven optimality
+        rep = solve_knapsack.solve_knapsack(
+            n=30, capacity=100, seed=1, validate=False)
+        self.assertTrue(rep["solved"])
+        self.assertTrue(rep["certificate"]["optimal"])
+        self.assertIn("GENERALIZES", rep["action"])
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR
