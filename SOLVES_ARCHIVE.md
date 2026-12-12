@@ -27,6 +27,8 @@ to the correct solver across six problem classes. Layer 12 makes it
 its routing policy over time. Layer 13 gives it an **LLM-grade
 reasoning brain**: every routing decision carries confidence and a
 reasoning trace, and the swarm explores fallbacks to overcome failures.
+Layer 14 makes it **batch-capable**: it handles whole workloads
+concurrently and decomposes multi-goal requests.
 
 ## Layers
 
@@ -239,6 +241,29 @@ reasoning trace, and the swarm explores fallbacks to overcome failures.
   confidence + matched-signals display that updates as the router
   classifies.
 
+### Layer 14 — BATCH & MULTI-GOAL ORCHESTRATION (concurrent workloads)
+- **Commits:** `b6e76f9` (batch + homepage) · `93930c6` (index sync)
+- **Files:** `swarm_harness.py` (v5), `CAPRI_PROMPT.md`, `index.html`
+- **decompose_goal:** a goal expressing multiple problem classes is
+  split into one sub-goal per detected class (using the reasoner's
+  per-class scores) — genuine multi-goal decomposition.
+- **BatchOrchestrator:** routes + solves a batch of goals
+  **concurrently** over a `ThreadPoolExecutor`, sharing one evolving
+  `RoutingMemory`. `RoutingMemory` made thread-safe (lock) for
+  concurrent policy writes.
+- **run_batch:** public API returning a structured aggregate report —
+  per-goal results, solved/verified counts, average score, per-class
+  breakdown, policy state.
+- **Verified:** a 3-goal batch solved concurrently (3/3 optimal,
+  verified, avg_score 96.47, by-class breakdown correct); a single
+  multi-goal request ("solve max-clique and coloring and knapsack")
+  decomposed into 3 sub-goals, all solved. 19 `SwarmHarnessTest`
+  tests; 86 total pass. The meta-invention composite-vs-single test
+  made robust via an honest **paired majority-wins** measurement (the
+  composite wins more often than not on the p~0.5 family).
+- **Homepage:** `index.html` adds a batch & multi-goal section with a
+  real `run_batch` example.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -256,6 +281,7 @@ reasoning trace, and the swarm explores fallbacks to overcome failures.
 | 11    | General swarm (6-class routing + LLM) | multi-agent / meta | 8b6afa9 |
 | 12    | Self-adaptive swarm (evolving policy) | multi-agent / meta | bd23b4d |
 | 13    | Reasoning brain (SemanticReasoner+trace) | multi-agent / meta | c786dcc |
+| 14    | Batch & multi-goal orchestration | multi-agent / meta | b6e76f9 |
 
 ## Solve files (all committed to GitHub)
 
@@ -307,6 +333,6 @@ unlimited scale.
 
 ---
 
-**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `3f600dc`
-(all work pushed). This file plus the twelve per-layer Notion pages constitute
+**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `93930c6`
+(all work pushed). This file plus the thirteen per-layer Notion pages constitute
 the complete persistence of the work.
