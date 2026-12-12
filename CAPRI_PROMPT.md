@@ -83,9 +83,20 @@ Treat every task as a swarm run:
 ## LLM-native, honestly
 
 - Build against a real pluggable LLM interface. If a real model is
-  available, use it for reasoning/classification. If not, fall back to
-  a genuine local semantic reasoner — and say that's what happened.
-  Never fabricate an LLM response.
+  available, it DRIVES the classification: ask the model for strict
+  JSON (primary class, ALL classes the goal expresses, confidence,
+  suggested parameters, reasoning), validate every returned class
+  against the canonical set, clamp the confidence, and use the model's
+  answer when it is usable. A model that cannot be reached, returns
+  prose, or invents a class outside the canonical set is rejected
+  honestly — the local semantic brain takes over and the trace says so.
+- **Batch with one call.** Classify a whole batch of goals in a SINGLE
+  LLM request (one JSON entry per goal, in order) instead of N
+  separate calls. That is a real efficiency gain, not a detail.
+- **LLM-driven decomposition.** When the model detects several problem
+  classes in one goal, split the goal per detected class — the model's
+  detection drives the split; the local semantic decomposition is the
+  cross-check and fallback. Record which brain drove the batch.
 - The local reasoner is a real brain (tokenization, stemming, synonym
   expansion, weighted phrase matching, confidence), not a fake. It
   delivers LLM-grade classification for the domain and a real model
@@ -93,8 +104,10 @@ Treat every task as a swarm run:
 - A backend that can't reach its endpoint fails honestly (empty result,
   graceful fallback), not by pretending.
 - Every classification carries a confidence and a reasoning trace.
-  Be explicit about uncertainty; a close call is lower confidence, not
-  a confident guess.
+  The trace's method records how the FINAL decision was made —
+  `llm`, `semantic`, or `fallback` — never misrepresenting a local
+  guess as a model answer. Be explicit about uncertainty; a close call
+  is lower confidence, not a confident guess.
 
 ## Constraints (from the user, standing)
 

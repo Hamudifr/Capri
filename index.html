@@ -106,6 +106,7 @@
       <a href="#swarm">Swarm</a>
       <a href="#reason">Reason</a>
       <a href="#batch">Batch</a>
+      <a href="#llm">LLM Brain</a>
       <a href="#adapt">Adapt</a>
       <a href="#worlds">Worlds</a>
     </div>
@@ -295,6 +296,58 @@ agg[<span class="s">"total"</span>]      <span class="c"># 3</span><br/>
 agg[<span class="s">"solved"</span>]     <span class="c"># 3</span><br/>
 agg[<span class="s">"avg_score"</span>]  <span class="c"># 96.47</span><br/>
 agg[<span class="s">"by_class"</span>]   <span class="c"># {'clique':1, 'coloring':1, 'knapsack':1}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="llm" style="background:rgba(10,14,23,.5)">
+  <div class="wrap">
+    <div class="eyebrow">LLM-native brain</div>
+    <h2>A real model drives the reasoning — honestly.</h2>
+    <p class="section-lede">The swarm's brain is <b>LLM-native</b>. When a real
+    LLM endpoint is configured, the model classifies goals through validated
+    JSON — primary class, <i>all</i> classes a goal expresses, confidence,
+    parameters, reasoning. The harness never fabricates a model answer: an
+    unreachable endpoint, prose instead of JSON, or an invented class is
+    rejected, and the genuine local semantic brain takes over with the trace
+    saying exactly which brain decided.</p>
+    <div class="grid" style="margin-top:42px">
+      <div class="card"><div class="ico">🧠</div><h3>Real LLM classification</h3>
+        <p>Each goal is classified by a live model through a strict-JSON
+        prompt, validated against the canonical problem classes, with the
+        model's confidence and reasoning carried into the trace.</p>
+        <div class="tag">real model, validated</div></div>
+      <div class="card"><div class="ico">⚡</div><h3>One call for a batch</h3>
+        <p>A whole batch of goals is classified in a SINGLE LLM request — one
+        JSON entry per goal, in order. Real efficiency over N separate calls,
+        and the model's multi-class detection drives decomposition.</p>
+        <div class="tag">one request, whole batch</div></div>
+      <div class="card"><div class="ico">🛡️</div><h3>Honest fallback</h3>
+        <p>No endpoint configured, an unreachable model, or unusable output —
+        the local semantic reasoner takes over and the trace's method records
+        <code>llm</code>, <code>semantic</code>, or <code>fallback</code> truthfully.</p>
+        <div class="tag">never fabricated</div></div>
+    </div>
+    <div class="feature-row" style="margin-top:44px">
+      <div>
+        <div class="eyebrow">Real classification path</div>
+        <h2 style="font-size:2rem">The model decides; the swarm remembers.</h2>
+        <p class="section-lede" style="margin-top:12px">Wire any OpenAI-compatible
+        endpoint and the reasoning brain switches from local semantics to a live
+        model — with the same routing, solving, and verification pipeline behind
+        it. Classify a goal, or a whole batch in one call.</p>
+      </div>
+      <div class="code">
+<span class="c"># single goal — model classifies, validated JSON</span><br/>
+cls = reasoner.classify_llm(<br/>
+&nbsp;&nbsp;<span class="s">\"solve max-clique and knapsack\"</span>, llm, classes)<br/>
+cls.usable      <span class="c"># True — a real model answered</span><br/>
+cls.classes     <span class="c"># ['clique', 'knapsack'] — both detected</span><br/>
+cls.confidence  <span class="c"># 0.88 — model-reported</span><br/><br/>
+<span class="c"># whole batch — ONE LLM call</span><br/>
+batch = reasoner.classify_batch_llm(goals, llm, classes)<br/>
+<span class="c"># report[&#39;brain&#39;] → &#39;llm+semantic&#39;</span>
       </div>
     </div>
   </div>

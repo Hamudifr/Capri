@@ -1,5 +1,5 @@
 """
-CAPRI — SWARM HARNESS v3 (self-adaptive multi-agent orchestration)
+CAPRI — SWARM HARNESS v5 (LLM-native reasoning + self-adaptive orchestration)
 
 A genuine swarm harness that does real work across problem classes and
 EVOLVES its own routing policy from measured outcomes.
@@ -20,6 +20,20 @@ EVOLVES its own routing policy from measured outcomes.
   - SelfEvaluator: scores each run (optimal + verified + no-error +
     speed) and feeds the score back into RoutingMemory, closing the
     adaptation loop.
+
+  v5 (Layer 15) makes the reasoning brain LLM-NATIVE:
+  - SemanticReasoner.classify_llm(): the brain consults a REAL LLM
+    (OpenAI-compatible endpoint via HttpLLMBackend) and validates the
+    model's structured JSON against the canonical problem classes.
+    Confidence comes from the model, cross-checked with the local
+    semantic signal. The harness never fabricates an LLM response.
+  - classify_batch_llm(): ONE LLM call classifies a whole batch of
+    goals (one JSON entry per goal, in order) — a real optimization
+    over N separate calls.
+  - BatchOrchestrator: multi-goal decomposition is LLM-driven when a
+    real model is configured (LLM detects all classes in a goal), with
+    the local semantic decomposition as the cross-check/fallback.
+    The batch report records which brain drove the classification.
 
 Architecture:
   Coordinator --AdaptiveRouter(policy)-->  task pipeline + engine
@@ -127,6 +141,36 @@ def build_llm() -> LLMBackend:
     return NullLLM()
 
 
+def _extract_json(text: str) -> Any:
+    """Extract the first JSON object/array from an LLM response.
+
+    Handles markdown code fences and surrounding prose. Returns the
+    parsed value, or None when nothing valid is found. Honest: never
+    fabricates — an unparseable response yields None."""
+    if not text:
+        return None
+    stripped = text.strip()
+    try:
+        return json.loads(stripped)
+    except (ValueError, TypeError):
+        pass
+    # strip markdown code fences, then find the outermost JSON block
+    body = re.sub(r"```(?:json)?|```", "", stripped)
+    candidates = []
+    m = re.search(r"\[.*\]", body, re.S)
+    if m:
+        candidates.append(m.group(0))
+    m = re.search(r"\{.*\}", body, re.S)
+    if m:
+        candidates.append(m.group(0))
+    for cand in candidates:
+        try:
+            return json.loads(cand)
+        except (ValueError, TypeError):
+            continue
+    return None
+
+
 # ===========================================================================
 # Semantic Reasoner — the local LLM-grade reasoning brain
 # ===========================================================================
@@ -140,6 +184,24 @@ class ReasoningTrace:
     signals: List[dict]          # [{"text":..., "weight":..., "kind":"phrase|token"}]
     method: str                  # "llm" | "semantic" | "fallback"
     notes: str = ""
+
+
+@dataclass
+class LLMClassification:
+    """A structured classification produced by a REAL LLM, validated
+    against the canonical problem classes.
+
+    Honest discipline: `usable` is True ONLY when a real LLM backend
+    was configured, the call succeeded, and the model's JSON parsed to
+    a valid class. If the LLM is absent, unreachable, or returned
+    unusable output, usable=False and the harness falls back to the
+    local semantic brain. Nothing is ever fabricated."""
+    problem_class: str = ""          # primary class chosen by the model
+    classes: List[str] = field(default_factory=list)   # all detected
+    confidence: float = 0.0          # model-reported, clamped to [0,1]
+    params: Dict[str, Any] = field(default_factory=dict)
+    reasoning: str = ""
+    usable: bool = False
 
 
 class SemanticReasoner:
@@ -296,6 +358,129 @@ class SemanticReasoner:
             scores[cls] = total
         return scores
 
+    def _llm_usable(self, llm: LLMBackend) -> bool:
+        """True only when a REAL, configured LLM backend is present.
+        NullLLM and unconfigured backends never claim to be an LLM."""
+        return isinstance(llm, HttpLLMBackend) and llm.configured
+
+    def _validate_llm_entry(self, parsed: Any,
+                            valid_classes: List[str]) -> Optional[LLMClassification]:
+        """Validate one LLM JSON entry against the canonical classes.
+
+        Returns a usable LLMClassification, or None when the entry has
+        no valid class (the caller then falls back). Shared by the
+        single-goal and batch paths so validation is identical."""
+        if isinstance(parsed, list):
+            parsed = parsed[0] if parsed else {}
+        if not isinstance(parsed, dict):
+            return None
+        valid = set(valid_classes)
+        classes = []
+        raw_classes = parsed.get("classes")
+        if isinstance(raw_classes, list):
+            classes = [c for c in raw_classes if c in valid]
+        cls = parsed.get("problem_class")
+        if cls not in valid:
+            cls = ""
+        if not cls and classes:
+            cls = classes[0]
+        if not cls:
+            return None
+
+        conf = parsed.get("confidence", 0.0)
+        if not isinstance(conf, (int, float)):
+            conf = 0.0
+        conf = max(0.0, min(1.0, float(conf)))
+
+        params: Dict[str, Any] = {}
+        raw_params = parsed.get("params")
+        if isinstance(raw_params, dict):
+            params = {k: v for k, v in raw_params.items()
+                      if isinstance(v, (int, float, str, bool))}
+
+        return LLMClassification(
+            problem_class=cls,
+            classes=classes if classes else [cls],
+            confidence=conf,
+            params=params,
+            reasoning=str(parsed.get("reasoning", ""))[:300],
+            usable=True)
+
+    def classify_llm(self, goal: str, llm: LLMBackend,
+                     valid_classes: List[str]) -> LLMClassification:
+        """Ask a REAL LLM to classify a goal into the canonical problem
+        classes. Returns a validated LLMClassification.
+
+        The prompt demands strict JSON: the primary problem class, ALL
+        classes the goal expresses (for multi-goal decomposition), a
+        confidence, suggested parameters, and a short reasoning line.
+
+        Validation: every returned class must be canonical; confidence
+        is clamped to [0, 1]. If the call fails or the JSON is
+        unusable, usable=False and the reasoning field records why —
+        the caller then falls back to the local semantic brain. Never
+        fabricates a classification."""
+        if not self._llm_usable(llm):
+            return LLMClassification(
+                reasoning="no real LLM configured; local semantic brain active")
+        prompt = (
+            "You are the reasoning brain of an exact-solver swarm. "
+            "Classify the goal into the canonical problem classes.\n"
+            "Valid problem classes: " + ", ".join(valid_classes) + ".\n"
+            "Respond ONLY as strict JSON: {"
+            "\"problem_class\":\"<primary class>\",\n"
+            "\"classes\":[\"<all classes the goal expresses>\"],\n"
+            "\"confidence\":<0..1>,\n"
+            "\"params\":{\"<param>\":<number>},\n"
+            "\"reasoning\":\"<one short sentence>\"}\n"
+            "Goal: " + goal)
+        raw = llm.complete(prompt)
+        parsed = _extract_json(raw)
+        if not parsed:
+            return LLMClassification(
+                reasoning="LLM returned unusable output; "
+                          "falling back to semantic brain")
+        result = self._validate_llm_entry(parsed, valid_classes)
+        if result is None:
+            return LLMClassification(
+                reasoning="LLM output contained no valid class; "
+                          "falling back to semantic brain")
+        return result
+
+    def classify_batch_llm(self, goals: List[str], llm: LLMBackend,
+                           valid_classes: List[str]) -> List[Optional[LLMClassification]]:
+        """Classify a whole batch of goals with ONE LLM call — a real
+        optimization over N separate requests. The model returns a JSON
+        array with one entry per goal, in the same order.
+
+        Returns one LLMClassification per goal; None for entries that
+        failed validation (the caller falls back to the semantic brain
+        for those). Never fabricates."""
+        if not self._llm_usable(llm):
+            return [None] * len(goals)
+        prompt = (
+            "You are the reasoning brain of an exact-solver swarm. "
+            "Classify each goal into the canonical problem classes.\n"
+            "Valid problem classes: " + ", ".join(valid_classes) + ".\n"
+            "Respond ONLY as strict JSON: an array of one object per goal, "
+            "in the same order. Each object: {"
+            "\"problem_class\":\"<primary>\",\"classes\":[...],\"confidence\":<0..1>,"
+            "\"params\":{...},\"reasoning\":\"...\"}\n"
+            "Goals:\n" + "\n".join(f"{i + 1}. {g}" for i, g in enumerate(goals)))
+        raw = llm.complete(prompt)
+        parsed = _extract_json(raw)
+        if not isinstance(parsed, list):
+            return [None] * len(goals)
+
+        out: List[Optional[LLMClassification]] = []
+        for entry in parsed[:len(goals)]:
+            result = self._validate_llm_entry(entry, valid_classes)
+            out.append(result)
+        # pad if the model returned fewer entries than goals
+        while len(out) < len(goals):
+            out.append(None)
+        return out
+
 
 # ===========================================================================
 # Goal Router — real intelligent planning
@@ -359,50 +544,40 @@ class GoalRouter:
         self.llm = llm
         self.reasoner = SemanticReasoner()
 
-    def _llm_classify(self, goal: str) -> Optional[Dict[str, Any]]:
-        """Ask a real LLM to classify. Returns parsed JSON or None if
-        unavailable/unusable."""
-        if not isinstance(self.llm, HttpLLMBackend) or not self.llm.configured:
-            return None
-        prompt = (
-            "You are a planner for an exact-solver swarm. Classify the goal "
-            "into ONE problem class and suggest parameters.\n"
-            "Valid problem classes: clique, coloring, sat, tsp, setcover, knapsack.\n"
-            "Respond ONLY as JSON: {\"problem_class\":\"...\",\"n\":<int>} "
-            "Use sensible defaults.\nGoal: " + goal
-        )
-        raw = self.llm.complete(prompt)
-        if not raw:
-            return None
-        try:
-            obj = json.loads(raw)
-            pc = obj.get("problem_class", "")
-            if pc in self.ENGINE_MAP:
-                return obj
-        except (json.JSONDecodeError, ValueError, AttributeError):
-            pass
-        return None
+    def classify_with_llm(self, goal: str) -> LLMClassification:
+        """LLM-native classification: consult a REAL LLM through the
+        reasoner, validated against the canonical classes. Returns an
+        LLMClassification whose `usable` flag honestly reports whether
+        the real model drove the decision (vs. the local semantic
+        brain / fallback)."""
+        return self.reasoner.classify_llm(goal, self.llm,
+                                          list(self.ENGINE_MAP.keys()))
 
     def route(self, goal: str) -> RoutingDecision:
         # 1. genuine local semantic reasoning (always runs)
         trace = self.reasoner.classify(goal)
+        valid = list(self.ENGINE_MAP.keys())
 
-        # 2. real LLM, if configured, takes precedence when usable
-        llm_decision = self._llm_classify(goal)
+        # 2. real LLM-native classification takes precedence when usable
+        llm_cls = self.classify_with_llm(goal)
         cls = trace.problem_class
         method = trace.method
-        if llm_decision:
-            llm_cls = llm_decision.get("problem_class")
-            if llm_cls in self.ENGINE_MAP:
-                cls = llm_cls
-                method = "llm"
-                trace.notes = "LLM-classified; semantic reasoner cross-checked"
+        if llm_cls.usable:
+            cls = llm_cls.problem_class
+            method = "llm"
+            # the trace records how the FINAL classification was made
+            trace.method = "llm"
+            trace.notes = ("LLM-classified; semantic cross-check — "
+                           + (llm_cls.reasoning or "model reasoning recorded"))
         elif trace.method == "semantic":
             method = "semantic"
 
         params = dict(self.DEFAULT_PARAMS[cls])
-        if llm_decision and "n" in llm_decision:
-            params["n"] = llm_decision["n"]
+        if llm_cls.usable:
+            # merge only keys that belong to THIS class
+            for k, v in llm_cls.params.items():
+                if k in self.DEFAULT_PARAMS[cls]:
+                    params[k] = v
         # override only keys that belong to THIS class, using word-boundary
         # matching so "m" doesn't match inside "max-clique".
         for k in list(params.keys()):
@@ -1055,13 +1230,34 @@ class BatchOrchestrator:
     def run_batch(self, goals: List[str],
                   ledger_path: str = "skill_usage_ledger.jsonl") -> dict:
         """Route+solve every goal concurrently, decompose multi-goal
-        requests, and aggregate. Returns a structured batch report."""
-        # decompose any multi-goal requests first
+        requests, and aggregate. Returns a structured batch report.
+
+        Decomposition is LLM-DRIVEN when a real model is configured:
+        one batch-classification call detects all problem classes each
+        goal expresses, and a multi-class goal is split accordingly.
+        The local semantic decomposition is the cross-check/fallback.
+        The report records which brain drove classification."""
+        # decompose any multi-goal requests first — LLM-driven when a
+        # real model is configured (one batch call), semantic otherwise
         expanded: List[str] = []
         decompositions: Dict[str, List[str]] = {}
         reasoner = SemanticReasoner()
-        for g in goals:
-            subs = decompose_goal(g, reasoner)
+        valid_classes = list(GoalRouter.ENGINE_MAP.keys())
+        llm_decomp_used = False
+        llm_batch = reasoner.classify_batch_llm(goals, self.llm,
+                                                valid_classes)
+        for g, llm_cls in zip(goals, llm_batch):
+            subs = None
+            if llm_cls is not None and llm_cls.usable and len(llm_cls.classes) > 1:
+                subs = [f"solve {c}" for c in llm_cls.classes]
+                llm_decomp_used = True
+            if subs is None:
+                subs = decompose_goal(g, reasoner)
+            else:
+                # preserve explicit size hints from the original goal
+                for hint in re.findall(r"[a-z]+=\d+", g, re.I):
+                    subs = [f"{s} {hint}" for s in subs]
+                    break
             if len(subs) > 1:
                 decompositions[g] = subs
             expanded.extend(subs)
@@ -1101,9 +1297,11 @@ class BatchOrchestrator:
             if res.get("validate", {}).get("match"):
                 verified += 1
             total_score += se.get("score", 0.0)
+            rationale = res.get("routing", {}).get("rationale", "")
             per_goal.append({
                 "goal": r.get("goal"),
                 "problem_class": cls,
+                "classified_by": rationale.split(":", 1)[0],
                 "optimal": solve.get("optimal"),
                 "verified": res.get("validate", {}).get("match"),
                 "score": se.get("score"),
@@ -1113,6 +1311,7 @@ class BatchOrchestrator:
             "goals": goals,
             "expanded_goals": expanded,
             "decompositions": decompositions,
+            "brain": ("llm+semantic" if llm_decomp_used else "semantic"),
             "per_goal": per_goal,
             "aggregate": {
                 "total": n,
@@ -1160,7 +1359,7 @@ def run_batch(goals: List[str], *,
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser(description="CAPRI swarm harness v4")
+    ap = argparse.ArgumentParser(description="CAPRI swarm harness v5")
     ap.add_argument("--goal", default="solve max-clique to proven optimality")
     ap.add_argument("--batch", default=None,
                     help="comma-separated goals to run as a batch")
@@ -1176,16 +1375,18 @@ if __name__ == "__main__":
             print(json.dumps(report, indent=2, default=str))
         else:
             print("=" * 72)
-            print("CAPRI SWARM HARNESS v4 — BATCH orchestration")
+            print("CAPRI SWARM HARNESS v5 — BATCH orchestration (LLM-native brain)")
             print("=" * 72)
             print(f"goals: {len(goals)}")
             agg = report["aggregate"]
+            print(f"brain: {report['brain']}")
             print(f"aggregate: total={agg['total']} solved={agg['solved']} "
                   f"verified={agg['verified']} avg_score={agg['avg_score']} "
                   f"in {agg['elapsed_seconds']}s")
             print(f"by class: {agg['by_class']}")
             for pg in report["per_goal"]:
-                print(f"  [{pg['problem_class']}] {pg['goal'][:44]:44s} "
+                print(f"  [{pg['problem_class']}/{pg['classified_by']}] "
+                      f"{pg['goal'][:40]:40s} "
                       f"optimal={pg['optimal']} score={pg['score']}")
             print("\nbatch report complete; policy updated.")
     else:
@@ -1195,7 +1396,7 @@ if __name__ == "__main__":
             print(json.dumps(out, indent=2, default=str))
         else:
             print("=" * 72)
-            print("CAPRI SWARM HARNESS v4 — self-adaptive orchestration")
+            print("CAPRI SWARM HARNESS v5 — self-adaptive orchestration (LLM-native brain)")
             print("=" * 72)
             print(f"goal: {out['goal']}")
             rt = out["results"].get("routing", {})

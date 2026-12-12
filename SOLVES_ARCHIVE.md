@@ -264,6 +264,34 @@ concurrently and decomposes multi-goal requests.
 - **Homepage:** `index.html` adds a batch & multi-goal section with a
   real `run_batch` example.
 
+### Layer 15 — LLM-NATIVE REASONING BRAIN (real model classification)
+- **Commits:** `1a5c8e2` (harness + tests + homepage + prompt)
+- **Files:** `swarm_harness.py` (v5 banner), `CAPRI_PROMPT.md`,
+  `index.html`, `tests/test_skill_dispatcher.py`
+- **classify_llm:** the reasoning brain consults a REAL LLM
+  (OpenAI-compatible endpoint via `HttpLLMBackend`) with a strict-JSON
+  prompt — primary class, ALL classes the goal expresses, confidence,
+  parameters, reasoning. `_extract_json` handles code fences and
+  prose. Every returned class is validated against the canonical set
+  and confidence is clamped; `usable` is honest.
+- **classify_batch_llm:** a whole batch of goals is classified in
+  **ONE** LLM call (one JSON entry per goal, in order) — a real
+  optimization over N separate requests.
+- **GoalRouter.route:** LLM-first — a usable model classification
+  drives the decision; the trace's `method` records how the FINAL
+  classification was made (`llm` / `semantic` / `fallback`) truthfully.
+- **BatchOrchestrator:** multi-goal decomposition is LLM-driven (the
+  model's multi-class detection splits the goal), with the local
+  semantic decomposition as cross-check/fallback; the report records
+  which brain drove classification (`brain: llm+semantic|semantic`).
+- **Verified:** 10 new `SwarmHarnessTest` tests (valid JSON usable,
+  garbage/non-canonical output rejected, multi-class detection,
+  offline honest, one-call batch, LLM route trace, LLM-driven batch
+  decomposition); **67 tests pass**; CLI batch run 2/2 optimal +
+  verified, honest `brain: semantic` offline.
+- **Homepage:** `index.html` adds an LLM-brain section with real
+  `classify_llm` / `classify_batch_llm` examples.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -282,6 +310,7 @@ concurrently and decomposes multi-goal requests.
 | 12    | Self-adaptive swarm (evolving policy) | multi-agent / meta | bd23b4d |
 | 13    | Reasoning brain (SemanticReasoner+trace) | multi-agent / meta | c786dcc |
 | 14    | Batch & multi-goal orchestration | multi-agent / meta | b6e76f9 |
+| 15    | LLM-native reasoning brain (real model classification) | multi-agent / meta | 1a5c8e2 |
 
 ## Solve files (all committed to GitHub)
 

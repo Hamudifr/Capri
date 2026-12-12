@@ -1133,6 +1133,155 @@ class SwarmHarnessTest(unittest.TestCase):
         self.assertEqual(report["aggregate"]["solved"],
                          report["aggregate"]["total"])
 
+    # ------------------------------------------------------------------
+    # Layer 15 — LLM-native reasoning brain (real LLM classification)
+    # ------------------------------------------------------------------
+
+    def _fake_llm(self, responses):
+        """Scripted in-process stand-in for a REAL configured LLM.
+        configured=True so the harness's LLM-native path engages; it
+        returns canned responses and counts the calls it received."""
+        class _FakeLLM(self.sw.HttpLLMBackend):
+            def __init__(self, resp):
+                super().__init__(url="http://fake.local/v1/chat/completions",
+                                 model="fake-model")
+                self.responses = list(resp)
+                self.calls = []
+
+            def complete(self, prompt, **kwargs):
+                self.calls.append(prompt)
+                return self.responses.pop(0) if self.responses else ""
+        return _FakeLLM(responses)
+
+    def test_classify_llm_valid_json_is_usable(self):
+        sw = self.sw
+        fake = self._fake_llm(
+            ['{"problem_class":"tsp","classes":["tsp"],"confidence":0.92,'
+             '"params":{"n":12},"reasoning":"traveling salesman problem"}'])
+        r = sw.SemanticReasoner()
+        res = r.classify_llm("plan a route visiting cities", fake,
+                             list(sw.GoalRouter.ENGINE_MAP.keys()))
+        self.assertTrue(res.usable)
+        self.assertEqual(res.problem_class, "tsp")
+        self.assertAlmostEqual(res.confidence, 0.92)
+        self.assertEqual(res.params.get("n"), 12)
+        self.assertEqual(len(fake.calls), 1)
+
+    def test_classify_llm_garbage_is_honest_fallback(self):
+        sw = self.sw
+        fake = self._fake_llm(["I think it is maybe about graphs, not sure."])
+        r = sw.SemanticReasoner()
+        res = r.classify_llm("solve maximum clique", fake,
+                             list(sw.GoalRouter.ENGINE_MAP.keys()))
+        self.assertFalse(res.usable)
+        self.assertIn("falling back", res.reasoning)
+
+    def test_classify_llm_rejects_non_canonical_class(self):
+        sw = self.sw
+        fake = self._fake_llm(
+            ['{"problem_class":"quantum","classes":["quantum"],'
+             '"confidence":0.9,"reasoning":"made up class"}'])
+        r = sw.SemanticReasoner()
+        res = r.classify_llm("solve max clique", fake,
+                             list(sw.GoalRouter.ENGINE_MAP.keys()))
+        self.assertFalse(res.usable)
+        self.assertIn("no valid class", res.reasoning)
+
+    def test_classify_llm_detects_multiple_classes(self):
+        sw = self.sw
+        fake = self._fake_llm(
+            ['{"problem_class":"clique","classes":["clique","coloring"],'
+             '"confidence":0.88,"reasoning":"two problem classes"}'])
+        r = sw.SemanticReasoner()
+        res = r.classify_llm("solve max clique and also minimum coloring",
+                             fake, list(sw.GoalRouter.ENGINE_MAP.keys()))
+        self.assertTrue(res.usable)
+        self.assertEqual(res.classes, ["clique", "coloring"])
+
+    def test_classify_llm_offline_is_honest(self):
+        sw = self.sw
+        r = sw.SemanticReasoner()
+        res = r.classify_llm("solve max clique", sw.NullLLM(),
+                             list(sw.GoalRouter.ENGINE_MAP.keys()))
+        self.assertFalse(res.usable)
+        self.assertIn("no real LLM configured", res.reasoning)
+
+    def test_classify_batch_llm_single_call_ordered(self):
+        sw = self.sw
+        fake = self._fake_llm(
+            ['[{"problem_class":"clique","classes":["clique"],'
+             '"confidence":0.9,"reasoning":"a"},'
+             '{"problem_class":"knapsack","classes":["knapsack","sat"],'
+             '"confidence":0.8,"reasoning":"b"}]'])
+        r = sw.SemanticReasoner()
+        out = r.classify_batch_llm(
+            ["solve max clique", "solve knapsack and sat"], fake,
+            list(sw.GoalRouter.ENGINE_MAP.keys()))
+        # ONE LLM call for the whole batch (real optimization)
+        self.assertEqual(len(fake.calls), 1)
+        self.assertEqual(len(out), 2)
+        self.assertTrue(out[0].usable and out[1].usable)
+        self.assertEqual(out[0].problem_class, "clique")
+        self.assertEqual(out[1].classes, ["knapsack", "sat"])
+
+    def test_classify_batch_llm_unusable_returns_none(self):
+        sw = self.sw
+        fake = self._fake_llm(["not json at all"])
+        r = sw.SemanticReasoner()
+        out = r.classify_batch_llm(["solve max clique"], fake,
+                                   list(sw.GoalRouter.ENGINE_MAP.keys()))
+        self.assertEqual(out, [None])
+
+    def test_route_llm_drives_classification_and_trace(self):
+        sw = self.sw
+        fake = self._fake_llm(
+            ['{"problem_class":"sat","classes":["sat"],"confidence":0.91,'
+             '"params":{"n":18},"reasoning":"boolean satisfiability"}'])
+        router = sw.GoalRouter(fake)
+        d = router.route("solve a boolean satisfiability problem")
+        self.assertEqual(d.trace.method, "llm")
+        self.assertEqual(d.problem_class, "sat")
+        self.assertEqual(d.params["n"], 18)
+        self.assertIn("llm", d.rationale)
+
+    def test_route_offline_trace_is_semantic(self):
+        router = self.sw.GoalRouter(self.sw.NullLLM())
+        d = router.route("solve max-clique n=24")
+        self.assertEqual(d.trace.method, "semantic")
+        self.assertEqual(d.problem_class, "clique")
+
+    def test_run_batch_llm_driven_decomposition(self):
+        sw = self.sw
+        pol = os.path.join(self.tmp.name, "policy_llm.jsonl")
+        ledger = os.path.join(self.tmp.name, "ledger_llm.jsonl")
+        fake = self._fake_llm(
+            ['[{"problem_class":"clique","classes":["clique","coloring"],'
+             '"confidence":0.9,"reasoning":"two classes"},'
+             '{"problem_class":"knapsack","classes":["knapsack"],'
+             '"confidence":0.9,"reasoning":"knap"}]'])
+        orch = sw.BatchOrchestrator(llm=fake, policy_path=pol)
+
+        # avoid real (slow) solving: stub the per-goal runner
+        def _stub(goal, led):
+            return {"goal": goal, "results": {
+                "routing": {"problem_class": "clique",
+                            "rationale": "llm: classified 'clique'"},
+                "solve": {"optimal": True},
+                "validate": {"match": True},
+                "self_eval": {"score": 90.0}}}
+        orch._run_one = _stub
+
+        report = orch.run_batch(
+            ["solve max-clique and minimum coloring", "solve 0/1 knapsack"],
+            ledger_path=ledger)
+        # the LLM classified the whole batch in ONE call
+        self.assertEqual(len(fake.calls), 1)
+        # the multi-class goal was decomposed via the LLM's classes
+        self.assertEqual(report["brain"], "llm+semantic")
+        self.assertEqual(len(report["expanded_goals"]), 3)
+        self.assertEqual(report["aggregate"]["total"], 3)
+        self.assertIn("solve clique", report["decompositions"]["solve max-clique and minimum coloring"])
+
 
 if __name__ == "__main__":
     unittest.main()
