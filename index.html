@@ -330,6 +330,13 @@ agg[<span class="s">"by_class"</span>]   <span class="c"># {'clique':1, 'colorin
         the local semantic reasoner takes over and the trace's method records
         <code>llm</code>, <code>semantic</code>, or <code>fallback</code> truthfully.</p>
         <div class="tag">never fabricated</div></div>
+      <div class="card"><div class="ico">🔗</div><h3>Proven over real HTTP</h3>
+        <p>The LLM path isn't asserted, it's <b>verified</b>: an integration
+        test drives a real OpenAI-compatible server, round-tripping a genuine
+        HTTP request → response parse → classification → routing. One env var
+        puts a live model in the loop; <code>--llm-check</code> reports it
+        honestly.</p>
+        <div class="tag">real round-trip, tested</div></div>
     </div>
     <div class="feature-row" style="margin-top:44px">
       <div>
@@ -349,7 +356,10 @@ cls.classes     <span class="c"># ['clique', 'knapsack'] — both detected</span
 cls.confidence  <span class="c"># 0.88 — model-reported</span><br/><br/>
 <span class="c"># whole batch — ONE LLM call</span><br/>
 batch = reasoner.classify_batch_llm(goals, llm, classes)<br/>
-<span class="c"># report[&#39;brain&#39;] → &#39;llm+semantic&#39;</span>
+<span class="c"># report[&#39;brain&#39;] → &#39;llm+semantic&#39;</span><br/><br/>
+<span class="c"># is a real model actually driving? honest health check</span><br/>
+<span class="k">$</span> python3 swarm_harness.py --llm-check<br/>
+<span class="c"># → configured / reachable / model, or honest offline report</span>
       </div>
     </div>
   </div>

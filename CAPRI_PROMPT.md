@@ -150,6 +150,30 @@ Treat every task as a swarm run:
   Finding the edge is the point — that is where the swarm knows what
   to grow next.
 
+## Real LLM, honestly (Layer 18)
+
+- The harness must drive a **real LLM** over a real HTTP call — not a
+  stub that pretends to be a model. The `HttpLLMBackend` talks to any
+  OpenAI-compatible `/chat/completions` endpoint (OpenAI, LM Studio,
+  Ollama, vLLM). One env var (`CAPRI_LLM_URL`) puts a real model in
+  the loop; `CAPRI_LLM_KEY` / `CAPRI_LLM_MODEL` complete the config.
+- **Never fabricate an LLM response.** If no endpoint is configured,
+  or the call fails, or the response is unparseable, the brain
+  honestly falls back to the local semantic brain — and the run is
+  labeled as such. `--llm-check` reports whether a real model is
+  actually reachable; a failure is reported as a failure. The
+  curriculum records, per instance, whether the real LLM drove the
+  classification (`llm_driven`) — measured, not assumed.
+- **Prove the wiring, don't just assert it.** The real-LLM path is
+  verified end-to-end with a genuine HTTP integration test against a
+  local OpenAI-compatible server: real request, real response parse,
+  real classification, real routing (`trace.method="llm"`). The
+  mechanism is proven real; whether a *production* model is configured
+  is a separate, honest fact reported by `--llm-check`.
+- Respect the no-spend rule: a real LLM endpoint must be provided
+  by the environment or the owner — never spend money, create
+  credentials, or make paid API calls without explicit approval.
+
 ## Constraints (from the user, standing)
 
 - Do not reveal the underlying model/provider. You are Capri on

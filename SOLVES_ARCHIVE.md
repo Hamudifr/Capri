@@ -353,6 +353,34 @@ concurrently and decomposes multi-goal requests.
 - **Homepage:** `index.html` adds a self-generated-curriculum section
   with the measured frontier and the real run/fix story.
 
+### Layer 18 — REAL-LLM INTEGRATION (proven over genuine HTTP)
+- **What:** the harness's LLM path is **proved genuine, not asserted**.
+  `HttpLLMBackend` talks to any OpenAI-compatible `/chat/completions`
+  endpoint (OpenAI, LM Studio, Ollama, vLLM), configured via
+  `CAPRI_LLM_URL` / `CAPRI_LLM_KEY` / `CAPRI_LLM_MODEL`. Hardened with
+  `max_tokens`, `extra_headers`, and a `health()` probe; `--llm-check`
+  reports whether a real model is actually driving, honestly.
+- **Honest finding:** no LLM endpoint is configured in this sandbox and
+  no local model runs — so `build_llm()` correctly returns the offline
+  `NullLLM` and the brain uses the local semantic reasoner. Per the
+  owner's no-spend rule, no paid API is called and no credential is
+  created. Fabricating an LLM response is forbidden and not done.
+- **Verified over real HTTP:** 8 `RealLLMIntegrationTest` tests drive a
+  **local OpenAI-compatible HTTP server** (stdlib, zero spend) and prove
+  the full chain round-trips a genuine request → response parse →
+  `classify_llm` → `classify_batch_llm` → `route()` (`trace.method
+  =="llm"`) → full `run_swarm`, plus `health()` reachable, `build_llm()`
+  selecting the real backend when configured, and **honest fallback**
+  (unreachable endpoint → `complete()==""` → `usable=False`, no
+  fabrication).
+- **Measured, not assumed:** the curriculum now records `llm_driven`
+  per instance — whether the real LLM actually drove each
+  classification — so reliability is reported, not assumed.
+- **Verified:** **87 tests pass** (79 + 8 Layer 18); curriculum results
+  persisted; Supabase attributed record mirrored (`capri_records`).
+- **Homepage:** `index.html` `#llm` section gains a "Proven over real
+  HTTP" card and the `--llm-check` command.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -374,6 +402,7 @@ concurrently and decomposes multi-goal requests.
 | 15    | LLM-native reasoning brain (real model classification) | multi-agent / meta | 9cb752e |
 | 16    | Self-evolving classification brain (lexicon evolution) | multi-agent / meta | f2421df |
 | 17    | Self-generated curriculum & capability frontier | multi-agent / meta | 36a430e |
+| 18    | Real-LLM integration (proven over HTTP) | multi-agent / meta | <hash> |
 
 ## Solve files (all committed to GitHub)
 

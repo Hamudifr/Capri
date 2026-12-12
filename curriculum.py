@@ -127,6 +127,7 @@ class CurriculumEngine:
                 "optimal": pg["optimal"],
                 "verified": pg["verified"],
                 "score": pg["score"],
+                "llm_driven": pg.get("classified_by") == "llm",
             })
 
         # aggregate per class and compute the frontier
@@ -144,6 +145,7 @@ class CurriculumEngine:
                 "instances": len(rows),
                 "solved": solved,
                 "verified": verified,
+                "llm_driven": sum(1 for r in rows if r["llm_driven"]),
                 "solve_rate": round(solved / len(rows), 3) if rows else 0.0,
                 "avg_score": (round(sum(r["score"] or 0.0 for r in rows) / len(rows), 2)
                               if rows else 0.0),

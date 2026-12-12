@@ -101,7 +101,7 @@ class NullLLM(LLMBackend):
 
 
 class HttpLLMBackend(LLMBackend):
-    """A REAL LLM backend. Talks to any Open-compatible
+    """A REAL LLM backend. Talks to any OpenAI-compatible
     /chat/completions endpoint (OpenAI, LM Studio, Ollama, vLLM, …).
 
     Configure via environment:
@@ -115,15 +115,26 @@ class HttpLLMBackend(LLMBackend):
     """
 
     def __init__(self, url: Optional[str] = None, key: Optional[str] = None,
-                 model: Optional[str] = None, timeout: float = 30.0) -> None:
+                 model: Optional[str] = None, timeout: float = 30.0,
+                 max_tokens: int = 512,
+                 extra_headers: Optional[Dict[str, str]] = None) -> None:
         self.url = url or os.environ.get("CAPRI_LLM_URL", "").strip()
         self.key = key or os.environ.get("CAPRI_LLM_KEY", "").strip()
         self.model = model or os.environ.get("CAPRI_LLM_MODEL", "gpt-4o-mini")
         self.timeout = timeout
+        self.max_tokens = max_tokens
+        self.extra_headers = extra_headers or {}
 
     @property
     def configured(self) -> bool:
         return bool(self.url)
+
+    def _headers(self) -> Dict[str, str]:
+        h = {"Content-Type": "application/json"}
+        if self.key:
+            h["Authorization"] = f"Bearer {self.key}"
+        h.update(self.extra_headers)
+        return h
 
     def complete(self, prompt: str, **kwargs) -> str:
         if not self.configured:
@@ -132,11 +143,11 @@ class HttpLLMBackend(LLMBackend):
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": kwargs.get("temperature", 0.2),
+            "max_tokens": kwargs.get("max_tokens", self.max_tokens),
         }).encode("utf-8")
         req = urllib.request.Request(self.url, data=body, method="POST")
-        req.add_header("Content-Type", "application/json")
-        if self.key:
-            req.add_header("Authorization", f"Bearer {self.key}")
+        for k, v in self._headers().items():
+            req.add_header(k, v)
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
@@ -144,6 +155,24 @@ class HttpLLMBackend(LLMBackend):
         except Exception:
             # honest failure: empty string -> planner falls back to local
             return ""
+
+    def health(self) -> dict:
+        """Probe the endpoint with a minimal real call and report,
+        honestly, whether a real LLM is reachable and answering. Never
+        fabricates: a failure is reported as a failure."""
+        if not self.configured:
+            return {"configured": False, "reachable": False,
+                    "reason": "no CAPRI_LLM_URL configured"}
+        raw = self.complete("Reply with exactly the single word: PONG",
+                            temperature=0.0, max_tokens=4)
+        if raw and raw.upper().strip() == "PONG":
+            return {"configured": True, "reachable": True,
+                    "model": self.model, "url": self.url,
+                    "reason": "real LLM responded to a live probe"}
+        return {"configured": True, "reachable": False,
+                "model": self.model, "url": self.url,
+                "reason": "endpoint configured but no usable response "
+                          "(check URL/key/model); local brain active"}
 
 
 def build_llm() -> LLMBackend:
@@ -1702,9 +1731,38 @@ if __name__ == "__main__":
     ap.add_argument("--learn", action="store_true",
                     help="run a self-evolution pass: propose + validate + "
                          "adopt novel signals from recorded history")
+    ap.add_argument("--llm-check", action="store_true",
+                    help="probe the real LLM endpoint and report whether a "
+                         "real model is driving the brain (honest: reports "
+                         "failure rather than fabricating)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    if args.learn:
+    if args.llm_check:
+        llm = build_llm()
+        h = health = llm.health() if isinstance(llm, HttpLLMBackend) else {
+            "configured": False, "reachable": False,
+            "reason": "no real LLM backend (offline NullLLM active)"}
+        if args.json:
+            print(json.dumps({"backend": type(llm).__name__, "health": h},
+                             indent=2, default=str))
+        else:
+            print("=" * 72)
+            print("CAPRI SWARM HARNESS — REAL LLM HEALTH CHECK")
+            print("=" * 72)
+            print(f"backend: {type(llm).__name__}")
+            print(f"configured: {h.get('configured')}")
+            print(f"reachable:  {h.get('reachable')}")
+            if h.get("model"):
+                print(f"model:      {h.get('model')}")
+            print(f"reason:     {h.get('reason')}")
+            if h.get("reachable"):
+                print("\nThe real LLM is live and will drive classification "
+                      "(trace.method='llm').")
+            else:
+                print("\nNo real LLM is driving; the local semantic brain "
+                      "is active. Set CAPRI_LLM_URL (+ CAPRI_LLM_KEY/"
+                      "CAPRI_LLM_MODEL) to enable a real model.")
+    elif args.learn:
         lex = EvolvingLexicon(path=args.lexicon)
         reasoner = SemanticReasoner(lex)
         cands = lex.propose(SemanticReasoner.LEXICON)
