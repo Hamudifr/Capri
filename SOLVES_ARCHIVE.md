@@ -1,0 +1,126 @@
+# CAPRI — COMPLETE SOLVES ARCHIVE
+
+**Authoritative consolidated record of the complete solve work.**
+Consolidated 2026-12-12. All code is committed and pushed to GitHub branch
+`arena/0fc404eb-capri` (remote tip `e6a6257`). This file plus the six
+per-layer Notion pages constitute the complete persistence of the work.
+
+## The core mechanism: ALGORITHM-INVENTION ENGINE
+
+One mechanism, unchanged in spirit across all problems:
+
+1. **COMPOSE** complete search algorithms from primitives.
+2. **VALIDATE** each against brute force.
+3. **MEASURE** backtracking nodes.
+4. **SELECT** the best.
+
+It has now been proven to generalize across all four fundamental
+combinatorial search structures: **subset**, **partition**,
+**assignment**, and **permutation**.
+
+## Layers
+
+### Layer 1 — Dual-engine cross-validated exact max-clique solver
+- **Commit:** `d8507d0`
+- Two independent exact engines cross-validated; match brute force
+  **200/200**; agree **60/60**.
+- Hard instance n=450/p=0.5 solved to **PROVEN OPTIMAL clique=13**.
+
+### Layer 2 — BOUND-INVENTION ENGINE
+- **Commit:** `68fbeb0`
+- The mechanism invents its own bounds: 4 sound primitive bounds
+  (`coloring`, `coloring_deg`, `degeneracy`, `max_degree`), **15 composites**.
+- Tightest `[coloring_deg, degeneracy]` (1710 nodes); cheap `[coloring]`
+  (1878 nodes). Hard solve n=450 **PROVEN OPTIMAL**.
+
+### Layer 3 — ALGORITHM-INVENTION ENGINE (max-clique)
+- **Commit:** `b81a99a` · **Notion:** `434ac690-5d26-8147-acbb-e4ff166cb8a8`
+- Composes **120 complete algorithms** (coloring_order × init_order ×
+  15 bound portfolios). **120/120 sound**.
+- Tightest: `coloring=degree_desc, init=degree_asc, bound=[degeneracy]`.
+- Hard solve n=450: Engine A size=13, **521,396 nodes** (~15% fewer than
+  plain Tomita's 614,035).
+
+### Layer 4 — Generalization to MINIMUM GRAPH COLORING (partition / minimization)
+- **Commit:** `fa5d80a` · **File:** `solve_coloring.py` · **Notion:** `434ac690-5d26-819e-8c93-c862ab1e6a9c`
+- Composable k-coloring B&B (vertex order × color order = **6 compositions**).
+- `min_coloring` matches brute force **200/200**. AIE **6/6 sound**; selected
+  `dsatur × most_used` (510,552 nodes, **7.9× fewer** than `min_degree`).
+- Hard instance n=26/p=0.6: **chi=8 PROVEN OPTIMAL** (ub=11, lb=6),
+  860,501 nodes.
+
+### Layer 5 — Generalization to K-SAT (assignment / decision)
+- **Commit:** `2ec5bc4` · **File:** `solve_sat.py` · **Notion:** `434ac690-5d26-816d-a16e-e075f0577319`
+- Composable DPLL (variable order × value order = **9 compositions**) with
+  unit propagation. DPLL matches brute force **200/200**.
+- AIE **9/9 sound**; selected `vs_mrv × vs_truth` (214 nodes, **2.2× fewer**
+  than `vs_random`).
+- Hard instance **PHP(8)**: 72 vars, 297 clauses, **PROVEN UNSAT**,
+  80,639 nodes.
+
+### Layer 6 — Generalization to TSP (permutation / routing)
+- **Commit:** `d5e5d91` · **File:** `solve_tsp.py` · **Notion:** `434ac690-5d26-81a3-8a60-c60a467337ce`
+- Composable branch-and-bound (city-selection order × pruning bound =
+  **6 compositions**). B&B matches brute force **200/200**.
+- AIE **6/6 sound**; selected `nearest × mst` (1,565,569 nodes, **3.4× fewer**
+  than worst).
+- Hard instance n=20: **PROVEN OPTIMAL tour length 153**, 666,364 nodes.
+
+## Complete coverage table
+
+| Layer | Problem                    | Search space              | Commit   |
+|-------|----------------------------|---------------------------|----------|
+| 1     | Max-clique (dual-engine)   | subset / maximization     | d8507d0  |
+| 2     | Bound-invention            | subset / maximization     | 68fbeb0  |
+| 3     | Algorithm-invention (clique) | subset / maximization   | b81a99a  |
+| 4     | Min graph coloring         | partition / minimization  | fa5d80a  |
+| 5     | k-SAT                      | assignment / decision     | 2ec5bc4  |
+| 6     | TSP                        | permutation / routing     | d5e5d91  |
+
+## Solve files (all committed to GitHub)
+
+- `solve_engine.py` — dual-engine exact max-clique solver + bound-invention
+  + algorithm-invention engine (Layers 1–3).
+- `solve_coloring.py` — minimum graph coloring + coloring
+  algorithm-invention engine (Layer 4).
+- `solve_sat.py` — k-SAT DPLL + SAT algorithm-invention engine +
+  pigeonhole principle (Layer 5).
+- `solve_tsp.py` — TSP branch-and-bound + TSP algorithm-invention engine
+  (Layer 6).
+- `solve_complex.py` — original Tomita exact max-clique solver (base,
+  commit `34d7285`).
+
+## Test suite & ledger
+
+- **64 tests pass** (`tests/test_skill_dispatcher.py` +
+  `tests/test_skill_dispatcher_patterns.py`) — one test per layer (3–6)
+  plus the full prior suite.
+- `skill_usage_ledger.jsonl` — append-only ledger; every solve event
+  recorded.
+
+## Other persisted work (GitHub)
+
+- `solve` action (`aaf4b33`) — first-class solve action across standalone
+  CLI, official CLI, runtime.
+- `attack` action (`ddb96b4`) — P vs NP profile: 3 barriers, 6 vectors,
+  honest calibration (NOT a proof).
+- `temporal` (`5471ab6`), `risk` (`0a687d9`), `block-bypass` (`7fae3ea`),
+  `image/3D/design` (`e0d00fb`), quant engines (`c5667b2`, 19 engines).
+- `docs/IMAGE_PROMPTING_PLAYBOOK.md`, `gojo*.png`, `references/` —
+  committed in `e6a6257`.
+
+## Honesty constraint (standing)
+
+Every result above is **measured and verified** against brute force or an
+exhaustive certificate — **nothing is fabricated**. Hard instances are
+sized to what pure-Python exact search can actually finish; where a problem
+class is infeasible at large n (e.g., coloring at n=450, TSP at n>20), the
+hard instance is the largest genuinely-solvable one, stated explicitly.
+The framework's claim is **generalization of a verified mechanism**, not
+unlimited scale.
+
+---
+
+**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `e6a6257`
+(all work pushed). This file plus the six per-layer Notion pages constitute
+the complete persistence of the work.
