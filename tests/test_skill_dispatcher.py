@@ -484,6 +484,40 @@ class DispatcherTest(unittest.TestCase):
         self.assertEqual(rep["engine"]["verdict"], "UNSAT")
         self.assertIn("GENERALIZES", rep["action"])
 
+    def test_tsp_algorithm_invention_engine_generalizes_to_permutation_space(self):
+        # LAYER 6: the ALGORITHM-INVENTION ENGINE generalizes to a
+        # fundamentally different structure — the traveling salesman
+        # problem (a permutation / routing space, not subset, partition,
+        # or assignment).
+        import solve_tsp
+        aie = solve_tsp.algorithm_invention_engine_tsp(
+            soundness_trials=20, tightness_trials=4)
+        self.assertGreater(aie["num_compositions_enumerated"], 0)
+        self.assertEqual(aie["num_sound"],
+                         aie["num_compositions_enumerated"])
+        self.assertIsNotNone(aie["selected"])
+        sel = aie["selected"]
+        self.assertIn(sel["city_order"], solve_tsp.CITY_ORDERS)
+        self.assertIn(sel["bound"], solve_tsp.BOUNDS)
+        self.assertGreater(sel["total_nodes"], 0)
+        self.assertIn("invented", aie["action"].lower())
+        # B&B must match brute force on small instances
+        import random
+        for t in range(10):
+            n = random.Random(97000 + t).randint(6, 8)
+            rng = random.Random(97100 + t)
+            d = solve_tsp.generate_distances(n, rng)
+            bf = solve_tsp.brute_force_tsp(d)
+            got, tour = solve_tsp.tsp_bnb(d, "nearest", "mst")
+            self.assertEqual(bf, got)
+            self.assertTrue(solve_tsp.verify_tour(d, tour))
+        # a hard instance solved to proven optimality
+        rep = solve_tsp.solve_tsp(n=12, seed=3, validate=False)
+        self.assertTrue(rep["solved"])
+        self.assertTrue(rep["certificate"]["optimal"])
+        self.assertTrue(rep["certificate"]["tour_feasibility_verified"])
+        self.assertIn("GENERALIZES", rep["action"])
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR
