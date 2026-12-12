@@ -203,20 +203,27 @@ class RuntimeDispatcherTest(unittest.TestCase):
         self.assertIn("reason", report)
 
     def test_solve_solves_to_proven_optimality(self):
-        # evaluate_solve must produce a real, verified solve with a
-        # certificate — not a fabricated theorem. Small fast instance.
+        # evaluate_solve must produce a real, verified dual-engine solve
+        # with a certificate — not a fabricated theorem. Small fast instance.
         report = self.dispatcher.evaluate_solve(
             problem="max_clique", n=80, p=0.5, seed=1, planted=0,
             validate=True)
         self.assertTrue(report.get("solved", True))
         self.assertEqual(report["problem"], "maximum clique (NP-hard, Karp 1972)")
+        self.assertIn("engine_a", report)
+        self.assertIn("engine_b", report)
+        self.assertIn("cross_validation", report)
         self.assertTrue(report["validation"]["validated_against_brute_force"])
         self.assertIn("optimal_clique_size", report["result"])
         self.assertIn("feasibility_verified", report["certificate"])
         self.assertTrue(report["certificate"]["feasibility_verified"])
         self.assertTrue(report["certificate"]["optimal"])
+        self.assertTrue(report["certificate"]["engines_agree"])
+        self.assertTrue(report["cross_validation"]["full_agreement"])
         members = report["result"]["members"]
         self.assertEqual(len(members), report["result"]["optimal_clique_size"])
+        hb = report["invented_hybrid_bound_benchmark"]
+        self.assertTrue(hb["sound_never_loosens"])
         self.assertIn("not a general theorem", report["action"].lower())
 
     def test_solve_unknown_problem_is_safe_noop(self):

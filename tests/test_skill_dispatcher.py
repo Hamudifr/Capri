@@ -333,13 +333,17 @@ class DispatcherTest(unittest.TestCase):
         self.assertIn("known_problems", report)
 
     def test_solve_solves_to_proven_optimality(self):
-        # evaluate_solve must produce a real, verified solve with a
-        # certificate — not a fabricated theorem. Use a small fast instance.
+        # evaluate_solve must produce a real, verified dual-engine solve
+        # with a certificate — not a fabricated theorem. Small fast instance.
         report = skill_dispatcher.evaluate_solve(
             problem="max_clique", n=80, p=0.5, seed=1, planted=0,
             validate=True)
         self.assertTrue(report.get("solved", True))
         self.assertEqual(report["problem"], "maximum clique (NP-hard, Karp 1972)")
+        # dual-engine architecture present
+        self.assertIn("engine_a", report)
+        self.assertIn("engine_b", report)
+        self.assertIn("cross_validation", report)
         # validation anchor present and passed
         self.assertTrue(report["validation"]["validated_against_brute_force"])
         # result + certificate structure
@@ -347,9 +351,15 @@ class DispatcherTest(unittest.TestCase):
         self.assertIn("feasibility_verified", report["certificate"])
         self.assertTrue(report["certificate"]["feasibility_verified"])
         self.assertTrue(report["certificate"]["optimal"])
+        # both engines agree / corroborate
+        self.assertTrue(report["certificate"]["engines_agree"])
+        self.assertTrue(report["cross_validation"]["full_agreement"])
         # the reported solution is a real, valid clique
         members = report["result"]["members"]
         self.assertEqual(len(members), report["result"]["optimal_clique_size"])
+        # invented hybrid bound benchmark is sound (never loosens)
+        hb = report["invented_hybrid_bound_benchmark"]
+        self.assertTrue(hb["sound_never_loosens"])
         # honest framing: this is an instance solve, not a general theorem
         self.assertIn("not a general theorem", report["action"].lower())
 
