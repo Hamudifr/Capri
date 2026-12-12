@@ -500,7 +500,7 @@ concurrently and decomposes multi-goal requests.
 | 18    | Real-LLM integration (proven over HTTP) | multi-agent / meta | a1d9ed5 |
 | 19    | Emergent strategy composition & cross-class transfer | multi-agent / meta | bc31760 |
 | 20    | Swarm risk & reliability audit | multi-agent / meta | 9e37181 |
-| 21    | Risk-driven self-hardening | multi-agent / meta | <hash> |
+| 21    | Risk-driven self-hardening | multi-agent / meta | a4fefff |
 
 ## Solve files (all committed to GitHub)
 
