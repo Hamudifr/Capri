@@ -369,6 +369,21 @@ class DispatcherTest(unittest.TestCase):
         self.assertIn("reason", report)
         self.assertIn("known_problems", report)
 
+    def test_bound_invention_engine_discovers_sound_portfolio(self):
+        # The BOUND-INVENTION ENGINE auto-discovers, validates, and selects
+        # a sound bound portfolio - the mechanism inventing its own bound.
+        import solve_engine
+        inv = solve_engine.invent_bound_portfolio(
+            soundness_trials=100, tightness_trials=20)
+        self.assertGreater(inv["num_sound"], 0)
+        self.assertEqual(inv["num_sound"], inv["num_portfolios_enumerated"])
+        self.assertIsNotNone(inv["selected_portfolio"])
+        self.assertIsNotNone(inv["selected_cheap_portfolio"])
+        for p in (inv["selected_portfolio"], inv["selected_cheap_portfolio"]):
+            self.assertTrue(set(p) <= set(inv["primitives"]))
+            self.assertGreater(len(p), 0)
+        self.assertIn("invented", inv["action"].lower())
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR
