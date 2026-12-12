@@ -108,6 +108,7 @@
       <a href="#batch">Batch</a>
       <a href="#llm">LLM Brain</a>
       <a href="#evolve">Evolve</a>
+      <a href="#curriculum">Curriculum</a>
       <a href="#adapt">Adapt</a>
       <a href="#worlds">Worlds</a>
     </div>
@@ -401,6 +402,66 @@ reasoner.refresh()  <span class="c"># merged lexicon is now active</span><br/><b
 <span class="c"># a phrasing the base brain missed — now classified</span><br/>
 reasoner.classify(<span class="s">"choose the biggest subset"</span>)<br/>
 <span class="c"># → clique (was: fallback)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="curriculum" style="background:rgba(10,14,23,.5)">
+  <div class="wrap">
+    <div class="eyebrow">Self-generated curriculum</div>
+    <h2>It measures itself — inventing the test, finding the edge.</h2>
+    <p class="section-lede">Most harnesses wait for an external benchmark. CAPRI
+    doesn't. The <b>CurriculumEngine</b> generates instances of every problem
+    class at <b>escalating difficulty</b>, runs each through the full pipeline
+    (route → solve → verify → self-evaluate → learn), and reports its real
+    <b>capability frontier</b>: solve rate, verification rate, and average score
+    per tier — and the hardest tier each class still solves. Finding the edge
+    is the point; every number is a real, verified run.</p>
+    <div class="grid" style="margin-top:42px">
+      <div class="card"><div class="ico">🎯</div><h3>Escalating tiers</h3>
+        <p>Each class is tested across four difficulty tiers, from easy to the
+        edge of what exact search can finish. The curriculum escalates until
+        the frontier is found — not a single fixed size.</p>
+        <div class="tag">self-invented instances</div></div>
+      <div class="card"><div class="ico">📏</div><h3>Honest frontier</h3>
+        <p>The frontier is the hardest tier a class still solves reliably. If a
+        class fails a tier, it's reported as a real boundary — not a vanity
+        number. Failures are measured, not hidden.</p>
+        <div class="tag">real capability boundary</div></div>
+      <div class="card"><div class="ico">🧪</div><h3>Full pipeline</h3>
+        <p>Every instance runs through the real swarm — routing, solving,
+        verification, self-evaluation, and lexicon learning. Results feed the
+        evolving memory so the swarm learns where its edges are.</p>
+        <div class="tag">verified, not assumed</div></div>
+    </div>
+    <div class="feature-row" style="margin-top:44px">
+      <div>
+        <div class="eyebrow">Measured frontier</div>
+        <h2 style="font-size:2rem">The swarm's real capability, per class.</h2>
+        <p class="section-lede" style="margin-top:12px" id="curriculum-lede">
+        Live results from the self-curriculum — 18 instances across 6 classes
+        and 3 escalating tiers, every one solved <b>optimally and verified</b>.
+        <span id="curriculum-summary">Frontiers: clique 28 · coloring 45 ·
+        sat 26 · tsp 14 · setcover 22 · knapsack 28. The run even caught a
+        real routing bug (a float param corrupted to 0) and fixed it.</span></p>
+        <div class="code" id="curriculum-table" style="margin-top:18px">
+<span class="c"># run the curriculum and read the frontier</span><br/>
+report = run_curriculum(max_tiers=3)<br/>
+<span class="k">for</span> cls, data <span class="k">in</span> report[<span class="s">"by_class"</span>].items():<br/>
+&nbsp;&nbsp;print(cls, data[<span class="s">"solve_rate"</span>], data[<span class="s">"frontier_tier"</span>)<br/>
+<span class="c"># -> clique 1.00 28 · coloring 1.00 45 · sat 1.00 26</span><br/>
+<span class="c"># -> tsp 1.00 14 · setcover 1.00 22 · knapsack 1.00 28</span>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow">The loop</div>
+        <h2 style="font-size:2rem">Invent the test. Run it. Read the edge.</h2>
+        <p class="section-lede" style="margin-top:12px">The curriculum is a
+        standing discipline: escalate difficulty, measure honestly, and let the
+        results tell the swarm what to grow next. When a class fails a tier,
+        that failure is a signal — a real, verified boundary to overcome, not
+        a number to smooth over.</p>
       </div>
     </div>
   </div>

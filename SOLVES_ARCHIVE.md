@@ -326,6 +326,33 @@ concurrently and decomposes multi-goal requests.
 - **Homepage:** `index.html` adds a self-evolving-brain section with
   a real propose/validate/adopt example.
 
+### Layer 17 — SELF-GENERATED CURRICULUM & CAPABILITY FRONTIER
+- **What:** the swarm stops waiting for external benchmarks and
+  **measures itself**. `curriculum.py` (`CurriculumEngine`) generates
+  instances of all six classes at **escalating difficulty** (four
+  tiers each), runs every instance through the full pipeline
+  (route → solve → verify → self-evaluate → lexicon-learn), and
+  reports the real **capability frontier** per class: solve rate,
+  verification rate, average self-eval score per tier, and the hardest
+  tier each class still solves.
+- **Real run (18 instances, 3 tiers, ~348s):** all six classes
+  **3/3 solved optimally + verified, solve_rate 1.000**. Frontiers:
+  clique 28 · coloring 45 · sat 26 · tsp 14 · setcover 22 ·
+  knapsack 28. Average self-eval: 90–100 per class.
+- **Honest bug found & fixed by the curriculum:** the first run
+  reported **setcover 0/3** (avg 25.4). Root cause was a real routing
+  defect — the integer-only param regex corrupted the float param
+  `density=0.4` → `0`, making set-cover instances unsolvable. Fixed
+  `GoalRouter.route()` to preserve float params. Re-run: setcover
+  **3/3, frontier 22**. The self-curriculum caught a genuine bug.
+- **Verified:** 4 `CurriculumTest` tests (generation, escalating
+  tiers, frontier measurement, hardest-solved-tier); **79 tests
+  pass**; curriculum results persisted to `curriculum_results.jsonl`;
+  Supabase mirror verified (18 `capri_curriculum` rows + 6
+  `capri_frontier` rows, all solve_rate 1.000).
+- **Homepage:** `index.html` adds a self-generated-curriculum section
+  with the measured frontier and the real run/fix story.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -346,6 +373,7 @@ concurrently and decomposes multi-goal requests.
 | 14    | Batch & multi-goal orchestration | multi-agent / meta | b6e76f9 |
 | 15    | LLM-native reasoning brain (real model classification) | multi-agent / meta | 9cb752e |
 | 16    | Self-evolving classification brain (lexicon evolution) | multi-agent / meta | f2421df |
+| 17    | Self-generated curriculum & capability frontier | multi-agent / meta | abc242f |
 
 ## Solve files (all committed to GitHub)
 

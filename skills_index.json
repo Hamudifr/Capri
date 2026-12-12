@@ -17,7 +17,7 @@
     {
       "name": "skill-alpha-beta-composite",
       "bundle": "capri-learned",
-      "description": "Use for tasks involving composite tasks — an emergent composite of alpha, beta that recurred in 3 real task(s). Discovered from co-usage, not taught.",
+      "description": "Use for tasks involving composite tasks \u2014 an emergent composite of alpha, beta that recurred in 3 real task(s). Discovered from co-usage, not taught.",
       "tools": [],
       "path": "/tmp/tmpe5mf_92j/skills/capri-learned/skill-alpha-beta-composite/SKILL.md"
     },
@@ -49,5 +49,6 @@
       "tools": [],
       "path": "/tmp/tmpe5mf_92j/skills/testbundle/security-trust-skill/SKILL.md"
     }
-  ]
+  ],
+  "last_updated": "2026-12-12T20:26:33Z"
 }

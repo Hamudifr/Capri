@@ -849,11 +849,18 @@ class GoalRouter:
                 if k in self.DEFAULT_PARAMS[cls]:
                     params[k] = v
         # override only keys that belong to THIS class, using word-boundary
-        # matching so "m" doesn't match inside "max-clique".
+        # matching so "m" doesn't match inside "max-clique". Preserve the
+        # parameter's type: float params (density, p, ratio) keep their
+        # decimal value — an integer regex would corrupt "density=0.4"
+        # into 0 and silently make the instance unsolvable.
         for k in list(params.keys()):
-            m = re.search(rf"\b{re.escape(k)}\s*[=:]?\s*(\d+)", goal, re.I)
+            default_val = self.DEFAULT_PARAMS[cls].get(k)
+            m = re.search(rf"\b{re.escape(k)}\s*[=:]?\s*(\d+(?:\.\d+)?)",
+                          goal, re.I)
             if m:
-                params[k] = int(m.group(1))
+                val = m.group(1)
+                params[k] = float(val) if isinstance(default_val, float) \
+                    else int(val)
 
         engine = self.ENGINE_MAP[cls]
         pipeline = ["solver", "validator", "inventor", "persister"]

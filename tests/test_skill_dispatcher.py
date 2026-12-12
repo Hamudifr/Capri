@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -1467,6 +1468,82 @@ class SwarmHarnessTest(unittest.TestCase):
                            generations=1)
         lex = sw.EvolvingLexicon(path=lex_path)
         self.assertEqual(lex.history, [])
+
+
+# =========================================================================
+# LAYER 17 — SELF-CURRICULUM & CAPABILITY FRONTIER
+# =========================================================================
+
+
+class CurriculumTest(unittest.TestCase):
+    """Layer 17: the swarm invents its own escalating-difficulty
+    instances, runs them, and measures its real capability frontier."""
+
+    def setUp(self):
+        self._tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self._tmp, ignore_errors=True)
+
+    def _f(self, name):
+        return os.path.join(self._tmp, name)
+
+    # ---- instance generation ----------------------------------
+    def test_generate_builds_class_specific_goal(self):
+        from curriculum import CurriculumEngine
+        e = CurriculumEngine(ledger_path=self._f("l.jsonl"),
+                             policy_path=self._f("p.jsonl"),
+                             lexicon_path=self._f("lex.jsonl"),
+                             results_path=self._f("r.jsonl"))
+        assert e.generate("clique", 24).endswith("solve max-clique n=24")
+        assert e.generate("coloring", 40).endswith("minimum graph coloring n=40")
+        assert "solve k-SAT n=20" in e.generate("sat", 20)
+        assert e.generate("tsp", 14).endswith("traveling salesman tsp n=14")
+        assert "0/1 knapsack n=20" in e.generate("knapsack", 20)
+        assert "set cover n=18" in e.generate("setcover", 18)
+
+    def test_curriculum_tiers_cover_all_classes(self):
+        from curriculum import CURRICULUM_TIERS
+        assert set(CURRICULUM_TIERS.keys()) == {
+            "clique", "coloring", "sat", "tsp", "setcover", "knapsack"}
+        for cls, tiers in CURRICULUM_TIERS.items():
+            assert len(tiers) >= 2, cls  # escalating, not a single size
+            assert all(tiers[i] < tiers[i + 1] for i in range(len(tiers) - 1))
+
+    # ---- run + frontier measurement ------------------------------
+    def test_run_measures_frontier_per_class(self):
+        from curriculum import CurriculumEngine
+        e = CurriculumEngine(ledger_path=self._f("l.jsonl"),
+                             policy_path=self._f("p.jsonl"),
+                             lexicon_path=self._f("lex.jsonl"),
+                             results_path=self._f("r.jsonl"))
+        # two easy instances the swarm genuinely solves
+        report = e.run(classes=["clique", "knapsack"], max_tiers=1, seeds=1)
+        assert report["instances"] == 2
+        assert set(report["by_class"].keys()) == {"clique", "knapsack"}
+        for cls in ("clique", "knapsack"):
+            data = report["by_class"][cls]
+            assert data["instances"] == 1
+            assert data["solved"] == 1, (cls, data)
+            assert data["frontier_tier"] is not None
+            assert 0.0 < data["solve_rate"] <= 1.0
+        # the results file was persisted
+        assert os.path.exists(self._f("r.jsonl"))
+        with open(self._f("r.jsonl")) as f:
+            self.assertEqual(len([l for l in f if l.strip()]), 1)
+
+    def test_frontier_is_hardest_solved_tier(self):
+        # A frontier is the hardest tier the class still solves. When
+        # an easy tier is solved and a hard one is not, frontier is
+        # the easy tier — not the hardest run.
+        from curriculum import CurriculumEngine
+        e = CurriculumEngine(ledger_path=self._f("l.jsonl"),
+                             policy_path=self._f("p.jsonl"),
+                             lexicon_path=self._f("lex.jsonl"),
+                             results_path=self._f("r.jsonl"))
+        report = e.run(classes=["tsp"], max_tiers=1, seeds=1)  # tsp n=10 solved
+        data = report["by_class"]["tsp"]
+        assert data["frontier_tier"] == 10
 
 
 if __name__ == "__main__":

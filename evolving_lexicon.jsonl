@@ -10,6 +10,18 @@
 {"kind": "history", "goal": "solve max-clique n=20", "cls": "clique"}
 {"kind": "history", "goal": "set cover n=18 m=24", "cls": "setcover"}
 {"kind": "history", "goal": "minimum graph coloring n=20", "cls": "coloring"}
+{"kind": "history", "goal": "traveling salesman tsp n=10", "cls": "tsp"}
+{"kind": "history", "goal": "solve max-clique n=16", "cls": "clique"}
+{"kind": "history", "goal": "traveling salesman tsp n=14", "cls": "tsp"}
+{"kind": "history", "goal": "solve max-clique n=28", "cls": "clique"}
+{"kind": "history", "goal": "0/1 knapsack n=16 capacity=160", "cls": "knapsack"}
+{"kind": "history", "goal": "set cover n=14 m=30 density=0.4", "cls": "setcover"}
+{"kind": "history", "goal": "set cover n=18 m=30 density=0.4", "cls": "setcover"}
+{"kind": "history", "goal": "0/1 knapsack n=22 capacity=160", "cls": "knapsack"}
+{"kind": "history", "goal": "0/1 knapsack n=28 capacity=160", "cls": "knapsack"}
+{"kind": "history", "goal": "set cover n=22 m=30 density=0.4", "cls": "setcover"}
+{"kind": "history", "goal": "minimum graph coloring n=32", "cls": "coloring"}
+{"kind": "history", "goal": "minimum graph coloring n=45", "cls": "coloring"}
 {"kind": "learned", "cls": "clique", "signals": [{"text": "solve max-clique", "weight": 2.2, "evidence": 1, "phrase": true}]}
 {"kind": "learned", "cls": "clique", "signals": [{"text": "max-clique n", "weight": 1.6, "evidence": 1, "phrase": true}]}
 {"kind": "learned", "cls": "clique", "signals": [{"text": "solve max-clique n", "weight": 1.6, "evidence": 1, "phrase": true}]}
