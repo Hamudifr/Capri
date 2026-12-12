@@ -968,6 +968,63 @@ class SkillDispatcher:
             ),
         }
 
+    @staticmethod
+    def evaluate_solve(problem: str = "max_clique", n: int = 450,
+                       p: float = 0.5, seed: int = 3, planted: int = 0,
+                       validate: bool = True) -> dict:
+        """Solve a concrete, hard NP-hard instance to PROVEN OPTIMALITY.
+
+        The mechanism cannot resolve P vs NP in general — no one can, and
+        fabricating a proof would be worthless. What it CAN do, and this
+        does, is take a specific hard NP-hard instance and crack it
+        EXACTLY, with a certificate proving no better solution exists.
+        Wraps the validated exact solver in solve_complex.py: maximum
+        clique (NP-hard) via exact branch-and-bound with a greedy-coloring
+        upper bound, validated against brute force first.
+        """
+        import importlib
+        import os as _os
+        import sys as _sys
+        _here = _os.path.dirname(_os.path.abspath(__file__))
+        # solve_complex.py lives at the repo root; locate it via the
+        # runtime package's grandparent.
+        _root = _os.path.dirname(_os.path.dirname(_here))
+        if _root not in _sys.path:
+            _sys.path.insert(0, _root)
+        solve_complex = importlib.import_module("solve_complex")
+
+        if problem != "max_clique":
+            return {
+                "solved": False,
+                "reason": f"no exact solver for problem '{problem}'",
+                "known_problems": ["max_clique"],
+                "action": "Read-only; no solve produced.",
+            }
+
+        validation = None
+        if validate:
+            validation = {"validated_against_brute_force":
+                          solve_complex.validate(), "trials": 200}
+            if not validation["validated_against_brute_force"]:
+                return {
+                    "solved": False,
+                    "reason": "exact solver failed brute-force validation",
+                    "action": "Read-only; no solve produced.",
+                }
+
+        report = solve_complex.solve(n=n, p=p, seed=seed, planted=planted)
+        report["validation"] = validation
+        report["action"] = (
+            "Solved a concrete NP-hard instance to PROVEN OPTIMALITY: "
+            "validated the exact solver against brute force, then solved "
+            f"maximum clique (n={n}, p={p}) with an exhaustive "
+            "branch-and-bound. The certificate proves the reported solution "
+            "is feasible AND that no better solution exists for this "
+            "instance — a real, verifiable solve for a specific instance, "
+            "not a general theorem about P vs NP."
+        )
+        return report
+
     def discover_compositions(self, min_support: int = 2) -> dict:
         """Discover EMERGENT COMPOSITE SKILLS from observed co-usage.
 

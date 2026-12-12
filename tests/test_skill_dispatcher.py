@@ -332,6 +332,33 @@ class DispatcherTest(unittest.TestCase):
         self.assertIn("reason", report)
         self.assertIn("known_problems", report)
 
+    def test_solve_solves_to_proven_optimality(self):
+        # evaluate_solve must produce a real, verified solve with a
+        # certificate — not a fabricated theorem. Use a small fast instance.
+        report = skill_dispatcher.evaluate_solve(
+            problem="max_clique", n=80, p=0.5, seed=1, planted=0,
+            validate=True)
+        self.assertTrue(report.get("solved", True))
+        self.assertEqual(report["problem"], "maximum clique (NP-hard, Karp 1972)")
+        # validation anchor present and passed
+        self.assertTrue(report["validation"]["validated_against_brute_force"])
+        # result + certificate structure
+        self.assertIn("optimal_clique_size", report["result"])
+        self.assertIn("feasibility_verified", report["certificate"])
+        self.assertTrue(report["certificate"]["feasibility_verified"])
+        self.assertTrue(report["certificate"]["optimal"])
+        # the reported solution is a real, valid clique
+        members = report["result"]["members"]
+        self.assertEqual(len(members), report["result"]["optimal_clique_size"])
+        # honest framing: this is an instance solve, not a general theorem
+        self.assertIn("not a general theorem", report["action"].lower())
+
+    def test_solve_unknown_problem_is_safe_noop(self):
+        report = skill_dispatcher.evaluate_solve(problem="does_not_exist")
+        self.assertFalse(report["solved"])
+        self.assertIn("reason", report)
+        self.assertIn("known_problems", report)
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR

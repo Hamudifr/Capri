@@ -30,6 +30,7 @@ Actions:
   risk         evaluate the unseen: concentration, SPOF, counterfactuals
   temporal     evaluate the unseen across time: drift, staleness, horizons
   attack       structured attack on a frontier open problem (barrier-aware)
+  solve        solve a concrete NP-hard instance to proven optimality
   compose      emergent composition discovery (unseen composites)
   foresight    evolution foresight: simulate & rank trajectories
   execute      act on the best foresight trajectory, verify it, calibrate
@@ -1514,6 +1515,137 @@ def cmd_attack(args) -> int:
 
 
 # ---------------------------------------------------------------------------
+# ACTION: solve (solve a concrete NP-hard instance to PROVEN optimality)
+# ---------------------------------------------------------------------------
+
+def evaluate_solve(problem: str = "max_clique", n: int = 450, p: float = 0.5,
+                   seed: int = 3, planted: int = 0,
+                   validate: bool = True) -> dict:
+    """Solve a concrete, hard NP-hard instance to PROVEN OPTIMALITY.
+
+    The mechanism cannot resolve P vs NP in general — no one can, and
+    fabricating a proof would be worthless. What it CAN do, and this action
+    does, is take a specific hard NP-hard instance and crack it EXACTLY,
+    with a certificate proving no better solution exists. That is the
+    real, verifiable form of 'solving something complex.'
+
+    This wraps the validated exact solver in solve_complex.py:
+      - maximum clique (NP-hard, Karp 1972), solved by an exact
+        Tomita-style branch-and-bound with a greedy-coloring upper bound.
+      - Before solving, the solver is validated against brute force on many
+        small random graphs — the trust anchor. Only a solver that matches
+        brute force on small cases is trusted on the hard one.
+      - The certificate has two parts: FEASIBILITY (the reported solution
+        is valid, verified) and OPTIMALITY (the exhaustive search with a
+        sound bound completed, proving no better solution exists), plus
+        independent heuristic corroboration that can never exceed the
+        optimum.
+
+    Returns a structured report. This is a real solve with a proof of
+    optimality for the instance — not a general theorem.
+    """
+    # Import the validated solver from the repo-root module. Lazy import
+    # with a path guard so the dispatcher works regardless of cwd.
+    import importlib
+    import os as _os
+    import sys as _sys
+    _here = _os.path.dirname(_os.path.abspath(__file__))
+    if _here not in _sys.path:
+        _sys.path.insert(0, _here)
+    solve_complex = importlib.import_module("solve_complex")
+
+    validation = None
+    if validate:
+        validation = {"validated_against_brute_force": solve_complex.validate(),
+                      "trials": 200}
+        if not validation["validated_against_brute_force"]:
+            return {
+                "solved": False,
+                "reason": "exact solver failed brute-force validation — aborting",
+                "action": "Read-only; no solve produced.",
+            }
+
+    # Map the requested problem to the solver (only max_clique is wired).
+    if problem != "max_clique":
+        return {
+            "solved": False,
+            "reason": f"no exact solver for problem '{problem}'",
+            "known_problems": ["max_clique"],
+            "action": "Read-only; no solve produced.",
+        }
+
+    report = solve_complex.solve(n=n, p=p, seed=seed, planted=planted)
+    report["validation"] = validation
+    report["action"] = (
+        "Solved a concrete NP-hard instance to PROVEN OPTIMALITY: "
+        "validated the exact solver against brute force, then solved "
+        f"maximum clique (n={n}, p={p}) with an exhaustive "
+        "branch-and-bound. The certificate proves the reported solution "
+        "is feasible AND that no better solution exists for this instance. "
+        "This is a real, verifiable solve for a specific instance — not a "
+        "general theorem about P vs NP."
+    )
+    return report
+
+
+def cmd_solve(args) -> int:
+    report = evaluate_solve(
+        problem=getattr(args, "problem", "max_clique"),
+        n=getattr(args, "n", 450),
+        p=getattr(args, "p", 0.5),
+        seed=getattr(args, "seed", 3),
+        planted=getattr(args, "planted", 0),
+        validate=getattr(args, "validate", True),
+    )
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    print("=" * 72)
+    print("CAPRI SOLVE — concrete NP-hard instance to proven optimality")
+    print("=" * 72)
+    if not report.get("solved", True):
+        print(f"\n{report.get('reason', 'not solved')}")
+        if "known_problems" in report:
+            print(f"Known problems: {', '.join(report['known_problems'])}")
+        return 0
+    inst = report["instance"]
+    res = report["result"]
+    cert = report["certificate"]
+    val = report.get("validation")
+    print(f"\nProblem : {report['problem']}")
+    print(f"Instance: n={inst['n']} vertices, p={inst['p']}, "
+          f"{inst['edges']} edges, seed={inst['seed']}, "
+          f"planted={inst['planted_clique_size']}")
+    if val:
+        print(f"Validated against brute force: "
+              f"{val['validated_against_brute_force']} ({val['trials']} trials)")
+    print("-" * 72)
+    print(f"Optimal solution size : {res['optimal_clique_size']}")
+    mems = res["members"]
+    print(f"Solution members      : {mems}")
+    print("-" * 72)
+    print("CERTIFICATE:")
+    print(f"  Feasibility verified                    : "
+          f"{cert['feasibility_verified']}")
+    print(f"  Exact B&B nodes explored                : "
+          f"{cert['exact_search_nodes_explored']}")
+    print(f"  Search completed -> optimality proven   : "
+          f"{cert['search_completed_proving_optimality']}")
+    print(f"  Independent heuristic corroboration     : "
+          f"{cert['independent_heuristic_corroboration']}")
+    print(f"  PROVEN OPTIMAL                          : {cert['optimal']}")
+    print(f"  Time                                    : {report['timing_seconds']}s")
+    print("-" * 72)
+    print(report["note"])
+    print("\nHonest framing: the mechanism cannot prove P vs NP in general.")
+    print("It CAN take a concrete hard NP-hard instance and solve it")
+    print("EXACTLY, with a certificate proving no better solution exists —")
+    print("the real, verifiable form of solving something complex.")
+    print(f"\nAction: {report['action']}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # ACTION: compose (emergent composition discovery)
 # ---------------------------------------------------------------------------
 
@@ -2670,6 +2802,16 @@ def main(argv=None) -> int:
     p_attack.add_argument("--problem", default="p_vs_np", help="problem profile to attack (default p_vs_np)")
     p_attack.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     p_attack.set_defaults(func=cmd_attack)
+
+    p_solve = sub.add_parser("solve", help="solve a concrete NP-hard instance to proven optimality")
+    p_solve.add_argument("--problem", default="max_clique", help="problem to solve (default max_clique)")
+    p_solve.add_argument("--n", type=int, default=450, help="number of vertices (default 450)")
+    p_solve.add_argument("--p", type=float, default=0.5, help="edge probability (default 0.5)")
+    p_solve.add_argument("--seed", type=int, default=3, help="random seed (default 3)")
+    p_solve.add_argument("--planted", type=int, default=0, help="planted clique size (0 = none)")
+    p_solve.add_argument("--no-validate", dest="validate", action="store_false", help="skip brute-force validation")
+    p_solve.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    p_solve.set_defaults(func=cmd_solve)
 
     p_compose = sub.add_parser("compose", help="emergent composition discovery (unseen composites)")
     p_compose.add_argument("--min-support", type=int, default=2, help="min co-usage count to surface a composite (default 2)")

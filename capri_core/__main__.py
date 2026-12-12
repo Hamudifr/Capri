@@ -414,6 +414,14 @@ def _add_dispatcher_actions(skill_commands):
     sp = skill_commands.add_parser("attack", help="structured attack on a frontier open problem")
     sp.add_argument("--problem", default="p_vs_np")
     sp.add_argument("--json", action="store_true")
+    sp = skill_commands.add_parser("solve", help="solve a concrete NP-hard instance to proven optimality")
+    sp.add_argument("--problem", default="max_clique")
+    sp.add_argument("--n", type=int, default=450)
+    sp.add_argument("--p", type=float, default=0.5)
+    sp.add_argument("--seed", type=int, default=3)
+    sp.add_argument("--planted", type=int, default=0)
+    sp.add_argument("--no-validate", dest="validate", action="store_false")
+    sp.add_argument("--json", action="store_true")
     sp = skill_commands.add_parser("compose", help="emergent composition discovery (unseen composites)")
     sp.add_argument("--min-support", type=int, default=2)
     sp.add_argument("--json", action="store_true")
@@ -435,7 +443,7 @@ _DISPATCHER_ACTIONS = {
     "evolve": "evolve", "capture": "capture", "retire": "retire",
     "revive": "revive", "retired": "retired", "suggest": "suggest",
     "dedup": "dedup", "audit": "audit", "risk": "risk",
-    "temporal": "temporal", "attack": "attack",
+    "temporal": "temporal", "attack": "attack", "solve": "solve",
     "compose": "compose", "foresight": "foresight", "execute": "execute",
     "plan": "plan", "apply": "apply",
 }
