@@ -1860,5 +1860,165 @@ class TransferTest(unittest.TestCase):
         assert "transfer_matrix" in report and "foresight" in report
 
 
+# =========================================================================
+# LAYER 20 — SWARM RISK & RELIABILITY AUDIT
+# =========================================================================
+
+
+class RiskAuditTest(unittest.TestCase):
+    """Layer 20: the swarm audits its own reliability from real memory.
+    Read-only, honest — risks are reported, not hidden."""
+
+    def setUp(self):
+        self._tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self._tmp, ignore_errors=True)
+
+    def _f(self, name):
+        return os.path.join(self._tmp, name)
+
+    def _write(self, name, rows):
+        with open(self._f(name), "w") as fh:
+            for r in rows:
+                fh.write(json.dumps(r) + "\n")
+
+    # ---- routing concentration ---------------------------------
+    def test_routing_concentration_flags_spof(self):
+        from audit import RiskAudit
+        # one class is 6/10 = 60% of routing -> single point of failure
+        policy = [{"problem_class": "clique", "engine_mod": "meta_invention"}
+                  for _ in range(6)]
+        policy += [{"problem_class": c, "engine_mod": "e"}
+                   for c in ("coloring", "sat", "tsp", "setcover", "knapsack")]
+        self._write("p.jsonl", policy)
+        eng = RiskAudit(ledger_path=self._f("l.jsonl"),
+                        policy_path=self._f("p.jsonl"),
+                        lexicon_path=self._f("x.jsonl"),
+                        results_path=self._f("r.jsonl"))
+        rc = eng.routing_concentration()
+        assert rc["single_point_of_failure"] is True
+        assert rc["top_class"] == "clique"
+
+    def test_routing_concentration_distributed(self):
+        from audit import RiskAudit
+        policy = [{"problem_class": c, "engine_mod": "e"}
+                  for c in ("clique", "coloring", "sat", "tsp",
+                            "setcover", "knapsack")] * 2
+        self._write("p.jsonl", policy)
+        eng = RiskAudit(ledger_path=self._f("l.jsonl"),
+                        policy_path=self._f("p.jsonl"),
+                        lexicon_path=self._f("x.jsonl"),
+                        results_path=self._f("r.jsonl"))
+        rc = eng.routing_concentration()
+        assert rc["single_point_of_failure"] is False
+
+    # ---- verification coverage ---------------------------------
+    def test_verification_coverage(self):
+        from audit import RiskAudit
+        runs = [
+            {"problem_class": "clique", "solve": {"optimal": True},
+             "verified": True},
+            {"problem_class": "clique", "solve": {"optimal": False},
+             "verified": False},
+            {"problem_class": "sat", "solve": {"optimal": True},
+             "verified": True},
+        ]
+        self._write("l.jsonl", runs)
+        eng = RiskAudit(ledger_path=self._f("l.jsonl"),
+                        policy_path=self._f("p.jsonl"),
+                        lexicon_path=self._f("x.jsonl"),
+                        results_path=self._f("r.jsonl"))
+        vc = eng.verification_coverage()
+        assert vc["runs"] == 3
+        assert vc["optimal"] == 2
+        assert vc["optimal_rate"] == round(2 / 3, 3)
+
+    # ---- class balance ------------------------------------------
+    def test_class_balance_balanced(self):
+        from audit import RiskAudit
+        runs = [{"problem_class": c, "solve": {"optimal": True}}
+                for c in ("clique", "coloring", "sat", "tsp",
+                          "setcover", "knapsack")]
+        self._write("l.jsonl", runs)
+        eng = RiskAudit(ledger_path=self._f("l.jsonl"),
+                        policy_path=self._f("p.jsonl"),
+                        lexicon_path=self._f("x.jsonl"),
+                        results_path=self._f("r.jsonl"))
+        cb = eng.class_balance()
+        assert cb["classes_covered"] == 6
+        assert cb["imbalanced_classes"] == []
+
+    # ---- lexicon health ----------------------------------------
+    def test_lexicon_health(self):
+        from audit import RiskAudit
+        lex = ([{"kind": "history", "goal": "g", "cls": "clique"} for _ in range(3)]
+               + [{"kind": "learned", "cls": c, "text": "t", "evidence": 3}
+                  for c in ("clique", "coloring", "knapsack")])
+        self._write("x.jsonl", lex)
+        eng = RiskAudit(ledger_path=self._f("l.jsonl"),
+                        policy_path=self._f("p.jsonl"),
+                        lexicon_path=self._f("x.jsonl"),
+                        results_path=self._f("r.jsonl"))
+        lh = eng.lexicon_health()
+        assert lh["learned_signals"] == 3
+        assert lh["classes_with_signals"] == 3
+        assert lh["weak_signals"] == 0
+        assert lh["verdict"] == "healthy — broad, evidenced signals"
+
+    # ---- counterfactual capture --------------------------------
+    def test_counterfactual_capture(self):
+        from audit import RiskAudit
+        runs = [{"problem_class": "clique", "solve": {"optimal": True}}
+                for _ in range(8)]
+        runs += [{"problem_class": c, "solve": {"optimal": True}}
+                 for c in ("sat", "tsp")]
+        lex = [{"kind": "learned", "cls": "clique", "evidence": 3}]
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = RiskAudit(ledger_path=self._f("l.jsonl"),
+                        policy_path=self._f("p.jsonl"),
+                        lexicon_path=self._f("x.jsonl"),
+                        results_path=self._f("r.jsonl"))
+        cc = eng.counterfactual_capture()
+        assert "clique" in cc["per_class"]
+        assert "sat" in cc["per_class"]
+
+    # ---- overall risk + persistence -----------------------------
+    def test_overall_risk_low(self):
+        from audit import RiskAudit
+        engines = ("meta_invention", "solve_coloring", "solve_sat",
+                   "solve_tsp", "solve_setcover", "solve_knapsack")
+        classes = ("clique", "coloring", "sat", "tsp", "setcover", "knapsack")
+        policy = [{"problem_class": c, "engine_mod": e}
+                  for c, e in zip(classes, engines)]
+        runs = [{"problem_class": c, "solve": {"optimal": True},
+                 "verified": True} for c in classes]
+        lex = [{"kind": "learned", "cls": c, "evidence": 3}
+               for c in ("clique", "coloring", "sat", "tsp",
+                         "setcover", "knapsack")]
+        self._write("p.jsonl", policy)
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = RiskAudit(ledger_path=self._f("l.jsonl"),
+                        policy_path=self._f("p.jsonl"),
+                        lexicon_path=self._f("x.jsonl"),
+                        results_path=self._f("r.jsonl"))
+        report = eng.run()
+        assert report["overall_risk"]["level"] == "LOW"
+        assert os.path.exists(self._f("r.jsonl"))
+
+    def test_run_on_real_memory(self):
+        from audit import run_audit
+        report = run_audit(
+            ledger_path="skill_usage_ledger.jsonl",
+            policy_path="swarm_routing_policy.jsonl",
+            lexicon_path="evolving_lexicon.jsonl",
+            results_path=self._f("real.jsonl"))
+        assert report["verification_coverage"]["runs"] > 0
+        assert report["class_balance"]["classes_covered"] >= 1
+        assert report["overall_risk"]["level"] in ("LOW", "MEDIUM", "HIGH")
+
+
 if __name__ == "__main__":
     unittest.main()

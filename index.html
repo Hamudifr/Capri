@@ -110,6 +110,7 @@
       <a href="#evolve">Evolve</a>
       <a href="#curriculum">Curriculum</a>
       <a href="#transfer">Transfer</a>
+      <a href="#risk">Risk</a>
       <a href="#adapt">Adapt</a>
       <a href="#worlds">Worlds</a>
     </div>
@@ -534,6 +535,65 @@ report = run_transfer()<br/>
         measured on the others — and the honest answer (it transfers, it
         partial-transfers, or it's class-specific) is recorded. That is
         cross-domain transfer, measured from real solves.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="risk" style="background:rgba(10,14,23,.5)">
+  <div class="wrap">
+    <div class="eyebrow">Reliability self-audit</div>
+    <h2>It audits itself — honestly reporting its own risk.</h2>
+    <p class="section-lede">The swarm measures its capability, but it also
+    measures its <b>reliability</b>. The <b>RiskAudit</b> is a read-only
+    audit over the swarm's real memory — ledger, routing policy, evolving
+    lexicon — measuring routing concentration, verification coverage, class
+    balance, engine concentration, lexicon health, and counterfactual
+    capture value. It assigns an overall risk level and lists every flagged
+    risk. <b>A green audit is evidence about the memory, not proof of
+    production reliability.</b></p>
+    <div class="grid" style="margin-top:42px">
+      <div class="card"><div class="ico">🎯</div><h3>Routing concentration</h3>
+        <p>How much routing depends on a single class or engine. A
+        single-point-of-failure is flagged as a risk — not hidden.</p>
+        <div class="tag">spof detection</div></div>
+      <div class="card"><div class="ico">✅</div><h3>Verification coverage</h3>
+        <p>The optimal + verified rate, overall and per class. A sub-90%
+        rate is reported honestly, including the non-optimal runs in the
+        memory.</p>
+        <div class="tag">real outcomes</div></div>
+      <div class="card"><div class="ico">🛡️</div><h3>Resilience</h3>
+        <p>Counterfactual capture value — what degrades if a class's
+        history is removed. A fragile sole dependency is flagged, never
+        smoothed over.</p>
+        <div class="tag">honest risk level</div></div>
+    </div>
+    <div class="feature-row" style="margin-top:44px">
+      <div>
+        <div class="eyebrow">Measured result</div>
+        <h2 style="font-size:2rem">MEDIUM risk — two flags, reported.</h2>
+        <p class="section-lede" style="margin-top:12px">Real audit: routing
+        distributed (no single point of failure), 6/6 classes balanced, 6
+        distinct engines, healthy lexicon — but <b>MEDIUM</b> overall, with
+        two honest flags: sub-90% optimal coverage and a fragile class
+        dependency. The swarm reports its own risk instead of claiming
+        clean.</p>
+        <div class="code" style="margin-top:18px">
+<span class="c"># audit the swarm's own reliability</span><br/>
+report = run_audit()<br/>
+report[<span class="s">"overall_risk"</span>]<br/>
+<span class="c"># -> {'level': 'MEDIUM', 'risks': [...]}</span><br/>
+<span class="c"># routing distributed · 6/6 balanced · healthy lexicon</span>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow">The discipline</div>
+        <h2 style="font-size:2rem">Measure capability AND reliability.</h2>
+        <p class="section-lede" style="margin-top:12px">A swarm that only
+        measures what it can solve is blind to where it's fragile. The audit
+        closes that gap: every flagged risk is real, derived from persisted
+        outcomes, and listed — so the swarm knows exactly where to harden
+        next.</p>
       </div>
     </div>
   </div>

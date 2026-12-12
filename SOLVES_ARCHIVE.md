@@ -409,6 +409,33 @@ concurrently and decomposes multi-goal requests.
   verified (16 `capri_transfer` rows + attributed `capri_records`).
 - **Homepage:** `index.html` adds a `#transfer` section + nav link.
 
+### Layer 20 — SWARM RISK & RELIABILITY AUDIT
+- **What:** the swarm audits **its own reliability**. `audit.py`
+  (`RiskAudit`) is a read-only audit over the swarm's real memory
+  (ledger + routing policy + evolving lexicon), measuring:
+  **routing concentration** (single-point-of-failure risk),
+  **verification coverage** (optimal + verified rate, overall and
+  per class), **class balance**, **engine concentration**,
+  **lexicon health**, and **counterfactual capture value** (transfer
+  resilience — what degrades if a class's history is removed).
+- **Real run:** routing distributed (clique 43.8%, no single point of
+  failure), **6/6 classes balanced**, **6 distinct engines**, healthy
+  lexicon (11 signals, 0 weak) — but **MEDIUM overall risk** with 2
+  honest flags: **sub-90% optimal coverage** (42/60 — the ledger
+  includes non-optimal exploration runs) and a **fragile class
+  dependency** (weakest-link capture 0.08). The audit reports the
+  risk; it does not smooth it over.
+- **Honest method:** read-only over persisted real outcomes. The
+  overall level (LOW/MEDIUM/HIGH) is derived from real flags, each
+  listed. A green audit is evidence about the swarm's memory, not
+  proof of production reliability.
+- **Verified:** 8 `RiskAuditTest` tests (routing spof detection,
+  distributed routing, verification coverage, class balance, lexicon
+  health, counterfactual capture, low-risk baseline, real-memory run);
+  **103 tests pass**; `audit_results.jsonl` persisted; Supabase mirror
+  verified (7 `capri_audit` rows + attributed `capri_records`).
+- **Homepage:** `index.html` adds a `#risk` section + nav link.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -432,6 +459,7 @@ concurrently and decomposes multi-goal requests.
 | 17    | Self-generated curriculum & capability frontier | multi-agent / meta | 36a430e |
 | 18    | Real-LLM integration (proven over HTTP) | multi-agent / meta | a1d9ed5 |
 | 19    | Emergent strategy composition & cross-class transfer | multi-agent / meta | bc31760 |
+| 20    | Swarm risk & reliability audit | multi-agent / meta | <hash> |
 
 ## Solve files (all committed to GitHub)
 
