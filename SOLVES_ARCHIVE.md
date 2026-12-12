@@ -14,9 +14,9 @@ One mechanism, unchanged in spirit across all problems:
 3. **MEASURE** backtracking nodes.
 4. **SELECT** the best.
 
-It has now been proven to generalize across all four fundamental
+It has now been proven to generalize across all five fundamental
 combinatorial search structures: **subset**, **partition**,
-**assignment**, and **permutation**.
+**assignment**, **permutation**, and **covering**.
 
 ## Layers
 
@@ -66,6 +66,16 @@ combinatorial search structures: **subset**, **partition**,
   than worst).
 - Hard instance n=20: **PROVEN OPTIMAL tour length 153**, 666,364 nodes.
 
+### Layer 7 — Generalization to SET COVER (covering)
+- **Commit:** `1fdbff3` · **File:** `solve_setcover.py`
+- Composable branch-and-bound (element-selection ordering × set-ordering
+  × bound = **6 compositions**). B&B matches brute force **200/200**
+  (including unsat instances).
+- AIE **6/6 sound**; selected `min_freq × max_cover × ceiling` (378
+  nodes, **5× fewer** than worst).
+- Hard instance n=55, m=110: **cover=10 PROVEN OPTIMAL** (greedy UB
+  also 10), 724,472 nodes.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -76,6 +86,7 @@ combinatorial search structures: **subset**, **partition**,
 | 4     | Min graph coloring         | partition / minimization  | fa5d80a  |
 | 5     | k-SAT                      | assignment / decision     | 2ec5bc4  |
 | 6     | TSP                        | permutation / routing     | d5e5d91  |
+| 7     | Set cover                  | covering                  | 1fdbff3  |
 
 ## Solve files (all committed to GitHub)
 
@@ -87,13 +98,15 @@ combinatorial search structures: **subset**, **partition**,
   pigeonhole principle (Layer 5).
 - `solve_tsp.py` — TSP branch-and-bound + TSP algorithm-invention engine
   (Layer 6).
+- `solve_setcover.py` — set cover branch-and-bound + set-cover
+  algorithm-invention engine (Layer 7).
 - `solve_complex.py` — original Tomita exact max-clique solver (base,
   commit `34d7285`).
 
 ## Test suite & ledger
 
-- **64 tests pass** (`tests/test_skill_dispatcher.py` +
-  `tests/test_skill_dispatcher_patterns.py`) — one test per layer (3–6)
+- **65 tests pass** (`tests/test_skill_dispatcher.py` +
+  `tests/test_skill_dispatcher_patterns.py`) — one test per layer (3–7)
   plus the full prior suite.
 - `skill_usage_ledger.jsonl` — append-only ledger; every solve event
   recorded.
@@ -122,5 +135,5 @@ unlimited scale.
 ---
 
 **GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `e6a6257`
-(all work pushed). This file plus the six per-layer Notion pages constitute
+(all work pushed). This file plus the seven per-layer Notion pages constitute
 the complete persistence of the work.
