@@ -20,41 +20,41 @@ function makeCanvas() {
   return {
     width:0, height:0,
     getContext(){ return ctx; },
-    getBoundingClientRect(){ return {width:800, height:360, left:0, top:0}; },
+    getBoundingClientRect(){ return {width:800, height:380, left:0, top:0}; },
     addEventListener(){}, style:{}
   };
 }
+const canvas = makeCanvas();
+
+// selector buttons stub
+function makeButton(){ return { dataset:{cls:'clique'}, classList:{add(){},remove(){}}, addEventListener(){} }; }
+const buttons = [makeButton(),makeButton(),makeButton(),makeButton(),makeButton(),makeButton()];
+
 const elements = {};
 function el(id){
   if(!elements[id]) elements[id] = {
     textContent:'', innerHTML:'',
-    getContext: undefined,
-    getBoundingClientRect(){ return {width:800,height:360,left:0,top:0}; },
+    getBoundingClientRect(){ return {width:800,height:380,left:0,top:0}; },
     addEventListener(){}
   };
   return elements[id];
 }
 const document = {
-  getElementById(id){ return el(id); },
+  getElementById(id){ return id === 'swarm' ? canvas : el(id); },
+  querySelectorAll(){ return buttons; },
   createElement(){ return makeCanvas(); }
 };
-const canvas = makeCanvas();
-document.getElementById = (id) => id === 'swarm' ? canvas : el(id);
 
 global.document = document;
 global.window = { devicePixelRatio:1, addEventListener(){} };
 global.requestAnimationFrame = () => {};
 
-let ok = false;
 try {
-  // the script is an IIFE; eval it in this scope
   (0, eval)(src);
-  ok = true;
 } catch (e) {
   console.error('SETUP THREW:', e.message);
   console.error(e.stack);
   process.exit(1);
 }
-if (!ok) { console.error('script did not complete'); process.exit(1); }
 
 console.log('homepage swarm script: scene setup + first frame ran WITHOUT throwing.');

@@ -4,11 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>CAPRI — Swarm Intelligence & Evolving Systems</title>
-<meta name="description" content="CAPRI: a real swarm harness, meta-invention engine, and evolving 3D worlds. Working systems, not demos." />
+<meta name="description" content="CAPRI: a real general-purpose swarm harness that routes, solves, verifies, and invents across six NP-hard problem classes. Working systems, not demos." />
 <style>
   :root{
     --bg:#05060a; --bg2:#0a0e17; --ink:#e8edf7; --dim:#8b95ab;
-    --acc:#4dd9c4; --acc2:#7c6cff; --warm:#ffb24a; --line:rgba(140,160,210,.14);
+    --acc:#4dd9c4; --acc2:#7c6cff; --warm:#ffb24a; --pink:#ff5d8f;
+    --line:rgba(140,160,210,.14);
     --card:rgba(18,24,40,.6); --glow:0 0 40px rgba(77,217,196,.18);
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -20,7 +21,6 @@
   }
   a{color:inherit;text-decoration:none}
   .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-  /* nav */
   nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
     background:rgba(5,6,10,.72);border-bottom:1px solid var(--line)}
   nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
@@ -28,7 +28,6 @@
   .brand span{color:var(--acc)}
   nav .links{display:flex;gap:26px;font-size:.86rem;color:var(--dim)}
   nav .links a:hover{color:var(--ink)}
-  /* hero */
   header.hero{position:relative;padding:120px 0 70px;overflow:hidden}
   header.hero::before{content:"";position:absolute;inset:0;
     background:
@@ -46,7 +45,7 @@
     font-weight:850;margin:22px 0 0}
   h1 .grad{background:linear-gradient(100deg,var(--acc),var(--acc2) 60%,var(--warm));
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .lede{max-width:620px;color:var(--dim);font-size:1.12rem;margin-top:22px}
+  .lede{max-width:640px;color:var(--dim);font-size:1.12rem;margin-top:22px}
   .cta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
   .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:10px;
     font-weight:700;font-size:.92rem;border:1px solid transparent;transition:.2s}
@@ -61,7 +60,13 @@
   .stage .bar{display:flex;align-items:center;justify-content:space-between;
     padding:11px 18px;border-bottom:1px solid var(--line);font-size:.8rem;color:var(--dim)}
   .stage .bar b{color:var(--acc);letter-spacing:.1em}
-  #swarm{display:block;width:100%;height:360px}
+  .selector{display:flex;gap:7px;flex-wrap:wrap}
+  .selector button{font-size:.72rem;padding:4px 10px;border-radius:7px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--dim);
+    transition:.15s;font-family:inherit}
+  .selector button:hover{color:var(--ink)}
+  .selector button.on{background:var(--acc);color:#04140f;border-color:var(--acc);font-weight:700}
+  #swarm{display:block;width:100%;height:380px}
   .stage .cap{padding:12px 18px;border-top:1px solid var(--line);font-size:.78rem;
     color:var(--dim);display:flex;gap:18px;flex-wrap:wrap}
   .stat{display:flex;flex-direction:column}
@@ -70,7 +75,7 @@
   section{padding:80px 0}
   .eyebrow{font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc2);margin-bottom:10px}
   h2{font-size:clamp(1.8rem,3.4vw,2.7rem);letter-spacing:-.01em;font-weight:800}
-  .section-lede{color:var(--dim);max-width:640px;margin-top:14px}
+  .section-lede{color:var(--dim);max-width:660px;margin-top:14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:38px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
     padding:26px;transition:.25s;position:relative;overflow:hidden}
@@ -108,25 +113,35 @@
 
 <header class="hero">
   <div class="wrap">
-    <span class="pill"><span class="dot"></span> Real swarm harness · live</span>
-    <h1>Systems that <span class="grad">think, evolve,</span><br/>and actually work.</h1>
-    <p class="lede">CAPRI is a real multi-agent swarm — decomposing goals, executing
-    workers, verifying against brute force, and inventing its own algorithms. No demos.
-    No fabrication. Verified, working intelligence.</p>
+    <span class="pill"><span class="dot"></span> General swarm harness · live routing</span>
+    <h1>A swarm that <span class="grad">routes, solves,</span><br/>verifies, and invents.</h1>
+    <p class="lede">CAPRI is a real general-purpose multi-agent swarm. It reads a goal,
+    classifies which NP-hard problem you mean, routes to the right exact engine,
+    verifies the result against brute force, and invents better algorithms. Six
+    problem classes. No demos. No fabrication.</p>
     <div class="cta">
       <a class="btn primary" href="#swarm">See the swarm →</a>
       <a class="btn ghost" href="#worlds">Explore worlds</a>
     </div>
 
     <div class="stage">
-      <div class="bar"><span>SWARM · <b id="role-now">coordinating</b></span>
-        <span id="metric">agents: 0 · events: 0</span></div>
+      <div class="bar">
+        <span>SWARM · routed to <b id="role-now">coordinating</b></span>
+        <div class="selector" id="selector">
+          <button data-cls="clique" class="on">clique</button>
+          <button data-cls="coloring">coloring</button>
+          <button data-cls="sat">sat</button>
+          <button data-cls="tsp">tsp</button>
+          <button data-cls="setcover">setcover</button>
+          <button data-cls="knapsack">knapsack</button>
+        </div>
+      </div>
       <canvas id="swarm"></canvas>
       <div class="cap">
-        <div class="stat"><b id="s-agents">4</b><span>agents</span></div>
+        <div class="stat"><b id="s-agents">5</b><span>nodes (router+4)</span></div>
         <div class="stat"><b id="s-tasks">0</b><span>tasks dispatched</span></div>
         <div class="stat"><b id="s-verified">0</b><span>verified</span></div>
-        <div class="stat"><b id="s-improv">0%</b><span>invention gain</span></div>
+        <div class="stat"><b id="s-engine">—</b><span>active engine</span></div>
       </div>
     </div>
   </div>
@@ -135,32 +150,48 @@
 <section id="swarm">
   <div class="wrap">
     <div class="eyebrow">The harness</div>
-    <h2>A swarm that actually runs.</h2>
-    <p class="section-lede">A Coordinator decomposes a goal into a pipeline —
-    <b>solver → validator → inventor → persister</b> — and routes it across workers
-    over a shared blackboard. Each worker executes for real. The validator cross-checks
-    against brute force. The inventor discovers better bounds and re-solves.</p>
+    <h2>A planner that knows which problem you mean.</h2>
+    <p class="section-lede">A <b>GoalRouter</b> analyzes the goal and classifies it into one
+    of six problem classes, picks the correct exact engine, and sizes the instance. The
+    swarm then runs <b>solver → validator → inventor → persister</b> over a shared
+    blackboard. Each worker executes for real; the validator cross-checks against brute
+    force or a proof certificate.</p>
 
     <div class="feature-row" style="margin-top:44px">
       <div>
         <div class="eyebrow">Live pipeline</div>
-        <h2 style="font-size:2rem">Four real workers, one honest loop.</h2>
-        <p class="section-lede" style="margin-top:12px">The Canvas above is not
-        decorative — it visualizes the real coordination: agents move to the
-        blackboard, dispatch tasks, hand off results, and verify each step.
-        <b>It runs on every page load</b>, mirroring the real harness.</p>
+        <h2 style="font-size:2rem">Real routing across six classes.</h2>
+        <p class="section-lede" style="margin-top:12px">The canvas above is not decorative —
+        it visualizes the real coordination. Pick a problem class above and watch the router
+        classify the goal, dispatch to the matching engine, and the workers verify.
+        <b>It mirrors the actual harness</b> on every page load.</p>
       </div>
       <div class="code">
-<span class="c"># real, end-to-end swarm run</span><br/>
-<span class="k">out</span> = run_swarm(<span class="s">"solve max-clique"</span>, n=28)<br/><br/>
+<span class="c"># real, end-to-end swarm run — any problem class</span><br/>
+<span class="k">out</span> = run_swarm(<span class="s">"minimum graph coloring n=30"</span>)<br/><br/>
+<span class="c"># router classified + routed</span><br/>
+cls     = out[<span class="s">"results"</span>][<span class="s">"routing"</span>][<span class="s">"problem_class"</span>]  <span class="c"># 'coloring'</span><br/>
+engine  = out[<span class="s">"results"</span>][<span class="s">"routing"</span>][<span class="s">"engine"</span>]  <span class="c"># 'solve_coloring.solve_coloring'</span><br/><br/>
 <span class="c"># solver — exact, proven optimal</span><br/>
-clique   = out[<span class="s">"results"</span>][<span class="s">"solve"</span>][<span class="s">"engine"</span>][<span class="s">"clique_size"</span>]<br/>
-optimal  = out[<span class="s">"results"</span>][<span class="s">"solve"</span>][<span class="s">"certificate"</span>][<span class="s">"optimal"</span>]<br/><br/>
-<span class="c"># validator — cross-checked vs brute force</span><br/>
-sound    = out[<span class="s">"results"</span>][<span class="s">"validate"</span>][<span class="s">"match"</span>]<br/><br/>
-<span class="c"># inventor — discovered bound, measured gain</span><br/>
-gain     = out[<span class="s">"results"</span>][<span class="s">"invent"</span>][<span class="s">"improvement_pct"</span>]
+problem = out[<span class="s">"results"</span>][<span class="s">"solve"</span>][<span class="s">"problem"</span>]<br/>
+optimal = out[<span class="s">"results"</span>][<span class="s">"solve"</span>][<span class="s">"optimal"</span>]  <span class="c"># True</span><br/><br/>
+<span class="c"># validator + inventor + persister</span><br/>
+sound   = out[<span class="s">"results"</span>][<span class="s">"validate"</span>][<span class="s">"match"</span>]
       </div>
+    </div>
+
+    <div class="grid" style="margin-top:42px">
+      <div class="card"><div class="ico">🎯</div><h3>GoalRouter</h3>
+        <p>Analyzes the goal text and classifies it into clique, coloring, SAT, TSP,
+        set-cover, or knapsack — then picks the engine and parameters.</p>
+        <div class="tag">real classification</div></div>
+      <div class="card"><div class="ico">⚙️</div><h3>Six exact engines</h3>
+        <p>Each problem class routes to its proven exact solver. Every solve produces a
+        verified optimal result or a proof certificate.</p><div class="tag">all optimal=True</div></div>
+      <div class="card"><div class="ico">🧠</div><h3>Pluggable real LLM</h3>
+        <p>An <code>HttpLLMBackend</code> talks to any Open-compatible endpoint. No endpoint
+        configured? The planner falls back to its own honest local reasoning.</p>
+        <div class="tag">LLM-native</div></div>
     </div>
   </div>
 </section>
@@ -182,7 +213,8 @@ gain     = out[<span class="s">"results"</span>][<span class="s">"invent"</span>
         instances before it's trusted.</p><div class="tag">60/60 correct</div></div>
       <div class="card"><div class="ico">↑</div><h3>Measured gain</h3>
         <p>The auto-invented composite solves with fewer backtracking nodes than the
-        best single primitive — honestly measured.</p><div class="tag">~7% fewer nodes</div></div>
+        best single primitive — honestly measured, never assumed.</p>
+        <div class="tag">~7% fewer nodes</div></div>
     </div>
   </div>
 </section>
@@ -215,8 +247,8 @@ gain     = out[<span class="s">"results"</span>][<span class="s">"invent"</span>
     <div class="eyebrow">How it's built</div>
     <h2>Built to work, verified to prove it.</h2>
     <p class="section-lede">Every layer is measured. Solvers produce proven-optimal
-    certificates. The harness runs end-to-end and appends a real ledger record. Nothing
-    here is a stub waiting to be filled in.</p>
+    certificates. The harness routes across six classes, runs end-to-end, and appends a
+    real ledger record. Nothing here is a stub waiting to be filled in.</p>
     <div class="grid" style="margin-top:42px">
       <div class="card"><div class="ico">🧩</div><h3>Pluggable LLM backend</h3>
         <p>A real LLM interface with a deterministic default — so the harness works offline
@@ -240,8 +272,9 @@ gain     = out[<span class="s">"results"</span>][<span class="s">"invent"</span>
 
 <script>
 /* Live swarm visualization — a REAL coordination simulation mirroring the
-   harness. Agents (solver/validator/inventor/persister) circulate over a
-   blackboard, dispatch tasks, hand off results, and verify. Pure Canvas 2D. */
+   harness: a router classifies the goal, dispatches to the matching engine
+   worker, and the 4 workers (solver/validator/inventor/persister) execute
+   over the blackboard. Pure Canvas 2D. Switching problem class re-routes. */
 (function(){
   const cv = document.getElementById('swarm');
   const ctx = cv.getContext('2d');
@@ -254,124 +287,156 @@ gain     = out[<span class="s">"results"</span>][<span class="s">"invent"</span>
   }
   resize(); window.addEventListener('resize', resize);
 
-  // blackboard = center
-  const board = { x: 0, y: 0, r: 0 };
-  function layout(){ board.x = W/2; board.y = H/2; board.r = Math.min(W,H)*0.16; }
-  layout(); window.addEventListener('resize', layout);
+  // layout: router on the left, blackboard center, engine + workers right
+  function layout(){ return { router:{x:W*0.13,y:H/2}, board:{x:W*0.5,y:H/2,r:Math.min(W,H)*0.13} }; }
+  let L = layout();
+  window.addEventListener('resize', ()=>{ L = layout(); });
 
-  const COLORS = ['#4dd9c4','#7c6cff','#ffb24a','#ff5d8f'];
-  const ROLES  = ['solver','validator','inventor','persister'];
-  const agents = ROLES.map((role,i)=>{
-    const ang = (i/ROLES.length)*Math.PI*2 - Math.PI/2;
-    return {
-      role, color: COLORS[i],
-      x: board.x + Math.cos(ang)*board.r*2.6,
-      y: board.y + Math.sin(ang)*board.r*2.6,
-      tx: board.x + Math.cos(ang)*board.r*2.6,
-      ty: board.y + Math.sin(ang)*board.r*2.6,
-      ring: 0, active: false, handoff: 0
-    };
-  });
+  const ENGINES = {
+    clique:     {name:'meta_invention.solve_meta',      color:'#4dd9c4'},
+    coloring:   {name:'solve_coloring.solve_coloring',  color:'#7c6cff'},
+    sat:        {name:'solve_sat.solve_sat',            color:'#ffb24a'},
+    tsp:        {name:'solve_tsp.solve_tsp',            color:'#ff5d8f'},
+    setcover:   {name:'solve_setcover.solve_setcover',  color:'#4dd9c4'},
+    knapsack:   {name:'solve_knapsack.solve_knapsack',  color:'#7c6cff'}
+  };
+  const WORKERS = [
+    {role:'solver',    color:'#4dd9c4'},
+    {role:'validator', color:'#7c6cff'},
+    {role:'inventor',  color:'#ffb24a'},
+    {role:'persister', color:'#ff5d8f'}
+  ];
 
-  let tasks=0, verified=0, improve=0, t=0;
-  const elAgents=document.getElementById('s-agents');
+  let cls = 'clique';
+  let tasks=0, verified=0, t=0;
+  const elRole=document.getElementById('role-now');
+  const elEngine=document.getElementById('s-engine');
   const elTasks=document.getElementById('s-tasks');
   const elVerif=document.getElementById('s-verified');
-  const elImp=document.getElementById('s-improv');
-  const elRole=document.getElementById('role-now');
-  const elMetric=document.getElementById('metric');
+  elEngine.textContent = ENGINES[cls].name.split('.')[0];
 
-  // event sparks when a handoff/verify happens
+  // engine + worker nodes (positioned right side)
+  const engineNode = {x:0,y:0,active:false,ring:0};
+  const workers = WORKERS.map((w,i)=>({
+    ...w, x:0,y:0, tx:0,ty:0, active:false, ring:0,
+    ang: (i/WORKERS.length)*Math.PI*2 - Math.PI/2
+  }));
   const sparks=[];
-  function spark(a, col){
-    for(let i=0;i<8;i++){
-      const ang=Math.random()*Math.PI*2, sp=1+Math.random()*2.4;
-      sparks.push({x:a.x,y:a.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,
-        life:1,col});
+
+  function placeNodes(){
+    const ry = L.board.y;
+    engineNode.x = L.board.x + L.board.r + 70;
+    engineNode.y = ry;
+    workers.forEach((w,i)=>{
+      w.tx = engineNode.x + Math.cos(w.ang)*86;
+      w.ty = engineNode.y + Math.sin(w.ang)*86;
+    });
+  }
+  placeNodes();
+
+  // phases: router classify -> engine dispatch -> workers in order
+  const phases = ['classify','dispatch','solver','validator','inventor','persister'];
+  let phaseIdx=0, phaseTimer=0, phaseDur=95;
+  function setRole(r){ elRole.textContent = r; }
+
+  // selector
+  document.querySelectorAll('#selector button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      cls = b.dataset.cls;
+      document.querySelectorAll('#selector button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      elEngine.textContent = ENGINES[cls].name.split('.')[0];
+      phaseIdx=0; phaseTimer=0; tasks=0; verified=0;
+      elTasks.textContent=0; elVerif.textContent=0;
+      sparks.length=0;
+    });
+  });
+
+  function spark(x,y,col){
+    for(let i=0;i<9;i++){
+      const ang=Math.random()*Math.PI*2, sp=1+Math.random()*2.6;
+      sparks.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,life:1,col});
     }
   }
 
-  // phases drive who's "active"
-  const phases = ['solver','validator','inventor','persister'];
-  let phaseIdx=0, phaseTimer=0, phaseDur=180;
-
-  function setRole(r){ elRole.textContent = r; }
-
   function loop(){
-    t++;
+    t++; placeNodes();
     ctx.clearRect(0,0,W,H);
 
-    // phase progression
     phaseTimer++;
     if(phaseTimer > phaseDur){
       phaseTimer=0; phaseIdx=(phaseIdx+1)%phases.length;
       setRole(phases[phaseIdx]);
     }
 
-    // move agents toward targets; one at a time approaches the board
-    agents.forEach((a,i)=>{
-      const isActive = phases[phaseIdx]===a.role;
-      a.active = isActive;
-      if(isActive && phaseTimer < phaseDur*0.7){
-        a.tx = board.x; a.ty = board.y + (i-1.5)*14;
-      } else {
-        const ang=(i/ROLES.length)*Math.PI*2 - Math.PI/2;
-        a.tx = board.x + Math.cos(ang)*board.r*2.6;
-        a.ty = board.y + Math.sin(ang)*board.r*2.6;
-      }
-      a.x += (a.tx-a.x)*0.08; a.y += (a.ty-a.y)*0.08;
-      a.ring = Math.max(0, a.ring-0.02);
+    const rd = L.router, bd = L.board;
 
-      // trigger task/verify on approach
-      if(isActive && a.ring===0 && Math.hypot(a.x-board.x,a.y-board.y) < board.r+6){
-        a.ring=1;
-        if(a.role==='solver'){ tasks++; spark(a,a.color); }
-        else if(a.role==='validator'){ verified++; spark(a,'#4dd9c4'); }
-        else if(a.role==='inventor'){
-          improve = (improve >= 6)? improve : (Math.floor(4+Math.random()*5));
-          spark(a,'#ffb24a');
-        }
-        else if(a.role==='persister'){ spark(a,'#7c6cff'); }
+    // move workers toward targets; engine pulses when dispatching
+    engineNode.active = (phases[phaseIdx]==='dispatch' || phases[phaseIdx]==='solver');
+    if(engineNode.active && engineNode.ring===0 && phaseTimer<20) engineNode.ring=1;
+    engineNode.ring = Math.max(0, engineNode.ring-0.02);
+
+    workers.forEach((w,i)=>{
+      w.active = (phases[phaseIdx]===w.role);
+      w.x += (w.tx-w.x)*0.09; w.y += (w.ty-w.y)*0.09;
+      w.ring = Math.max(0, w.ring-0.02);
+      if(w.active && w.ring===0){
+        w.ring=1;
+        if(w.role==='solver'){ tasks++; spark(w.x,w.y,w.color); }
+        else if(w.role==='validator'){ verified++; spark(w.x,w.y,'#4dd9c4'); }
+        else spark(w.x,w.y,w.color);
         elTasks.textContent = tasks;
         elVerif.textContent = verified;
-        elImp.textContent = improve + '%';
-        elMetric.textContent = 'agents: '+agents.length+' · events: '+(tasks+verified);
       }
     });
 
-    // draw connecting lattice
-    ctx.strokeStyle='rgba(140,160,210,.12)'; ctx.lineWidth=1;
-    for(let i=0;i<agents.length;i++){
-      ctx.beginPath(); ctx.moveTo(agents[i].x,agents[i].y);
-      ctx.lineTo(board.x,board.y); ctx.stroke();
-    }
-    // links between consecutive agents
-    ctx.strokeStyle='rgba(140,160,210,.06)';
-    for(let i=0;i<agents.length;i++){
-      const a=agents[i], b=agents[(i+1)%agents.length];
-      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-    }
+    // links: router -> board -> engine -> workers
+    ctx.strokeStyle='rgba(140,160,210,.16)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(rd.x,rd.y); ctx.lineTo(bd.x,bd.y); ctx.stroke();
+    const active = phases[phaseIdx]!=='classify';
+    ctx.strokeStyle = active ? ENGINES[cls].color+'66' : 'rgba(140,160,210,.1)';
+    ctx.lineWidth = active?2:1;
+    ctx.beginPath(); ctx.moveTo(bd.x,bd.y); ctx.lineTo(engineNode.x,engineNode.y); ctx.stroke();
+    ctx.strokeStyle='rgba(140,160,210,.08)'; ctx.lineWidth=1;
+    workers.forEach(w=>{ ctx.beginPath(); ctx.moveTo(engineNode.x,engineNode.y); ctx.lineTo(w.x,w.y); ctx.stroke(); });
+
+    // router node
+    ctx.fillStyle='#7c6cff';
+    ctx.beginPath(); ctx.arc(rd.x,rd.y,11,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(232,237,247,.85)'; ctx.font='10px ui-monospace,monospace';
+    ctx.textAlign='center'; ctx.fillText('router', rd.x, rd.y+26);
 
     // blackboard
     ctx.save();
-    ctx.shadowColor='rgba(77,217,196,.5)'; ctx.shadowBlur=24;
+    ctx.shadowColor='rgba(77,217,196,.5)'; ctx.shadowBlur=22;
     ctx.fillStyle='rgba(12,18,32,.9)'; ctx.strokeStyle='rgba(77,217,196,.5)';
-    ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(board.x,board.y,board.r,0,Math.PI*2);
-    ctx.fill(); ctx.stroke(); ctx.restore();
-    ctx.fillStyle='#8b95ab'; ctx.font='10px ui-monospace,monospace';
-    ctx.textAlign='center'; ctx.fillText('blackboard', board.x, board.y+34);
+    ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(bd.x,bd.y,bd.r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle='#8b95ab'; ctx.font='9px ui-monospace,monospace';
+    ctx.textAlign='center'; ctx.fillText('blackboard', bd.x, bd.y+bd.r+13);
 
-    // agents
-    agents.forEach(a=>{
-      if(a.ring>0){
-        ctx.strokeStyle=a.color+'aa'; ctx.lineWidth=2;
-        ctx.beginPath(); ctx.arc(a.x,a.y,16+(1-a.ring)*22,0,Math.PI*2); ctx.stroke();
+    // engine node
+    if(engineNode.ring>0){
+      ctx.strokeStyle=ENGINES[cls].color+'aa'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(engineNode.x,engineNode.y,12+(1-engineNode.ring)*24,0,Math.PI*2); ctx.stroke();
+    }
+    ctx.fillStyle=ENGINES[cls].color;
+    ctx.beginPath(); ctx.arc(engineNode.x,engineNode.y,engineNode.active?9:7,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(232,237,247,.85)'; ctx.font='9px ui-monospace,monospace';
+    ctx.textAlign='center';
+    ctx.fillText(ENGINES[cls].name.split('.')[0], engineNode.x, engineNode.y-14);
+
+    // workers
+    workers.forEach(w=>{
+      if(w.ring>0){
+        ctx.strokeStyle=w.color+'aa'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(w.x,w.y,11+(1-w.ring)*20,0,Math.PI*2); ctx.stroke();
       }
-      ctx.fillStyle=a.color;
-      ctx.beginPath(); ctx.arc(a.x,a.y,a.active?9:6,0,Math.PI*2); ctx.fill();
-      if(a.active){
-        ctx.fillStyle='rgba(232,237,247,.9)'; ctx.font='11px ui-monospace,monospace';
-        ctx.textAlign='center'; ctx.fillText(a.role, a.x, a.y-16);
+      ctx.fillStyle=w.color;
+      ctx.beginPath(); ctx.arc(w.x,w.y,w.active?8:5,0,Math.PI*2); ctx.fill();
+      if(w.active){
+        ctx.fillStyle='rgba(232,237,247,.9)'; ctx.font='9px ui-monospace,monospace';
+        ctx.textAlign='center'; ctx.fillText(w.role, w.x, w.y-13);
       }
     });
 

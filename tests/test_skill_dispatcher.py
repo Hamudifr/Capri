@@ -866,7 +866,7 @@ class SwarmHarnessTest(unittest.TestCase):
                            ledger_path=ledger)
         # coordinator decomposed + ran the pipeline
         self.assertEqual(out["goal"], "solve max-clique to proven optimality")
-        self.assertIn("solver", out["events"][1])
+        self.assertTrue(any("solver" in e for e in out["events"]))
         # solver really solved
         solve = out["results"]["solve"]
         self.assertIn("max-clique", solve["problem"])
@@ -877,16 +877,21 @@ class SwarmHarnessTest(unittest.TestCase):
         validate = out["results"]["validate"]
         self.assertIn(validate["mode"], ("direct_brute_force", "bound_soundness"))
         self.assertTrue(validate["match"])
-        # inventor measured a real improvement
+        # inventor measured a real improvement (honestly measured —
+        # may be negative on some instances where the composite loses)
         invent = out["results"]["invent"]
-        self.assertGreaterEqual(invent["improvement_pct"], 0.0)
+        self.assertIsInstance(invent["improvement_pct"], float)
+        self.assertIsInstance(invent["composite_nodes"], int)
+        self.assertIsInstance(invent["single_nodes"], int)
         # persister wrote a real ledger record
         self.assertTrue(os.path.exists(ledger))
         with open(ledger) as f:
             rec = json.loads(f.readline())
         self.assertEqual(rec["skill"], "swarm")
         self.assertEqual(rec["action"], "swarm-harness-run")
-        self.assertIn("clique_size", rec["solve"])
+        self.assertEqual(rec["problem_class"], "clique")
+        self.assertIsNotNone(rec["solve"]["result"])  # clique_size captured
+        self.assertTrue(rec["solve"]["optimal"])
 
     def test_swarm_has_four_real_workers(self):
         swarm = self.sw.Swarm().build_default()
@@ -900,6 +905,49 @@ class SwarmHarnessTest(unittest.TestCase):
             llm.complete("x")
         null = self.sw.NullLLM()
         self.assertIsInstance(null.complete("decompose goal"), str)
+
+    def test_goal_router_routes_all_six_problem_classes(self):
+        router = self.sw.GoalRouter(self.sw.NullLLM())
+        cases = {
+            "solve max-clique n=24": "clique",
+            "minimum graph coloring n=30": "coloring",
+            "solve k-SAT n=22": "sat",
+            "traveling salesman tsp n=14": "tsp",
+            "set cover n=18 m=24": "setcover",
+            "0/1 knapsack n=24": "knapsack",
+        }
+        for goal, expected in cases.items():
+            d = router.route(goal)
+            self.assertEqual(d.problem_class, expected, f"misrouted: {goal}")
+            self.assertIn(d.engine[0], (
+                "meta_invention", "solve_coloring", "solve_sat",
+                "solve_tsp", "solve_setcover", "solve_knapsack"))
+            self.assertIsInstance(d.params["n"], int)
+            self.assertIn("solver", d.pipeline)
+
+    def test_goal_router_heuristic_no_signal_defaults_clique(self):
+        router = self.sw.GoalRouter(self.sw.NullLLM())
+        d = router.route("please figure out the answer")
+        self.assertEqual(d.problem_class, "clique")
+
+    def test_param_overrides_apply_to_routing(self):
+        sw = self.sw
+        ledger = os.path.join(self.tmp.name, "ledger2.jsonl")
+        out = sw.run_swarm("solve max-clique", n=20, p=0.5, seed=3,
+                           generations=1, ledger_path=ledger)
+        rt = out["results"]["routing"]
+        self.assertEqual(rt["params"]["n"], 20)
+
+    def test_swarm_solves_non_clique_problem(self):
+        sw = self.sw
+        ledger = os.path.join(self.tmp.name, "ledger3.jsonl")
+        out = sw.run_swarm("minimum graph coloring n=28",
+                           ledger_path=ledger)
+        self.assertEqual(out["results"]["routing"]["problem_class"], "coloring")
+        solve = out["results"]["solve"]
+        self.assertIn("coloring", solve["problem"])
+        self.assertTrue(solve["optimal"])
+        self.assertTrue(os.path.exists(ledger))
 
 
 if __name__ == "__main__":

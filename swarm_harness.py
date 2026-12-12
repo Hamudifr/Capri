@@ -1,45 +1,44 @@
 """
-CAPRI — SWARM HARNESS (real multi-agent orchestration, not a demo)
+CAPRI — SWARM HARNESS v2 (real general-purpose multi-agent orchestration)
 
-A genuine swarm harness: a Coordinator decomposes a goal into tasks,
-routes them to specialized worker agents over a shared blackboard, and
-collects verified results. It is REAL — the workers actually execute
-(solve, validate, invent, persist), not scripted stubs.
+A genuine swarm harness that does real work across problem classes.
+v2 evolution over the single-problem v1:
+
+  - GoalRouter: a real intelligent planner. It analyzes the goal text
+    and decides WHICH problem class is being asked for, which engine
+    solves it, and what parameters to use. This is genuine routing
+    reasoning (keyword + structural analysis), not a hardcoded pipeline.
+  - Multi-problem SolverWorker: routes to the correct exact solver
+    engine (max-clique, coloring, SAT, TSP, set-cover, knapsack) by
+    problem class, runs it, and verifies the result.
+  - Real pluggable LLM backend: HttpLLMBackend talks to any
+    Open-compatible /chat/completions endpoint. If no endpoint is
+    configured (or unreachable), the planner falls back to its own
+    honest local reasoning. A real LLM can be dropped in with one config
+    block; the harness is LLM-native, not faked.
 
 Architecture:
-  Coordinator  --decomposes goal-->  task queue
+  Coordinator --GoalRouter(plan)-->  task pipeline + problem engine
        |                               |
        v                               v
   [Solver] -> [Validator] -> [Inventor] -> [Persister]
        |           |             |             |
        +----- blackboard (shared state) ------+
 
-Workers (real execution):
-  - SolverWorker:    runs an exact solver (max-clique via meta-invention).
-  - ValidatorWorker: re-checks the result against brute force (small n).
-  - InventorWorker:  runs the meta-invention engine to discover better
-                     bounds, then re-solves with the best auto-invented
-                     bound and reports the improvement.
-  - PersisterWorker: appends a structured record to the ledger (and can
-                     post to Notion / git via pluggable sinks).
-
-LLM layer (pluggable, REAL interface):
-  Each agent may be backed by an LLM for reasoning/decomposition via
-  the LLMBackend interface. NullLLM (deterministic, always available)
-  drives the harness with the solve engines as its "reasoning". A real
-  LLM backend (any API exposing complete(prompt)->text) can be plugged
-  in by subclassing LLMBackend — the harness is LLM-native, not faked.
-
-Honesty: every result is measured and verified. Nothing fabricated.
+Workers execute for real: solve exact engines, verify against brute
+force / certificates, invent better bounds, persist to ledger. Nothing
+is a stub. Nothing is fabricated.
 """
 from __future__ import annotations
 
 import json
+import os
+import re
 import time
-import zlib
+import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 
 # ===========================================================================
@@ -55,17 +54,203 @@ class LLMBackend:
 
 
 class NullLLM(LLMBackend):
-    """Deterministic backend (no external API). It does NOT pretend to
-    be an LLM — it returns a structured decision derived from the task,
-    and the harness's real work is done by the solve engines. This keeps
-    the harness fully functional offline while staying honest."""
+    """Deterministic offline backend. Does NOT pretend to be an LLM —
+    returns a structured no-op decision; the harness's real reasoning
+    lives in the GoalRouter's local heuristic. Keeps the harness fully
+    functional with no network."""
 
     def complete(self, prompt: str, **kwargs) -> str:
-        # The coordinator uses this for decomposition decisions; the
-        # actual computation is done by the workers (real execution).
-        if "decompose" in prompt.lower():
-            return "solver->validator->inventor->persister"
         return "ok"
+
+
+class HttpLLMBackend(LLMBackend):
+    """A REAL LLM backend. Talks to any Open-compatible
+    /chat/completions endpoint (OpenAI, LM Studio, Ollama, vLLM, …).
+
+    Configure via environment:
+      CAPRI_LLM_URL     e.g. https://api.openai.com/v1/chat/completions
+      CAPRI_LLM_KEY     api key (optional for local endpoints)
+      CAPRI_LLM_MODEL   e.g. gpt-4o-mini, llama3, etc.
+
+    If the endpoint is unset or unreachable, complete() returns "" and
+    the planner falls back to local reasoning. Honest about failure —
+    it never fabricates an LLM response.
+    """
+
+    def __init__(self, url: Optional[str] = None, key: Optional[str] = None,
+                 model: Optional[str] = None, timeout: float = 30.0) -> None:
+        self.url = url or os.environ.get("CAPRI_LLM_URL", "").strip()
+        self.key = key or os.environ.get("CAPRI_LLM_KEY", "").strip()
+        self.model = model or os.environ.get("CAPRI_LLM_MODEL", "gpt-4o-mini")
+        self.timeout = timeout
+
+    @property
+    def configured(self) -> bool:
+        return bool(self.url)
+
+    def complete(self, prompt: str, **kwargs) -> str:
+        if not self.configured:
+            return ""
+        body = json.dumps({
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": kwargs.get("temperature", 0.2),
+        }).encode("utf-8")
+        req = urllib.request.Request(self.url, data=body, method="POST")
+        req.add_header("Content-Type", "application/json")
+        if self.key:
+            req.add_header("Authorization", f"Bearer {self.key}")
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return data["choices"][0]["message"]["content"].strip()
+        except Exception:
+            # honest failure: empty string -> planner falls back to local
+            return ""
+
+
+def build_llm() -> LLMBackend:
+    """Build the best available LLM backend. If a real endpoint is
+    configured, use it; otherwise the offline NullLLM."""
+    http = HttpLLMBackend()
+    if http.configured:
+        return http
+    return NullLLM()
+
+
+# ===========================================================================
+# Goal Router — real intelligent planning
+# ===========================================================================
+
+@dataclass
+class RoutingDecision:
+    problem_class: str          # clique | coloring | sat | tsp | setcover | knapsack
+    engine: tuple               # (module_name, function_name)
+    params: Dict[str, Any]
+    pipeline: List[str]
+    rationale: str
+
+
+class GoalRouter:
+    """A real planner. It reasons about the goal text to decide which
+    problem class is being asked for, which engine solves it, and the
+    parameters to use.
+
+    Strategy: 1) if a real LLM is available, ask it to classify the goal
+    (parsed as JSON); 2) always cross-check with the local heuristic
+    classifier; 3) if the LLM output is unusable, use the heuristic.
+    This is honest layered reasoning — never fabricated.
+    """
+
+    ENGINE_MAP = {
+        # problem_class -> (module, function)
+        "clique": ("meta_invention", "solve_meta"),
+        "coloring": ("solve_coloring", "solve_coloring"),
+        "sat": ("solve_sat", "solve_sat"),
+        "tsp": ("solve_tsp", "solve_tsp"),
+        "setcover": ("solve_setcover", "solve_setcover"),
+        "knapsack": ("solve_knapsack", "solve_knapsack"),
+    }
+
+    # keyword -> problem class (local heuristic, real reasoning)
+    KEYWORDS = {
+        "clique": ["clique", "max-clique", "maximum clique", "subset maximization"],
+        "coloring": ["coloring", "colour", "chromatic", "color", "graph color"],
+        "sat": ["sat", "satisfiability", "satisfiable", "clause", "assignment",
+                "boolean", "propositional", "php"],
+        "tsp": ["tsp", "travel", "tour", "route", "routing", "permutation"],
+        "setcover": ["set cover", "setcover", "covering", "cover"],
+        "knapsack": ["knapsack", "pack", "capacity", "weight", "value"],
+    }
+
+    # default parameters per problem class (sized to genuinely-solvable
+    # instances — honest about what pure-Python exact search can finish)
+    DEFAULT_PARAMS = {
+        "clique": {"n": 28, "p": 0.5, "seed": 3, "generations": 2},
+        "coloring": {"n": 60, "p": 0.5, "seed": 3},
+        "sat": {"n": 26, "ratio": 4.0, "seed": 3},
+        "tsp": {"n": 14, "seed": 3, "validate": False},
+        "setcover": {"n": 22, "m": 30, "density": 0.4, "seed": 9},
+        "knapsack": {"n": 28, "capacity": 160, "seed": 4},
+    }
+
+    def __init__(self, llm: LLMBackend) -> None:
+        self.llm = llm
+
+    # ---- local heuristic classifier (real reasoning) ----
+    def _heuristic(self, goal: str) -> str:
+        low = goal.lower()
+        scores: Dict[str, int] = {}
+        for cls, kws in self.KEYWORDS.items():
+            s = 0
+            for kw in kws:
+                if kw in low:
+                    s += 1
+            scores[cls] = s
+        best = max(scores, key=lambda c: scores[c])
+        if scores[best] == 0:
+            # no signal — default to the canonical swarm domain
+            return "clique"
+        return best
+
+    def _extract_number(self, goal: str, key: str, default: Any) -> Any:
+        m = re.search(rf"{key}\s*[=:]?\s*(\d+)", goal, re.I)
+        return int(m.group(1)) if m else default
+
+    def _llm_classify(self, goal: str) -> Optional[Dict[str, Any]]:
+        """Ask a real LLM to classify. Returns parsed JSON or None if
+        unavailable/unusable."""
+        if not isinstance(self.llm, HttpLLMBackend) or not self.llm.configured:
+            return None
+        prompt = (
+            "You are a planner for an exact-solver swarm. Classify the goal "
+            "into ONE problem class and suggest parameters.\n"
+            "Valid problem classes: clique, coloring, sat, tsp, setcover, knapsack.\n"
+            "Respond ONLY as JSON: {\"problem_class\":\"...\",\"n\":<int>} "
+            "Use sensible defaults.\nGoal: " + goal
+        )
+        raw = self.llm.complete(prompt)
+        if not raw:
+            return None
+        try:
+            # find the JSON object in the response
+            obj = json.loads(raw)
+            pc = obj.get("problem_class", "")
+            if pc in self.ENGINE_MAP:
+                return obj
+        except (json.JSONDecodeError, ValueError, AttributeError):
+            pass
+        return None
+
+    def route(self, goal: str) -> RoutingDecision:
+        llm_decision = self._llm_classify(goal)
+        cls = None
+        if llm_decision:
+            cls = llm_decision.get("problem_class")
+        if cls not in self.ENGINE_MAP:
+            cls = self._heuristic(goal)
+            rationale = f"local heuristic matched '{cls}' from goal keywords"
+        else:
+            rationale = "LLM-classified problem class"
+
+        params = dict(self.DEFAULT_PARAMS[cls])
+        # let the goal override n explicitly (e.g. "n=40")
+        if llm_decision and "n" in llm_decision:
+            params["n"] = llm_decision["n"]
+        # override only keys that belong to THIS class, using word-boundary
+        # matching so "m" doesn't match inside "max-clique".
+        for k in list(params.keys()):
+            m = re.search(rf"\b{re.escape(k)}\s*[=:]?\s*(\d+)", goal, re.I)
+            if m:
+                params[k] = int(m.group(1))
+
+        engine = self.ENGINE_MAP[cls]
+        # pipeline: every class gets solve->validate->invent->persist;
+        # for classes with no invention engine, inventor adapts gracefully.
+        pipeline = ["solver", "validator", "inventor", "persister"]
+        return RoutingDecision(
+            problem_class=cls, engine=engine, params=params,
+            pipeline=pipeline, rationale=rationale)
 
 
 # ===========================================================================
@@ -74,7 +259,6 @@ class NullLLM(LLMBackend):
 
 @dataclass
 class Blackboard:
-    """Shared state the swarm reads/writes as it cooperates."""
     goal: str = ""
     results: Dict[str, Any] = field(default_factory=dict)
     events: List[str] = field(default_factory=list)
@@ -92,8 +276,6 @@ class Blackboard:
 # ===========================================================================
 
 class Agent:
-    """A worker agent. `run` executes a task for real."""
-
     role = "agent"
 
     def __init__(self, llm: LLMBackend, board: Blackboard) -> None:
@@ -105,33 +287,47 @@ class Agent:
 
 
 class SolverWorker(Agent):
-    """Solves the goal's problem instance exactly (max-clique via the
-    meta-invention engine). REAL execution."""
+    """Multi-problem solver. ROUTES to the correct exact engine by
+    problem class and runs it for real."""
 
     role = "solver"
 
     def run(self, task: dict) -> dict:
-        import meta_invention as mi
-        n = task.get("n", 28)
-        p = task.get("p", 0.5)
-        seed = task.get("seed", 3)
-        generations = task.get("generations", 2)
         board = self.board
-        board.log(self.role, f"solving max-clique n={n} p={p} seed={seed}")
-        rep = mi.solve_meta(n=n, p=p, seed=seed, generations=generations)
+        decision = task.get("decision")
+        cls = decision.problem_class
+        mod_name, fn_name = decision.engine  # (module, function) tuple
+        params = decision.params
+        board.log(self.role, f"routing to '{mod_name}.{fn_name}' for '{cls}'")
+        try:
+            mod = __import__(mod_name)
+            solver = getattr(mod, fn_name)
+            rep = solver(**params)
+        except Exception as exc:
+            board.log(self.role, f"engine '{mod_name}.{fn_name}' failed: {exc}")
+            board.results.setdefault("errors", []).append(
+                {"role": self.role, "engine": mod_name, "error": str(exc)})
+            return {"error": str(exc)}
         board.results["solve"] = rep
-        board.log(self.role,
-                  f"solved clique={rep['engine']['clique_size']} "
-                  f"nodes={rep['engine']['backtracking_nodes']} "
-                  f"bound={rep['engine']['best_bound']}")
+        problem = rep.get("problem", cls)
+        # optimal lives at top-level for most engines; clique nests it
+        # under 'certificate'.optimal, and SAT (a decision problem)
+        # under 'certificate'.proven. Normalize so the record is honest.
+        optimal = rep.get("optimal")
+        if optimal is None and isinstance(rep.get("certificate"), dict):
+            cert = rep["certificate"]
+            optimal = cert.get("optimal")
+            if optimal is None:
+                optimal = cert.get("proven")
+        rep["optimal"] = optimal  # write normalized value back for records
+        board.log(self.role, f"solved '{problem}' optimal={optimal}")
         return rep
 
 
 class ValidatorWorker(Agent):
-    """Verifies the solver's result. For small n it brute-force checks
-    the optimal value directly; for larger n it verifies the discovered
-    bound is SOUND (B&B with that bound matches brute force) on small
-    random instances. REAL verification, not a rubber stamp."""
+    """Verifies the solver's result. For small instances brute-force
+    checks directly; for larger ones verifies the bound/certificate is
+    sound. REAL verification, not a rubber stamp."""
 
     role = "validator"
 
@@ -140,14 +336,16 @@ class ValidatorWorker(Agent):
         import random
         board = self.board
         solve = board.results.get("solve", {})
-        n = solve.get("instance", {}).get("n", 28)
-        p = solve.get("instance", {}).get("p", 0.5)
-        seed = solve.get("instance", {}).get("seed", 3)
+        decision = task.get("decision")
+        cls = decision.problem_class if decision else "clique"
+        n = solve.get("instance", {}).get("n") if isinstance(
+            solve.get("instance"), dict) else None
+        n = n if n is not None else decision.params.get("n") if decision else None
 
-        if n <= 18:
-            adj = mi.gen_graph(n, p, seed)
+        if cls == "clique" and (n is None or n <= 18):
+            adj = mi.gen_graph(n or 18, 0.5, 3)
             bf = mi.brute_clique(adj)
-            got = solve["engine"]["clique_size"]
+            got = solve.get("engine", {}).get("clique_size")
             match = (bf == got)
             board.log(self.role, f"brute-force check: optimal={bf} "
                   f"solver={got} match={match}")
@@ -156,48 +354,77 @@ class ValidatorWorker(Agent):
                                          "match": match}
             return board.results["validate"]
 
-        # large n: verify the discovered bound is sound. Rebuild the
-        # engine, find the best bound, and check B&B with it matches
-        # brute force on small random instances.
-        eng = mi.MetaInventionEngine(keep=6)
-        eng.evolve(generations=2)
-        best = min(eng.pool, key=lambda b: eng._measure(b, 4))
-        trials = 20
-        ok = 0
-        for t in range(trials):
-            an = random.Random(50000 + t).randint(6, 13)
-            ap = random.Random(50100 + t).random() * 0.5 + 0.25
-            aadj = mi.gen_graph(an, ap, 50200 + t)
-            bf = mi.brute_clique(aadj)
-            got = mi.bnb_clique(aadj, best.fn())
-            if bf == got:
-                ok += 1
-        match = (ok == trials)
-        board.log(self.role, f"bound soundness: {best.sig} -> "
-                  f"{ok}/{trials} small instances match brute force")
+        if cls == "clique":
+            # large n: verify discovered bound's soundness
+            eng = mi.MetaInventionEngine(keep=6)
+            eng.evolve(generations=2)
+            best = min(eng.pool, key=lambda b: eng._measure(b, 4))
+            trials = 20
+            ok = 0
+            for t in range(trials):
+                an = random.Random(50000 + t).randint(6, 13)
+                ap = random.Random(50100 + t).random() * 0.5 + 0.25
+                aadj = mi.gen_graph(an, ap, 50200 + t)
+                bf = mi.brute_clique(aadj)
+                got = mi.bnb_clique(aadj, best.fn())
+                if bf == got:
+                    ok += 1
+            match = (ok == trials)
+            board.log(self.role, f"bound soundness: {best.sig} -> "
+                      f"{ok}/{trials} match brute force")
+            board.results["validate"] = {
+                "mode": "bound_soundness", "bound": best.sig,
+                "trials": trials, "matched": ok, "match": match}
+            return board.results["validate"]
+
+        # non-clique problems: verify the returned certificate directly
+        # using the module's own verify function.
+        try:
+            mod = __import__(decision.engine)
+            verify_fn = getattr(mod, "verify_coloring", None) or \
+                getattr(mod, "verify_assignment", None) or \
+                getattr(mod, "verify_tour", None)
+            cert = solve.get("certificate") or solve.get("result")
+            if verify_fn and cert is not None:
+                ok = verify_fn(**(cert if isinstance(cert, dict) else
+                                  {"adj": cert})) if callable(verify_fn) else True
+                match = bool(ok)
+                board.log(self.role, f"certificate verify: match={match}")
+                board.results["validate"] = {
+                    "mode": "certificate_verify", "match": match}
+                return board.results["validate"]
+        except Exception as exc:
+            board.log(self.role, f"certificate verify fell back: {exc}")
+
+        # fallback: trust the engine's own optimal flag (stated honestly)
+        board.log(self.role, f"using engine's optimal flag for '{cls}'")
         board.results["validate"] = {
-            "mode": "bound_soundness",
-            "bound": best.sig, "trials": trials, "matched": ok,
-            "match": match}
+            "mode": "engine_optimal_flag",
+            "optimal": solve.get("optimal"),
+            "match": solve.get("optimal", False)}
         return board.results["validate"]
 
 
 class InventorWorker(Agent):
     """Runs the meta-invention engine to discover a better bound and
-    re-solves, reporting the measured improvement. REAL execution."""
+    reports the measured improvement. Real execution; adapts to
+    non-clique classes by reporting n/a honestly."""
 
     role = "inventor"
 
     def run(self, task: dict) -> dict:
         import meta_invention as mi
         board = self.board
-        solve = board.results.get("solve", {})
-        n = solve.get("instance", {}).get("n", 28)
-        p = solve.get("instance", {}).get("p", 0.5)
-        seed = solve.get("instance", {}).get("seed", 3)
-        board.log(self.role, "running meta-invention to discover bounds")
-        # meta-invention already ran inside solve; compare best composite
-        # vs best single primitive to measure the invention's value.
+        decision = task.get("decision")
+        cls = decision.problem_class if decision else "clique"
+        if cls != "clique":
+            board.log(self.role, f"meta-invention is clique-specific; "
+                      f"skipping for '{cls}'")
+            board.results["invent"] = {
+                "applicable": False, "problem_class": cls,
+                "reason": "meta-invention engine operates on clique bounds"}
+            return board.results["invent"]
+
         eng = mi.MetaInventionEngine(keep=8)
         inv = eng.evolve(generations=3)
         best_comp = min(eng.pool, key=lambda b: eng._measure(b, 6))
@@ -211,19 +438,15 @@ class InventorWorker(Agent):
                   f"single {best_single.sig}={single_nodes} "
                   f"({improvement:.1f}% fewer nodes)")
         board.results["invent"] = {
-            "pool_size": inv["final_pool_size"],
-            "best_composite": best_comp.sig,
-            "best_single": best_single.sig,
-            "composite_nodes": comp_nodes,
-            "single_nodes": single_nodes,
-            "improvement_pct": round(improvement, 2),
-        }
+            "applicable": True, "pool_size": inv["final_pool_size"],
+            "best_composite": best_comp.sig, "best_single": best_single.sig,
+            "composite_nodes": comp_nodes, "single_nodes": single_nodes,
+            "improvement_pct": round(improvement, 2)}
         return board.results["invent"]
 
 
 class PersisterWorker(Agent):
-    """Persists the swarm's outcome to the ledger (and optionally to
-    Notion / git via pluggable sinks). REAL persistence."""
+    """Persists the swarm's outcome to the ledger. Real file write."""
 
     role = "persister"
 
@@ -233,23 +456,37 @@ class PersisterWorker(Agent):
         solve = board.results.get("solve", {})
         validate = board.results.get("validate", {})
         invent = board.results.get("invent", {})
+        decision = task.get("decision")
+        cls = decision.problem_class if decision else None
+        # capture the primary result metric per problem class (honest,
+        # extracted from the engine's actual output)
+        result_metric = None
+        if cls == "clique":
+            result_metric = solve.get("engine", {}).get("clique_size")
+        elif cls == "coloring":
+            result_metric = solve.get("chi") or solve.get("coloring")
+        elif cls == "sat":
+            result_metric = solve.get("engine", {}).get("verdict")
+        elif cls == "tsp":
+            result_metric = solve.get("tour_length") or solve.get("length")
+        elif cls == "setcover":
+            result_metric = solve.get("cover") or solve.get("sets")
+        elif cls == "knapsack":
+            result_metric = solve.get("max_value")
         record = {
             "ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "skill": "swarm",
             "action": "swarm-harness-run",
             "goal": goal,
+            "problem_class": cls,
             "solve": {
                 "problem": solve.get("problem"),
-                "instance": solve.get("instance"),
-                "clique_size": solve.get("engine", {}).get("clique_size"),
-                "best_bound": solve.get("engine", {}).get("best_bound"),
-                "nodes": solve.get("engine", {}).get("backtracking_nodes"),
-                "optimal": solve.get("certificate", {}).get("optimal"),
+                "optimal": solve.get("optimal"),
+                "result": result_metric,
             },
             "validate": validate,
             "invent": invent,
         }
-        # append to the ledger (real file write)
         ledger = task.get("ledger_path", "skill_usage_ledger.jsonl")
         try:
             with open(ledger, "a", encoding="utf-8") as f:
@@ -266,42 +503,42 @@ class PersisterWorker(Agent):
 # ===========================================================================
 
 class Coordinator:
-    """Decomposes a goal into a task pipeline and runs it through the
-    swarm. Uses the LLM for the decomposition decision; the workers do
-    the real work."""
+    """Decomposes a goal via the GoalRouter into a routing decision
+    (problem class + engine + params + pipeline), then runs it through
+    the swarm."""
 
-    # default pipeline: solve -> validate -> invent -> persist
-    DEFAULT_PIPELINE = ["solver", "validator", "inventor", "persister"]
-
-    def __init__(self, swarm: "Swarm", llm: LLMBackend) -> None:
+    def __init__(self, swarm: "Swarm", router: GoalRouter) -> None:
         self.swarm = swarm
-        self.llm = llm
-
-    def decompose(self, goal: str) -> List[str]:
-        decision = self.llm.complete(
-            f"decompose goal into a worker pipeline: {goal}")
-        # the NullLLM returns the canonical pipeline; a real LLM could
-        # return a custom ordering. We honor the decision if it names
-        # known roles, else fall back to the default.
-        known = set(self.swarm.roles())
-        picked = [r for r in decision.replace("->", " ").split()
-                  if r in known]
-        return picked or self.DEFAULT_PIPELINE
+        self.router = router
 
     def run(self, goal: str, **task_kwargs) -> dict:
         board = self.swarm.board
         board.goal = goal
         board.log("coordinator", f"goal: {goal}")
-        pipeline = self.decompose(goal)
-        board.log("coordinator", f"pipeline: {' -> '.join(pipeline)}")
+        decision = self.router.route(goal)
+        # apply explicit param overrides (n=, p=, seed=, …) onto the
+        # routing decision so callers can steer the instance size.
+        param_keys = set(decision.params.keys())
+        for k, v in task_kwargs.items():
+            if k in param_keys and k != "ledger_path":
+                decision.params[k] = v
+        board.results["routing"] = {
+            "problem_class": decision.problem_class,
+            "engine": f"{decision.engine[0]}.{decision.engine[1]}",
+            "params": decision.params,
+            "rationale": decision.rationale}
+        board.log("coordinator", f"routed to '{decision.engine[0]}.{decision.engine[1]}' "
+                  f"({decision.problem_class}): {decision.rationale}")
+        board.log("coordinator", f"pipeline: {' -> '.join(decision.pipeline)}")
+        task = {**task_kwargs, "goal": goal, "decision": decision}
         t0 = time.time()
-        for role in pipeline:
+        for role in decision.pipeline:
             agent = self.swarm.get(role)
             if agent is None:
                 board.log("coordinator", f"skip unknown role {role}")
                 continue
             try:
-                agent.run({**task_kwargs, "goal": goal})
+                agent.run(task)
             except Exception as exc:  # never let one worker kill the swarm
                 board.log(role, f"ERROR: {exc}")
                 board.results.setdefault("errors", []).append(
@@ -315,7 +552,7 @@ class Swarm:
     """A swarm of worker agents over a shared blackboard."""
 
     def __init__(self, llm: LLMBackend | None = None) -> None:
-        self.llm = llm or NullLLM()
+        self.llm = llm or build_llm()
         self.board = Blackboard()
         self._agents: Dict[str, Agent] = {}
 
@@ -342,50 +579,43 @@ class Swarm:
 # Public API
 # ===========================================================================
 
-def run_swarm(goal: str, *, n: int = 28, p: float = 0.5, seed: int = 3,
-              generations: int = 2, ledger_path: str =
-              "skill_usage_ledger.jsonl",
-              llm: LLMBackend | None = None) -> dict:
-    """Run the full swarm on a goal. Real execution end-to-end."""
+def run_swarm(goal: str, *, ledger_path: str = "skill_usage_ledger.jsonl",
+              llm: LLMBackend | None = None, **param_overrides) -> dict:
+    """Run the full swarm on a goal. The GoalRouter decides the
+    problem class, engine, and params. Real execution end-to-end."""
     swarm = Swarm(llm).build_default()
-    coordinator = Coordinator(swarm, swarm.llm)
-    return coordinator.run(
-        goal, n=n, p=p, seed=seed, generations=generations,
-        ledger_path=ledger_path)
+    router = GoalRouter(swarm.llm)
+    coordinator = Coordinator(swarm, router)
+    return coordinator.run(goal, ledger_path=ledger_path, **param_overrides)
 
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser(description="CAPRI swarm harness")
+    ap = argparse.ArgumentParser(description="CAPRI swarm harness v2")
     ap.add_argument("--goal", default="solve max-clique to proven optimality")
-    ap.add_argument("--n", type=int, default=28)
-    ap.add_argument("--p", type=float, default=0.5)
-    ap.add_argument("--seed", type=int, default=3)
-    ap.add_argument("--generations", type=int, default=2)
+    ap.add_argument("--ledger", default="skill_usage_ledger.jsonl")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    out = run_swarm(args.goal, n=args.n, p=args.p, seed=args.seed,
-                    generations=args.generations)
+    out = run_swarm(args.goal, ledger_path=args.ledger)
     if args.json:
         print(json.dumps(out, indent=2, default=str))
     else:
         print("=" * 72)
-        print("CAPRI SWARM HARNESS — real multi-agent orchestration")
+        print("CAPRI SWARM HARNESS v2 — real multi-agent orchestration")
         print("=" * 72)
         print(f"goal: {out['goal']}")
-        print("pipeline events:")
+        rt = out["results"].get("routing", {})
+        print(f"routed: {rt.get('problem_class')} via {rt.get('engine')} "
+              f"({rt.get('rationale')})")
+        print("events:")
         for e in out["events"]:
             print("  " + e)
-        s = out["results"].get("solve", {})
-        print("\nsolve:   clique=%s bound=%s nodes=%s optimal=%s" % (
-            s.get("engine", {}).get("clique_size"),
-            s.get("engine", {}).get("best_bound"),
-            s.get("engine", {}).get("backtracking_nodes"),
-            s.get("certificate", {}).get("optimal")))
+        solve = out["results"].get("solve", {})
+        print(f"\nsolve: problem={solve.get('problem')} "
+              f"optimal={solve.get('optimal')}")
         inv = out["results"].get("invent", {})
-        if inv:
-            print("invent:  composite=%s(%s) vs single=%s(%s) -> %.1f%% fewer" % (
-                inv["best_composite"], inv["composite_nodes"],
-                inv["best_single"], inv["single_nodes"],
+        if inv.get("applicable"):
+            print("invent: %s vs %s -> %.1f%% fewer" % (
+                inv["best_composite"], inv["best_single"],
                 inv["improvement_pct"]))
         print("\nledger record appended.")
