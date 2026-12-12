@@ -3,303 +3,47 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CRAZY 3D</title>
+<title>CRAZY 3D — animations</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
-  #scene { display: block; width: 100vw; height: 100vh; }
-  #title {
-    position: fixed; top: 20px; left: 24px; z-index: 10;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    color: #fff; pointer-events: none; user-select: none;
-    text-shadow: 0 0 18px rgba(120,90,255,.9);
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    min-height:100vh; background: radial-gradient(circle at 30% 20%, #1a0b2e, #05060f 60%);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; color:#e8eaff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:34px; text-align:center;
   }
-  #title .a { font-size: 30px; font-weight: 800; letter-spacing: 6px;
+  h1 { font-size:34px; letter-spacing:6px; font-weight:800;
     background: linear-gradient(90deg,#ff5ec4,#7c4dff,#21e6c1);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent; }
-  #title .b { font-size: 11px; opacity: .6; margin-top: 3px; letter-spacing: 2px; }
-  #fps { position: fixed; bottom: 14px; right: 18px; z-index: 10;
-    font-family: ui-monospace, monospace; font-size: 11px; color: #555;
-    user-select: none; }
-  #hint { position: fixed; bottom: 14px; left: 24px; z-index: 10;
-    font-family: ui-monospace, monospace; font-size: 11px; color: #444;
-    user-select: none; }
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  p.sub { font-size:12px; opacity:.55; letter-spacing:2px; }
+  .cards { display:flex; gap:28px; flex-wrap:wrap; justify-content:center; }
+  a.card {
+    display:block; width:230px; padding:26px 20px; border-radius:16px;
+    background: rgba(255,255,255,0.04); border:1px solid rgba(124,77,255,0.35);
+    text-decoration:none; color:#e8eaff; transition: transform .2s, border-color .2s, box-shadow .2s;
+    backdrop-filter: blur(6px);
+  }
+  a.card:hover { transform: translateY(-6px) scale(1.02);
+    border-color:#7c4dff; box-shadow:0 12px 40px rgba(124,77,255,0.35); }
+  a.card .emoji { font-size:40px; }
+  a.card h2 { font-size:17px; margin:10px 0 6px; letter-spacing:1px; }
+  a.card span { font-size:11px; opacity:.6; }
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas>
-<div id="title"><div class="a">CRAZY&nbsp;3D</div><div class="b">MORPHING GALAXY · PARTICLE VORTEX · ENERGY RINGS</div></div>
-<div id="hint">drag to orbit · scroll to zoom · click to burst</div>
-<div id="fps">-- fps</div>
-
-<script type="module">
-import * as THREE from './vendor/three.module.js';
-
-// ---------------------------------------------------------------------------
-// Renderer / scene / camera
-// ---------------------------------------------------------------------------
-const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setClearColor(0x000000, 1);
-
-const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x000005, 0.012);
-
-const camera = new THREE.PerspectiveCamera(60,
-  window.innerWidth / window.innerHeight, 0.1, 600);
-camera.position.set(0, 8, 26);
-
-// ---------------------------------------------------------------------------
-// Lights — shifting colors
-// ---------------------------------------------------------------------------
-scene.add(new THREE.AmbientLight(0x222244, 1.0));
-const l1 = new THREE.PointLight(0xff3df0, 4, 80); l1.position.set(10, 6, 8);
-const l2 = new THREE.PointLight(0x21e6c1, 4, 80); l2.position.set(-10, -4, -8);
-const l3 = new THREE.PointLight(0x7c4dff, 4, 80); l3.position.set(0, 12, -12);
-scene.add(l1, l2, l3);
-
-// ---------------------------------------------------------------------------
-// 1) THE CORE: a morphing, dissolving crystalline icosahedron
-// ---------------------------------------------------------------------------
-const coreGeo = new THREE.IcosahedronGeometry(3.2, 1);
-const corePos = coreGeo.attributes.position.array.slice();
-const coreBase = coreGeo.attributes.position.array.slice();
-const coreMat = new THREE.MeshStandardMaterial({
-  color: 0xffffff, emissive: 0x7c4dff, emissiveIntensity: 0.6,
-  roughness: 0.2, metalness: 0.4, flatShading: true, wireframe: false,
-});
-const core = new THREE.Mesh(coreGeo, coreMat);
-scene.add(core);
-// wireframe shell
-const coreWire = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(3.6, 1),
-  new THREE.MeshBasicMaterial({ color: 0xff5ec4, wireframe: true,
-    transparent: true, opacity: 0.35 }));
-scene.add(coreWire);
-
-// ---------------------------------------------------------------------------
-// 2) THE GALAXY: a spiral particle vortex (~16000 points)
-// ---------------------------------------------------------------------------
-const GAL = 16000;
-const galGeo = new THREE.BufferGeometry();
-const gPos = new Float32Array(GAL * 3);
-const gCol = new Float32Array(GAL * 3);
-const gSeed = new Float32Array(GAL);
-const palette = [
-  new THREE.Color(0xff5ec4), new THREE.Color(0x7c4dff),
-  new THREE.Color(0x21e6c1), new THREE.Color(0xffae3b),
-  new THREE.Color(0x39a0ff),
-];
-for (let i = 0; i < GAL; i++) {
-  // spiral arms distribution
-  const arm = (i % 4);
-  const t = Math.random();
-  const r = 4 + t * 42;
-  const angle = t * 7.0 + arm * (Math.PI * 2 / 4);
-  const spread = (1 - t) * 1.6 + 0.15;
-  const yScatter = (1 - t) * 3.0;
-  gPos[i*3]     = Math.cos(angle) * r + (Math.random()-0.5) * spread;
-  gPos[i*3 + 1] = (Math.random()-0.5) * yScatter * (1 + t * 0.3);
-  gPos[i*3 + 2] = Math.sin(angle) * r + (Math.random()-0.5) * spread;
-  gSeed[i] = Math.random();
-  const c = palette[(Math.random() * palette.length) | 0];
-  gCol[i*3] = c.r; gCol[i*3+1] = c.g; gCol[i*3+2] = c.b;
-}
-galGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
-galGeo.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
-const galMat = new THREE.PointsMaterial({
-  size: 0.16, vertexColors: true, transparent: true, opacity: 0.92,
-  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
-const galaxy = new THREE.Points(galGeo, galMat);
-scene.add(galaxy);
-
-// ---------------------------------------------------------------------------
-// 3) ENERGY RINGS: three torus rings orbiting at different tilts
-// ---------------------------------------------------------------------------
-function makeRing(radius, tube, color, emissive) {
-  const g = new THREE.TorusGeometry(radius, tube, 16, 120);
-  const m = new THREE.MeshStandardMaterial({
-    color, emissive, emissiveIntensity: 0.9,
-    roughness: 0.3, metalness: 0.6, transparent: true, opacity: 0.85 });
-  return new THREE.Mesh(g, m);
-}
-const r1 = makeRing(6.5, 0.06, 0xff5ec4, 0xff2ea0);
-const r2 = makeRing(8.0, 0.05, 0x21e6c1, 0x10c090);
-const r3 = makeRing(9.6, 0.045, 0x7c4dff, 0x5030ff);
-scene.add(r1, r2, r3);
-
-// ---------------------------------------------------------------------------
-// 4) BREATHING PARTICLE SPHERE around the core
-// ---------------------------------------------------------------------------
-const SPH = 4000;
-const sphGeo = new THREE.BufferGeometry();
-const sPos = new Float32Array(SPH * 3);
-const sBase = new Float32Array(SPH * 3);
-const sCol = new Float32Array(SPH * 3);
-for (let i = 0; i < SPH; i++) {
-  const v = new THREE.Vector3().randomDirection().multiplyScalar(5 + Math.random()*2);
-  sBase[i*3] = v.x; sBase[i*3+1] = v.y; sBase[i*3+2] = v.z;
-  sPos[i*3] = v.x; sPos[i*3+1] = v.y; sPos[i*3+2] = v.z;
-  const c = palette[(Math.random()*palette.length)|0];
-  sCol[i*3]=c.r; sCol[i*3+1]=c.g; sCol[i*3+2]=c.b;
-}
-sphGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
-sphGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
-const sphMat = new THREE.PointsMaterial({
-  size: 0.07, vertexColors: true, transparent: true, opacity: 0.8,
-  blending: THREE.AdditiveBlending, depthWrite: false });
-const sphere = new THREE.Points(sphGeo, sphMat);
-scene.add(sphere);
-
-// ---------------------------------------------------------------------------
-// 5) SPARKLE FIELD — far background stars
-// ---------------------------------------------------------------------------
-function makeStars(count, radius, size) {
-  const pos = new Float32Array(count*3);
-  for (let i=0;i<count;i++){
-    const v = new THREE.Vector3().randomDirection().multiplyScalar(radius*(0.5+Math.random()*0.5));
-    pos[i*3]=v.x; pos[i*3+1]=v.y; pos[i*3+2]=v.z;
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
-  const m = new THREE.PointsMaterial({ color: 0x8888cc, size, transparent:true,
-    opacity:0.6, blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:true });
-  return new THREE.Points(g,m);
-}
-scene.add(makeStars(2200, 120, 0.3));
-scene.add(makeStars(1200, 70, 0.5));
-
-// ---------------------------------------------------------------------------
-// Interaction: orbit + zoom + click-to-burst
-// ---------------------------------------------------------------------------
-let targetRotY = 0, targetRotX = 0.18;
-let curRotY = 0, curRotX = 0.18;
-let targetZoom = 26, curZoom = 26;
-let autoSpin = 0.0;
-let dragging = false, lastX = 0, lastY = 0;
-let burst = 0; // click burst intensity
-
-canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX=e.clientX; lastY=e.clientY; });
-window.addEventListener('pointerup', () => { dragging = false; });
-window.addEventListener('pointermove', (e) => {
-  if (!dragging) return;
-  targetRotY += (e.clientX - lastX) * 0.005;
-  targetRotX += (e.clientY - lastY) * 0.004;
-  targetRotX = Math.max(-1.3, Math.min(1.3, targetRotX));
-  lastX = e.clientX; lastY = e.clientY;
-});
-window.addEventListener('wheel', (e) => {
-  targetZoom += e.deltaY * 0.012;
-  targetZoom = Math.max(10, Math.min(60, targetZoom));
-}, { passive: true });
-canvas.addEventListener('click', () => { burst = 1.0; });
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-// ---------------------------------------------------------------------------
-// Animation loop
-// ---------------------------------------------------------------------------
-const clock = new THREE.Clock();
-let frames = 0, fpsT = performance.now();
-const fpsEl = document.getElementById('fps');
-
-function animate() {
-  requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
-
-  // camera ease
-  curRotY += (targetRotY - curRotY) * 0.07;
-  curRotX += (targetRotX - curRotX) * 0.07;
-  curZoom += (targetZoom - curZoom) * 0.07;
-  autoSpin += 0.0025;
-  const ry = curRotY + autoSpin;
-  camera.position.x = Math.sin(ry) * Math.cos(curRotX) * curZoom;
-  camera.position.y = Math.sin(curRotX) * curZoom + 4;
-  camera.position.z = Math.cos(ry) * Math.cos(curRotX) * curZoom;
-  camera.lookAt(0, 0, 0);
-
-  // ---- CORE: morph + pulse + dissolve on burst ----
-  const morph = Math.sin(t * 1.3) * 0.9;
-  const dissolve = burst;
-  const posAttr = coreGeo.attributes.position;
-  for (let i = 0; i < corePos.length; i += 3) {
-    const bx = coreBase[i], by = coreBase[i+1], bz = coreBase[i+2];
-    const n = Math.sin(t*2 + bx*3 + by*2) * 0.35;
-    const scale = 1 + morph*0.12 + n*0.05;
-    let x = bx * scale, y = by * scale, z = bz * scale;
-    // burst: explode outward
-    if (dissolve > 0) {
-      const dir = new THREE.Vector3(bx, by, bz).normalize();
-      x += dir.x * dissolve * 6; y += dir.y * dissolve * 6; z += dir.z * dissolve * 6;
-    }
-    posAttr.array[i] = x; posAttr.array[i+1] = y; posAttr.array[i+2] = z;
-  }
-  posAttr.needsUpdate = true;
-  coreGeo.computeVertexNormals();
-  core.rotation.y = t * 0.4;
-  core.rotation.x = t * 0.25;
-  coreWire.rotation.y = -t * 0.3;
-  coreWire.rotation.z = t * 0.2;
-  coreMat.emissiveIntensity = 0.6 + Math.sin(t*2)*0.25 + burst*1.5;
-  if (burst > 0) burst = Math.max(0, burst - 0.012);
-
-  // ---- GALAXY: spin + undulating wave ----
-  galaxy.rotation.y = t * 0.08;
-  const gp = galGeo.attributes.position;
-  for (let i = 0; i < GAL; i++) {
-    const s = gSeed[i];
-    gp.array[i*3+1] = gp.array[i*3+1] + Math.sin(t*1.5 + s*6) * 0.002;
-  }
-  gp.needsUpdate = true;
-
-  // ---- RINGS: counter-rotating, tilting ----
-  r1.rotation.x = Math.sin(t*0.5) * 0.5 + 0.3;
-  r1.rotation.y = t * 0.5;
-  r1.rotation.z = Math.cos(t*0.4) * 0.3;
-  r2.rotation.x = -Math.sin(t*0.4) * 0.6 + 0.6;
-  r2.rotation.y = -t * 0.4;
-  r2.rotation.z = Math.sin(t*0.3) * 0.4;
-  r3.rotation.x = Math.cos(t*0.35) * 0.7;
-  r3.rotation.y = t * 0.3;
-  r3.rotation.z = -Math.sin(t*0.45) * 0.5;
-  // pulsing emissive
-  r1.material.emissiveIntensity = 0.9 + Math.sin(t*3)*0.4;
-  r2.material.emissiveIntensity = 0.9 + Math.sin(t*3+1)*0.4;
-  r3.material.emissiveIntensity = 0.9 + Math.sin(t*3+2)*0.4;
-
-  // ---- BREATHING PARTICLE SPHERE ----
-  const sp = sphGeo.attributes.position;
-  const breath = 1 + Math.sin(t*1.1)*0.25;
-  for (let i = 0; i < SPH; i++) {
-    const bx = sBase[i*3], by = sBase[i*3+1], bz = sBase[i*3+2];
-    sp.array[i*3]   = bx * breath + Math.sin(t*2 + bx*4)*0.2;
-    sp.array[i*3+1] = by * breath + Math.sin(t*2 + by*4)*0.2;
-    sp.array[i*3+2] = bz * breath + Math.sin(t*2 + bz*4)*0.2;
-  }
-  sp.needsUpdate = true;
-  sphere.rotation.y = t * 0.12;
-
-  // ---- shifting colored lights ----
-  l1.position.set(Math.cos(t*0.5)*12, Math.sin(t*0.7)*6 + 2, Math.sin(t*0.4)*10);
-  l2.position.set(Math.sin(t*0.4)*12, Math.cos(t*0.6)*5 - 3, Math.cos(t*0.5)*10);
-  l3.position.set(Math.sin(t*0.3)*8, Math.sin(t*0.5)*8 + 6, Math.sin(t*0.6)*8);
-
-  renderer.render(scene, camera);
-
-  frames++;
-  const now = performance.now();
-  if (now - fpsT >= 500) {
-    fpsEl.textContent = Math.round(frames*1000/(now-fpsT)) + ' fps';
-    frames = 0; fpsT = now;
-  }
-}
-animate();
-</script>
+  <h1>CRAZY 3D</h1>
+  <p class="sub">TWO STANDALONE THREE.JS ANIMATIONS · DRAG TO ORBIT · SCROLL TO ZOOM</p>
+  <div class="cards">
+    <a class="card" href="galaxy.html">
+      <div class="emoji">✦</div>
+      <h2>GALAXY CORE</h2>
+      <span>morphing crystal · spiral galaxy · energy rings →</span>
+    </a>
+    <a class="card" href="tunnel.html">
+      <div class="emoji">▶</div>
+      <h2>TUNNEL VORTEX</h2>
+      <span>rushing particle flow · morphing knot →</span>
+    </a>
+  </div>
 </body>
 </html>
