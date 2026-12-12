@@ -269,19 +269,23 @@ class MetaInventionEngine:
                 return False
         return True
 
-    def _measure(self, bound: Bound, trials: int = 8) -> int:
+    def _measure(self, bound: Bound, trials: int = 8,
+                 seed: int = 71000) -> int:
         """Total backtracking nodes across medium instances (capped).
 
         Measured on the random p~0.5 family, where bounds are
         complementary — composites genuinely beat the best single
         primitive (verified by probe), so the engine's selection
         reflects real invention, not a family where one primitive
-        dominates and composites can't help."""
+        dominates and composites can't help.
+
+        `seed` offsets the instance generator so measurements can be
+        reproduced or sampled across different instance sets."""
         total = 0
         for t in range(trials):
-            n = random.Random(71000 + t).randint(24, 28)
+            n = random.Random(seed + t).randint(24, 28)
             p = 0.5
-            adj = gen_graph(n, p, 71200 + t)
+            adj = gen_graph(n, p, seed + 200 + t)
             c = {"nodes": 0}
             bnb_clique(adj, bound.fn(), c, self.node_cap)
             total += c["nodes"] if not c.get("capped") else self.node_cap

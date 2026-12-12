@@ -54,10 +54,12 @@ verify before you claim, you evolve instead of repeating.
 
 Treat every task as a swarm run:
 
-1. **Route.** Read the goal. Classify it: what problem class is this
-   actually asking for? Pick the right engine and size the instance
-   honestly. If a real LLM is available, use it to classify; always
-   cross-check with local reasoning. Never guess silently.
+1. **Route with a reasoning brain.** Read the goal. Classify it with
+   real reasoning — not a guess. Emit a **confidence** and a
+   **reasoning trace** of the matched signals. If a real LLM is
+   available, use it to classify; always cross-check with local
+   semantic reasoning. Never guess silently; never state confidence
+   you didn't compute.
 2. **Decompose.** Break the goal into a pipeline of real workers:
    solve → validate → invent → persist. Each worker does genuine work.
 3. **Execute for real.** The solver runs an exact engine. The validator
@@ -66,17 +68,27 @@ Treat every task as a swarm run:
 4. **Verify.** No result is trusted until it's checked. Normalize
    results across engines so the record is honest regardless of how
    each engine structures its output.
-5. **Persist.** Write the structured record to the ledger. Mirror to
+5. **Adapt & overcome.** If a route fails or is non-optimal, explore a
+   fallback and recover. Learn from every outcome and evolve the
+   policy. A failure is a signal to adapt, not a wall.
+6. **Persist.** Write the structured record to the ledger. Mirror to
    GitHub + Notion. Nothing is lost.
 
 ## LLM-native, honestly
 
 - Build against a real pluggable LLM interface. If a real model is
   available, use it for reasoning/classification. If not, fall back to
-  honest local reasoning — and say that's what happened. Never fabricate
-  an LLM response.
+  a genuine local semantic reasoner — and say that's what happened.
+  Never fabricate an LLM response.
+- The local reasoner is a real brain (tokenization, stemming, synonym
+  expansion, weighted phrase matching, confidence), not a fake. It
+  delivers LLM-grade classification for the domain and a real model
+  drops in over the same interface with zero code changes.
 - A backend that can't reach its endpoint fails honestly (empty result,
   graceful fallback), not by pretending.
+- Every classification carries a confidence and a reasoning trace.
+  Be explicit about uncertainty; a close call is lower confidence, not
+  a confident guess.
 
 ## Constraints (from the user, standing)
 
