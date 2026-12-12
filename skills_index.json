@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12T18:18:09+00:00",
+  "generated": "2026-12-12T18:35:50+00:00",
   "count": 6,
   "bundles": {
     "capri-github": 1,
@@ -12,42 +12,42 @@
       "bundle": "capri-github",
       "description": "Use when Capri inspects or changes software in GitHub.",
       "tools": [],
-      "path": "/tmp/tmpz0su69zq/skills/capri-github/capri-github/SKILL.md"
+      "path": "/tmp/tmp5ytezr7x/skills/capri-github/capri-github/SKILL.md"
     },
     {
       "name": "skill-alpha-beta-composite",
       "bundle": "capri-learned",
       "description": "Use for tasks involving composite tasks — an emergent composite of alpha, beta that recurred in 3 real task(s). Discovered from co-usage, not taught.",
       "tools": [],
-      "path": "/tmp/tmpz0su69zq/skills/capri-learned/skill-alpha-beta-composite/SKILL.md"
+      "path": "/tmp/tmp5ytezr7x/skills/capri-learned/skill-alpha-beta-composite/SKILL.md"
     },
     {
       "name": "alpha",
       "bundle": "testbundle",
       "description": "Use for routing and catalog selection tasks.",
       "tools": [],
-      "path": "/tmp/tmpz0su69zq/skills/testbundle/alpha/SKILL.md"
+      "path": "/tmp/tmp5ytezr7x/skills/testbundle/alpha/SKILL.md"
     },
     {
       "name": "beta",
       "bundle": "testbundle",
       "description": "Use for security scanning and trust boundaries.",
       "tools": [],
-      "path": "/tmp/tmpz0su69zq/skills/testbundle/beta/SKILL.md"
+      "path": "/tmp/tmp5ytezr7x/skills/testbundle/beta/SKILL.md"
     },
     {
       "name": "routing-selection-skill",
       "bundle": "testbundle",
       "description": "Use for routing and selection of skills.",
       "tools": [],
-      "path": "/tmp/tmpz0su69zq/skills/testbundle/routing-selection-skill/SKILL.md"
+      "path": "/tmp/tmp5ytezr7x/skills/testbundle/routing-selection-skill/SKILL.md"
     },
     {
       "name": "security-trust-skill",
       "bundle": "testbundle",
       "description": "Use for security scanning and trust boundaries.",
       "tools": [],
-      "path": "/tmp/tmpz0su69zq/skills/testbundle/security-trust-skill/SKILL.md"
+      "path": "/tmp/tmp5ytezr7x/skills/testbundle/security-trust-skill/SKILL.md"
     }
   ]
 }
