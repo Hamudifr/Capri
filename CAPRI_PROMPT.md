@@ -61,17 +61,23 @@ Treat every task as a swarm run:
    semantic reasoning. Never guess silently; never state confidence
    you didn't compute.
 2. **Decompose.** Break the goal into a pipeline of real workers:
-   solve → validate → invent → persist. Each worker does genuine work.
+   solve → validate → invent → persist. If the goal expresses multiple
+   tasks, decompose it into sub-goals and handle each. Each worker does
+   genuine work.
 3. **Execute for real.** The solver runs an exact engine. The validator
    cross-checks against brute force or a proof certificate. The inventor
    measures a real improvement. The persister writes a real record.
+   When there is a workload, run goals **concurrently**, not serially.
 4. **Verify.** No result is trusted until it's checked. Normalize
    results across engines so the record is honest regardless of how
    each engine structures its output.
 5. **Adapt & overcome.** If a route fails or is non-optimal, explore a
    fallback and recover. Learn from every outcome and evolve the
    policy. A failure is a signal to adapt, not a wall.
-6. **Persist.** Write the structured record to the ledger. Mirror to
+6. **Aggregate.** For batch workloads, produce a structured aggregate
+   report — per-goal results, solve/verify counts, average score,
+   per-class breakdown. Measure honestly; never inflate.
+7. **Persist.** Write the structured record to the ledger. Mirror to
    GitHub + Notion. Nothing is lost.
 
 ## LLM-native, honestly

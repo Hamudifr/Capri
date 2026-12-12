@@ -275,6 +275,27 @@ class SemanticReasoner:
             signals=signals_by_class[top], method="semantic",
             notes=f"top={top}({top_score:.1f}) runner={runner}({runner_score:.1f})")
 
+    def classify_all(self, goal: str) -> Dict[str, float]:
+        """Return the raw weighted score for EVERY problem class in the
+        goal. Used by decomposition to detect multi-goal intent — if
+        more than one class has a non-zero score, the goal is split
+        into one sub-goal per detected class."""
+        low = goal.lower()
+        scores: Dict[str, float] = {}
+        for cls, entries in self.LEXICON.items():
+            total = 0.0
+            for text, weight, is_phrase in entries:
+                if is_phrase:
+                    hit = self._phrase_in(low, text)
+                else:
+                    tok = self._stem(text)
+                    hit = any(self._stem(t) == tok
+                              for t in self._tokenize(low))
+                if hit:
+                    total += weight
+            scores[cls] = total
+        return scores
+
 
 # ===========================================================================
 # Goal Router — real intelligent planning
@@ -654,8 +675,10 @@ class RoutingMemory:
     not from assumptions."""
 
     def __init__(self, policy_path: str = "swarm_routing_policy.jsonl") -> None:
+        import threading
         self.policy_path = policy_path
         self._records: List[dict] = []
+        self._lock = threading.Lock()  # thread-safe for batch runs
         self._load()
 
     def _load(self) -> None:
@@ -684,12 +707,13 @@ class RoutingMemory:
             "optimal": optimal,
             "verified": verified,
         }
-        self._records.append(rec)
-        try:
-            with open(self.policy_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(rec) + "\n")
-        except OSError:
-            pass
+        with self._lock:
+            self._records.append(rec)
+            try:
+                with open(self.policy_path, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(rec) + "\n")
+            except OSError:
+                pass
 
     def _stats(self, problem_class: str) -> Dict[str, dict]:
         """Return {engine_key: {successes, total, avg_score, avg_elapsed}}
@@ -984,6 +1008,126 @@ class Swarm:
 
 
 # ===========================================================================
+# Multi-goal decomposition + batch orchestration (Layer 14)
+# ===========================================================================
+
+def decompose_goal(goal: str, reasoner: SemanticReasoner) -> List[str]:
+    """Split a goal into sub-goals if it expresses multiple problem
+    classes. Uses the reasoner's per-class scores: if two or more
+    classes have a non-zero score, the goal is decomposed into one
+    sub-goal per detected class (each labeled with its class so it
+    routes correctly). A single-class goal passes through unchanged.
+    This is genuine multi-goal handling, not a fake split."""
+    scores = reasoner.classify_all(goal)
+    detected = [cls for cls, s in scores.items() if s > 0.0]
+    if len(detected) <= 1:
+        return [goal]
+    # order by score, keep all detected classes as sub-goals
+    detected.sort(key=lambda c: scores[c], reverse=True)
+    subgoals = [f"solve {cls}" for cls in detected]
+    # preserve any explicit size hints from the original goal (n=, etc.)
+    import re as _re
+    for hint in _re.findall(r"[a-z]+=\d+", goal, _re.I):
+        for sg in subgoals:
+            subgoals[subgoals.index(sg)] = f"{sg} {hint}"
+        break
+    return subgoals
+
+
+class BatchOrchestrator:
+    """Runs multiple swarm goals concurrently and aggregates the
+    results. Each goal gets its own swarm + coordinator, but they
+    share one RoutingMemory (the evolving policy) and run in a thread
+    pool. This is a genuine batch-capable harness, not a serial loop."""
+
+    def __init__(self, llm: LLMBackend | None = None,
+                 policy_path: str = "swarm_routing_policy.jsonl") -> None:
+        self.llm = llm or build_llm()
+        self.memory = RoutingMemory(policy_path=policy_path)
+
+    def _run_one(self, goal: str, ledger_path: str) -> dict:
+        swarm = Swarm(self.llm).build_default()
+        router = AdaptiveRouter(swarm.llm, self.memory)
+        coord = Coordinator(swarm, router, memory=self.memory)
+        out = coord.run(goal, ledger_path=ledger_path)
+        return out
+
+    def run_batch(self, goals: List[str],
+                  ledger_path: str = "skill_usage_ledger.jsonl") -> dict:
+        """Route+solve every goal concurrently, decompose multi-goal
+        requests, and aggregate. Returns a structured batch report."""
+        # decompose any multi-goal requests first
+        expanded: List[str] = []
+        decompositions: Dict[str, List[str]] = {}
+        reasoner = SemanticReasoner()
+        for g in goals:
+            subs = decompose_goal(g, reasoner)
+            if len(subs) > 1:
+                decompositions[g] = subs
+            expanded.extend(subs)
+
+        t0 = time.time()
+        # run all sub-goals concurrently over a thread pool
+        results: List[dict] = [None] * len(expanded)
+        with concurrent.futures.ThreadPoolExecutor(
+                max_workers=min(8, len(expanded))) as pool:
+            futs = {pool.submit(self._run_one, g, ledger_path): i
+                    for i, g in enumerate(expanded)}
+            for fut in concurrent.futures.as_completed(futs):
+                i = futs[fut]
+                try:
+                    results[i] = fut.result()
+                except Exception as exc:
+                    results[i] = {"goal": expanded[i], "error": str(exc),
+                                  "results": {}}
+
+        elapsed = time.time() - t0
+
+        # aggregate
+        per_goal = []
+        solved = verified = 0
+        total_score = 0.0
+        class_counts: Dict[str, int] = {}
+        for r in results:
+            if r is None:
+                continue
+            res = r.get("results", {})
+            solve = res.get("solve", {})
+            se = res.get("self_eval", {})
+            cls = res.get("routing", {}).get("problem_class", "unknown")
+            class_counts[cls] = class_counts.get(cls, 0) + 1
+            if solve.get("optimal"):
+                solved += 1
+            if res.get("validate", {}).get("match"):
+                verified += 1
+            total_score += se.get("score", 0.0)
+            per_goal.append({
+                "goal": r.get("goal"),
+                "problem_class": cls,
+                "optimal": solve.get("optimal"),
+                "verified": res.get("validate", {}).get("match"),
+                "score": se.get("score"),
+            })
+        n = len(per_goal)
+        report = {
+            "goals": goals,
+            "expanded_goals": expanded,
+            "decompositions": decompositions,
+            "per_goal": per_goal,
+            "aggregate": {
+                "total": n,
+                "solved": solved,
+                "verified": verified,
+                "avg_score": round(total_score / n, 2) if n else 0.0,
+                "by_class": class_counts,
+                "elapsed_seconds": round(elapsed, 2),
+            },
+            "policy": self.memory.policy_summary(),
+        }
+        return report
+
+
+# ===========================================================================
 # Public API
 # ===========================================================================
 
@@ -1003,38 +1147,74 @@ def run_swarm(goal: str, *, ledger_path: str = "skill_usage_ledger.jsonl",
     return out
 
 
+def run_batch(goals: List[str], *,
+              ledger_path: str = "skill_usage_ledger.jsonl",
+              policy_path: str = "swarm_routing_policy.jsonl",
+              llm: LLMBackend | None = None) -> dict:
+    """Run the swarm over a batch of goals concurrently. Multi-goal
+    requests are decomposed into sub-goals first. Returns an aggregate
+    batch report. Real concurrent execution end-to-end."""
+    orch = BatchOrchestrator(llm=llm, policy_path=policy_path)
+    return orch.run_batch(goals, ledger_path=ledger_path)
+
+
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser(description="CAPRI swarm harness v2")
+    ap = argparse.ArgumentParser(description="CAPRI swarm harness v4")
     ap.add_argument("--goal", default="solve max-clique to proven optimality")
+    ap.add_argument("--batch", default=None,
+                    help="comma-separated goals to run as a batch")
     ap.add_argument("--ledger", default="skill_usage_ledger.jsonl")
     ap.add_argument("--policy", default="swarm_routing_policy.jsonl")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    out = run_swarm(args.goal, ledger_path=args.ledger, policy_path=args.policy)
-    if args.json:
-        print(json.dumps(out, indent=2, default=str))
+    if args.batch:
+        goals = [g.strip() for g in args.batch.split("|")]
+        report = run_batch(goals, ledger_path=args.ledger,
+                           policy_path=args.policy)
+        if args.json:
+            print(json.dumps(report, indent=2, default=str))
+        else:
+            print("=" * 72)
+            print("CAPRI SWARM HARNESS v4 — BATCH orchestration")
+            print("=" * 72)
+            print(f"goals: {len(goals)}")
+            agg = report["aggregate"]
+            print(f"aggregate: total={agg['total']} solved={agg['solved']} "
+                  f"verified={agg['verified']} avg_score={agg['avg_score']} "
+                  f"in {agg['elapsed_seconds']}s")
+            print(f"by class: {agg['by_class']}")
+            for pg in report["per_goal"]:
+                print(f"  [{pg['problem_class']}] {pg['goal'][:44]:44s} "
+                      f"optimal={pg['optimal']} score={pg['score']}")
+            print("\nbatch report complete; policy updated.")
     else:
-        print("=" * 72)
-        print("CAPRI SWARM HARNESS v3 — self-adaptive multi-agent orchestration")
-        print("=" * 72)
-        print(f"goal: {out['goal']}")
-        rt = out["results"].get("routing", {})
-        print(f"routed: {rt.get('problem_class')} via {rt.get('engine')} "
-              f"({rt.get('rationale')})")
-        print("events:")
-        for e in out["events"]:
-            print("  " + e)
-        solve = out["results"].get("solve", {})
-        print(f"\nsolve: problem={solve.get('problem')} "
-              f"optimal={solve.get('optimal')}")
-        inv = out["results"].get("invent", {})
-        if inv.get("applicable"):
-            print("invent: %s vs %s -> %.1f%% fewer" % (
-                inv["best_composite"], inv["best_single"],
-                inv["improvement_pct"]))
-        se = out["results"].get("self_eval", {})
-        if se:
-            print(f"self-eval: score={se.get('score')} "
-                  f"optimal={se.get('optimal')} verified={se.get('verified')}")
-        print("\nledger record appended; routing policy updated.")
+        out = run_swarm(args.goal, ledger_path=args.ledger,
+                        policy_path=args.policy)
+        if args.json:
+            print(json.dumps(out, indent=2, default=str))
+        else:
+            print("=" * 72)
+            print("CAPRI SWARM HARNESS v4 — self-adaptive orchestration")
+            print("=" * 72)
+            print(f"goal: {out['goal']}")
+            rt = out["results"].get("routing", {})
+            print(f"routed: {rt.get('problem_class')} via {rt.get('engine')} "
+                  f"({rt.get('rationale')})")
+            print("events:")
+            for e in out["events"]:
+                print("  " + e)
+            solve = out["results"].get("solve", {})
+            print(f"\nsolve: problem={solve.get('problem')} "
+                  f"optimal={solve.get('optimal')}")
+            inv = out["results"].get("invent", {})
+            if inv.get("applicable"):
+                print("invent: %s vs %s -> %.1f%% fewer" % (
+                    inv["best_composite"], inv["best_single"],
+                    inv["improvement_pct"]))
+            se = out["results"].get("self_eval", {})
+            if se:
+                print(f"self-eval: score={se.get('score')} "
+                      f"optimal={se.get('optimal')} "
+                      f"verified={se.get('verified')}")
+            print("\nledger record appended; routing policy updated.")

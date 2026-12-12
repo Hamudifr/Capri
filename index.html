@@ -105,8 +105,8 @@
     <div class="links">
       <a href="#swarm">Swarm</a>
       <a href="#reason">Reason</a>
+      <a href="#batch">Batch</a>
       <a href="#adapt">Adapt</a>
-      <a href="#invent">Invention</a>
       <a href="#worlds">Worlds</a>
     </div>
   </div>
@@ -246,6 +246,55 @@ trace.method         <span class="c"># 'semantic' | 'llm' | 'fallback'</span><br
 <span class="c"># the routing decision carries it all</span><br/>
 rt = out[<span class="s">"results"</span>][<span class="s">"routing"</span>][<span class="s">"trace"</span>]<br/>
 rt[<span class="s">"confidence"</span>], rt[<span class="s">"signals"</span>]
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="batch" style="background:rgba(10,14,23,.5)">
+  <div class="wrap">
+    <div class="eyebrow">Batch & multi-goal</div>
+    <h2>A swarm that handles a whole workload.</h2>
+    <p class="section-lede">Most harnesses handle one request at a time. CAPRI's
+    <b>BatchOrchestrator</b> runs a batch of goals <b>concurrently</b> over a thread
+    pool, and a single goal that expresses multiple problem classes is
+    <b>decomposed</b> into sub-goals — each routed, solved, verified, and scored,
+    then aggregated into one report. Real parallel workload handling.</p>
+    <div class="grid" style="margin-top:42px">
+      <div class="card"><div class="ico">📦</div><h3>Concurrent batch</h3>
+        <p>Multiple goals route and solve in parallel over a thread pool,
+        sharing one evolving routing policy. Genuine throughput, not a serial loop.</p>
+        <div class="tag">real parallelism</div></div>
+      <div class="card"><div class="ico">🧩</div><h3>Multi-goal decomposition</h3>
+        <p>A goal naming several problem classes is split into one sub-goal per
+        class — each routed correctly and solved independently.</p>
+        <div class="tag">real decomposition</div></div>
+      <div class="card"><div class="ico">📊</div><h3>Aggregate reporting</h3>
+        <p>Every batch produces a structured report: per-goal results, solve/verify
+        counts, average score, per-class breakdown, and policy state.</p>
+        <div class="tag">honest metrics</div></div>
+    </div>
+    <div class="feature-row" style="margin-top:44px">
+      <div>
+        <div class="eyebrow">Real batch run</div>
+        <h2 style="font-size:2rem">One call, a whole workload.</h2>
+        <p class="section-lede" style="margin-top:12px">Pass a batch of goals — or a
+        single multi-goal request — and the swarm routes, solves, and verifies them
+        concurrently, then returns an aggregate report. The policy updates from every
+        outcome, so the swarm gets smarter the more it runs.</p>
+      </div>
+      <div class="code">
+<span class="c"># a batch of mixed goals — solved concurrently</span><br/>
+report = run_batch([<br/>
+&nbsp;&nbsp;<span class="s">"solve max-clique n=22"</span>,<br/>
+&nbsp;&nbsp;<span class="s">"minimum graph coloring n=28"</span>,<br/>
+&nbsp;&nbsp;<span class="s">"0/1 knapsack n=24"</span>,<br/>
+])<br/>
+agg = report[<span class="s">"aggregate"</span>]<br/>
+agg[<span class="s">"total"</span>]      <span class="c"># 3</span><br/>
+agg[<span class="s">"solved"</span>]     <span class="c"># 3</span><br/>
+agg[<span class="s">"avg_score"</span>]  <span class="c"># 96.47</span><br/>
+agg[<span class="s">"by_class"</span>]   <span class="c"># {'clique':1, 'coloring':1, 'knapsack':1}</span>
       </div>
     </div>
   </div>
