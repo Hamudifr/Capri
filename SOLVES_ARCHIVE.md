@@ -373,7 +373,7 @@ concurrently and decomposes multi-goal requests.
 | 14    | Batch & multi-goal orchestration | multi-agent / meta | b6e76f9 |
 | 15    | LLM-native reasoning brain (real model classification) | multi-agent / meta | 9cb752e |
 | 16    | Self-evolving classification brain (lexicon evolution) | multi-agent / meta | f2421df |
-| 17    | Self-generated curriculum & capability frontier | multi-agent / meta | abc242f |
+| 17    | Self-generated curriculum & capability frontier | multi-agent / meta | 36a430e |
 
 ## Solve files (all committed to GitHub)
 
