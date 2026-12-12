@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler
 
@@ -2018,6 +2019,232 @@ class RiskAuditTest(unittest.TestCase):
         assert report["verification_coverage"]["runs"] > 0
         assert report["class_balance"]["classes_covered"] >= 1
         assert report["overall_risk"]["level"] in ("LOW", "MEDIUM", "HIGH")
+
+
+class HardeningTest(unittest.TestCase):
+    """Layer 21: the swarm acts on its own measured risk flags and
+    re-measures honestly. Read-only over the original memory."""
+
+    def setUp(self):
+        self._tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self._tmp, ignore_errors=True)
+
+    def _f(self, name):
+        return os.path.join(self._tmp, name)
+
+    def _write(self, name, rows):
+        with open(self._f(name), "w") as fh:
+            for r in rows:
+                fh.write(json.dumps(r) + "\n")
+
+    def _fixture(self):
+        """Policy: 6 classes / 6 engines. Ledger: 21 runs, 4 non-optimal,
+        weakest class has a single run and no lexicon signal — so the
+        baseline flags are 'sub-90% optimal coverage' and 'fragile
+        class dependency'."""
+        engines = ("meta_invention", "solve_coloring", "solve_sat",
+                   "solve_tsp", "solve_setcover", "solve_knapsack")
+        classes = ("clique", "coloring", "sat", "tsp", "setcover",
+                   "knapsack")
+        policy = [{"problem_class": c, "engine_mod": e}
+                  for c, e in zip(classes, engines)]
+        runs = []
+        non_opt_classes = ("clique", "coloring", "sat", "tsp")
+        for c in classes:
+            n = 1 if c == "knapsack" else 4
+            for _ in range(n):
+                runs.append({
+                    "problem_class": c,
+                    "solve": {"optimal": c not in non_opt_classes},
+                })
+        lex = [{"kind": "learned", "cls": c, "evidence": 3}
+               for c in classes if c != "knapsack"]
+        return policy, runs, lex
+
+    def _engine(self, **kw):
+        from hardening import HardeningEngine
+        return HardeningEngine(
+            ledger_path=self._f("l.jsonl"),
+            policy_path=self._f("p.jsonl"),
+            lexicon_path=self._f("x.jsonl"),
+            results_path=self._f("h.jsonl"),
+            hardened_ledger_path=self._f("hl.jsonl"),
+            hardened_lexicon_path=self._f("hx.jsonl"),
+            **kw)
+
+    def _ok_resolve(self, cls, seed_shift=0):
+        return {"problem": cls, "optimal": True, "nodes": 1}
+
+    # ---- verification hardening --------------------------------
+    def test_verification_hardening_supersedes_non_optimal(self):
+        policy, runs, lex = self._fixture()
+        self._write("p.jsonl", policy)
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine()
+        eng._resolve = self._ok_resolve
+        report = eng.run()
+        vh = report["actions"][0]
+        assert vh["action"] == "verification-hardening"
+        assert vh["runs_re_solved"] == 16
+        assert vh["re_solved_optimal"] == 16
+        hardened = [json.loads(l) for l in
+                    open(self._f("hl.jsonl")) if l.strip()]
+        hard_runs = [r for r in hardened
+                     if r.get("action") == "verification-hardening-resolve"]
+        assert len(hard_runs) == 16
+        for r in hard_runs:
+            assert r["solve"]["optimal"] is True
+            assert r["baseline_optimal"] is not True
+
+    def test_verification_hardening_skips_optimal_runs(self):
+        policy, runs, lex = self._fixture()
+        self._write("p.jsonl", policy)
+        self._write("l.jsonl", [{**r, "solve": {"optimal": True}}
+                                for r in runs])
+        self._write("x.jsonl", lex)
+        eng = self._engine()
+        eng._resolve = self._ok_resolve
+        report = eng.run()
+        assert not any(a["action"] == "verification-hardening"
+                       for a in report["actions"])
+
+    # ---- class-dependency hardening ----------------------------
+    def test_class_dependency_hardening_targets_weakest(self):
+        policy, runs, lex = self._fixture()
+        self._write("p.jsonl", policy)
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine()
+        eng._resolve = self._ok_resolve
+        report = eng.run()
+        ch = [a for a in report["actions"]
+              if a["action"] == "class-dependency-hardening"][0]
+        assert ch["weakest_class"] == "knapsack"
+        assert ch["rounds"] == 3
+        hx = [json.loads(l) for l in
+              open(self._f("hx.jsonl")) if l.strip()]
+        hard_signals = [r for r in hx
+                        if r.get("kind") == "learned" and
+                        any("hardening" in s.get("text", "")
+                            for s in r.get("signals", []))]
+        assert len(hard_signals) == 1
+        assert hard_signals[0]["cls"] == "knapsack"
+
+    def test_class_hardening_skipped_when_not_flagged(self):
+        policy, _runs, _lex = self._fixture()
+        # balanced ledger: every class 4 runs, all optimal, every class
+        # has a signal -> no flags at all -> nothing to harden
+        runs = [{"problem_class": c, "solve": {"optimal": True}}
+                for c in ("clique", "coloring", "sat", "tsp", "setcover",
+                          "knapsack") for _ in range(4)]
+        lex = [{"kind": "learned", "cls": c, "evidence": 3}
+               for c in ("clique", "coloring", "sat", "tsp", "setcover",
+                         "knapsack")]
+        self._write("p.jsonl", policy)
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine()
+        eng._resolve = self._ok_resolve
+        report = eng.run()
+        assert report["baseline_overall"]["level"] == "LOW"
+        assert not any(a["action"] == "class-dependency-hardening"
+                       for a in report["actions"])
+
+    # ---- honesty + read-only ------------------------------------
+    def test_original_memory_read_only(self):
+        policy, runs, lex = self._fixture()
+        self._write("p.jsonl", policy)
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        before = open(self._f("l.jsonl")).read()
+        eng = self._engine()
+        eng._resolve = self._ok_resolve
+        eng.run()
+        assert open(self._f("l.jsonl")).read() == before
+
+    def test_error_keeps_baseline_and_flag_persists(self):
+        policy, runs, lex = self._fixture()
+        self._write("p.jsonl", policy)
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+
+        def _boom(cls, seed_shift=0):
+            raise RuntimeError("engine down")
+
+        eng = self._engine()
+        eng._resolve = _boom
+        report = eng.run()
+        vh = report["actions"][0]
+        assert vh["runs_re_solved"] == 0
+        assert "sub-90% optimal coverage" in \
+            report["delta"]["flags_persisted"]
+        # the unverified baseline runs survive untouched
+        hardened = [json.loads(l) for l in
+                    open(self._f("hl.jsonl")) if l.strip()]
+        assert not any(r.get("hardened") for r in hardened)
+
+    # ---- deltas + persistence ----------------------------------
+    def test_flags_cleared_and_level_drops(self):
+        policy, runs, lex = self._fixture()
+        self._write("p.jsonl", policy)
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine()
+        eng._resolve = self._ok_resolve
+        report = eng.run()
+        assert report["baseline_overall"]["level"] == "MEDIUM"
+        assert report["hardened_overall"]["level"] == "LOW"
+        d = report["delta"]
+        assert set(d["flags_cleared"]) == {"sub-90% optimal coverage",
+                                           "fragile class dependency"}
+        assert d["verification_optimal_rate"] == "0.238 -> 1.0"
+        assert float(d["weakest_link_capture"].split(" -> ")[1]) > 0.1
+
+    def test_timeout_keeps_baseline(self):
+        policy, runs, lex = self._fixture()
+        self._write("p.jsonl", policy)
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine(re_solve_timeout=1)
+
+        def _slow(cls, params):
+            time.sleep(3)
+            return {"problem": cls, "optimal": True}
+
+        eng._solve_instance = _slow
+        report = eng.run()
+        vh = report["actions"][0]
+        assert vh["runs_re_solved"] == 0
+        assert vh["runs_kept_baseline"] == vh["runs_flagged"]
+        assert "sub-90% optimal coverage" in \
+            report["delta"]["flags_persisted"]
+
+    def test_api_persists_results(self):
+        from hardening import run_hardening
+        policy, runs, lex = self._fixture()
+        self._write("p.jsonl", policy)
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        import hardening
+        orig = hardening.HardeningEngine._resolve
+        hardening.HardeningEngine._resolve = self._ok_resolve
+        try:
+            report = run_hardening(
+                ledger_path=self._f("l.jsonl"),
+                policy_path=self._f("p.jsonl"),
+                lexicon_path=self._f("x.jsonl"),
+                results_path=self._f("h.jsonl"),
+                hardened_ledger_path=self._f("hl.jsonl"),
+                hardened_lexicon_path=self._f("hx.jsonl"))
+        finally:
+            hardening.HardeningEngine._resolve = orig
+        for key in ("baseline_overall", "hardened_overall", "actions",
+                    "delta", "hardened_snapshot"):
+            assert key in report
+        assert os.path.exists(self._f("h.jsonl"))
 
 
 if __name__ == "__main__":

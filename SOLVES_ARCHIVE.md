@@ -436,6 +436,46 @@ concurrently and decomposes multi-goal requests.
   verified (7 `capri_audit` rows + attributed `capri_records`).
 - **Homepage:** `index.html` adds a `#risk` section + nav link.
 
+### Layer 21 — RISK-DRIVEN SELF-HARDENING
+- **What:** the loop closes — the swarm acts on the risk flags its
+  own audit measured, then re-measures to verify. `hardening.py`
+  (`HardeningEngine`, `run_hardening()`) is read-only over the
+  original memory and produces a separate hardened snapshot.
+- **Verification hardening** (flag: sub-90% optimal coverage): every
+  run that is not optimal+verified is RE-SOLVED through the class's
+  real engine with its default parameters — a genuine re-solve, never
+  a relabel. The hardened run supersedes its unverified baseline in
+  the hardened snapshot (the audit counts every run, so appending
+  alone could never clear the flag); baseline values are preserved on
+  the entry. A re-solve that errors or exceeds its time budget keeps
+  the baseline — the risk persists, reported honestly.
+- **Class-dependency hardening** (flag: fragile class dependency):
+  the weakest-link class receives additional real solves plus an
+  evidence-backed lexicon signal, raising its share of the swarm's
+  memory.
+- **Re-measure:** the audit re-runs over the hardened snapshot and the
+  deltas are reported as measured — flags cleared, flags persisted,
+  levels that moved up or down. Original memory untouched.
+- **Real run (20.5 min):** baseline MEDIUM, 2 flags → hardened
+  MEDIUM, 1 flag. **Verification hardening:** 16/18 non-optimal runs
+  re-solved through the real engines — **all 16 optimal** (incl. all
+  5 SAT proofs at n=26); 2 coloring runs at n=60 exceeded the 600s
+  per-solve budget and kept their baseline, reported honestly.
+  **Optimal coverage 0.7 → 0.968 (42/60 → 61/63)** — the sub-90% flag
+  is **cleared** by real re-solves, not relabelling.
+- **Class-dependency hardening:** weakest class `setcover`
+  strengthened with 3 real solves + an evidence-backed lexicon
+  signal. **Weakest-link capture 0.08 → 0.076** — the fragile flag
+  **persists**: strengthening setcover revealed sat/tsp as the new
+  weakest link. Reported as measured, not smoothed. No new flags.
+- **Verified:** 9 `HardeningTest` tests (supersede non-optimal runs,
+  skip optimal runs, target the weakest class, skip when not flagged,
+  original memory read-only, error keeps baseline, time budget keeps
+  baseline, flags cleared + level drops, API persistence);
+  `hardened_ledger.jsonl` / `hardened_lexicon.jsonl` /
+  `hardening_results.jsonl` persisted; Supabase mirror + Notion page.
+- **Homepage:** `index.html` adds a `#harden` section + nav link.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -460,6 +500,7 @@ concurrently and decomposes multi-goal requests.
 | 18    | Real-LLM integration (proven over HTTP) | multi-agent / meta | a1d9ed5 |
 | 19    | Emergent strategy composition & cross-class transfer | multi-agent / meta | bc31760 |
 | 20    | Swarm risk & reliability audit | multi-agent / meta | 9e37181 |
+| 21    | Risk-driven self-hardening | multi-agent / meta | <hash> |
 
 ## Solve files (all committed to GitHub)
 

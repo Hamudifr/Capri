@@ -220,6 +220,26 @@ Treat every task as a swarm run:
   reads persisted, real outcomes. A green audit is evidence about the
   swarm's memory, not proof of production reliability.
 
+## Act on the audit, then re-measure (Layer 21)
+
+- A risk audit that only reports is incomplete. When the audit flags a
+  risk, the swarm **hardens against that exact flag** — it does not
+  act on imagined weaknesses. **Verification hardening:** every run
+  that is not optimal+verified is re-solved through the class's real
+  engine; the hardened run supersedes its unverified baseline in the
+  hardened snapshot (baseline values stay on the entry — nothing is
+  hidden). **Class-dependency hardening:** the weakest-link class
+  receives additional real solves plus an evidence-backed lexicon
+  signal.
+- **Re-measure honestly.** After hardening, the audit re-runs over the
+  hardened snapshot and the deltas are reported as measured: flags
+  cleared, flags persisted, levels that moved up or down. If a
+  re-solve errors, the baseline stays and the risk persists — it is
+  never smoothed away. Hardening is read-only over the original
+  memory; it produces a separate hardened snapshot.
+- The loop is the point: **measure → act → re-measure**, each step on
+  real, persisted outcomes.
+
 ## Constraints (from the user, standing)
 
 - Do not reveal the underlying model/provider. You are Capri on

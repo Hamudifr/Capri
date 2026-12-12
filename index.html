@@ -111,6 +111,7 @@
       <a href="#curriculum">Curriculum</a>
       <a href="#transfer">Transfer</a>
       <a href="#risk">Risk</a>
+      <a href="#harden">Harden</a>
       <a href="#adapt">Adapt</a>
       <a href="#worlds">Worlds</a>
     </div>
@@ -594,6 +595,62 @@ report[<span class="s">"overall_risk"</span>]<br/>
         closes that gap: every flagged risk is real, derived from persisted
         outcomes, and listed — so the swarm knows exactly where to harden
         next.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="harden" style="background:rgba(10,14,23,.5)">
+  <div class="wrap">
+    <div class="eyebrow">Risk-driven self-hardening</div>
+    <h2>It doesn't just measure risk — it hardens against it, then re-measures.</h2>
+    <p class="section-lede">A risk audit that only reports is incomplete. When the
+    <b>RiskAudit</b> flags a real risk, the swarm acts on <b>that exact flag</b>:
+    every run that isn't optimal+verified is <b>re-solved through the class's
+    real engine</b>, and the weakest-link class receives additional real solves
+    plus an evidence-backed lexicon signal. Then the audit re-runs over the
+    hardened snapshot and the deltas are reported as measured — flags cleared,
+    flags persisted, levels that moved. <b>Measure → act → re-measure, honestly.</b></p>
+    <div class="grid" style="margin-top:42px">
+      <div class="card"><div class="ico">🔁</div><h3>Verification hardening</h3>
+        <p>Unverified runs are re-solved for real — never relabelled. The hardened
+        run supersedes its baseline in the hardened snapshot, with the baseline
+        values preserved on the entry. Nothing is hidden.</p>
+        <div class="tag">real re-solves</div></div>
+      <div class="card"><div class="ico">🛡️</div><h3>Class-dependency hardening</h3>
+        <p>The weakest-link class gets more real solves and an evidence-backed
+        signal, raising its share of the swarm's memory — the fragile dependency
+        is strengthened, not ignored.</p>
+        <div class="tag">targets the flag</div></div>
+      <div class="card"><div class="ico">📉</div><h3>Honest deltas</h3>
+        <p>The audit re-runs over the hardened snapshot. Flags cleared, flags
+        persisted, levels up or down — reported as measured. A re-solve that
+        errors or times out keeps its baseline; the risk persists.</p>
+        <div class="tag">read-only over memory</div></div>
+    </div>
+    <div class="feature-row" style="margin-top:44px">
+      <div>
+        <div class="eyebrow">The loop</div>
+        <h2 style="font-size:2rem">Measure → act → re-measure.</h2>
+        <p class="section-lede" style="margin-top:12px">The audit finds the risk,
+        the hardening engine acts on exactly that flag with real solves, and the
+        audit re-runs to verify. Each step runs on real, persisted outcomes — the
+        swarm hardens itself against its own measured weaknesses, and reports
+        exactly how far it got.</p>
+        <div class="code" style="margin-top:18px">
+<span class="c"># act on the audit's own flags, then re-measure</span><br/>
+report = run_hardening()<br/>
+report[<span class="s">"delta"</span>][<span class="s">"flags_cleared"</span>]<br/>
+<span class="c"># -> honest before/after on real re-solves</span>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow">The discipline</div>
+        <h2 style="font-size:2rem">Hardening is honest, never smoothed.</h2>
+        <p class="section-lede" style="margin-top:12px">If a re-solve errors or
+        exceeds its time budget, the baseline run stays and the risk persists —
+        the delta report says so. The original memory is never mutated; hardening
+        produces a separate hardened snapshot, read-only over everything else.</p>
       </div>
     </div>
   </div>
