@@ -587,6 +587,48 @@ class DispatcherTest(unittest.TestCase):
         self.assertTrue(rep["certificate"]["optimal"])
         self.assertIn("GENERALIZES", rep["action"])
 
+    def test_meta_invention_engine_invents_its_own_primitives(self):
+        # LAYER 9: META-INVENTION ENGINE — no longer composes a fixed
+        # hand-designed space. It autonomously generates new bound ideas
+        # from a grammar, validates each against brute force, measures,
+        # and feeds winners back so the pool self-expands. It must
+        # discover GENUINELY DISTINCT bounds (semantic set dedup, not
+        # redundant nesting) and invent a composite that beats the best
+        # single seed primitive.
+        import meta_invention as mi
+        # correctness: B&B with seed bounds matches brute force
+        import random
+        for t in range(12):
+            n = random.Random(96000 + t).randint(6, 13)
+            p = random.Random(96100 + t).random() * 0.5 + 0.25
+            adj = mi.gen_graph(n, p, 96200 + t)
+            bf = mi.brute_clique(adj)
+            got = mi.bnb_clique(adj, lambda P, a: mi.bound_coloring_randk(P, a))
+            self.assertEqual(bf, got)
+        # the engine self-expands the pool beyond the seed
+        eng = mi.MetaInventionEngine(keep=6)
+        inv = eng.evolve(generations=3)
+        self.assertGreater(inv["final_pool_size"], inv["seed_size"])
+        # every pool bound is a distinct primitive-set (no redundancy)
+        sets = [b.primitives for b in eng.pool]
+        self.assertEqual(len(sets), len(set(sets)))
+        # at least one INVENTed bound (not in the seed)
+        seed_sets = {b.primitives for b in mi.seed_bounds()}
+        invented = [b for b in eng.pool if b.primitives not in seed_sets]
+        self.assertGreater(len(invented), 0)
+        # the best composite beats (or matches) the best single primitive
+        best_comp = min(eng.pool, key=lambda b: eng._measure(b, 6))
+        best_single = min(mi.seed_bounds(), key=lambda b: eng._measure(b, 6))
+        comp_nodes = eng._measure(best_comp, 8)
+        single_nodes = eng._measure(best_single, 8)
+        self.assertLessEqual(comp_nodes, single_nodes)
+        self.assertIn("invent", inv["action"].lower())
+        # a hard instance solved to proven optimality with the invented bound
+        rep = mi.solve_meta(n=30, p=0.5, seed=3, generations=2)
+        self.assertTrue(rep["solved"])
+        self.assertTrue(rep["certificate"]["optimal"])
+        self.assertIn("META-INVENTION", rep["action"])
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR
