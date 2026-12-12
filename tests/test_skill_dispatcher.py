@@ -442,6 +442,48 @@ class DispatcherTest(unittest.TestCase):
         self.assertTrue(rep["certificate"]["feasibility_verified"])
         self.assertIn("GENERALIZES", rep["action"])
 
+    def test_sat_algorithm_invention_engine_generalizes_to_decision_problem(self):
+        # LAYER 5: the ALGORITHM-INVENTION ENGINE generalizes to a third,
+        # structurally different NP-hard problem class — k-SAT (a
+        # decision / satisfiability problem, not maximization or
+        # minimization).
+        import solve_sat
+        aie = solve_sat.algorithm_invention_engine_sat(
+            soundness_trials=30, tightness_trials=4)
+        self.assertGreater(aie["num_compositions_enumerated"], 0)
+        self.assertEqual(aie["num_sound"],
+                         aie["num_compositions_enumerated"])
+        self.assertIsNotNone(aie["selected"])
+        sel = aie["selected"]
+        self.assertIn(sel["var_order"], solve_sat.VAR_ORDERS)
+        self.assertIn(sel["val_order"], solve_sat.VAL_ORDERS)
+        self.assertGreater(sel["total_nodes"], 0)
+        self.assertIn("invented", aie["action"].lower())
+        # DPLL must match brute force on small instances
+        import random
+        for t in range(12):
+            n = random.Random(95000 + t).randint(5, 11)
+            m = random.Random(95100 + t).randint(n, 4 * n)
+            rng = random.Random(95200 + t)
+            clauses = solve_sat.generate_clauses(n, m, rng)
+            bf = solve_sat.brute_force_sat(clauses, n)
+            got = solve_sat.dpll_sat(clauses, n, "vs_mrv", "vs_truth",
+                                     seed=7)
+            self.assertEqual(bf is not None, got is not None)
+            if got is not None:
+                self.assertTrue(
+                    solve_sat.verify_assignment(clauses, got))
+        # a hard UNSAT instance (PHP) solved to proven optimality
+        clauses, n = solve_sat.generate_php_clauses(5)
+        assign = solve_sat.dpll_sat(clauses, n, "vs_mrv", "vs_truth",
+                                    seed=7)
+        self.assertIsNone(assign)  # PHP is UNSAT
+        rep = solve_sat.solve_sat(php_holes=5, validate=False)
+        self.assertTrue(rep["solved"])
+        self.assertTrue(rep["certificate"]["proven"])
+        self.assertEqual(rep["engine"]["verdict"], "UNSAT")
+        self.assertIn("GENERALIZES", rep["action"])
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR
