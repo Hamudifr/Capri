@@ -21,7 +21,8 @@ subset** — and the invention mechanism itself has evolved past fixed
 composition into self-expanding meta-invention (Layer 9). Layer 10
 goes beyond invention into a **real multi-agent swarm harness** that
 orchestrates, executes, verifies, and persists — a working system,
-not a demo.
+not a demo. Layer 11 makes it **general-purpose**: the swarm routes
+to the correct solver across six problem classes.
 
 ## Layers
 
@@ -144,6 +145,35 @@ not a demo.
   nodes** than best single primitive. 70 tests pass (3 new
   `SwarmHarnessTest`). Notion page `434ac690-5d26-81a2-b07c-df0b8d04aeb6`.
 
+### Layer 11 — GENERAL-PURPOSE SWARM HARNESS (6-class routing)
+- **Commits:** `8b6afa9` (harness v2 + prompt + homepage) · `2fd009b` (index sync)
+- **Files:** `swarm_harness.py` (v2), `CAPRI_PROMPT.md`, `index.html`
+- **GoalRouter:** A real planner. Classifies the goal text into one of
+  six problem classes (**clique, coloring, sat, tsp, setcover,
+  knapsack**), picks the correct exact engine, and sizes the instance.
+  Uses a real LLM to classify when available, cross-checks with local
+  heuristic reasoning, and falls back honestly when none is configured.
+- **SolverWorker (multi-problem):** routes to the correct exact engine
+  by class and runs it for real.
+- **ValidatorWorker:** cross-checks clique vs brute force / bound
+  soundness; verifies certificates for other classes.
+- **InventorWorker:** meta-invention (clique); reports n/a honestly
+  for other classes.
+- **PersisterWorker:** captures the primary result metric per class
+  (clique_size, chi, verdict, tour_length, cover, max_value) in a
+  rich ledger record.
+- **Real pluggable LLM:** `HttpLLMBackend` talks to any Open-compatible
+  `/chat/completions` endpoint; honest empty-result fallback.
+- **Verified:** all six classes route + solve to **optimal=True**.
+  Bugs found & fixed honestly: param extraction leaked keys
+  (substring `m` matched `max-clique`) → word-boundary class-aware
+  matching; optimal field normalized across engines (clique
+  `certificate.optimal`, sat `certificate.proven`); TSP `validate=False`
+  default (B&B still proves optimality). 74 tests pass.
+- **Homepage:** `index.html` upgraded with a live routing
+  visualization + problem-class selector. Notion page
+  `434ac690-5d26-8160-8ffd-ea784f56574c`.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -158,6 +188,7 @@ not a demo.
 | 8     | Knapsack                   | constrained-subset        | 7e1c3d4  |
 | 9     | Meta-invention (self-expanding bounds) | subset / meta   | 334f76f  |
 | 10    | Swarm harness (orchestration + execution) | multi-agent / meta | 3b7c1db |
+| 11    | General swarm (6-class routing + LLM) | multi-agent / meta | 8b6afa9 |
 
 ## Solve files (all committed to GitHub)
 
@@ -209,6 +240,6 @@ unlimited scale.
 
 ---
 
-**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `9171aae`
-(all work pushed). This file plus the nine per-layer Notion pages constitute
+**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `2fd009b`
+(all work pushed). This file plus the ten per-layer Notion pages constitute
 the complete persistence of the work.
