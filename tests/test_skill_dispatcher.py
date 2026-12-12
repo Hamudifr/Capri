@@ -949,6 +949,66 @@ class SwarmHarnessTest(unittest.TestCase):
         self.assertTrue(solve["optimal"])
         self.assertTrue(os.path.exists(ledger))
 
+    def test_routing_memory_records_and_best_engine(self):
+        sw = self.sw
+        pol = os.path.join(self.tmp.name, "policy.jsonl")
+        mem = sw.RoutingMemory(policy_path=pol)
+        # seed two outcomes for the same class with different scores
+        mem.record("clique", "modA", "fnA", score=90.0, elapsed=3.0,
+                   optimal=True, verified=True)
+        mem.record("clique", "modB", "fnB", score=40.0, elapsed=9.0,
+                   optimal=False, verified=False)
+        self.assertEqual(mem.best_engine("clique"), ("modA", "fnA"))
+        # persisted to disk (real file write)
+        self.assertTrue(os.path.exists(pol))
+        # reload picks up the records
+        mem2 = sw.RoutingMemory(policy_path=pol)
+        self.assertEqual(mem2.best_engine("clique"), ("modA", "fnA"))
+
+    def test_adaptive_router_uses_policy(self):
+        sw = self.sw
+        pol = os.path.join(self.tmp.name, "policy2.jsonl")
+        mem = sw.RoutingMemory(policy_path=pol)
+        mem.record("clique", "meta_invention", "solve_meta", score=100.0,
+                   elapsed=2.0, optimal=True, verified=True)
+        router = sw.AdaptiveRouter(sw.NullLLM(), mem)
+        d = router.route("solve max-clique n=24")
+        self.assertEqual(d.engine, ("meta_invention", "solve_meta"))
+        self.assertIn("adaptive", d.rationale)
+
+    def test_self_evaluator_scores_real_outcomes(self):
+        sw = self.sw
+        board = sw.Blackboard()
+        board.results["solve"] = {"optimal": True}
+        board.results["validate"] = {"match": True}
+        decision = sw.GoalRouter(sw.NullLLM()).route("solve max-clique")
+        ev = sw.SelfEvaluator()
+        result = ev.evaluate(board, decision, elapsed=2.0)
+        self.assertEqual(result["score"], 100.0)
+        self.assertTrue(result["optimal"])
+        self.assertTrue(result["verified"])
+
+    def test_self_adaptive_run_updates_policy_and_scores(self):
+        sw = self.sw
+        pol = os.path.join(self.tmp.name, "policy3.jsonl")
+        ledger = os.path.join(self.tmp.name, "ledger4.jsonl")
+        out = sw.run_swarm("solve max-clique n=22",
+                           ledger_path=ledger, policy_path=pol,
+                           generations=1)
+        # self-eval produced a real score
+        se = out["results"]["self_eval"]
+        self.assertIn("score", se)
+        self.assertGreater(se["score"], 0.0)
+        # policy was written and reflected in the run result
+        self.assertTrue(os.path.exists(pol))
+        self.assertIn("policy", out["results"])
+        self.assertIn("clique", out["results"]["policy"])
+        # second run uses adaptive routing
+        out2 = sw.run_swarm("solve max-clique n=22",
+                            ledger_path=ledger, policy_path=pol,
+                            generations=1)
+        self.assertIn("adaptive", out2["results"]["routing"]["rationale"])
+
 
 if __name__ == "__main__":
     unittest.main()
