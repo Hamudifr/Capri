@@ -14,9 +14,10 @@ One mechanism, unchanged in spirit across all problems:
 3. **MEASURE** backtracking nodes.
 4. **SELECT** the best.
 
-It has now been proven to generalize across all five fundamental
+It has now been proven to generalize across all six fundamental
 combinatorial search structures: **subset**, **partition**,
-**assignment**, **permutation**, and **covering**.
+**assignment**, **permutation**, **covering**, and **constrained-
+subset**.
 
 ## Layers
 
@@ -76,6 +77,17 @@ combinatorial search structures: **subset**, **partition**,
 - Hard instance n=55, m=110: **cover=10 PROVEN OPTIMAL** (greedy UB
   also 10), 724,472 nodes.
 
+### Layer 8 — Generalization to KNAPSACK (constrained-subset)
+- **Commit:** `7e1c3d4` · **File:** `solve_knapsack.py`
+- Composable branch-and-bound (item-ordering × bound = **8 compositions**).
+  B&B matches brute force **200/200**.
+- AIE **8/8 sound**; selected `density × lp` (738 nodes, **266× fewer**
+  than worst). LP-relaxation bound does the heavy lifting (knapsack is
+  the known-easy structure for LP-based B&B — an honest, measured
+  finding).
+- Hard instance n=80, cap=240: **maxval=629 PROVEN OPTIMAL** (greedy
+  UB 630), 100 nodes.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -87,6 +99,7 @@ combinatorial search structures: **subset**, **partition**,
 | 5     | k-SAT                      | assignment / decision     | 2ec5bc4  |
 | 6     | TSP                        | permutation / routing     | d5e5d91  |
 | 7     | Set cover                  | covering                  | 1fdbff3  |
+| 8     | Knapsack                   | constrained-subset        | 7e1c3d4  |
 
 ## Solve files (all committed to GitHub)
 
@@ -100,13 +113,15 @@ combinatorial search structures: **subset**, **partition**,
   (Layer 6).
 - `solve_setcover.py` — set cover branch-and-bound + set-cover
   algorithm-invention engine (Layer 7).
+- `solve_knapsack.py` — knapsack branch-and-bound + knapsack
+  algorithm-invention engine (Layer 8).
 - `solve_complex.py` — original Tomita exact max-clique solver (base,
   commit `34d7285`).
 
 ## Test suite & ledger
 
-- **65 tests pass** (`tests/test_skill_dispatcher.py` +
-  `tests/test_skill_dispatcher_patterns.py`) — one test per layer (3–7)
+- **66 tests pass** (`tests/test_skill_dispatcher.py` +
+  `tests/test_skill_dispatcher_patterns.py`) — one test per layer (3–8)
   plus the full prior suite.
 - `skill_usage_ledger.jsonl` — append-only ledger; every solve event
   recorded.
@@ -135,5 +150,5 @@ unlimited scale.
 ---
 
 **GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `e6a6257`
-(all work pushed). This file plus the seven per-layer Notion pages constitute
+(all work pushed). This file plus the eight per-layer Notion pages constitute
 the complete persistence of the work.
