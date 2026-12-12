@@ -18,7 +18,10 @@ It has now been proven to generalize across all six fundamental
 combinatorial search structures: **subset**, **partition**,
 **assignment**, **permutation**, **covering**, and **constrained-
 subset** — and the invention mechanism itself has evolved past fixed
-composition into self-expanding meta-invention (Layer 9).
+composition into self-expanding meta-invention (Layer 9). Layer 10
+goes beyond invention into a **real multi-agent swarm harness** that
+orchestrates, executes, verifies, and persists — a working system,
+not a demo.
 
 ## Layers
 
@@ -107,6 +110,40 @@ composition into self-expanding meta-invention (Layer 9).
   primitive by 4.7% fewer nodes** (685 vs 719); hard n=34 solved to
   **PROVEN OPTIMAL clique=6**. 67 tests pass.
 
+### Layer 10 — REAL SWARM HARNESS (multi-agent orchestration) + Improved Master Prompt + Flagship Homepage
+- **Commits:** `3b7c1db` (harness + prompt + homepage) · `9171aae` (index sync)
+- **Files:** `swarm_harness.py`, `CAPRI_PROMPT.md`, `index.html`,
+  `runcheck_home.mjs`
+- **Swarm harness:** A genuine multi-agent orchestrator. A
+  **Coordinator** decomposes a goal into a pipeline
+  (`solver → validator → inventor → persister`) and routes it across
+  four **real** workers over a shared **blackboard**.
+  - `SolverWorker` — runs exact max-clique via the meta-invention
+    engine (real execution).
+  - `ValidatorWorker` — brute-force cross-checks the result; for large
+    n verifies the discovered bound's **soundness** against brute force
+    on small instances (real verification, not a rubber stamp).
+  - `InventorWorker` — runs meta-invention, discovers a better bound,
+    reports the **measured** improvement.
+  - `PersisterWorker` — appends a structured record to the ledger
+    (real file write).
+- **LLM layer:** pluggable `LLMBackend` interface with a deterministic
+  `NullLLM` default (works offline); a real model drops in without
+  code changes.
+- **Improved master prompt:** `CAPRI_PROMPT.md` — the improved standing
+  operating prompt (deep-dive/hardcore/anonymous mode, the
+  non-negotiables: invent the uninvented, actually work not demo,
+  measured honesty, verify before claiming, escape the pattern, learn
+  to overcome), to be used every time.
+- **Flagship homepage:** `index.html` — self-contained (no CDN),
+  max-optimized, with a **live swarm visualization** (real coordination
+  simulation on Canvas mirroring the harness) and links to all 3D
+  worlds. Verified with `runcheck_home.mjs`.
+- **Verified run:** solver clique=6 **optimal=True**; validator
+  **20/20** small instances match brute force; inventor **~7.4% fewer
+  nodes** than best single primitive. 70 tests pass (3 new
+  `SwarmHarnessTest`). Notion page `434ac690-5d26-81a2-b07c-df0b8d04aeb6`.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -120,6 +157,7 @@ composition into self-expanding meta-invention (Layer 9).
 | 7     | Set cover                  | covering                  | 1fdbff3  |
 | 8     | Knapsack                   | constrained-subset        | 7e1c3d4  |
 | 9     | Meta-invention (self-expanding bounds) | subset / meta   | 334f76f  |
+| 10    | Swarm harness (orchestration + execution) | multi-agent / meta | 3b7c1db |
 
 ## Solve files (all committed to GitHub)
 
@@ -171,6 +209,6 @@ unlimited scale.
 
 ---
 
-**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `e6a6257`
-(all work pushed). This file plus the eight per-layer Notion pages constitute
+**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `9171aae`
+(all work pushed). This file plus the nine per-layer Notion pages constitute
 the complete persistence of the work.
