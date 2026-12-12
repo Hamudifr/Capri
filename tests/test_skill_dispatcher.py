@@ -850,5 +850,57 @@ class DispatcherTest(unittest.TestCase):
         self.assertTrue(executed["skipped"])
 
 
+class SwarmHarnessTest(unittest.TestCase):
+    """Layer 10 — the real swarm harness (multi-agent orchestration)."""
+
+    def setUp(self):
+        import swarm_harness as sw
+        self.sw = sw
+        self.tmp = tempfile.TemporaryDirectory()
+
+    def test_swarm_runs_end_to_end_and_persists(self):
+        sw = self.sw
+        ledger = os.path.join(self.tmp.name, "ledger.jsonl")
+        out = sw.run_swarm("solve max-clique to proven optimality",
+                           n=22, p=0.5, seed=3, generations=1,
+                           ledger_path=ledger)
+        # coordinator decomposed + ran the pipeline
+        self.assertEqual(out["goal"], "solve max-clique to proven optimality")
+        self.assertIn("solver", out["events"][1])
+        # solver really solved
+        solve = out["results"]["solve"]
+        self.assertIn("max-clique", solve["problem"])
+        self.assertIsInstance(solve["engine"]["clique_size"], int)
+        self.assertIsInstance(solve["engine"]["backtracking_nodes"], int)
+        self.assertTrue(solve["certificate"]["optimal"])
+        # validator really verified
+        validate = out["results"]["validate"]
+        self.assertIn(validate["mode"], ("direct_brute_force", "bound_soundness"))
+        self.assertTrue(validate["match"])
+        # inventor measured a real improvement
+        invent = out["results"]["invent"]
+        self.assertGreaterEqual(invent["improvement_pct"], 0.0)
+        # persister wrote a real ledger record
+        self.assertTrue(os.path.exists(ledger))
+        with open(ledger) as f:
+            rec = json.loads(f.readline())
+        self.assertEqual(rec["skill"], "swarm")
+        self.assertEqual(rec["action"], "swarm-harness-run")
+        self.assertIn("clique_size", rec["solve"])
+
+    def test_swarm_has_four_real_workers(self):
+        swarm = self.sw.Swarm().build_default()
+        self.assertEqual(sorted(swarm.roles()),
+                         ["inventor", "persister", "solver", "validator"])
+
+    def test_llm_backend_interface_pluggable(self):
+        llm = self.sw.LLMBackend()
+        # interface requires complete(); subclasses must implement
+        with self.assertRaises(NotImplementedError):
+            llm.complete("x")
+        null = self.sw.NullLLM()
+        self.assertIsInstance(null.complete("decompose goal"), str)
+
+
 if __name__ == "__main__":
     unittest.main()
