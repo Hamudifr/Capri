@@ -293,7 +293,7 @@ concurrently and decomposes multi-goal requests.
   `classify_llm` / `classify_batch_llm` examples.
 
 ### Layer 16 — SELF-EVOLVING CLASSIFICATION BRAIN (the brain grows itself)
-- **Commits:** `<hash>` (harness + tests + homepage + prompt + lexicon)
+- **Commits:** `f2421df` (harness + tests + homepage + prompt + lexicon)
 - **Files:** `swarm_harness.py` (v6 banner), `CAPRI_PROMPT.md`,
   `index.html`, `tests/test_skill_dispatcher.py`,
   `evolving_lexicon.jsonl` (new — the brain's own memory)
@@ -345,7 +345,7 @@ concurrently and decomposes multi-goal requests.
 | 13    | Reasoning brain (SemanticReasoner+trace) | multi-agent / meta | c786dcc |
 | 14    | Batch & multi-goal orchestration | multi-agent / meta | b6e76f9 |
 | 15    | LLM-native reasoning brain (real model classification) | multi-agent / meta | 9cb752e |
-| 16    | Self-evolving classification brain (lexicon evolution) | multi-agent / meta | <hash> |
+| 16    | Self-evolving classification brain (lexicon evolution) | multi-agent / meta | f2421df |
 
 ## Solve files (all committed to GitHub)
 
