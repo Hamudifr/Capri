@@ -22,7 +22,9 @@ composition into self-expanding meta-invention (Layer 9). Layer 10
 goes beyond invention into a **real multi-agent swarm harness** that
 orchestrates, executes, verifies, and persists — a working system,
 not a demo. Layer 11 makes it **general-purpose**: the swarm routes
-to the correct solver across six problem classes.
+to the correct solver across six problem classes. Layer 12 makes it
+**self-adaptive**: the swarm learns from its own outcomes and evolves
+its routing policy over time.
 
 ## Layers
 
@@ -174,6 +176,36 @@ to the correct solver across six problem classes.
   visualization + problem-class selector. Notion page
   `434ac690-5d26-8160-8ffd-ea784f56574c`.
 
+### Layer 12 — SELF-ADAPTIVE SWARM (evolving routing policy)
+- **Commits:** `bd23b4d` (harness v3 + homepage) · `a5f909c` (policy) · `75a5042` (index sync)
+- **Files:** `swarm_harness.py` (v3), `index.html`,
+  `swarm_routing_policy.jsonl`
+- **The uninvented step:** most harnesses route the same way every
+  time. CAPRI's swarm **learns from its own outcomes**:
+  - **RoutingMemory** — persists every run's routing decision +
+    outcome; computes a measured success rate per
+    (problem_class, engine).
+  - **AdaptiveRouter** — biases future engine selection toward the
+    best-measured engine for each class. Falls back to the base
+    heuristic when there's no history. The routing policy
+    **self-evolves** from real outcomes.
+  - **SelfEvaluator** — scores each run from real outcomes
+    (optimality 40 + verification 30 + no-error 20 + speed 10) and
+    feeds the score back into RoutingMemory, closing the adaptation
+    loop.
+  - **Concurrent executor** — independent post-solve workers
+    (validator + inventor) run in a `ThreadPoolExecutor`: a genuine
+    concurrent swarm, not a serial pipeline.
+- **Verified:** run 1 routes by heuristic, self-evaluates to
+  **score=100** (optimal + verified); run 2 routes
+  **adaptively** — rationale reads *"adaptive: … chosen by measured
+  success … (policy-evolved)"*. The policy file
+  `swarm_routing_policy.jsonl` is the swarm's learned memory,
+  persisted to GitHub. 11 `SwarmHarnessTest` tests; 78 total pass.
+- **Homepage:** `index.html` upgraded with a self-adaptive section
+  and a self-eval node in the live visualization (router → engine →
+  workers → self-eval feedback loop).
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -189,6 +221,7 @@ to the correct solver across six problem classes.
 | 9     | Meta-invention (self-expanding bounds) | subset / meta   | 334f76f  |
 | 10    | Swarm harness (orchestration + execution) | multi-agent / meta | 3b7c1db |
 | 11    | General swarm (6-class routing + LLM) | multi-agent / meta | 8b6afa9 |
+| 12    | Self-adaptive swarm (evolving policy) | multi-agent / meta | bd23b4d |
 
 ## Solve files (all committed to GitHub)
 
@@ -240,6 +273,6 @@ unlimited scale.
 
 ---
 
-**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `2fd009b`
-(all work pushed). This file plus the ten per-layer Notion pages constitute
+**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `75a5042`
+(all work pushed). This file plus the eleven per-layer Notion pages constitute
 the complete persistence of the work.
