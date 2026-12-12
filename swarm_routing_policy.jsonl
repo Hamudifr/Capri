@@ -22,3 +22,6 @@
 {"ts": "2026-12-12T19:17:36Z", "problem_class": "clique", "engine_mod": "meta_invention", "engine_fn": "solve_meta", "score": 100.0, "elapsed": 2.5896, "optimal": true, "verified": true}
 {"ts": "2026-12-12T19:17:52Z", "problem_class": "clique", "engine_mod": "meta_invention", "engine_fn": "solve_meta", "score": 100.0, "elapsed": 2.6365, "optimal": true, "verified": true}
 {"ts": "2026-12-12T19:18:28Z", "problem_class": "coloring", "engine_mod": "solve_coloring", "engine_fn": "solve_coloring", "score": 90.0, "elapsed": 36.1076, "optimal": true, "verified": true}
+{"ts": "2026-12-12T19:47:40Z", "problem_class": "clique", "engine_mod": "meta_invention", "engine_fn": "solve_meta", "score": 100.0, "elapsed": 2.6306, "optimal": true, "verified": true}
+{"ts": "2026-12-12T19:49:12Z", "problem_class": "clique", "engine_mod": "meta_invention", "engine_fn": "solve_meta", "score": 100.0, "elapsed": 2.5725, "optimal": true, "verified": true}
+{"ts": "2026-12-12T19:49:48Z", "problem_class": "coloring", "engine_mod": "solve_coloring", "engine_fn": "solve_coloring", "score": 90.0, "elapsed": 35.8337, "optimal": true, "verified": true}

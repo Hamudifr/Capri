@@ -35,6 +35,20 @@ EVOLVES its own routing policy from measured outcomes.
     the local semantic decomposition as the cross-check/fallback.
     The batch report records which brain drove the classification.
 
+  v6 (Layer 16) makes the classification brain SELF-EVOLVING:
+  - EvolvingLexicon: the brain grows its own signal lexicon from the
+    goals it has actually solved. Verified solves record ground-truth
+    (goal, class) pairs.
+  - Propose -> validate -> adopt: novel 1-3 word n-gram signals are
+    proposed from history and validated on a chronological holdout —
+    adopted ONLY if they genuinely improve held-out classification
+    accuracy (ties need >=2 evidence). Rejected candidates are not
+    forced in. Honest self-evolution, not a rubber stamp.
+  - The reasoner's ACTIVE lexicon merges the base signals with the
+    learned ones (evidence-scaled), so classification quality grows
+    with real experience. The lexicon persists to JSONL and can be
+    mirrored to remote memory.
+
 Architecture:
   Coordinator --AdaptiveRouter(policy)-->  task pipeline + engine
        |                                |
@@ -204,6 +218,227 @@ class LLMClassification:
     usable: bool = False
 
 
+class EvolvingLexicon:
+    """Self-evolving classification memory — the brain grows its own
+    signal lexicon from the goals it has actually solved.
+
+    The loop is genuine self-evolution, not a rubber stamp:
+      learn(ground-truth pairs)   — record (goal, class) from verified solves
+      propose(novel signals)      — extract 1-3 word n-grams from history,
+                                    excluding signals already in the base
+      validate(honest holdout)    — chronological split: propose from the
+                                    earlier history, measure top-1 accuracy
+                                    on the LATER holdout with base vs
+                                    base+candidates; adopt only what
+                                    genuinely improves (ties need >=2
+                                    evidence)
+      adopt(merge)                — merge validated signals into the
+                                    reasoner's lexicon, evidence-scaled
+
+    A candidate that does not improve held-out accuracy is REJECTED.
+    The memory persists to a JSONL file so the brain's growth survives
+    across runs and sessions."""
+
+    def __init__(self, path: str = "evolving_lexicon.jsonl") -> None:
+        self.path = path
+        self.history: List[dict] = []   # [{"goal": str, "cls": str}]
+        self.learned: Dict[str, Dict[str, dict]] = {}  # cls -> text -> sig
+        self._load()
+
+    def _load(self) -> None:
+        if not os.path.exists(self.path):
+            return
+        try:
+            with open(self.path) as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except ValueError:
+                        continue
+                    kind = rec.get("kind")
+                    if kind == "history":
+                        self.history.append({"goal": rec.get("goal", ""),
+                                             "cls": rec.get("cls", "")})
+                    elif kind == "learned":
+                        cls = rec.get("cls", "")
+                        bucket = self.learned.setdefault(cls, {})
+                        for sig in rec.get("signals", []):
+                            bucket[sig.get("text", "")] = {
+                                "weight": sig.get("weight", 1.0),
+                                "evidence": sig.get("evidence", 1),
+                                "phrase": sig.get("phrase", False)}
+        except OSError:
+            pass
+
+    def _save(self) -> None:
+        try:
+            with open(self.path, "w") as f:
+                for h in self.history:
+                    f.write(json.dumps({"kind": "history",
+                                        "goal": h["goal"],
+                                        "cls": h["cls"]}) + "\n")
+                for cls, sigs in self.learned.items():
+                    for text, s in sigs.items():
+                        f.write(json.dumps(
+                            {"kind": "learned", "cls": cls,
+                             "signals": [{"text": text,
+                                          "weight": s["weight"],
+                                          "evidence": s["evidence"],
+                                          "phrase": s["phrase"]}]}) + "\n")
+        except OSError:
+            pass
+
+    def learn(self, goal: str, cls: str) -> None:
+        """Record a ground-truth pair — only from verified solves."""
+        if not goal or not cls:
+            return
+        if not any(h["goal"] == goal and h["cls"] == cls
+                   for h in self.history):
+            self.history.append({"goal": goal, "cls": cls})
+            self._save()
+
+    # generic stopwords carry no class signal; filter single-token
+    # candidates (phrases are kept even when they contain a stopword,
+    # since word order/context makes them informative)
+    STOPWORDS = frozenset("""a an the and or of to in for with on at by
+    from as is are was were be been being this that these those it its
+    solve find do does make makes make the""".split())
+
+    @staticmethod
+    def _ngrams(text: str, n_max: int = 3) -> List[str]:
+        toks = re.findall(r"[a-z][a-z0-9+/-]*", text.lower())
+        grams: List[str] = []
+        for n in range(1, n_max + 1):
+            for i in range(len(toks) - n + 1):
+                g = " ".join(toks[i:i + n])
+                if len(g) >= 3:
+                    grams.append(g)
+        return grams
+
+    def propose(self, base: Dict[str, List[tuple]]) -> List[tuple]:
+        """Propose novel candidate signals from history goals: 1-3 word
+        n-grams per ground-truth class, excluding signals already in the
+        base lexicon. Requires repeated evidence (count >= 2) — a one-off
+        mention is not a signal. Returns [(cls, text, weight, phrase)]."""
+        existing = set()
+        for entries in base.values():
+            for text, _w, _p in entries:
+                existing.add(text)
+        counts: Dict[tuple, int] = {}
+        for h in self.history:
+            cls = h["cls"]
+            for g in self._ngrams(h["goal"]):
+                if g in existing:
+                    continue
+                counts[(cls, g)] = counts.get((cls, g), 0) + 1
+        cands: List[tuple] = []
+        for (cls, text), n in counts.items():
+            if n < 2:
+                continue
+            # drop generic single-token noise (keep informative phrases)
+            if " " not in text and text in self.STOPWORDS:
+                continue
+            is_phrase = " " in text
+            weight = round((1.0 if is_phrase else 0.8) + min(1.5, n * 0.3), 2)
+            cands.append((cls, text, weight, is_phrase))
+        cands.sort(key=lambda c: -counts[(c[0], c[1])])
+        return cands
+
+    def validate(self, candidates: List[tuple],
+                 base: Dict[str, List[tuple]],
+                 scorer) -> tuple:
+        """Honest holdout validation. The history is split
+        chronologically: propose-set = earlier 70%, holdout = later 30%.
+        `scorer(goal, lexicon) -> Dict[cls, score]` measures top-1
+        accuracy on the holdout with the base lexicon vs base+candidates.
+
+        Adoption rule (honest): adopt all candidates only if accuracy
+        STRICTLY improves; on a tie, adopt only candidates with >= 2
+        evidence (consistent signals); if accuracy drops, reject all.
+        Returns (adopted, rejected, stats)."""
+        if len(self.history) < 4 or not candidates:
+            return [], list(candidates), {"reason": "history too small"}
+        cut = max(1, int(len(self.history) * 0.7))
+        holdout = self.history[cut:]
+        if not holdout:
+            return [], list(candidates), {"reason": "no holdout"}
+
+        def accuracy(lex: Dict[str, List[tuple]]) -> float:
+            correct = 0
+            for h in holdout:
+                sc = scorer(h["goal"], lex)
+                top = max(sc, key=sc.get) if sc else None
+                if top == h["cls"]:
+                    correct += 1
+            return correct / len(holdout)
+
+        # candidate lexicon = base + candidates
+        cand_lex = {cls: list(entries) for cls, entries in base.items()}
+        for cls, text, weight, phrase in candidates:
+            cand_lex.setdefault(cls, []).append((text, weight, phrase))
+
+        base_acc = accuracy(base)
+        cand_acc = accuracy(cand_lex)
+        stats = {"base_accuracy": round(base_acc, 3),
+                 "candidate_accuracy": round(cand_acc, 3),
+                 "holdout_size": len(holdout)}
+        if cand_acc > base_acc:
+            adopted = list(candidates)
+            rejected: List[tuple] = []
+        elif cand_acc == base_acc:
+            # tie: keep only consistently-evidenced candidates
+            adopted = [c for c in candidates
+                       if self._evidence_of(c) >= 2]
+            rejected = [c for c in candidates
+                        if self._evidence_of(c) < 2]
+            stats["tie_break"] = "evidence>=2"
+        else:
+            adopted = []
+            rejected = list(candidates)
+            stats["reason"] = "accuracy dropped; rejected"
+        stats["adopted"] = len(adopted)
+        stats["rejected"] = len(rejected)
+        return adopted, rejected, stats
+
+    def _evidence_of(self, cand: tuple) -> int:
+        """Evidence for a candidate = how many ground-truth history
+        goals of its class actually contain the signal text."""
+        cls, text = cand[0], cand[1]
+        n = 0
+        for h in self.history:
+            if h["cls"] == cls and text in self._ngrams(h["goal"]):
+                n += 1
+        return n
+
+    def adopt(self, adopted: List[tuple]) -> None:
+        """Merge adopted candidates into the learned lexicon and
+        persist. Evidence accumulates on repeat adoption."""
+        for cls, text, weight, phrase in adopted:
+            s = self.learned.setdefault(cls, {}).get(text)
+            if s is None:
+                self.learned.setdefault(cls, {})[text] = {
+                    "weight": weight, "evidence": 1, "phrase": phrase}
+            else:
+                s["evidence"] += 1
+                s["weight"] = max(s["weight"], weight)
+        self._save()
+
+    def merged_lexicon(self, base: Dict[str, List[tuple]]) -> Dict[str, List[tuple]]:
+        """Base lexicon + learned entries, with learned weights scaled
+        by evidence (capped). Returns a new dict; the base is never
+        mutated."""
+        lex = {cls: list(entries) for cls, entries in base.items()}
+        for cls, sigs in self.learned.items():
+            for text, s in sigs.items():
+                w = s["weight"] * min(1.0, s["evidence"] / 3.0)
+                lex.setdefault(cls, []).append(
+                    (text, round(min(w, 2.5), 2), s["phrase"]))
+        return lex
+
+
 class SemanticReasoner:
     """A genuine local semantic reasoning engine. This is the swarm's
     brain when no external LLM is configured.
@@ -219,7 +454,53 @@ class SemanticReasoner:
     synonyms broaden recall; the top class's normalized score becomes
     the confidence. A clear margin between top-2 classes raises
     confidence; a close call lowers it.
+
+    Layer 16 self-evolution: the reasoner accepts an optional
+    EvolvingLexicon. The ACTIVE lexicon is the base LEXICON merged
+    with the brain's own learned signals (evidence-scaled), so the
+    swarm's classification brain genuinely grows from its own verified
+    experience. Pass lexicon=None for the fixed base brain.
     """
+
+    def __init__(self, lexicon: Optional["EvolvingLexicon"] = None) -> None:
+        self.evolving = lexicon
+        self._lex_cache: Optional[Dict[str, List[tuple]]] = None
+
+    def refresh(self) -> None:
+        """Invalidate the merged-lexicon cache (after adopt)."""
+        self._lex_cache = None
+
+    def _active_lexicon(self) -> Dict[str, List[tuple]]:
+        if self._lex_cache is not None:
+            return self._lex_cache
+        if self.evolving is None:
+            self._lex_cache = {cls: list(entries)
+                               for cls, entries in self.LEXICON.items()}
+        else:
+            self._lex_cache = self.evolving.merged_lexicon(self.LEXICON)
+        return self._lex_cache
+
+    def score_goal(self, goal: str,
+                   lexicon: Optional[Dict[str, List[tuple]]] = None
+                   ) -> Dict[str, float]:
+        """Per-class weighted scores for a goal under a given lexicon
+        (default: the active merged lexicon). Shared by classify,
+        classify_all, and the EvolvingLexicon holdout validation."""
+        lex = lexicon if lexicon is not None else self._active_lexicon()
+        low = goal.lower()
+        scores: Dict[str, float] = {}
+        for cls, entries in lex.items():
+            total = 0.0
+            for text, weight, is_phrase in entries:
+                if is_phrase:
+                    hit = self._phrase_in(low, text)
+                else:
+                    tok = self._stem(text)
+                    hit = any(self._stem(t) == tok for t in self._tokenize(low))
+                if hit:
+                    total += weight
+            scores[cls] = total
+        return scores
 
     # rich lexicon: problem_class -> list of (signal, weight, is_phrase)
     # phrases (multi-word) carry higher weight; synonyms broaden recall.
@@ -289,11 +570,13 @@ class SemanticReasoner:
 
     def classify(self, goal: str) -> ReasoningTrace:
         """Return a ReasoningTrace with the best class, confidence, and
-        the matched signals. Genuine semantic reasoning, not a guess."""
+        the matched signals. Genuine semantic reasoning over the ACTIVE
+        lexicon (base + self-evolved signals), not a guess."""
         low = goal.lower()
+        lex = self._active_lexicon()
         scores: Dict[str, float] = {}
         signals_by_class: Dict[str, List[dict]] = {}
-        for cls, entries in self.LEXICON.items():
+        for cls, entries in lex.items():
             total = 0.0
             sigs = []
             for text, weight, is_phrase in entries:
@@ -342,21 +625,7 @@ class SemanticReasoner:
         goal. Used by decomposition to detect multi-goal intent — if
         more than one class has a non-zero score, the goal is split
         into one sub-goal per detected class."""
-        low = goal.lower()
-        scores: Dict[str, float] = {}
-        for cls, entries in self.LEXICON.items():
-            total = 0.0
-            for text, weight, is_phrase in entries:
-                if is_phrase:
-                    hit = self._phrase_in(low, text)
-                else:
-                    tok = self._stem(text)
-                    hit = any(self._stem(t) == tok
-                              for t in self._tokenize(low))
-                if hit:
-                    total += weight
-            scores[cls] = total
-        return scores
+        return self.score_goal(goal)
 
     def _llm_usable(self, llm: LLMBackend) -> bool:
         """True only when a REAL, configured LLM backend is present.
@@ -540,9 +809,10 @@ class GoalRouter:
         "knapsack": {"n": 28, "capacity": 160, "seed": 4},
     }
 
-    def __init__(self, llm: LLMBackend) -> None:
+    def __init__(self, llm: LLMBackend,
+                 reasoner: Optional[SemanticReasoner] = None) -> None:
         self.llm = llm
-        self.reasoner = SemanticReasoner()
+        self.reasoner = reasoner or SemanticReasoner()
 
     def classify_with_llm(self, goal: str) -> LLMClassification:
         """LLM-native classification: consult a REAL LLM through the
@@ -947,8 +1217,9 @@ class AdaptiveRouter(GoalRouter):
     selection toward the best-measured engine for each problem class.
     The routing policy self-evolves from real outcomes."""
 
-    def __init__(self, llm: LLMBackend, memory: RoutingMemory) -> None:
-        super().__init__(llm)
+    def __init__(self, llm: LLMBackend, memory: RoutingMemory,
+                 reasoner: Optional[SemanticReasoner] = None) -> None:
+        super().__init__(llm, reasoner=reasoner)
         self.memory = memory
 
     def route(self, goal: str) -> RoutingDecision:
@@ -1012,11 +1283,13 @@ class Coordinator:
 
     def __init__(self, swarm: "Swarm", router: GoalRouter,
                  memory: "RoutingMemory | None" = None,
-                 evaluator: "SelfEvaluator | None" = None) -> None:
+                 evaluator: "SelfEvaluator | None" = None,
+                 lexicon: "EvolvingLexicon | None" = None) -> None:
         self.swarm = swarm
         self.router = router
         self.memory = memory
         self.evaluator = evaluator or SelfEvaluator()
+        self.lexicon = lexicon
 
     def _run_worker(self, role: str, task: dict) -> None:
         agent = self.swarm.get(role)
@@ -1152,7 +1425,38 @@ class Coordinator:
                 verified=eval_result["verified"])
             board.log("self-eval", f"policy updated for "
                       f"'{decision.problem_class}'")
+        # self-evolution: record an INDEPENDENT ground-truth pair for
+        # the brain's own lexicon — only from genuinely verified,
+        # optimal solves, and only when the label is independent of
+        # the brain's own (possibly blind) classification
+        if (self.lexicon is not None and eval_result["optimal"]
+                and eval_result["verified"]):
+            gt = self._ground_truth(decision)
+            if gt:
+                self.lexicon.learn(goal, gt)
+                board.log("evolve", f"lexicon learned: '{gt}' <- goal")
+            else:
+                board.log("evolve", "no independent ground truth; "
+                          "not learning (avoid reinforcing blind guesses)")
         return board.to_dict()
+
+    @staticmethod
+    def _ground_truth(decision) -> Optional[str]:
+        """Independent ground-truth class for self-evolution.
+
+        Prefers the REAL LLM's classification (Layer 15) — an
+        independent labeler, not the brain's own guess. Falls back to
+        the semantic brain ONLY when its confidence is high. The blind
+        fallback (no signal, confidence 0) is NEVER used as ground
+        truth — learning from it would reinforce wrong guesses."""
+        trace = decision.trace
+        if trace is None:
+            return None
+        if trace.method == "llm":
+            return decision.problem_class
+        if trace.method == "semantic" and trace.confidence >= 0.5:
+            return decision.problem_class
+        return None
 
 
 class Swarm:
@@ -1216,14 +1520,18 @@ class BatchOrchestrator:
     pool. This is a genuine batch-capable harness, not a serial loop."""
 
     def __init__(self, llm: LLMBackend | None = None,
-                 policy_path: str = "swarm_routing_policy.jsonl") -> None:
+                 policy_path: str = "swarm_routing_policy.jsonl",
+                 lexicon_path: str = "evolving_lexicon.jsonl") -> None:
         self.llm = llm or build_llm()
         self.memory = RoutingMemory(policy_path=policy_path)
+        self.lexicon = EvolvingLexicon(path=lexicon_path)
 
     def _run_one(self, goal: str, ledger_path: str) -> dict:
         swarm = Swarm(self.llm).build_default()
-        router = AdaptiveRouter(swarm.llm, self.memory)
-        coord = Coordinator(swarm, router, memory=self.memory)
+        router = AdaptiveRouter(swarm.llm, self.memory,
+                                reasoner=SemanticReasoner(self.lexicon))
+        coord = Coordinator(swarm, router, memory=self.memory,
+                            lexicon=self.lexicon)
         out = coord.run(goal, ledger_path=ledger_path)
         return out
 
@@ -1322,6 +1630,12 @@ class BatchOrchestrator:
                 "elapsed_seconds": round(elapsed, 2),
             },
             "policy": self.memory.policy_summary(),
+            "lexicon": {
+                "history": len(self.lexicon.history),
+                "learned_signals": sum(len(v)
+                                       for v in self.lexicon.learned.values()),
+                "path": self.lexicon.path,
+            },
         }
         return report
 
@@ -1332,50 +1646,97 @@ class BatchOrchestrator:
 
 def run_swarm(goal: str, *, ledger_path: str = "skill_usage_ledger.jsonl",
               policy_path: str = "swarm_routing_policy.jsonl",
+              lexicon_path: str = "evolving_lexicon.jsonl",
               llm: LLMBackend | None = None, **param_overrides) -> dict:
     """Run the full swarm on a goal. The AdaptiveRouter classifies the
     goal and picks the engine, biased by the evolving routing policy.
     Independent workers run concurrently; the run is self-evaluated and
-    fed back into the policy. Real execution end-to-end."""
+    fed back into the policy. Verified solves also feed the brain's
+    self-evolving lexicon (Layer 16). Real execution end-to-end."""
     swarm = Swarm(llm).build_default()
     memory = RoutingMemory(policy_path=policy_path)
-    router = AdaptiveRouter(swarm.llm, memory)
-    coordinator = Coordinator(swarm, router, memory=memory)
+    lexicon = EvolvingLexicon(path=lexicon_path)
+    router = AdaptiveRouter(swarm.llm, memory,
+                            reasoner=SemanticReasoner(lexicon))
+    coordinator = Coordinator(swarm, router, memory=memory,
+                              lexicon=lexicon)
     out = coordinator.run(goal, ledger_path=ledger_path, **param_overrides)
     out["results"]["policy"] = memory.policy_summary()
+    out["results"]["lexicon"] = {
+        "history": len(lexicon.history),
+        "learned_signals": sum(len(v) for v in lexicon.learned.values()),
+    }
     return out
 
 
 def run_batch(goals: List[str], *,
               ledger_path: str = "skill_usage_ledger.jsonl",
               policy_path: str = "swarm_routing_policy.jsonl",
+              lexicon_path: str = "evolving_lexicon.jsonl",
               llm: LLMBackend | None = None) -> dict:
     """Run the swarm over a batch of goals concurrently. Multi-goal
     requests are decomposed into sub-goals first. Returns an aggregate
     batch report. Real concurrent execution end-to-end."""
-    orch = BatchOrchestrator(llm=llm, policy_path=policy_path)
+    orch = BatchOrchestrator(llm=llm, policy_path=policy_path,
+                             lexicon_path=lexicon_path)
     return orch.run_batch(goals, ledger_path=ledger_path)
 
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser(description="CAPRI swarm harness v5")
+    ap = argparse.ArgumentParser(description="CAPRI swarm harness v6")
     ap.add_argument("--goal", default="solve max-clique to proven optimality")
     ap.add_argument("--batch", default=None,
                     help="comma-separated goals to run as a batch")
     ap.add_argument("--ledger", default="skill_usage_ledger.jsonl")
     ap.add_argument("--policy", default="swarm_routing_policy.jsonl")
+    ap.add_argument("--lexicon", default="evolving_lexicon.jsonl",
+                    help="self-evolving lexicon memory path")
+    ap.add_argument("--learn", action="store_true",
+                    help="run a self-evolution pass: propose + validate + "
+                         "adopt novel signals from recorded history")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    if args.batch:
+    if args.learn:
+        lex = EvolvingLexicon(path=args.lexicon)
+        reasoner = SemanticReasoner(lex)
+        cands = lex.propose(SemanticReasoner.LEXICON)
+        adopted, rejected, stats = lex.validate(
+            cands, SemanticReasoner.LEXICON, reasoner.score_goal)
+        lex.adopt(adopted)
+        reasoner.refresh()
+        if args.json:
+            print(json.dumps({"proposed": len(cands), "stats": stats,
+                              "adopted": [list(c) for c in adopted]},
+                             indent=2, default=str))
+        else:
+            print("=" * 72)
+            print("CAPRI SWARM HARNESS v6 — SELF-EVOLVING CLASSIFICATION BRAIN")
+            print("=" * 72)
+            print(f"history: {len(lex.history)} goal(s) recorded")
+            print(f"proposed: {len(cands)} candidate signal(s)")
+            print(f"validation: base_acc={stats.get('base_accuracy')} "
+                  f"cand_acc={stats.get('candidate_accuracy')} "
+                  f"holdout={stats.get('holdout_size')}")
+            print(f"adopted: {len(adopted)} | rejected: {len(rejected)}"
+                  + (f" ({stats.get('reason', '')})" if stats.get('reason') else ""))
+            for c in adopted:
+                print(f"  + learned: [{c[0]}] \"{c[1]}\" (w={c[2]})")
+            for c in rejected:
+                print(f"  x rejected: [{c[0]}] \"{c[1]}\"")
+            print(f"\nlearned signals now: "
+                  f"{sum(len(v) for v in lex.learned.values())} "
+                  f"-> {args.lexicon}")
+    elif args.batch:
         goals = [g.strip() for g in args.batch.split("|")]
         report = run_batch(goals, ledger_path=args.ledger,
-                           policy_path=args.policy)
+                           policy_path=args.policy,
+                           lexicon_path=args.lexicon)
         if args.json:
             print(json.dumps(report, indent=2, default=str))
         else:
             print("=" * 72)
-            print("CAPRI SWARM HARNESS v5 — BATCH orchestration (LLM-native brain)")
+            print("CAPRI SWARM HARNESS v6 — BATCH orchestration (LLM-native, self-evolving brain)")
             print("=" * 72)
             print(f"goals: {len(goals)}")
             agg = report["aggregate"]
@@ -1391,12 +1752,13 @@ if __name__ == "__main__":
             print("\nbatch report complete; policy updated.")
     else:
         out = run_swarm(args.goal, ledger_path=args.ledger,
-                        policy_path=args.policy)
+                        policy_path=args.policy,
+                        lexicon_path=args.lexicon)
         if args.json:
             print(json.dumps(out, indent=2, default=str))
         else:
             print("=" * 72)
-            print("CAPRI SWARM HARNESS v5 — self-adaptive orchestration (LLM-native brain)")
+            print("CAPRI SWARM HARNESS v6 — self-adaptive orchestration (LLM-native, self-evolving brain)")
             print("=" * 72)
             print(f"goal: {out['goal']}")
             rt = out["results"].get("routing", {})

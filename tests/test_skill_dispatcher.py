@@ -1282,6 +1282,192 @@ class SwarmHarnessTest(unittest.TestCase):
         self.assertEqual(report["aggregate"]["total"], 3)
         self.assertIn("solve clique", report["decompositions"]["solve max-clique and minimum coloring"])
 
+    # ------------------------------------------------------------------
+    # Layer 16 — self-evolving classification brain (EvolvingLexicon)
+    # ------------------------------------------------------------------
+
+    def test_lexicon_learn_records_and_persists(self):
+        sw = self.sw
+        lex = sw.EvolvingLexicon(path=os.path.join(self.tmp.name, "lex.jsonl"))
+        lex.learn("solve max-clique n=20", "clique")
+        lex.learn("solve max-clique n=20", "clique")  # dedupe
+        lex.learn("0/1 knapsack n=20", "knapsack")
+        self.assertEqual(len(lex.history), 2)
+        # persisted and reloadable
+        lex2 = sw.EvolvingLexicon(path=os.path.join(self.tmp.name, "lex.jsonl"))
+        self.assertEqual(len(lex2.history), 2)
+        self.assertEqual(lex2.history[0]["cls"], "clique")
+
+    def test_propose_requires_repeated_evidence(self):
+        sw = self.sw
+        lex = sw.EvolvingLexicon(path=os.path.join(self.tmp.name, "lex2.jsonl"))
+        lex.history = [
+            {"goal": "choose the biggest subset once", "cls": "clique"},
+            {"goal": "choose the biggest subset twice", "cls": "clique"},
+            {"goal": "one-off rare phrase", "cls": "clique"},
+        ]
+        cands = lex.propose(sw.SemanticReasoner.LEXICON)
+        texts = [c[1] for c in cands]
+        # repeated signal proposed; one-off phrase is not
+        self.assertIn("biggest subset", texts)
+        self.assertNotIn("rare phrase", texts)
+        # generic single-token stopwords are filtered
+        self.assertNotIn("the", texts)
+
+    def test_validate_rejects_when_accuracy_drops(self):
+        sw = self.sw
+        lex = sw.EvolvingLexicon(path=os.path.join(self.tmp.name, "lex3.jsonl"))
+        # 5 clique goals push a strong "minimum" signal under clique.
+        # The sat holdout ("sat minimum problem") has only a weak base
+        # signal ("sat" token, 1.5); the candidate (2.3) would flip it
+        # to clique -> accuracy drops -> honest rejection.
+        lex.history = [
+            {"goal": "clique minimum alpha", "cls": "clique"},
+            {"goal": "clique minimum beta", "cls": "clique"},
+            {"goal": "clique minimum gamma", "cls": "clique"},
+            {"goal": "clique minimum delta", "cls": "clique"},
+            {"goal": "clique minimum epsilon", "cls": "clique"},
+            {"goal": "sat minimum problem", "cls": "sat"},
+        ]
+        reasoner = sw.SemanticReasoner(lex)
+        cands = lex.propose(sw.SemanticReasoner.LEXICON)
+        self.assertTrue(cands)
+        adopted, rejected, stats = lex.validate(
+            cands, sw.SemanticReasoner.LEXICON, reasoner.score_goal)
+        self.assertEqual(adopted, [])
+        self.assertEqual(len(rejected), len(cands))
+        self.assertIn("accuracy dropped", stats.get("reason", ""))
+
+    def test_validate_adopts_on_tie_with_evidence(self):
+        sw = self.sw
+        lex = sw.EvolvingLexicon(path=os.path.join(self.tmp.name, "lex4.jsonl"))
+        lex.history = [
+            {"goal": "choose the biggest subset one", "cls": "clique"},
+            {"goal": "choose the biggest subset two", "cls": "clique"},
+            {"goal": "choose the biggest subset three", "cls": "clique"},
+            {"goal": "0/1 knapsack n=20", "cls": "knapsack"},
+        ]
+        reasoner = sw.SemanticReasoner(lex)
+        cands = lex.propose(sw.SemanticReasoner.LEXICON)
+        adopted, rejected, stats = lex.validate(
+            cands, sw.SemanticReasoner.LEXICON, reasoner.score_goal)
+        # base already correct on holdout (tie) -> consistent signals
+        # (evidence >= 2) are adopted
+        self.assertTrue(any(c[0] == "clique" and c[1] == "biggest subset"
+                            for c in adopted))
+        self.assertEqual(stats["base_accuracy"], stats["candidate_accuracy"])
+
+    def test_reasoner_uses_evolved_lexicon(self):
+        sw = self.sw
+        lex = sw.EvolvingLexicon(path=os.path.join(self.tmp.name, "lex5.jsonl"))
+        # teach a novel phrasing, adopt it, then classify with it
+        lex.history = [
+            {"goal": "choose the biggest subset one", "cls": "clique"},
+            {"goal": "choose the biggest subset two", "cls": "clique"},
+            {"goal": "choose the biggest subset three", "cls": "clique"},
+            {"goal": "0/1 knapsack n=20", "cls": "knapsack"},
+        ]
+        reasoner = sw.SemanticReasoner(lex)
+        cands = lex.propose(sw.SemanticReasoner.LEXICON)
+        adopted, _, _ = lex.validate(
+            cands, sw.SemanticReasoner.LEXICON, reasoner.score_goal)
+        lex.adopt(adopted)
+        reasoner.refresh()
+        # base brain misses this phrasing entirely
+        base = sw.SemanticReasoner()
+        self.assertEqual(base.classify("choose the biggest subset").method,
+                         "fallback")
+        # evolved brain classifies it correctly
+        t = reasoner.classify("choose the biggest subset")
+        self.assertEqual(t.problem_class, "clique")
+        self.assertGreater(t.confidence, 0.0)
+
+    def test_ground_truth_prefers_llm_skips_fallback(self):
+        sw = self.sw
+        base = sw.SemanticReasoner()
+        # fallback (no signal) -> no ground truth (no self-reinforcement)
+        fb = sw.ReasoningTrace(problem_class="clique", confidence=0.0,
+                               signals=[], method="fallback")
+        d_fb = sw.RoutingDecision(problem_class="clique", engine=("m", "f"),
+                                  params={}, pipeline=[], rationale="",
+                                  trace=fb)
+        self.assertIsNone(sw.Coordinator._ground_truth(d_fb))
+        # high-confidence semantic -> ground truth
+        sem = sw.ReasoningTrace(problem_class="clique", confidence=0.8,
+                                signals=[], method="semantic")
+        d_sem = sw.RoutingDecision(problem_class="clique", engine=("m", "f"),
+                                   params={}, pipeline=[], rationale="",
+                                   trace=sem)
+        self.assertEqual(sw.Coordinator._ground_truth(d_sem), "clique")
+        # LLM method -> ground truth (independent labeler)
+        llm_tr = sw.ReasoningTrace(problem_class="knapsack", confidence=0.9,
+                                   signals=[], method="llm")
+        d_llm = sw.RoutingDecision(problem_class="knapsack", engine=("m", "f"),
+                                   params={}, pipeline=[], rationale="",
+                                   trace=llm_tr)
+        self.assertEqual(sw.Coordinator._ground_truth(d_llm), "knapsack")
+
+    def test_run_swarm_learns_from_llm_teacher_end_to_end(self):
+        sw = self.sw
+        lex_path = os.path.join(self.tmp.name, "lex_e2e.jsonl")
+        led = os.path.join(self.tmp.name, "led_e2e.jsonl")
+        pol = os.path.join(self.tmp.name, "pol_e2e.jsonl")
+
+        class TeacherLLM(sw.HttpLLMBackend):
+            def __init__(self):
+                super().__init__(url="http://fake/v1", model="fake")
+                self.calls = []
+            def complete(self, prompt, **kwargs):
+                self.calls.append(prompt)
+                if "biggest subset" in prompt:
+                    return ('{"problem_class":"clique","classes":["clique"],'
+                            '"confidence":0.9,"reasoning":"subset maximization"}')
+                if "minimum shades" in prompt:
+                    return ('{"problem_class":"coloring","classes":["coloring"],'
+                            '"confidence":0.9,"reasoning":"graph coloring"}')
+                return ""
+
+        llm = TeacherLLM()
+        for g, n in [("choose the biggest subset n=16", 16),
+                     ("choose the biggest subset of vertices n=16", 16),
+                     ("paint the graph with minimum shades n=18", 18),
+                     ("paint the graph using minimum shades n=18", 18)]:
+            out = sw.run_swarm(g, ledger_path=led, policy_path=pol,
+                               lexicon_path=lex_path, llm=llm, n=n,
+                               p=0.5, seed=3, generations=1)
+            self.assertTrue(out["results"]["solve"]["optimal"], g)
+            self.assertTrue(out["results"]["validate"]["match"], g)
+        self.assertEqual(len(llm.calls), 4)  # LLM independently labeled
+
+        lex = sw.EvolvingLexicon(path=lex_path)
+        self.assertEqual(len(lex.history), 4)  # ground truth recorded
+
+        reasoner = sw.SemanticReasoner(lex)
+        cands = lex.propose(sw.SemanticReasoner.LEXICON)
+        adopted, _, stats = lex.validate(
+            cands, sw.SemanticReasoner.LEXICON, reasoner.score_goal)
+        lex.adopt(adopted)
+        reasoner.refresh()
+        # the evolved brain now handles the novel phrasings
+        t1 = reasoner.classify("choose the biggest subset")
+        self.assertEqual(t1.problem_class, "clique")
+        t2 = reasoner.classify("paint the graph with minimum shades")
+        self.assertEqual(t2.problem_class, "coloring")
+
+    def test_run_swarm_does_not_learn_from_fallback(self):
+        sw = self.sw
+        lex_path = os.path.join(self.tmp.name, "lex_fb.jsonl")
+        led = os.path.join(self.tmp.name, "led_fb.jsonl")
+        pol = os.path.join(self.tmp.name, "pol_fb.jsonl")
+        # a phrasing with NO base signal routes via fallback (NullLLM)
+        # -> no independent ground truth -> nothing learned
+        out = sw.run_swarm("zzz qqq unknown phrase n=16",
+                           ledger_path=led, policy_path=pol,
+                           lexicon_path=lex_path, n=16, p=0.5, seed=3,
+                           generations=1)
+        lex = sw.EvolvingLexicon(path=lex_path)
+        self.assertEqual(lex.history, [])
+
 
 if __name__ == "__main__":
     unittest.main()

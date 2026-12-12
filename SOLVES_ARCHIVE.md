@@ -292,6 +292,40 @@ concurrently and decomposes multi-goal requests.
 - **Homepage:** `index.html` adds an LLM-brain section with real
   `classify_llm` / `classify_batch_llm` examples.
 
+### Layer 16 — SELF-EVOLVING CLASSIFICATION BRAIN (the brain grows itself)
+- **Commits:** `<hash>` (harness + tests + homepage + prompt + lexicon)
+- **Files:** `swarm_harness.py` (v6 banner), `CAPRI_PROMPT.md`,
+  `index.html`, `tests/test_skill_dispatcher.py`,
+  `evolving_lexicon.jsonl` (new — the brain's own memory)
+- **EvolvingLexicon:** the classification brain grows its own signal
+  lexicon from the goals it has actually solved. Verified solves
+  record ground-truth (goal, class) pairs; novel 1-3 word n-gram
+  signals are proposed from that history (repeated evidence required,
+  stopword noise filtered).
+- **Independent ground truth:** `Coordinator._ground_truth` learns
+  from the REAL LLM's classification (an independent labeler) or a
+  high-confidence semantic routing — NEVER from the blind fallback,
+  which would reinforce wrong guesses.
+- **Honest holdout validation:** candidates are measured on a
+  chronological holdout (base vs base+candidates). Adopted only on
+  strict accuracy improvement; on a tie, only consistently-evidenced
+  signals (>= 2) survive; a candidate that lowers accuracy is
+  rejected outright.
+- **Active lexicon:** the reasoner merges base signals with learned
+  ones (evidence-scaled, capped at 2.5) — classification quality
+  grows with real experience. Persists to JSONL.
+- **Remote memory:** the evolved lexicon is mirrored to Supabase
+  (`capri_lexicon` table, Capri project) and verified via SELECT —
+  the brain's memory is real and remote.
+- **Verified:** 8 new `SwarmHarnessTest` tests (learn/persist,
+  repeated-evidence proposal, honest rejection on accuracy drop,
+  tie-break adoption, evolved-lexicon classification, ground-truth
+  independence, LLM-teacher end-to-end, no-fallback-learning);
+  **75 tests pass**; 6-goal batch 6/6 optimal + verified;
+  `--learn` adopted 11 signals; Supabase mirror verified (11 rows).
+- **Homepage:** `index.html` adds a self-evolving-brain section with
+  a real propose/validate/adopt example.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -311,6 +345,7 @@ concurrently and decomposes multi-goal requests.
 | 13    | Reasoning brain (SemanticReasoner+trace) | multi-agent / meta | c786dcc |
 | 14    | Batch & multi-goal orchestration | multi-agent / meta | b6e76f9 |
 | 15    | LLM-native reasoning brain (real model classification) | multi-agent / meta | 9cb752e |
+| 16    | Self-evolving classification brain (lexicon evolution) | multi-agent / meta | <hash> |
 
 ## Solve files (all committed to GitHub)
 

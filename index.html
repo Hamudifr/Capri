@@ -107,6 +107,7 @@
       <a href="#reason">Reason</a>
       <a href="#batch">Batch</a>
       <a href="#llm">LLM Brain</a>
+      <a href="#evolve">Evolve</a>
       <a href="#adapt">Adapt</a>
       <a href="#worlds">Worlds</a>
     </div>
@@ -348,6 +349,58 @@ cls.confidence  <span class="c"># 0.88 — model-reported</span><br/><br/>
 <span class="c"># whole batch — ONE LLM call</span><br/>
 batch = reasoner.classify_batch_llm(goals, llm, classes)<br/>
 <span class="c"># report[&#39;brain&#39;] → &#39;llm+semantic&#39;</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="evolve" style="background:rgba(10,14,23,.5)">
+  <div class="wrap">
+    <div class="eyebrow">Self-evolving brain</div>
+    <h2>The brain grows its own signals — from real experience.</h2>
+    <p class="section-lede">The classification brain doesn't stay fixed. The
+    <b>EvolvingLexicon</b> records ground-truth pairs from every <b>verified</b>
+    solve, proposes novel 1–3 word signals from that history, and validates
+    them on a chronological holdout — adopting <b>only</b> what genuinely
+    improves held-out accuracy. A candidate that lowers accuracy is rejected,
+    not forced in. The brain's quality grows with real experience.</p>
+    <div class="grid" style="margin-top:42px">
+      <div class="card"><div class="ico">🧬</div><h3>Grows from verified solves</h3>
+        <p>Only optimal + verified runs record ground truth — and only from
+        <b>independent</b> evidence: the real LLM's label or a high-confidence
+        semantic routing. Blind fallback guesses are never learned from.</p>
+        <div class="tag">independent labels only</div></div>
+      <div class="card"><div class="ico">🔬</div><h3>Holdout validation</h3>
+        <p>Candidate signals are measured on a chronological holdout against
+        the base brain. Adopt on strict improvement; on a tie, only
+        consistently-evidenced signals survive. Measured, not rubber-stamped.</p>
+        <div class="tag">honest adoption</div></div>
+      <div class="card"><div class="ico">📈</div><h3>Evidence-scaled merge</h3>
+        <p>Learned signals merge into the active lexicon with weight scaled
+        by evidence and capped, so the brain handles phrasings it never
+        saw before — without learned noise overwhelming the base.</p>
+        <div class="tag">real growth</div></div>
+    </div>
+    <div class="feature-row" style="margin-top:44px">
+      <div>
+        <div class="eyebrow">Real evolution loop</div>
+        <h2 style="font-size:2rem">Teach it once, it learns the phrasing.</h2>
+        <p class="section-lede" style="margin-top:12px">Wire a real LLM and it
+        becomes an independent teacher: label the goals you solve, and the
+        brain adopts the signals that hold up on held-out history — then
+        classifies brand-new phrasings it previously missed.</p>
+      </div>
+      <div class="code">
+<span class="c"># the evolution loop — propose, validate, adopt</span><br/>
+lex = EvolvingLexicon(<span class="s">"evolving_lexicon.jsonl"</span>)<br/>
+cands = lex.propose(SemanticReasoner.LEXICON)<br/>
+adopted, rejected, stats = lex.validate(<br/>
+&nbsp;&nbsp;cands, SemanticReasoner.LEXICON, reasoner.score_goal)<br/>
+lex.adopt(adopted)   <span class="c"># only what passed holdout</span><br/>
+reasoner.refresh()  <span class="c"># merged lexicon is now active</span><br/><br/>
+<span class="c"># a phrasing the base brain missed — now classified</span><br/>
+reasoner.classify(<span class="s">"choose the biggest subset"</span>)<br/>
+<span class="c"># → clique (was: fallback)</span>
       </div>
     </div>
   </div>

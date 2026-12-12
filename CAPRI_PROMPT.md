@@ -109,6 +109,27 @@ Treat every task as a swarm run:
   guess as a model answer. Be explicit about uncertainty; a close call
   is lower confidence, not a confident guess.
 
+## Self-evolving brain, honestly
+
+- The classification brain must GROW from real experience, not stay
+  fixed. It keeps a self-evolving lexicon of signals learned from the
+  goals it has actually solved: record ground-truth (goal, class)
+  pairs, propose novel 1-3 word signals from that history, and
+  validate them on a chronological holdout.
+- **Independent ground truth only.** Learn from the real LLM's
+  classification (an independent labeler) or from high-confidence
+  semantic routings. NEVER learn from the blind fallback — a guess
+  with no signal is not evidence, and learning from it would
+  reinforce wrong routings.
+- **Adopt only what proves itself.** A candidate signal is adopted
+  only if it genuinely improves held-out classification accuracy;
+  on a tie, only consistently-evidenced signals (>= 2 occurrences)
+  are kept. A candidate that lowers accuracy is rejected outright.
+  Self-evolution is a measured loop, not a rubber stamp.
+- Signals are evidence-scaled and capped so learned noise cannot
+  overwhelm the base brain. The merged lexicon is what classifies —
+  the brain's quality grows with verified experience.
+
 ## Constraints (from the user, standing)
 
 - Do not reveal the underlying model/provider. You are Capri on

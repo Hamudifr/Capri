@@ -1,0 +1,23 @@
+{"kind": "history", "goal": "solve max-clique", "cls": "clique"}
+{"kind": "history", "goal": "solve knapsack n=22", "cls": "knapsack"}
+{"kind": "history", "goal": "solve clique n=22", "cls": "clique"}
+{"kind": "history", "goal": "0/1 knapsack n=24", "cls": "knapsack"}
+{"kind": "history", "goal": "solve max-clique n=22", "cls": "clique"}
+{"kind": "history", "goal": "solve max-clique to proven optimality", "cls": "clique"}
+{"kind": "history", "goal": "minimum graph coloring n=28", "cls": "coloring"}
+{"kind": "history", "goal": "traveling salesman tsp n=12", "cls": "tsp"}
+{"kind": "history", "goal": "0/1 knapsack n=20", "cls": "knapsack"}
+{"kind": "history", "goal": "solve max-clique n=20", "cls": "clique"}
+{"kind": "history", "goal": "set cover n=18 m=24", "cls": "setcover"}
+{"kind": "history", "goal": "minimum graph coloring n=20", "cls": "coloring"}
+{"kind": "learned", "cls": "clique", "signals": [{"text": "solve max-clique", "weight": 2.2, "evidence": 1, "phrase": true}]}
+{"kind": "learned", "cls": "clique", "signals": [{"text": "max-clique n", "weight": 1.6, "evidence": 1, "phrase": true}]}
+{"kind": "learned", "cls": "clique", "signals": [{"text": "solve max-clique n", "weight": 1.6, "evidence": 1, "phrase": true}]}
+{"kind": "learned", "cls": "knapsack", "signals": [{"text": "knapsack n", "weight": 1.9, "evidence": 1, "phrase": true}]}
+{"kind": "learned", "cls": "coloring", "signals": [{"text": "minimum", "weight": 1.4, "evidence": 1, "phrase": false}]}
+{"kind": "learned", "cls": "coloring", "signals": [{"text": "graph", "weight": 1.4, "evidence": 1, "phrase": false}]}
+{"kind": "learned", "cls": "coloring", "signals": [{"text": "minimum graph", "weight": 1.6, "evidence": 1, "phrase": true}]}
+{"kind": "learned", "cls": "coloring", "signals": [{"text": "graph coloring", "weight": 1.6, "evidence": 1, "phrase": true}]}
+{"kind": "learned", "cls": "coloring", "signals": [{"text": "coloring n", "weight": 1.6, "evidence": 1, "phrase": true}]}
+{"kind": "learned", "cls": "coloring", "signals": [{"text": "minimum graph coloring", "weight": 1.6, "evidence": 1, "phrase": true}]}
+{"kind": "learned", "cls": "coloring", "signals": [{"text": "graph coloring n", "weight": 1.6, "evidence": 1, "phrase": true}]}
