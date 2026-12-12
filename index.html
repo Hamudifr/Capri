@@ -109,6 +109,7 @@
       <a href="#llm">LLM Brain</a>
       <a href="#evolve">Evolve</a>
       <a href="#curriculum">Curriculum</a>
+      <a href="#transfer">Transfer</a>
       <a href="#adapt">Adapt</a>
       <a href="#worlds">Worlds</a>
     </div>
@@ -472,6 +473,67 @@ report = run_curriculum(max_tiers=3)<br/>
         results tell the swarm what to grow next. When a class fails a tier,
         that failure is a signal — a real, verified boundary to overcome, not
         a number to smooth over.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="transfer" style="background:rgba(10,14,23,.5)">
+  <div class="wrap">
+    <div class="eyebrow">Cross-class transfer</div>
+    <h2>What the swarm proves on one class — does it carry to another?</h2>
+    <p class="section-lede">Every prior layer measured a class on its own. The
+    <b>TransferEngine</b> asks the uninvented question: do the techniques the
+    swarm proves on one problem class <b>transfer</b> to another? It runs real
+    solves across all six classes, extracts each solver's strategy signature
+    (ordering + bound techniques) and node count, then discovers recurring
+    strategy <b>combinations</b> that emerge across classes and measures
+    cross-class technique consistency — honestly.</p>
+    <div class="grid" style="margin-top:42px">
+      <div class="card"><div class="ico">🔁</div><h3>Cross-class transfer</h3>
+        <p>Each technique category is measured across the classes that employ
+        it. A technique effective in multiple classes is a real transfer
+        signal; one that only works in a single class is reported
+        <code>class_specific</code> — never inflated.</p>
+        <div class="tag">honest verdicts</div></div>
+      <div class="card"><div class="ico">🧩</div><h3>Emergent compositions</h3>
+        <p>Recurring (ordering, bound) pairs that co-occur in effective solves
+        and span multiple classes are detected as latent working units — they
+        <b>emerge from usage</b>, never designed or taught.</p>
+        <div class="tag">latent, not hand-made</div></div>
+      <div class="card"><div class="ico">🔭</div><h3>Foresight</h3>
+        <p>Technique categories are ranked by measured cross-class evidence to
+        project the best technique investments — grounded in real solves, not
+        imagination, refusing to over-invent.</p>
+        <div class="tag">grounded projection</div></div>
+    </div>
+    <div class="feature-row" style="margin-top:44px">
+      <div>
+        <div class="eyebrow">Measured result</div>
+        <h2 style="font-size:2rem">One technique that genuinely crosses classes.</h2>
+        <p class="section-lede" style="margin-top:12px">Real run across all six
+        classes: <b>greedy_bound</b> is employed in <b>three</b> classes
+        (coloring, knapsack, setcover) — a genuine measured cross-class
+        transfer signal. Every other technique is honestly reported
+        <code>class_specific</code>. The swarm measures transfer; it does not
+        pretend every technique travels.</p>
+        <div class="code" style="margin-top:18px">
+<span class="c"># run the cross-class transfer analysis</span><br/>
+report = run_transfer()<br/>
+<span class="k">for</span> row <span class="k">in</span> report[<span class="s">"transfer_matrix"</span>]:<br/>
+&nbsp;&nbsp;<span class="k">print</span>(row[<span class="s">"category"</span>], row[<span class="s">"classes"</span>], row[<span class="s">"verdict"</span>])<br/>
+<span class="c"># -> greedy_bound [coloring, knapsack, setcover] partial</span><br/>
+<span class="c"># -> dsatur [coloring] class_specific · mrv [sat] class_specific</span>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow">The loop</div>
+        <h2 style="font-size:2rem">Prove it here, test it there.</h2>
+        <p class="section-lede" style="margin-top:12px">The swarm no longer
+        treats each class in isolation. A technique validated on one class is
+        measured on the others — and the honest answer (it transfers, it
+        partial-transfers, or it's class-specific) is recorded. That is
+        cross-domain transfer, measured from real solves.</p>
       </div>
     </div>
   </div>

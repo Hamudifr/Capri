@@ -1736,5 +1736,129 @@ class RealLLMIntegrationTest(unittest.TestCase):
                 os.environ["CAPRI_LLM_URL"] = saved
 
 
+# =========================================================================
+# LAYER 19 — EMERGENT STRATEGY COMPOSITION & CROSS-CLASS TRANSFER
+# =========================================================================
+
+
+class TransferTest(unittest.TestCase):
+    """Layer 19: the swarm discovers emergent cross-class strategy
+    working units and measures cross-class technique transfer honestly."""
+
+    def setUp(self):
+        self._tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self._tmp, ignore_errors=True)
+
+    def _f(self, name):
+        return os.path.join(self._tmp, name)
+
+    # ---- strategy extraction -----------------------------------
+    def test_extract_knapsack_strategy(self):
+        from transfer import extract_strategy
+        solve = {
+            "solved": True, "optimal": True,
+            "engine": {"item_order": "density", "bound": "lp",
+                       "greedy_upper_bound": 187,
+                       "backtracking_nodes": 68},
+            "certificate": {"optimal": True},
+        }
+        rec = extract_strategy("knapsack", solve)
+        assert "density_order" in rec.ordering
+        assert "lp_bound" in rec.bound
+        assert "greedy_bound" in rec.bound  # numeric bound field captured
+        assert rec.nodes == 68 and rec.effective
+
+    def test_extract_clique_bound_primitives(self):
+        from transfer import extract_strategy
+        solve = {
+            "solved": True, "optimal": True,
+            "engine": {"best_bound_primitives": ["coloring_dd",
+                                                 "degeneracy"],
+                       "backtracking_nodes": 100},
+            "certificate": {"optimal": True},
+        }
+        rec = extract_strategy("clique", solve)
+        assert "coloring_bound" in rec.bound
+        assert "degeneracy_bound" in rec.bound
+
+    # ---- emergent composition discovery ------------------------
+    def test_discover_compositions_flags_cross_class(self):
+        from transfer import StrategyRecord, TransferEngine
+        eng = TransferEngine(results_path=self._f("t.jsonl"))
+        # two classes share the (greedy_bound, degree_order) pair
+        recs = [
+            StrategyRecord("clique", ("degree_order",), ("greedy_bound",),
+                           10, True, True, True),
+            StrategyRecord("coloring", ("degree_order",), ("greedy_bound",),
+                           20, True, True, True),
+            StrategyRecord("sat", ("mrv",), (), 5, True, True, True),
+        ]
+        comps = eng.discover_compositions(recs)
+        cross = [c for c in comps if c["cross_class"]]
+        assert cross, "expected a cross-class emergent composite"
+        assert any(set(c["pair"]) == {"greedy_bound", "degree_order"}
+                   for c in cross)
+
+    def test_discover_compositions_ignores_ineffective(self):
+        from transfer import StrategyRecord, TransferEngine
+        eng = TransferEngine(results_path=self._f("t.jsonl"))
+        recs = [
+            StrategyRecord("clique", ("degree_order",), ("greedy_bound",),
+                           10, False, False, False),  # not effective
+        ]
+        assert eng.discover_compositions(recs) == []
+
+    # ---- transfer matrix (honest) ------------------------------
+    def test_transfer_matrix_class_specific(self):
+        from transfer import StrategyRecord, TransferEngine
+        eng = TransferEngine(results_path=self._f("t.jsonl"))
+        recs = [StrategyRecord("sat", ("mrv",), (), 5, True, True, True)]
+        rows = eng.transfer_matrix(recs)
+        mrv = [r for r in rows if r["category"] == "mrv"][0]
+        assert mrv["verdict"] == "class_specific"
+        assert mrv["classes"] == ["sat"]
+
+    def test_transfer_matrix_consistent_across_classes(self):
+        from transfer import StrategyRecord, TransferEngine
+        eng = TransferEngine(results_path=self._f("t.jsonl"))
+        recs = [
+            StrategyRecord("knapsack", ("density_order",), ("greedy_bound",),
+                           10, True, True, True),
+            StrategyRecord("setcover", ("min_freq_order",), ("greedy_bound",),
+                           12, True, True, True),
+        ]
+        rows = eng.transfer_matrix(recs)
+        gb = [r for r in rows if r["category"] == "greedy_bound"][0]
+        assert gb["verdict"] == "consistent_across_classes"
+        assert set(gb["classes"]) == {"knapsack", "setcover"}
+
+    # ---- foresight ----------------------------------------------
+    def test_foresight_ranks_cross_class_first(self):
+        from transfer import StrategyRecord, TransferEngine
+        eng = TransferEngine(results_path=self._f("t.jsonl"))
+        recs = [
+            StrategyRecord("knapsack", ("density_order",), ("greedy_bound",),
+                           10, True, True, True),
+            StrategyRecord("setcover", ("min_freq_order",), ("greedy_bound",),
+                           12, True, True, True),
+            StrategyRecord("sat", ("mrv",), (), 5, True, True, True),
+        ]
+        fs = eng.foresight(recs)
+        assert fs[0]["category"] == "greedy_bound"
+        assert fs[0]["foresight_score"] > fs[-1]["foresight_score"]
+
+    # ---- real capture + persistence ----------------------------
+    def test_run_captures_and_persists(self):
+        from transfer import run_transfer
+        report = run_transfer(classes=["knapsack"],
+                              results_path=self._f("tr.jsonl"))
+        assert report["records"][0]["class"] == "knapsack"
+        assert report["records"][0]["effective"]
+        assert os.path.exists(self._f("tr.jsonl"))
+        assert "transfer_matrix" in report and "foresight" in report
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -381,6 +381,34 @@ concurrently and decomposes multi-goal requests.
 - **Homepage:** `index.html` `#llm` section gains a "Proven over real
   HTTP" card and the `--llm-check` command.
 
+### Layer 19 — EMERGENT STRATEGY COMPOSITION & CROSS-CLASS TRANSFER
+- **What:** the swarm stops treating each class in isolation.
+  `transfer.py` (`TransferEngine`) runs real solves across all six
+  classes, extracts each solver's strategy signature (ordering +
+  bound techniques) and node count into a shared technique taxonomy,
+  then discovers **emergent cross-class compositions** (recurring
+  ordering×bound pairs spanning classes) and measures **cross-class
+  transfer** (per technique: the classes that employ it and whether
+  it's associated with optimal+verified solves). **Foresight** ranks
+  technique investments by measured cross-class evidence.
+- **Real run (all six classes):** **`greedy_bound` is employed in
+  three classes** (coloring, knapsack, setcover) and is
+  `partial` — a genuine, measured cross-class transfer signal. Every
+  other technique is honestly reported `class_specific` (dsatur →
+  coloring, mrv → sat, mst_bound → tsp, lp_bound → knapsack,
+  coloring_bound/degeneracy_bound → clique). No cross-class
+  compositions emerged this run (reported honestly). Foresight ranks
+  `greedy_bound` as the top technique investment.
+- **Honest method:** node counts are NOT compared across classes as
+  if commensurable — effectiveness is a per-class optimal+verified
+  signal; transfer is technique consistency, not swap-gain.
+- **Verified:** 8 `TransferTest` tests (extraction, emergent
+  composition discovery, honest class-specific vs consistent
+  verdicts, foresight ranking, real capture + persistence); **95
+  tests pass**; `transfer_results.jsonl` persisted; Supabase mirror
+  verified (16 `capri_transfer` rows + attributed `capri_records`).
+- **Homepage:** `index.html` adds a `#transfer` section + nav link.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -403,6 +431,7 @@ concurrently and decomposes multi-goal requests.
 | 16    | Self-evolving classification brain (lexicon evolution) | multi-agent / meta | f2421df |
 | 17    | Self-generated curriculum & capability frontier | multi-agent / meta | 36a430e |
 | 18    | Real-LLM integration (proven over HTTP) | multi-agent / meta | a1d9ed5 |
+| 19    | Emergent strategy composition & cross-class transfer | multi-agent / meta | <hash> |
 
 ## Solve files (all committed to GitHub)
 

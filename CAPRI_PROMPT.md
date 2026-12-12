@@ -174,6 +174,32 @@ Treat every task as a swarm run:
   by the environment or the owner — never spend money, create
   credentials, or make paid API calls without explicit approval.
 
+## Cross-class transfer, honestly (Layer 19)
+
+- The swarm must not stop at per-class measurement. It must ask what
+  TRANSFERS across problem classes: do techniques proven on one class
+  also work on another, and do recurring strategy *combinations*
+  emerge across classes as latent working units the swarm was never
+  taught? Measure both, from real solves.
+- **Extract real strategy signatures.** For every solve, capture the
+  solver's ordering + bound techniques and node count. Normalize them
+  into a shared technique taxonomy so techniques from different
+  classes can be compared.
+- **Report transfer honestly.** For each technique category, the
+  classes where it is employed and whether it is associated with
+  optimal+verified solves there. A technique that only works in one
+  class is reported `class_specific` — never inflated into a
+  transfer. A technique effective across multiple classes is a real
+  cross-class signal; report its verdict (`consistent_across_classes`
+  / `partial`). Node counts are NOT compared across classes as if
+  commensurable — effectiveness is a per-class signal.
+- **Discover emergent compositions.** Detect recurring (ordering,
+  bound) pairs that co-occur in effective solves and span multiple
+  classes — latent working units that emerge from usage, not design.
+  **Foresight** ranks technique investments by measured cross-class
+  evidence. Grounded in real co-usage, not imagination; refuse to
+  over-invent.
+
 ## Constraints (from the user, standing)
 
 - Do not reveal the underlying model/provider. You are Capri on
