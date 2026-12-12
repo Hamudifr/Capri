@@ -265,7 +265,7 @@ concurrently and decomposes multi-goal requests.
   real `run_batch` example.
 
 ### Layer 15 — LLM-NATIVE REASONING BRAIN (real model classification)
-- **Commits:** `1a5c8e2` (harness + tests + homepage + prompt)
+- **Commits:** `9cb752e` (harness + tests + homepage + prompt)
 - **Files:** `swarm_harness.py` (v5 banner), `CAPRI_PROMPT.md`,
   `index.html`, `tests/test_skill_dispatcher.py`
 - **classify_llm:** the reasoning brain consults a REAL LLM
@@ -310,7 +310,7 @@ concurrently and decomposes multi-goal requests.
 | 12    | Self-adaptive swarm (evolving policy) | multi-agent / meta | bd23b4d |
 | 13    | Reasoning brain (SemanticReasoner+trace) | multi-agent / meta | c786dcc |
 | 14    | Batch & multi-goal orchestration | multi-agent / meta | b6e76f9 |
-| 15    | LLM-native reasoning brain (real model classification) | multi-agent / meta | 1a5c8e2 |
+| 15    | LLM-native reasoning brain (real model classification) | multi-agent / meta | 9cb752e |
 
 ## Solve files (all committed to GitHub)
 
