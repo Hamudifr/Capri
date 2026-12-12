@@ -402,6 +402,46 @@ class DispatcherTest(unittest.TestCase):
             self.assertGreater(len(comp["bound_portfolio"]), 0)
         self.assertIn("invented", aie["action"].lower())
 
+    def test_coloring_algorithm_invention_engine_generalizes_framework(self):
+        # LAYER 4: the ALGORITHM-INVENTION ENGINE generalizes to a
+        # fundamentally different NP-hard problem (minimum graph
+        # coloring — a minimization/covering problem, not maximization).
+        import solve_coloring
+        aie = solve_coloring.algorithm_invention_engine_coloring(
+            soundness_trials=30, tightness_trials=4)
+        self.assertGreater(aie["num_compositions_enumerated"], 0)
+        self.assertEqual(aie["num_sound"],
+                         aie["num_compositions_enumerated"])
+        self.assertIsNotNone(aie["selected"])
+        sel = aie["selected"]
+        self.assertIn(sel["vertex_order"], solve_coloring.VERTEX_ORDERS)
+        self.assertIn(sel["color_order"], solve_coloring.COLOR_ORDERS)
+        self.assertGreater(sel["total_nodes"], 0)
+        self.assertIn("invented", aie["action"].lower())
+        # exact coloring must match brute force on small graphs
+        import random
+        for t in range(12):
+            n = random.Random(90000 + t).randint(5, 11)
+            rng = random.Random(91000 + t)
+            p = rng.uniform(0.2, 0.8)
+            edges = [(u, v) for u in range(n) for v in range(u + 1, n)
+                     if rng.random() < p]
+            adj = solve_coloring.build_adj(n, edges)
+            bf = solve_coloring.brute_force_min_coloring(adj)
+            ub = solve_coloring.greedy_coloring_upper(adj)
+            lb = solve_coloring.clique_lower_bound(adj)
+            got = solve_coloring.min_coloring_bounded(
+                adj, "dsatur", "smallest", ub, lb)
+            self.assertEqual(bf, got)
+        # a hard instance solved to proven optimality with the invented
+        # algorithm (AIE skipped; validated separately)
+        rep = solve_coloring.solve_coloring(
+            n=20, p=0.6, seed=5, validate=False)
+        self.assertTrue(rep["solved"])
+        self.assertTrue(rep["certificate"]["optimal"])
+        self.assertTrue(rep["certificate"]["feasibility_verified"])
+        self.assertIn("GENERALIZES", rep["action"])
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR
