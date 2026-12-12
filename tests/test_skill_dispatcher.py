@@ -518,6 +518,42 @@ class DispatcherTest(unittest.TestCase):
         self.assertTrue(rep["certificate"]["tour_feasibility_verified"])
         self.assertIn("GENERALIZES", rep["action"])
 
+    def test_setcover_algorithm_invention_engine_generalizes_to_covering(self):
+        # LAYER 7: the ALGORITHM-INVENTION ENGINE generalizes to SET
+        # COVER — a covering structure with set-element dynamics, the
+        # fifth fundamental problem structure.
+        import solve_setcover
+        aie = solve_setcover.algorithm_invention_engine_setcover(
+            soundness_trials=20, tightness_trials=4)
+        self.assertGreater(aie["num_compositions_enumerated"], 0)
+        self.assertEqual(aie["num_sound"],
+                         aie["num_compositions_enumerated"])
+        self.assertIsNotNone(aie["selected"])
+        sel = aie["selected"]
+        self.assertIn(sel["elem_order"], solve_setcover.ELEM_ORDERS)
+        self.assertIn(sel["set_order"], solve_setcover.SET_ORDERS)
+        self.assertGreater(sel["total_nodes"], 0)
+        self.assertIn("invented", aie["action"].lower())
+        # B&B must match brute force on small instances (incl. unsat)
+        import random
+        for t in range(12):
+            n = random.Random(98000 + t).randint(5, 11)
+            m = random.Random(98100 + t).randint(max(6, n),
+                                                  min(14, 2 * n))
+            rng = random.Random(98200 + t)
+            sets = solve_setcover.generate_setcover(n, m, 0.4, rng)
+            bf = solve_setcover.brute_force_setcover(sets, n)
+            got = solve_setcover.setcover_bnb(
+                sets, n, "min_freq", "max_cover", "ceiling")
+            self.assertEqual(bf, got)
+        # a hard instance solved to proven optimality
+        rep = solve_setcover.solve_setcover(
+            n=24, m=40, density=0.1, seed=11, validate=False)
+        self.assertTrue(rep["solved"])
+        self.assertTrue(rep["certificate"]["optimal"])
+        self.assertTrue(rep["certificate"]["coverable"])
+        self.assertIn("GENERALIZES", rep["action"])
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR
