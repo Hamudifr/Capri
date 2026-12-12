@@ -384,6 +384,24 @@ class DispatcherTest(unittest.TestCase):
             self.assertGreater(len(p), 0)
         self.assertIn("invented", inv["action"].lower())
 
+    def test_algorithm_invention_engine_composes_sound_algorithms(self):
+        # The ALGORITHM-INVENTION ENGINE composes complete algorithms,
+        # validates each against brute force, and selects the best.
+        import solve_engine
+        aie = solve_engine.algorithm_invention_engine(
+            soundness_trials=40, tightness_trials=10)
+        self.assertGreater(aie["num_compositions_enumerated"], 0)
+        self.assertEqual(aie["num_sound"], aie["num_compositions_enumerated"])
+        self.assertIsNotNone(aie["selected"])
+        self.assertIsNotNone(aie["selected_cheap"])
+        # the selected composition is a complete algorithm spec
+        for comp in (aie["selected"], aie["selected_cheap"]):
+            self.assertIn("coloring_order", comp)
+            self.assertIn("init_order", comp)
+            self.assertIn("bound_portfolio", comp)
+            self.assertGreater(len(comp["bound_portfolio"]), 0)
+        self.assertIn("invented", aie["action"].lower())
+
     def test_compose_discovers_emergent(self):
         # A recurring multi-skill combination must be detected as emergent.
         old_skills = skill_dispatcher.SKILLS_DIR
