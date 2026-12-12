@@ -17,7 +17,8 @@ One mechanism, unchanged in spirit across all problems:
 It has now been proven to generalize across all six fundamental
 combinatorial search structures: **subset**, **partition**,
 **assignment**, **permutation**, **covering**, and **constrained-
-subset**.
+subset** — and the invention mechanism itself has evolved past fixed
+composition into self-expanding meta-invention (Layer 9).
 
 ## Layers
 
@@ -88,6 +89,24 @@ subset**.
 - Hard instance n=80, cap=240: **maxval=629 PROVEN OPTIMAL** (greedy
   UB 630), 100 nodes.
 
+### Layer 9 — META-INVENTION ENGINE (the engine invents its own primitives)
+- **Commit:** `334f76f` · **File:** `meta_invention.py`
+- **Evolution:** Layers 3–8 composed a *fixed, hand-designed* primitive
+  set. Layer 9 stops hand-designing: the engine starts with a small seed
+  of valid bounds and **autonomously generates** new candidate ideas from
+  a grammar, validates each against brute force, measures nodes, keeps
+  the winners, and feeds them back — so the invention space **self-expands**,
+  discovering multi-way combinations no human hand-picked.
+- **Key design:** bounds are identified by the *set* of primitives they
+  combine (not a string) — since min is idempotent/associative, this
+  deduplicates redundant nesting, so the pool holds only genuinely
+  distinct ideas.
+- **Verified:** B&B + bounds match brute force 60/60; seed of 6 grows to
+  **56 distinct valid bounds** over 5 generations; on the random p=0.5
+  family the best auto-invented **composite beats the best single
+  primitive by 4.7% fewer nodes** (685 vs 719); hard n=34 solved to
+  **PROVEN OPTIMAL clique=6**. 67 tests pass.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -100,6 +119,7 @@ subset**.
 | 6     | TSP                        | permutation / routing     | d5e5d91  |
 | 7     | Set cover                  | covering                  | 1fdbff3  |
 | 8     | Knapsack                   | constrained-subset        | 7e1c3d4  |
+| 9     | Meta-invention (self-expanding bounds) | subset / meta   | 334f76f  |
 
 ## Solve files (all committed to GitHub)
 
@@ -115,13 +135,15 @@ subset**.
   algorithm-invention engine (Layer 7).
 - `solve_knapsack.py` — knapsack branch-and-bound + knapsack
   algorithm-invention engine (Layer 8).
+- `meta_invention.py` — meta-invention engine that invents its own
+  bound primitives via a self-expanding grammar (Layer 9).
 - `solve_complex.py` — original Tomita exact max-clique solver (base,
   commit `34d7285`).
 
 ## Test suite & ledger
 
-- **66 tests pass** (`tests/test_skill_dispatcher.py` +
-  `tests/test_skill_dispatcher_patterns.py`) — one test per layer (3–8)
+- **67 tests pass** (`tests/test_skill_dispatcher.py` +
+  `tests/test_skill_dispatcher_patterns.py`) — one test per layer (3–9)
   plus the full prior suite.
 - `skill_usage_ledger.jsonl` — append-only ledger; every solve event
   recorded.
