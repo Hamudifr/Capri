@@ -2,212 +2,112 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DOMAIN ZERO — Character Fidelity &amp; Visual Acceptance Harness</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DOMAIN ZERO — fighting harness</title>
 <style>
   :root {
-    --bg: #0a0c12; --panel: #11141c; --line: #232a3a; --ink: #d7deea;
-    --muted: #8290a8; --accent: #7fa8ff; --ok: #4ade80; --fail: #f87171; --manual: #fbbf24;
+    --bg: #0a0a12; --panel: #14141e; --ink: #e8e8f0; --muted: #8a8aa0;
+    --line: #2a2a3a; --accent: #6a8cff; --pass: #4ade80; --fail: #f87171;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif;
-    display: grid; grid-template-columns: 250px 1fr 420px; grid-template-rows: auto 1fr;
+    display: grid; grid-template-columns: 260px 1fr; grid-template-rows: auto 1fr;
     height: 100vh;
   }
-  /* mobile-friendly: stack controls above the stage, gates below */
-  @media (max-width: 980px) {
-    body { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto; overflow-y: auto; }
-    aside { max-height: none; }
-    aside.right { order: 4; border-left: none; border-top: 1px solid var(--line); }
-    .stage { order: 3; min-height: 50vh; }
-    #receipt { max-height: 160px; }
-  }
-  @media (max-width: 560px) {
-    header { flex-direction: column; gap: 4px; }
-    .btn-row button { flex: 1 1 40%; }
+  @media (max-width: 860px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; overflow-y: auto; }
+    aside { max-height: none; border-right: none; border-bottom: 1px solid var(--line); }
+    .stage { min-height: 55vh; order: 3; }
   }
   header {
     grid-column: 1 / -1; padding: 10px 16px; border-bottom: 1px solid var(--line);
-    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   }
-  header h1 { font-size: 16px; margin: 0; letter-spacing: 0.04em; }
-  header .spec { color: var(--muted); font-size: 12px; }
-  header .banner {
-    margin-left: auto; font-size: 11px; color: var(--manual);
-    border: 1px solid var(--manual); padding: 2px 8px; border-radius: 4px;
-  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 700; letter-spacing: 0.5px; }
+  header .tag { color: var(--muted); font-size: 12px; }
   aside {
     background: var(--panel); border-right: 1px solid var(--line);
-    padding: 12px; overflow-y: auto;
+    padding: 14px; overflow-y: auto; max-height: calc(100vh - 52px);
   }
-  aside.right { border-right: none; border-left: 1px solid var(--line); }
-  .stage { position: relative; overflow: hidden; }
-  #scene { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-  #overlay { position: absolute; inset: 0; pointer-events: none; }
-  .group { margin-bottom: 14px; }
-  .group h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
-  label { display: block; color: var(--muted); font-size: 12px; margin: 8px 0 3px; }
-  select, input[type=range] { width: 100%; }
+  .group { margin-bottom: 18px; }
+  .group h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0 0 8px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
+  select, input[type="range"] { width: 100%; }
   select {
-    background: #0d1017; color: var(--ink); border: 1px solid var(--line);
-    border-radius: 4px; padding: 5px 6px; font: inherit;
+    background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 6px; padding: 8px; font-size: 14px;
   }
-  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-row { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
   button {
-    background: #171b25; color: var(--ink); border: 1px solid var(--line);
-    border-radius: 4px; padding: 6px 10px; font: inherit; cursor: pointer; flex: 1;
+    background: var(--line); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 6px; padding: 8px 12px; font-size: 13px; cursor: pointer;
   }
-  button:hover { border-color: var(--accent); }
-  button.active, .mode-btn.active { background: #1d2740; border-color: var(--accent); color: var(--accent); }
-  .check-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
-  .check-row input { width: auto; }
-  #status {
-    grid-column: 1 / -1; padding: 5px 16px; border-top: 1px solid var(--line);
-    font: 12px/1.4 monospace; color: var(--muted); background: #0c0f16;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .gate-card {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
-    padding: 8px 10px; margin-bottom: 8px;
-  }
-  .gate-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .gate-head .gate-count { margin-left: auto; color: var(--muted); font-size: 12px; }
-  .gate-badge {
-    font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
-    padding: 1px 7px; border-radius: 3px; border: 1px solid;
-  }
-  .gate-badge.pass, .check-badge.pass { color: var(--ok); border-color: var(--ok); }
-  .gate-badge.fail, .check-badge.fail { color: var(--fail); border-color: var(--fail); }
-  .gate-badge.manual, .check-badge.manual { color: var(--manual); border-color: var(--manual); }
-  .gate-card ul { list-style: none; margin: 0; padding: 0; }
-  .gate-card li.check {
-    padding: 4px 0; border-top: 1px solid #1a2030; font-size: 12px;
-    display: grid; grid-template-columns: 16px 1fr; gap: 2px 8px;
-  }
-  .check-badge { grid-row: span 2; align-self: start; font-size: 11px; }
-  .check-name { color: var(--ink); }
-  .check-val { color: var(--accent); font-family: monospace; font-size: 11px; }
-  .check-val em { color: var(--muted); font-style: normal; }
-  .check-detail { grid-column: 2; color: var(--muted); font-size: 11px; }
-  #verdict {
-    border: 1px solid var(--line); border-radius: 6px; padding: 10px;
-    margin-bottom: 10px; font-size: 13px;
-  }
-  #verdict.ok { border-color: var(--ok); }
-  #verdict.fail { border-color: var(--fail); }
-  .verdict-stmt { color: var(--muted); font-size: 12px; }
+  button:hover { background: var(--accent); color: #fff; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .check-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .check-row input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .check-row label { margin: 0; color: var(--ink); font-size: 13px; }
+  .stage { position: relative; grid-column: 2; grid-row: 2; min-height: 0; }
+  @media (max-width: 860px) { .stage { grid-column: 1; } }
+  #scene { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   #receipt {
-    background: #0c0f16; border: 1px solid var(--line); border-radius: 6px;
-    font: 11px/1.4 monospace; color: var(--muted); padding: 8px;
-    max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    margin-top: 8px; padding: 8px; border-radius: 6px; background: var(--bg);
+    border: 1px solid var(--line); font-size: 12px; font-family: monospace;
+    white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow-y: auto;
   }
+  #receipt.pass { border-color: var(--pass); }
+  #receipt.fail { border-color: var(--fail); }
+  .hint { color: var(--muted); font-size: 11px; margin: 4px 0 0; }
 </style>
 </head>
 <body>
 <header>
-  <h1>DOMAIN ZERO — Character Fidelity &amp; Visual Acceptance</h1>
-  <span class="spec">spec: docs/DOMAIN_ZERO_CHARACTER_FIDELITY.md · production gate · 2026-12-13</span>
-  <span class="banner">BLOCKOUT HARNESS — NO REPLACEMENT MESH APPROVED (§8)</span>
+  <h1>DOMAIN ZERO</h1>
+  <span class="tag">3D fighting harness — Gojo vs Sukuna · blockout models · procedural</span>
 </header>
 
 <aside>
   <div class="group">
-    <h2>Characters</h2>
+    <h2>Character</h2>
     <select id="character">
-      <option value="both">Gojo + Sukuna (side by side)</option>
+      <option value="both">Gojo + Sukuna</option>
       <option value="gojo">Gojo only</option>
       <option value="sukuna">Sukuna only</option>
     </select>
   </div>
 
   <div class="group">
-    <h2>Mode</h2>
-    <div class="btn-row">
-      <button class="mode-btn active" data-mode="studio">Studio</button>
-      <button class="mode-btn" data-mode="silhouette">Silhouette</button>
-      <button class="mode-btn" data-mode="proportion">Proportion</button>
-    </div>
-    <label>View</label>
-    <div class="btn-row">
-      <button class="view-btn" data-view="front">Front</button>
-      <button class="view-btn" data-view="side">Side</button>
-      <button class="view-btn" data-view="back">Back</button>
-      <button class="view-btn active" data-view="threequarter">3/4</button>
-    </div>
-  </div>
-
-  <div class="group">
-    <h2>Turntable</h2>
-    <div class="check-row"><input type="checkbox" id="turntable" checked><label for="turntable" style="margin:0">Auto-rotate</label></div>
-    <label>Speed <span id="tspeed-v">0.25</span></label>
-    <input type="range" id="tspeed" min="0" max="1.5" step="0.05" value="0.25">
-  </div>
-
-  <div class="group">
-    <h2>Animation (spec §5.7)</h2>
+    <h2>Animation</h2>
+    <label>Action</label>
     <select id="action"></select>
     <div class="btn-row">
-      <button id="play">Pause</button>
-      <button id="sequence">Sequence</button>
+      <button id="loop-btn" class="active">Loop</button>
     </div>
-    <label>Speed <span id="speed-v">1.0</span></label>
-    <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
-  </div>
-
-  <div class="group">
-    <h2>Technique VFX (spec §4)</h2>
-    <label>Mechanic</label>
-    <select id="technique"></select>
-    <p style="color:var(--muted);font-size:11px;margin:6px 0 0">
-      Blue attracts/compresses · Red repels · Purple combines · Cleave cuts.
-      Triggered at the release phase of the canonical sequence.
-    </p>
   </div>
 
   <div class="group">
     <h2>Render</h2>
-    <div class="check-row"><input type="checkbox" id="vfx" checked><label for="vfx" style="margin:0">Technique VFX (restrained)</label></div>
-    <div class="check-row"><input type="checkbox" id="post" checked><label for="post" style="margin:0">Outline pass</label></div>
-    <div class="check-row"><input type="checkbox" id="eyes" checked><label for="eyes" style="margin:0">Show eyes</label></div>
-    <div class="check-row"><input type="checkbox" id="blindfold" checked><label for="blindfold" style="margin:0">Gojo blindfold</label></div>
+    <div class="check-row"><input type="checkbox" id="vfx" checked><label for="vfx">Fighting VFX</label></div>
+    <div class="check-row"><input type="checkbox" id="eyes" checked><label for="eyes">Show eyes</label></div>
+    <div class="check-row"><input type="checkbox" id="blindfold" checked><label for="blindfold">Gojo blindfold</label></div>
   </div>
 
   <div class="group">
-    <h2>Evidence</h2>
+    <h2>Acceptance gates</h2>
     <div class="btn-row">
-      <button id="capture">Capture contact sheet</button>
+      <button id="rungates">Run gates</button>
     </div>
-    <p style="color:var(--muted);font-size:11px;margin:6px 0 0">
-      Spec §6: capture from the real runtime — 16 cells (2 characters × 4 views × studio/silhouette), downloaded as PNG.
-    </p>
+    <div id="receipt">Idle — press "Run gates" after load.</div>
+    <p class="hint">Spec §6: model integrity, fighting action set, foot contact, pose finiteness. Identity = manual visual review.</p>
   </div>
 </aside>
 
 <div class="stage">
   <canvas id="scene"></canvas>
-  <canvas id="overlay"></canvas>
 </div>
 
-<aside class="right">
-  <div class="group">
-    <h2>Acceptance gates (spec §6)</h2>
-    <div class="btn-row">
-      <button id="rungates">Run all gates</button>
-      <button id="download">Download receipt</button>
-    </div>
-    <div id="verdict"></div>
-    <div id="gates"></div>
-  </div>
-  <div class="group">
-    <h2>Receipt JSON</h2>
-    <pre id="receipt">running…</pre>
-  </div>
-</aside>
-
-<div id="status">booting…</div>
-
-<script type="module" src="./app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
