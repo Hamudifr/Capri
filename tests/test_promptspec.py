@@ -215,5 +215,24 @@ class PromptSpecValidationTests(unittest.TestCase):
         self.assertEqual(result.unresolved[0].line_number, 1)
 
 
+    def test_unordered_iterables_are_rejected_for_deterministic_output(self):
+        with self.assertRaises(TypeError):
+            PromptSpec(style_modes={"cel shading", "PBR"})
+
+    def test_crop_visibility_conflict_is_case_and_space_insensitive(self):
+        spec = PromptSpec(
+            requirements=(Requirement("feet", "Show feet", requires_visible=(" feet ",)),),
+            crop_excludes=("Feet",),
+        )
+        self.assertIn("required_detail_outside_crop", {item.code for item in validate(spec)})
+
+    def test_self_relations_are_rejected(self):
+        spec = PromptSpec(
+            entities=(Entity("a", "Mira"),),
+            relations=(Relation("r", "left_of", "a", "a", frame="camera"),),
+        )
+        self.assertIn("self_relation", {item.code for item in validate(spec)})
+
+
 if __name__ == "__main__":
     unittest.main()
