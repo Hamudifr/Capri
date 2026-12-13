@@ -115,7 +115,7 @@ Review in this order: silhouette → proportions → face → costume/markings �
 
 The previous procedural Gojo/Sukuna GLBs are rejected as final character assets. They may be retained only as disposable blockout/reference for scene scale. They are not to be cosmetically patched and relabelled as production models.
 
-No new character model is approved yet. No Blender executable or production sculpting/rigging environment was available in the prior build session. Do not replace the rejected assets with generic CC0 anime models and claim character fidelity. Generic CC0 models can be used only for renderer/rig/animation pipeline tests.
+No new character model is approved yet. No Blender executable or production sculpting/rigging environment is available in this runtime. The official Blender 5.3.0 Linux x64 archive (388 MiB) was located, but both official mirror download attempts failed; no executable was installed. Do not replace the rejected assets with generic CC0 anime models and claim character fidelity. Generic CC0 models can be used only for renderer/rig/animation pipeline tests.
 
 The next production step is to establish a usable Blender authoring environment and produce a neutral, side-by-side character proportion/turntable proof. Do not rebuild the arena or add more VFX until both hero character turntables pass the identity gate.
 
