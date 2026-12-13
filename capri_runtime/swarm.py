@@ -39,12 +39,23 @@ class SwarmError(ValueError):
     """Swarm input or dispatch violates the bounded contract."""
 
 
-_MAX_AGENTS = 100
-_MAX_TASKS = 200
-_MAX_CAPABILITIES = 32
-_MAX_CAPABILITY = 64
-_MAX_RESPONSIBILITIES = 16
+# MAX-MODE CONTRACT. The swarm's bounds are the scale of the swarm itself:
+# how many sub-agents a fleet may register, how many sub-tasks a single goal
+# may fan out, how specialized an agent may be. Max mode raises every bound
+# while keeping it a hard contract — over-limit input raises SwarmError,
+# never truncates silently.
+_MAX_AGENTS = 500
+_MAX_TASKS = 1000
+_MAX_CAPABILITIES = 64
+_MAX_CAPABILITY = 128
+_MAX_RESPONSIBILITIES = 32
 _MAX_DESCRIPTION = 4000
+
+# Public max-mode bounds, re-exported for the harness and callers.
+SWARM_MAX_AGENTS = _MAX_AGENTS
+SWARM_MAX_TASKS = _MAX_TASKS
+SWARM_MAX_CAPABILITIES = _MAX_CAPABILITIES
+SWARM_MAX_RESPONSIBILITIES = _MAX_RESPONSIBILITIES
 
 SWARM_VERIFIED = "verified"
 SWARM_PARTIAL = "partial"

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Max Swarm Harness — live demo: 100 agents, 200 tasks, parallel dispatch.
+"""Max Swarm Harness — live demo: max mode, full scale.
 
-Runs the max swarm harness at full scale with a simulated agent fleet and a
-simulated proof verifier, then prints the full receipt. Also shows the
-fail-closed path (one refuted result fails the swarm) so the verification
-boundary is visible in the output.
+Runs the max swarm harness at the evolved max-mode contract with a simulated
+agent fleet and a simulated proof verifier, then prints the full receipts:
+
+1. Max run — 500 agents, 1000 tasks, parallel dispatch, fully verified.
+2. Fail-closed run — one refuted result fails the swarm (1000-1 verified).
+3. Max batch — 3 goals through the same fleet in one batch, digest-chained.
 
 Deterministic, offline, stdlib-only:
 
@@ -19,12 +21,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from capri_runtime.proof import REFUTED, VERIFIED, ProofClaim, ProofReport
 from capri_runtime.swarm import SwarmAgent, SwarmTask
-from capri_runtime.swarm_harness import SwarmHarness
+from capri_runtime.swarm_harness import (
+    MAX_BATCH_GOALS,
+    SwarmHarness,
+    SWARM_MAX_AGENTS,
+    SWARM_MAX_TASKS,
+)
 
 
 GOAL_ID = "demo-goal-max-swarm"
-FLEET_SIZE = 100
-TASK_COUNT = 200
+BATCH_GOALS = 3
 
 
 def _handler(task: SwarmTask, agent: SwarmAgent) -> str:
@@ -54,16 +60,16 @@ def _fleet() -> list[SwarmAgent]:
         SwarmAgent(
             agent_id=f"agent-{i:03d}", name=f"Max Agent {i:03d}",
             capabilities=frozenset({"research"}),
-            responsibilities=(f"responsibility-{i % 16}",),
+            responsibilities=(f"responsibility-{i % 32}",),
         )
-        for i in range(FLEET_SIZE)
+        for i in range(SWARM_MAX_AGENTS)
     ]
 
 
 def _tasks(*, refute_last: bool = False) -> list[SwarmTask]:
     tasks = [
-        SwarmTask(description=f"sub-task {i:03d}", required_capability="research")
-        for i in range(TASK_COUNT)
+        SwarmTask(description=f"sub-task {i:04d}", required_capability="research")
+        for i in range(SWARM_MAX_TASKS)
     ]
     if refute_last:
         tasks[-1] = SwarmTask(
@@ -87,16 +93,17 @@ def _print_receipt(receipt) -> None:
     print("-" * 72)
     for r in receipt.outcome.results[:5]:
         status = r.proof.status if r.proof else "none"
-        print(f"  {r.task.task_id:>8} | {r.agent_id} | {status}")
+        print(f"  {r.task.task_id:>12} | {r.agent_id} | {status}")
     print(f"  ... ({len(receipt.outcome.results)} task lines total)")
     print("=" * 72)
 
 
 def main() -> None:
-    print(f"Building max fleet: {FLEET_SIZE} agents")
+    print(f"Building max-mode fleet: {SWARM_MAX_AGENTS} agents "
+          f"(max {SWARM_MAX_AGENTS}, cap {MAX_BATCH_GOALS} goals/batch)")
     fleet = _fleet()
 
-    print(f"\n[1/2] Max run — {TASK_COUNT} tasks, parallel dispatch\n")
+    print(f"\n[1/3] Max run — {SWARM_MAX_TASKS} tasks, parallel dispatch\n")
     harness = SwarmHarness()
     harness.register_fleet(fleet)
     receipt = harness.run(
@@ -104,11 +111,12 @@ def main() -> None:
     )
     _print_receipt(receipt)
     assert receipt.dispatch_mode == "parallel"
-    assert receipt.fleet_size == FLEET_SIZE
-    assert receipt.task_count == TASK_COUNT
+    assert receipt.fleet_size == SWARM_MAX_AGENTS
+    assert receipt.task_count == SWARM_MAX_TASKS
     assert receipt.passed, "max run should be fully verified"
 
-    print("\n[2/2] Fail-closed run — one refuted result\n")
+    print(f"\n[2/3] Fail-closed run — one refuted result "
+          f"({SWARM_MAX_TASKS - 1} verified / 1 refuted)\n")
     harness2 = SwarmHarness()
     harness2.register_fleet(fleet)
     refuted = harness2.run(
@@ -118,8 +126,37 @@ def main() -> None:
     _print_receipt(refuted)
     assert not refuted.passed, "one refutation must fail the swarm"
 
-    print("\nOK — max swarm harness demo complete: verified at max scale,")
-    print("fail-closed on refutation, digest-anchored receipt.")
+    print(f"\n[3/3] Max batch — {BATCH_GOALS} goals, digest-chained\n")
+    batch_harness = SwarmHarness()
+    batch_harness.register_fleet(fleet)
+    batch_goals = [
+        (f"demo-batch-goal-{i}", [
+            SwarmTask(description=f"b{i}-t{j:04d}", required_capability="research")
+            for j in range(SWARM_MAX_TASKS)
+        ])
+        for i in range(BATCH_GOALS)
+    ]
+    batch = batch_harness.run_batch(batch_goals, handler=_handler,
+                                    verifier=_verifier)
+    print("=" * 72)
+    print("MAX SWARM HARNESS — BATCH RECEIPT")
+    print("=" * 72)
+    print(f"goals           : {batch.goal_count}")
+    print(f"fleet_size      : {batch.fleet_size} agents")
+    print(f"total_tasks     : {batch.total_tasks}")
+    print(f"batch status    : {batch.status}")
+    print(f"batch digest    : {batch.batch_digest}")
+    print(f"batch summary   : {batch.summary()}")
+    print("-" * 72)
+    for r in batch.receipts:
+        print(f"  {r.goal_id:<20} | {r.dispatch_mode} | {r.outcome.status} | "
+              f"{r.trace_digest[:16]}…")
+    print("=" * 72)
+    assert batch.passed, "all batch goals should be verified"
+
+    print("\nOK — max swarm harness demo complete: verified at max mode "
+          "(500 agents / 1000 tasks), fail-closed on refutation, "
+          "batch-orchestrated, digest-anchored.")
 
 
 if __name__ == "__main__":

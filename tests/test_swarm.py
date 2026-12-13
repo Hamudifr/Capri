@@ -55,7 +55,7 @@ class SwarmAgentTests(unittest.TestCase):
 
     def test_agent_capability_bounded(self) -> None:
         with self.assertRaises(SwarmError):
-            SwarmAgent("a", "Agent", frozenset({"x" * 65}))
+            SwarmAgent("a", "Agent", frozenset({"x" * 129}))
 
     def test_agent_surrogate_rejected(self) -> None:
         with self.assertRaises(SwarmError):
@@ -287,7 +287,7 @@ class DispatchValidationTests(unittest.TestCase):
         d = SwarmDispatcher()
         d.register_agent(SwarmAgent("a", "A", frozenset({"code"})))
         with self.assertRaises(SwarmError):
-            d.dispatch("g", [SwarmTask(f"t{i}", "code") for i in range(201)],
+            d.dispatch("g", [SwarmTask(f"t{i}", "code") for i in range(1001)],
                        handler=_handler, verifier=_verifier(VERIFIED))
 
 

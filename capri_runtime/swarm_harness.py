@@ -8,10 +8,14 @@ result, but it dispatches **sequentially**. This module maxes everything out:
   bounded :class:`~concurrent.futures.ThreadPoolExecutor`, so the full fleet
   runs concurrently instead of one task at a time. The worker count is capped
   to a sane max (never more threads than tasks or agents).
-- **Maximum fleet** — registers up to the swarm's agent limit, each a
-  specialized sub-agent with its own capability set and responsibilities.
-- **Maximum task fan-out** — dispatches up to the swarm's task limit in one
-  goal, routed to the best-matching agent per task.
+- **Maximum fleet** — registers up to the swarm's max-mode agent limit
+  (500 sub-agents), each a specialized agent with its own capability set and
+  responsibilities.
+- **Maximum task fan-out** — dispatches up to the swarm's max-mode task
+  limit (1000 sub-tasks) in one goal, routed to the best-matching agent per
+  task.
+- **Maximum batch mode** — runs up to 50 goals through the same fleet in one
+  batch, each with its own receipt, chained into one batch digest.
 - **Verified aggregation** — every result passes the proof layer before it
   counts; the aggregate confidence is the weakest verified evidence, never
   inflated. Fail-closed: a single refuted result fails the whole swarm.
@@ -40,7 +44,11 @@ from capri_core.validation import contains_surrogate
 from .proof import REFUTED, VERIFIED, ProofClaim, ProofReport
 from .swarm import (
     SWARM_FAILED,
+    SWARM_MAX_AGENTS,
+    SWARM_MAX_CAPABILITIES,
+    SWARM_MAX_TASKS,
     SWARM_PARTIAL,
+    SWARM_STATUSES,
     SWARM_VERIFIED,
     SwarmAgent,
     SwarmDispatcher,
@@ -52,15 +60,17 @@ from .swarm import (
 )
 
 
-# Re-export the swarm's max bounds so callers can size "max" correctly.
-SWARM_MAX_AGENTS = 100
-SWARM_MAX_TASKS = 200
-SWARM_MAX_CAPABILITIES = 32
+# Max-mode bounds. Single source: imported from the swarm contract so the
+# harness and the contract can never drift — the harness re-exports them for
+# callers that size "max" through this module.
 
 # Parallel dispatch: cap the worker pool so we never spawn more threads than
 # there is work. "Everything max" still means bounded — a runaway thread pool
 # is not a swarm, it is a resource leak.
-MAX_PARALLEL_WORKERS = 32
+MAX_PARALLEL_WORKERS = 64
+
+# Max-mode batch mode: the hard cap on how many goals one batch may run.
+MAX_BATCH_GOALS = 50
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +131,53 @@ class SwarmHarnessReceipt:
             f"{self.fleet_size} agents · {self.task_count} tasks · {self.dispatch_mode} · "
             f"{self.outcome.status} (conf {self.outcome.aggregate_confidence:.2f}) · "
             f"{verified} verified / {refuted} refuted"
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class SwarmBatchReceipt:
+    """The full, tamper-evident record of one max-mode batch run.
+
+    One batch runs up to ``MAX_BATCH_GOALS`` goals through the same max
+    fleet. Every goal keeps its own :class:`SwarmHarnessReceipt`; the batch
+    aggregates them fail-closed and chains all goal digests into one batch
+    digest, so tampering with any single goal's record breaks the batch.
+    """
+
+    goal_count: int
+    fleet_size: int
+    total_tasks: int
+    status: str  # "verified" | "partial" | "failed"
+    receipts: tuple[SwarmHarnessReceipt, ...]
+    batch_digest: str
+
+    def __post_init__(self) -> None:
+        if type(self.goal_count) is not int or not 1 <= self.goal_count <= MAX_BATCH_GOALS:
+            raise SwarmError("batch goal_count is invalid")
+        if type(self.fleet_size) is not int or not 0 <= self.fleet_size <= SWARM_MAX_AGENTS:
+            raise SwarmError("batch fleet_size is invalid")
+        if type(self.total_tasks) is not int or not 0 <= self.total_tasks:
+            raise SwarmError("batch total_tasks is invalid")
+        if type(self.status) is not str or self.status not in SWARM_STATUSES:
+            raise SwarmError("batch status is unsupported")
+        if type(self.receipts) is not tuple or len(self.receipts) != self.goal_count:
+            raise SwarmError("batch receipts must match goal_count")
+        if any(type(r) is not SwarmHarnessReceipt for r in self.receipts):
+            raise SwarmError("batch contains an invalid receipt")
+        if type(self.batch_digest) is not str or len(self.batch_digest) != 64:
+            raise SwarmError("batch_digest must be a 64-char hex digest")
+
+    @property
+    def passed(self) -> bool:
+        return self.status == SWARM_VERIFIED
+
+    def summary(self) -> str:
+        verified = sum(1 for r in self.receipts if r.passed)
+        return (
+            f"{self.goal_count} goals · {self.fleet_size} agents · "
+            f"{self.total_tasks} tasks · batch {self.status} · "
+            f"{verified}/{self.goal_count} goals verified · "
+            f"digest {self.batch_digest[:12]}"
         )
 
 
@@ -290,6 +347,62 @@ class SwarmHarness:
             dispatch_mode=mode,
             outcome=outcome,
             trace_digest=digest,
+        )
+
+    def run_batch(
+        self,
+        goals: Sequence[tuple[str, Sequence[SwarmTask] | SwarmTask]],
+        *,
+        handler: Callable[[SwarmTask, SwarmAgent], str],
+        verifier: Callable[[ProofClaim, dict], ProofReport],
+    ) -> SwarmBatchReceipt:
+        """Run up to ``MAX_BATCH_GOALS`` goals through the max swarm.
+
+        ``goals`` is a sequence of ``(goal_id, tasks)`` pairs. Every goal runs
+        through the full max-harness path — parallel dispatch, verification,
+        fail-closed aggregation — and produces its own receipt. The batch
+        aggregates fail-closed (any failed goal fails the batch, any partial
+        goal makes it partial) and chains all goal digests into one
+        ``batch_digest``.
+        """
+        if type(goals) is not tuple and type(goals) is not list:
+            raise SwarmError("goals must be a sequence")
+        goals = tuple(goals)
+        if len(goals) > MAX_BATCH_GOALS:
+            raise SwarmError("too many goals for a max batch")
+        for goal_id, tasks in goals:
+            if type(goal_id) is not str or not goal_id.strip() or len(goal_id) > 128:
+                raise SwarmError("goal_id is invalid")
+            if isinstance(tasks, SwarmTask):
+                tasks = (tasks,)
+            tasks = tuple(tasks)
+            if len(tasks) > self.config.max_tasks:
+                raise SwarmError("too many swarm tasks for max harness")
+            if any(type(t) is not SwarmTask for t in tasks):
+                raise SwarmError("all tasks must be SwarmTask")
+        if not callable(handler) or not callable(verifier):
+            raise SwarmError("handler and verifier must be callable")
+
+        receipts = tuple(
+            self.run(goal_id, tasks, handler=handler, verifier=verifier)
+            for goal_id, tasks in goals
+        )
+
+        if any(r.outcome.status == SWARM_FAILED for r in receipts):
+            status = SWARM_FAILED
+        elif any(r.outcome.status == SWARM_PARTIAL for r in receipts):
+            status = SWARM_PARTIAL
+        else:
+            status = SWARM_VERIFIED
+
+        chained = "\n".join(r.trace_digest for r in receipts)
+        return SwarmBatchReceipt(
+            goal_count=len(receipts),
+            fleet_size=len(self.dispatcher.agents()),
+            total_tasks=sum(r.task_count for r in receipts),
+            status=status,
+            receipts=receipts,
+            batch_digest=_digest(chained),
         )
 
     def _dispatch_parallel(

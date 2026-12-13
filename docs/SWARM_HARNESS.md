@@ -8,7 +8,8 @@ fleet **concurrently** through a bounded thread pool, while keeping the
 identical verification boundary and the identical fail-closed aggregation.
 
 **Status:** verified. **Commits:** `950fb1e` (harness) · `4d48c16` (pipeline
-integration). **Tests:** 13 harness + 5 pipeline max-scale tests, 145 swarm /
+integration) · max-mode evolution (500 agents / 1000 tasks / batch mode).
+**Tests:** 19 harness + 5 pipeline max-scale + 1 demo test, 152 swarm /
 pipeline / provenance tests green.
 
 ## What it is — and what it is not
@@ -27,15 +28,18 @@ and the **receipt**. Execution and final authority stay with the host.
 
 | Dimension | Bound | Notes |
 | --- | --- | --- |
-| Fleet size | **100 agents** | `register_fleet` / `register_agent` stop at the cap |
-| Task fan-out | **200 tasks per goal** | `run()` rejects more with `SwarmError` |
-| Parallel workers | **32** | thread-pool cap — "everything max" still means bounded; a runaway pool is a resource leak, not a swarm |
-| Capabilities | 32 per agent | inherited from the swarm contract |
-| Responsibilities | 16 per agent | inherited from the swarm contract |
+| Fleet size | **500 agents** | `register_fleet` / `register_agent` stop at the cap |
+| Task fan-out | **1000 tasks per goal** | `run()` rejects more with `SwarmError` |
+| Parallel workers | **64** | thread-pool cap — "everything max" still means bounded; a runaway pool is a resource leak, not a swarm |
+| Capabilities | 64 per agent | inherited from the swarm contract |
+| Responsibilities | 32 per agent | inherited from the swarm contract |
+| Batch goals | **50 goals per batch** | `run_batch()` rejects more with `SwarmError` |
 
-All bounds mirror the swarm's hard limits (`SWARM_MAX_AGENTS`,
-`SWARM_MAX_TASKS`, `SWARM_MAX_CAPABILITIES`) and are re-exported from the
-harness module so callers can size "max" correctly.
+All bounds mirror the swarm's hard max-mode limits, exposed as public
+constants from the contract (`SWARM_MAX_AGENTS`, `SWARM_MAX_TASKS`,
+`SWARM_MAX_CAPABILITIES`, `SWARM_MAX_RESPONSIBILITIES`) and imported by the
+harness — single source, so the harness and the contract can never drift.
+The harness re-exports them for callers that size "max" through this module.
 
 ## Core concepts
 
@@ -47,6 +51,9 @@ harness module so callers can size "max" correctly.
   `goal_id`, `fleet_size`, `task_count`, `dispatch_mode`, the aggregated
   `SwarmOutcome`, and a SHA-256 `trace_digest` over the per-task trace
   (`task_id | agent_id | proof_status`, one line per task).
+- **`SwarmBatchReceipt`** — the record of a batch: `goal_count`, `fleet_size`,
+  `total_tasks`, the aggregate `status`, the per-goal `receipts`, and a
+  `batch_digest` chaining every goal's digest.
 
 ## Dispatch modes
 
@@ -79,6 +86,16 @@ Construct the harness with a `SwarmSkillLedger`
 **highest proven skill** per capability, so the swarm improves its routing over
 successive runs — same ledger the base dispatcher and the pipeline use.
 
+## Max-mode batch orchestration
+
+`run_batch(goals, handler=..., verifier=...)` runs up to 50 goals through
+the same max fleet in one batch. `goals` is a sequence of
+`(goal_id, tasks)` pairs; every goal runs through the full max-harness path
+and keeps its own receipt. The batch aggregates **fail-closed** — any failed
+goal fails the batch, any partial goal makes it partial — and chains all goal
+digests into one `batch_digest`, so tampering with any single goal's record
+breaks the whole batch.
+
 ## Pipeline integration
 
 `VerifiedResearchPipeline` (:doc:`AGENT_PIPELINE`) accepts an optional
@@ -106,6 +123,9 @@ report.verified               # authz + provenance chain + swarm outcome
   behavior, `report.swarm_receipt` stays `None`.
 
 ## Operating notes
+
+- **Max-mode contract** — the bounds are the swarm's hard limits; over-limit
+  input raises `SwarmError` (fail-fast), never truncates silently.
 
 - **Determinism** — task-order collection + deterministic task ids
   (`task_id_for(goal_id, index, capability)`) make identical runs produce

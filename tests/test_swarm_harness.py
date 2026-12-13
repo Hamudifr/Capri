@@ -194,5 +194,116 @@ class SwarmHarnessTests(unittest.TestCase):
         self.assertIn("verified", summary)
 
 
+
+
+
+
+def _ok_handler(task, agent):
+    return f"{agent.agent_id}:{task.description}"
+
+
+def _ok_verifier(claim, ctx):
+    return ProofReport(
+        claim_id=claim.claim_id, statement=claim.statement, status=VERIFIED,
+        score=0.9, suggested_confidence=0.9, verifier_name="batch-test",
+        evidence_used=(), problems=(),
+    )
+
+
+def _refuting_verifier(claim, ctx):
+    if "REFUTE-ME" in claim.statement:
+        return ProofReport(
+            claim_id=claim.claim_id, statement=claim.statement, status=REFUTED,
+            score=0.0, suggested_confidence=0.0, verifier_name="batch-test",
+            evidence_used=(), problems=("refuted",),
+        )
+    return _ok_verifier(claim, ctx)
+
+
+class MaxModeBatchTests(unittest.TestCase):
+    """Max-mode batch orchestration: many goals through one max fleet."""
+
+    def setUp(self) -> None:
+        self.harness = SwarmHarness()
+        self.harness.register_fleet(
+            [make_agent(f"agent-{i}", ["cap"]) for i in range(5)]
+        )
+
+    def test_max_mode_contract_bounds(self):
+        # The evolved max-mode contract: everything at max, everything bounded.
+        from capri_runtime.swarm import (
+            SWARM_MAX_AGENTS,
+            SWARM_MAX_TASKS,
+            SWARM_MAX_CAPABILITIES,
+            SWARM_MAX_RESPONSIBILITIES,
+        )
+        from capri_runtime.swarm_harness import MAX_BATCH_GOALS
+        self.assertEqual(SWARM_MAX_AGENTS, 500)
+        self.assertEqual(SWARM_MAX_TASKS, 1000)
+        self.assertEqual(SWARM_MAX_CAPABILITIES, 64)
+        self.assertEqual(SWARM_MAX_RESPONSIBILITIES, 32)
+        self.assertEqual(MAX_PARALLEL_WORKERS, 64)
+        self.assertEqual(MAX_BATCH_GOALS, 50)
+
+    def test_batch_all_verified(self):
+        goals = [
+            (f"goal-{i}", [make_task(f"g{i}t{j}", "cap") for j in range(10)])
+            for i in range(3)
+        ]
+        batch = self.harness.run_batch(goals, handler=_ok_handler,
+                                       verifier=_ok_verifier)
+        self.assertTrue(batch.passed)
+        self.assertEqual(batch.status, "verified")
+        self.assertEqual(batch.goal_count, 3)
+        self.assertEqual(batch.total_tasks, 30)
+        self.assertEqual(len(batch.batch_digest), 64)
+        self.assertIn("3 goals · 5 agents · 30 tasks · batch verified",
+                      batch.summary())
+
+    def test_batch_fail_closed_on_refuted_goal(self):
+        goals = [
+            ("goal-ok", [make_task("ok", "cap")]),
+            ("goal-bad", [make_task("REFUTE-ME", "cap")]),
+        ]
+        batch = self.harness.run_batch(goals, handler=_ok_handler,
+                                       verifier=_refuting_verifier)
+        self.assertFalse(batch.passed)
+        self.assertEqual(batch.status, "failed")
+        # Per-goal receipts are preserved for auditability.
+        self.assertEqual(batch.goal_count, 2)
+        self.assertTrue(batch.receipts[0].passed)
+        self.assertFalse(batch.receipts[1].passed)
+
+    def test_batch_partial_on_unassigned_goal(self):
+        goals = [
+            ("goal-ok", [make_task("ok", "cap")]),
+            ("goal-nobody", [make_task("orphan", "missing-cap")]),
+        ]
+        batch = self.harness.run_batch(goals, handler=_ok_handler,
+                                       verifier=_ok_verifier)
+        self.assertFalse(batch.passed)
+        self.assertEqual(batch.status, "partial")
+
+    def test_batch_digest_is_stable(self):
+        goals = [
+            (f"goal-{i}", [make_task(f"g{i}t{j}", "cap") for j in range(4)])
+            for i in range(2)
+        ]
+        first = self.harness.run_batch(goals, handler=_ok_handler,
+                                       verifier=_ok_verifier)
+        second = self.harness.run_batch(goals, handler=_ok_handler,
+                                        verifier=_ok_verifier)
+        self.assertEqual(first.batch_digest, second.batch_digest)
+
+    def test_batch_over_goal_cap_rejected(self):
+        goals = [(f"goal-{i}", [make_task("t", "cap")])
+                 for i in range(51)]
+        from capri_runtime.swarm_harness import MAX_BATCH_GOALS
+        with self.assertRaises(SwarmError):
+            self.harness.run_batch(goals, handler=_ok_handler,
+                                   verifier=_ok_verifier)
+
+
 if __name__ == "__main__":
     unittest.main()
+
