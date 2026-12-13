@@ -5,6 +5,12 @@
 import * as THREE from './vendor/three.module.js';
 import { getPose, ACTIONS } from './poses.js';
 
+function countMeshes(group) {
+  let n = 0;
+  group.traverse((o) => { if (o.isMesh) n++; });
+  return n;
+}
+
 function check(name, status, value, threshold, detail) {
   const s = status === true || status === 'pass' ? 'pass' : status === false || status === 'fail' ? 'fail' : status;
   return { name, status: s, value, threshold, detail };
@@ -48,15 +54,27 @@ export function runGates({ actions, getPose, buildGojo, buildSukuna, addBlindfol
     }
     if (label === 'gojo') {
       const bf = ch.group.getObjectByName('blindfold');
+      const bfFront = ch.group.getObjectByName('blindfold-front');
       if (bf) {
         const hb = new THREE.Box3().setFromObject(ch.group.getObjectByName('head'));
+        // measure the full blindfold assembly (band + front panel)
         const bb = new THREE.Box3().setFromObject(bf);
+        if (bfFront) bb.union(new THREE.Box3().setFromObject(bfFront));
         const cc = new THREE.Vector3(); bb.getCenter(cc);
         const hc = new THREE.Vector3(); hb.getCenter(hc);
         const covered = bb.max.y > hb.min.y + 0.02 && cc.z > hc.z;
         checks.push(check('gojo blindfold coverage', covered, covered ? 'covers eye line' : 'no coverage', true, 'blindfold band sits over the eyes'));
       }
     }
+  }
+
+  // --- v4 model quality: height + mesh budget -----------------------------
+  for (const [label, ch] of [['gojo', gojoModel], ['sukuna', sukunaModel]]) {
+    const box = new THREE.Box3().setFromObject(ch.group);
+    const height = box.max.y - box.min.y;
+    checks.push(check(`${label} standing height`, height > 1.5 && height < 2.0, height.toFixed(3) + 'm', 1.5, 'human-scale standing height'));
+    const meshCount = countMeshes(ch.group);
+    checks.push(check(`${label} mesh budget`, meshCount > 30 && meshCount < 90, meshCount + ' meshes', 30, 'detailed but mobile-budgeted model'));
   }
 
   // --- animation set --------------------------------------------------------

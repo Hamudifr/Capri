@@ -92,6 +92,57 @@ const sukunaHull = createOutlineHull(sukuna);
 scene.add(gojoHull.group);
 scene.add(sukunaHull.group);
 
+// --- cursed-energy aura: signature visual (per-fighter energy field) -----
+// Each fighter carries a pulsing aura: a glowing halo above the head and a
+// ground energy ring. Intensity rises during actions and pulses at a per-
+// fighter frequency. This is the harness's signature 'invented' visual.
+const AURA_COLORS = { gojo: 0x6a8cff, sukuna: 0xff5a7a };
+function buildAura(ch, color) {
+  const grp = new THREE.Group();
+  grp.name = 'aura-' + ch.meta.name;
+  // halo: glowing ring above the head
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.16, 0.012, 10, 32),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  halo.position.set(0, 1.55, 0);
+  halo.rotation.x = Math.PI / 2;
+  grp.add(halo);
+  // dome glow above halo
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.2, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+  );
+  dome.position.set(0, 1.55, 0);
+  grp.add(dome);
+  // ground energy ring
+  const ground = new THREE.Mesh(
+    new THREE.RingGeometry(0.55, 0.62, 48),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(0, 0.01, 0);
+  grp.add(ground);
+  // orbiting energy motes
+  const motes = [];
+  for (let i = 0; i < 6; i++) {
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(0.02, 8, 8),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    m.userData.ang = (i / 6) * Math.PI * 2;
+    m.userData.r = 0.35 + (i % 2) * 0.12;
+    m.userData.y = 0.9 + (i % 3) * 0.25;
+    grp.add(m);
+    motes.push(m);
+  }
+  return { grp, halo, dome, ground, motes, color };
+}
+const gojoAura = buildAura(gojo, AURA_COLORS.gojo);
+const sukunaAura = buildAura(sukuna, AURA_COLORS.sukuna);
+scene.add(gojoAura.grp);
+scene.add(sukunaAura.grp);
+
 // --- state ---
 const state = {
   character: 'both',
@@ -99,6 +150,7 @@ const state = {
   showVfx: true,
   showEyes: true,
   showBlindfold: true,
+  showAura: true,
   loop: true,
 };
 
@@ -335,6 +387,8 @@ function syncFeatureToggles() {
 function layoutCharacters() {
   gojo.group.position.x = state.character === 'sukuna' ? 0 : -0.7;
   sukuna.group.position.x = state.character === 'gojo' ? 0 : 0.7;
+  gojoAura.grp.position.x = gojo.group.position.x;
+  sukunaAura.grp.position.x = sukuna.group.position.x;
   gojo.group.visible = state.character !== 'sukuna';
   sukuna.group.visible = state.character !== 'gojo';
   gojoHull.meshes.forEach((m) => (m.visible = state.character !== 'sukuna'));
@@ -355,6 +409,7 @@ $('action').addEventListener('change', (e) => {
 $('vfx').addEventListener('change', (e) => { state.showVfx = e.target.checked; });
 $('eyes').addEventListener('change', (e) => { state.showEyes = e.target.checked; syncFeatureToggles(); });
 $('blindfold').addEventListener('change', (e) => { state.showBlindfold = e.target.checked; syncFeatureToggles(); });
+$('aura').addEventListener('change', (e) => { state.showAura = e.target.checked; });
 $('loop-btn').addEventListener('click', () => {
   state.loop = !state.loop;
   $('loop-btn').classList.toggle('active', state.loop);
@@ -390,12 +445,43 @@ function runGateCheck() {
   }
 }
 
+// --- aura update -----------------------------------------------------------
+// Aura intensity scales with the current action: idle = calm pulse, combat
+// actions = surge. Motes orbit the fighter; halo breathes.
+function updateAuras(dt, t) {
+  const gojoActive = state.character === 'both' || state.character === 'gojo';
+  const sukunaActive = state.character === 'both' || state.character === 'sukuna';
+  const combat = ['punch', 'kick', 'hit', 'special'].includes(state.action);
+  const surge = combat ? 1.8 : 1.0;
+  for (const a of [gojoAura, sukunaAura]) {
+    const on = (a === gojoAura ? gojoActive : sukunaActive) && state.showAura;
+    a.grp.visible = on;
+    if (!on) continue;
+    const ph = t * (a === gojoAura ? 2.2 : 1.7);
+    const breath = 0.5 + 0.5 * Math.sin(ph);
+    const inten = breath * surge;
+    a.halo.material.opacity = 0.35 + 0.45 * inten;
+    a.dome.material.opacity = 0.10 + 0.20 * inten;
+    a.ground.material.opacity = 0.25 + 0.35 * inten;
+    const hs = 1 + 0.08 * breath;
+    a.halo.scale.set(hs, hs, hs);
+    const gs = 1 + 0.12 * inten;
+    a.ground.scale.set(gs, gs, gs);
+    a.motes.forEach((m) => {
+      m.userData.ang += dt * 1.2;
+      m.position.set(Math.cos(m.userData.ang) * m.userData.r, m.userData.y + Math.sin(ph * 2 + m.userData.ang) * 0.08, Math.sin(m.userData.ang) * m.userData.r);
+      m.material.opacity = 0.5 + 0.5 * inten;
+    });
+  }
+}
+
 // --- main loop -------------------------------------------------------------
 function tick() {
   let dt = Math.min(clock.getDelta(), 0.05);
   if (hitFreeze > 0) { hitFreeze -= dt; dt = 0; } // hit-stop freezes the action
   updateCharacters(dt);
   updateVfx(dt);
+  updateAuras(dt, actionTime);
   // trigger VFX at action start (once actions)
   if (state.action !== lastAction) {
     lastAction = state.action;
