@@ -10,8 +10,11 @@ from .promptspec import (
     Relation,
     Requirement,
     UnresolvedLine,
+    VisualCheck,
+    VisualEvaluation,
     ValidationIssue,
     compile_prompt,
+    evaluate_visual_checks,
     parse_brief,
     prompt_spec_from_dict,
     validate as validate_prompt_spec,
@@ -49,7 +52,8 @@ from .validation import RecordValidationError, contains_surrogate, validate_reco
 
 __all__ = [
     "BriefParseResult", "Compilation", "CompilerProfile", "Entity", "PromptSpec", "Reference",
-    "Relation", "Requirement", "UnresolvedLine", "ValidationIssue", "compile_prompt", "parse_brief",
+    "Relation", "Requirement", "UnresolvedLine", "ValidationIssue", "VisualCheck", "VisualEvaluation",
+    "compile_prompt", "evaluate_visual_checks", "parse_brief",
     "prompt_spec_from_dict", "validate_prompt_spec",
     "EvaluationRecord", "EvidenceStage", "EvaluatorType", "Status",
     "RecordValidationError", "contains_surrogate", "validate_record", "HashChainLedger",
