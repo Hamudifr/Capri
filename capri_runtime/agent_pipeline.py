@@ -62,6 +62,7 @@ from .swarm import (
     SwarmOutcome,
     SwarmTask,
 )
+from .swarm_harness import SwarmHarness
 
 
 class PipelineError(ValueError):
@@ -89,6 +90,7 @@ class PipelineReport:
     chain: ProvenanceChain
     stages: tuple[StageTrace, ...]
     eval_summary: dict | None = None
+    swarm_receipt: object | None = None
 
     @property
     def verified(self) -> bool:
@@ -133,7 +135,11 @@ class VerifiedResearchPipeline:
       * ``handler`` — (task, agent) -> raw result text (the actual agent work).
       * ``verifier`` — (claim, ctx) -> ProofReport (how a result is proven).
 
-    All the policy/structural logic is offline and deterministic.
+    Pass a :class:`capri_runtime.swarm_harness.SwarmHarness` as ``swarm_harness``
+    to run the swarm stage at max scale in parallel; the full
+    ``SwarmHarnessReceipt`` is then attached to the report. All the
+    policy/structural logic is offline
+    and deterministic.
     """
 
     def __init__(
@@ -143,6 +149,7 @@ class VerifiedResearchPipeline:
         *,
         grants: dict[str, frozenset[str]] | None = None,
         skill_ledger: object | None = None,
+        swarm_harness: object | None = None,
     ) -> None:
         _text("authorization-matrix", "placeholder", 64)  # shape validation below
         if type(roles) is not tuple or type(operations) is not tuple:
@@ -155,6 +162,7 @@ class VerifiedResearchPipeline:
             RuleBasedAuthzPolicy(grants or {})
         )
         self._skill_ledger = skill_ledger
+        self._swarm_harness = swarm_harness
 
     # -- authorization gate ------------------------------------------------
 
@@ -263,22 +271,42 @@ class VerifiedResearchPipeline:
             proof_reports.append(report)
             stages.add("proof", report.status, f"{cid}: {report.score}")
 
-        # 6. Swarm dispatch.
+        # 6. Swarm dispatch. With a max swarm harness attached, the fleet
+        # dispatches in parallel at max scale; otherwise the sequential
+        # dispatcher runs the goal one task at a time.
         swarm_outcome: SwarmOutcome | None = None
-        dispatcher = SwarmDispatcher(skill_ledger=self._skill_ledger)
-        for agent in fleet:
-            dispatcher.register_agent(agent)
-        if tasks:
-            swarm_tasks = tuple(
-                t if isinstance(t, SwarmTask)
-                else SwarmTask(t["description"], t["required_capability"])
-                for t in tasks
-            )
-            swarm_outcome = dispatcher.dispatch(
-                goal_id, swarm_tasks, handler=handler, verifier=verifier,
-            )
-            stages.add("swarm", swarm_outcome.status,
-                       f"tasks={len(swarm_outcome.results)}")
+        swarm_receipt = None
+        if self._swarm_harness is not None:
+            self._swarm_harness.register_fleet(fleet)
+            if tasks:
+                swarm_tasks = tuple(
+                    t if isinstance(t, SwarmTask)
+                    else SwarmTask(t["description"], t["required_capability"])
+                    for t in tasks
+                )
+                swarm_receipt = self._swarm_harness.run(
+                    goal_id, swarm_tasks, handler=handler, verifier=verifier,
+                )
+                swarm_outcome = swarm_receipt.outcome
+                stages.add("swarm", swarm_outcome.status,
+                           f"tasks={len(swarm_outcome.results)} · "
+                           f"{swarm_receipt.dispatch_mode} · "
+                           f"digest {swarm_receipt.trace_digest[:12]}")
+        else:
+            dispatcher = SwarmDispatcher(skill_ledger=self._skill_ledger)
+            for agent in fleet:
+                dispatcher.register_agent(agent)
+            if tasks:
+                swarm_tasks = tuple(
+                    t if isinstance(t, SwarmTask)
+                    else SwarmTask(t["description"], t["required_capability"])
+                    for t in tasks
+                )
+                swarm_outcome = dispatcher.dispatch(
+                    goal_id, swarm_tasks, handler=handler, verifier=verifier,
+                )
+                stages.add("swarm", swarm_outcome.status,
+                           f"tasks={len(swarm_outcome.results)}")
 
         # 7. Skill learning from the outcome.
         if swarm_outcome is not None and self._skill_ledger is not None:
@@ -312,10 +340,13 @@ class VerifiedResearchPipeline:
                 "payload": {"claim_id": report.claim_id, "status": report.status},
             })
         if swarm_outcome is not None:
+            payload = {"goal_id": swarm_outcome.goal_id,
+                       "status": swarm_outcome.status}
+            if swarm_receipt is not None:
+                payload["mode"] = swarm_receipt.dispatch_mode
+                payload["digest"] = swarm_receipt.trace_digest
             chain_inputs.append({
-                "step_type": "dispatch", "actor": "swarm",
-                "payload": {"goal_id": swarm_outcome.goal_id,
-                            "status": swarm_outcome.status},
+                "step_type": "dispatch", "actor": "swarm", "payload": payload,
             })
         for stage in stages.items:
             chain_inputs.append({
@@ -352,4 +383,5 @@ class VerifiedResearchPipeline:
             chain=chain,
             stages=stages.tuple(),
             eval_summary=eval_summary,
+            swarm_receipt=swarm_receipt,
         )
