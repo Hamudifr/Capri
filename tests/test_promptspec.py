@@ -240,12 +240,14 @@ class PromptSpecValidationTests(unittest.TestCase):
         spec = PromptSpec(requirements=(
             Requirement("identity", "Preserve identity", priority="P0"),
             Requirement("feet", "Show both feet", priority="P1"),
+            Requirement("pose", "Preserve the critical pose", priority="P0"),
         ))
         report = evaluate_visual_checks(
             spec, (VisualCheck("identity", "pass", "Face and hair match the reference"),)
         )
         self.assertFalse(report.complete)
-        self.assertEqual(report.missing_requirement_ids, ("feet",))
+        self.assertEqual(report.missing_requirement_ids, ("feet", "pose"))
+        self.assertEqual(report.p0_failures, ("pose",))
         self.assertFalse(report.all_pass)
 
     def test_visual_evaluation_flags_p0_partial_and_unobservable(self):
