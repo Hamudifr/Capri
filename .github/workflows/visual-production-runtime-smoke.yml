@@ -1,11 +1,12 @@
 name: Visual production runtime smoke
 
 on:
-  push:
+  pull_request:
     branches:
-      - docs/plugin-eval-v3-visual-production-2026-12-13
+      - main
     paths:
       - ".github/workflows/visual-production-runtime-smoke.yml"
+      - "skills/visual-production/**"
       - "tools/visual_production_runtime_smoke.py"
   workflow_dispatch:
 
@@ -23,7 +24,7 @@ jobs:
     timeout-minutes: 20
     env:
       BLENDER_VERSION: "5.2.5"
-      OUTPUT_DIR: ${{ runner.temp }}/blender-runtime-smoke
+      OUTPUT_DIR: ${{ github.workspace }}/.runtime-smoke
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -76,6 +77,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: blender-5.2.5-runtime-smoke
-          path: ${{ runner.temp }}/blender-runtime-smoke/
+          path: ${{ github.workspace }}/.runtime-smoke/
           if-no-files-found: warn
           retention-days: 7
