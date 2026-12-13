@@ -67,6 +67,13 @@ class PromptSpec:
     environment: str | None = None
     lighting: str | None = None
 
+    def __post_init__(self) -> None:
+        for name in (
+            "entities", "relations", "requirements", "references",
+            "crop_includes", "crop_excludes", "style_modes",
+        ):
+            object.__setattr__(self, name, tuple(getattr(self, name)))
+
 
 @dataclass(frozen=True)
 class ValidationIssue:
@@ -84,6 +91,7 @@ class Compilation:
     issues: tuple[ValidationIssue, ...]
     requirement_order: tuple[str, ...]
     profile_name: str
+    profile_evidence_status: str
 
 
 @dataclass(frozen=True)
@@ -332,6 +340,7 @@ def compile_prompt(
         issues=issues,
         requirement_order=tuple(item.id for item in requirements),
         profile_name=selected_profile.name,
+        profile_evidence_status=selected_profile.evidence_status,
     )
 
 
