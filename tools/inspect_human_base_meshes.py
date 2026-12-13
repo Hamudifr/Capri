@@ -43,6 +43,7 @@ def mesh_topology(mesh):
 
 def mesh_summary(obj):
     mesh = obj.data
+    mesh.calc_loop_triangles()
     polygons = list(mesh.polygons)
     shape_keys = mesh.shape_keys.key_blocks if mesh.shape_keys else []
     topology = mesh_topology(mesh)
