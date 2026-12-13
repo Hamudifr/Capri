@@ -41,7 +41,7 @@ A JSON-compatible input can be converted with `prompt_spec_from_dict(payload)`. 
 - Strict input typing: text cannot masquerade as a sequence, unordered iterables are rejected to preserve deterministic output, string values are not coerced into booleans, and record collections reject the wrong record type.
 - Compiler profiles reject unknown or duplicate section names and defensively freeze their section order.
 - `parse_brief` recognizes explicit `entity`, `relation`, `requirement`, `reference`, `shot_size`, `include`, `exclude`, `style`, `environment`, `lighting` and `allow_hybrid_style` directives. Malformed, duplicate-singleton and unknown lines remain visible in `unresolved` with their original text and source line.
-- `evaluate_visual_checks` validates one human-authored observation per requirement, refuses invalid source specifications, reports missing/unknown/duplicate checks and flags P0 partial/fail/unobservable results. It does not inspect image pixels or invent visual evidence.
+- `evaluate_visual_checks` validates one human-authored observation per requirement, refuses invalid source specifications, reports missing/unknown/duplicate checks and flags missing or partial/fail/unobservable P0 requirements. It does not inspect image pixels or invent visual evidence.
 - Strict compilation rejects errors; non-strict compilation retains diagnostics for inspection.
 - Explicit compiler profile labeling. Profiles currently control presentation order only; an evidence label is metadata, not proof of model compatibility.
 
