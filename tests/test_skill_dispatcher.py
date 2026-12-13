@@ -2847,20 +2847,19 @@ class SolverEvolutionTest(unittest.TestCase):
             self.assertLess(targets[cls]["rate"], 0.7)
 
     def test_applies_only_when_candidate_wins(self):
-        from solver_evolution import SolverEvolutionEngine, \
-            DEFAULT_PARAMS
+        from solver_evolution import SolverEvolutionEngine
         eng = SolverEvolutionEngine(memory_dir=".")
-        # control the measurement: baseline rate 0.5, candidate 1.0
+        # the baseline is measured first per class: rate 0.5; every
+        # candidate after it: rate 1.0 -> strict win -> applied
+        calls: Dict[str, int] = {}
+
         def fake_measure(cls, params):
-            seed = params.get("seed")
-            if seed == DEFAULT_PARAMS[cls].get("seed"):
-                rate = 0.5
-            else:
-                rate = 1.0
+            calls[cls] = calls.get(cls, 0) + 1
+            rate = 0.5 if calls[cls] == 1 else 1.0
             return {"params": params, "runs": [], "valid_runs": 2,
                     "optimal": int(rate * 2), "rate": rate,
                     "avg_elapsed": 1.0,
-                    "seed_candidate": seed}
+                    "seed_candidate": params.get("seed")}
         eng._measure_policy = fake_measure
         eng._apply = lambda cls, policy, evidence: {
             "class": cls, "action": "applied",
@@ -2871,18 +2870,18 @@ class SolverEvolutionTest(unittest.TestCase):
         self.assertTrue(report["applied"])
 
     def test_baseline_retained_when_nothing_wins(self):
-        from solver_evolution import SolverEvolutionEngine, \
-            DEFAULT_PARAMS
+        from solver_evolution import SolverEvolutionEngine
         eng = SolverEvolutionEngine(memory_dir=".")
-        # baseline rate 1.0, candidates 0.5 -> baseline retained
+        # baseline (first call) rate 1.0, candidates 0.5 -> retained
+        calls: Dict[str, int] = {}
+
         def fake_measure(cls, params):
-            seed = params.get("seed")
-            rate = 1.0 if seed == DEFAULT_PARAMS[cls].get("seed") \
-                else 0.5
+            calls[cls] = calls.get(cls, 0) + 1
+            rate = 1.0 if calls[cls] == 1 else 0.5
             return {"params": params, "runs": [], "valid_runs": 2,
                     "optimal": int(rate * 2), "rate": rate,
                     "avg_elapsed": 1.0,
-                    "seed_candidate": seed}
+                    "seed_candidate": params.get("seed")}
         eng._measure_policy = fake_measure
         report = eng.run(runs=1)
         for a in report["adoptions"]:
@@ -2899,6 +2898,79 @@ class SolverEvolutionTest(unittest.TestCase):
         for c in cands:
             self.assertEqual(c["n"], DEFAULT_PARAMS["sat"]["n"])
             self.assertIn("seed", c)
+
+    def test_exact_tie_retains_baseline(self):
+        # all policies at the same verified-optimal rate -> the
+        # baseline is retained; no timing-noise churn
+        from solver_evolution import SolverEvolutionEngine
+        eng = SolverEvolutionEngine(memory_dir=".")
+
+        def fake_measure(cls, params):
+            return {"params": params, "runs": [], "valid_runs": 2,
+                    "optimal": 2, "rate": 1.0, "avg_elapsed": 1.0,
+                    "seed_candidate": params.get("seed")}
+        eng._measure_policy = fake_measure
+        report = eng.run(runs=1)
+        for a in report["adoptions"]:
+            self.assertEqual(a["action"], "baseline_retained")
+            self.assertIn("STRICTLY", a["reason"])
+
+
+class SelfImprovementOrchestratorTest(unittest.TestCase):
+    """The capstone pipeline (Layer 30) runs every stage for real
+    and reports receipts honestly."""
+
+    def test_pipeline_runs_all_stages(self):
+        from swarm_self_improve import run_self_improve
+        report = run_self_improve(solver_runs=1)
+        self.assertEqual(len(report["stages"]), 8)
+        names = [s["stage"] for s in report["stages"]]
+        self.assertEqual(names, ["registry_health", "digest", "bughunt",
+                                 "skill_evolution", "skill_adoption",
+                                 "update_application",
+                                 "solver_evolution", "audit"])
+        # all stages ran against the real workspace
+        self.assertEqual(report["stage_errors"], [])
+        c = report["consolidated"]
+        self.assertGreater(c["registry_skills"], 0)
+        self.assertIn(c["audit_level"], ("LOW", "MEDIUM", "HIGH",
+                                         "UNKNOWN"))
+        self.assertTrue(report["verdict"])
+
+    def test_stage_error_is_recorded_and_pipeline_continues(self):
+        from swarm_self_improve import SelfImprovementOrchestrator
+        eng = SelfImprovementOrchestrator(solver_runs=1)
+        # make every stage trivial except audit, which raises
+        eng._stage_registry = lambda: {"skills_loaded": 1,
+                                       "skills_invalid": 0,
+                                       "capri_skills": []}
+        eng._stage_digest = lambda: {"events": 0, "active_days": 0,
+                                     "classes": {},
+                                     "risk_trajectory": []}
+        eng._stage_bughunt = lambda: {"findings": 0, "high_severity": 0,
+                                      "verdict": "clean"}
+        eng._stage_evolution = lambda: {"proposals": 0, "proposed": 0,
+                                        "dismissed": 0, "names": []}
+        eng._stage_adoption = lambda: {"adopted": [], "held": [],
+                                       "closed_loop": False}
+        eng._stage_apply = lambda: {"applied": [], "refused": [],
+                                    "reverified": True}
+        eng._stage_solver_evolution = lambda: {"targets": [],
+                                               "applied": [],
+                                               "baseline_retained": [],
+                                               "reverified": True}
+
+        def boom():
+            raise RuntimeError("stage exploded")
+        eng._stage_audit = boom
+        report = eng.run()
+        self.assertEqual(len(report["stage_errors"]), 1)
+        self.assertEqual(report["stage_errors"][0]["stage"], "audit")
+        self.assertIn("stage exploded",
+                      report["stage_errors"][0]["error"])
+        # the pipeline still produced all 8 stage entries
+        self.assertEqual(len(report["stages"]), 8)
+        self.assertEqual(report["health"], "degraded")
 
 
 if __name__ == "__main__":

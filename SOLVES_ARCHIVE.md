@@ -690,11 +690,14 @@ concurrently and decomposes multi-goal requests.
   from the solver's real parameter space (seed variation at standard
   difficulty), and **validate every candidate with real solver runs,
   brute-force cross-checked** (the solvers' built-in `validate`).
-- **Apply-only-if-validated-better:** the best candidate (by
-  verified-optimal rate, ties broken by elapsed) is applied to
-  `solver_policy.json` with before/after receipts — **only if it
-  genuinely beats the baseline**. If nothing wins, the baseline is
-  retained and that is reported as a receipt, not smoothed away.
+- **Apply-only-if-validated-better:** the best candidate is applied
+  to `solver_policy.json` with before/after receipts — **only if it
+  STRICTLY beats the baseline on verified-optimal rate** (exact
+  ties retain the baseline; a timing-noise tie-break would churn
+  the policy between runs without any real gain). If nothing wins,
+  the baseline is retained and that is reported as a receipt, not
+  smoothed away. The baseline is the swarm's **current adopted
+  policy** when one exists, else the defaults.
 - **Honest normalization:** optimality is normalized exactly as the
   swarm router does — top-level for most engines, `certificate.
   optimal` for clique, `certificate.proven` for SAT (a decision
@@ -704,9 +707,10 @@ concurrently and decomposes multi-goal requests.
 - **Real run (2 runs per policy):** targets sat (measured 4/9,
   0.44) and setcover (5/8, 0.62). All policies — baseline and
   candidates — validated at **1.00 brute-force-verified** at
-  standard difficulty; the elapsed tie-break applied **seed 17**
-  for both classes; **re-verification ok** for both. 2 applied,
-  0 baseline retained.
+  standard difficulty. The first rule applied seed 17 on an elapsed
+  tie-break; the refined rule (Layer 30) applies **only on a strict
+  rate improvement** — with all policies at 1.00 the baseline is
+  retained, no churn, **re-verification ok**.
 - **Bug caught in the build:** the first run misread the solvers'
   result shape (rates came out 0.00 — SAT expresses optimality as
   `certificate.proven`, not a top-level flag), and the applied
@@ -716,6 +720,46 @@ concurrently and decomposes multi-goal requests.
   real digest, applies only when a candidate wins, baseline
   retained when nothing wins, candidates are real param-space);
   `solver_evolution_results.jsonl` + `solver_policy.json` persisted.
+
+### Layer 30 — SELF-IMPROVEMENT ORCHESTRATOR
+- **Commit:** `TBD`
+- **What:** the capstone. `swarm_self_improve.py`
+  (`SelfImprovementOrchestrator`, `run_self_improve()`) runs the
+  swarm's **entire self-improvement loop end to end** as one real
+  command, against the real workspace state, with a receipt per
+  stage: registry health → digest → bug-hunt → skill evolution →
+  skill adoption → update application → solver evolution → audit.
+- **Honest orchestration:** a stage that fails is recorded as an
+  error receipt and the pipeline continues — every stage is reported,
+  never smoothed. The consolidated verdict combines the measured
+  audit level, the stage outcomes and the key counters into one
+  health status. The pipeline is **re-runnable**: stages are
+  idempotent against the accumulated memory — adopted skills stay
+  adopted (the loop then dismisses them), held updates are applied
+  through the gates again with identical content, and the solver
+  search re-validates from the current policy.
+- **Real run:** all 8 stages OK, 0 errors — 16 skills loaded
+  (71 vendored dirs reported invalid, as receipts), 168 digest
+  events over 3 active days, 16 bug-hunt findings (0 high), 4
+  proposals (2 proposed — the updates; 2 dismissed — the adopted
+  solve skills, closed loop), 0 new adoptions, 2 updates applied
+  through the gates and re-verified, solver evolution validated sat
+  and setcover (all policies 1.00 brute-force-verified → **baseline
+  retained**, no churn), **audit MEDIUM with 2 flags** — reported
+  honestly, health **AT-RISK**.
+- **Two design fixes found by re-running the pipeline:** the solver
+  search first tied on elapsed, churning the adopted policy between
+  seeds on timing noise — fixed to **apply only on a strict rate
+  improvement, exact ties retain the baseline**; and the search's
+  baseline now reads the swarm's **current adopted policy** (not
+  just the defaults), so "retained" is consistent with the policy
+  file. Both pinned by tests.
+- **Verified:** 2 `SelfImprovementOrchestratorTest` tests (the
+  full 8-stage pipeline runs against the real workspace with zero
+  stage errors; a raising stage is recorded as an error receipt and
+  the pipeline continues with `health: degraded`); 1 new
+  `SolverEvolutionTest` tie-retention test;
+  `swarm_self_improve_results.jsonl` ledger persisted.
 
 ## Complete coverage table
 
@@ -750,6 +794,7 @@ concurrently and decomposes multi-goal requests.
 | 27    | Skill adoption & closed-loop re-verification | skills / meta   | 444a1c7 |
 | 28    | Pending update application (gated, revert receipts) | skills / meta   | 700f0e1 |
 | 29    | Solver-level self-improvement (validated policy search) | solvers / meta | 779fe7a |
+| 30    | Self-improvement orchestrator (full loop, one command) | pipeline / meta | TBD |
 
 ## Solve files (all committed to GitHub)
 

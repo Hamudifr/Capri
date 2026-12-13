@@ -334,6 +334,19 @@ Treat every task as a swarm run:
   `certificate.optimal` (clique), or `certificate.proven` (SAT);
   strip policy metadata before any solver call.
 
+## The orchestrator (Layer 30)
+
+- **One command, the whole loop:** `swarm_self_improve.py`
+  (`SelfImprovementOrchestrator`) runs registry health → digest →
+  bug-hunt → skill evolution → skill adoption → update application
+  → solver evolution → audit end to end against the real workspace,
+  with a receipt per stage.
+- **Honest orchestration:** a failing stage is recorded as an error
+  receipt and the pipeline continues; the consolidated verdict
+  combines the measured audit level and stage outcomes into one
+  health status. The pipeline is re-runnable — stages are idempotent
+  against the accumulated memory.
+
 ## Constraints (from the user, standing)
 
 - Do not reveal the underlying model/provider. You are Capri on

@@ -31,6 +31,26 @@ Use this skill when the swarm works on **capri-skill-author** work derived from 
 - `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
 - `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
 - `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
 
 ## Discipline
 
@@ -40,4 +60,4 @@ Use this skill when the swarm works on **capri-skill-author** work derived from 
 ## Source of this skill
 
 - kind: `update`
-- rationale: 23 skill-validity finding(s) fired in the real bug-hunt — the authoring discipline should encode the exact rules that keep failing (name/directory agreement, frontmatter keys).
+- rationale: 43 skill-validity finding(s) fired in the real bug-hunt — the authoring discipline should encode the exact rules that keep failing (name/directory agreement, frontmatter keys).

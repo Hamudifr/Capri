@@ -770,7 +770,10 @@ report[<span class="s">"verdict"</span>]<br/>
         its evidence — and the adoption engine materializes approved new
         skills, holds updates for deliberate review, then re-runs the loop
         to prove it converged: an adopted skill is no longer proposed,
-        because the gap it owns is now covered.</p>
+        because the gap it owns is now covered. The orchestrator runs the
+        entire loop — registry, digest, hunt, evolve, adopt, apply,
+        solver-evolution, audit — as one command, with a receipt per
+        stage and one honest health verdict.</p>
         <div class="code" style="margin-top:18px">
 <span class="c"># adoption with closed-loop proof</span><br/>
 report = run_skill_adoption()<br/>

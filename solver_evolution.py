@@ -197,7 +197,11 @@ class SolverEvolutionEngine:
         adoptions: List[dict] = []
         evaluations: List[dict] = []
         for cls, stats in sorted(targets.items()):
-            base_params = dict(DEFAULT_PARAMS[cls])
+            # the baseline is the swarm's CURRENT operating point:
+            # the adopted policy if one exists, else the defaults
+            current = self._load_policy().get(cls)
+            base_params = dict(current) if current else \
+                dict(DEFAULT_PARAMS[cls])
             baseline = self._measure_policy(cls, base_params)
             candidates = []
             for cand in self._candidates(cls):
@@ -210,16 +214,15 @@ class SolverEvolutionEngine:
                 "baseline": baseline,
                 "candidates": candidates,
             })
-            # pick the best candidate by verified-optimal rate,
-            # ties broken by elapsed
+            # pick the best candidate by verified-optimal rate.
+            # APPLY ONLY ON A STRICT RATE IMPROVEMENT: exact ties
+            # retain the baseline — a timing-noise tie-break would
+            # churn the policy between runs without any real gain.
             ranked = sorted(
                 candidates,
                 key=lambda m: (-m["rate"], m["avg_elapsed"]))
             best = ranked[0] if ranked else None
-            if best and (best["rate"] > baseline["rate"]
-                         or (best["rate"] == baseline["rate"]
-                             and best["avg_elapsed"]
-                             < baseline["avg_elapsed"])):
+            if best and best["rate"] > baseline["rate"]:
                 adoptions.append(self._apply(cls, best["params"], {
                     "baseline_rate": baseline["rate"],
                     "baseline_elapsed": baseline["avg_elapsed"],
@@ -232,9 +235,10 @@ class SolverEvolutionEngine:
                     "class": cls,
                     "action": "baseline_retained",
                     "reason": (
-                        "no candidate beat the baseline on "
-                        "verified-optimal rate (ties broken by "
-                        f"elapsed): baseline {baseline['rate']:.2f} "
+                        "no candidate STRICTLY beat the baseline on "
+                        "verified-optimal rate (exact ties retain the "
+                        "baseline — no timing-noise churn): baseline "
+                        f"{baseline['rate']:.2f}"
                         + (f" vs best candidate {best['rate']:.2f}"
                            if best else " vs no candidates")),
                 })
