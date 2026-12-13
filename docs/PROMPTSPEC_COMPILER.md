@@ -37,8 +37,8 @@ A JSON-compatible input can be converted with `prompt_spec_from_dict(payload)`. 
 - Frozen dataclasses with defensive normalization of nested collection inputs; entity attributes use read-only mappings.
 - Entity-owned attributes, avoiding accidental cross-subject attribute binding.
 - Stable requirement ordering by priority, category and ID.
-- Validation for duplicate IDs across all record types, empty identities/text, missing owners, dangling relations, missing/invalid coordinate frames, crop/visibility contradictions, invalid priorities/categories/visibility targets and ambiguous multi-mode rendering.
-- Strict input typing: text cannot masquerade as a sequence, string values are not coerced into booleans, and record collections reject the wrong record type.
+- Validation for duplicate IDs across all record types, empty identities/text, missing owners, dangling/self-relations, missing/invalid coordinate frames, normalized crop/visibility contradictions, invalid priorities/categories/visibility targets and ambiguous multi-mode rendering.
+- Strict input typing: text cannot masquerade as a sequence, unordered iterables are rejected to preserve deterministic output, string values are not coerced into booleans, and record collections reject the wrong record type.
 - Compiler profiles reject unknown or duplicate section names and defensively freeze their section order.
 - `parse_brief` recognizes explicit `entity`, `relation`, `requirement`, `reference`, `shot_size`, `include`, `exclude`, `style`, `environment`, `lighting` and `allow_hybrid_style` directives. Malformed, duplicate-singleton and unknown lines remain visible in `unresolved` with their original text and source line.
 - Strict compilation rejects errors; non-strict compilation retains diagnostics for inspection.
@@ -46,7 +46,7 @@ A JSON-compatible input can be converted with `prompt_spec_from_dict(payload)`. 
 
 ## Evidence boundary
 
-The focused test module now contains 29 test methods, including adversarial schema/immutability tests and constrained-parser tests. The original 14-test implementation passed the repository quality workflow and CodeQL on commit `bfb6eec`; later hardening/parser commits require a fresh exact-head CI run. No image generation or visual comparison has been performed by this implementation.
+The focused test module now contains 32 test methods, including adversarial schema/immutability tests, determinism checks, contradiction checks and constrained-parser tests. The original 14-test implementation passed the repository quality workflow and CodeQL on commit `bfb6eec`; later hardening/parser commits require a fresh exact-head CI run. No image generation or visual comparison has been performed by this implementation.
 
 ## Known limitations and next work
 
