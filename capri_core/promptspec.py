@@ -482,3 +482,135 @@ def prompt_spec_from_dict(payload: Mapping[str, Any]) -> PromptSpec:
         )
     except (TypeError, ValueError) as exc:
         raise ValueError(f"Invalid PromptSpec payload: {exc}") from exc
+
+
+@dataclass(frozen=True)
+class UnresolvedLine:
+    """A source line the constrained parser refused to interpret."""
+    line_number: int
+    text: str
+    reason: str
+
+
+@dataclass(frozen=True)
+class BriefParseResult:
+    spec: PromptSpec
+    unresolved: tuple[UnresolvedLine, ...]
+
+
+def _parse_fields(text: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
+    for part in text.split("|"):
+        key, separator, value = part.partition("=")
+        key = key.strip()
+        value = value.strip()
+        if not separator or not key or not value:
+            raise ValueError(f"Expected non-empty key=value field, got {part!r}.")
+        if key in fields:
+            raise ValueError(f"Duplicate field {key!r}.")
+        fields[key] = value
+    return fields
+
+
+def parse_brief(text: str) -> BriefParseResult:
+    """Parse PromptSpec's explicit line grammar without guessing at free prose.
+
+    Supported forms:
+      entity: id=lead | name=Mira | hair=violet | coat=black
+      relation: id=r1 | source=lead | kind=left_of | target=friend | frame=camera
+      requirement: id=face | text=Preserve the reference face | priority=P0 | owner=lead
+      reference: id=ref1 | role=identity | description=front portrait
+      shot_size: full body
+      include: feet, ground contact
+      exclude: background text
+      style: cel-shaded anime
+      environment: rainy Tokyo street
+      lighting: cool rim light and warm key light
+      allow_hybrid_style: false
+
+    Unknown or malformed lines are returned verbatim as unresolved; they are
+    never silently converted into invented entities or requirements.
+    """
+    if not isinstance(text, str):
+        raise TypeError("Brief text must be a string.")
+
+    entities: list[Entity] = []
+    relations: list[Relation] = []
+    requirements: list[Requirement] = []
+    references: list[Reference] = []
+    include: list[str] = []
+    exclude: list[str] = []
+    styles: list[str] = []
+    unresolved: list[UnresolvedLine] = []
+    singletons: dict[str, str] = {}
+    hybrid = False
+
+    for line_number, raw_line in enumerate(text.splitlines(), start=1):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        try:
+            if line.startswith("entity:"):
+                fields = _parse_fields(line[len("entity:"):].strip())
+                entity_id = fields.pop("id")
+                name = fields.pop("name")
+                entities.append(Entity(entity_id, name, fields))
+            elif line.startswith("relation:"):
+                fields = _parse_fields(line[len("relation:"):].strip())
+                relations.append(Relation(**fields))
+            elif line.startswith("requirement:"):
+                fields = _parse_fields(line[len("requirement:"):].strip())
+                if "visible" in fields:
+                    fields["requires_visible"] = tuple(
+                        item.strip() for item in fields.pop("visible").split(",") if item.strip()
+                    )
+                fields.setdefault("source_span", f"line:{line_number}")
+                requirements.append(Requirement(**fields))
+            elif line.startswith("reference:"):
+                fields = _parse_fields(line[len("reference:"):].strip())
+                references.append(Reference(**fields))
+            elif ":" in line:
+                key, value = line.split(":", 1)
+                key, value = key.strip(), value.strip()
+                if not value:
+                    raise ValueError("Directive value is empty.")
+                if key in {"shot_size", "environment", "lighting", "allow_hybrid_style"}:
+                    if key in singletons:
+                        raise ValueError(f"Duplicate singleton directive {key!r}.")
+                    singletons[key] = value
+                elif key == "include":
+                    include.extend(item.strip() for item in value.split(",") if item.strip())
+                elif key == "exclude":
+                    exclude.extend(item.strip() for item in value.split(",") if item.strip())
+                elif key == "style":
+                    styles.append(value)
+                else:
+                    raise ValueError(f"Unknown directive {key!r}.")
+            else:
+                raise ValueError("Line does not match a supported PromptSpec directive.")
+        except (KeyError, TypeError, ValueError) as exc:
+            unresolved.append(UnresolvedLine(line_number, raw_line, str(exc)))
+
+    raw_hybrid = singletons.get("allow_hybrid_style", "false").lower()
+    if raw_hybrid not in {"true", "false"}:
+        unresolved.append(UnresolvedLine(
+            0, f"allow_hybrid_style: {singletons['allow_hybrid_style']}",
+            "Expected true or false.",
+        ))
+    else:
+        hybrid = raw_hybrid == "true"
+
+    spec = PromptSpec(
+        entities=tuple(entities),
+        relations=tuple(relations),
+        requirements=tuple(requirements),
+        references=tuple(references),
+        shot_size=singletons.get("shot_size"),
+        crop_includes=tuple(include),
+        crop_excludes=tuple(exclude),
+        style_modes=tuple(styles),
+        allow_hybrid_style=hybrid,
+        environment=singletons.get("environment"),
+        lighting=singletons.get("lighting"),
+    )
+    return BriefParseResult(spec=spec, unresolved=tuple(unresolved))
