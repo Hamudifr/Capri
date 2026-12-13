@@ -61,3 +61,14 @@ response.validate_for(
 ```
 
 If response verification or persistence is a slow step, measure the monotonic deadline again immediately before accepting the result. Do not rely on a worker-provided duration.
+
+
+## Host transport seam
+
+`capri_runtime.worker_transport.WorkerTransport` defines the injected byte-exchange boundary used by a host-owned dispatcher. A concrete adapter exposes `authenticated_worker_id` from its authenticated peer/channel context and implements `exchange(request_bytes, timeout_ms=...)`. The identity must never be copied from an untrusted response field.
+
+The transport adapter is responsible for bounded framing and enforcing its supplied timeout to the extent supported by its execution environment. The dispatcher must independently measure the complete operation with the host monotonic clock and validate the response against the selected worker identity and original request. A transport's reported identity is trusted only because the adapter itself is installed and controlled by the host; the protocol does not authenticate arbitrary adapter objects.
+
+The deterministic in-process fake used by tests is only a protocol harness. It executes its handler synchronously and detects an overrun after the handler returns. It cannot interrupt work, prove hard cancellation, provide OS isolation, or establish safety for untrusted code. Production process adapters remain out of scope until the host supervisor can enforce process identity, filesystem/network/resource restrictions, cancellation and kill/reap behavior.
+
+No dispatcher or production worker execution is implied by the interface alone.
