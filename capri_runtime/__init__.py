@@ -15,6 +15,9 @@ from .dispatch import (
 from .worker_protocol import (
     WorkerProtocolError, WorkerRequest, WorkerResponse,
 )
+from .worker_transport import (
+    WorkerTransport, WorkerTransportError, WorkerTransportTimeout,
+)
 from .worker_registry import (
     InMemoryWorkerRegistry, WorkerConflictError, WorkerDescriptor,
     WorkerHealth, WorkerNotFoundError, WorkerRegistryError, WorkerReservation, WorkerSnapshot,
@@ -167,6 +170,9 @@ __all__ = [
     "advance_receipt", "canonical_request_digest", "dispatch_plan_digest",
     "validate_dispatch_plan",
     "WorkerProtocolError",
+    "WorkerTransport",
+    "WorkerTransportError",
+    "WorkerTransportTimeout",
     "WorkerRequest",
     "WorkerResponse",
     "InMemoryWorkerRegistry",
