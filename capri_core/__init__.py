@@ -1,6 +1,7 @@
 """Small, dependency-free Capri execution ledger and PromptSpec primitives."""
 
 from .promptspec import (
+    BriefParseResult,
     Compilation,
     CompilerProfile,
     Entity,
@@ -8,8 +9,10 @@ from .promptspec import (
     Reference,
     Relation,
     Requirement,
+    UnresolvedLine,
     ValidationIssue,
     compile_prompt,
+    parse_brief,
     prompt_spec_from_dict,
     validate as validate_prompt_spec,
 )
@@ -45,8 +48,8 @@ from .action_capsule import (
 from .validation import RecordValidationError, contains_surrogate, validate_record
 
 __all__ = [
-    "Compilation", "CompilerProfile", "Entity", "PromptSpec", "Reference",
-    "Relation", "Requirement", "ValidationIssue", "compile_prompt",
+    "BriefParseResult", "Compilation", "CompilerProfile", "Entity", "PromptSpec", "Reference",
+    "Relation", "Requirement", "UnresolvedLine", "ValidationIssue", "compile_prompt", "parse_brief",
     "prompt_spec_from_dict", "validate_prompt_spec",
     "EvaluationRecord", "EvidenceStage", "EvaluatorType", "Status",
     "RecordValidationError", "contains_surrogate", "validate_record", "HashChainLedger",
