@@ -1,6 +1,6 @@
 # Visual Production Pipeline: Character Assets, Anime Rendering, and Web 3D
 
-**Status:** Research baseline, not an implementation or tested integration.
+**Status:** Research baseline plus verified remote Blender smoke/rigging pipeline; no production character implementation or physical Android-device test.
 **Reviewed:** 2026-12-13
 **Cost constraint:** Prefer Blender and open-source/free tooling. No paid course, asset marketplace, subscription, or paid API is required by this plan.
 
@@ -140,3 +140,65 @@ The fixture is deliberately technical, not a character model:
 - No Gojo/Sukuna-specific hair, blindfold, costume, facial markings, battle animation or cinematic render has been created.
 - No browser visual QA or physical Android-device test has been performed.
 - Next: build Gojo's character-specific proportions, hair, blindfold and high-collar uniform on the selected base; inspect front/side/three-quarter turntables against official references. Only after the likeness gate passes should the second character and arena be built.
+
+
+## 8. Anime 2D-to-3D identity preservation
+
+Arc System Works' public Guilty Gear Xrd case study demonstrates why anime likeness cannot be reduced to a generic 3D humanoid plus toon shader:
+
+- Establish the oblique/three-quarter face as a first-class design constraint, not a late beauty check. Near/far eye foreshortening, cheek contour, jawline, nose projection and mouth placement can fail even when the frontal view looks plausible.
+- Treat surface normals as art-direction controls. Computed normals can produce face shading that contradicts the authored 2D design; custom normal direction, geometry and cel-lighting must be designed together.
+- A single neutral mesh is not always the correct representation. Controlled view-dependent geometry, corrective shapes and shot/frame-specific adjustments may preserve the intended 2D projection more faithfully than forcing physical consistency.
+- The technique is targeted, not universal. Keep a stable base mesh, record the camera/pose range of each correction, and test transitions and off-angle views.
+- For fragmented or abstract characters, distinguish solid anatomy from graphic overlays and projection effects. Do not turn every visible shape in a promotional composition into literal geometry.
+
+Sources:
+- Arc System Works Academy anime-style modeling curriculum: https://www.arcsystemworks.jp/academy/
+- Junya Christopher Motomura, GDC 2015, GuiltyGearXrd's Art Style: The X Factor Between 2D and 3D: https://www.gdcvault.com/play/1022031
+
+## 9. Capri Capricorn: official reference and uncertainty dossier
+
+The character-specific evidence is recorded in [CAPRI_CAPRICORN_REFERENCE_DOSSIER.md](CAPRI_CAPRICORN_REFERENCE_DOSSIER.md). Key constraints:
+
+- CD PROJEKT RED's official Edgerunners 2 page identifies Capri as originating from Arasaka's Capricorn project, an offshoot of Soulkiller, and as an engram assembled from soul-killed netrunners. The official page credits Aoi Koga.
+- The official Capri cosplay guide provides useful costume, pose and graphic references, but it does not provide a clean front/side/back orthographic turnaround.
+- High-confidence visual observations include a slender figure, black body/outfit forms, bright green geometric accents, purple edging, blue/green eye motifs and an oversized angular pink/red head/hair silhouette in some illustrations. The exact mapping of fragmented forms to hair, face, costume or projection remains partly unknown.
+- The official Capri cosplay companion printable is an accessory, not a full-body character mesh. Its original file and licence have not been independently inspected; do not treat it as a reusable character asset.
+- A full 3D anatomical reconstruction is not automatically the best solution. Consider 2.5D layers, controlled depth planes, view-dependent forms and compositing where those preserve the source design more faithfully.
+
+## 10. Mobile browser workbench candidate: peer2p/mesheditor
+
+- Repository: https://github.com/peer2p/mesheditor ; licence: Apache-2.0; project site: https://peer2p.github.io/mesheditor/ .
+- README documents Android/iOS touch viewport support and GLB/glTF/OBJ/STL/PLY import/export. This is a documented candidate, not independently tested on a specific user device.
+- Source audit found useful local sculpt/mesh tools, but important limits: generic humanoid blockout is assembled from primitive shapes; the generated quad cage is a regular bounding-box ring/segment cage projected to the target; QEM reduces triangles rather than building semantic facial loops; shrinkwrap samples a bounded subset of target triangles; generic rig presets are not a production facial/body rig.
+- Its NullEngine tests use synthetic spheres, boxes and mannequins. They do not prove character likeness, production topology, mobile touch quality or animation quality.
+- Hosted TRELLIS/Hunyuan3D/Hi3D providers require external services/API keys and may cost money. Do not activate them under the no-paid-services constraint.
+- Decision: candidate for phone-based practice and rough blockout only. Do not call it a full character-modeling solution.
+
+## 11. Rigify smoke-test review: bilateral deformation gate
+
+The first artifact review exposed a false-green condition: the original smoke test proved that one arm control moved the mesh, while the opposite arm's deform groups had zero weighted vertices. Total vertex-group coverage alone concealed the defect.
+
+The test was strengthened in commit 3a7cbf964274285f7c1faade3fea236e1c5472b5:
+
+- Align the generated Rigify object in world-space X/Y with the source body's bounds before automatic weights.
+- Require nontrivial weighted-vertex coverage for both left and right shoulder/upper-arm/forearm/hand groups.
+- Probe left and right arm controls independently; each side must move at least 50 evaluated vertices by at least 0.005 m.
+- Record per-side results in the artifact report.
+
+**Verified result:** GitHub Actions run 49098968131, artifact 16670071613:
+- Left arm groups cover 4,301 vertices; right arm groups cover 4,283.
+- hand_ik.L moves 1,382 evaluated vertices (maximum displacement 0.25167 m).
+- hand_ik.R moves 1,382 evaluated vertices (maximum displacement 0.25159 m).
+- Independent parsing of the exported GLB confirms left and right arm joint influences (17,537 and 17,493 nonzero joint-weight entries respectively), one skin, 160 joints and one animation.
+- Neutral and posed PNG renders were inspected. The pose visibly changes; this remains a generic CC0 base, not a character-specific model.
+
+This correction is an example of why source-level assertions and one successful deformation are insufficient: test both sides and inspect the exported artifact.
+
+### Current verification status
+
+- Repository quality run 49098968168: SUCCESS.
+- CodeQL run 49098968089: SUCCESS.
+- Workflow lint run 49098968135: SUCCESS.
+- Blender runtime / CC0 asset / Rigify run 49098968131: SUCCESS.
+- No production Capri model, character-specific turntable, web rendering, or physical Android-device test has been completed.
