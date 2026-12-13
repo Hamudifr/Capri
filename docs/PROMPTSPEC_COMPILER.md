@@ -40,7 +40,7 @@ A JSON-compatible input can be converted with `prompt_spec_from_dict(payload)`. 
 - Validation for duplicate IDs across all record types, empty identities/text, missing owners, dangling/self-relations, missing/invalid coordinate frames, normalized crop/visibility contradictions, invalid priorities/categories/visibility targets and ambiguous multi-mode rendering.
 - Strict input typing: text cannot masquerade as a sequence, unordered iterables are rejected to preserve deterministic output, string values are not coerced into booleans, and record collections reject the wrong record type.
 - Compiler profiles reject unknown or duplicate section names and defensively freeze their section order.
-- `parse_brief` recognizes explicit `entity`, `relation`, `requirement`, `reference`, `shot_size`, `include`, `exclude`, `style`, `environment`, `lighting` and `allow_hybrid_style` directives. Malformed, duplicate-singleton and unknown lines remain visible in `unresolved` with their original text and source line.
+- `parse_brief` recognizes explicit `entity`, `relation`, `requirement`, `reference`, `shot_size`, `include`, `exclude`, `style`, `environment`, `lighting` and `allow_hybrid_style` directives. Parsed entity, relation, requirement and reference records retain source-line provenance. Malformed, duplicate-singleton and unknown lines remain visible in `unresolved` with their original text and source line.
 - `evaluate_visual_checks` validates one human-authored observation per requirement, refuses invalid source specifications, reports missing/unknown/duplicate checks and flags missing or partial/fail/unobservable P0 requirements. It does not inspect image pixels or invent visual evidence.
 - Strict compilation rejects errors; non-strict compilation retains diagnostics for inspection.
 - Explicit compiler profile labeling. Profiles currently control presentation order only; an evidence label is metadata, not proof of model compatibility.
@@ -51,7 +51,7 @@ The focused test module now contains 39 test methods, including adversarial sche
 
 ## Known limitations and next work
 
-1. General natural-language parsing is not implemented. The current line grammar is intentionally explicit; a future extraction layer must preserve exact source spans and return unresolved ambiguity rather than inventing entities.
+1. General natural-language parsing is not implemented. The current line grammar is intentionally explicit. Requirements should be authored as atomic, independently verifiable claims; a future extraction layer must preserve exact source spans and return unresolved ambiguity rather than inventing entities.
 2. Contradiction checks are rule-based and intentionally narrow. Expand them only with explicit, testable predicates.
 3. The compiler does not yet express detailed camera optics, anatomy, contact mechanics, material models or reference precedence as first-class types.
 4. No generator-specific profiles are validated. Add a profile only after matched trials on the exact exposed model/version.
