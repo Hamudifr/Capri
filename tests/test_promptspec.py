@@ -8,6 +8,8 @@ from capri_core.promptspec import (
     Relation,
     Reference,
     Requirement,
+    VisualCheck,
+    evaluate_visual_checks,
     compile_prompt,
     parse_brief,
     prompt_spec_from_dict,
@@ -232,6 +234,63 @@ class PromptSpecValidationTests(unittest.TestCase):
             relations=(Relation("r", "left_of", "a", "a", frame="camera"),),
         )
         self.assertIn("self_relation", {item.code for item in validate(spec)})
+
+
+    def test_visual_evaluation_reports_missing_requirements(self):
+        spec = PromptSpec(requirements=(
+            Requirement("identity", "Preserve identity", priority="P0"),
+            Requirement("feet", "Show both feet", priority="P1"),
+        ))
+        report = evaluate_visual_checks(
+            spec, (VisualCheck("identity", "pass", "Face and hair match the reference"),)
+        )
+        self.assertFalse(report.complete)
+        self.assertEqual(report.missing_requirement_ids, ("feet",))
+        self.assertFalse(report.all_pass)
+
+    def test_visual_evaluation_flags_p0_partial_and_unobservable(self):
+        spec = PromptSpec(requirements=(
+            Requirement("face", "Preserve face", priority="P0"),
+            Requirement("feet", "Show feet", priority="P0"),
+        ))
+        report = evaluate_visual_checks(spec, (
+            VisualCheck("face", "partial", "Eyes match; jawline differs"),
+            VisualCheck("feet", "unobservable", "Feet are outside the crop"),
+        ))
+        self.assertEqual(report.p0_failures, ("face", "feet"))
+        self.assertEqual(report.counts["partial"], 1)
+        self.assertEqual(report.counts["unobservable"], 1)
+
+    def test_visual_evaluation_rejects_unknown_and_duplicate_checks(self):
+        spec = PromptSpec(requirements=(Requirement("face", "Preserve face"),))
+        report = evaluate_visual_checks(spec, (
+            VisualCheck("face", "pass", "Reference features match"),
+            VisualCheck("face", "pass", "Second annotation"),
+            VisualCheck("not-in-brief", "fail", "Unexpected check"),
+        ))
+        self.assertEqual(report.duplicate_requirement_ids, ("face",))
+        self.assertEqual(report.unknown_requirement_ids, ("not-in-brief",))
+        self.assertFalse(report.complete)
+
+    def test_visual_evaluation_all_pass_requires_one_check_per_requirement(self):
+        spec = PromptSpec(requirements=(
+            Requirement("face", "Preserve face"),
+            Requirement("pose", "Keep pose"),
+        ))
+        report = evaluate_visual_checks(spec, (
+            VisualCheck("face", "pass", "Face matches"),
+            VisualCheck("pose", "pass", "Pose matches"),
+        ))
+        self.assertTrue(report.complete)
+        self.assertTrue(report.all_pass)
+
+    def test_visual_check_rejects_empty_evidence(self):
+        with self.assertRaises(ValueError):
+            VisualCheck("face", "pass", "")
+
+    def test_visual_evaluation_does_not_accept_unstructured_checks(self):
+        with self.assertRaises(TypeError):
+            evaluate_visual_checks(PromptSpec(), ("looks good",))
 
 
 if __name__ == "__main__":
