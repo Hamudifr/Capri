@@ -617,7 +617,7 @@ concurrently and decomposes multi-goal requests.
   `skill_evolution_results.jsonl` ledger persisted.
 
 ### Layer 27 — SKILL ADOPTION & CLOSED-LOOP RE-VERIFICATION
-- **Commit:** `TBD`
+- **Commit:** `444a1c7`
 - **What:** Layer 26 proposes; Layer 27 **adopts** and proves the
   loop converged. `skill_adoption.py`
   (`SkillAdoptionEngine`, `run_skill_adoption()`) loads the latest
@@ -678,7 +678,7 @@ concurrently and decomposes multi-goal requests.
 | 24    | Memory digest (last-30-days pattern, adapted) | memory / meta   | ed45699 |
 | 25    | Self-bug-hunt (receipt-bound verification) | verification / meta | ed45699 |
 | 26    | Self-evolving skill loop (hunt→digest→author→verify) | skills / meta   | bc7bf50 |
-| 27    | Skill adoption & closed-loop re-verification | skills / meta   | TBD |
+| 27    | Skill adoption & closed-loop re-verification | skills / meta   | 444a1c7 |
 
 ## Solve files (all committed to GitHub)
 
