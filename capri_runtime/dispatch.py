@@ -87,7 +87,7 @@ class DispatchPlan:
     descriptor_revision: int
     capability: str
     protocol_version: int
-    reservation_id: str
+    reservation_id_digest: str
     request: WorkerRequest
     request_digest: str
 
@@ -96,10 +96,12 @@ class DispatchPlan:
                 or len(self.principal_id) > _PRINCIPAL_MAX
                 or any(ord(c) < 0x20 or 0xD800 <= ord(c) <= 0xDFFF for c in self.principal_id)):
             raise DispatchContractError("principal_id is invalid")
-        for field in ("task_id", "worker_id", "reservation_id"):
+        for field in ("task_id", "worker_id"):
             value = getattr(self, field)
             if type(value) is not str or _IDENTIFIER.fullmatch(value) is None:
                 raise DispatchContractError(f"{field} is invalid")
+        if type(self.reservation_id_digest) is not str or not re.fullmatch(r"[0-9a-f]{64}", self.reservation_id_digest):
+            raise DispatchContractError("reservation_id_digest must be a lowercase SHA-256 digest")
         if type(self.descriptor_revision) is not int or self.descriptor_revision < 1:
             raise DispatchContractError("descriptor_revision must be positive")
         if type(self.protocol_version) is not int or not 1 <= self.protocol_version <= 255:
@@ -181,7 +183,7 @@ def dispatch_plan_digest(plan: DispatchPlan) -> str:
         "descriptor_revision": plan.descriptor_revision,
         "capability": plan.capability,
         "protocol_version": plan.protocol_version,
-        "reservation_id": plan.reservation_id,
+        "reservation_id_digest": plan.reservation_id_digest,
         "request_digest": plan.request_digest,
     }
     encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
