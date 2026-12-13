@@ -648,6 +648,37 @@ concurrently and decomposes multi-goal requests.
   loop closes, holds updates without overwriting, receipts
   complete); `skill_adoption_results.jsonl` ledger persisted.
 
+### Layer 28 — PENDING UPDATE APPLICATION
+- **Commit:** `TBD`
+- **What:** Layer 27 held update proposals without overwriting;
+  Layer 28 applies them **through verification gates**.
+  `skill_update_apply.py` (`SkillUpdateApplier`,
+  `run_skill_update_apply()`) takes each pending proposal through
+  three gates — **frontmatter** (parses, name matches target),
+  **target exists** (the skill is in the registry), **registry
+  validation** (the proposed body passes the registry parser) — and
+  applies only what clears every gate.
+- **Revert receipts:** before any write, the previous SKILL.md
+  content is preserved (path + sha256); the applied receipt carries
+  before/after bytes and hashes. The applied proposal moves from
+  `skills/_pending_updates/` to `skills/_applied/` so the same
+  update is never applied twice. A proposal that fails a gate is
+  **refused** with the failing gate's reason — the target is left
+  untouched.
+- **Re-verification:** the updated skills re-load in the registry,
+  the skill-validity scan reports no findings for them, and the
+  evolution loop re-check is recorded honestly — update proposals
+  remain proposed where their underlying findings persist (reported,
+  not smoothed), adopted solve skills remain dismissed.
+- **Real run:** 2 pending considered → **2 applied, 0 refused** —
+  `capri-skill-author` (1378 B → 2842 B) and `capri-verify`
+  (1231 B → 7993 B), each with before/after hash receipts;
+  re-verification clean.
+- **Verified:** 3 `SkillUpdateApplyTest` tests (applies verified
+  update with revert receipt + pending→applied move, refuses
+  frontmatter mismatch without overwriting, refuses missing target);
+  `skill_update_apply_results.jsonl` ledger persisted.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -679,6 +710,7 @@ concurrently and decomposes multi-goal requests.
 | 25    | Self-bug-hunt (receipt-bound verification) | verification / meta | ed45699 |
 | 26    | Self-evolving skill loop (hunt→digest→author→verify) | skills / meta   | bc7bf50 |
 | 27    | Skill adoption & closed-loop re-verification | skills / meta   | 444a1c7 |
+| 28    | Pending update application (gated, revert receipts) | skills / meta   | TBD |
 
 ## Solve files (all committed to GitHub)
 

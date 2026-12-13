@@ -2747,5 +2747,90 @@ class SkillAdoptionTest(unittest.TestCase):
                 self.assertIn(key, a)
 
 
+class SkillUpdateApplyTest(unittest.TestCase):
+    """The update applier (Layer 28) applies only through gates,
+    with revert receipts, and never overwrites silently."""
+
+    def _fixture(self, tmp: str, pending_body: str, skill_name: str,
+                 skill_body: str):
+        skill_dir = os.path.join(tmp, "skills", skill_name)
+        os.makedirs(os.path.join(tmp, "skills", "_pending_updates"),
+                    exist_ok=True)
+        os.makedirs(skill_dir, exist_ok=True)
+        with open(os.path.join(skill_dir, "SKILL.md"), "w") as fh:
+            fh.write(skill_body)
+        with open(os.path.join(tmp, "skills", "_pending_updates",
+                               skill_name + ".md"), "w") as fh:
+            fh.write(pending_body)
+
+    def test_applies_verified_update_with_revert_receipt(self):
+        from skill_update_apply import SkillUpdateApplier
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        old = "---\nname: capri-verify\ndescription: old\n---\nold\n"
+        new = "---\nname: capri-verify\ndescription: new\n---\nnew\n"
+        self._fixture(tmp, new, "capri-verify", old)
+        report = SkillUpdateApplier(
+            skills_dir=os.path.join(tmp, "skills"),
+            memory_dir=tmp,
+            results_path=os.path.join(tmp, "apply.jsonl")).run()
+        self.assertEqual(len(report["applied"]), 1)
+        a = report["applied"][0]
+        # revert receipt: before hash is of the OLD content
+        import hashlib
+        self.assertEqual(
+            a["before_sha256"],
+            hashlib.sha256(old.encode()).hexdigest())
+        self.assertEqual(
+            a["after_sha256"],
+            hashlib.sha256(new.encode()).hexdigest())
+        # the target now holds the new content
+        with open(os.path.join(tmp, "skills", "capri-verify",
+                               "SKILL.md")) as fh:
+            self.assertEqual(fh.read(), new)
+        # the pending proposal moved to the applied area
+        self.assertTrue(os.path.exists(
+            os.path.join(tmp, "skills", "_applied",
+                         "capri-verify.md")))
+        self.assertFalse(os.path.exists(
+            os.path.join(tmp, "skills", "_pending_updates",
+                         "capri-verify.md")))
+        self.assertTrue(report["reverification"]["reverified"])
+
+    def test_refuses_frontmatter_mismatch(self):
+        from skill_update_apply import SkillUpdateApplier
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        old = "---\nname: capri-verify\ndescription: old\n---\nold\n"
+        bad = "---\nname: other-skill\ndescription: new\n---\nnew\n"
+        self._fixture(tmp, bad, "capri-verify", old)
+        report = SkillUpdateApplier(
+            skills_dir=os.path.join(tmp, "skills"),
+            memory_dir=tmp,
+            results_path=os.path.join(tmp, "apply.jsonl")).run()
+        self.assertEqual(len(report["refused"]), 1)
+        self.assertIn("frontmatter", report["refused"][0]["reason"])
+        # the target was NOT overwritten
+        with open(os.path.join(tmp, "skills", "capri-verify",
+                               "SKILL.md")) as fh:
+            self.assertEqual(fh.read(), old)
+
+    def test_refuses_missing_target(self):
+        from skill_update_apply import SkillUpdateApplier
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        new = "---\nname: ghost\ndescription: new\n---\nnew\n"
+        self._fixture(tmp, new, "ghost", new)
+        # no skills/ghost/SKILL.md — the target is not in the registry
+        os.remove(os.path.join(tmp, "skills", "ghost", "SKILL.md"))
+        report = SkillUpdateApplier(
+            skills_dir=os.path.join(tmp, "skills"),
+            memory_dir=tmp,
+            results_path=os.path.join(tmp, "apply.jsonl")).run()
+        self.assertEqual(len(report["refused"]), 1)
+        self.assertIn("NOT in the registry",
+                      report["refused"][0]["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()

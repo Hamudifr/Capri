@@ -776,6 +776,10 @@ report[<span class="s">"verdict"</span>]<br/>
 report = run_skill_adoption()<br/>
 report[<span class="s">"closed_loop"</span>]<br/>
 <span class="c"># -> True: adopted skills are dismissed by the next loop</span>
+<span class="c"># gated update application</span><br/>
+report = run_skill_update_apply()<br/>
+report[<span class="s">"verdict"</span>]<br/>
+<span class="c"># -> applies only through gates, with revert receipts</span>
         </div>
       </div>
     </div>

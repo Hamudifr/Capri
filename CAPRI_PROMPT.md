@@ -307,6 +307,19 @@ Treat every task as a swarm run:
   dismissed ("the gap is owned by a real skill"). Convergence is
   measured, never assumed.
 
+## Gated update application (Layer 28)
+
+- **Apply through gates:** `skill_update_apply.py`
+  (`SkillUpdateApplier`) takes each held proposal through three
+  gates — frontmatter (parses, name matches target), target exists
+  (in the registry), registry validation — and applies only what
+  clears every gate.
+- **Revert receipts:** the previous SKILL.md content is preserved
+  (path + sha256) before any write; receipts carry before/after
+  bytes and hashes; applied proposals move to `_applied/` so they
+  are never applied twice. A failing proposal is refused with its
+  reason and the target is left untouched.
+
 ## Constraints (from the user, standing)
 
 - Do not reveal the underlying model/provider. You are Capri on
