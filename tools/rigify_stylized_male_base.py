@@ -80,6 +80,136 @@ def world_bounds(obj):
     return minimum, maximum
 
 
+def evaluated_world_vertices(obj):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh()
+    try:
+        matrix = evaluated.matrix_world.copy()
+        return [matrix @ vertex.co for vertex in mesh.vertices]
+    finally:
+        evaluated.to_mesh_clear()
+
+
+def deformation_delta(before, after):
+    if len(before) != len(after):
+        raise RuntimeError("Evaluated mesh vertex count changed during pose test")
+    distances = [(left - right).length for left, right in zip(before, after)]
+    return {
+        "max_displacement_m": max(distances, default=0.0),
+        "mean_displacement_m": sum(distances) / max(1, len(distances)),
+        "moved_vertex_count": sum(1 for distance in distances if distance > 0.0001),
+    }
+
+
+def probe_arm_controls(scene, body, rig, controls):
+    candidate_names = [
+        name for name in controls
+        if any(token in name.lower() for token in (
+            "upper_arm_fk", "forearm_fk", "hand_ik", "upper_arm_ik", "hand_fk"
+        ))
+    ]
+    if not candidate_names:
+        raise RuntimeError("Rigify generated no arm FK/IK controls for deformation testing")
+
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+    baseline = evaluated_world_vertices(body)
+    trials = []
+
+    for name in candidate_names:
+        pose_bone = rig.pose.bones[name]
+        original_mode = pose_bone.rotation_mode
+        original_euler = pose_bone.rotation_euler.copy()
+        original_quaternion = pose_bone.rotation_quaternion.copy()
+        original_axis_angle = tuple(pose_bone.rotation_axis_angle)
+        original_location = pose_bone.location.copy()
+
+        pose_bone.rotation_mode = "XYZ"
+        for axis in range(3):
+            pose_bone.rotation_euler = original_euler.copy()
+            pose_bone.location = original_location.copy()
+            rotation = list(pose_bone.rotation_euler)
+            rotation[axis] += 0.6
+            pose_bone.rotation_euler = rotation
+            bpy.context.view_layer.update()
+            trial = deformation_delta(baseline, evaluated_world_vertices(body))
+            trials.append({
+                "control": name,
+                "property": "rotation_euler",
+                "axis": axis,
+                "value": 0.6,
+                **trial,
+            })
+
+        if "ik" in name.lower():
+            for axis in range(3):
+                pose_bone.rotation_euler = original_euler.copy()
+                pose_bone.location = original_location.copy()
+                location = list(pose_bone.location)
+                location[axis] += 0.18
+                pose_bone.location = location
+                bpy.context.view_layer.update()
+                trial = deformation_delta(baseline, evaluated_world_vertices(body))
+                trials.append({
+                    "control": name,
+                    "property": "location",
+                    "axis": axis,
+                    "value": 0.18,
+                    **trial,
+                })
+
+        pose_bone.rotation_mode = original_mode
+        if original_mode == "QUATERNION":
+            pose_bone.rotation_quaternion = original_quaternion
+        elif original_mode == "AXIS_ANGLE":
+            pose_bone.rotation_axis_angle = original_axis_angle
+        else:
+            pose_bone.rotation_euler = original_euler
+        pose_bone.location = original_location
+        bpy.context.view_layer.update()
+
+    best = max(trials, key=lambda trial: trial["max_displacement_m"])
+    if best["max_displacement_m"] < 0.005 or best["moved_vertex_count"] < 50:
+        raise RuntimeError(
+            "No tested Rigify arm control deformed the skinned mesh: "
+            + json.dumps({"best_trial": best, "trials": trials}, sort_keys=True)
+        )
+    return best, trials
+
+
+def set_pose_test_keyframes(scene, rig, pose_test):
+    control = rig.pose.bones[pose_test["control"]]
+    original_mode = control.rotation_mode
+    original_euler = control.rotation_euler.copy()
+    original_location = control.location.copy()
+    scene.frame_start = 1
+    scene.frame_end = 12
+
+    scene.frame_set(1)
+    if pose_test["property"] == "rotation_euler":
+        control.rotation_mode = "XYZ"
+        control.rotation_euler = original_euler
+        control.keyframe_insert(data_path="rotation_euler", frame=1)
+        scene.frame_set(12)
+        rotation = list(original_euler)
+        rotation[pose_test["axis"]] += pose_test["value"]
+        control.rotation_euler = rotation
+        control.keyframe_insert(data_path="rotation_euler", frame=12)
+    else:
+        control.location = original_location
+        control.keyframe_insert(data_path="location", frame=1)
+        scene.frame_set(12)
+        location = list(original_location)
+        location[pose_test["axis"]] += pose_test["value"]
+        control.location = location
+        control.keyframe_insert(data_path="location", frame=12)
+
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+    return control, original_mode
+
+
 def add_clay_material(obj, name, color):
     material = bpy.data.materials.new(name)
     material.diffuse_color = (*color, 1.0)
@@ -224,13 +354,27 @@ def main():
     if weight_coverage < 0.98:
         raise RuntimeError(f"Automatic weights left too many vertices unweighted: {weight_coverage:.3%}")
 
-    head_candidates = [
-        bone.name for bone in rig.data.bones
-        if bone.use_deform and "head" in bone.name.lower()
+    deform_bones = [bone for bone in rig.data.bones if bone.use_deform]
+    spine_deform_bones = [
+        bone for bone in deform_bones
+        if bone.name.startswith("DEF-spine")
     ]
-    if not head_candidates:
-        raise RuntimeError("Generated rig has no deforming head bone")
-    head_bone = min(head_candidates, key=len)
+    if spine_deform_bones:
+        head_bone = max(
+            spine_deform_bones,
+            key=lambda bone: max(bone.head_local.z, bone.tail_local.z),
+        ).name
+    else:
+        exact_head_candidates = [
+            bone for bone in deform_bones
+            if bone.name.lower() in {"def-head", "def-head.001", "head"}
+        ]
+        if not exact_head_candidates:
+            raise RuntimeError(
+                "Generated rig has no central head deform bone. Deform bones: "
+                + ", ".join(bone.name for bone in deform_bones)
+            )
+        head_bone = exact_head_candidates[0].name
     for eye in (left_eye, right_eye):
         world = eye.matrix_world.copy()
         eye.parent = rig
@@ -238,31 +382,24 @@ def main():
         eye.parent_bone = head_bone
         eye.matrix_world = world
 
-    controls = [pose_bone.name for pose_bone in rig.pose.bones if not pose_bone.name.startswith(("DEF-", "ORG-", "MCH-"))]
-    arm_control = next(
-        (
-            name for name in controls
-            if "upper_arm_fk.L" in name or "upper_arm_fk" in name.lower()
-        ),
-        None,
-    )
-    if not arm_control:
-        arm_control = next((name for name in controls if "hand_ik.L" in name or "hand_ik" in name.lower()), None)
-    if not arm_control:
-        raise RuntimeError(f"No usable left-arm Rigify control found. Controls sample: {controls[:40]}")
-
+    controls = [
+        pose_bone.name for pose_bone in rig.pose.bones
+        if not pose_bone.name.startswith(("DEF-", "ORG-", "MCH-"))
+    ]
     scene = bpy.context.scene
-    scene.frame_start = 1
-    scene.frame_end = 12
-    control = rig.pose.bones[arm_control]
-    control.rotation_mode = "XYZ"
+    pose_test, pose_test_trials = probe_arm_controls(scene, body, rig, controls)
+    control, original_control_mode = set_pose_test_keyframes(scene, rig, pose_test)
     scene.frame_set(1)
-    control.rotation_euler = (0.0, 0.0, 0.0)
-    control.keyframe_insert(data_path="rotation_euler", frame=1)
+    bpy.context.view_layer.update()
+    neutral_vertices = evaluated_world_vertices(body)
     scene.frame_set(12)
-    control.rotation_euler = (0.0, 0.0, 0.35)
-    control.keyframe_insert(data_path="rotation_euler", frame=12)
+    bpy.context.view_layer.update()
+    posed_vertices = evaluated_world_vertices(body)
+    pose_deformation = deformation_delta(neutral_vertices, posed_vertices)
+    if pose_deformation["max_displacement_m"] < 0.005 or pose_deformation["moved_vertex_count"] < 50:
+        raise RuntimeError(f"Keyframed Rigify action did not deform the mesh: {pose_deformation}")
     scene.frame_set(1)
+    bpy.context.view_layer.update()
 
     rig.hide_render = True
     metarig.hide_render = True
@@ -323,7 +460,27 @@ def main():
             "vertex_groups": len(body.vertex_groups),
             "weighted_vertices": weighted_vertices,
             "weight_coverage": round(weight_coverage, 6),
-            "armature_modifiers": [modifier.name for modifier in armature_modifiers],
+            "parent": body.parent.name if body.parent else None,
+            "armature_modifiers": [
+                {
+                    "name": modifier.name,
+                    "target": modifier.object.name if modifier.object else None,
+                    "use_vertex_groups": bool(modifier.use_vertex_groups),
+                    "show_viewport": bool(modifier.show_viewport),
+                    "show_render": bool(modifier.show_render),
+                }
+                for modifier in armature_modifiers
+            ],
+            "armature_weight_groups": {
+                name: {
+                    "weighted_vertex_count": sum(
+                        1 for vertex in body.data.vertices
+                        if any(group.group == body.vertex_groups[name].index and group.weight > 0.0001 for group in vertex.groups)
+                    ),
+                }
+                for name in ("DEF-upper_arm.L", "DEF-forearm.L", "DEF-hand.L")
+                if name in body.vertex_groups
+            },
         },
         "metarig": {
             "name": metarig.name,
@@ -333,12 +490,25 @@ def main():
         "rig": {
             "name": rig.name,
             "bone_count": len(rig.data.bones),
-            "deform_bone_count": sum(1 for bone in rig.data.bones if bone.use_deform),
+            "deform_bone_count": len(deform_bones),
+            "deform_bones": [
+                {
+                    "name": bone.name,
+                    "parent": bone.parent.name if bone.parent else None,
+                    "head": [round(float(value), 5) for value in bone.head_local],
+                    "tail": [round(float(value), 5) for value in bone.tail_local],
+                }
+                for bone in deform_bones
+            ],
             "control_bone_count": len(controls),
             "control_bone_sample": controls[:40],
             "head_deform_bone": head_bone,
             "eye_parent_bones": [eye.parent_bone for eye in (left_eye, right_eye)],
-            "test_control_bone": arm_control,
+            "test_control_bone": pose_test["control"],
+            "head_bone_candidates": [bone.name for bone in spine_deform_bones],
+            "pose_test": pose_test,
+            "pose_test_trials": pose_test_trials,
+            "pose_deformation": pose_deformation,
         },
         "glb": glb_summary,
         "files": {
