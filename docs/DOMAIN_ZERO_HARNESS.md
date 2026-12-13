@@ -28,9 +28,12 @@ reference geometry only, explicitly not hero assets and not a fidelity claim.
   planted at the IK target.
 - **Restrained VFX** — Blue technique orb spawned at the hand on release,
   domain barrier ring; toggleable. Effects never hide the characters (spec §4).
-- **Toon shading + screen-space outline** — 4-step gradient MeshToonMaterial
-  ramp plus a Sobel ink post pass (spec §4: controlled cel-shading, consistent
-  outline thickness). Bloom is off by default.
+- **Toon shading + screen-space outline** — custom toon+rim `ShaderMaterial`
+  (`shaders.js`): quantized diffuse bands, hard-step specular, Fresnel rim
+  light with per-character rim color (Gojo blue / Sukuna red-pink), plus a
+  Sobel ink post pass (spec §4: controlled cel-shading, consistent outline
+  thickness). Bloom is off by default; aura/impact glow uses additive glow
+  sprites as a bloom substitute.
 
 ## The gates (spec §6), executed in the runtime
 
@@ -115,3 +118,33 @@ the JSON receipt with **Download receipt**.
   bootstrap Pages (403). The workflow deploys automatically once Pages is
   enabled in repo settings (Settings → Pages → Source → GitHub Actions).
 - All gates PASS (13/0/1), runcheck + GLB round-trip PASS, all modules HTTP 200.
+
+## Research-driven evolution pass (commit 9eb762f)
+
+Web-researched (bloom, toon-rim shading, fighting hit-feedback, mobile
+performance) and applied using only the vendored core three.js — no
+post-processing passes are vendored, so techniques were adapted:
+
+- **Custom toon+rim ShaderMaterial (`shaders.js`)** — quantized diffuse
+  `ceil(intensity*bands)/bands`, hard `step()` specular, Fresnel rim
+  `pow(1-dot(N,V), power)` with per-character rim color. Replaces the
+  4-step MeshToonMaterial ramp. Smooth-shaded normals are used for clean rim
+  edges.
+- **Bloom simulation** — additive glow sprites (radial-gradient DataTexture)
+  on impacts and the aura: the mobile-cheap bloom substitute, since
+  EffectComposer / UnrealBloomPass are not vendored.
+- **Upgraded hit feedback** — per-character white hit-flash (material
+  save/restore), squash-scale on impact, directional camera kick along the
+  hit vector, and asymmetric hit-stop (target frozen longer than attacker).
+  Frame-budgeted: flash 3f, kick decays over ~10f, squash scales with hit
+  weight.
+- **Adaptive mobile quality tier** — device detection (UA + coarse pointer),
+  DPR cap **1.5 mobile / 2 desktop**, consistent DPR on resize, antialias
+  awareness. Targets 30fps mid-range / 60fps flagship per research.
+- **GLB export made ShaderMaterial-safe** — `collectGLBData` reads
+  `material.color` else the `uColor` uniform else white (fixes the ShaderMaterial
+  crash in the GLB round-trip).
+
+Verification: gates **17 pass / 0 fail / 1 manual**, `runcheck.mjs` PASS, GLB
+round-trip PASS, all assets (incl. `shaders.js`) HTTP 200. Canonical
+recognizability remains **PENDING OWNER VISUAL REVIEW**.
