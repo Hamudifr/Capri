@@ -119,7 +119,17 @@ No new character model is approved yet. No Blender executable or production scul
 
 The next production step is to establish a usable Blender authoring environment and produce a neutral, side-by-side character proportion/turntable proof. Do not rebuild the arena or add more VFX until both hero character turntables pass the identity gate.
 
-## 9. Research references
+## 9. Free production rig study
+
+A useful free rigging benchmark was verified:
+- Blender Studio Rain v4: https://studio.blender.org/characters/rain/v4/
+- Direct .blend download: https://studio.blender.org/download-source/files/ec/a3/eca33a5611bd4ac174e6e03c4e5f4c7d-4.blend
+- 64.2 MB, Blender 5.2 LTS, CC-BY 4.0, free download.
+- Official description confirms IK/FK switching and snapping, stretchy IK for limbs/spine, FK hinge controls, parent switching, layered face controls with corrective shape keys, and no add-ons required.
+- Use Rain only as a study/reference rig for control design, deformation and animation workflow. It is not a Gojo/Sukuna character asset and must not be relabelled as one. Attribute it as required by CC-BY if any Rain material is reused.
+- Blender Studio Storm is a stronger facial-rig study (shape keys, ribbon guides, lattices, pose library) but its download is subscription-gated; it is excluded under the no-paid constraint.
+
+## 10. Research references
 
 - Official character gallery: https://jujutsukaisen.jp/character/index_1st.php
 - Official Gojo full-body character image: https://jujutsukaisen.jp/images/chara_detail4.png
@@ -129,4 +139,4 @@ The next production step is to establish a usable Blender authoring environment 
 - Blender glTF 2.0 manual: https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html
 - Three.js AnimationMixer: https://threejs.org/docs/#api/en/animation/AnimationMixer
 
-**Evidence boundary:** official character page and Gojo image were opened. The Sukuna detail image endpoint was not accessible, so its exact official pose/costume image has not been visually checked. No new model, rig, render, browser run or device test is claimed.
+**Evidence boundary:** official character page and Gojo full-body image were opened. Sukuna's correct full-body detail image was fetched successfully by Firecrawl (HTTP 200, image/webp) and machine-captioned, but not manually displayed; detailed marking placement remains unverified. Rain v4 metadata, license and download URL were inspected, but the .blend file has not been downloaded or opened. No new character model, rig, render, browser run or device test is claimed.
