@@ -112,6 +112,93 @@ class Reference:
 
 
 @dataclass(frozen=True)
+class EvidenceSpan:
+    """Exact source evidence for one proposed extraction claim."""
+    start: int
+    end: int
+    quote: str
+
+    def __post_init__(self) -> None:
+        if isinstance(self.start, bool) or not isinstance(self.start, int):
+            raise TypeError("EvidenceSpan start must be an integer offset.")
+        if isinstance(self.end, bool) or not isinstance(self.end, int):
+            raise TypeError("EvidenceSpan end must be an integer offset.")
+        if self.start < 0 or self.end <= self.start:
+            raise ValueError("EvidenceSpan offsets must satisfy 0 <= start < end.")
+        if not isinstance(self.quote, str) or not self.quote:
+            raise TypeError("EvidenceSpan quote must be non-empty text.")
+
+
+@dataclass(frozen=True)
+class ExtractionCandidate:
+    """Untrusted proposal from an extraction model; never a canonical fact."""
+    id: str
+    record_kind: str
+    record_id: str
+    evidence: tuple[EvidenceSpan, ...]
+    confidence: float | None = None
+    ambiguities: tuple[str, ...] = ()
+    decision: str = "proposed"
+
+    def __post_init__(self) -> None:
+        for name in ("id", "record_kind", "record_id", "decision"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise TypeError(f"ExtractionCandidate {name} must be non-empty text.")
+        if self.record_kind not in {"entity", "relation", "requirement", "reference"}:
+            raise ValueError("Unsupported extraction candidate record_kind.")
+        if self.decision not in {"proposed", "accepted", "rejected"}:
+            raise ValueError("decision must be proposed, accepted or rejected.")
+        evidence = _as_tuple(self.evidence, "evidence")
+        if not evidence or any(not isinstance(item, EvidenceSpan) for item in evidence):
+            raise ValueError("Every extraction candidate needs at least one EvidenceSpan.")
+        object.__setattr__(self, "evidence", evidence)
+        ambiguities = _as_tuple(self.ambiguities, "ambiguities")
+        if any(not isinstance(item, str) or not item.strip() for item in ambiguities):
+            raise TypeError("ambiguities must contain non-empty strings.")
+        object.__setattr__(self, "ambiguities", ambiguities)
+        if self.confidence is not None:
+            if isinstance(self.confidence, bool) or not isinstance(self.confidence, (int, float)):
+                raise TypeError("confidence must be a number or None.")
+            if not 0.0 <= float(self.confidence) <= 1.0:
+                raise ValueError("confidence must be between 0 and 1.")
+            object.__setattr__(self, "confidence", float(self.confidence))
+
+
+@dataclass(frozen=True)
+class ExtractionProposal:
+    """Evidence-grounded candidate set. Acceptance is an explicit review decision."""
+    source_text: str
+    candidates: tuple[ExtractionCandidate, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.source_text, str) or not self.source_text.strip():
+            raise ValueError("ExtractionProposal requires the original source brief.")
+        candidates = _as_tuple(self.candidates, "candidates")
+        if any(not isinstance(item, ExtractionCandidate) for item in candidates):
+            raise TypeError("candidates must contain ExtractionCandidate records.")
+        ids = [item.id for item in candidates]
+        if _duplicates(ids):
+            raise ValueError("Extraction candidate IDs must be unique.")
+        for candidate in candidates:
+            for span in candidate.evidence:
+                if span.end > len(self.source_text):
+                    raise ValueError(f"Evidence span for {candidate.id} exceeds source text.")
+                if self.source_text[span.start:span.end] != span.quote:
+                    raise ValueError(f"Evidence quote for {candidate.id} does not match exact source offsets.")
+        object.__setattr__(self, "candidates", candidates)
+
+    @property
+    def accepted(self) -> tuple[ExtractionCandidate, ...]:
+        """Return explicitly accepted proposals; this does not promote them to PromptSpec."""
+        return tuple(item for item in self.candidates if item.decision == "accepted")
+
+    @property
+    def unresolved(self) -> tuple[ExtractionCandidate, ...]:
+        return tuple(item for item in self.candidates if item.decision == "proposed")
+
+
+@dataclass(frozen=True)
 class PromptSpec:
     entities: tuple[Entity, ...] = ()
     relations: tuple[Relation, ...] = ()
