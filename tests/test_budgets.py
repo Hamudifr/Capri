@@ -26,12 +26,6 @@ from capri_runtime import (
     ToolSpec,
 )
 
-from capri_runtime.testing import make_authority
-from capri_runtime.trust_boundary import TrustLevel
-
-_ISSUER, _VERIFIER = make_authority()
-
-
 NOW = datetime(2026, 11, 25, 8, 0, tzinfo=timezone.utc)
 SCHEMA = {
     "type": "object",
@@ -280,8 +274,8 @@ class ExecutionBudgetIntegrationTests(unittest.TestCase):
             lambda args: calls.append(args) or {"ok": True},
         )
         audit = InMemoryAuditSink()
-        executor = ToolExecutor(registry, audit, budget_store=self.budgets, provenance_verifier=_VERIFIER)
-        context = ExecutionContext("alice", frozenset({"tools:search"}), provenance_seal=_ISSUER.issue("alice", frozenset({"tools:search"}), TrustLevel.USER))
+        executor = ToolExecutor(registry, audit, budget_store=self.budgets)
+        context = ExecutionContext("alice", frozenset({"tools:search"}))
         self.assertEqual(executor.execute("search", {"query": "first"}, context), {"ok": True})
         with self.assertRaises(ToolBudgetExceededError):
             executor.execute("search", {"query": "second"}, context)
@@ -301,11 +295,11 @@ class ExecutionBudgetIntegrationTests(unittest.TestCase):
                 return AssistantTurn(content="bounded response")
 
         registry = ToolRegistry()
-        executor = ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER)
+        executor = ToolExecutor(registry, InMemoryAuditSink())
         orchestrator = ToolOrchestrator(
             Adapter(), ToolExecutionBridge(executor), budget_store=self.budgets,
         )
-        context = ExecutionContext("alice", frozenset(), provenance_seal=_ISSUER.issue("alice", frozenset(), TrustLevel.USER))
+        context = ExecutionContext("alice", frozenset())
         result = orchestrator.run("session", "hello", (), context)
         self.assertEqual(result.final_text, "bounded response")
         with self.assertRaises(BudgetExceededError):

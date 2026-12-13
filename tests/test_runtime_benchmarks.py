@@ -2,12 +2,6 @@ import unittest
 
 from benchmarks.runtime.run import run_benchmarks
 
-from capri_runtime.testing import make_authority
-from capri_runtime.trust_boundary import TrustLevel
-
-_ISSUER, _VERIFIER = make_authority()
-
-
 
 class RuntimeBenchmarkTests(unittest.TestCase):
     def test_small_offline_run_reports_all_workloads_and_valid_statistics(self):

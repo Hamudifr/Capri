@@ -25,12 +25,6 @@ from capri_runtime import (
 )
 from capri_runtime.budgets import SQLiteBudgetStore
 
-from capri_runtime.testing import make_authority
-from capri_runtime.trust_boundary import TrustLevel
-
-_ISSUER, _VERIFIER = make_authority()
-
-
 
 class OfflineAdapter:
     def complete_with_tools(self, session_id, history, tools):
@@ -53,9 +47,9 @@ class HostServiceTests(unittest.TestCase):
             authenticate=lambda credential: (
                 {"alice-token": "alice", "bob-token": "bob"}.get(credential)
             ),
-            permissions_for=lambda principal_id: (),provenance_issuer=_ISSUER
+            permissions_for=lambda principal_id: (),
         )
-        executor = ToolExecutor(ToolRegistry(), InMemoryAuditSink(), provenance_verifier=_VERIFIER)
+        executor = ToolExecutor(ToolRegistry(), InMemoryAuditSink())
         self.orchestrator = ToolOrchestrator(
             OfflineAdapter(), ToolExecutionBridge(executor),
         )

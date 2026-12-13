@@ -39,59 +39,6 @@ This module is isolated under `research/` and is not part of Capri's production 
 - `Scenario` and `ScenarioForecast` with expected return, variance and volatility.
 - `PredictionScorecard`: Brier score, log loss, direction accuracy, and calibration bins for out-of-sample scoring.
 
-**News- and event-driven prediction** (`news_signals.py`)
-- The "how do you predict from news and events" teaching layer, built on the
-  primitives above. Fully transparent and standard-library only.
-- `classify_event`: turns a news headline into a semantic category with a
-  directional lean via an inspectable lexicon, scaled by source-tier trust.
-- `build_features`: assembles the "many aspects" feature vector — sentiment,
-  standardized surprise, recency, source quality, category diversity,
-  intensity — using only events available before the decision time
-  (point-in-time, no leakage).
-- `SignalModel` / `generate_forecast`: maps the composite score through a
-  logistic curve into a probability-weighted bullish/flat/bearish scenario
-  forecast with expected return and explicit invalidation conditions.
-- `WalkForwardValidator`: the honest validation step. Expanding-window
-  folds train on the past and score the next slice out of sample, with a
-  final holdout scored once and never tuned on. This is what separates a
-  real method from a backtest that lies.
-- `cross_asset_transmission`: propagates a source event's lean to correlated
-  instruments, dampened by a transmission factor, so macro/sector events
-  can be followed across a basket rather than a single name.
-- `calibrate_probability`: recalibrates a predicted probability against the
-  empirical up-rate in the scorecard's calibration bins, so confidence is
-  measured rather than assumed.
-- A runnable `_demo()` (`python -m market_intelligence.news_signals`) shows
-  the whole pipeline on synthetic data. It is illustrative, not real market
-  data and not financial advice.
-
-**Structured knowledge prediction system** (`knowledge.py`)
-- A stdlib-only **knowledge prediction system** designed to be consumed by AI
-  agents and LLMs. It codifies the prediction methodology as structured,
-  machine-readable Capri knowledge and grounds predictions in that knowledge
-  (retrieval-augmented reasoning, not a black box).
-- `KnowledgeEntry` records carry a stable `id`, `kind`, `topic`, `statement`,
-  `detail`, `tags`, `confidence`, `applies_to`, and `related` (cross-links),
-  forming a lightweight knowledge graph.
-- `KnowledgeBase.retrieve(query, top_k)` ranks entries by transparent
-  keyword/tag relevance so an agent pulls only the knowledge it needs.
-- `to_dict()` / `to_json()` emit a clean `capri-knowledge/v2` JSON schema for
-  programmatic ingestion; `render_for_llm()` produces a compact, labeled
-  context block optimized for LLM reasoning.
-- `KnowledgePredictor.predict(query)` retrieves relevant knowledge and returns
-  a structured, auditable `KnowledgePrediction` (direction, capped confidence,
-  reasoning, invalidation, caveats, and the knowledge IDs used) — with honesty
-  caveats wired in so it cannot overstate. `python -m market_intelligence.knowledge`
-  demos the full system.
-- `build_extended_prediction_knowledge()` adds deeper practical knowledge:
-  per-category event deep-dives (earnings, guidance, product, regulatory,
-  management, m&a, macro, litigation), feature-aspect definitions, failure modes
-  (look-ahead, overfitting, survivorship, regime drift, overconfidence, costs,
-  rumor-chasing, stale decay, confounded events, calibration neglect), risk
-  management rules, evaluation metrics (Brier, log loss, direction accuracy,
-  calibration), and LLM/agent usage guardrails. `build_full_prediction_knowledge()`
-  combines core + extended into the complete 67-entry base.
-
 **Reporting** (`reporting.py`)
 - `MarketIntelligenceReport` assembling the standard nine-section report: market situation, developments, expectations, fundamental impact, technical/positioning, cross-market impact, prediction, risk/invalidation, and sourced verification.
 
@@ -148,8 +95,8 @@ Do not describe the current module as an AI prediction engine. It is a transpare
 4. ✅ Build point-in-time price and benchmark series with corporate-action adjustment. (`prices.py`)
 5. ✅ Implement event windows and market-model abnormal returns. (`event_windows.py`)
 6. ✅ Build earnings and macro surprise datasets, including snapshots and forecast dispersion. (`datasets.py`)
-7. ✅ Add event categories and a transparent news-to-signal prediction layer (classification, features, forecast) with actual publication lags handled via point-in-time selection. (`news_signals.py`)
-8. ✅ Add walk-forward out-of-sample validation with a final holdout, so a method's quality is measured rather than asserted. (`news_signals.WalkForwardValidator`, `forecasting.PredictionScorecard`)
+7. ⬜ Add event categories, cross-asset transmission and positioning with their actual publication lags.
+8. ⬜ Compare simple baselines before complex ML; calibrate probabilities and validate out of sample. (Scoring primitives exist in `forecasting.py`; model comparison on real data does not.)
 9. ✅ Keep paper research separate from real-money execution. (Module is isolated under `research/` with no execution path.)
 
 ## Validation rules
@@ -168,4 +115,4 @@ Do not describe the current module as an AI prediction engine. It is a transpare
 
 ## Runtime and verification
 
-The repository supports Python 3.15.x. The whole module uses only the standard library. The committed contract tests cover every layer (157 tests across core, storage, prices, event windows, datasets, forecasting, news signals, knowledge and reporting) and run offline via `python -m unittest discover -s tests`. The repository's full quality workflow is the authoritative verification gate.
+The repository supports Python 3.15.x. The whole module uses only the standard library. The committed contract tests cover every layer (83 tests across core, storage, prices, event windows, datasets, forecasting and reporting) and run offline via `python -m unittest discover -s tests`. The repository's full quality workflow is the authoritative verification gate.

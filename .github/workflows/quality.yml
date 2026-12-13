@@ -5,7 +5,7 @@ on:
   push:
     branches: ["main"]
   pull_request:
-    branches: ["main", "arena/0fc404eb-capri"]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:

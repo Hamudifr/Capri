@@ -2,12 +2,6 @@ import unittest
 
 from benchmarks.persistence.run import run
 
-from capri_runtime.testing import make_authority
-from capri_runtime.trust_boundary import TrustLevel
-
-_ISSUER, _VERIFIER = make_authority()
-
-
 
 class PersistenceBenchmarkTests(unittest.TestCase):
     def test_small_profile_reports_api_codec_transaction_and_concurrency_results(self):

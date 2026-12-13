@@ -1,9 +1,4 @@
 """Tests for local runtime capability probes."""
-from capri_runtime.testing import make_authority
-from capri_runtime.trust_boundary import TrustLevel
-_ISSUER, _VERIFIER = make_authority()
-
-
 import sqlite3
 import unittest
 from unittest.mock import MagicMock, patch

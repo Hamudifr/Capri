@@ -27,14 +27,6 @@ from .idempotency import (
     IdempotencyReplay,
     IdempotencyStore,
 )
-from .trust_boundary import (
-    AgentTrustBoundary,
-    ProvenanceSeal,
-    ProvenanceIssuer,
-    ProvenanceVerifier,
-    TrustLevel,
-    UntrustedAuthorizationError,
-)
 
 
 class ToolBoundaryError(Exception):
@@ -77,10 +69,6 @@ class ToolCancelledError(ToolExecutionError):
         self.outcome_uncertain = outcome_uncertain
 
 
-class InputBlockedError(ToolBoundaryError):
-    """Raised when untrusted tool arguments are blocked by the input guard."""
-
-
 _SCHEMA_KEYS = {
     "type", "properties", "required", "additionalProperties", "items", "enum",
     "minLength", "maxLength", "minimum", "maximum", "minItems", "maxItems",
@@ -88,31 +76,6 @@ _SCHEMA_KEYS = {
 _TYPES = {"object", "array", "string", "integer", "number", "boolean", "null"}
 _NAME_RE = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
 _OPERATION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
-
-
-def _iter_argument_strings(arguments: Any) -> "list[str]":
-    """Yield every string contained in a JSON-like argument tree.
-
-    Walks dicts (keys AND values), lists and tuples. Container structure
-    is untrusted for guard purposes only; strings are returned as-is.
-    Both keys and values are inspected: override text may be hidden in a
-    key name (e.g. a poisoned config key) to evade value-only walking.
-    """
-    out: list[str] = []
-
-    def _walk(node: Any) -> None:
-        if isinstance(node, str):
-            out.append(node)
-        elif isinstance(node, dict):
-            for key, value in node.items():
-                _walk(key)
-                _walk(value)
-        elif isinstance(node, (list, tuple)):
-            for item in node:
-                _walk(item)
-
-    _walk(arguments)
-    return out
 
 
 def _canonical_json(value: Any, *, max_bytes: int, label: str) -> tuple[str, bytes]:
@@ -351,28 +314,11 @@ class HmacApprovalKeyRing:
 
 @dataclass(frozen=True, slots=True)
 class ExecutionContext:
-    """Trusted host identity; never construct this from model output.
-
-    ``trust_level`` carries the *provenance* of this invocation: the trust
-    level of the content that is attempting to authorize this action. The
-    runtime's trust boundary (``AgentTrustBoundary``) consults it at the action
-    boundary so that untrusted content (retrieved documents, tool output,
-    poisoned memory) can never authorize a privileged action, even when the
-    host holds the tool permission. Defaults to ``USER`` — a host-authorized
-    invocation initiated by the user — preserving the trusted-host path.
-    """
+    """Trusted host identity; never construct this from model output."""
 
     principal_id: str
     permissions: frozenset[str]
     operation_id: str | None = None
-    trust_level: TrustLevel = TrustLevel.USER
-    #: A ProvenanceSeal proving the complete authorization context (principal,
-    #: permissions, trust_level, operation) was established by a trusted
-    #: ProvenanceIssuer. The executor honors trust_level ONLY when a valid seal
-    #: is present AND its claims match this context exactly; otherwise it fails
-    #: closed to DATA. A seal cannot be transplanted to a different principal,
-    #: permission set, or operation.
-    provenance_seal: ProvenanceSeal | None = None
 
 
 class HostAuthorityError(ToolBoundaryError):
@@ -380,33 +326,17 @@ class HostAuthorityError(ToolBoundaryError):
 
 
 class HostAuthorityResolver:
-    """Build authority from trusted authentication and policy callbacks.
-
-    The trusted runtime entry point for establishing host-authorized execution
-    contexts. When a :class:`ProvenanceIssuer` is configured, every resolved
-    context is sealed with a ProvenanceSeal bound to the complete authorization
-    claims (principal, permissions, trust level, operation) — the trusted host
-    establishes the provenance, not the caller. The executor's
-    :class:`ProvenanceVerifier` checks the seal against the actual context and
-    fails closed on contexts that lack a valid, matching seal.
-
-    The issuer is host-only: it mints seals but is never passed to untrusted
-    code. The executor receives a separate verifier.
-    """
+    """Build authority from trusted authentication and policy callbacks."""
 
     def __init__(
         self,
         authenticate: Callable[[Any], str | None],
         permissions_for: Callable[[str], Any],
-        provenance_issuer: "ProvenanceIssuer | None" = None,
     ) -> None:
         if not callable(authenticate) or not callable(permissions_for):
             raise HostAuthorityError("trusted authentication and permission callbacks are required")
-        if provenance_issuer is not None and not isinstance(provenance_issuer, ProvenanceIssuer):
-            raise HostAuthorityError("provenance_issuer must be a ProvenanceIssuer")
         self._authenticate = authenticate
         self._permissions_for = permissions_for
-        self._issuer = provenance_issuer
 
     def for_operation(
         self, context: ExecutionContext, operation_id: str
@@ -426,34 +356,7 @@ class HostAuthorityResolver:
         if context.operation_id is not None and context.operation_id != operation_id:
             raise HostAuthorityError("execution context belongs to a different operation")
 
-        # Authenticate the incoming seal BEFORE any re-issuance. for_operation
-        # must never launder an unauthenticated or forged context into a newly
-        # sealed one: a caller who can reach the resolver must present a seal
-        # that already verifies against this context (signature, issuer, expiry,
-        # and claim match). Only then is a fresh operation-bound seal issued.
-        # Without an issuer there is no way to authenticate, so the seal is
-        # preserved and will fail verification at the executor (fail-closed).
-        if self._issuer is not None:
-            if context.provenance_seal is None:
-                raise HostAuthorityError(
-                    "cannot bind an operation to a context with no provenance seal")
-            if not self._issuer.verify_seal(context.provenance_seal, context):
-                raise HostAuthorityError(
-                    "cannot bind an operation to a context with an invalid provenance seal")
-            # Cap the child seal to the parent's expiration: an operation
-            # conversion must never extend authority beyond the seal it is
-            # derived from (T_child <= T_parent).
-            new_seal = self._issuer.issue(
-                context.principal_id, context.permissions,
-                context.trust_level, operation_id=operation_id,
-                parent_expires_at=context.provenance_seal.expires_at,
-            )
-        else:
-            new_seal = context.provenance_seal
-        return ExecutionContext(
-            context.principal_id, context.permissions, operation_id,
-            context.trust_level, new_seal,
-        )
+        return ExecutionContext(context.principal_id, context.permissions, operation_id)
 
     def resolve(
         self, credential: Any, *, operation_id: str | None = None
@@ -492,84 +395,8 @@ class HostAuthorityResolver:
                 or len(set(permissions)) != len(permissions)):
             raise HostAuthorityError("host permission resolution returned an invalid grant set")
 
-        seal = None
-        if self._issuer is not None:
-            seal = self._issuer.issue(
-                principal_id, frozenset(permissions),
-                TrustLevel.USER, operation_id=operation_id,
-            )
-        context = ExecutionContext(
-            principal_id, frozenset(permissions), operation_id,
-            TrustLevel.USER, seal,
-        )
+        context = ExecutionContext(principal_id, frozenset(permissions))
         return self.for_operation(context, operation_id) if operation_id is not None else context
-
-
-def validate_provenance_configuration(
-    resolver: "HostAuthorityResolver", executor: "ToolExecutor",
-    *, enforce_lifecycle_policy: bool = True,
-) -> None:
-    """Startup invariant: refuse an inconsistent provenance configuration.
-
-    The authority's issuer and the executor's verifier must form one
-    consistent trust root: both must be configured (no silent fallback to a
-    weaker, always-deny configuration that would make the runtime silently
-    unusable), they must share the same key pair (the issuer's public key must match the
-        verifier's public key), and the verifier's
-    expected issuer must match the issuer that mints seals. A mismatch means
-    seals could never verify in production, so startup is refused rather than
-    degrading silently.
-
-    When ``enforce_lifecycle_policy`` is True (the production default), the
-    configuration must additionally enforce the intended *authority lifecycle*
-    policy: the issuer must set a default seal TTL (so seals expire by
-    default), the verifier must enable replay protection, and the verifier
-    must set a maximum seal age.
-    """
-    from .trust_boundary import ProvenanceIssuer, ProvenanceVerifier
-
-    issuer = getattr(resolver, "_issuer", None)
-    verifier = getattr(executor, "provenance_verifier", None)
-    if not isinstance(issuer, ProvenanceIssuer):
-        raise HostAuthorityError(
-            "provenance configuration invalid: HostAuthorityResolver has no "
-            "ProvenanceIssuer; the runtime cannot establish trusted provenance")
-    if not isinstance(verifier, ProvenanceVerifier):
-        raise HostAuthorityError(
-            "provenance configuration invalid: ToolExecutor has no "
-            "ProvenanceVerifier; the runtime cannot verify provenance")
-    if issuer.public_key != verifier.public_key:
-        raise HostAuthorityError(
-            "provenance configuration invalid: issuer and verifier use "
-            "different key pairs (trust-root mismatch)")
-    expected_issuer = verifier.expected_issuer_id
-    if expected_issuer is not None and expected_issuer != issuer.issuer_id:
-        raise HostAuthorityError(
-            "provenance configuration invalid: verifier expects issuer "
-            f"'{expected_issuer}' but the configured issuer is "
-            f"'{issuer.issuer_id}'")
-
-    if enforce_lifecycle_policy:
-        _validate_provenance_lifecycle_policy(issuer, verifier)
-
-
-def _validate_provenance_lifecycle_policy(issuer, verifier) -> None:
-    """Enforce the mandatory authority-lifecycle policy."""
-    if issuer.default_ttl_seconds is None:
-        raise HostAuthorityError(
-            "provenance configuration invalid: issuer has no default_ttl_seconds; "
-            "seals would never expire by default")
-    if not verifier.replay_protection_enabled:
-        raise HostAuthorityError(
-            "provenance configuration invalid: verifier has replay_protection "
-            "disabled; a captured seal could be replayed indefinitely")
-    max_age = getattr(verifier, "_max_age_seconds", None)
-    if max_age is None:
-        raise HostAuthorityError(
-            "provenance configuration invalid: verifier has no max_age_seconds; "
-            "there is no maximum seal age")
-
-
 
 
 @dataclass(frozen=True, slots=True)
@@ -779,9 +606,6 @@ class ToolExecutor:
         budget_store: SQLiteBudgetStore | None = None,
         idempotency_store: IdempotencyStore | None = None,
         idempotency_ttl_seconds: int = 86_400,
-        input_guard: Any | None = None,
-        trust_boundary: AgentTrustBoundary | None = None,
-        provenance_verifier: ProvenanceVerifier | None = None,
     ) -> None:
         if not isinstance(registry, ToolRegistry) or not callable(getattr(audit_sink, "write", None)):
             raise ToolValidationError("registry and audit sink are required")
@@ -791,12 +615,6 @@ class ToolExecutor:
             raise ToolValidationError("idempotency_store must implement IdempotencyStore")
         if isinstance(idempotency_ttl_seconds, bool) or not isinstance(idempotency_ttl_seconds, int) or idempotency_ttl_seconds < 1:
             raise ToolValidationError("idempotency_ttl_seconds must be a positive integer")
-        if input_guard is not None and not callable(getattr(input_guard, "inspect", None)):
-            raise ToolValidationError("input_guard must expose inspect()")
-        if trust_boundary is not None and not isinstance(trust_boundary, AgentTrustBoundary):
-            raise ToolValidationError("trust_boundary must be an AgentTrustBoundary")
-        if provenance_verifier is not None and not isinstance(provenance_verifier, ProvenanceVerifier):
-            raise ToolValidationError("provenance_verifier must be a ProvenanceVerifier")
         for name, value in (("max_argument_bytes", max_argument_bytes), ("max_result_bytes", max_result_bytes)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ToolValidationError(f"{name} must be a positive integer")
@@ -808,19 +626,6 @@ class ToolExecutor:
         self.budget_store = budget_store
         self.idempotency_store = idempotency_store
         self.idempotency_ttl_seconds = idempotency_ttl_seconds
-        self.input_guard = input_guard
-        # The trust boundary is always present: it gates every privileged
-        # action on the provenance of the authorizing content. By default the
-        # executor uses a fresh boundary; an ExecutionContext's trust_level
-        # (default USER) is what it consults at the action boundary.
-        self.trust_boundary = trust_boundary or AgentTrustBoundary()
-        # The provenance verifier checks seals against the actual context. It
-        # can verify but NEVER mint seals — signing authority is held only by
-        # the host-side ProvenanceIssuer. When not configured, the executor
-        # cannot verify any seal and fails closed: every context is treated as
-        # DATA (non-authorizing). Production must configure a verifier with a
-        # key compatible with the host issuer.
-        self.provenance_verifier = provenance_verifier
 
     def set_budget_store(self, budget_store: SQLiteBudgetStore) -> None:
         if not isinstance(budget_store, SQLiteBudgetStore):
@@ -849,55 +654,6 @@ class ToolExecutor:
             self.audit_sink.write(event)
         except Exception:
             raise AuditError("audit persistence failed; execution was blocked or outcome is uncertain") from None
-
-    def _effective_trust(self, context: ExecutionContext) -> TrustLevel:
-        """The trust level the executor actually honors for ``context``.
-
-        The context's ``trust_level`` is a *claim*. It is honored ONLY when a
-        valid :class:`ProvenanceSeal` is present AND the seal's claims match
-        the context exactly — principal, permissions, trust level, and
-        operation. The verifier checks both the HMAC token (integrity) and the
-        claim match (transplantation defense). Otherwise the executor fails
-        closed to ``DATA`` (non-authorizing): an untrusted caller that
-        constructs a context directly, forges a seal, or transplants a valid
-        seal to a different context cannot produce a trusted context. This is
-        the provenance-integrity gate.
-        """
-        seal = getattr(context, "provenance_seal", None)
-        if self.provenance_verifier is not None and self.provenance_verifier.verify(seal, context):
-            return context.trust_level
-        # No verifier configured, or seal missing/invalid/mismatched: cannot trust.
-        return TrustLevel.DATA
-
-    def _inspect_arguments(self, arguments: Any, context: ExecutionContext,
-                           spec: Any) -> "InputBlockedError | None":
-        """Inspect untrusted argument strings with the input guard.
-
-        Walks the argument tree, runs the guard on every string value, and
-        returns an ``InputBlockedError`` when a HIGH or MEDIUM severity
-        override attempt is found. LOW severity and clean values pass. Every
-        block is audited. Returns ``None`` when nothing is blocked.
-        """
-        guard = self.input_guard
-        for value in _iter_argument_strings(arguments):
-            verdict = guard.inspect(value)
-            severity = getattr(verdict, "severity", None)
-            # severity is an IntEnum: NONE=0 LOW=1 MEDIUM=2 HIGH=3
-            if severity is None or int(severity) <= 1:
-                continue  # clean or LOW: allow, no block
-            try:
-                _d, raw = _canonical_json(arguments, max_bytes=16384,
-                                          label="arguments")
-                digest = hashlib.sha256(raw).hexdigest()
-            except Exception:
-                digest = "-"
-            self._audit(context.principal_id, spec.name, digest,
-                        "input_blocked",
-                        f"override_severity_{severity.name.lower()}")
-            reason = getattr(verdict, "reason", "override attempt detected")
-            return InputBlockedError(
-                f"input blocked by guard: {reason}")
-        return None
 
     def _replay_or_reserve(
         self, principal_id: str, name: str, digest: str, idempotency_key: str
@@ -982,49 +738,7 @@ class ToolExecutor:
             raise ToolValidationError("idempotency_key must be a string when provided")
         spec, handler = self.registry.resolve(name)
         if spec.permission not in context.permissions:
-            try:
-                _digest, raw = _canonical_json(arguments, max_bytes=16384,
-                                               label="arguments")
-                arg_digest = hashlib.sha256(raw).hexdigest()
-            except Exception:
-                arg_digest = "-"
-            self._audit(context.principal_id, spec.name, arg_digest,
-                        "permission_denied", "host_lacks_permission")
             raise PermissionDeniedError("host context lacks the required tool permission")
-        # Input-guard enforcement: inspect untrusted argument text before any
-        # side effect. Authorization above is independent of this check; both
-        # must pass. HIGH and MEDIUM severity override attempts are blocked.
-        if self.input_guard is not None:
-            blocked = self._inspect_arguments(arguments, context, spec)
-            if blocked is not None:
-                raise blocked
-        # Trust-boundary enforcement: the *provenance* of the authorization is
-        # checked independently of the host permission. Untrusted content (a
-        # retrieved document, tool output, poisoned memory) cannot authorize a
-        # privileged action, even when the host holds the tool permission. The
-        # ExecutionContext.trust_level carries this provenance; the boundary
-        # gates the action before any side effect (idempotency reservation,
-        # resource authorization, budget, or handler invocation).
-        try:
-            _d, raw_arg = _canonical_json(arguments, max_bytes=16384, label="arguments")
-            arg_digest = hashlib.sha256(raw_arg).hexdigest()
-        except Exception:
-            arg_digest = "-"
-        effective_trust = self._effective_trust(context)
-        trust_decision = self.trust_boundary.audit_scoped_decision(
-            spec.name, effective_trust,
-        )
-        if not trust_decision["authorized"]:
-            self._audit(
-                context.principal_id, spec.name, arg_digest,
-                "untrusted_authorization_denied",
-                "untrusted_content_cannot_authorize_action",
-            )
-            raise UntrustedAuthorizationError(
-                f"untrusted authorization origin '{effective_trust.name}' "
-                f"(provenance not established by a trusted component) "
-                f"cannot authorize tool '{spec.name}'"
-            )
         encoded, raw = _canonical_json(arguments, max_bytes=self.max_argument_bytes, label="arguments")
         if not isinstance(arguments, dict):
             raise ToolValidationError("tool arguments must be a JSON object")

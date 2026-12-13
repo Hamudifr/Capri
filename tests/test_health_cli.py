@@ -1,9 +1,4 @@
 """Integration tests for the Doctor operational health report."""
-from capri_runtime.testing import make_authority
-from capri_runtime.trust_boundary import TrustLevel
-_ISSUER, _VERIFIER = make_authority()
-
-
 import io
 import json
 import tempfile

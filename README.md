@@ -1,3 +1,24 @@
+# GOLDEN RULES — QUALITY BEFORE IMPLEMENTATION
+
+**This rule has priority over speed, convenience, and the urge to start coding immediately.**
+
+For every substantial build, especially visual, web, 3D, animation, game, or creative work:
+
+1. **Understand before building.** Inspect the user's actual goal, constraints, existing project state, prior attempts, assets, target devices, and source-of-truth records. Do not ask the user to repeat context already available.
+2. **Research the craft before choosing the method.** Read current primary documentation and inspect high-quality, relevant open-source projects, production examples, and implementation details. Study the actual pipeline, not just screenshots or marketing claims. Check versions, compatibility, maintenance, licensing, asset provenance, and cost.
+3. **Prepare a real production plan.** Define the deliverable, architecture, tools, dependencies, risks, milestones, and objective acceptance criteria before implementation. Separate concept/blockout from finished production quality.
+4. **Build from fundamentals outward.** For visual work, prioritize composition, silhouette, proportion, anatomy, topology, materials, lighting, motion, timing, camera, and polish. For 3D characters, use a real asset pipeline: reference/concept → blockout → sculpt/model → retopology/UVs → materials → rig/weights → animation → lighting/render/compositing → export/integration. Use primitives only as blockouts, never present them as finished character models.
+5. **Use real assets and sound engineering.** Prefer suitable, legally usable existing assets or create the required assets properly. Verify licenses and attribution. Choose formats and tools deliberately (for example, Blender source assets and glTF/GLB delivery for web 3D when appropriate). Avoid fake depth, decorative effects masking weak fundamentals, unnecessary dependencies, and paid services without explicit approval.
+6. **Inspect the actual result and iterate.** Run the project in its intended environment and viewport. Capture or inspect real renders/screenshots, test interactions and responsive layouts, check console/runtime errors, performance, accessibility, and asset loading. Compare against the acceptance criteria. Fix visible defects and repeat; source-code inspection alone is not visual QA.
+7. **Verify and report honestly.** Distinguish implemented, rendered, browser-tested, device-tested, benchmarked, and independently reviewed. Never claim a model, animation, feature, deployment, or test exists or works without evidence.
+8. **Document durable learning.** Update the canonical Notion guidance and execution ledger, plus the relevant GitHub agent/project instructions, with sources, decisions, exact versions/identifiers, verification evidence, failures, and next steps. Improve an existing canonical record instead of creating duplicate doctrine.
+
+**Hard stop against rushed prototypes:** Do not begin substantial implementation until steps 1–3 are complete. If research or a required tool/runtime is unavailable, state the exact limitation and produce a bounded, evidence-backed plan instead of pretending preparation happened. No activity theatre, empty promises, or quality claims based on enthusiasm.
+
+**Definition of done:** the intended deliverable exists, looks and behaves well in its real target environment, passes relevant checks, has been inspected and iterated, and is documented with evidence. A file being generated or code compiling is not enough.
+
+---
+
 <div align="center">
 
 <img src="docs/assets/hero.jpg" alt="Gojo Satoru — Capri, the strongest agent runtime" width="100%" />
@@ -57,9 +78,7 @@
 
 Capri is an experimental, provider-neutral Python runtime with durable state, bounded
 orchestration, permissioned tool execution, project memory, and optional model-provider
-integrations.
-
-> **Agents: read [`CAPRI_RULES.md`](`CAPRI_RULES.md`) first.** It is the canonical top-level operating rules every Capri instance reads before acting — distilled from the repository, the docs, and the Notion ledger. It ships as the `capri` CLI and runs under a host that owns identity, secrets,
+integrations. It ships as the `capri` CLI and runs under a host that owns identity, secrets,
 budgets, and lifecycle — Capri provides the trustworthy substrate, the host keeps the power.
 
 <div align="center">
@@ -100,7 +119,6 @@ Every capability is built around one idea: **an agent's work should be provable,
 | 📜 **Evidence and recovery** | Append-only evaluation records, integrity checks, operational diagnostics, and documented backup/recovery procedures. |
 | 🧠 **Inter-agent forum** | A consensus store where agents propose ideas, vote, agree or supersede, and log skill improvements — communication, not just execution. |
 | 🔬 **Research components** | An experimental Rust CCEL implementation, kept distinct from the Python orchestration runtime. |
-| 🧩 **Connector toolkit** | Stdlib adapters that fan an attributed Capri record out to Linear (track), Google Sheets (audit ledger), Supabase (durable records) and Vercel (delivery evidence) — one record, every real tool, with attribution and per-target failure isolation. |
 
 ### <span style="color:#22d3ee;">Why teams reach for it</span>
 
@@ -108,57 +126,6 @@ Every capability is built around one idea: **an agent's work should be provable,
 - **Fails safely** — uncertainty is quarantined; nothing is blindly replayed.
 - **Host stays in control** — identity, secrets, budgets, and lifecycle stay with the host, not the model.
 - **No lock-in** — provider-neutral, standard-library-only, read-only retrieval.
-
-### <span style="color:#22d3ee;">Capri connector toolkit — records in real tools</span>
-
-`integrations/capri_connectors/` lets Capri push an **attributed record**
-(kind, title, detail, actor, source, timestamp) into the tools the team already
-uses, so work is tracked, audited, persisted and delivered — not just held
-in-process. One record is fanned out to every configured destination, and a
-failure in one target does not abort the others (the hub reports honestly what
-was written where).
-
-| Adapter | What it does for Capri |
-| --- | --- |
-| **Linear** (`linear.py`) | Tracks a work item / decision as an issue whose description carries the attribution; reads back issue state. |
-| **Google Sheets** (`sheets.py`) | An auditable tabular ledger — one row per record with stable columns, readable and re-verifiable. |
-| **Supabase** (`supabase.py`) | Durable, queryable structured records that survive restarts (PostgREST). |
-| **Vercel** (`vercel.py`) | Delivery evidence — latest deployment state per project (read-only). |
-| **Discord** (`discord.py`) | Posts an attributed record to your own Discord channel via a webhook (no bot token) — split to respect the 2000-char message limit. When the runtime cannot reach `discord.com` directly, it relays through a free GitHub Actions workflow (`.github/workflows/discord-relay.yml`) so delivery still works. |
-
-The canonical unit is `CapriRecord`; the `CapriConnectorHub` fans it out and
-returns a `RecordOutcome` with per-target results.
-
-```bash
-export LINEAR_API_KEY=... LINEAR_TEAM_ID=...
-export GOOGLE_SHEETS_TOKEN=... CAPRI_LEDGER_SHEET_ID=...
-export SUPABASE_URL=... SUPABASE_KEY=... SUPABASE_REF=...
-export VERCEL_TOKEN=...
-export DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
-# Optional: relay through GitHub Actions when discord.com is unreachable
-# (e.g. the Capri sandbox). Uses the already-authenticated gh token — free, no
-# bot token. The relay workflow must exist on the repo's default branch.
-export DISCORD_RELAY_REPO=Hamudifr/Capri
-export DISCORD_RELAY_TOKEN=$GH_TOKEN
-export DISCORD_RELAY_WORKFLOW=discord-relay.yml
-export DISCORD_RELAY_REF=main
-python -m integrations.capri_connectors.service --port 8788   # run the service
-python -m integrations.capri_connectors.service --demo          # credential-free demo
-```
-
-Endpoints: `POST /record {"title": "...", "actor": "capri", ...}`,
-`GET /audit`, `GET /delivery`, `GET /` (health).
-
-Verified live: a record was tracked as **Linear CAP-5**, written to the
-Google Sheets ledger (`Capri Records Ledger`), and the Supabase table was
-created (the live insert hit a transient provider 502 and was reported as a
-failed target — the hub's failure isolation working as designed). The Discord
-webhook path was verified end-to-end: direct posting against a local receiver
-(a well-formed Discord payload with attribution), and **relay delivery** through
-the GitHub Actions workflow — the sandbox egress-blocks `discord.com`, so the
-connector dispatched a `workflow_dispatch` event and the workflow forwarded the
-message to the webhook (GitHub Actions run = success). 34 connector tests green;
-stdlib-only.
 
 ---
 

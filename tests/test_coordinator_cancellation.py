@@ -9,12 +9,6 @@ from capri_runtime.sqlite_sessions import SQLiteSessionStore
 from capri_runtime.tool_bridge import ToolCallRequest, ToolExecutionBridge
 from capri_runtime.tools import ExecutionContext, InMemoryAuditSink, ToolCancelledError, ToolExecutor, ToolRegistry, ToolSpec
 
-from capri_runtime.testing import make_authority
-from capri_runtime.trust_boundary import TrustLevel
-
-_ISSUER, _VERIFIER = make_authority()
-
-
 
 SCHEMA = {"type": "object", "properties": {}, "required": [], "additionalProperties": False}
 
@@ -67,7 +61,7 @@ class CoordinatorLeaseLossCancellationTests(unittest.TestCase):
                 ToolSpec("long_task", "tools:run", SCHEMA, cooperative_cancellation=True),
                 long_task,
             )
-            bridge = ToolExecutionBridge(ToolExecutor(registry, audit, provenance_verifier=_VERIFIER))
+            bridge = ToolExecutionBridge(ToolExecutor(registry, audit))
             adapter = TwoCallAdapter()
             orchestrator = ToolOrchestrator(adapter, bridge)
 
@@ -77,7 +71,7 @@ class CoordinatorLeaseLossCancellationTests(unittest.TestCase):
                     store,
                     session.session_id,
                     "start work",
-                    ExecutionContext("host-user", frozenset({"tools:run"}), provenance_seal=_ISSUER.issue("host-user", frozenset({"tools:run"}), TrustLevel.USER)),
+                    ExecutionContext("host-user", frozenset({"tools:run"})),
                 )
 
             self.assertTrue(store.renew_attempted.is_set())

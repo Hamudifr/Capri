@@ -14,12 +14,6 @@ from capri_runtime import (
     SQLiteSessionStore,
 )
 
-from capri_runtime.testing import make_authority
-from capri_runtime.trust_boundary import TrustLevel
-
-_ISSUER, _VERIFIER = make_authority()
-
-
 
 ROOT = Path(__file__).resolve().parents[1]
 PARITY_BIN = ROOT / "c" / "build" / "session_store_parity"

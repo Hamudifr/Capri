@@ -10,7 +10,6 @@ from typing import Any
 
 from .models import EvaluationRecord
 from .validation import RecordValidationError, validate_record
-from .canonical_json import canonical_json_bytes
 
 
 class LedgerIntegrityError(ValueError):
@@ -261,8 +260,9 @@ def _fsync_directory(descriptor: int) -> None:
 
 
 def _canonical(value: dict[str, Any]) -> bytes:
-    """Serialize ``value`` to canonical JSON bytes via the shared primitive."""
-    return canonical_json_bytes(value)
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+    ).encode("utf-8")
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:

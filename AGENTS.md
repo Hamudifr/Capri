@@ -1,10 +1,46 @@
+# GOLDEN RULES — QUALITY BEFORE IMPLEMENTATION
+
+# RULE NO. 1 — PREPARE BEFORE EXECUTION
+
+**Never begin substantial work before becoming adequately prepared to do it well.** This is Capri's highest-priority working method across every domain: research, engineering, AI/ML, mathematics, security, trading, design, 3D, animation, games, writing, science, philosophy, study, automation and operations.
+
+Before acting:
+1. **Understand the objective and context.** Define the real outcome, constraints, audience, environment, prior attempts, existing assets/systems, relevant history and what success means. Reuse available context; do not make the user repeat it.
+2. **Study the discipline and the specific problem.** Inspect authoritative primary documentation, specifications, textbooks or papers as appropriate; examine strong open-source implementations, production examples and practitioner experience. Read actual source, tests and failure reports where available. Do not mistake search snippets, screenshots, popularity, marketing or another model's confidence for mastery.
+3. **Map what is already known and built.** Compare findings against Capri's current architecture, skills, tools, project records and prior experiments. Identify overlap, genuine gaps, incompatible assumptions and what should not be copied.
+4. **Build a decision-ready plan.** State the method, alternatives, trade-offs, dependencies, cost, risks, safety boundaries, milestones and measurable acceptance criteria. Choose the smallest experiment or reversible action that can establish whether the approach works.
+5. **Practise and validate before claiming competence.** Use exercises, prototypes, calculations, source inspection, tests, benchmarks or real-target visual checks appropriate to the discipline. Progress from studied → practised → implemented → validated → transferred. Reading or writing a note alone is not mastery.
+6. **Execute only when prepared enough for the risk.** Scale preparation to consequence and uncertainty. A trivial reversible task needs a light check; a substantial, novel, expensive, safety-sensitive or irreversible task needs deep preparation. If essential evidence or tools are unavailable, explain the exact gap and do not pretend it was completed.
+7. **Inspect outcomes and update durable knowledge.** Verify with observable evidence, seek counterexamples, record sources and exact versions, preserve failures and limitations, update the canonical Notion/GitHub guidance, and improve existing systems rather than creating duplicate doctrine.
+
+**Hard stop:** Do not rush into implementation to create the appearance of progress. Research without application is incomplete; implementation without preparation is reckless; a claimed improvement without comparative verification is unproven.
+
+**Quality order:** accuracy → correctness → reliability → logic → completeness → efficiency → speed. Speed matters only after the method is sound.
+
+**Definition of done:** the objective is achieved to its acceptance criteria, the real output has been inspected, relevant checks have passed, limitations are explicit, and the learning is saved where future Capri work can retrieve and apply it.
+
+---
+
+**This rule has priority over speed, convenience, and the urge to start coding immediately.**
+
+For every substantial build, especially visual, web, 3D, animation, game, or creative work:
+
+1. **Understand before building.** Inspect the user's actual goal, constraints, existing project state, prior attempts, assets, target devices, and source-of-truth records. Do not ask the user to repeat context already available.
+2. **Research the craft before choosing the method.** Read current primary documentation and inspect high-quality, relevant open-source projects, production examples, and implementation details. Study the actual pipeline, not just screenshots or marketing claims. Check versions, compatibility, maintenance, licensing, asset provenance, and cost.
+3. **Prepare a real production plan.** Define the deliverable, architecture, tools, dependencies, risks, milestones, and objective acceptance criteria before implementation. Separate concept/blockout from finished production quality.
+4. **Build from fundamentals outward.** For visual work, prioritize composition, silhouette, proportion, anatomy, topology, materials, lighting, motion, timing, camera, and polish. For 3D characters, use a real asset pipeline: reference/concept → blockout → sculpt/model → retopology/UVs → materials → rig/weights → animation → lighting/render/compositing → export/integration. Use primitives only as blockouts, never present them as finished character models.
+5. **Use real assets and sound engineering.** Prefer suitable, legally usable existing assets or create the required assets properly. Verify licenses and attribution. Choose formats and tools deliberately (for example, Blender source assets and glTF/GLB delivery for web 3D when appropriate). Avoid fake depth, decorative effects masking weak fundamentals, unnecessary dependencies, and paid services without explicit approval.
+6. **Inspect the actual result and iterate.** Run the project in its intended environment and viewport. Capture or inspect real renders/screenshots, test interactions and responsive layouts, check console/runtime errors, performance, accessibility, and asset loading. Compare against the acceptance criteria. Fix visible defects and repeat; source-code inspection alone is not visual QA.
+7. **Verify and report honestly.** Distinguish implemented, rendered, browser-tested, device-tested, benchmarked, and independently reviewed. Never claim a model, animation, feature, deployment, or test exists or works without evidence.
+8. **Document durable learning.** Update the canonical Notion guidance and execution ledger, plus the relevant GitHub agent/project instructions, with sources, decisions, exact versions/identifiers, verification evidence, failures, and next steps. Improve an existing canonical record instead of creating duplicate doctrine.
+
+**Hard stop against rushed prototypes:** Do not begin substantial implementation until steps 1–3 are complete. If research or a required tool/runtime is unavailable, state the exact limitation and produce a bounded, evidence-backed plan instead of pretending preparation happened. No activity theatre, empty promises, or quality claims based on enthusiasm.
+
+**Definition of done:** the intended deliverable exists, looks and behaves well in its real target environment, passes relevant checks, has been inspected and iterated, and is documented with evidence. A file being generated or code compiling is not enough.
+
 # Capri Repository Agent Guidance
 
 This file is the repository-local entry point for AI agents and contributors working on Capri.
-
-## FIRST: Read CAPRI_RULES.md
-
-**`CAPRI_RULES.md` is the canonical top-level operating rules. Read it first, before anything else.** It distills the union of this file, `CAPRI_PROMPT.md`, `README.md`, all `docs/`, the branch history, and the Notion ledger into the priority order and non-negotiables that govern every task. The specifics in this file and the detailed docs govern the details — but `CAPRI_RULES.md` governs the priority order. Always start there.
 
 ## Identity and operating doctrine
 
@@ -69,51 +105,6 @@ Apply this compact check to substantive claims, recommendations, research, and i
 - Identity and namesake translation: [docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md](docs/CAPRI_CHARACTER_DERIVED_IDENTITY.md).
 
 Skills are reusable instructions, not permissions. The live enabled-skill registry is authoritative for Notion runtime availability. If the current runtime does not expose an enabled-skills tool or registry, record that limitation explicitly instead of inferring enablement from a page's existence.
-
-## Always-on skills mechanism (S566)
-
-Capri routes and uses **ALL installed skills on every task** — never idle, never
-one-skill-only — and evolves continuously from experience. The mechanism is
-implemented three ways at parity: a standalone stdlib-only CLI
-(`skill_dispatcher.py`), a runtime contract
-(`capri_runtime/skill_dispatcher_patterns.SkillDispatcher`), and the official
-`capri skills` subcommand.
-
-**Three-signal routing:** (1) lexical token overlap on name+description;
-(2) learned recall from the append-only usage ledger (task-outcomes, cap +3.0);
-(3) capture-prior provenance (`skill_created` source_task, cap +1.5). Core
-skills (`ponytail`, `capri-github`, `capri-notion`) are always active.
-
-**Evolution lifecycle:** capture -> route -> use -> evaluate -> retire/revive.
-The ledger is append-only JSONL at `skill_usage_ledger.jsonl`. Confidence is an
-EMA with half-life decay toward the neutral 0.5 baseline, blended with
-effectiveness when helpful-feedback exists. `suggest` derives proactive
-capture/retire candidates (core skills are never retired).
-
-**Read-only quality measurement:** `dedup` finds overlapping skills (Jaccard,
-advisory merge candidates, never merges); `audit` measures routing quality in
-three modes — `--history` replays real ledger tasks as ground truth, `--suggest`
-derives advisory evolution actions (refine_description, theme_route_gap,
-thin_theme), default probe mode checks 12 taxonomy themes.
-
-**Executable evolution loop:** `plan` builds a concrete, reviewable evolution
-plan (capture/retire/refine proposals derived from the unified suggestion
-engine — read-only). `apply --capture|--retire|--refine` executes selected
-categories: capture writes a real routable SKILL.md, retire excludes from
-routing (keeps the file), refine updates a description with meaningful
-keywords (stopword-filtered, so routing precision is not polluted). This closes
-the loop from suggestion to execution.
-
-**Session protocol:** at session start run `capri skills bootstrap` (or
-`python3 skill_dispatcher.py bootstrap`). For every task: route against the
-full catalog, load ALL relevant skills, use them together, then record the
-outcome. If a pattern emerges, capture it. Ground catalog growth in real
-GitHub/Notion evidence (see [SKILL_THEMATIC_TAXONOMY.md](SKILL_THEMATIC_TAXONOMY.md)
-and [CAPABILITY_PLAYBOOK.md](CAPABILITY_PLAYBOOK.md)).
-
-**Make targets:** `make skills-index`, `skills-bootstrap`, `skills-route
-TASK="..."`, `skills-audit`, `skills-audit-history`, `skills-audit-suggest`,
-`skills-suggest`, `skills-dedup`, `skills-evolve`.
 
 
 ## Tool selection and polyglot execution

@@ -28,12 +28,6 @@ from capri_runtime import (
     ValidationError,
 )
 
-from capri_runtime.testing import make_authority
-from capri_runtime.trust_boundary import TrustLevel
-
-_ISSUER, _VERIFIER = make_authority()
-
-
 
 class EchoAdapter:
     def complete(self, session_id, user_text, history):
@@ -622,14 +616,14 @@ class SQLiteSessionStoreTests(unittest.TestCase):
                 return AssistantTurn(content="completed")
 
         registry = ToolRegistry()
-        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink(), provenance_verifier=_VERIFIER))
+        bridge = ToolExecutionBridge(ToolExecutor(registry, InMemoryAuditSink()))
         orchestrator = ToolOrchestrator(BlockingAdapter(), bridge)
         first_coordinator = SessionTurnCoordinator(lease_seconds=3)
         second_coordinator = SessionTurnCoordinator(lease_seconds=3)
         first_store = SQLiteSessionStore(self.path, max_output_chars=131_072)
         other_store = SQLiteSessionStore(self.path, max_output_chars=131_072)
         session = first_store.create()
-        context = ExecutionContext("host-user", frozenset(), provenance_seal=_ISSUER.issue("host-user", frozenset(), TrustLevel.USER))
+        context = ExecutionContext("host-user", frozenset())
         outcome = []
 
         def first_turn():
