@@ -98,7 +98,7 @@ def object_summary(obj):
                             "type": constraint.type,
                             "target": getattr(getattr(constraint, "target", None), "name", None),
                             "subtarget": getattr(constraint, "subtarget", None),
-                            "influence": round(float(constraint.influence), 4),
+                            "influence": round(float(getattr(constraint, "influence", 0.0)), 4),
                             "mute": bool(constraint.mute),
                         }
                         for constraint in pose_bone.constraints
@@ -195,6 +195,14 @@ def main():
         {"name": library.name, "filepath": library.filepath}
         for library in bpy.data.libraries
     ]
+    all_collections = list(bpy.data.collections)
+    nested_collection_names = {
+        child.name for collection in all_collections for child in collection.children
+    }
+    root_collections = [
+        collection for collection in all_collections
+        if collection.name not in nested_collection_names
+    ]
 
     scene_summaries = [
         {
@@ -227,7 +235,7 @@ def main():
         "scene_count": len(bpy.data.scenes),
         "scenes": scene_summaries,
         "collection_count": len(bpy.data.collections),
-        "collections": [collection_tree(collection) for collection in bpy.data.collections if collection.parent is None],
+        "collections": [collection_tree(collection) for collection in root_collections],
         "object_count": len(objects),
         "object_type_counts": dict(object_type_counts),
         "objects": [object_summary(obj) for obj in sorted(objects, key=lambda item: (item.type, item.name))],
