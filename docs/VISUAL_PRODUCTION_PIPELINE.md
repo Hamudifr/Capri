@@ -94,4 +94,40 @@ Do not start a substantial rebuild until these are resolved:
 - Three.js anime rendering candidate: https://github.com/xymeow/three-anime-style
 - Blender EEVEE toon reference: https://github.com/Gartchen/Blender_ZZZToonShading
 
-**Verification boundary:** repository files and documentation were read. No Blender scene was built, no library was installed, no model was rendered, and no browser/device performance test was run as part of this research note.
+**Original research-baseline boundary:** the initial research note did not build a Blender scene, install a library, render a model, or perform browser/device performance testing. Subsequent runtime verification is recorded below.
+
+
+## 7. Verified headless Blender runtime — 2026-12-13
+
+### Runtime and pipeline
+
+- Added `.github/workflows/visual-production-runtime-smoke.yml` and `tools/visual_production_runtime_smoke.py` in draft PR [#331](https://github.com/Hamudifr/Capri/pull/331).
+- The workflow downloads the official Blender **5.2.5 LTS** Linux archive, verifies its SHA-256 against Blender's official checksum manifest, installs the headless EGL/Mesa runtime libraries on Ubuntu 24.04, and runs Blender in background mode.
+- This provides a reproducible remote authoring/rendering runner without installing Blender in the current ChatGPT container. It does not create a persistent interactive desktop session.
+
+### Smoke-test evidence
+
+The fixture is deliberately technical, not a character model:
+
+- Builds a three-ring 12-vertex mesh, a two-bone armature, vertex weights and a keyed upper-bone rotation.
+- Exports GLB, parses its binary header and JSON chunk, and checks for mesh, skin, animation, a rotation channel and the authored blue Principled material.
+- Re-imports the GLB, distinguishes the imported geometry from the helper mesh used as a bone custom shape, checks the armature/action/material, then renders both the source scene and the imported result.
+- **Verified run:** GitHub Actions run `49094600192`; artifact `16667609545`. The artifact was downloaded and inspected. Report: Blender 5.2.5 LTS; 1 glTF mesh, 1 skin, 1 animation, 1 material and 1 rotation channel; the imported rig restored its geometry mesh, armature and action; the material colour survived the round-trip; both PNG renders exist.
+- Debugging corrections were made and preserved: missing `libEGL.so.1` was fixed by installing `libegl1`, `libegl-mesa0` and `libgl1-mesa-dri`; artifact output was moved out of a hidden directory; imported bone-control helper geometry was separated from the actual GLB mesh; the Principled BSDF colour was made explicit and validated.
+
+**What this proves:** Blender 5.2.5 can run headlessly in the remote runner, create a skinned/animated fixture, export/import GLB and render the round-trip. It does **not** prove professional character quality, browser/device performance, or a finished Gojo/Sukuna asset.
+
+### Free character-base asset route
+
+- The [official Blender Demo Files page](https://www.blender.org/download/demo-files/) lists **Human Base Meshes v1.4.1** by Blender Studio and community contributors as a 49 MB **CC0** bundle requiring Blender 4.2 LTS or newer.
+- Official bundle index: https://download.blender.org/demo/asset-bundles/human-base-meshes/
+- Direct official mirror: https://mirror.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip
+- The next workflow stage downloads this bundle, records its SHA-256 and performs a read-only topology audit. That audit is **pending** until its latest CI run and artifact are inspected. No specific base mesh has been selected yet.
+- Blender Studio Rain v4 remains a useful free CC-BY 4.0 rig reference, but its direct source-file URL returned HTTP 403 from the GitHub runner. The file was not downloaded or redistributed. The automated study was replaced with the accessible official CC0 Human Base Meshes bundle; Rain v4 remains a separate possible manual reference.
+
+### Remaining gates
+
+- The local container still has no Blender executable or `bpy`; the verified Blender runtime is remote GitHub Actions only.
+- No Gojo/Sukuna production model, character rig, animation or cinematic render has been created.
+- No browser visual QA or physical Android-device test has been performed.
+- Next: inspect the CC0 base-mesh report, select the best-supported stylized body/head topology, then build and inspect a reference-aligned Gojo head turntable before rigging or arena work.
