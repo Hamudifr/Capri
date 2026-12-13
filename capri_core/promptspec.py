@@ -692,9 +692,14 @@ def evaluate_visual_checks(
     }
     priority_by_id = {item.id: item.priority for item in spec.requirements}
     p0_failures = tuple(sorted(
-        item.requirement_id for item in normalized_checks
-        if priority_by_id.get(item.requirement_id) == "P0"
-        and item.status in {"partial", "fail", "unobservable"}
+        set(missing).intersection(
+            item.id for item in spec.requirements if item.priority == "P0"
+        )
+        | {
+            item.requirement_id for item in normalized_checks
+            if priority_by_id.get(item.requirement_id) == "P0"
+            and item.status in {"partial", "fail", "unobservable"}
+        }
     ))
     complete = not missing and not unknown and not duplicates
     all_pass = complete and all(item.status == "pass" for item in normalized_checks)
