@@ -89,8 +89,8 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "$rain_url" -o "$rain_file"
           test "$(stat -c '%s' "$rain_file")" -gt 50000000
           rain_sha="$(sha256sum "$rain_file" | awk '{print $1}')"
-          printf '%s  %s\\n' "$rain_sha" "Rain-v4.blend" > "$OUTPUT_DIR/rain-v4-source.sha256"
-          printf '%s\\n' "$rain_url" > "$OUTPUT_DIR/rain-v4-source-url.txt"
+          printf '%s  %s\n' "$rain_sha" "Rain-v4.blend" > "$OUTPUT_DIR/rain-v4-source.sha256"
+          printf '%s\n' "$rain_url" > "$OUTPUT_DIR/rain-v4-source-url.txt"
 
       - name: Inspect Rain v4 rig structure (read-only)
         shell: bash
