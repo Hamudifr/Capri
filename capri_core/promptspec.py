@@ -6,6 +6,7 @@ pretend to parse arbitrary natural language or inspect generated pixels.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Any, Mapping, Sequence
 
 
@@ -22,7 +23,7 @@ class Entity:
     attributes: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "attributes", dict(sorted(self.attributes.items())))
+        object.__setattr__(self, "attributes", MappingProxyType(dict(sorted(self.attributes.items()))))
 
 
 @dataclass(frozen=True)
