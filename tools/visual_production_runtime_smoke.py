@@ -21,8 +21,8 @@ def parse_args():
 def clear_scene():
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
-    bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.object.delete(use_global=False)
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
 
 
 def add_camera(scene, output_path):
@@ -99,6 +99,11 @@ def build_rigged_fixture():
 
     material = bpy.data.materials.new("RuntimeSmokeMaterial")
     material.diffuse_color = (0.18, 0.42, 0.82, 1.0)
+    material.use_nodes = True
+    principled = material.node_tree.nodes.get("Principled BSDF")
+    if principled:
+        principled.inputs["Base Color"].default_value = material.diffuse_color
+        principled.inputs["Roughness"].default_value = 0.65
     mesh_obj.data.materials.append(material)
 
     root_group = mesh_obj.vertex_groups.new(name="Root")
@@ -146,15 +151,33 @@ def parse_glb(path):
     if chunk_type != 0x4E4F534A or 20 + chunk_length > len(raw):
         raise RuntimeError("GLB JSON chunk is missing or malformed")
     document = json.loads(raw[20:20 + chunk_length].decode("utf-8").rstrip("\x00 \t\r\n"))
+    materials = document.get("materials", [])
+    animations = document.get("animations", [])
+    rotation_channels = sum(
+        1
+        for animation in animations
+        for channel in animation.get("channels", [])
+        if channel.get("target", {}).get("path") == "rotation"
+    )
     summary = {
         "meshes": len(document.get("meshes", [])),
         "skins": len(document.get("skins", [])),
-        "animations": len(document.get("animations", [])),
-        "materials": len(document.get("materials", [])),
-        "animation_names": [item.get("name", "") for item in document.get("animations", [])],
+        "animations": len(animations),
+        "materials": len(materials),
+        "animation_names": [item.get("name", "") for item in animations],
+        "rotation_channels": rotation_channels,
+        "material_base_colors": [
+            item.get("pbrMetallicRoughness", {}).get("baseColorFactor") for item in materials
+        ],
     }
-    if not summary["meshes"] or not summary["skins"] or not summary["animations"]:
+    blue_material_preserved = any(
+        color and len(color) >= 3 and color[2] > color[0] and color[2] > color[1]
+        for color in summary["material_base_colors"]
+    )
+    if not summary["meshes"] or not summary["skins"] or not summary["animations"] or not rotation_channels:
         raise RuntimeError(f"GLB is missing required mesh/skin/animation data: {summary}")
+    if not blue_material_preserved:
+        raise RuntimeError(f"GLB did not preserve the authored material color: {summary}")
     return summary
 
 
@@ -209,11 +232,18 @@ def main():
     imported_meshes = [obj for obj in bpy.data.objects if obj.type == "MESH"]
     imported_rigs = [obj for obj in bpy.data.objects if obj.type == "ARMATURE"]
     imported_actions = [action.name for action in bpy.data.actions]
-    if not imported_meshes or not imported_rigs or not imported_actions:
+    if len(imported_meshes) != 1 or len(imported_rigs) != 1 or not imported_actions:
         raise RuntimeError(
-            "GLB round-trip did not restore mesh, armature and animation: "
-            f"meshes={len(imported_meshes)}, rigs={len(imported_rigs)}, actions={imported_actions}"
+            "GLB round-trip did not restore exactly one mesh, one armature and animation: "
+            f"meshes={[obj.name for obj in imported_meshes]}, "
+            f"rigs={[obj.name for obj in imported_rigs]}, actions={imported_actions}"
         )
+    imported_materials = [mat for obj in imported_meshes for mat in obj.data.materials if mat]
+    if not imported_materials:
+        raise RuntimeError("GLB round-trip did not restore the authored material")
+    imported_color = tuple(imported_materials[0].diffuse_color)
+    if not (imported_color[2] > imported_color[0] and imported_color[2] > imported_color[1]):
+        raise RuntimeError(f"GLB round-trip did not preserve the authored blue material: {imported_color}")
 
     roundtrip_scene = bpy.context.scene
     add_camera(roundtrip_scene, output_dir / "runtime-smoke-roundtrip.png")
@@ -242,6 +272,7 @@ def main():
             "mesh_objects": [obj.name for obj in imported_meshes],
             "armature_objects": [obj.name for obj in imported_rigs],
             "actions": imported_actions,
+            "material_diffuse_color": imported_color,
         },
         "file_sizes_bytes": sizes,
     }
