@@ -763,12 +763,20 @@ report[<span class="s">"verdict"</span>]<br/>
       </div>
       <div>
         <div class="eyebrow">The loop</div>
-        <h2 style="font-size:2rem">Hunt → digest → derive → validate → propose.</h2>
+        <h2 style="font-size:2rem">Hunt → digest → derive → validate → propose → adopt.</h2>
         <p class="section-lede" style="margin-top:12px">Recurring bug-hunt
         findings become skill updates; measured solve gaps become new solve
         skills. Every candidate passes the real registry parser and carries
-        its evidence — the swarm's skills grow from what it actually
-        measured, never from recall.</p>
+        its evidence — and the adoption engine materializes approved new
+        skills, holds updates for deliberate review, then re-runs the loop
+        to prove it converged: an adopted skill is no longer proposed,
+        because the gap it owns is now covered.</p>
+        <div class="code" style="margin-top:18px">
+<span class="c"># adoption with closed-loop proof</span><br/>
+report = run_skill_adoption()<br/>
+report[<span class="s">"closed_loop"</span>]<br/>
+<span class="c"># -> True: adopted skills are dismissed by the next loop</span>
+        </div>
       </div>
     </div>
   </div>

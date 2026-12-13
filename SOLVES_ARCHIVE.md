@@ -616,6 +616,38 @@ concurrently and decomposes multi-goal requests.
   dismissal, frontmatter validation, dedup of accumulated reports);
   `skill_evolution_results.jsonl` ledger persisted.
 
+### Layer 27 — SKILL ADOPTION & CLOSED-LOOP RE-VERIFICATION
+- **Commit:** `TBD`
+- **What:** Layer 26 proposes; Layer 27 **adopts** and proves the
+  loop converged. `skill_adoption.py`
+  (`SkillAdoptionEngine`, `run_skill_adoption()`) loads the latest
+  evolution-ledger proposals and acts on them with receipts:
+  **new-skill proposals are materialized** into real
+  `skills/<name>/SKILL.md` files (path, bytes, content hash,
+  frontmatter validity, registry-load confirmation per file);
+  **update proposals are held** — never silently overwritten — into
+  `skills/_pending_updates/` for `capri-skill-author` to apply
+  deliberately.
+- **Re-verification, all measured:** the registry validation and
+  skill-validity scan re-run over the adopted skills (clean); and the
+  **evolution loop is re-run** — the closed-loop signal: every
+  adopted new-skill name is now **dismissed** by the loop ("already
+  exists — the gap is owned by a real skill"), while update
+  proposals remain proposed.
+- **Real run:** 4 proposals considered — **2 adopted**
+  (`capri-solve-sat` 649 B, `capri-solve-setcover` 669 B; both
+  registry-loaded, frontmatter valid), **2 held**
+  (`capri-skill-author`, `capri-verify` updates into the pending
+  area). Re-verification clean; loop re-check: adopted skills
+  dismissed, updates still proposed; **closed loop: true**.
+- **Bug caught in the build:** the loop re-check first wrote its
+  report to a bare filename, polluting the repo-root ledger instead
+  of the engine's ledger. Fixed to write the absolute ledger path;
+  a regression test pins it (the recheck lands in the temp ledger).
+- **Verified:** 3 `SkillAdoptionTest` tests (adopts new skill +
+  loop closes, holds updates without overwriting, receipts
+  complete); `skill_adoption_results.jsonl` ledger persisted.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -646,6 +678,7 @@ concurrently and decomposes multi-goal requests.
 | 24    | Memory digest (last-30-days pattern, adapted) | memory / meta   | ed45699 |
 | 25    | Self-bug-hunt (receipt-bound verification) | verification / meta | ed45699 |
 | 26    | Self-evolving skill loop (hunt→digest→author→verify) | skills / meta   | bc7bf50 |
+| 27    | Skill adoption & closed-loop re-verification | skills / meta   | TBD |
 
 ## Solve files (all committed to GitHub)
 

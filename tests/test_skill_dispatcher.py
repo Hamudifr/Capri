@@ -2654,5 +2654,98 @@ class SkillEvolutionTest(unittest.TestCase):
                       merged[(("capri-solve-sat", "new"))]["evidence"][0])
 
 
+class SkillAdoptionTest(unittest.TestCase):
+    """The adoption engine (Layer 27) materializes new skills,
+    holds updates, and proves the loop converged."""
+
+    def _fixture(self, tmp: str):
+        # a ledger with one proposed new skill + one update, and a
+        # digest report whose gap matches the adopted skill
+        report = {
+            "proposals": [
+                {"name": "capri-solve-sat", "kind": "new",
+                 "rationale": "probe gap", "evidence": ["digest: sat"],
+                 "evidence_kind": "digest", "verdict": "proposed",
+                 "dismissal": None,
+                 "skill_md": "---\nname: capri-solve-sat\n"
+                             "description: sat solve skill\n---\nbody\n"},
+                {"name": "capri-verify", "kind": "update",
+                 "rationale": "probe update", "evidence": ["hygiene"],
+                 "evidence_kind": "bughunt", "verdict": "proposed",
+                 "dismissal": None,
+                 "skill_md": "---\nname: capri-verify\n"
+                             "description: verify\n---\nnew body\n"},
+            ],
+        }
+        with open(os.path.join(tmp, "skill_evolution_results.jsonl"),
+                  "w") as fh:
+            fh.write(json.dumps(report) + "\n")
+        with open(os.path.join(tmp, "digest_results.jsonl"), "w") as fh:
+            fh.write(json.dumps({
+                "class_activity": {"sat": {"runs": 9, "optimal": 4}},
+            }) + "\n")
+
+    def test_adopts_new_skill_and_closes_loop(self):
+        from skill_adoption import SkillAdoptionEngine
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        self._fixture(tmp)
+        report = SkillAdoptionEngine(
+            skills_dir=tmp, memory_dir=tmp,
+            ledger_path="skill_evolution_results.jsonl",
+            results_path=os.path.join(tmp, "adoption.jsonl")).run()
+        self.assertIn("capri-solve-sat", report["adopted"])
+        skill_md = os.path.join(tmp, "capri-solve-sat", "SKILL.md")
+        self.assertTrue(os.path.exists(skill_md))
+        # the adopted skill loads in the registry
+        from skill_registry import SkillRegistry
+        names = {s.name for s in SkillRegistry(tmp).load_all()}
+        self.assertIn("capri-solve-sat", names)
+        # re-verification is clean and the loop closed
+        self.assertTrue(report["reverification"]["reverified"])
+        self.assertTrue(report["closed_loop"])
+        # the evolution loop now DISMISSES the adopted new skill
+        recheck = {e["name"]: e for e in report["loop_recheck"]}
+        self.assertEqual(recheck["capri-solve-sat"]["new_verdict"],
+                         "dismissed")
+        # the recheck wrote to the TEMP ledger, not the repo root
+        ledger_lines = [l for l in open(
+            os.path.join(tmp, "skill_evolution_results.jsonl"))
+            if l.strip()]
+        self.assertEqual(len(ledger_lines), 2)
+
+    def test_holds_update_without_overwriting(self):
+        from skill_adoption import SkillAdoptionEngine
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        self._fixture(tmp)
+        report = SkillAdoptionEngine(
+            skills_dir=tmp, memory_dir=tmp,
+            ledger_path="skill_evolution_results.jsonl",
+            results_path=os.path.join(tmp, "adoption.jsonl")).run()
+        self.assertIn("capri-verify", report["held"])
+        pending = os.path.join(tmp, "_pending_updates",
+                               "capri-verify.md")
+        self.assertTrue(os.path.exists(pending))
+        # no SKILL.md was created or overwritten for the held skill
+        self.assertFalse(
+            os.path.exists(os.path.join(tmp, "capri-verify",
+                                        "SKILL.md")))
+
+    def test_adoption_receipts_complete(self):
+        from skill_adoption import SkillAdoptionEngine
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        self._fixture(tmp)
+        report = SkillAdoptionEngine(
+            skills_dir=tmp, memory_dir=tmp,
+            ledger_path="skill_evolution_results.jsonl",
+            results_path=os.path.join(tmp, "adoption.jsonl")).run()
+        for a in report["adoptions"]:
+            for key in ("action", "skill", "path", "bytes", "sha256",
+                        "verdict"):
+                self.assertIn(key, a)
+
+
 if __name__ == "__main__":
     unittest.main()

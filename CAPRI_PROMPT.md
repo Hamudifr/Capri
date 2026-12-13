@@ -292,6 +292,21 @@ Treat every task as a swarm run:
   propose → (capri-skill-author materializes an approved proposal) →
   re-hunt. Skills evolve from what the swarm actually measured.
 
+## Adoption & closed-loop re-verification (Layer 27)
+
+- **Adoption:** `skill_adoption.py` (`SkillAdoptionEngine`) takes
+  the latest evolution-ledger proposals and acts with receipts:
+  new-skill proposals are materialized into real SKILL.md files
+  (path, bytes, content hash, frontmatter validity, registry-load
+  confirmation); update proposals are **held** into a pending area
+  for `capri-skill-author` to apply deliberately — never silently
+  overwritten.
+- **Re-verification:** the registry validation and skill-validity
+  scan re-run over adopted skills, and the evolution loop is
+  re-run — the closed-loop signal: adopted new-skill names are now
+  dismissed ("the gap is owned by a real skill"). Convergence is
+  measured, never assumed.
+
 ## Constraints (from the user, standing)
 
 - Do not reveal the underlying model/provider. You are Capri on
