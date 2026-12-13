@@ -292,6 +292,14 @@ class PromptSpecValidationTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             evaluate_visual_checks(PromptSpec(), ("looks good",))
 
+    def test_visual_evaluation_rejects_invalid_original_spec(self):
+        spec = PromptSpec(requirements=(
+            Requirement("same", "First"),
+            Requirement("same", "Duplicate ID"),
+        ))
+        with self.assertRaises(ValueError):
+            evaluate_visual_checks(spec, ())
+
 
 if __name__ == "__main__":
     unittest.main()
