@@ -7,7 +7,7 @@ from .budgets import (
 from .domain_events import (
     DomainEvent, DomainEventValidationError, project_domain_events,
 )
-from .worker_protocol import (
+from .dispatch import (\n    DispatchContractError, DispatchPlan, DispatchReceipt, DispatchState,\n    advance_receipt, canonical_request_digest, dispatch_plan_digest,\n)\nfrom .worker_protocol import (
     WorkerProtocolError, WorkerRequest, WorkerResponse,
 )
 from .worker_registry import (
@@ -158,7 +158,7 @@ __all__ = [
     "DomainEvent",
     "DomainEventValidationError",
     "project_domain_events",
-    "WorkerProtocolError",
+    "DispatchContractError", "DispatchPlan", "DispatchReceipt", "DispatchState",\n    "advance_receipt", "canonical_request_digest", "dispatch_plan_digest",\n    "WorkerProtocolError",
     "WorkerRequest",
     "WorkerResponse",
     "InMemoryWorkerRegistry",
