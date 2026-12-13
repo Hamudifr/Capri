@@ -3,6 +3,9 @@ import unittest
 
 from capri_core.promptspec import (
     CompilerProfile,
+    EvidenceSpan,
+    ExtractionCandidate,
+    ExtractionProposal,
     Entity,
     PromptSpec,
     Relation,
@@ -15,6 +18,80 @@ from capri_core.promptspec import (
     prompt_spec_from_dict,
     validate,
 )
+
+
+class ExtractionProposalTests(unittest.TestCase):
+    def test_exact_source_evidence_is_required(self):
+        source = "A woman with violet hair stands beside a red car."
+        candidate = ExtractionCandidate(
+            "c1", "entity", "person",
+            (EvidenceSpan(0, 6, "A woman"),),
+        )
+        proposal = ExtractionProposal(source, (candidate,))
+        self.assertEqual(proposal.unresolved, (candidate,))
+        self.assertEqual(proposal.accepted, ())
+
+    def test_rejects_quote_that_does_not_match_source_offsets(self):
+        with self.assertRaises(ValueError):
+            ExtractionProposal("violet hair", (
+                ExtractionCandidate(
+                    "c1", "entity", "person",
+                    (EvidenceSpan(0, 6, "red hair"),),
+                ),
+            ))
+
+    def test_rejects_out_of_range_evidence(self):
+        with self.assertRaises(ValueError):
+            ExtractionProposal("cat", (
+                ExtractionCandidate(
+                    "c1", "entity", "cat",
+                    (EvidenceSpan(0, 5, "cat!!"),),
+                ),
+            ))
+
+    def test_candidate_confidence_is_bounded_and_not_required(self):
+        candidate = ExtractionCandidate(
+            "c1", "requirement", "r1",
+            (EvidenceSpan(0, 3, "cat"),),
+        )
+        self.assertIsNone(candidate.confidence)
+        with self.assertRaises(ValueError):
+            ExtractionCandidate(
+                "c2", "requirement", "r1",
+                (EvidenceSpan(0, 3, "cat"),), confidence=1.1,
+            )
+
+    def test_ambiguity_is_preserved_instead_of_resolved(self):
+        candidate = ExtractionCandidate(
+            "c1", "relation", "r1",
+            (EvidenceSpan(0, 15, "person in black"),),
+            ambiguities=("Does black describe clothing or another attribute?",),
+        )
+        self.assertTrue(candidate.ambiguities)
+
+    def test_only_explicitly_accepted_candidates_are_returned(self):
+        source = "A woman stands beside a red car."
+        pending = ExtractionCandidate(
+            "c1", "entity", "person", (EvidenceSpan(0, 7, "A woman"),)
+        )
+        accepted = ExtractionCandidate(
+            "c2", "entity", "car", (EvidenceSpan(27, 34, "red car"),),
+            decision="accepted",
+        )
+        proposal = ExtractionProposal(source, (pending, accepted))
+        self.assertEqual(proposal.accepted, (accepted,))
+        self.assertEqual(proposal.unresolved, (pending,))
+
+    def test_rejects_duplicate_candidate_ids(self):
+        source = "cat"
+        first = ExtractionCandidate("same", "entity", "a", (EvidenceSpan(0, 3, "cat"),))
+        second = ExtractionCandidate("same", "entity", "b", (EvidenceSpan(0, 3, "cat"),))
+        with self.assertRaises(ValueError):
+            ExtractionProposal(source, (first, second))
+
+    def test_rejects_untyped_candidate_records(self):
+        with self.assertRaises(TypeError):
+            ExtractionProposal("cat", ("untrusted model output",))
 
 
 class PromptSpecValidationTests(unittest.TestCase):
