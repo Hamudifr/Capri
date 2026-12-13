@@ -110,7 +110,7 @@ class BlackwallAdversarialContractTests(unittest.TestCase):
             request_digest=canonical_request_digest(request),
         )
         original_digest = dispatch_plan_digest(plan)
-        request.input["capability"] = "admin.shell"
+        request.input["capability"] = "admin.root"
         with self.assertRaises(DispatchContractError):
             dispatch_plan_digest(plan)
         self.assertEqual(plan.capability, "math.factorial")
