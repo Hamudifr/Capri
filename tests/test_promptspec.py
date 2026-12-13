@@ -6,6 +6,7 @@ from capri_core.promptspec import (
     Entity,
     PromptSpec,
     Relation,
+    Reference,
     Requirement,
     compile_prompt,
     prompt_spec_from_dict,
