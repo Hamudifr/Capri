@@ -680,7 +680,7 @@ concurrently and decomposes multi-goal requests.
   `skill_update_apply_results.jsonl` ledger persisted.
 
 ### Layer 29 — SOLVER-LEVEL SELF-IMPROVEMENT
-- **Commit:** `TBD`
+- **Commit:** `779fe7a`
 - **What:** the receipt-bound loop reaches the solver engines
   themselves. `solver_evolution.py`
   (`SolverEvolutionEngine`, `run_solver_evolution()`) runs a
@@ -749,7 +749,7 @@ concurrently and decomposes multi-goal requests.
 | 26    | Self-evolving skill loop (hunt→digest→author→verify) | skills / meta   | bc7bf50 |
 | 27    | Skill adoption & closed-loop re-verification | skills / meta   | 444a1c7 |
 | 28    | Pending update application (gated, revert receipts) | skills / meta   | 700f0e1 |
-| 29    | Solver-level self-improvement (validated policy search) | solvers / meta | TBD |
+| 29    | Solver-level self-improvement (validated policy search) | solvers / meta | 779fe7a |
 
 ## Solve files (all committed to GitHub)
 
