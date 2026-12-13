@@ -722,7 +722,7 @@ concurrently and decomposes multi-goal requests.
   `solver_evolution_results.jsonl` + `solver_policy.json` persisted.
 
 ### Layer 30 — SELF-IMPROVEMENT ORCHESTRATOR
-- **Commit:** `TBD`
+- **Commit:** `1967255`
 - **What:** the capstone. `swarm_self_improve.py`
   (`SelfImprovementOrchestrator`, `run_self_improve()`) runs the
   swarm's **entire self-improvement loop end to end** as one real
@@ -794,7 +794,7 @@ concurrently and decomposes multi-goal requests.
 | 27    | Skill adoption & closed-loop re-verification | skills / meta   | 444a1c7 |
 | 28    | Pending update application (gated, revert receipts) | skills / meta   | 700f0e1 |
 | 29    | Solver-level self-improvement (validated policy search) | solvers / meta | 779fe7a |
-| 30    | Self-improvement orchestrator (full loop, one command) | pipeline / meta | TBD |
+| 30    | Self-improvement orchestrator (full loop, one command) | pipeline / meta | 1967255 |
 
 ## Solve files (all committed to GitHub)
 
