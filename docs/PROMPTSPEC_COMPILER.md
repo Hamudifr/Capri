@@ -58,7 +58,7 @@ The unit tests added with this feature are not considered passed until executed 
 Run:
 
 ```bash
-python -m unittest tests.test_promptspec -v
+python -m unittest discover -s tests -p 'test_promptspec.py' -v
 python -m compileall -q capri_core/promptspec.py tests/test_promptspec.py
 python -m pyflakes capri_core/promptspec.py tests/test_promptspec.py
 ```
