@@ -93,3 +93,15 @@ the JSON receipt with **Download receipt**.
 - UI: eyes default-on, blindfold toggle, mobile-friendly responsive layout
   (stacked panels <980px, touch-friendly buttons <560px).
 - Still BLOCKOUT-level per spec §8; canonical identity stays PENDING OWNER VISUAL REVIEW.
+
+## Fighting-engine refocus (commit 2d0407b)
+- Owner direction: think simple — 3D engine + animation design + simple fighting
+  VFX + better model design. Dead weight stripped, rebuilt around a clean
+  fighting harness.
+- characters.js v3: tapered limbs, sphere cranium, readable face, visible anime
+  eyes, angled hair clumps, jointed hands/feet, iconic clothes.
+- poses.js v3: fighting action set — idle, stance, walk, punch, kick, block,
+  hit, special, victory.
+- app.js: custom orbit (no OrbitControls dep), animation player, simple VFX
+  (impact bursts, technique orb + ground shockwave, hit flashes), mobile UI.
+- gates.js: code-only, 13 pass / 0 fail / 1 manual. Still BLOCKOUT per spec §8.
