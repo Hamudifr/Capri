@@ -5,6 +5,9 @@ from .promptspec import (
     Compilation,
     CompilerProfile,
     Entity,
+    EvidenceSpan,
+    ExtractionCandidate,
+    ExtractionProposal,
     PromptSpec,
     Reference,
     Relation,
@@ -51,7 +54,8 @@ from .action_capsule import (
 from .validation import RecordValidationError, contains_surrogate, validate_record
 
 __all__ = [
-    "BriefParseResult", "Compilation", "CompilerProfile", "Entity", "PromptSpec", "Reference",
+    "BriefParseResult", "Compilation", "CompilerProfile", "Entity", "EvidenceSpan",
+    "ExtractionCandidate", "ExtractionProposal", "PromptSpec", "Reference",
     "Relation", "Requirement", "UnresolvedLine", "ValidationIssue", "VisualCheck", "VisualEvaluation",
     "compile_prompt", "evaluate_visual_checks", "parse_brief",
     "prompt_spec_from_dict", "validate_prompt_spec",
