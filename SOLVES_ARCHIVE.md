@@ -649,7 +649,7 @@ concurrently and decomposes multi-goal requests.
   complete); `skill_adoption_results.jsonl` ledger persisted.
 
 ### Layer 28 — PENDING UPDATE APPLICATION
-- **Commit:** `TBD`
+- **Commit:** `700f0e1`
 - **What:** Layer 27 held update proposals without overwriting;
   Layer 28 applies them **through verification gates**.
   `skill_update_apply.py` (`SkillUpdateApplier`,
@@ -710,7 +710,7 @@ concurrently and decomposes multi-goal requests.
 | 25    | Self-bug-hunt (receipt-bound verification) | verification / meta | ed45699 |
 | 26    | Self-evolving skill loop (hunt→digest→author→verify) | skills / meta   | bc7bf50 |
 | 27    | Skill adoption & closed-loop re-verification | skills / meta   | 444a1c7 |
-| 28    | Pending update application (gated, revert receipts) | skills / meta   | TBD |
+| 28    | Pending update application (gated, revert receipts) | skills / meta   | 700f0e1 |
 
 ## Solve files (all committed to GitHub)
 
