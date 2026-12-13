@@ -112,6 +112,7 @@
       <a href="#transfer">Transfer</a>
       <a href="#risk">Risk</a>
       <a href="#harden">Harden</a>
+      <a href="#converge">Converge</a>
       <a href="#adapt">Adapt</a>
       <a href="#worlds">Worlds</a>
     </div>
@@ -651,6 +652,64 @@ report[<span class="s">"delta"</span>][<span class="s">"flags_cleared"</span>]<b
         exceeds its time budget, the baseline run stays and the risk persists —
         the delta report says so. The original memory is never mutated; hardening
         produces a separate hardened snapshot, read-only over everything else.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="converge" style="background:rgba(10,14,23,.5)">
+  <div class="wrap">
+    <div class="eyebrow">Recurrent self-hardening</div>
+    <h2>One hardening round isn't a process — it iterates until the risk converges.</h2>
+    <p class="section-lede">When a flag persists after hardening, the weakest link
+    simply shifts to the next weak class. So the swarm runs a <b>recurrent
+    self-hardening loop</b>: audit the current working memory, harden the
+    <b>current</b> weakest class with real solves, record the round, repeat —
+    until the audit reports no flags (<b>converged</b>), a round makes no
+    progress (<b>stalled</b>), or the round budget runs out
+    (<b>budget-exhausted</b>). The full trajectory is persisted with real
+    numbers. <b>A risk that doesn't converge is reported as not converged.</b></p>
+    <div class="grid" style="margin-top:42px">
+      <div class="card"><div class="ico">🔁</div><h3>Sense → act, per round</h3>
+        <p>Each round audits the working memory, then hardens the weakest
+        class it actually measured — real solves plus an evidence-backed
+        lexicon signal. Round 1 also re-verifies every unverified run.</p>
+        <div class="tag">targets the current weakest</div></div>
+      <div class="card"><div class="ico">🎯</div><h3>Convergence criteria</h3>
+        <p>The loop stops <b>converged</b> when no flags remain, <b>stalled</b>
+        when a round makes no progress, or <b>budget-exhausted</b> when rounds
+        run out. Every verdict comes from real measurements.</p>
+        <div class="tag">honest stopping rules</div></div>
+      <div class="card"><div class="ico">📈</div><h3>Full trajectory</h3>
+        <p>Each round's level, flags, optimal rate and weakest-link capture are
+        recorded and persisted — the swarm shows exactly how the risk moved
+        across rounds, or that it didn't.</p>
+        <div class="tag">persisted per round</div></div>
+    </div>
+    <div class="feature-row" style="margin-top:44px">
+      <div>
+        <div class="eyebrow">The loop</div>
+        <h2 style="font-size:2rem">Audit → harden the weakest → re-audit.</h2>
+        <p class="section-lede" style="margin-top:12px">Hardening one class
+        raises its share of memory, and the next weakest takes its place as
+        the target. Iterating this raises the whole swarm's resilience floor —
+        until the audit finds no weak link left, or honestly reports that the
+        budget ran out before it did.</p>
+        <div class="code" style="margin-top:18px">
+<span class="c"># iterate hardening until the risk converges</span><br/>
+report = run_convergence()<br/>
+report[<span class="s">"verdict"</span>]<br/>
+<span class="c"># -> 'converged' | 'stalled' | 'budget-exhausted'</span>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow">The discipline</div>
+        <h2 style="font-size:2rem">Convergence is measured, never assumed.</h2>
+        <p class="section-lede" style="margin-top:12px">The loop stops on real
+        evidence: flags cleared on the working memory, a stall detected, or a
+        budget exhausted. The original memory stays untouched — the loop
+        accumulates a working snapshot and reports the trajectory as it
+        actually happened.</p>
       </div>
     </div>
   </div>

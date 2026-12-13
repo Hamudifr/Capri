@@ -2247,5 +2247,227 @@ class HardeningTest(unittest.TestCase):
         assert os.path.exists(self._f("h.jsonl"))
 
 
+class ConvergenceTest(unittest.TestCase):
+    """Layer 22: recurrent risk-driven hardening with a convergence
+    criterion. The loop hardens the CURRENT weakest class each round
+    and stops when flags clear, progress stalls, or the budget ends."""
+
+    def setUp(self):
+        self._tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self._tmp, ignore_errors=True)
+
+    def _f(self, name):
+        return os.path.join(self._tmp, name)
+
+    def _write(self, name, rows):
+        with open(self._f(name), "w") as fh:
+            for r in rows:
+                fh.write(json.dumps(r) + "\n")
+
+    _ENGINES = ("meta_invention", "solve_coloring", "solve_sat",
+                "solve_tsp", "solve_setcover", "solve_knapsack")
+    _CLASSES = ("clique", "coloring", "sat", "tsp", "setcover",
+                "knapsack")
+
+    def _policy(self):
+        return [{"problem_class": c, "engine_mod": e}
+                for c, e in zip(self._CLASSES, self._ENGINES)]
+
+    def _engine(self, **kw):
+        from convergence import ConvergenceEngine
+        return ConvergenceEngine(
+            ledger_path=self._f("l.jsonl"),
+            policy_path=self._f("p.jsonl"),
+            lexicon_path=self._f("x.jsonl"),
+            results_path=self._f("c.jsonl"),
+            working_ledger_path=self._f("wl.jsonl"),
+            working_lexicon_path=self._f("wx.jsonl"),
+            **kw)
+
+    def _ok_resolve(self, cls, seed_shift=0):
+        return {"problem": cls, "optimal": True, "nodes": 1}
+
+    def _convergence_fixture(self):
+        """Two weak classes (sat, tsp: few runs, no signals); the rest
+        strong. Strengthening both clears the fragile flag."""
+        runs = []
+        for c, n in (("clique", 5), ("coloring", 5), ("knapsack", 5),
+                     ("setcover", 5), ("sat", 2), ("tsp", 2)):
+            runs += [{"problem_class": c, "solve": {"optimal": True}}
+                     for _ in range(n)]
+        lex = [{"kind": "learned", "cls": c, "evidence": 3}
+               for c in ("clique", "coloring", "knapsack", "setcover")]
+        return runs, lex
+
+    # ---- convergence -------------------------------------------
+    def test_converges_when_flags_clear(self):
+        runs, lex = self._convergence_fixture()
+        self._write("p.jsonl", self._policy())
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine()
+        eng._h._resolve = self._ok_resolve
+        report = eng.run()
+        assert report["verdict"] == "converged"
+        assert report["final_overall"]["level"] == "LOW"
+        assert report["baseline_overall"]["level"] == "MEDIUM"
+        assert "fragile class dependency" in report["delta"]["flags_cleared"]
+        assert report["rounds_run"] >= 2
+
+    def test_trajectory_records_each_round(self):
+        runs, lex = self._convergence_fixture()
+        self._write("p.jsonl", self._policy())
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine()
+        eng._h._resolve = self._ok_resolve
+        report = eng.run()
+        assert len(report["trajectory"]) == report["rounds_run"]
+        for e in report["trajectory"]:
+            for key in ("round", "level", "flags", "optimal_rate",
+                        "optimal_count", "weakest_class",
+                        "weakest_link_capture"):
+                assert key in e
+
+    def test_targets_current_weakest_each_round(self):
+        runs, lex = self._convergence_fixture()
+        self._write("p.jsonl", self._policy())
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine()
+        eng._h._resolve = self._ok_resolve
+        eng.run()
+        wl = [json.loads(l) for l in
+              open(self._f("wl.jsonl")) if l.strip()]
+        strengthened = [r["problem_class"] for r in wl
+                        if r.get("action") == "convergence-strengthen"]
+        assert len(strengthened) == 6  # 3 rounds x 3 solves... 2 rounds
+        # the two targeted classes differ (each round hits the current
+        # weakest, which changes once the first is strengthened)
+        assert strengthened[0] != strengthened[3]
+
+    # ---- honest stopping rules ---------------------------------
+    def test_budget_exhausted(self):
+        runs = []
+        for c, n in (("clique", 10), ("coloring", 10), ("sat", 2),
+                     ("tsp", 2), ("knapsack", 2), ("setcover", 2)):
+            runs += [{"problem_class": c, "solve": {"optimal": True}}
+                     for _ in range(n)]
+        lex = [{"kind": "learned", "cls": c, "evidence": 3}
+               for c in ("clique", "coloring")]
+        lex += [{"kind": "learned", "cls": c, "evidence": 3}
+                for c in ("clique", "coloring")]
+        self._write("p.jsonl", self._policy())
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine(max_rounds=2)
+        eng._h._resolve = self._ok_resolve
+        report = eng.run()
+        assert report["verdict"] == "budget-exhausted"
+        assert report["rounds_run"] == 2
+        assert "fragile class dependency" in \
+            report["delta"]["flags_persisted"]
+
+    def test_stall_detection(self):
+        # one weak class; re-solves always fail -> no progress -> stall
+        runs = []
+        for c, n in (("clique", 20), ("coloring", 20), ("knapsack", 20),
+                     ("setcover", 20), ("sat", 4), ("tsp", 20)):
+            runs += [{"problem_class": c, "solve": {"optimal": True}}
+                     for _ in range(n)]
+        lex = []
+        for c in ("clique", "coloring", "knapsack", "setcover", "tsp"):
+            lex += [{"kind": "learned", "cls": c, "evidence": 3}] * 3
+        self._write("p.jsonl", self._policy())
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+
+        def _boom(cls, seed_shift=0):
+            raise RuntimeError("engine down")
+
+        eng = self._engine(max_rounds=3)
+        eng._h._resolve = _boom
+        report = eng.run()
+        assert report["verdict"] == "stalled"
+        assert report["rounds_run"] < 3
+        assert "fragile class dependency" in \
+            report["delta"]["flags_persisted"]
+
+    # ---- round-1 verification + safety ------------------------
+    def test_round1_includes_verification_hardening(self):
+        runs, lex = self._convergence_fixture()
+        runs[0]["solve"]["optimal"] = False
+        runs[1]["solve"]["optimal"] = False
+        runs[2]["solve"]["optimal"] = False
+        self._write("p.jsonl", self._policy())
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine()
+        eng._h._resolve = self._ok_resolve
+        report = eng.run()
+        # the trajectory records each round's STARTING state (sense ->
+        # act): round 1 sees the 3 unverified runs, then hardens them
+        r1 = report["trajectory"][0]
+        assert r1["optimal_rate"] == 0.875
+        assert report["delta"]["verification_optimal_rate"].endswith("-> 1.0")
+
+    def test_original_memory_read_only(self):
+        runs, lex = self._convergence_fixture()
+        self._write("p.jsonl", self._policy())
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        before_l = open(self._f("l.jsonl")).read()
+        before_x = open(self._f("x.jsonl")).read()
+        eng = self._engine()
+        eng._h._resolve = self._ok_resolve
+        eng.run()
+        assert open(self._f("l.jsonl")).read() == before_l
+        assert open(self._f("x.jsonl")).read() == before_x
+
+    def test_converges_on_final_round_action(self):
+        # budget ends right after the last hardening action clears the
+        # final flag — the verdict must reflect the measured final
+        # state, not the loop's internal round boundary
+        runs, lex = self._convergence_fixture()
+        self._write("p.jsonl", self._policy())
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        eng = self._engine(max_rounds=2)
+        eng._h._resolve = self._ok_resolve
+        report = eng.run()
+        assert report["verdict"] == "converged"
+        assert report["final_overall"]["level"] == "LOW"
+        assert report["rounds_run"] == 2
+        assert not report["final_overall"]["risks"]
+
+    def test_working_snapshot_and_results_persisted(self):
+        from convergence import run_convergence
+        import hardening
+        runs, lex = self._convergence_fixture()
+        self._write("p.jsonl", self._policy())
+        self._write("l.jsonl", runs)
+        self._write("x.jsonl", lex)
+        orig = hardening.HardeningEngine._resolve
+        hardening.HardeningEngine._resolve = self._ok_resolve
+        try:
+            report = run_convergence(
+                ledger_path=self._f("l.jsonl"),
+                policy_path=self._f("p.jsonl"),
+                lexicon_path=self._f("x.jsonl"),
+                results_path=self._f("c.jsonl"),
+                working_ledger_path=self._f("wl.jsonl"),
+                working_lexicon_path=self._f("wx.jsonl"),
+                max_rounds=3)
+        finally:
+            hardening.HardeningEngine._resolve = orig
+        assert os.path.exists(self._f("wl.jsonl"))
+        assert os.path.exists(self._f("wx.jsonl"))
+        assert os.path.exists(self._f("c.jsonl"))
+        assert "trajectory" in report and "verdict" in report
+        assert report["verdict"] == "converged"
+
+
 if __name__ == "__main__":
     unittest.main()

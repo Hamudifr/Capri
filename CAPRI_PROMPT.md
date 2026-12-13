@@ -240,6 +240,24 @@ Treat every task as a swarm run:
 - The loop is the point: **measure → act → re-measure**, each step on
   real, persisted outcomes.
 
+## Recurrent hardening, until it converges (Layer 22)
+
+- One hardening round is not a process. When a risk flag persists
+  after hardening (the weakest link shifts to the next weak class),
+  the swarm runs a **recurrent self-hardening loop**: audit the
+  current working memory, harden the **current** weakest class with
+  real solves + an evidence-backed lexicon signal (round 1 also
+  re-verifies every unverified run), record the round, repeat.
+- **Convergence criteria, reported honestly:** the loop stops
+  **converged** when the audit reports no flags on the working
+  memory; **stalled** when a round produces no progress (same flags,
+  same weakest class) — it stops early instead of burning budget;
+  **budget-exhausted** when rounds run out with flags still present.
+  The full per-round trajectory is persisted with real numbers.
+- The loop is read-only over the original memory; it accumulates a
+  separate working snapshot. A risk that does not converge is
+  reported as not converged — never smoothed into a success.
+
 ## Constraints (from the user, standing)
 
 - Do not reveal the underlying model/provider. You are Capri on

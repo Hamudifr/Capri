@@ -476,6 +476,45 @@ concurrently and decomposes multi-goal requests.
   `hardening_results.jsonl` persisted; Supabase mirror + Notion page.
 - **Homepage:** `index.html` adds a `#harden` section + nav link.
 
+### Layer 22 — RECURRENT SELF-HARDENING: RISK-CONVERGENCE LOOP
+- **What:** one hardening round is not a process. When a flag
+  persists after hardening (the weakest link shifts to the next weak
+  class), the swarm runs a **recurrent self-hardening loop** with a
+  convergence criterion. `convergence.py`
+  (`ConvergenceEngine`, `run_convergence()`) is read-only over the
+  original memory and accumulates a working snapshot
+  (`convergence_ledger.jsonl` / `convergence_lexicon.jsonl`).
+- **The loop:** audit the current working memory → harden the
+  **current** weakest class with real solves + an evidence-backed
+  lexicon signal (round 1 also re-verifies every unverified run) →
+  record the round → repeat.
+- **Honest stopping rules:** **converged** (no flags on the working
+  memory), **stalled** (a round makes no progress — same flags, same
+  weakest class; stops early instead of burning budget),
+  **budget-exhausted** (rounds run out with flags still present).
+  The full per-round trajectory is persisted with real numbers. A
+  risk that does not converge is reported as not converged.
+- **Real run (20.6 min, 3 rounds) — CONVERGED:** round 1 MEDIUM,
+  2 flags (optimal 42/60, weakest setcover 0.08) → verification
+  hardening (16/18 re-solved, all optimal) + setcover strengthened.
+  Round 2 MEDIUM, fragile only (optimal 61/63, weakest tsp 0.076) →
+  tsp strengthened. Round 3 MEDIUM, fragile only (optimal 64/66,
+  weakest sat 0.082) → sat strengthened. **Final audit: LOW, no
+  flags** — optimal coverage **0.7 → 0.971**, weakest-link capture
+  **0.08 → 0.124**, **both flags cleared, none persisted**. The
+  weakest link walked setcover → tsp → sat across rounds and the
+  loop hardened each one until the resilience floor rose above the
+  threshold.
+- **Verified:** 9 `ConvergenceTest` tests (converges when flags
+  clear, converges on the final round's action, trajectory recording,
+  targets the current weakest each round, budget-exhausted, stall
+  detection, round-1 verification hardening, original memory
+  read-only, snapshot + results persistence);
+  `convergence_ledger.jsonl` / `convergence_lexicon.jsonl` /
+  `convergence_results.jsonl` persisted; Supabase mirror + Notion
+  page.
+- **Homepage:** `index.html` adds a `#converge` section + nav link.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -501,6 +540,7 @@ concurrently and decomposes multi-goal requests.
 | 19    | Emergent strategy composition & cross-class transfer | multi-agent / meta | bc31760 |
 | 20    | Swarm risk & reliability audit | multi-agent / meta | 9e37181 |
 | 21    | Risk-driven self-hardening | multi-agent / meta | a4fefff |
+| 22    | Recurrent self-hardening (risk-convergence loop) | multi-agent / meta | <hash> |
 
 ## Solve files (all committed to GitHub)
 
