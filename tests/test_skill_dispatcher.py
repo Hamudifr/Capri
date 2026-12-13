@@ -2832,5 +2832,74 @@ class SkillUpdateApplyTest(unittest.TestCase):
                       report["refused"][0]["reason"])
 
 
+class SolverEvolutionTest(unittest.TestCase):
+    """The solver-policy evolution (Layer 29) measures real gaps,
+    validates against brute force, and applies only winners."""
+
+    def test_targets_from_real_digest(self):
+        from solver_evolution import SolverEvolutionEngine
+        eng = SolverEvolutionEngine()
+        targets = eng._targets()
+        # the real digest measured sat 4/9 and setcover 5/8 — both
+        # below the 0.7 threshold
+        for cls in ("sat", "setcover"):
+            self.assertIn(cls, targets)
+            self.assertLess(targets[cls]["rate"], 0.7)
+
+    def test_applies_only_when_candidate_wins(self):
+        from solver_evolution import SolverEvolutionEngine, \
+            DEFAULT_PARAMS
+        eng = SolverEvolutionEngine(memory_dir=".")
+        # control the measurement: baseline rate 0.5, candidate 1.0
+        def fake_measure(cls, params):
+            seed = params.get("seed")
+            if seed == DEFAULT_PARAMS[cls].get("seed"):
+                rate = 0.5
+            else:
+                rate = 1.0
+            return {"params": params, "runs": [], "valid_runs": 2,
+                    "optimal": int(rate * 2), "rate": rate,
+                    "avg_elapsed": 1.0,
+                    "seed_candidate": seed}
+        eng._measure_policy = fake_measure
+        eng._apply = lambda cls, policy, evidence: {
+            "class": cls, "action": "applied",
+            "before": None, "after": policy}
+        report = eng.run(runs=1)
+        for a in report["adoptions"]:
+            self.assertEqual(a["action"], "applied")
+        self.assertTrue(report["applied"])
+
+    def test_baseline_retained_when_nothing_wins(self):
+        from solver_evolution import SolverEvolutionEngine, \
+            DEFAULT_PARAMS
+        eng = SolverEvolutionEngine(memory_dir=".")
+        # baseline rate 1.0, candidates 0.5 -> baseline retained
+        def fake_measure(cls, params):
+            seed = params.get("seed")
+            rate = 1.0 if seed == DEFAULT_PARAMS[cls].get("seed") \
+                else 0.5
+            return {"params": params, "runs": [], "valid_runs": 2,
+                    "optimal": int(rate * 2), "rate": rate,
+                    "avg_elapsed": 1.0,
+                    "seed_candidate": seed}
+        eng._measure_policy = fake_measure
+        report = eng.run(runs=1)
+        for a in report["adoptions"]:
+            self.assertEqual(a["action"], "baseline_retained")
+            self.assertIn("baseline", a["reason"])
+        self.assertTrue(report["baseline_retained"])
+
+    def test_candidates_are_real_param_space(self):
+        from solver_evolution import SolverEvolutionEngine, \
+            DEFAULT_PARAMS
+        eng = SolverEvolutionEngine()
+        cands = eng._candidates("sat")
+        self.assertTrue(cands)
+        for c in cands:
+            self.assertEqual(c["n"], DEFAULT_PARAMS["sat"]["n"])
+            self.assertIn("seed", c)
+
+
 if __name__ == "__main__":
     unittest.main()

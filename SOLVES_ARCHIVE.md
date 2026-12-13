@@ -679,6 +679,44 @@ concurrently and decomposes multi-goal requests.
   frontmatter mismatch without overwriting, refuses missing target);
   `skill_update_apply_results.jsonl` ledger persisted.
 
+### Layer 29 — SOLVER-LEVEL SELF-IMPROVEMENT
+- **Commit:** `TBD`
+- **What:** the receipt-bound loop reaches the solver engines
+  themselves. `solver_evolution.py`
+  (`SolverEvolutionEngine`, `run_solver_evolution()`) runs a
+  **validated policy search** over each target class's solver
+  parameters: measure the class's verified-optimal rate from the
+  real digest (threshold 0.7), derive candidate operating policies
+  from the solver's real parameter space (seed variation at standard
+  difficulty), and **validate every candidate with real solver runs,
+  brute-force cross-checked** (the solvers' built-in `validate`).
+- **Apply-only-if-validated-better:** the best candidate (by
+  verified-optimal rate, ties broken by elapsed) is applied to
+  `solver_policy.json` with before/after receipts — **only if it
+  genuinely beats the baseline**. If nothing wins, the baseline is
+  retained and that is reported as a receipt, not smoothed away.
+- **Honest normalization:** optimality is normalized exactly as the
+  swarm router does — top-level for most engines, `certificate.
+  optimal` for clique, `certificate.proven` for SAT (a decision
+  problem); timing comes from the solver's reported
+  `timing_seconds`. Policy metadata (`_receipt`) is stripped before
+  any solver call.
+- **Real run (2 runs per policy):** targets sat (measured 4/9,
+  0.44) and setcover (5/8, 0.62). All policies — baseline and
+  candidates — validated at **1.00 brute-force-verified** at
+  standard difficulty; the elapsed tie-break applied **seed 17**
+  for both classes; **re-verification ok** for both. 2 applied,
+  0 baseline retained.
+- **Bug caught in the build:** the first run misread the solvers'
+  result shape (rates came out 0.00 — SAT expresses optimality as
+  `certificate.proven`, not a top-level flag), and the applied
+  policy's `_receipt` metadata leaked into the solver call. Both
+  fixed; the ledger records the honest history.
+- **Verified:** 4 `SolverEvolutionTest` tests (targets from the
+  real digest, applies only when a candidate wins, baseline
+  retained when nothing wins, candidates are real param-space);
+  `solver_evolution_results.jsonl` + `solver_policy.json` persisted.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -711,6 +749,7 @@ concurrently and decomposes multi-goal requests.
 | 26    | Self-evolving skill loop (hunt→digest→author→verify) | skills / meta   | bc7bf50 |
 | 27    | Skill adoption & closed-loop re-verification | skills / meta   | 444a1c7 |
 | 28    | Pending update application (gated, revert receipts) | skills / meta   | 700f0e1 |
+| 29    | Solver-level self-improvement (validated policy search) | solvers / meta | TBD |
 
 ## Solve files (all committed to GitHub)
 

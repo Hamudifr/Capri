@@ -780,6 +780,10 @@ report[<span class="s">"closed_loop"</span>]<br/>
 report = run_skill_update_apply()<br/>
 report[<span class="s">"verdict"</span>]<br/>
 <span class="c"># -> applies only through gates, with revert receipts</span>
+<span class="c"># solver-level policy evolution</span><br/>
+report = run_solver_evolution()<br/>
+report[<span class="s">"verdict"</span>]<br/>
+<span class="c"># -> candidates validated against brute force; baseline retained if nothing wins</span>
         </div>
       </div>
     </div>

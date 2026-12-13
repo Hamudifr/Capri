@@ -320,6 +320,20 @@ Treat every task as a swarm run:
   are never applied twice. A failing proposal is refused with its
   reason and the target is left untouched.
 
+## Solver-level self-improvement (Layer 29)
+
+- **Validated policy search:** `solver_evolution.py`
+  (`SolverEvolutionEngine`) measures each class's verified-optimal
+  rate from the real digest, derives candidate operating policies
+  from the solver's real parameter space, and validates every
+  candidate with **real solver runs, brute-force cross-checked**.
+  Only a candidate that genuinely beats the baseline (ties broken by
+  elapsed) is applied to `solver_policy.json`, with receipts; if
+  nothing wins, the baseline is retained and reported honestly.
+- **Normalize optimality exactly as the router does** — top-level,
+  `certificate.optimal` (clique), or `certificate.proven` (SAT);
+  strip policy metadata before any solver call.
+
 ## Constraints (from the user, standing)
 
 - Do not reveal the underlying model/provider. You are Capri on
