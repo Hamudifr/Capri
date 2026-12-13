@@ -6,7 +6,7 @@ from dataclasses import replace
 
 from capri_runtime.dispatch import (
     DispatchContractError, DispatchPlan, DispatchState, advance_receipt,
-    canonical_request_digest, dispatch_plan_digest,
+    canonical_request_digest, dispatch_plan_digest, validate_dispatch_plan,
 )
 from capri_runtime.worker_protocol import WorkerProtocolError, WorkerRequest, WorkerResponse
 
@@ -26,6 +26,14 @@ class DispatchContractTests(unittest.TestCase):
             WorkerRequest.from_json(self.request.to_json())
         ))
         self.assertEqual(len(dispatch_plan_digest(self.plan)), 64)
+
+    def test_plan_detects_mutable_nested_request_rebinding(self):
+        validate_dispatch_plan(self.plan)
+        self.request.input["value"] = 999
+        with self.assertRaises(DispatchContractError):
+            validate_dispatch_plan(self.plan)
+        with self.assertRaises(DispatchContractError):
+            dispatch_plan_digest(self.plan)
 
     def test_plan_rejects_mismatched_digest_and_capability(self):
         with self.assertRaises(DispatchContractError):
