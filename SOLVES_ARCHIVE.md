@@ -515,6 +515,73 @@ concurrently and decomposes multi-goal requests.
   page.
 - **Homepage:** `index.html` adds a `#converge` section + nav link.
 
+### Layer 23 — AGENT SKILLS STANDARD: THE SKILL REGISTRY
+- **What:** the Agent Skills standard (SKILL.md with `name` +
+  `description` frontmatter + body — the shared format of
+  anthropics/skills, obsidian-skills, cursor/plugins, stitch-skills,
+  blender-skills, superpowers, last30days, Claude-BugHunter) is
+  adopted as Capri's portable skill format. `skill_registry.py`
+  (`Skill`, `parse_frontmatter`, `SkillRegistry`, CLI
+  `list/show/match/validate`) loads, validates and matches skills
+  from a directory tree — a self-contained YAML-frontmatter parser
+  (no pyyaml in this environment).
+- **The ecosystem, loaded:** `skills/` already contains the whole
+  learned catalog (~90 vendored skill trees: CLI-Anything,
+  agentskills-standard, anthropics/skills, blender-skills,
+  superpowers, last30days, claude_bughunter, plugins, obsidian,
+  stitch, and more — 377 SKILL.md files). The registry loads them
+  all; `validate` reports dirs without SKILL.md as receipts rather
+  than silently ignoring them.
+- **Capri skills (8, authored in the standard):** `capri-solve`
+  (route to the six solvers), `capri-audit`, `capri-harden`,
+  `capri-converge`, `capri-digest`, `capri-bughunt`,
+  `capri-skill-author` (how a new skill is born), `capri-verify`
+  (the standing verification discipline).
+- **Verified:** `SkillRegistryTest` (frontmatter parsing incl.
+  nested `metadata` blocks, all 8 Capri skills load, matching ranks
+  the right skill for audit/bug/digest/solve intents, validate
+  receipts).
+
+### Layer 24 — MEMORY DIGEST (the last30days pattern, adapted)
+- **What:** `digest.py` (`MemoryDigest`, `run_digest()`) rolls up
+  Capri's **real** memory over the last N days — no recall, no
+  invention: per-day activity, per-class solve activity
+  (runs/optimal), the full risk trajectory (audits → hardening →
+  convergence verdicts over time), learnings (lexicon signals
+  adopted, per class), and the memory-file artifacts with record
+  counts. Days with no activity are shown as quiet, not filled in.
+- **Real run (last 30 days):** 168 events over 3 active days
+  (31-day window, 28 quiet); classes clique 13r/10opt, coloring
+  11r/9opt, knapsack 11r/8opt, sat 9r/4opt, setcover 8r/5opt,
+  tsp 8r/6opt; risk trajectory audit MEDIUM/2 flags → harden
+  MEDIUM (cleared `sub-90% optimal coverage`) → converge
+  **converged, final LOW**; 11 lexicon signals adopted
+  (coloring 7, clique 3, knapsack 1); 7 memory files.
+- **Verified:** `MemoryDigestTest` (sections present, real ledger
+  events, trajectory receipts carry day + kind);
+  `digest_results.jsonl` persisted.
+
+### Layer 25 — SELF-BUG-HUNT (receipt-bound verification)
+- **What:** `bughunt.py` (`BugHunt`, `run_bughunt()`) hunts for
+  **real** bugs in Capri's own code and contracts — every finding is
+  a receipt (check, file, line, evidence, severity, fix): engine
+  contracts (every `ENGINE_MAP` solver imports and accepts its
+  class's default params), memory integrity (ledger/policy/lexicon
+  parse, required keys, future-dated records), skill validity
+  (frontmatter + name/directory agreement), code hygiene (AST scan
+  for silent exception swallowing and mutable default arguments),
+  importability of all core modules.
+- **Real run:** 16 findings, **0 high** — 1 skill-name/directory
+  mismatch (`diagram_design` vs `diagram-design`) and 15 low-severity
+  silent `except: pass` sites across the core modules (each with a
+  suggested fix); engine contracts all clean, all 15 core modules
+  import, memory integrity clean. A clean hunt is evidence about
+  this run, not proof of perfection.
+- **Verified:** `BugHuntTest` (engine contracts pass, findings are
+  receipts, the AST scan provably catches a planted mutable default
+  argument); `bughunt_results.jsonl` persisted.
+- **Homepage:** `index.html` adds a `#skills` section + nav link.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |

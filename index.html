@@ -113,6 +113,7 @@
       <a href="#risk">Risk</a>
       <a href="#harden">Harden</a>
       <a href="#converge">Converge</a>
+      <a href="#skills">Skills</a>
       <a href="#adapt">Adapt</a>
       <a href="#worlds">Worlds</a>
     </div>
@@ -710,6 +711,49 @@ report[<span class="s">"verdict"</span>]<br/>
         budget exhausted. The original memory stays untouched — the loop
         accumulates a working snapshot and reports the trajectory as it
         actually happened.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills" style="background:rgba(10,14,23,.5)">
+  <div class="wrap">
+    <div class="eyebrow">Agent Skills standard</div>
+    <h2>Every capability is a portable skill — and the swarm checks itself.</h2>
+    <p class="section-lede">CAPRI adopts the <b>Agent Skills</b> standard: a
+    <b>SKILL.md</b> with <code>name</code> + <code>description</code>
+    frontmatter and a body of real instructions. <b>skill_registry.py</b>
+    loads the entire ecosystem — the 8 authored <code>capri-*</code> skills
+    plus the hundreds of vendored skills already learned from the 15
+    repositories — validates them, and matches intent to the right skill.
+    <b>digest.py</b> rolls up the swarm's real memory over any window, and
+    <b>bughunt.py</b> hunts for bugs in the swarm's own contracts, with every
+    finding a receipt: check, file, line, evidence, severity, fix.</p>
+    <div class="grid" style="margin-top:42px">
+      <div class="card"><div class="ico">📚</div><h3>Portable skill format</h3>
+        <p>Skills are plain SKILL.md files — readable, portable, matchable.
+        The registry's frontmatter parser handles the standard's nested
+        <code>metadata</code> blocks with no external dependencies.</p>
+        <div class="tag">8 capri-* skills + ecosystem</div></div>
+      <div class="card"><div class="ico">🧠</div><h3>Memory digest</h3>
+        <p>The last-30-days pattern adapted to the swarm's own memory: real
+        activity, real class solves, the full risk trajectory — quiet days
+        shown as quiet, never invented.</p>
+        <div class="tag">rollup over real records</div></div>
+      <div class="card"><div class="ico">🔍</div><h3>Self-bug-hunt</h3>
+        <p>Engine contracts, memory integrity, skill validity and code
+        hygiene are checked for real — the swarm verifies its own code
+        before anything is trusted.</p>
+        <div class="tag">findings are receipts</div></div>
+    </div>
+    <div class="feature-row" style="margin-top:44px">
+      <div>
+        <div class="eyebrow">The discipline</div>
+        <h2 style="font-size:2rem">A capability is only as trustworthy as its receipts.</h2>
+        <p class="section-lede" style="margin-top:12px">Skills declare what they
+        do; the digest reports what actually happened; the bug-hunt shows what
+        was actually checked. Nothing is assumed — every layer ships the
+        evidence that proves it worked.</p>
       </div>
     </div>
   </div>

@@ -2469,5 +2469,115 @@ class ConvergenceTest(unittest.TestCase):
         assert report["verdict"] == "converged"
 
 
+class SkillRegistryTest(unittest.TestCase):
+    """The standard skill registry (Layer 23) loads and validates."""
+
+    def test_parse_frontmatter(self):
+        from skill_registry import parse_frontmatter
+        text = ('---\nname: probe\ndescription: a probe skill\n'
+                'metadata:\n  version: 2.0\n---\nbody text\n')
+        fm, body = parse_frontmatter(text)
+        self.assertEqual(fm["name"], "probe")
+        self.assertEqual(fm["description"], "a probe skill")
+        self.assertEqual(fm["metadata"], {"version": "2.0"})
+        self.assertIn("body text", body)
+
+    def test_load_capri_skills(self):
+        from skill_registry import SkillRegistry
+        reg = SkillRegistry("skills")
+        skills = reg.load_all()
+        names = {s.name for s in skills}
+        for want in ("capri-solve", "capri-audit", "capri-harden",
+                     "capri-converge", "capri-digest",
+                     "capri-bughunt", "capri-skill-author",
+                     "capri-verify"):
+            self.assertIn(want, names)
+
+    def test_match_ranks_capri_skills(self):
+        from skill_registry import SkillRegistry
+        reg = SkillRegistry("skills")
+        self.assertIsNotNone(reg.match("audit the swarm reliability"))
+        self.assertIsNotNone(reg.match("hunt bugs in code"))
+        self.assertIsNotNone(reg.match("digest memory last days"))
+        matches = reg.match("solve problems")
+        self.assertIn("capri-solve", [m.name for m in matches])
+
+    def test_validate_reports_receipts(self):
+        from skill_registry import SkillRegistry
+        reg = SkillRegistry("skills")
+        invalid = reg.validate()
+        for entry in invalid:
+            self.assertIn("skill", entry)
+            self.assertIn("problem", entry)
+
+
+class MemoryDigestTest(unittest.TestCase):
+    """The digest (Layer 24) rolls up real memory, nothing recalled."""
+
+    def test_run_produces_sections(self):
+        from digest import run_digest
+        report = run_digest(memory_dir=".", days=3650)
+        for key in ("activity", "class_activity", "risk_trajectory",
+                    "learnings", "artifacts"):
+            self.assertIn(key, report)
+        self.assertGreaterEqual(
+            report["activity"]["total_events"], 1)
+        self.assertGreater(len(report["artifacts"]), 0)
+
+    def test_records_are_receipts(self):
+        from digest import run_digest
+        report = run_digest(memory_dir=".", days=3650)
+        traj = report["risk_trajectory"]
+        for e in traj:
+            self.assertIn("kind", e)
+            self.assertTrue(e["day"])
+
+
+class BugHuntTest(unittest.TestCase):
+    """The self-bug-hunt (Layer 25) finds real issues, or none."""
+
+    def test_engine_contracts_pass(self):
+        from bughunt import BugHunt
+        report = BugHunt(root=".").run()
+        for f in report["findings"]:
+            if f["check"] == "engine_contract":
+                self.assertNotEqual(f["severity"], "high")
+
+    def test_findings_are_receipts(self):
+        from bughunt import run_bughunt
+        report = run_bughunt(root=".",
+                             results_path="bughunt_results.jsonl")
+        self.assertIn("verdict", report)
+        for f in report["findings"]:
+            for key in ("check", "severity", "file", "line",
+                        "evidence", "fix"):
+                self.assertIn(key, f)
+            self.assertIn(f["severity"],
+                          ("high", "medium", "low"))
+
+    def test_catches_mutable_default(self):
+        from bughunt import BugHunt
+        import bughunt
+        bad = (
+            "from __future__ import annotations\n"
+            "def f(x=[]):\n"
+            "    return x\n"
+        )
+        path = ".bughunt_probe.py"
+        with open(path, "w") as fh:
+            fh.write(bad)
+        orig = list(bughunt.CORE_MODULES)
+        bughunt.CORE_MODULES.append(".bughunt_probe")
+        try:
+            report = BugHunt(root=".").run()
+            hits = [f for f in report["findings"]
+                    if "mutable default" in f["evidence"]]
+            self.assertTrue(any("bughunt_probe" in h["file"]
+                               for h in hits))
+        finally:
+            bughunt.CORE_MODULES = orig
+            os.remove(path)
+
+
 if __name__ == "__main__":
     unittest.main()
