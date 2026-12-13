@@ -156,6 +156,53 @@ After every generation, identify the single largest mismatch and classify it as 
 - OpenAI Codex image-generation prompting reference: https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/imagegen/references/prompting.md
 - OpenAI image-generation skill: https://github.com/openai/skills/blob/main/skills/.system/imagegen/references/prompting.md
 
+### Image-output acceptance protocol
+
+Use this scorecard for each benchmark image. Record each dimension as **pass**, **partial**, **fail**, or **not observable**; attach a short visual reason. Do not average away a critical failure.
+
+| Dimension | Pass condition | Critical gate |
+|---|---|---|
+| Framing | Every required subject part is visible; for full-body, head through both soles, both hands, and visible ground are inside the frame with breathing room | Yes |
+| Identity | The face and defining features match the assigned identity reference, not merely the character's color palette | Yes |
+| Pose | Requested pose, body orientation, limb placement and contact points read clearly | Yes |
+| Anatomy | Joints, hands, feet, proportions, balance and occlusion are coherent at the intended stylization | Yes |
+| Wardrobe | Garment type, coverage, construction, seams and fit match the brief without unexplained substitutions | No |
+| Style | Linework, shape language, shading and palette match the selected visual target | No |
+| Lighting/environment | Light direction, time of day, background and subject integration match the brief | No |
+| Defects | No material crop, duplicated/missing parts, fused forms, text artifacts or severe rendering defects | Yes |
+
+A critical gate marked fail prevents an overall pass. Mark a dimension **not observable** when the necessary reference, crop, resolution or view is unavailable. Identity cannot pass from hair/eye/skin color alone: compare facial structure, hairline, silhouette and other reference-supported features.
+
+For each iteration, retain:
+- baseline image identifier and unchanged source prompt;
+- exact changed variable (framing, identity, pose, wardrobe, material, lighting or local correction);
+- reference-image role assignments;
+- scorecard before and after;
+- regressions in dimensions that previously passed;
+- generation tool/interface and any settings actually exposed and confirmed.
+
+Use the prior image as the edit input for a targeted correction when available. Change one major variable per iteration. If the interface does not expose a mask, seed, model, reference-strength or quality control, do not imply that one was set. A prompt-level request for margins or camera distance is guidance, not a guarantee of exact pixel placement.
+
+### Yoruichi benchmark — next controlled trial
+
+**Baseline observation:** the recorded result showed purple hair, amber eyes, dark skin, a beach-sunset setting and black swimwear, but cropped around the upper thighs and did not show the feet or complete standing pose. Facial identity remained generic. Therefore framing = **fail**, identity = **partial**, and any uninspected dimensions remain **not observable**, not assumed passes.
+
+**Trial A — composition only**
+- Keep the same adult Yoruichi brief, beach-sunset setting, black swimwear, visual style and overall pose intent.
+- Use a vertical full-body composition with the camera pulled back far enough to include the complete figure from top of hair to both soles, both hands, and the ground beneath both feet.
+- Place the entire figure inside the frame with visible top and bottom breathing room; no crop at thighs, knees, ankles, wrists or elbows.
+- Do not add close-up framing, dramatic foreground occlusion or oversized props.
+- If an authoritative Yoruichi reference image is available, assign it identity only for this trial; do not ask it to transfer pose, lighting or wardrobe unless those are also the intended reference roles.
+- Score framing first. Do not spend the next iteration on facial microdetail until the full-body gate passes.
+
+**Trial B — identity only (after Trial A passes framing)**
+- Reuse the accepted composition as the edit input.
+- Assign an official/reference image specifically to identity and face.
+- Correct face shape, eye shape/placement, hairline and signature hair silhouette while preserving the approved full-body framing, pose, outfit, background and lighting.
+- Score identity against the reference; record any composition regression.
+
+This is a test plan, not a claim that either trial has been generated or passed. The official [BLEACH: Thousand-Year Blood War character profile](https://bleach-anime.com/en/character/?chara=65-Official) confirms Yoruichi Shihoin as the character and provides an official starting point for reference collection; the visible character image itself must be inspected before extracting visual traits.
+
 ### Interface honesty
 
 Use only controls exposed by the active image-generation tool. Do not claim to have selected a model, quality level, reference strength, mask, seed or output size if the current interface did not expose or confirm it. Prompting cannot guarantee exact pixel placement, deterministic lens behavior, perfect anatomy or exact character likeness.
