@@ -544,6 +544,7 @@ def parse_brief(text: str) -> BriefParseResult:
     unresolved: list[UnresolvedLine] = []
     singletons: dict[str, str] = {}
     hybrid = False
+    hybrid_line_number = 0
 
     for line_number, raw_line in enumerate(text.splitlines(), start=1):
         line = raw_line.strip()
@@ -578,6 +579,8 @@ def parse_brief(text: str) -> BriefParseResult:
                     if key in singletons:
                         raise ValueError(f"Duplicate singleton directive {key!r}.")
                     singletons[key] = value
+                    if key == "allow_hybrid_style":
+                        hybrid_line_number = line_number
                 elif key == "include":
                     include.extend(item.strip() for item in value.split(",") if item.strip())
                 elif key == "exclude":
@@ -594,7 +597,7 @@ def parse_brief(text: str) -> BriefParseResult:
     raw_hybrid = singletons.get("allow_hybrid_style", "false").lower()
     if raw_hybrid not in {"true", "false"}:
         unresolved.append(UnresolvedLine(
-            0, f"allow_hybrid_style: {singletons['allow_hybrid_style']}",
+            hybrid_line_number, f"allow_hybrid_style: {singletons['allow_hybrid_style']}",
             "Expected true or false.",
         ))
     else:
