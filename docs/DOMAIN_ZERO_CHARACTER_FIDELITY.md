@@ -10,7 +10,7 @@ Use the official anime character pages as the source of truth for design identit
 
 - Official Jujutsu Kaisen character gallery, season 1: https://jujutsukaisen.jp/character/index_1st.php
 - Official Gojo full-body character art linked from that gallery: https://jujutsukaisen.jp/images/chara_detail4.png
-- Official Sukuna character entry is on the same gallery page. The detail image link observed during research was https://jujutsukaisen.jp/images/chara_name5_d.png, but the image endpoint was inaccessible to the research browser; do not claim it was visually inspected.
+- Official Sukuna character entry is on the same gallery page. Its full-body design image is `https://jujutsukaisen.jp/images/chara_detail5.png` (not `chara_name5_d.png`, which is the character-name graphic). Firecrawl retrieved the image successfully (HTTP 200, image/webp) and its visual caption identifies pink hair, a black scarf and a gray robe. The image itself was not manually displayed in the browser, so detailed costume/marking inspection remains pending.
 - Official series staff credits identify MAPPA as the animation studio and list character design, art direction, colour design, CGI production, 3D direction and compositing roles: https://jujutsukaisen.jp/staffcast/index.php
 
 Reference handling:
@@ -22,7 +22,7 @@ Reference handling:
 
 Unless the owner later selects a different arc/form, the first fidelity pass targets:
 - **Satoru Gojo, adult, blindfolded, black high-collar uniform** as represented by the official full-body reference above.
-- **Ryomen Sukuna incarnated in Yuji Itadori's body**, recognizable by the pink hair and canonical black facial/body markings. Do not silently substitute Heian-era four-arm Sukuna or a generic tattooed demon.
+- **Ryomen Sukuna in the first-season official character design**, using the official full-body reference `chara_detail5.png`: pink hair, black scarf and gray robe. Preserve the canonical facial/body markings from additional official episode/reference material. Do not silently substitute Heian-era four-arm Sukuna or a generic tattooed demon.
 
 This is a form-selection decision, not a claim that the current models meet it.
 
