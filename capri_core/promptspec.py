@@ -38,6 +38,8 @@ class Entity:
     attributes: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        if not isinstance(self.id, str) or not isinstance(self.name, str):
+            raise TypeError("Entity id and name must be strings.")
         if not isinstance(self.attributes, Mapping):
             raise TypeError("Entity attributes must be a mapping.")
         attributes: dict[str, str] = {}
@@ -60,6 +62,13 @@ class Relation:
     target: str
     frame: str | None = None
 
+    def __post_init__(self) -> None:
+        for name in ("id", "kind", "source", "target"):
+            if not isinstance(getattr(self, name), str):
+                raise TypeError(f"Relation {name} must be a string.")
+        if self.frame is not None and not isinstance(self.frame, str):
+            raise TypeError("Relation frame must be a string or None.")
+
 
 @dataclass(frozen=True)
 class Requirement:
@@ -72,7 +81,17 @@ class Requirement:
     requires_visible: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "requires_visible", _as_tuple(self.requires_visible, "requires_visible"))
+        for name in ("id", "text", "priority", "category"):
+            if not isinstance(getattr(self, name), str):
+                raise TypeError(f"Requirement {name} must be a string.")
+        if self.owner is not None and not isinstance(self.owner, str):
+            raise TypeError("Requirement owner must be a string or None.")
+        if self.source_span is not None and not isinstance(self.source_span, str):
+            raise TypeError("Requirement source_span must be a string or None.")
+        visible = _as_tuple(self.requires_visible, "requires_visible")
+        if any(not isinstance(item, str) for item in visible):
+            raise TypeError("requires_visible entries must be strings.")
+        object.__setattr__(self, "requires_visible", visible)
 
 
 @dataclass(frozen=True)
@@ -80,6 +99,10 @@ class Reference:
     id: str
     role: str
     description: str = ""
+
+    def __post_init__(self) -> None:
+        if not all(isinstance(value, str) for value in (self.id, self.role, self.description)):
+            raise TypeError("Reference id, role and description must be strings.")
 
 
 @dataclass(frozen=True)
@@ -97,11 +120,26 @@ class PromptSpec:
     lighting: str | None = None
 
     def __post_init__(self) -> None:
-        for name in (
-            "entities", "relations", "requirements", "references",
-            "crop_includes", "crop_excludes", "style_modes",
-        ):
-            object.__setattr__(self, name, _as_tuple(getattr(self, name), name))
+        expected = {
+            "entities": Entity, "relations": Relation,
+            "requirements": Requirement, "references": Reference,
+        }
+        for name, item_type in expected.items():
+            values = _as_tuple(getattr(self, name), name)
+            if any(not isinstance(item, item_type) for item in values):
+                raise TypeError(f"{name} must contain only {item_type.__name__} records.")
+            object.__setattr__(self, name, values)
+        for name in ("crop_includes", "crop_excludes", "style_modes"):
+            values = _as_tuple(getattr(self, name), name)
+            if any(not isinstance(item, str) for item in values):
+                raise TypeError(f"{name} entries must be strings.")
+            object.__setattr__(self, name, values)
+        if not isinstance(self.allow_hybrid_style, bool):
+            raise TypeError("allow_hybrid_style must be a boolean.")
+        for name in ("shot_size", "environment", "lighting"):
+            value = getattr(self, name)
+            if value is not None and not isinstance(value, str):
+                raise TypeError(f"{name} must be a string or None.")
 
 
 @dataclass(frozen=True)
@@ -134,7 +172,14 @@ class CompilerProfile:
     evidence_status: str = "unknown"
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "section_order", _as_tuple(self.section_order, "section_order"))
+        if not isinstance(self.name, str) or not isinstance(self.evidence_status, str):
+            raise TypeError("Compiler profile name and evidence status must be strings.")
+        order = _as_tuple(self.section_order, "section_order")
+        if any(not isinstance(item, str) or item not in _SECTIONS for item in order):
+            raise ValueError(f"section_order entries must be known sections: {sorted(_SECTIONS)}")
+        if len(set(order)) != len(order):
+            raise ValueError("section_order cannot contain duplicate sections.")
+        object.__setattr__(self, "section_order", order)
 
 
 def _duplicates(values: Sequence[str]) -> set[str]:
@@ -425,20 +470,12 @@ def prompt_spec_from_dict(payload: Mapping[str, Any]) -> PromptSpec:
         return PromptSpec(
             entities=tuple(Entity(**item) for item in payload.get("entities", ())),
             relations=tuple(Relation(**item) for item in payload.get("relations", ())),
-            requirements=tuple(
-                Requirement(
-                    **{
-                        **item,
-                        "requires_visible": tuple(item.get("requires_visible", ())),
-                    }
-                )
-                for item in payload.get("requirements", ())
-            ),
+            requirements=tuple(Requirement(**item) for item in payload.get("requirements", ())),
             references=tuple(Reference(**item) for item in payload.get("references", ())),
             shot_size=payload.get("shot_size"),
-            crop_includes=tuple(payload.get("crop_includes", ())),
-            crop_excludes=tuple(payload.get("crop_excludes", ())),
-            style_modes=tuple(payload.get("style_modes", ())),
+            crop_includes=payload.get("crop_includes", ()),
+            crop_excludes=payload.get("crop_excludes", ()),
+            style_modes=payload.get("style_modes", ()),
             allow_hybrid_style=payload.get("allow_hybrid_style", False),
             environment=payload.get("environment"),
             lighting=payload.get("lighting"),
