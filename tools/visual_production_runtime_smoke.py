@@ -232,13 +232,25 @@ def main():
     imported_meshes = [obj for obj in bpy.data.objects if obj.type == "MESH"]
     imported_rigs = [obj for obj in bpy.data.objects if obj.type == "ARMATURE"]
     imported_actions = [action.name for action in bpy.data.actions]
-    if len(imported_meshes) != 1 or len(imported_rigs) != 1 or not imported_actions:
+    geometry_meshes = [obj for obj in imported_meshes if obj.name == "RuntimeSmokeMesh"]
+    helper_meshes = [obj for obj in imported_meshes if obj.name != "RuntimeSmokeMesh"]
+    control_shape_bones = {}
+    for rig in imported_rigs:
+        for pose_bone in rig.pose.bones:
+            if pose_bone.custom_shape:
+                control_shape_bones.setdefault(pose_bone.custom_shape.name, []).append(pose_bone.name)
+    if len(geometry_meshes) != 1 or len(imported_rigs) != 1 or not imported_actions:
         raise RuntimeError(
-            "GLB round-trip did not restore exactly one mesh, one armature and animation: "
-            f"meshes={[obj.name for obj in imported_meshes]}, "
+            "GLB round-trip did not restore the expected geometry mesh, one armature and animation: "
+            f"geometry={[obj.name for obj in geometry_meshes]}, "
+            f"all_meshes={[obj.name for obj in imported_meshes]}, "
             f"rigs={[obj.name for obj in imported_rigs]}, actions={imported_actions}"
         )
-    imported_materials = [mat for obj in imported_meshes for mat in obj.data.materials if mat]
+    # Some Blender import paths create viewport-only armature control-shape helpers.
+    # They are not glTF mesh payloads; hide them from the render and report them separately.
+    for helper in helper_meshes:
+        helper.hide_render = True
+    imported_materials = [mat for obj in geometry_meshes for mat in obj.data.materials if mat]
     if not imported_materials:
         raise RuntimeError("GLB round-trip did not restore the authored material")
     imported_color = tuple(imported_materials[0].diffuse_color)
@@ -269,7 +281,9 @@ def main():
         "blender_build_hash": bpy.app.build_hash.decode("utf-8", errors="replace") if isinstance(bpy.app.build_hash, bytes) else str(bpy.app.build_hash),
         "glb": glb_summary,
         "roundtrip": {
-            "mesh_objects": [obj.name for obj in imported_meshes],
+            "geometry_mesh_objects": [obj.name for obj in geometry_meshes],
+            "importer_helper_mesh_objects": [obj.name for obj in helper_meshes],
+            "control_shape_bones": control_shape_bones,
             "armature_objects": [obj.name for obj in imported_rigs],
             "actions": imported_actions,
             "material_diffuse_color": imported_color,
