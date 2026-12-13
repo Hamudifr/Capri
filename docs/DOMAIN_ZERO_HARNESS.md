@@ -1,0 +1,77 @@
+# DOMAIN ZERO Harness — the spec, in action
+
+**Status:** executable acceptance harness. **Date:** 2026-12-13.
+**Spec:** `docs/DOMAIN_ZERO_CHARACTER_FIDELITY.md` (production gate / reference specification).
+
+This harness implements the DOMAIN ZERO acceptance gates (spec §6) as *measured*
+checks running against a live browser runtime. It is the spec's machinery in
+action — it does **not** approve any replacement character mesh (spec §8).
+The characters inside are procedural **blockouts**: disposable blockout /
+reference geometry only, explicitly not hero assets and not a fidelity claim.
+
+## What it does
+
+- **Studio turntable** — neutral key/fill/rim lighting, grid scale reference,
+  auto-rotate, front / side / back / three-quarter views, orbit + zoom.
+- **Silhouette mode** — override-black-on-white rendering for the identity gate.
+- **Proportion sheet** — orthographic side-by-side with live measured bounds
+  (height, head:body ratio, hip height) per spec §5.2.
+- **Named actions** (spec §5.7) — idle, anticipation, movement, technique
+  wind-up, release, hit reaction, recovery, landing, domain activation,
+  played on a parented blockout rig with a smoothstep keyframe engine.
+- **Restrained VFX** — Blue technique orb spawned at the hand on release,
+  domain barrier ring; toggleable. Effects never hide the characters (spec §4).
+- **Toon shading + screen-space outline** — 4-step gradient MeshToonMaterial
+  ramp plus a Sobel ink post pass (spec §4: controlled cel-shading, consistent
+  outline thickness). Bloom is off by default.
+
+## The gates (spec §6), executed in the runtime
+
+| Gate | Measured checks |
+|---|---|
+| Identity | thumbnail silhouette IoU (Gojo vs Sukuna must differ), presence in all 8 view-cells, blindfold coverage, high-collar, scarf, gray-robe material read, mapped markings count; **canonical recognizability = MANUAL, pending owner visual review** |
+| Model | asset manifest completeness, hair clump structure (≥ 6 designed clumps), no disconnected parts, extreme-pose deformation (finite matrices, reach ratio ≤ 1.35× rest) |
+| Look-dev | toon shading on all parts, outline pass wired, effects-disabled recognizability (Δ occupancy < 5%) |
+| Animation | all 9 named actions present, per-phase motion distinctness, movement foot-contact ratio (≥ 0.40), technique prop spawns at the hand |
+| Runtime | console-error capture = 0, asset manifest serialization, **GLB export → re-import round trip on the live blockout assets** |
+
+The verdict reports automated pass/fail counts and keeps canonical identity
+**PENDING OWNER VISUAL REVIEW** — honest per the spec's evidence boundary.
+
+## Evidence (executed, not claimed)
+
+- `domain-zero/tools/glb_roundtrip_test.mjs` — GLB 2.0 export → re-import in
+  Node: **PASS, 9/9** (receipt: `domain-zero/evidence/glb-roundtrip-receipt.json`).
+- `domain-zero/tools/character_glb_test.mjs` — same round trip on the **real
+  blockout assets** (both characters): **PASS, 10/10**
+  (receipt: `domain-zero/evidence/character-glb-receipt.json`).
+- `domain-zero/runcheck.mjs [baseUrl]` — module graph + asset + HTTP checks:
+  **PASS** (file and served).
+- **Browser capture:** the harness's *Capture contact sheet* button renders
+  16 cells (2 characters × 4 views × studio/silhouette) from the real runtime
+  and downloads a PNG (spec §6: capture from the real runtime — code inspection
+  alone is not visual QA). No headless browser exists in this runtime, so
+  browser-side gate execution happens in the live preview.
+
+## Run
+
+```bash
+cd domain-zero
+python3 -m http.server 8777        # serve (ES modules need HTTP, not file://)
+node tools/glb_roundtrip_test.mjs  # GLB pipeline evidence
+node tools/character_glb_test.mjs  # character asset round-trip evidence
+node runcheck.mjs http://localhost:8777   # full integrity check
+```
+
+Open `http://localhost:8777/` — the full gate suite auto-runs on load and the
+receipt is displayed live; re-run anytime with **Run all gates**, and download
+the JSON receipt with **Download receipt**.
+
+## Honest boundaries
+
+- No Blender executable exists in this runtime; no sculpted/rigged hero asset
+  is produced or approved here (spec §8).
+- Procedural geometry is used for blockout only — explicitly allowed by the
+  spec for blockout/environment, and rejected as a shortcut for final heroes.
+- Canonical identity (recognizability to a viewer) remains a human review;
+  the harness measures everything measurable and marks the rest `manual`.
