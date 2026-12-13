@@ -137,6 +137,7 @@ def probe_arm_controls(scene, body, rig, controls):
             trial = deformation_delta(baseline, evaluated_world_vertices(body))
             trials.append({
                 "control": name,
+                "side": name[-1] if name.endswith((".L", ".R")) else "unknown",
                 "property": "rotation_euler",
                 "axis": axis,
                 "value": 0.6,
@@ -154,6 +155,7 @@ def probe_arm_controls(scene, body, rig, controls):
                 trial = deformation_delta(baseline, evaluated_world_vertices(body))
                 trials.append({
                     "control": name,
+                    "side": name[-1] if name.endswith((".L", ".R")) else "unknown",
                     "property": "location",
                     "axis": axis,
                     "value": 0.18,
@@ -170,13 +172,57 @@ def probe_arm_controls(scene, body, rig, controls):
         pose_bone.location = original_location
         bpy.context.view_layer.update()
 
-    best = max(trials, key=lambda trial: trial["max_displacement_m"])
-    if best["max_displacement_m"] < 0.005 or best["moved_vertex_count"] < 50:
-        raise RuntimeError(
-            "No tested Rigify arm control deformed the skinned mesh: "
-            + json.dumps({"best_trial": best, "trials": trials}, sort_keys=True)
+    best_by_side = {}
+    for side in ("L", "R"):
+        side_trials = [trial for trial in trials if trial["side"] == side]
+        if not side_trials:
+            raise RuntimeError(f"Rigify generated no testable arm controls for side {side}")
+        best_side = max(side_trials, key=lambda trial: trial["max_displacement_m"])
+        if best_side["max_displacement_m"] < 0.005 or best_side["moved_vertex_count"] < 50:
+            raise RuntimeError(
+                f"Rigify arm controls on side {side} did not deform the skinned mesh: "
+                + json.dumps({"best_trial": best_side, "trials": side_trials}, sort_keys=True)
+            )
+        best_by_side[side] = best_side
+
+    best = max(best_by_side.values(), key=lambda trial: trial["max_displacement_m"])
+    return best, trials, best_by_side
+
+
+def inspect_bilateral_arm_weights(body):
+    coverage = {}
+    for side in ("L", "R"):
+        prefixes = (
+            f"DEF-shoulder.{side}",
+            f"DEF-upper_arm.{side}",
+            f"DEF-forearm.{side}",
+            f"DEF-hand.{side}",
         )
-    return best, trials
+        group_indices = {
+            group.index for group in body.vertex_groups
+            if group.name.startswith(prefixes)
+        }
+        if not group_indices:
+            raise RuntimeError(f"No deform vertex groups were generated for arm side {side}")
+        weighted_vertices = sum(
+            1 for vertex in body.data.vertices
+            if any(
+                item.group in group_indices and item.weight > 0.0001
+                for item in vertex.groups
+            )
+        )
+        coverage[side] = {
+            "group_names": [
+                group.name for group in body.vertex_groups
+                if group.index in group_indices
+            ],
+            "weighted_vertex_count": weighted_vertices,
+        }
+        if weighted_vertices < 50:
+            raise RuntimeError(
+                f"Automatic weights did not cover arm side {side}: {coverage[side]}"
+            )
+    return coverage
 
 
 def set_pose_test_keyframes(scene, rig, pose_test):
@@ -321,9 +367,10 @@ def main():
     if metarig_height <= 0:
         raise RuntimeError("Rigify human metarig has invalid dimensions")
     scale_factor = body_height / metarig_height
+    body_center = (body_min + body_max) * 0.5
     metarig.scale = (scale_factor, scale_factor, scale_factor)
-    metarig.location.x = body.location.x
-    metarig.location.y = body.location.y
+    metarig.location.x = body_center.x
+    metarig.location.y = body_center.y
     metarig.location.z = body_min.z - min(bone_z) * scale_factor
     bpy.context.view_layer.objects.active = metarig
     metarig.select_set(True)
@@ -339,6 +386,16 @@ def main():
     rig = max(rigs, key=lambda obj: len(obj.data.bones))
     rig.name = "rig"
     rig.show_in_front = True
+
+    # Rigify may create its generated object at the scene origin even when the metarig
+    # was translated to the source mesh. Align the generated rig's world-space X/Y
+    # origin to the body bounds before automatic weights; otherwise one arm can sit
+    # outside the source mesh and receive no influence groups.
+    rig_world = rig.matrix_world.copy()
+    rig_world.translation.x = body_center.x
+    rig_world.translation.y = body_center.y
+    rig.matrix_world = rig_world
+    bpy.context.view_layer.update()
 
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
@@ -362,6 +419,7 @@ def main():
     weight_coverage = weighted_vertices / max(1, len(body.data.vertices))
     if weight_coverage < 0.98:
         raise RuntimeError(f"Automatic weights left too many vertices unweighted: {weight_coverage:.3%}")
+    bilateral_arm_weights = inspect_bilateral_arm_weights(body)
 
     deform_bones = [bone for bone in rig.data.bones if bone.use_deform]
     spine_deform_bones = [
@@ -396,7 +454,7 @@ def main():
         if not pose_bone.name.startswith(("DEF-", "ORG-", "MCH-"))
     ]
     scene = bpy.context.scene
-    pose_test, pose_test_trials = probe_arm_controls(scene, body, rig, controls)
+    pose_test, pose_test_trials, pose_tests_by_side = probe_arm_controls(scene, body, rig, controls)
     control, original_control_mode = set_pose_test_keyframes(scene, rig, pose_test)
     scene.frame_set(1)
     bpy.context.view_layer.update()
@@ -481,6 +539,7 @@ def main():
             "vertex_groups": len(body.vertex_groups),
             "weighted_vertices": weighted_vertices,
             "weight_coverage": round(weight_coverage, 6),
+            "bilateral_arm_weights": bilateral_arm_weights,
             "parent": body.parent.name if body.parent else None,
             "armature_modifiers": [
                 {
@@ -527,7 +586,10 @@ def main():
             "eye_parent_bones": [eye.parent_bone for eye in (left_eye, right_eye)],
             "test_control_bone": pose_test["control"],
             "head_bone_candidates": [bone.name for bone in spine_deform_bones],
+            "world_translation": [round(float(value), 6) for value in rig.matrix_world.translation],
+            "body_world_center": [round(float(value), 6) for value in body_center],
             "pose_test": pose_test,
+            "pose_tests_by_side": pose_tests_by_side,
             "pose_test_trials": pose_test_trials,
             "pose_deformation": pose_deformation,
         },
