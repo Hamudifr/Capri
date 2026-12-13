@@ -540,7 +540,7 @@ concurrently and decomposes multi-goal requests.
 | 19    | Emergent strategy composition & cross-class transfer | multi-agent / meta | bc31760 |
 | 20    | Swarm risk & reliability audit | multi-agent / meta | 9e37181 |
 | 21    | Risk-driven self-hardening | multi-agent / meta | a4fefff |
-| 22    | Recurrent self-hardening (risk-convergence loop) | multi-agent / meta | <hash> |
+| 22    | Recurrent self-hardening (risk-convergence loop) | multi-agent / meta | f4837b2 |
 
 ## Solve files (all committed to GitHub)
 
