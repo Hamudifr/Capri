@@ -75,7 +75,7 @@ class ExtractionProposalTests(unittest.TestCase):
             "c1", "entity", "person", (EvidenceSpan(0, 7, "A woman"),)
         )
         accepted = ExtractionCandidate(
-            "c2", "entity", "car", (EvidenceSpan(27, 34, "red car"),),
+            "c2", "entity", "car", (EvidenceSpan(24, 31, "red car"),),
             decision="accepted",
         )
         proposal = ExtractionProposal(source, (pending, accepted))
