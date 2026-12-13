@@ -48,6 +48,16 @@ Use the following stages where applicable; adapt rather than blindly forcing eve
 - Keep effects authored and purposeful. Use hand-drawn frame-by-frame FX for unique impact shapes; use Geometry Nodes or procedural systems for repeatable secondary elements. Control timing and holds instead of relying on random flicker.
 - Do not use visual effects to disguise weak geometry, likeness, posing, lighting or composition.
 
+### 2D-authored anime identity preservation
+
+- Treat the original drawing/animation as the target projection, not as a neutral 3D object that must be reconstructed with physically consistent anatomy.
+- Establish the three-quarter/oblique face early, alongside front and profile constraints. Check near/far eye width and depth, cheek contour, jaw-to-chin transition, nose projection and mouth placement before detailed sculpting.
+- Art-direct surface normals and face-specific shading where computed normals produce unwanted cel-shading bands. Geometry, normals, lighting and shader behavior must be reviewed together.
+- When a single neutral mesh cannot preserve the design, use controlled view-dependent geometry, corrective shape keys, camera-specific face adjustments or shot-specific deformation. Record the intended camera/pose range and test transitions so corrections do not create new failures elsewhere.
+- Use frame-specific mesh, scale or lighting changes only when the authored 2D style calls for them. This is a deliberate art-direction technique, not permission to hide a weak base model with arbitrary distortion.
+- Do not convert graphic overlays, abstract effects, promotional compositions or fragmented silhouettes into solid anatomical geometry unless multiple references support that interpretation.
+- Compare matched reference and render views. A frontal likeness does not compensate for a broken three-quarter face or silhouette.
+
 ## 6. Web and mobile 3D integration
 
 - Prefer glTF 2.0 / GLB for real-time delivery when the target runtime supports the required features. Verify what exports: meshes, materials, textures, cameras, punctual lights, keyframe animation, skinning and morph targets. Do not assume every Blender shader, compositor effect, physics setup or material animation survives export.
@@ -89,6 +99,8 @@ Use a criterion-to-evidence matrix with pass, fail, blocked or not-tested states
 - Blender Studio modelling pipeline: https://studio.blender.org/tools/pipeline-overview/asset-creation/modeling
 - Blender Studio rigging guide: https://studio.blender.org/tools/artist-guide/asset-creation/rigging
 - Blender Studio Rain v4 reference rig (CC-BY 4.0): https://studio.blender.org/characters/rain/v4/
+- Arc System Works Academy, anime-style modeling curriculum: https://www.arcsystemworks.jp/academy/
+- Junya Christopher Motomura, GDC 2015, GuiltyGearXrd's Art Style: The X Factor Between 2D and 3D: https://www.gdcvault.com/play/1022031
 - Three.js GLTFLoader: https://threejs.org/docs/pages/GLTFLoader.html
 - Three.js AnimationMixer: https://threejs.org/docs/pages/AnimationMixer
 - Three.js animation system: https://threejs.org/manual/pages/animation-system.html
