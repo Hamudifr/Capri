@@ -45,6 +45,13 @@ jobs:
           test "$(stat -c '%s' "$archive")" -gt 300000000
           tar -xf "$archive" -C "$RUNNER_TEMP"
 
+      - name: Install headless EGL runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri
+
       - name: Verify Blender runtime
         shell: bash
         run: |
