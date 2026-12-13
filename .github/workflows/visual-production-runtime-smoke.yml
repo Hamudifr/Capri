@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 20
     env:
       BLENDER_VERSION: "5.2.5"
-      OUTPUT_DIR: ${{ github.workspace }}/.runtime-smoke
+      OUTPUT_DIR: ${{ github.workspace }}/runtime-smoke-output
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -84,6 +84,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: blender-5.2.5-runtime-smoke
-          path: ${{ github.workspace }}/.runtime-smoke/
+          path: ${{ github.workspace }}/runtime-smoke-output/
           if-no-files-found: warn
           retention-days: 7
