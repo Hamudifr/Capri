@@ -10,6 +10,7 @@ from .domain_events import (
 from .dispatch import (
     DispatchContractError, DispatchPlan, DispatchReceipt, DispatchState,
     advance_receipt, canonical_request_digest, dispatch_plan_digest,
+    validate_dispatch_plan,
 )
 from .worker_protocol import (
     WorkerProtocolError, WorkerRequest, WorkerResponse,
@@ -164,6 +165,7 @@ __all__ = [
     "project_domain_events",
     "DispatchContractError", "DispatchPlan", "DispatchReceipt", "DispatchState",
     "advance_receipt", "canonical_request_digest", "dispatch_plan_digest",
+    "validate_dispatch_plan",
     "WorkerProtocolError",
     "WorkerRequest",
     "WorkerResponse",
