@@ -9,6 +9,7 @@ on:
       - "skills/visual-production/**"
       - "tools/visual_production_runtime_smoke.py"
       - "tools/inspect_human_base_meshes.py"
+      - "tools/rigify_stylized_male_base.py"
       - "assets/**"
       - "scenes/**"
       - "models/**"
@@ -25,9 +26,9 @@ concurrency:
 
 jobs:
   blender-5-2-lts:
-    name: Blender 5.2.5 LTS runtime, GLB and CC0 base-mesh audit
+    name: Blender 5.2.5 LTS runtime, CC0 base-mesh audit and Rigify test
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       BLENDER_VERSION: "5.2.5"
       OUTPUT_DIR: ${{ github.workspace }}/runtime-smoke-output
@@ -114,6 +115,19 @@ jobs:
           "$blender" --background "$blend_file" --python tools/inspect_human_base_meshes.py -- --output-dir "$OUTPUT_DIR" --source-url "https://mirror.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip" --source-license "CC0-1.0" --source-sha256 "$bundle_sha" | tee "$OUTPUT_DIR/human-base-meshes-inspection.log"
           test -s "$OUTPUT_DIR/human-base-meshes-report.json"
           test -s "$OUTPUT_DIR/human-base-meshes-source-notice.txt"
+
+      - name: Generate and verify Rigify stylized male base
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender="$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64/blender"
+          blend_file="$(cat "$OUTPUT_DIR/human-base-meshes-blend-path.txt")"
+          "$blender" --background "$blend_file" --python tools/rigify_stylized_male_base.py -- --output-dir "$OUTPUT_DIR" | tee "$OUTPUT_DIR/rigify-stylized-male.log"
+          test -s "$OUTPUT_DIR/stylized-male-rigify-base.blend"
+          test -s "$OUTPUT_DIR/stylized-male-rigify-base.glb"
+          test -s "$OUTPUT_DIR/rigify-stylized-male-report.json"
+          test -s "$OUTPUT_DIR/stylized-male-rigify-neutral.png"
+          test -s "$OUTPUT_DIR/stylized-male-rigify-posed.png"
 
       - name: Upload smoke-test artifacts
         if: always()
