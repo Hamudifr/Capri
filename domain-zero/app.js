@@ -82,7 +82,8 @@ scene.add(turntable);
 turntable.add(gojo.group, sukuna.group);
 
 let showBoth = true;
-let showEyes = false;
+let showEyes = true;      // eyes visible by default (owner: see have eyes)
+let showBlindfold = true; // Gojo blindfold toggle
 function layoutCharacters() {
   gojo.group.visible = showBoth || state.character === 'gojo';
   sukuna.group.visible = showBoth || state.character === 'sukuna';
@@ -90,8 +91,21 @@ function layoutCharacters() {
   sukuna.group.position.x = showBoth ? 0.95 : 0;
   gojo.group.rotation.y = 0;
   sukuna.group.rotation.y = Math.PI; // face each other
+  syncFeatureToggles();
   gojoAccent.position.set(gojo.group.position.x, 1.2, 0.2);
   sukunaAccent.position.set(sukuna.group.position.x, 1.2, 0.2);
+}
+
+// keep eye / blindfold visibility in sync with state + current character
+function syncFeatureToggles() {
+  const gojoShown = state.character === 'both' || state.character === 'gojo';
+  const sukunaShown = state.character === 'both' || state.character === 'sukuna';
+  gojo.group.getObjectByName('eyes').visible = showEyes && gojoShown;
+  sukuna.group.getObjectByName('eyes').visible = showEyes && sukunaShown;
+  const bf = gojo.group.getObjectByName('blindfold');
+  const bfFront = gojo.group.getObjectByName('blindfold-front');
+  if (bf) bf.visible = showBlindfold && gojoShown;
+  if (bfFront) bfFront.visible = showBlindfold && gojoShown;
 }
 
 // ---------- contact shadows: dark blob under each character ----------
@@ -620,8 +634,11 @@ $('vfx').addEventListener('change', (e) => { state.vfxEnabled = e.target.checked
 $('post').addEventListener('change', (e) => { state.postEnabled = e.target.checked; });
 $('eyes').addEventListener('change', (e) => {
   showEyes = e.target.checked;
-  gojo.group.getObjectByName('eyes').visible = showEyes && (state.character === 'both' || state.character === 'gojo');
-  sukuna.group.getObjectByName('eyes').visible = showEyes && (state.character === 'both' || state.character === 'sukuna');
+  syncFeatureToggles();
+});
+$('blindfold').addEventListener('change', (e) => {
+  showBlindfold = e.target.checked;
+  syncFeatureToggles();
 });
 $('technique').addEventListener('change', (e) => { state.technique = e.target.value; });
 $('sequence').addEventListener('click', () => {
