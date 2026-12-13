@@ -1,6 +1,6 @@
 {
   "test": "domain-zero glb round-trip (node, no browser)",
-  "generated_at": "2026-12-13T11:15:54.518Z",
+  "generated_at": "2026-12-13T16:16:53.135Z",
   "glb_bytes": 1860,
   "checks": [
     {
