@@ -669,6 +669,12 @@ def evaluate_visual_checks(
     """
     if not isinstance(spec, PromptSpec):
         raise TypeError("spec must be a PromptSpec.")
+    spec_errors = [item for item in validate(spec) if item.severity == "error"]
+    if spec_errors:
+        raise ValueError(
+            "Cannot evaluate an invalid PromptSpec: "
+            + "; ".join(item.code for item in spec_errors)
+        )
     normalized_checks = _as_tuple(checks, "checks")
     if any(not isinstance(item, VisualCheck) for item in normalized_checks):
         raise TypeError("checks must contain only VisualCheck records.")
