@@ -17,7 +17,7 @@ class DispatchContractTests(unittest.TestCase):
         self.plan = DispatchPlan(
             principal_id="principal-1", task_id="task-1", worker_id="worker-1",
             descriptor_revision=2, capability="math.factorial", protocol_version=1,
-            reservation_id="reservation-1", request=self.request,
+            reservation_id_digest="a" * 64, request=self.request,
             request_digest=canonical_request_digest(self.request),
         )
 
@@ -34,6 +34,8 @@ class DispatchContractTests(unittest.TestCase):
             replace(self.plan, capability="math.add")
 
     def test_plan_rejects_bool_revision_and_invalid_identity(self):
+        with self.assertRaises(DispatchContractError):
+            replace(self.plan, reservation_id_digest="raw-reservation-token")
         with self.assertRaises(DispatchContractError):
             replace(self.plan, descriptor_revision=True)
         with self.assertRaises(DispatchContractError):
