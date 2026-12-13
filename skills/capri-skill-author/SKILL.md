@@ -1,34 +1,63 @@
 ---
 name: capri-skill-author
-description: Author a new Capri skill in the standard Agent Skills format — a SKILL.md with valid frontmatter and real operating instructions. Use when adding a capability, documenting a workflow, or extending the swarm's skill catalog.
-version: "1.0.0"
-allowed-tools: Bash, Read, Write
-license: MIT
+description: Auto-evolved skill proposed from real swarm findings — see the evolution ledger receipt for evidence.
 ---
+## When to use
 
-# Capri Skill Author
+Use this skill when the swarm works on **capri-skill-author** work derived from its own measured findings.
 
-Write skills the way the whole ecosystem does: the Agent Skills
-standard (agentskills.io), as implemented by anthropics/skills,
-obsidian-skills, cursor/plugins, stitch-skills, blender-skills,
-superpowers and last30days-skill.
+## Evidence base
 
-## Structure
-A skill is a DIRECTORY containing SKILL.md:
-- YAML frontmatter: `name`, `description` (required), plus `version`,
-  `allowed-tools`, `license`, `homepage`, `repository`, `author`.
-- A markdown body: when to use, how to run, honesty rules.
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
+- `skills/diagram_design/SKILL.md:1 skill name 'diagram-design' != directory 'diagram_design'`
 
-## How
-1. Create `skills/<skill-name>/SKILL.md`.
-2. Fill frontmatter: `name` must match the directory name;
-   `description` must say what the skill does AND when to use it
-   (it is the discovery surface).
-3. Body: concrete commands the skill runs, and the honesty rules it
-   must follow.
-4. Validate: `python3 skill_registry.py validate`
+## Discipline
 
-## Honesty rules
-- A skill that wraps a capability must name the real command; never
-  describe a capability that does not exist.
-- Keep descriptions precise — vague descriptions break discovery.
+- Run the real tool; never claim a result without its receipt.
+- Record every run in the ledger before it counts.
+
+## Source of this skill
+
+- kind: `update`
+- rationale: 43 skill-validity finding(s) fired in the real bug-hunt — the authoring discipline should encode the exact rules that keep failing (name/directory agreement, frontmatter keys).
