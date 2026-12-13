@@ -11,6 +11,21 @@ from typing import Any, Mapping, Sequence
 
 
 _PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
+_SECTIONS = frozenset({
+    "identity", "composition", "pose", "relations", "style",
+    "environment", "lighting", "constraints",
+})
+
+
+def _as_tuple(value: Any, field_name: str) -> tuple[Any, ...]:
+    if isinstance(value, (str, bytes)):
+        raise TypeError(f"{field_name} must be a sequence, not text.")
+    try:
+        return tuple(value)
+    except TypeError as exc:
+        raise TypeError(f"{field_name} must be an iterable.") from exc
+
+
 _DIRECTIONAL_RELATIONS = {
     "left_of", "right_of", "in_front_of", "behind", "above", "below",
 }
@@ -23,7 +38,18 @@ class Entity:
     attributes: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "attributes", MappingProxyType(dict(sorted(self.attributes.items()))))
+        if not isinstance(self.attributes, Mapping):
+            raise TypeError("Entity attributes must be a mapping.")
+        attributes: dict[str, str] = {}
+        for key, value in self.attributes.items():
+            if not isinstance(key, str) or not key.strip():
+                raise TypeError("Entity attribute names must be non-empty strings.")
+            if not isinstance(value, str):
+                raise TypeError("Entity attribute values must be strings.")
+            attributes[key] = value
+        object.__setattr__(
+            self, "attributes", MappingProxyType(dict(sorted(attributes.items()))),
+        )
 
 
 @dataclass(frozen=True)
@@ -44,6 +70,9 @@ class Requirement:
     category: str = "detail"
     source_span: str | None = None
     requires_visible: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "requires_visible", _as_tuple(self.requires_visible, "requires_visible"))
 
 
 @dataclass(frozen=True)
@@ -72,7 +101,7 @@ class PromptSpec:
             "entities", "relations", "requirements", "references",
             "crop_includes", "crop_excludes", "style_modes",
         ):
-            object.__setattr__(self, name, tuple(getattr(self, name)))
+            object.__setattr__(self, name, _as_tuple(getattr(self, name), name))
 
 
 @dataclass(frozen=True)
@@ -104,6 +133,9 @@ class CompilerProfile:
     )
     evidence_status: str = "unknown"
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "section_order", _as_tuple(self.section_order, "section_order"))
+
 
 def _duplicates(values: Sequence[str]) -> set[str]:
     seen: set[str] = set()
@@ -121,11 +153,13 @@ def validate(spec: PromptSpec) -> tuple[ValidationIssue, ...]:
     entity_ids = [item.id for item in spec.entities]
     requirement_ids = [item.id for item in spec.requirements]
     relation_ids = [item.id for item in spec.relations]
+    reference_ids = [item.id for item in spec.references]
 
     for label, values in (
         ("entity", entity_ids),
         ("requirement", requirement_ids),
         ("relation", relation_ids),
+        ("reference", reference_ids),
     ):
         for duplicate in sorted(_duplicates(values)):
             issues.append(ValidationIssue(
@@ -137,7 +171,7 @@ def validate(spec: PromptSpec) -> tuple[ValidationIssue, ...]:
 
     known_entities = set(entity_ids)
     for entity in spec.entities:
-        if not entity.id.strip() or not entity.name.strip():
+        if not isinstance(entity.id, str) or not entity.id.strip() or not isinstance(entity.name, str) or not entity.name.strip():
             issues.append(ValidationIssue(
                 code="empty_entity_identity",
                 severity="error",
@@ -146,6 +180,24 @@ def validate(spec: PromptSpec) -> tuple[ValidationIssue, ...]:
             ))
 
     for requirement in spec.requirements:
+        if not isinstance(requirement.id, str) or not requirement.id.strip():
+            issues.append(ValidationIssue(
+                code="empty_requirement_id", severity="error",
+                message="Every requirement needs a non-empty string ID.",
+                affected_ids=(str(requirement.id),),
+            ))
+        if not isinstance(requirement.text, str) or not requirement.text.strip():
+            issues.append(ValidationIssue(
+                code="empty_requirement", severity="error",
+                message=f"Requirement {requirement.id} has no valid instruction text.",
+                affected_ids=(str(requirement.id),),
+            ))
+        if not isinstance(requirement.category, str) or not requirement.category.strip():
+            issues.append(ValidationIssue(
+                code="invalid_requirement_category", severity="error",
+                message=f"Requirement {requirement.id} needs a non-empty category.",
+                affected_ids=(str(requirement.id),),
+            ))
         if requirement.priority not in _PRIORITY_ORDER:
             issues.append(ValidationIssue(
                 code="unknown_priority",
@@ -176,15 +228,20 @@ def validate(spec: PromptSpec) -> tuple[ValidationIssue, ...]:
                 proposed_repair="Change the crop or remove the visibility requirement.",
                 changes_intent=True,
             ))
-        if not requirement.text.strip():
+        if any(not isinstance(item, str) or not item.strip() for item in requirement.requires_visible):
             issues.append(ValidationIssue(
-                code="empty_requirement",
-                severity="error",
-                message=f"Requirement {requirement.id} has no instruction text.",
-                affected_ids=(requirement.id,),
+                code="invalid_visibility_target", severity="error",
+                message=f"Requirement {requirement.id} has an invalid visibility target.",
+                affected_ids=(str(requirement.id),),
             ))
 
     for relation in spec.relations:
+        if not isinstance(relation.id, str) or not relation.id.strip() or not isinstance(relation.kind, str) or not relation.kind.strip():
+            issues.append(ValidationIssue(
+                code="invalid_relation_identity", severity="error",
+                message="Every relation needs a non-empty string ID and kind.",
+                affected_ids=(str(relation.id),),
+            ))
         missing = [item for item in (relation.source, relation.target) if item not in known_entities]
         if missing:
             issues.append(ValidationIssue(
@@ -192,6 +249,12 @@ def validate(spec: PromptSpec) -> tuple[ValidationIssue, ...]:
                 severity="error",
                 message=f"Relation {relation.id} refers to unknown entities: {', '.join(missing)}.",
                 affected_ids=(relation.id, *missing),
+            ))
+        if relation.frame is not None and (not isinstance(relation.frame, str) or not relation.frame.strip()):
+            issues.append(ValidationIssue(
+                code="invalid_coordinate_frame", severity="error",
+                message=f"Relation {relation.id} has an empty or invalid coordinate frame.",
+                affected_ids=(str(relation.id),),
             ))
         if relation.kind in _DIRECTIONAL_RELATIONS and not relation.frame:
             issues.append(ValidationIssue(
@@ -216,6 +279,13 @@ def validate(spec: PromptSpec) -> tuple[ValidationIssue, ...]:
         ))
 
     for reference in spec.references:
+        if not isinstance(reference.id, str) or not reference.id.strip() or not isinstance(reference.role, str) or not reference.role.strip():
+            issues.append(ValidationIssue(
+                code="invalid_reference_identity", severity="error",
+                message="Every reference needs a non-empty string ID and role.",
+                affected_ids=(str(reference.id),),
+            ))
+            continue
         if reference.role.strip().lower() not in {
             "identity", "face", "costume", "pose", "composition",
             "palette", "material", "environment",
@@ -348,6 +418,9 @@ def prompt_spec_from_dict(payload: Mapping[str, Any]) -> PromptSpec:
     """Load a JSON-compatible mapping with explicit, predictable field names."""
     if not isinstance(payload, Mapping):
         raise TypeError("PromptSpec payload must be a mapping.")
+    hybrid = payload.get("allow_hybrid_style", False)
+    if not isinstance(hybrid, bool):
+        raise TypeError("allow_hybrid_style must be a boolean.")
     try:
         return PromptSpec(
             entities=tuple(Entity(**item) for item in payload.get("entities", ())),
@@ -366,7 +439,7 @@ def prompt_spec_from_dict(payload: Mapping[str, Any]) -> PromptSpec:
             crop_includes=tuple(payload.get("crop_includes", ())),
             crop_excludes=tuple(payload.get("crop_excludes", ())),
             style_modes=tuple(payload.get("style_modes", ())),
-            allow_hybrid_style=bool(payload.get("allow_hybrid_style", False)),
+            allow_hybrid_style=payload.get("allow_hybrid_style", False),
             environment=payload.get("environment"),
             lighting=payload.get("lighting"),
         )
