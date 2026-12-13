@@ -1,5 +1,18 @@
-"""Small, dependency-free Capri execution ledger primitives."""
+"""Small, dependency-free Capri execution ledger and PromptSpec primitives."""
 
+from .promptspec import (
+    Compilation,
+    CompilerProfile,
+    Entity,
+    PromptSpec,
+    Reference,
+    Relation,
+    Requirement,
+    ValidationIssue,
+    compile_prompt,
+    prompt_spec_from_dict,
+    validate as validate_prompt_spec,
+)
 from .ledger import HashChainLedger, LedgerIntegrityError
 from .health import HealthState, build_health_report
 from .models import EvaluationRecord, EvidenceStage, EvaluatorType, Status
@@ -32,6 +45,9 @@ from .action_capsule import (
 from .validation import RecordValidationError, contains_surrogate, validate_record
 
 __all__ = [
+    "Compilation", "CompilerProfile", "Entity", "PromptSpec", "Reference",
+    "Relation", "Requirement", "ValidationIssue", "compile_prompt",
+    "prompt_spec_from_dict", "validate_prompt_spec",
     "EvaluationRecord", "EvidenceStage", "EvaluatorType", "Status",
     "RecordValidationError", "contains_surrogate", "validate_record", "HashChainLedger",
     "LedgerIntegrityError", "HealthState", "build_health_report",
