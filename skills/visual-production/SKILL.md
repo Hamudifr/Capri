@@ -107,3 +107,55 @@ Use a criterion-to-evidence matrix with pass, fail, blocked or not-tested states
 - Three.js loading 3D models: https://threejs.org/manual/pages/loading-3d-models.html
 - Experimental Three.js anime shading study: https://github.com/xymeow/three-anime-style
 - Blender ZZZ toon-shading reference (GPL-3.0-or-later; inspect licence before reuse): https://github.com/Gartchen/Blender_ZZZToonShading
+
+
+## 9. Evidence-led generative image prompting and iteration
+
+### Principle: control the image, not the word count
+
+- A longer prompt is not inherently a stronger prompt. Normalize and deduplicate detailed briefs; prioritize a small set of non-conflicting visual constraints.
+- Use the order: deliverable and intent → scene/backdrop → camera/framing → subject identity → pose/silhouette → materials/wardrobe → lighting → visible microdetail → invariants/exclusions.
+- State the most important composition constraints explicitly. For full-body work, require head-to-toe visibility, both hands, both feet, visible ground and generous top/bottom margins; explicitly forbid cropping at knees, thighs or ankles.
+- Camera and lens values are appearance cues, not deterministic camera controls. Describe viewpoint, subject distance, perspective, shot size and frame boundaries directly.
+- Put essential identity and composition constraints before optional polish. Avoid contradictions such as demanding a full-body portrait while also emphasizing an extreme close-up.
+- Request only details that can be resolved at the intended framing and image size. “Pixel-perfect everywhere” is not a technical control.
+
+### Reference assignment
+
+- For named-character fidelity, use authoritative reference images whenever available.
+- Assign each input a role: identity/face, hair, costume, pose, palette, lighting or environment. State which traits must transfer and which must not.
+- Separate canon-supported traits from stylistic interpretation and unknown details. Do not invent unseen costume geometry or character features.
+- If an acceptable base image already exists, prefer a targeted edit over full regeneration. Repeat critical invariants such as face identity, body proportions, pose, framing and background.
+
+### Staged workflow
+
+1. **Composition pass:** solve shot size, viewpoint, complete framing, pose, silhouette and environment with minimal distractions.
+2. **Identity pass:** use references to improve facial structure, hairstyle, eye details and signature costume while preserving the approved composition.
+3. **Material pass:** refine skin, hair, fabric, reflections and light response.
+4. **Local correction pass:** change one defective region and explicitly preserve everything else.
+5. **Acceptance pass:** inspect the actual image against the brief; record pass/fail/partial/not-tested for identity, framing, pose, anatomy, clothing, lighting and technical defects.
+
+This staged process is an iteration strategy, not a guarantee that every feature can be isolated perfectly.
+
+### Failure analysis
+
+After every generation, identify the single largest mismatch and classify it as composition, identity, pose/anatomy, material, lighting, detail or model limitation. Change one major variable at a time, compare against the previous image, and check that previously correct regions did not regress. Do not claim success because an image-generation call completed.
+
+### Yoruichi case — 2026-12-13
+
+- Observed: purple hair, amber eyes, dark skin, beach sunset and black swimwear appeared.
+- Failed: the image was cropped around the upper thighs despite the full-body brief; feet and complete standing pose were missing.
+- Partial: recognizable color cues appeared, but facial likeness remained generic.
+- Next experiment: use an official identity reference and solve head-to-toe composition first, with both hands, both feet and visible ground. Only after framing passes should identity and surface-detail edits be layered in.
+- This is a single observed case, not evidence that a specific prompt recipe guarantees success.
+
+### Official and implementation references
+
+- OpenAI image prompting: https://developers.openai.com/api/docs/guides/image-prompting
+- OpenAI image generation and editing: https://developers.openai.com/api/docs/guides/image-generation
+- OpenAI Codex image-generation prompting reference: https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/imagegen/references/prompting.md
+- OpenAI image-generation skill: https://github.com/openai/skills/blob/main/skills/.system/imagegen/references/prompting.md
+
+### Interface honesty
+
+Use only controls exposed by the active image-generation tool. Do not claim to have selected a model, quality level, reference strength, mask, seed or output size if the current interface did not expose or confirm it. Prompting cannot guarantee exact pixel placement, deterministic lens behavior, perfect anatomy or exact character likeness.
