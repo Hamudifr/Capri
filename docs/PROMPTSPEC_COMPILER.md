@@ -1,4 +1,4 @@
-# PromptSpec compiler v0.1
+# PromptSpec compiler v0.2
 
 PromptSpec is Capri's first executable, deterministic image-brief intermediate representation.
 
