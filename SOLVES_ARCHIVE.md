@@ -1,8 +1,8 @@
 # CAPRI — COMPLETE SOLVES ARCHIVE
 
 **Authoritative consolidated record of the complete solve work.**
-Consolidated 2026-12-12. All code is committed and pushed to GitHub branch
-`arena/0fc404eb-capri` (remote tip `e6a6257`). This file plus the six
+Consolidated 2026-12-13. All code is committed and pushed to GitHub branch
+`arena/0fc404eb-capri` (remote tip `ed45699`). This file plus the
 per-layer Notion pages constitute the complete persistence of the work.
 
 ## The core mechanism: ALGORITHM-INVENTION ENGINE
@@ -516,6 +516,7 @@ concurrently and decomposes multi-goal requests.
 - **Homepage:** `index.html` adds a `#converge` section + nav link.
 
 ### Layer 23 — AGENT SKILLS STANDARD: THE SKILL REGISTRY
+- **Commit:** `ed45699`
 - **What:** the Agent Skills standard (SKILL.md with `name` +
   `description` frontmatter + body — the shared format of
   anthropics/skills, obsidian-skills, cursor/plugins, stitch-skills,
@@ -543,6 +544,7 @@ concurrently and decomposes multi-goal requests.
   receipts).
 
 ### Layer 24 — MEMORY DIGEST (the last30days pattern, adapted)
+- **Commit:** `ed45699`
 - **What:** `digest.py` (`MemoryDigest`, `run_digest()`) rolls up
   Capri's **real** memory over the last N days — no recall, no
   invention: per-day activity, per-class solve activity
@@ -562,6 +564,7 @@ concurrently and decomposes multi-goal requests.
   `digest_results.jsonl` persisted.
 
 ### Layer 25 — SELF-BUG-HUNT (receipt-bound verification)
+- **Commit:** `ed45699`
 - **What:** `bughunt.py` (`BugHunt`, `run_bughunt()`) hunts for
   **real** bugs in Capri's own code and contracts — every finding is
   a receipt (check, file, line, evidence, severity, fix): engine
@@ -608,6 +611,9 @@ concurrently and decomposes multi-goal requests.
 | 20    | Swarm risk & reliability audit | multi-agent / meta | 9e37181 |
 | 21    | Risk-driven self-hardening | multi-agent / meta | a4fefff |
 | 22    | Recurrent self-hardening (risk-convergence loop) | multi-agent / meta | f4837b2 |
+| 23    | Agent Skills standard (skill registry + 8 capri-* skills) | skills / meta | ed45699 |
+| 24    | Memory digest (last-30-days pattern, adapted) | memory / meta   | ed45699 |
+| 25    | Self-bug-hunt (receipt-bound verification) | verification / meta | ed45699 |
 
 ## Solve files (all committed to GitHub)
 
@@ -659,6 +665,6 @@ unlimited scale.
 
 ---
 
-**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `93930c6`
-(all work pushed). This file plus the thirteen per-layer Notion pages constitute
+**GitHub branch:** `arena/0fc404eb-capri` · **Remote tip:** `ed45699`
+(all work pushed). This file plus the per-layer Notion pages constitute
 the complete persistence of the work.
