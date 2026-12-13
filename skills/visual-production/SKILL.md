@@ -203,6 +203,8 @@ Use the prior image as the edit input for a targeted correction when available. 
 
 This is a test plan, not a claim that either trial has been generated or passed. The official [BLEACH: Thousand-Year Blood War character profile](https://bleach-anime.com/en/character/?chara=65-Official) confirms Yoruichi Shihoin as the character and provides an official starting point for reference collection; the visible character image itself must be inspected before extracting visual traits.
 
+The structured, machine-readable first case is [`evals/visual_prompting/yoruichi_full_body_v1.json`](../../evals/visual_prompting/yoruichi_full_body_v1.json). Its baseline is recorded, but both proposed trials remain unrun until an image and required identity reference can be inspected.
+
 ### Interface honesty
 
 Use only controls exposed by the active image-generation tool. Do not claim to have selected a model, quality level, reference strength, mask, seed or output size if the current interface did not expose or confirm it. Prompting cannot guarantee exact pixel placement, deterministic lens behavior, perfect anatomy or exact character likeness.
