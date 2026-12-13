@@ -2,6 +2,7 @@
 """Build and validate a Rigify-rigged CC0 stylized male base from Blender Studio's asset bundle."""
 
 import argparse
+import hashlib
 import json
 import struct
 import sys
@@ -217,14 +218,14 @@ def add_clay_material(obj, name, color):
     obj.data.materials.append(material)
 
 
-def render_pose(scene, body, eyes, rig, output_path, frame):
+def render_pose(scene, body, eyes, rig, output_path, frame, camera_center, camera_extent):
     scene.frame_set(frame)
+    bpy.context.view_layer.update()
     for obj in [body, *eyes]:
         obj.hide_render = False
 
-    minimum, maximum = world_bounds(body)
-    center = (minimum + maximum) * 0.5
-    extent = max(maximum - minimum)
+    center = Vector(camera_center)
+    extent = camera_extent
 
     camera_data = bpy.data.cameras.new("RigifyPreviewCamera")
     camera_data.type = "ORTHO"
@@ -349,6 +350,14 @@ def main():
     armature_modifiers = [modifier for modifier in body.modifiers if modifier.type == "ARMATURE"]
     if not armature_modifiers:
         raise RuntimeError("Automatic weights did not create an armature modifier")
+    if not any(
+        modifier.object == rig
+        and modifier.use_vertex_groups
+        and modifier.show_viewport
+        and modifier.show_render
+        for modifier in armature_modifiers
+    ):
+        raise RuntimeError("The body armature modifier is not correctly targeting the generated rig")
     weighted_vertices = sum(1 for vertex in body.data.vertices if len(vertex.groups) > 0)
     weight_coverage = weighted_vertices / max(1, len(body.data.vertices))
     if weight_coverage < 0.98:
@@ -412,8 +421,20 @@ def main():
 
     neutral_png = output_dir / "stylized-male-rigify-neutral.png"
     posed_png = output_dir / "stylized-male-rigify-posed.png"
-    render_pose(scene, body, [left_eye, right_eye], rig, neutral_png, 1)
-    render_pose(scene, body, [left_eye, right_eye], rig, posed_png, 12)
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+    camera_minimum, camera_maximum = world_bounds(body)
+    camera_center = (camera_minimum + camera_maximum) * 0.5
+    camera_extent = max(camera_maximum - camera_minimum)
+    render_pose(scene, body, [left_eye, right_eye], rig, neutral_png, 1, camera_center, camera_extent)
+    render_pose(scene, body, [left_eye, right_eye], rig, posed_png, 12, camera_center, camera_extent)
+    render_difference = {
+        "neutral_sha256": hashlib.sha256(neutral_png.read_bytes()).hexdigest(),
+        "posed_sha256": hashlib.sha256(posed_png.read_bytes()).hexdigest(),
+    }
+    render_difference["images_differ"] = render_difference["neutral_sha256"] != render_difference["posed_sha256"]
+    if not render_difference["images_differ"]:
+        raise RuntimeError("Neutral and posed renders are identical despite the deformation test")
 
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
@@ -472,14 +493,14 @@ def main():
                 for modifier in armature_modifiers
             ],
             "armature_weight_groups": {
-                name: {
+                group.name: {
                     "weighted_vertex_count": sum(
                         1 for vertex in body.data.vertices
-                        if any(group.group == body.vertex_groups[name].index and group.weight > 0.0001 for group in vertex.groups)
+                        if any(item.group == group.index and item.weight > 0.0001 for item in vertex.groups)
                     ),
                 }
-                for name in ("DEF-upper_arm.L", "DEF-forearm.L", "DEF-hand.L")
-                if name in body.vertex_groups
+                for group in body.vertex_groups
+                if any(token in group.name.lower() for token in ("upper_arm", "forearm", "hand"))
             },
         },
         "metarig": {
@@ -511,6 +532,7 @@ def main():
             "pose_deformation": pose_deformation,
         },
         "glb": glb_summary,
+        "render_difference": render_difference,
         "files": {
             path.name: path.stat().st_size
             for path in [output_dir / "stylized-male-rigify-base.blend", glb_path, neutral_png, posed_png]

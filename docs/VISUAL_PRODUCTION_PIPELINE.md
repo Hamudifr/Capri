@@ -122,12 +122,21 @@ The fixture is deliberately technical, not a character model:
 - The [official Blender Demo Files page](https://www.blender.org/download/demo-files/) lists **Human Base Meshes v1.4.1** by Blender Studio and community contributors as a 49 MB **CC0** bundle requiring Blender 4.2 LTS or newer.
 - Official bundle index: https://download.blender.org/demo/asset-bundles/human-base-meshes/
 - Direct official mirror: https://mirror.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip
-- The next workflow stage downloads this bundle, records its SHA-256 and performs a read-only topology audit. That audit is **pending** until its latest CI run and artifact are inspected. No specific base mesh has been selected yet.
+- **Audit passed:** GitHub Actions run [49096420720](https://github.com/Hamudifr/Capri/actions/runs/49096420720), artifact `16668068985`. Source bundle SHA-256: `811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515`. The source bundle itself is not uploaded or redistributed.
+- The bundle contains 382 mesh objects and 25 cameras, but no armature. The selected full-body candidate is `GEO-body_male_stylized`: 12,502 vertices, 12,500 quads, closed manifold, one UV map, with separate eye objects. Its proportions are broad/muscular and need character-specific slimming.
+- Additional candidates: `GEO-head_stylized` (4,118 vertices / 4,134 quads, closed); `Head - Generic Topology` (318 vertices / 316 quads, ten shape keys including `Toon_MALE`); and `Head - Planar` (318 vertices / 316 quads, Multires level 5).
+- The bundle contains stale drivers referencing removed `mask_legs` / `mask_arms` modifiers. These are removed only from the derived working copy; the downloaded source remains unchanged.
+- Seven preview renders were generated and inspected. The body mesh already contains a complete head; the separate head assets are alternatives, not parts that should be blindly stacked onto it.
+- **Rigify proof passed:** the same run generated a rigged base `stylized-male-rigify-base.blend` (1.82 MB) and `stylized-male-rigify-base.glb` (3.14 MB). The human metarig had 159 bones; the generated rig has 706 total bones, 160 deform bones and 220 controls. All 12,502 body vertices have at least one weight group, and the armature modifier targets the generated rig.
+- The eye objects are parented to the main head deform bone `DEF-spine.006`. An empirical control probe selected `hand_ik.R`; its keyed pose moved 1,654 evaluated mesh vertices, with 0.3212 m maximum displacement. The neutral and posed renders visibly differ. The GLB contains 3 meshes, 1 skin, 1 animation and 160 joints/rotation channels.
+- The first Rigify attempt exposed two defects: add-on registration needed a preferences entry, and the initial pose test created animation channels without deforming the mesh. Both were corrected. The final workflow now measures evaluated vertex displacement and checks the rendered pose change rather than trusting channel counts alone.
+- Rain v4 remains a useful free CC-BY 4.0 rig reference, but its direct source-file URL returned HTTP 403 from the CI runner. It was not downloaded or redistributed. The CC0 Human Base Meshes bundle is the accessible modelling base; Rigify supplies the working rig.
 - Blender Studio Rain v4 remains a useful free CC-BY 4.0 rig reference, but its direct source-file URL returned HTTP 403 from the GitHub runner. The file was not downloaded or redistributed. The automated study was replaced with the accessible official CC0 Human Base Meshes bundle; Rain v4 remains a separate possible manual reference.
 
 ### Remaining gates
 
 - The local container still has no Blender executable or `bpy`; the verified Blender runtime is remote GitHub Actions only.
-- No Gojo/Sukuna production model, character rig, animation or cinematic render has been created.
+- A generic CC0 stylized male base is now Rigify-rigged and animated as a technical proof. It is **not** a Gojo/Sukuna production model.
+- No Gojo/Sukuna-specific hair, blindfold, costume, facial markings, battle animation or cinematic render has been created.
 - No browser visual QA or physical Android-device test has been performed.
-- Next: inspect the CC0 base-mesh report, select the best-supported stylized body/head topology, then build and inspect a reference-aligned Gojo head turntable before rigging or arena work.
+- Next: build Gojo's character-specific proportions, hair, blindfold and high-collar uniform on the selected base; inspect front/side/three-quarter turntables against official references. Only after the likeness gate passes should the second character and arena be built.
