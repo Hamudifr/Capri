@@ -21,6 +21,9 @@ class Entity:
     name: str
     attributes: Mapping[str, str] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "attributes", dict(sorted(self.attributes.items())))
+
 
 @dataclass(frozen=True)
 class Relation:
@@ -280,19 +283,13 @@ def compile_prompt(
             "Keep outside the frame: " + ", ".join(spec.crop_excludes) + "."
         )
 
+    priority_lines: list[str] = []
     for requirement in requirements:
         owner = entities.get(requirement.owner) if requirement.owner else None
         prefix = f"{owner.name}: " if owner else ""
-        target_section = (
-            "pose" if requirement.category == "pose"
-            else "style" if requirement.category in {"style", "rendering"}
-            else "constraints" if requirement.category == "constraint"
-            else "composition" if requirement.category == "composition"
-            else "identity" if requirement.category == "identity"
-            else "constraints"
-        )
-        sections[target_section].append(
-            f"[{requirement.priority} | {requirement.id}] {prefix}{requirement.text}"
+        priority_lines.append(
+            f"[{requirement.priority} | {requirement.category} | {requirement.id}] "
+            f"{prefix}{requirement.text}"
         )
 
     for relation in spec.relations:
@@ -320,6 +317,9 @@ def compile_prompt(
         )
 
     lines: list[str] = []
+    if priority_lines:
+        lines.append("PRIORITY REQUIREMENTS")
+        lines.extend(f"- {item}" for item in priority_lines)
     for section_name in selected_profile.section_order:
         content = sections.get(section_name, [])
         if content:
