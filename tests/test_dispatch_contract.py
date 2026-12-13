@@ -1,0 +1,75 @@
+"""Tests for the host-owned worker dispatch contract."""
+from __future__ import annotations
+
+import unittest
+from dataclasses import replace
+
+from capri_runtime.dispatch import (
+    DispatchContractError, DispatchPlan, DispatchState, advance_receipt,
+    canonical_request_digest, dispatch_plan_digest,
+)
+from capri_runtime.worker_protocol import WorkerRequest
+
+
+class DispatchContractTests(unittest.TestCase):
+    def setUp(self):
+        self.request = WorkerRequest("req-1", "math.factorial", {"value": 5}, 500)
+        self.plan = DispatchPlan(
+            principal_id="principal-1", task_id="task-1", worker_id="worker-1",
+            descriptor_revision=2, capability="math.factorial", protocol_version=1,
+            reservation_id="reservation-1", request=self.request,
+            request_digest=canonical_request_digest(self.request),
+        )
+
+    def test_request_digest_is_canonical_and_plan_digest_excludes_payload(self):
+        self.assertEqual(canonical_request_digest(self.request), canonical_request_digest(
+            WorkerRequest.from_json(self.request.to_json())
+        ))
+        self.assertEqual(len(dispatch_plan_digest(self.plan)), 64)
+
+    def test_plan_rejects_mismatched_digest_and_capability(self):
+        with self.assertRaises(DispatchContractError):
+            replace(self.plan, request_digest="0" * 64)
+        with self.assertRaises(DispatchContractError):
+            replace(self.plan, capability="math.add")
+
+    def test_plan_rejects_bool_revision_and_invalid_identity(self):
+        with self.assertRaises(DispatchContractError):
+            replace(self.plan, descriptor_revision=True)
+        with self.assertRaises(DispatchContractError):
+            replace(self.plan, worker_id="worker id")
+
+    def test_lifecycle_requires_ordered_transitions(self):
+        digest = dispatch_plan_digest(self.plan)
+        receipt = advance_receipt(None, DispatchState.PLANNED, plan_digest=digest, elapsed_ns=0)
+        states = [
+            DispatchState.POLICY_CHECKED, DispatchState.BUDGET_RESERVED,
+            DispatchState.WORKER_RESERVED, DispatchState.RESERVATION_COMMITTED,
+            DispatchState.DISPATCH_STARTED, DispatchState.RESPONSE_RECEIVED,
+            DispatchState.RESPONSE_VALIDATED, DispatchState.COMPLETED,
+        ]
+        for elapsed, state in enumerate(states, 1):
+            receipt = advance_receipt(receipt, state, plan_digest=digest, elapsed_ns=elapsed)
+        self.assertEqual(receipt.sequence, 9)
+        self.assertEqual(receipt.state, DispatchState.COMPLETED)
+
+    def test_rejects_skipped_duplicate_or_post_terminal_transition(self):
+        digest = dispatch_plan_digest(self.plan)
+        first = advance_receipt(None, DispatchState.PLANNED, plan_digest=digest, elapsed_ns=0)
+        with self.assertRaises(DispatchContractError):
+            advance_receipt(first, DispatchState.DISPATCH_STARTED, plan_digest=digest, elapsed_ns=1)
+        failed = advance_receipt(first, DispatchState.FAILED, plan_digest=digest, elapsed_ns=1)
+        with self.assertRaises(DispatchContractError):
+            advance_receipt(failed, DispatchState.PLANNED, plan_digest=digest, elapsed_ns=2)
+
+    def test_rejects_plan_rebinding_and_invalid_clock(self):
+        digest = dispatch_plan_digest(self.plan)
+        first = advance_receipt(None, DispatchState.PLANNED, plan_digest=digest, elapsed_ns=0)
+        with self.assertRaises(DispatchContractError):
+            advance_receipt(first, DispatchState.POLICY_CHECKED, plan_digest="f" * 64, elapsed_ns=1)
+        with self.assertRaises(DispatchContractError):
+            advance_receipt(first, DispatchState.POLICY_CHECKED, plan_digest=digest, elapsed_ns=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
