@@ -50,11 +50,22 @@ def clear_unused_objects(keep):
 
 
 def enable_rigify():
-    modules = [module.__name__ for module in addon_utils.modules() if "rigify" in module.__name__.lower()]
+    modules = [module.__name__ for module in addon_utils.modules() if module.__name__.split(".")[-1] == "rigify"]
     if not modules:
         raise RuntimeError("Rigify module is not present in this Blender distribution")
     module_name = modules[0]
-    addon_utils.enable(module_name, default_set=False, persistent=False)
+    try:
+        # The preferences entry must exist before Rigify registers its preferences class.
+        bpy.ops.preferences.addon_enable(module=module_name)
+    except Exception as enable_error:
+        try:
+            addon_utils.enable(module_name, default_set=True, persistent=True)
+        except Exception as fallback_error:
+            raise RuntimeError(
+                f"Unable to enable Rigify ({module_name}): {enable_error}; fallback: {fallback_error}"
+            ) from fallback_error
+    if bpy.context.preferences.addons.get(module_name) is None:
+        raise RuntimeError(f"Rigify preferences were not registered for module {module_name}")
     if not hasattr(bpy.ops.object, "armature_human_metarig_add"):
         raise RuntimeError(f"Rigify enabled as {module_name}, but Human metarig operator is unavailable")
     if not hasattr(bpy.ops.pose, "rigify_generate"):
