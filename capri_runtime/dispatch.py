@@ -172,10 +172,18 @@ def advance_receipt(
     return DispatchReceipt(sequence, next_state, plan_digest, elapsed_ns, error_code)
 
 
-def dispatch_plan_digest(plan: DispatchPlan) -> str:
-    """Digest non-secret dispatch bindings; never serializes worker input or reservation token."""
+def validate_dispatch_plan(plan: DispatchPlan) -> None:
+    """Revalidate mutable nested request data immediately before host dispatch."""
     if type(plan) is not DispatchPlan:
         raise DispatchContractError("plan must be an exact DispatchPlan")
+    current_digest = canonical_request_digest(plan.request)
+    if current_digest != plan.request_digest:
+        raise DispatchContractError("request changed after dispatch plan creation")
+
+
+def dispatch_plan_digest(plan: DispatchPlan) -> str:
+    """Digest non-secret dispatch bindings; never serializes worker input or reservation token."""
+    validate_dispatch_plan(plan)
     value: dict[str, Any] = {
         "principal_id": plan.principal_id,
         "task_id": plan.task_id,
@@ -194,5 +202,5 @@ def dispatch_plan_digest(plan: DispatchPlan) -> str:
 
 __all__ = [
     "DispatchContractError", "DispatchPlan", "DispatchReceipt", "DispatchState",
-    "advance_receipt", "canonical_request_digest", "dispatch_plan_digest",
+    "advance_receipt", "canonical_request_digest", "dispatch_plan_digest", "validate_dispatch_plan",
 ]
