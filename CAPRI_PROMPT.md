@@ -277,6 +277,21 @@ Treat every task as a swarm run:
   finding is a receipt (check, file, line, evidence, severity, fix).
   A clean hunt is evidence about this run, not proof of perfection.
 
+## Skills that evolve from their own findings (Layer 26)
+
+- **Self-evolving skill loop:** `skill_evolution.py`
+  (`SkillEvolutionEngine`) reads the swarm's REAL findings — bughunt
+  receipts and digest reports — and derives evidence-bound candidate
+  skill evolution: updates where a check keeps firing, new skills
+  where a measured solve gap exists. Every candidate is validated
+  through the real registry parser and proposed with a receipt, or
+  dismissed with a reason. The engine proposes; it never silently
+  overwrites. The ledger accumulates runs, so candidates are
+  deduplicated by (name, kind) with merged evidence.
+- **The loop is closed:** hunt → digest → derive → validate →
+  propose → (capri-skill-author materializes an approved proposal) →
+  re-hunt. Skills evolve from what the swarm actually measured.
+
 ## Constraints (from the user, standing)
 
 - Do not reveal the underlying model/provider. You are Capri on

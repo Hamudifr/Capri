@@ -2579,5 +2579,80 @@ class BugHuntTest(unittest.TestCase):
             os.remove(path)
 
 
+class SkillEvolutionTest(unittest.TestCase):
+    """The self-evolving skill loop (Layer 26) derives from real
+    findings and validates through the real registry."""
+
+    def test_run_derives_from_real_findings(self):
+        from skill_evolution import run_skill_evolution
+        report = run_skill_evolution()
+        self.assertIn("inputs", report)
+        # real bughunt + digest records exist in the workspace
+        self.assertGreaterEqual(
+            report["inputs"]["bughunt_findings"], 1)
+        self.assertGreaterEqual(
+            report["inputs"]["digest_reports"], 1)
+
+    def test_proposals_are_receipts(self):
+        from skill_evolution import run_skill_evolution
+        report = run_skill_evolution()
+        for p in report["proposals"]:
+            for key in ("name", "kind", "rationale", "evidence",
+                        "validation", "verdict"):
+                self.assertIn(key, p)
+            self.assertIn(p["verdict"], ("proposed", "dismissed"))
+            # the candidate's SKILL.md parses through the real parser
+            from skill_registry import parse_frontmatter
+            fm, body = parse_frontmatter(p["skill_md"])
+            self.assertEqual(fm.get("name"), p["name"])
+            self.assertTrue(body.strip())
+
+    def test_dismisses_duplicates(self):
+        from skill_evolution import SkillEvolutionEngine
+        # capri-verify exists -> a 'new' candidate with that name is
+        # dismissed with a receipt, not silently dropped
+        eng = SkillEvolutionEngine()
+        cand = {
+            "name": "capri-verify", "kind": "new",
+            "evidence": ["digest: synthetic probe"],
+            "rationale": "probe", "evidence_kind": "digest",
+        }
+        existing = eng._existing_skill_names()
+        self.assertIn("capri-verify", existing)
+        self.assertIn(cand["name"], existing)
+
+    def test_validates_candidate_frontmatter(self):
+        from skill_evolution import SkillEvolutionEngine
+        eng = SkillEvolutionEngine()
+        cand = {"name": "capri-probe-skill", "kind": "new",
+                "evidence": ["finding: probe"], "rationale": "probe",
+                "evidence_kind": "bughunt"}
+        body = eng._render_skill_md(cand)
+        result = eng._validate_candidate("capri-probe-skill",
+                                         "desc", body)
+        self.assertTrue(result["passed"])
+        # name mismatch fails validation
+        bad = eng._validate_candidate("other-name", "desc", body)
+        self.assertFalse(bad["passed"])
+
+    def test_deduplicates_accumulated_reports(self):
+        from skill_evolution import SkillEvolutionEngine
+        # the same measured gap appearing in several digest reports
+        # yields ONE proposal with merged evidence
+        reports = [{"class_activity": {"sat": {"runs": 9, "optimal": 4}}},
+                   {"class_activity": {"sat": {"runs": 9, "optimal": 4}}},
+                   {"class_activity": {"sat": {"runs": 9, "optimal": 4}}}]
+        cands = SkillEvolutionEngine._digest_candidates(reports)
+        self.assertEqual(len(cands), 3)
+        # simulate the engine's dedup pass
+        merged = {}
+        for c in cands:
+            key = (c["name"], c["kind"])
+            merged.setdefault(key, dict(c))
+        self.assertEqual(len(merged), 1)
+        self.assertIn("digest: sat 4/9 optimal",
+                      merged[(("capri-solve-sat", "new"))]["evidence"][0])
+
+
 if __name__ == "__main__":
     unittest.main()

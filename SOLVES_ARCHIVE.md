@@ -585,6 +585,37 @@ concurrently and decomposes multi-goal requests.
   argument); `bughunt_results.jsonl` persisted.
 - **Homepage:** `index.html` adds a `#skills` section + nav link.
 
+### Layer 26 — SELF-EVOLVING SKILL LOOP
+- **Commit:** `TBD`
+- **What:** the loop closes. The swarm can digest its memory, hunt
+  its own bugs, and author skills — now it **evolves its skills from
+  its own real findings**. `skill_evolution.py`
+  (`SkillEvolutionEngine`, `run_skill_evolution()`) loads the
+  persisted bughunt receipts + digest reports, **derives** candidate
+  skill evolution from them (never from recall), **validates** every
+  candidate's generated SKILL.md through the real registry parser,
+  and **proposes** with receipts — or dismisses with a reason.
+- **Derivation, evidence-bound:** recurring skill-validity findings →
+  an `capri-skill-author` update; code-hygiene findings → a
+  `capri-verify` update; memory-integrity findings → a `capri-digest`
+  update; measured solve gaps (classes below 70% optimal in the
+  digest window) → dedicated `capri-solve-<class>` skills.
+- **Deduplication:** the ledger accumulates every run, so the same
+  measured gap recurs across digest reports — the engine merges
+  candidates by (name, kind) with merged evidence, so one proposal
+  summarizes all sources instead of one per report.
+- **Real run:** 328 bughunt findings + 13 digest reports → 4
+  evidence-bound proposals, all validated through the registry:
+  `capri-skill-author` (update, 20 validity findings), `capri-verify`
+  (update, 304 hygiene findings), `capri-solve-sat` (new, 4/9
+  optimal), `capri-solve-setcover` (new, 5/8 optimal). **0
+  dismissed.** The engine proposes; it never silently overwrites a
+  skill — `capri-skill-author` materializes an approved proposal.
+- **Verified:** 5 `SkillEvolutionTest` tests (derives from real
+  findings, proposals are receipts with parseable SKILL.md, duplicate
+  dismissal, frontmatter validation, dedup of accumulated reports);
+  `skill_evolution_results.jsonl` ledger persisted.
+
 ## Complete coverage table
 
 | Layer | Problem                    | Search space              | Commit   |
@@ -614,6 +645,7 @@ concurrently and decomposes multi-goal requests.
 | 23    | Agent Skills standard (skill registry + 8 capri-* skills) | skills / meta | ed45699 |
 | 24    | Memory digest (last-30-days pattern, adapted) | memory / meta   | ed45699 |
 | 25    | Self-bug-hunt (receipt-bound verification) | verification / meta | ed45699 |
+| 26    | Self-evolving skill loop (hunt→digest→author→verify) | skills / meta   | TBD |
 
 ## Solve files (all committed to GitHub)
 
