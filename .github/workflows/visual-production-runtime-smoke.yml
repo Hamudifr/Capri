@@ -1,4 +1,4 @@
-name: Visual production runtime smoke
+name: Visual production runtime smoke and asset audit
 
 on:
   pull_request:
@@ -8,7 +8,12 @@ on:
       - ".github/workflows/visual-production-runtime-smoke.yml"
       - "skills/visual-production/**"
       - "tools/visual_production_runtime_smoke.py"
-      - "tools/inspect_rain_v4_rig.py"
+      - "tools/inspect_human_base_meshes.py"
+      - "assets/**"
+      - "scenes/**"
+      - "models/**"
+      - "textures/**"
+      - "animations/**"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +25,7 @@ concurrency:
 
 jobs:
   blender-5-2-lts:
-    name: Blender 5.2.5 LTS headless rig and glTF round-trip
+    name: Blender 5.2.5 LTS runtime, GLB and CC0 base-mesh audit
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -80,28 +85,35 @@ jobs:
           test -s "$OUTPUT_DIR/runtime-smoke.json"
           cat "$OUTPUT_DIR/runtime-smoke.json"
 
-      - name: Download Blender Studio Rain v4 rig study asset
+      - name: Download official Blender Studio Human Base Meshes v1.4.1 (CC0)
         shell: bash
         run: |
           set -euo pipefail
-          rain_url="https://studio.blender.org/download-source/files/ec/a3/eca33a5611bd4ac174e6e03c4e5f4c7d-4.blend"
-          rain_file="$RUNNER_TEMP/rain-v4.blend"
-          curl --fail --location --retry 3 --retry-delay 2 "$rain_url" -o "$rain_file"
-          test "$(stat -c '%s' "$rain_file")" -gt 50000000
-          rain_sha="$(sha256sum "$rain_file" | awk '{print $1}')"
-          printf '%s  %s\n' "$rain_sha" "Rain-v4.blend" > "$OUTPUT_DIR/rain-v4-source.sha256"
-          printf '%s\n' "$rain_url" > "$OUTPUT_DIR/rain-v4-source-url.txt"
+          bundle_url="https://mirror.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip"
+          bundle_zip="$RUNNER_TEMP/human-base-meshes-bundle-v1.4.1.zip"
+          bundle_dir="$RUNNER_TEMP/human-base-meshes"
+          curl --fail --location --retry 3 --retry-delay 2 "$bundle_url" -o "$bundle_zip"
+          test "$(stat -c '%s' "$bundle_zip")" -gt 40000000
+          bundle_sha="$(sha256sum "$bundle_zip" | awk '{print $1}')"
+          printf '%s  %s\n' "$bundle_sha" "human-base-meshes-bundle-v1.4.1.zip" > "$OUTPUT_DIR/human-base-meshes-source.sha256"
+          printf '%s\n' "$bundle_url" > "$OUTPUT_DIR/human-base-meshes-source-url.txt"
+          mkdir -p "$bundle_dir"
+          unzip -q "$bundle_zip" -d "$bundle_dir"
+          blend_file="$(find "$bundle_dir" -type f -name '*.blend' -print -quit)"
+          test -n "$blend_file"
+          test -s "$blend_file"
+          printf '%s\n' "$blend_file" > "$OUTPUT_DIR/human-base-meshes-blend-path.txt"
 
-      - name: Inspect Rain v4 rig structure (read-only)
+      - name: Inspect human base mesh topology (read-only)
         shell: bash
         run: |
           set -euo pipefail
           blender="$RUNNER_TEMP/blender-${BLENDER_VERSION}-linux-x64/blender"
-          rain_file="$RUNNER_TEMP/rain-v4.blend"
-          rain_sha="$(awk '{print $1}' "$OUTPUT_DIR/rain-v4-source.sha256")"
-          "$blender" --background "$rain_file" --python tools/inspect_rain_v4_rig.py -- --output-dir "$OUTPUT_DIR" --source-url "https://studio.blender.org/characters/rain/v4/" --source-license "CC-BY-4.0" --source-sha256 "$rain_sha" | tee "$OUTPUT_DIR/rain-v4-inspection.log"
-          test -s "$OUTPUT_DIR/rain-v4-rig-report.json"
-          test -s "$OUTPUT_DIR/rain-v4-attribution.txt"
+          blend_file="$(cat "$OUTPUT_DIR/human-base-meshes-blend-path.txt")"
+          bundle_sha="$(awk '{print $1}' "$OUTPUT_DIR/human-base-meshes-source.sha256")"
+          "$blender" --background "$blend_file" --python tools/inspect_human_base_meshes.py -- --output-dir "$OUTPUT_DIR" --source-url "https://mirror.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip" --source-license "CC0-1.0" --source-sha256 "$bundle_sha" | tee "$OUTPUT_DIR/human-base-meshes-inspection.log"
+          test -s "$OUTPUT_DIR/human-base-meshes-report.json"
+          test -s "$OUTPUT_DIR/human-base-meshes-source-notice.txt"
 
       - name: Upload smoke-test artifacts
         if: always()
