@@ -82,3 +82,14 @@ the JSON receipt with **Download receipt**.
   spec for blockout/environment, and rejected as a shortcut for final heroes.
 - Canonical identity (recognizability to a viewer) remains a human review;
   the harness measures everything measurable and marks the rest `manual`.
+
+## Look rebuild (commit dccf392)
+- Owner visual review rated the v1 build 2/10 (flat boxes, eyes hidden, no face).
+- characters.js v2: real face (rounded cranium, jaw, nose, mouth, brows), VISIBLE
+  anime-style eyes by default (sclera/iris/pupil/highlight/lid line), Gojo
+  blindfold now a toggle (default on), waist taper, shoulder caps, hands with
+  thumbs, Gojo standing collar + coat panels, Sukuna gray robe + scarf, refined
+  hair (Gojo 12 spiky clumps, Sukuna 11 swept clumps).
+- UI: eyes default-on, blindfold toggle, mobile-friendly responsive layout
+  (stacked panels <980px, touch-friendly buttons <560px).
+- Still BLOCKOUT-level per spec §8; canonical identity stays PENDING OWNER VISUAL REVIEW.
