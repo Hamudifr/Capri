@@ -1,0 +1,364 @@
+"""Deterministic, model-neutral PromptSpec intermediate representation and compiler.
+
+This first implementation deliberately compiles structured briefs. It does not
+pretend to parse arbitrary natural language or inspect generated pixels.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Mapping, Sequence
+
+
+_PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
+_DIRECTIONAL_RELATIONS = {
+    "left_of", "right_of", "in_front_of", "behind", "above", "below",
+}
+
+
+@dataclass(frozen=True)
+class Entity:
+    id: str
+    name: str
+    attributes: Mapping[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Relation:
+    id: str
+    kind: str
+    source: str
+    target: str
+    frame: str | None = None
+
+
+@dataclass(frozen=True)
+class Requirement:
+    id: str
+    text: str
+    priority: str = "P1"
+    owner: str | None = None
+    category: str = "detail"
+    source_span: str | None = None
+    requires_visible: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Reference:
+    id: str
+    role: str
+    description: str = ""
+
+
+@dataclass(frozen=True)
+class PromptSpec:
+    entities: tuple[Entity, ...] = ()
+    relations: tuple[Relation, ...] = ()
+    requirements: tuple[Requirement, ...] = ()
+    references: tuple[Reference, ...] = ()
+    shot_size: str | None = None
+    crop_includes: tuple[str, ...] = ()
+    crop_excludes: tuple[str, ...] = ()
+    style_modes: tuple[str, ...] = ()
+    allow_hybrid_style: bool = False
+    environment: str | None = None
+    lighting: str | None = None
+
+
+@dataclass(frozen=True)
+class ValidationIssue:
+    code: str
+    severity: str
+    message: str
+    affected_ids: tuple[str, ...] = ()
+    proposed_repair: str | None = None
+    changes_intent: bool = False
+
+
+@dataclass(frozen=True)
+class Compilation:
+    text: str
+    issues: tuple[ValidationIssue, ...]
+    requirement_order: tuple[str, ...]
+    profile_name: str
+
+
+@dataclass(frozen=True)
+class CompilerProfile:
+    """Presentation profile only; no undocumented generator behavior is assumed."""
+    name: str = "model-neutral"
+    section_order: tuple[str, ...] = (
+        "identity", "composition", "pose", "relations", "style",
+        "environment", "lighting", "constraints",
+    )
+    evidence_status: str = "unknown"
+
+
+def _duplicates(values: Sequence[str]) -> set[str]:
+    seen: set[str] = set()
+    duplicates: set[str] = set()
+    for value in values:
+        if value in seen:
+            duplicates.add(value)
+        seen.add(value)
+    return duplicates
+
+
+def validate(spec: PromptSpec) -> tuple[ValidationIssue, ...]:
+    """Return deterministic diagnostics; never silently rewrite semantic intent."""
+    issues: list[ValidationIssue] = []
+    entity_ids = [item.id for item in spec.entities]
+    requirement_ids = [item.id for item in spec.requirements]
+    relation_ids = [item.id for item in spec.relations]
+
+    for label, values in (
+        ("entity", entity_ids),
+        ("requirement", requirement_ids),
+        ("relation", relation_ids),
+    ):
+        for duplicate in sorted(_duplicates(values)):
+            issues.append(ValidationIssue(
+                code=f"duplicate_{label}_id",
+                severity="error",
+                message=f"Duplicate {label} identifier: {duplicate}",
+                affected_ids=(duplicate,),
+            ))
+
+    known_entities = set(entity_ids)
+    for entity in spec.entities:
+        if not entity.id.strip() or not entity.name.strip():
+            issues.append(ValidationIssue(
+                code="empty_entity_identity",
+                severity="error",
+                message="Every entity needs a non-empty ID and name.",
+                affected_ids=(entity.id,),
+            ))
+
+    for requirement in spec.requirements:
+        if requirement.priority not in _PRIORITY_ORDER:
+            issues.append(ValidationIssue(
+                code="unknown_priority",
+                severity="error",
+                message=f"Unknown priority {requirement.priority!r}; use P0, P1, P2 or P3.",
+                affected_ids=(requirement.id,),
+            ))
+        if requirement.owner is not None and requirement.owner not in known_entities:
+            issues.append(ValidationIssue(
+                code="unknown_requirement_owner",
+                severity="error",
+                message=f"Requirement {requirement.id} refers to missing entity {requirement.owner}.",
+                affected_ids=(requirement.id, requirement.owner),
+                proposed_repair="Attach the requirement to an existing entity or mark it scene-level.",
+                changes_intent=True,
+            ))
+        excluded = set(spec.crop_excludes)
+        hidden = excluded.intersection(requirement.requires_visible)
+        if hidden:
+            issues.append(ValidationIssue(
+                code="required_detail_outside_crop",
+                severity="error",
+                message=(
+                    f"Requirement {requirement.id} needs {', '.join(sorted(hidden))}, "
+                    "but the crop excludes it."
+                ),
+                affected_ids=(requirement.id,),
+                proposed_repair="Change the crop or remove the visibility requirement.",
+                changes_intent=True,
+            ))
+        if not requirement.text.strip():
+            issues.append(ValidationIssue(
+                code="empty_requirement",
+                severity="error",
+                message=f"Requirement {requirement.id} has no instruction text.",
+                affected_ids=(requirement.id,),
+            ))
+
+    for relation in spec.relations:
+        missing = [item for item in (relation.source, relation.target) if item not in known_entities]
+        if missing:
+            issues.append(ValidationIssue(
+                code="dangling_relation",
+                severity="error",
+                message=f"Relation {relation.id} refers to unknown entities: {', '.join(missing)}.",
+                affected_ids=(relation.id, *missing),
+            ))
+        if relation.kind in _DIRECTIONAL_RELATIONS and not relation.frame:
+            issues.append(ValidationIssue(
+                code="missing_coordinate_frame",
+                severity="warning",
+                message=f"Directional relation {relation.id} has no camera/scene coordinate frame.",
+                affected_ids=(relation.id,),
+                proposed_repair="Specify 'camera' or 'scene' (or another explicitly defined frame).",
+                changes_intent=False,
+            ))
+
+    if not spec.allow_hybrid_style and len(set(spec.style_modes)) > 1:
+        issues.append(ValidationIssue(
+            code="ambiguous_style_mix",
+            severity="warning",
+            message=(
+                "Multiple rendering modes are specified without an explicit hybrid-style decision: "
+                + ", ".join(spec.style_modes)
+            ),
+            proposed_repair="Choose one rendering mode or explicitly allow a deliberate hybrid.",
+            changes_intent=True,
+        ))
+
+    for reference in spec.references:
+        if reference.role.strip().lower() not in {
+            "identity", "face", "costume", "pose", "composition",
+            "palette", "material", "environment",
+        }:
+            issues.append(ValidationIssue(
+                code="unknown_reference_role",
+                severity="warning",
+                message=f"Reference {reference.id} has an unrecognized role {reference.role!r}.",
+                affected_ids=(reference.id,),
+            ))
+
+    return tuple(issues)
+
+
+def _ordered_requirements(spec: PromptSpec) -> list[Requirement]:
+    return sorted(
+        spec.requirements,
+        key=lambda item: (
+            _PRIORITY_ORDER.get(item.priority, 99),
+            item.category,
+            item.id,
+        ),
+    )
+
+
+def compile_prompt(
+    spec: PromptSpec,
+    profile: CompilerProfile | None = None,
+    *,
+    strict: bool = True,
+) -> Compilation:
+    """Compile a structured PromptSpec to readable instructions.
+
+    In strict mode, any error-severity diagnostic prevents compilation.
+    Warnings remain visible in the returned result.
+    """
+    selected_profile = profile or CompilerProfile()
+    issues = validate(spec)
+    errors = [item for item in issues if item.severity == "error"]
+    if strict and errors:
+        summary = "; ".join(f"{item.code}: {item.message}" for item in errors)
+        raise ValueError(f"PromptSpec validation failed: {summary}")
+
+    entities = {item.id: item for item in spec.entities}
+    requirements = _ordered_requirements(spec)
+    sections: dict[str, list[str]] = {
+        "identity": [],
+        "composition": [],
+        "pose": [],
+        "relations": [],
+        "style": [],
+        "environment": [],
+        "lighting": [],
+        "constraints": [],
+    }
+
+    for entity in spec.entities:
+        attributes = "; ".join(
+            f"{key}: {value}" for key, value in sorted(entity.attributes.items())
+        )
+        line = f"{entity.name} [entity {entity.id}]"
+        if attributes:
+            line += f" — {attributes}"
+        sections["identity"].append(line)
+
+    if spec.shot_size:
+        sections["composition"].append(f"Shot size: {spec.shot_size}.")
+    if spec.crop_includes:
+        sections["composition"].append(
+            "Keep visible: " + ", ".join(spec.crop_includes) + "."
+        )
+    if spec.crop_excludes:
+        sections["composition"].append(
+            "Keep outside the frame: " + ", ".join(spec.crop_excludes) + "."
+        )
+
+    for requirement in requirements:
+        owner = entities.get(requirement.owner) if requirement.owner else None
+        prefix = f"{owner.name}: " if owner else ""
+        target_section = (
+            "pose" if requirement.category == "pose"
+            else "style" if requirement.category in {"style", "rendering"}
+            else "constraints" if requirement.category == "constraint"
+            else "composition" if requirement.category == "composition"
+            else "identity" if requirement.category == "identity"
+            else "constraints"
+        )
+        sections[target_section].append(
+            f"[{requirement.priority} | {requirement.id}] {prefix}{requirement.text}"
+        )
+
+    for relation in spec.relations:
+        source = entities.get(relation.source)
+        target = entities.get(relation.target)
+        if source and target:
+            frame = f" in {relation.frame} coordinates" if relation.frame else ""
+            sections["relations"].append(
+                f"{source.name} {relation.kind.replace('_', ' ')} {target.name}{frame}."
+            )
+
+    if spec.style_modes:
+        sections["style"].insert(0, "Rendering mode: " + ", ".join(spec.style_modes) + ".")
+    if spec.environment:
+        sections["environment"].append(spec.environment)
+    if spec.lighting:
+        sections["lighting"].append(spec.lighting)
+    if spec.references:
+        sections["constraints"].append(
+            "Reference roles: " + "; ".join(
+                f"{item.id} = {item.role}" +
+                (f" ({item.description})" if item.description else "")
+                for item in spec.references
+            ) + "."
+        )
+
+    lines: list[str] = []
+    for section_name in selected_profile.section_order:
+        content = sections.get(section_name, [])
+        if content:
+            lines.append(section_name.upper())
+            lines.extend(f"- {item}" for item in content)
+
+    return Compilation(
+        text="\n".join(lines),
+        issues=issues,
+        requirement_order=tuple(item.id for item in requirements),
+        profile_name=selected_profile.name,
+    )
+
+
+def prompt_spec_from_dict(payload: Mapping[str, Any]) -> PromptSpec:
+    """Load a JSON-compatible mapping with explicit, predictable field names."""
+    if not isinstance(payload, Mapping):
+        raise TypeError("PromptSpec payload must be a mapping.")
+    try:
+        return PromptSpec(
+            entities=tuple(Entity(**item) for item in payload.get("entities", ())),
+            relations=tuple(Relation(**item) for item in payload.get("relations", ())),
+            requirements=tuple(
+                Requirement(
+                    **{
+                        **item,
+                        "requires_visible": tuple(item.get("requires_visible", ())),
+                    }
+                )
+                for item in payload.get("requirements", ())
+            ),
+            references=tuple(Reference(**item) for item in payload.get("references", ())),
+            shot_size=payload.get("shot_size"),
+            crop_includes=tuple(payload.get("crop_includes", ())),
+            crop_excludes=tuple(payload.get("crop_excludes", ())),
+            style_modes=tuple(payload.get("style_modes", ())),
+            allow_hybrid_style=bool(payload.get("allow_hybrid_style", False)),
+            environment=payload.get("environment"),
+            lighting=payload.get("lighting"),
+        )
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Invalid PromptSpec payload: {exc}") from exc
