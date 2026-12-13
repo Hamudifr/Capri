@@ -74,6 +74,19 @@ class PromptSpecValidationTests(unittest.TestCase):
         result = compile_prompt(spec)
         self.assertEqual(result.requirement_order, ("b", "a", "z"))
 
+    def test_global_priority_precedes_section_order(self):
+        spec = PromptSpec(requirements=(
+            Requirement("low", "optional style", priority="P3", category="style"),
+            Requirement("critical", "preserve identity", priority="P0", category="identity"),
+        ))
+        output = compile_prompt(spec).text
+        self.assertLess(output.index("critical"), output.index("low"))
+
+    def test_entity_attributes_are_immutable(self):
+        entity = Entity("e", "Mira", {"hair": "violet"})
+        with self.assertRaises(TypeError):
+            entity.attributes["hair"] = "blue"
+
     def test_attributes_are_bound_to_named_entity(self):
         spec = PromptSpec(entities=(
             Entity("e1", "Mira", {"hair": "violet", "coat": "black"}),
