@@ -1,0 +1,317 @@
+"""Max Swarm Harness — parallel sub-agent orchestration at maximum scale.
+
+This is the "max swarm harness mode" layer on top of :mod:`.swarm`. The base
+:class:`SwarmDispatcher` routes tasks to specialized agents and verifies each
+result, but it dispatches **sequentially**. This module maxes everything out:
+
+- **Parallel sub-agent dispatch** — every task is dispatched to its agent in a
+  bounded :class:`~concurrent.futures.ThreadPoolExecutor`, so the full fleet
+  runs concurrently instead of one task at a time. The worker count is capped
+  to a sane max (never more threads than tasks or agents).
+- **Maximum fleet** — registers up to the swarm's agent limit, each a
+  specialized sub-agent with its own capability set and responsibilities.
+- **Maximum task fan-out** — dispatches up to the swarm's task limit in one
+  goal, routed to the best-matching agent per task.
+- **Verified aggregation** — every result passes the proof layer before it
+  counts; the aggregate confidence is the weakest verified evidence, never
+  inflated. Fail-closed: a single refuted result fails the whole swarm.
+- **Learning loop** — when a :class:`~.swarm_learning.SwarmSkillLedger` is
+  attached, routing prefers the agent with the highest proven skill per
+  capability, so the swarm improves over successive runs.
+- **Full receipt** — every run produces a :class:`SwarmHarnessReceipt` with
+  the goal, fleet size, task count, dispatch mode, per-task verdicts, the
+  aggregate status/confidence, and a tamper-evident digest of the trace.
+
+The harness is **data-only**: the host supplies the actual agent-execution
+handler and the verifier (same trust model as the swarm). The harness owns
+parallelism, routing, verification aggregation, and the receipt — never
+execution authority. Deterministic, offline, stdlib-only.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field
+from typing import Callable, Sequence
+
+from capri_core.validation import contains_surrogate
+from .proof import REFUTED, VERIFIED, ProofClaim, ProofReport
+from .swarm import (
+    SWARM_FAILED,
+    SWARM_PARTIAL,
+    SWARM_VERIFIED,
+    SwarmAgent,
+    SwarmDispatcher,
+    SwarmError,
+    SwarmOutcome,
+    SwarmResult,
+    SwarmTask,
+    task_id_for,
+)
+
+
+# Re-export the swarm's max bounds so callers can size "max" correctly.
+SWARM_MAX_AGENTS = 100
+SWARM_MAX_TASKS = 200
+SWARM_MAX_CAPABILITIES = 32
+
+# Parallel dispatch: cap the worker pool so we never spawn more threads than
+# there is work. "Everything max" still means bounded — a runaway thread pool
+# is not a swarm, it is a resource leak.
+MAX_PARALLEL_WORKERS = 32
+
+
+@dataclass(frozen=True, slots=True)
+class SwarmHarnessConfig:
+    """Configuration for a max swarm harness run.
+
+    ``max_agents`` / ``max_tasks`` default to the swarm's hard limits so a
+    "max" run registers and dispatches as much as the contract allows.
+    """
+
+    max_agents: int = SWARM_MAX_AGENTS
+    max_tasks: int = SWARM_MAX_TASKS
+    max_workers: int = MAX_PARALLEL_WORKERS
+    parallel: bool = True
+
+    def __post_init__(self) -> None:
+        if self.max_agents < 1 or self.max_agents > SWARM_MAX_AGENTS:
+            raise SwarmError("max_agents must be within the swarm agent limit")
+        if self.max_tasks < 1 or self.max_tasks > SWARM_MAX_TASKS:
+            raise SwarmError("max_tasks must be within the swarm task limit")
+        if self.max_workers < 1 or self.max_workers > MAX_PARALLEL_WORKERS:
+            raise SwarmError("max_workers must be within the parallel worker limit")
+
+
+@dataclass(frozen=True, slots=True)
+class SwarmHarnessReceipt:
+    """The full, tamper-evident record of one max swarm harness run."""
+
+    goal_id: str
+    fleet_size: int
+    task_count: int
+    dispatch_mode: str  # "parallel" | "sequential"
+    outcome: SwarmOutcome
+    trace_digest: str
+
+    def __post_init__(self) -> None:
+        if type(self.goal_id) is not str or not self.goal_id.strip() or len(self.goal_id) > 128:
+            raise SwarmError("receipt goal_id is invalid")
+        if type(self.fleet_size) is not int or not 0 <= self.fleet_size <= SWARM_MAX_AGENTS:
+            raise SwarmError("receipt fleet_size is invalid")
+        if type(self.task_count) is not int or not 0 <= self.task_count <= SWARM_MAX_TASKS:
+            raise SwarmError("receipt task_count is invalid")
+        if self.dispatch_mode not in ("parallel", "sequential"):
+            raise SwarmError("receipt dispatch_mode is invalid")
+        if type(self.outcome) is not SwarmOutcome:
+            raise SwarmError("receipt outcome must be a SwarmOutcome")
+        if type(self.trace_digest) is not str or len(self.trace_digest) != 64:
+            raise SwarmError("receipt trace_digest must be a 64-char hex digest")
+
+    @property
+    def passed(self) -> bool:
+        return self.outcome.status == SWARM_VERIFIED
+
+    def summary(self) -> str:
+        verified = sum(1 for r in self.outcome.results if r.proof and r.proof.status == VERIFIED)
+        refuted = sum(1 for r in self.outcome.results if r.proof and r.proof.status == REFUTED)
+        return (
+            f"{self.fleet_size} agents · {self.task_count} tasks · {self.dispatch_mode} · "
+            f"{self.outcome.status} (conf {self.outcome.aggregate_confidence:.2f}) · "
+            f"{verified} verified / {refuted} refuted"
+        )
+
+
+def _digest(payload: str) -> str:
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _trace_lines(outcome: SwarmOutcome) -> list[str]:
+    lines = []
+    for r in outcome.results:
+        proof_status = r.proof.status if r.proof else "none"
+        lines.append(
+            f"{r.task.task_id}|{r.agent_id or 'unassigned'}|{proof_status}"
+        )
+    return lines
+
+
+class SwarmHarness:
+    """Max swarm harness: parallel sub-agent dispatch at maximum scale.
+
+    Build a fleet, register agents up to the max, then run a goal: every task
+    is routed to its best-matching sub-agent and executed **in parallel**
+    through a bounded thread pool. Each result is verified through the proof
+    layer before aggregation. The run returns a :class:`SwarmHarnessReceipt`
+    carrying the full, digest-anchored trace.
+    """
+
+    def __init__(
+        self,
+        config: SwarmHarnessConfig | None = None,
+        skill_ledger: object | None = None,
+    ) -> None:
+        self.config = config or SwarmHarnessConfig()
+        self.dispatcher = SwarmDispatcher(skill_ledger=skill_ledger)
+        self._lock = threading.Lock()
+
+    def register_agent(self, agent: SwarmAgent) -> SwarmAgent:
+        """Register a sub-agent, bounded by the configured max fleet size."""
+        with self._lock:
+            if len(self.dispatcher.agents()) >= self.config.max_agents:
+                raise SwarmError("max swarm fleet size reached")
+        return self.dispatcher.register_agent(agent)
+
+    def register_fleet(self, agents: Sequence[SwarmAgent]) -> tuple[SwarmAgent, ...]:
+        """Register a batch of sub-agents (capped at the max fleet size)."""
+        registered: list[SwarmAgent] = []
+        for agent in agents:
+            if len(registered) >= self.config.max_agents:
+                break
+            registered.append(self.register_agent(agent))
+        return tuple(registered)
+
+    def agents(self) -> tuple[SwarmAgent, ...]:
+        return self.dispatcher.agents()
+
+    def _dispatch_one(
+        self,
+        index: int,
+        task: SwarmTask,
+        goal_id: str,
+        handler: Callable[[SwarmTask, SwarmAgent], str],
+        verifier: Callable[[ProofClaim, dict], ProofReport],
+    ) -> SwarmResult:
+        """Route one task to its best agent, execute, and verify it.
+
+        Mirrors the base dispatcher's per-task logic so the verification
+        boundary is identical whether dispatch is parallel or sequential.
+        """
+        task = SwarmTask(
+            task.description, task.required_capability,
+            task.task_id or task_id_for(goal_id, index, task.required_capability),
+        )
+        agent = self.dispatcher._best_agent(task)
+        if agent is None:
+            return SwarmResult(task, None, "", None)
+        raw = handler(task, agent)
+        claim = ProofClaim(
+            statement=f"{agent.name} completed: {task.description}"[:4000],
+            claim_type="logical",
+            confidence=0.5,
+            source=agent.agent_id,
+            subject=task.required_capability,
+            predicate="completed",
+            value=raw[:4000],
+        )
+        report = verifier(claim, {"task": task, "agent": agent})
+        return SwarmResult(task, agent.agent_id, raw, report)
+
+    def run(
+        self,
+        goal_id: str,
+        tasks,
+        *,
+        handler: Callable[[SwarmTask, SwarmAgent], str],
+        verifier: Callable[[ProofClaim, dict], ProofReport],
+    ) -> SwarmHarnessReceipt:
+        """Run a goal through the max swarm harness and return a receipt.
+
+        ``tasks`` may be a single :class:`SwarmTask` or a sequence, capped at
+        the configured max task count. Dispatch is parallel by default; pass
+        ``config.parallel = False`` to fall back to sequential dispatch.
+        """
+        if type(goal_id) is not str or not goal_id.strip() or len(goal_id) > 128:
+            raise SwarmError("goal_id is invalid")
+        if isinstance(tasks, SwarmTask):
+            tasks = (tasks,)
+        tasks = tuple(tasks)
+        if len(tasks) > self.config.max_tasks:
+            raise SwarmError("too many swarm tasks for max harness")
+        if any(type(t) is not SwarmTask for t in tasks):
+            raise SwarmError("all tasks must be SwarmTask")
+        if not callable(handler) or not callable(verifier):
+            raise SwarmError("handler and verifier must be callable")
+
+        if self.config.parallel and len(tasks) > 1:
+            results = self._dispatch_parallel(goal_id, tasks, handler, verifier)
+            mode = "parallel"
+        else:
+            results = [
+                self._dispatch_one(i, t, goal_id, handler, verifier)
+                for i, t in enumerate(tasks)
+            ]
+            mode = "sequential"
+
+        # Aggregate identically to the base dispatcher: fail-closed, weakest
+        # verified evidence, never inflated.
+        verified_confidences: list[float] = []
+        any_refuted = False
+        any_unassigned = False
+        any_non_verified = False
+        for r in results:
+            if r.agent_id is None:
+                any_unassigned = True
+                continue
+            if r.proof is None:
+                any_non_verified = True
+            elif r.proof.status == VERIFIED:
+                verified_confidences.append(r.proof.suggested_confidence)
+            elif r.proof.status == REFUTED:
+                any_refuted = True
+                any_non_verified = True
+
+        if any_refuted:
+            status = SWARM_FAILED
+            aggregate = 0.0
+        elif any_unassigned or any_non_verified:
+            status = SWARM_PARTIAL
+            aggregate = min(verified_confidences) if verified_confidences else 0.0
+        else:
+            status = SWARM_VERIFIED
+            aggregate = min(verified_confidences) if verified_confidences else 0.0
+
+        outcome = SwarmOutcome(
+            goal_id=goal_id,
+            results=tuple(results),
+            status=status,
+            aggregate_confidence=round(aggregate, 3),
+        )
+
+        trace = "\n".join(_trace_lines(outcome))
+        digest = _digest(trace)
+
+        return SwarmHarnessReceipt(
+            goal_id=goal_id,
+            fleet_size=len(self.dispatcher.agents()),
+            task_count=len(tasks),
+            dispatch_mode=mode,
+            outcome=outcome,
+            trace_digest=digest,
+        )
+
+    def _dispatch_parallel(
+        self,
+        goal_id: str,
+        tasks: tuple[SwarmTask, ...],
+        handler: Callable[[SwarmTask, SwarmAgent], str],
+        verifier: Callable[[ProofClaim, dict], ProofReport],
+    ) -> list[SwarmResult]:
+        """Dispatch all tasks concurrently through a bounded thread pool.
+
+        Results are collected in task order (not completion order) so the
+        trace is deterministic and the receipt is reproducible.
+        """
+        workers = min(self.config.max_workers, len(tasks))
+        results: list[SwarmResult | None] = [None] * len(tasks)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            future_to_index = {
+                pool.submit(self._dispatch_one, i, t, goal_id, handler, verifier): i
+                for i, t in enumerate(tasks)
+            }
+            for future in as_completed(future_to_index):
+                idx = future_to_index[future]
+                results[idx] = future.result()
+        return [r for r in results if r is not None]
