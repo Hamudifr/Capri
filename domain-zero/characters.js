@@ -92,19 +92,20 @@ export function createRig(spec) {
   eyes.visible = true;
   const eyeY = dims.headH * 0.11;
   const eyeZ = dims.headD * 0.48;
-  [[dims.headW * 0.21, 1], [-dims.headW * 0.21, -1]].forEach(([x, s]) => {
+  [[dims.headW * 0.22, 1], [-dims.headW * 0.22, -1]].forEach(([x, s]) => {
     const eye = new THREE.Group();
     eye.position.set(x, eyeY, eyeZ);
-    const sclera = new THREE.Mesh(box(0.048, 0.058, 0.018), toon(0xf2f2f2));
+    // larger expressive eyes — anime focal point (research: big irises, pronounced highlights)
+    const sclera = new THREE.Mesh(box(0.052, 0.066, 0.022), toon(0xf5f5f5));
     eye.add(sclera);
-    const iris = new THREE.Mesh(cyl(0.016, 0.016, 0.01, 12), toon(spec.iris));
-    iris.position.set(0, 0, 0.011); eye.add(iris);
-    const pupil = new THREE.Mesh(cyl(0.007, 0.007, 0.012, 10), toon(0x08080c));
-    pupil.position.set(0, 0, 0.017); eye.add(pupil);
-    const hl = new THREE.Mesh(sphere(0.005, 8), toon(0xffffff));
-    hl.position.set(0.005 * s, 0.010, 0.021); eye.add(hl);
-    const lid = new THREE.Mesh(box(0.052, 0.013, 0.018), toon(P.dark));
-    lid.position.set(0, 0.030, 0.004); eye.add(lid);
+    const iris = new THREE.Mesh(cyl(0.020, 0.020, 0.012, 14), toon(spec.iris));
+    iris.position.set(0, 0, 0.013); eye.add(iris);
+    const pupil = new THREE.Mesh(cyl(0.009, 0.009, 0.014, 10), toon(0x08080c));
+    pupil.position.set(0, 0, 0.020); eye.add(pupil);
+    const hl = new THREE.Mesh(sphere(0.006, 8), toon(0xffffff));
+    hl.position.set(0.006 * s, 0.013, 0.024); eye.add(hl);
+    const lid = new THREE.Mesh(box(0.056, 0.014, 0.022), toon(P.dark));
+    lid.position.set(0, 0.034, 0.004); eye.add(lid);
     eyes.add(eye);
   });
   head.add(eyes);
@@ -191,6 +192,11 @@ export function buildGojo() {
       { pos: [0.108, 0.16, -0.05], rot: [0.6, 1.7, 0.6], r: 0.03, h: 0.085 },
       { pos: [-0.108, 0.16, -0.05], rot: [0.6, -1.7, -0.6], r: 0.03, h: 0.085 },
       { pos: [0, 0.27, -0.03], rot: [0.9, 0, 0], r: 0.032, h: 0.09 },
+      { pos: [0.04, 0.265, 0.05], rot: [0.3, 0.2, 0.1], r: 0.03, h: 0.10 },
+      { pos: [-0.04, 0.265, 0.05], rot: [0.3, -0.2, -0.1], r: 0.03, h: 0.10 },
+      { pos: [0.13, 0.185, -0.02], rot: [0.5, 1.9, 0.7], r: 0.028, h: 0.08 },
+      { pos: [-0.13, 0.185, -0.02], rot: [0.5, -1.9, -0.7], r: 0.028, h: 0.08 },
+      { pos: [0, 0.195, 0.085], rot: [0.7, 0, 0], r: 0.034, h: 0.11 },
     ],
     markings: [],
     meta: {
@@ -200,7 +206,7 @@ export function buildGojo() {
       expectedParts: ['pelvis', 'waist', 'torso', 'chest-cap', 'neck-skin', 'cranium', 'jaw', 'nose', 'mouth', 'eyes', 'brow-l', 'brow-r', 'collar', 'collar-flip-l', 'collar-flip-r', 'coat-l', 'coat-r',
         'shoulderL', 'upperArmL', 'foreArmL', 'handL', 'thumbL', 'shoulderR', 'upperArmR', 'foreArmR', 'handR', 'thumbR',
         'thighL', 'shinL', 'shoeL', 'toeL', 'thighR', 'shinR', 'shoeR', 'toeR'],
-      expectedHairClumps: 12,
+      expectedHairClumps: 16,
       hasBlindfold: true, hasCollar: true, hasScarf: false, expectedMarkings: [],
     },
   });
@@ -224,6 +230,10 @@ export function buildSukuna() {
       { pos: [0.103, 0.145, 0.02], rot: [0.7, 1.8, 0.6], r: 0.029, h: 0.08 },
       { pos: [-0.103, 0.145, 0.02], rot: [0.7, -1.8, -0.6], r: 0.029, h: 0.08 },
       { pos: [0, 0.255, -0.02], rot: [0.9, 0, 0], r: 0.033, h: 0.085 },
+      { pos: [0.04, 0.245, 0.06], rot: [0.4, 0.25, 0.1], r: 0.03, h: 0.095 },
+      { pos: [-0.04, 0.245, 0.06], rot: [0.4, -0.25, -0.1], r: 0.03, h: 0.095 },
+      { pos: [0.12, 0.165, -0.03], rot: [0.6, 2.0, 0.65], r: 0.028, h: 0.075 },
+      { pos: [-0.12, 0.165, -0.03], rot: [0.6, -2.0, -0.65], r: 0.028, h: 0.075 },
     ],
     markings: [
       { name: 'marking-forehead', joint: 'head', w: 0.095, h: 0.015, d: 0.01, pos: [0, 0.11, 0.07] },
@@ -241,7 +251,7 @@ export function buildSukuna() {
       expectedParts: ['pelvis', 'waist', 'torso', 'chest-cap', 'neck-skin', 'cranium', 'jaw', 'nose', 'mouth', 'eyes', 'brow-l', 'brow-r', 'scarf', 'scarf-tail',
         'shoulderL', 'upperArmL', 'foreArmL', 'handL', 'thumbL', 'shoulderR', 'upperArmR', 'foreArmR', 'handR', 'thumbR',
         'thighL', 'shinL', 'shoeL', 'toeL', 'thighR', 'shinR', 'shoeR', 'toeR'],
-      expectedHairClumps: 11,
+      expectedHairClumps: 14,
       hasBlindfold: false, hasCollar: false, hasScarf: true,
       expectedMarkings: ['marking-forehead', 'marking-nose', 'marking-cheek-l', 'marking-cheek-r', 'marking-torso', 'marking-arm-l', 'marking-thigh-r'],
     },

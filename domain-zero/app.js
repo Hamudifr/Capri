@@ -2,6 +2,7 @@
 // Simple and focused: character(s), animation player, punchy fighting effects.
 import * as THREE from './vendor/three.module.js';
 import { buildGojo, buildSukuna, addBlindfold, GRADIENT_MAP } from './characters.js';
+import { createOutlineHull, disposeOutlineHull } from './outline.js';
 import { getPose, ACTIONS } from './poses.js';
 import { runGates } from './gates.js';
 
@@ -58,6 +59,10 @@ scene.add(key);
 const rim = new THREE.DirectionalLight(0x6a8cff, 0.5);
 rim.position.set(-4, 3, -3);
 scene.add(rim);
+// rim/back light — separates characters from the dark background (research: rim lights are essential for readability)
+const rim2 = new THREE.DirectionalLight(0xff80a0, 0.4);
+rim2.position.set(0, 2, -5);
+scene.add(rim2);
 
 // --- arena floor ---
 const floor = new THREE.Mesh(
@@ -81,6 +86,12 @@ sukuna.group.position.set(0.7, 0, 0);
 scene.add(gojo.group);
 scene.add(sukuna.group);
 
+// inverse-hull outlines — the silhouette does the heavy lifting on low-poly cel look
+const gojoHull = createOutlineHull(gojo);
+const sukunaHull = createOutlineHull(sukuna);
+scene.add(gojoHull.group);
+scene.add(sukunaHull.group);
+
 // --- state ---
 const state = {
   character: 'both',
@@ -92,6 +103,8 @@ const state = {
 };
 
 let clock = new THREE.Clock();
+let shake = 0; // camera shake magnitude, decays each frame
+let hitFreeze = 0; // hit-stop: freeze time on impact for punch weight
 let actionTime = 0;
 let activeVfx = [];
 
@@ -158,8 +171,11 @@ function updateCharacters(dt) {
 
 // --- VFX: simple fighting effects -----------------------------------------
 // impact burst: spawn at point, expand + fade
-function spawnImpact(x, y, z, color) {
+function spawnImpact(x, y, z, color, power = 1) {
   if (!state.showVfx) return;
+  // hit-stop + camera shake on impacts — sells the weight (fighting-game research)
+  hitFreeze = Math.max(hitFreeze, 0.06 * power);
+  shake = Math.max(shake, 0.08 * power);
   const grp = new THREE.Group();
   grp.position.set(x, y, z);
   // expanding ring
@@ -264,7 +280,7 @@ function updateVfx(dt) {
       // spawn impact when it "lands"
       if (!v.landed && u > 0.6) {
         v.landed = true;
-        spawnImpact(v.grp.position.x, 1.0, v.grp.position.z, 0x8a5cff);
+        spawnImpact(v.grp.position.x, 1.0, v.grp.position.z, 0x8a5cff, 2.0);
         spawnShockwave(v.grp.position.x, v.grp.position.z, 0x8a5cff);
       }
     } else if (v.kind === 'shock') {
@@ -283,13 +299,13 @@ function triggerVfxForAction(actionName) {
     const ch = state.character === 'gojo' ? gojo : sukuna;
     const wp = new THREE.Vector3();
     ch.joints.handR.getWorldPosition(wp);
-    spawnImpact(wp.x, 1.2, wp.z, 0x4a7cff);
+    spawnImpact(wp.x, 1.2, wp.z, 0x4a7cff, 1.2);
     spawnShockwave(wp.x, wp.z, 0x4a7cff);
   } else if (actionName === 'kick') {
     const ch = state.character === 'gojo' ? gojo : sukuna;
     const wp = new THREE.Vector3();
     ch.joints.kneeR.getWorldPosition(wp);
-    spawnImpact(wp.x, wp.y + 0.3, wp.z, 0xff5a3c);
+    spawnImpact(wp.x, wp.y + 0.3, wp.z, 0xff5a3c, 1.4);
     spawnShockwave(wp.x, wp.z, 0xff5a3c);
   } else if (actionName === 'special') {
     const ch = state.character === 'gojo' ? gojo : sukuna;
@@ -298,7 +314,7 @@ function triggerVfxForAction(actionName) {
     const ch = state.character === 'gojo' ? gojo : sukuna;
     const wp = new THREE.Vector3();
     ch.group.getWorldPosition(wp);
-    spawnImpact(wp.x + 0.3, 1.2, wp.z, 0xffcc33);
+    spawnImpact(wp.x + 0.3, 1.2, wp.z, 0xffcc33, 1.5);
     spawnShockwave(wp.x, wp.z, 0xffcc33);
   }
 }
@@ -321,6 +337,8 @@ function layoutCharacters() {
   sukuna.group.position.x = state.character === 'gojo' ? 0 : 0.7;
   gojo.group.visible = state.character !== 'sukuna';
   sukuna.group.visible = state.character !== 'gojo';
+  gojoHull.meshes.forEach((m) => (m.visible = state.character !== 'sukuna'));
+  sukunaHull.meshes.forEach((m) => (m.visible = state.character !== 'gojo'));
   syncFeatureToggles();
 }
 
@@ -374,7 +392,8 @@ function runGateCheck() {
 
 // --- main loop -------------------------------------------------------------
 function tick() {
-  const dt = Math.min(clock.getDelta(), 0.05);
+  let dt = Math.min(clock.getDelta(), 0.05);
+  if (hitFreeze > 0) { hitFreeze -= dt; dt = 0; } // hit-stop freezes the action
   updateCharacters(dt);
   updateVfx(dt);
   // trigger VFX at action start (once actions)
