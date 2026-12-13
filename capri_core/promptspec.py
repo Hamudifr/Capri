@@ -33,10 +33,13 @@ class Entity:
     id: str
     name: str
     attributes: Mapping[str, str] = field(default_factory=dict)
+    source_span: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.id, str) or not isinstance(self.name, str):
             raise TypeError("Entity id and name must be strings.")
+        if self.source_span is not None and not isinstance(self.source_span, str):
+            raise TypeError("Entity source_span must be a string or None.")
         if not isinstance(self.attributes, Mapping):
             raise TypeError("Entity attributes must be a mapping.")
         attributes: dict[str, str] = {}
@@ -58,6 +61,7 @@ class Relation:
     source: str
     target: str
     frame: str | None = None
+    source_span: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("id", "kind", "source", "target"):
@@ -65,6 +69,8 @@ class Relation:
                 raise TypeError(f"Relation {name} must be a string.")
         if self.frame is not None and not isinstance(self.frame, str):
             raise TypeError("Relation frame must be a string or None.")
+        if self.source_span is not None and not isinstance(self.source_span, str):
+            raise TypeError("Relation source_span must be a string or None.")
 
 
 @dataclass(frozen=True)
@@ -96,10 +102,13 @@ class Reference:
     id: str
     role: str
     description: str = ""
+    source_span: str | None = None
 
     def __post_init__(self) -> None:
         if not all(isinstance(value, str) for value in (self.id, self.role, self.description)):
             raise TypeError("Reference id, role and description must be strings.")
+        if self.source_span is not None and not isinstance(self.source_span, str):
+            raise TypeError("Reference source_span must be a string or None.")
 
 
 @dataclass(frozen=True)
@@ -560,9 +569,10 @@ def parse_brief(text: str) -> BriefParseResult:
                 fields = _parse_fields(line[len("entity:"):].strip())
                 entity_id = fields.pop("id")
                 name = fields.pop("name")
-                entities.append(Entity(entity_id, name, fields))
+                entities.append(Entity(entity_id, name, fields, source_span=f"line:{line_number}"))
             elif line.startswith("relation:"):
                 fields = _parse_fields(line[len("relation:"):].strip())
+                fields.setdefault("source_span", f"line:{line_number}")
                 relations.append(Relation(**fields))
             elif line.startswith("requirement:"):
                 fields = _parse_fields(line[len("requirement:"):].strip())
@@ -574,6 +584,7 @@ def parse_brief(text: str) -> BriefParseResult:
                 requirements.append(Requirement(**fields))
             elif line.startswith("reference:"):
                 fields = _parse_fields(line[len("reference:"):].strip())
+                fields.setdefault("source_span", f"line:{line_number}")
                 references.append(Reference(**fields))
             elif ":" in line:
                 key, value = line.split(":", 1)
