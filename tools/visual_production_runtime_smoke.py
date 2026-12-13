@@ -199,7 +199,9 @@ def main():
 
     glb_summary = parse_glb(glb_path)
 
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    clear_scene()
+    for old_action in list(bpy.data.actions):
+        bpy.data.actions.remove(old_action)
     if not hasattr(bpy.ops.import_scene, "gltf"):
         raise RuntimeError("Blender glTF importer is unavailable")
     bpy.ops.import_scene.gltf(filepath=str(glb_path))
