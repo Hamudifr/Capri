@@ -8,7 +8,7 @@ from capri_runtime.dispatch import (
     DispatchContractError, DispatchPlan, DispatchState, advance_receipt,
     canonical_request_digest, dispatch_plan_digest,
 )
-from capri_runtime.worker_protocol import WorkerRequest
+from capri_runtime.worker_protocol import WorkerProtocolError, WorkerRequest, WorkerResponse
 
 
 class DispatchContractTests(unittest.TestCase):
@@ -63,6 +63,28 @@ class DispatchContractTests(unittest.TestCase):
         failed = advance_receipt(first, DispatchState.FAILED, plan_digest=digest, elapsed_ns=1)
         with self.assertRaises(DispatchContractError):
             advance_receipt(failed, DispatchState.PLANNED, plan_digest=digest, elapsed_ns=2)
+
+    def test_response_must_match_request_worker_and_host_deadline(self):
+        response = WorkerResponse(
+            request_id="req-1", worker_id="worker-1", status="succeeded",
+            duration_ms=10, output={"value": 120}, error=None,
+        )
+        response.validate_for(
+            self.request, expected_worker_id="worker-1", elapsed_ns=10_000_000,
+        )
+        with self.assertRaises(WorkerProtocolError):
+            response.validate_for(
+                self.request, expected_worker_id="worker-2", elapsed_ns=10_000_000,
+            )
+        with self.assertRaises(WorkerProtocolError):
+            response.validate_for(
+                self.request, expected_worker_id="worker-1", elapsed_ns=501_000_000,
+            )
+        wrong_request = WorkerRequest("req-2", "math.factorial", {"value": 5}, 500)
+        with self.assertRaises(WorkerProtocolError):
+            response.validate_for(
+                wrong_request, expected_worker_id="worker-1", elapsed_ns=10_000_000,
+            )
 
     def test_rejects_plan_rebinding_and_invalid_clock(self):
         digest = dispatch_plan_digest(self.plan)
