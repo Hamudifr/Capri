@@ -1,8 +1,9 @@
 // app.js — DOMAIN ZERO harness runtime.
 // Studio turntable + silhouette + proportion-sheet modes, named-action
-// playback, restrained technique VFX, and the spec §6 acceptance gates
-// running live against the real runtime. Self-contained: no CDN, no
-// network — everything local.
+// playback (with a canonical sequence player), technique VFX expressing
+// the four spec §4 mechanics (Blue attract/compress, Red repel, Purple
+// combine, Cleave cut), and the spec §6 acceptance gates running live
+// against the real runtime. Self-contained: no CDN, no network.
 import * as THREE from './vendor/three.module.js';
 import { buildGojo, buildSukuna, addBlindfold } from './characters.js';
 import { ACTIONS, getPose } from './poses.js';
@@ -28,6 +29,7 @@ renderer.setClearColor(0x0a0c12, 1);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a0c12);
+scene.fog = new THREE.Fog(0x0a0c12, 7, 18);
 
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
 camera.position.set(0, 1.05, 4.2);
@@ -41,14 +43,35 @@ const rim = new THREE.DirectionalLight(0x6688ff, 0.9);
 rim.position.set(0, 3, -5);
 scene.add(key, fill, rim);
 
-// floor + grid for scale reference
-const grid = new THREE.GridHelper(12, 24, 0x2a3346, 0x181f2b);
-grid.position.y = -0.001;
-scene.add(grid);
-const floorMat = new THREE.MeshBasicMaterial({ color: 0x0e1218, transparent: true, opacity: 0.9 });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), floorMat);
+// per-character accent lights: Gojo blue, Sukuna red (their technique hues)
+const gojoAccent = new THREE.PointLight(0x2f6dff, 1.2, 3.5, 2);
+const sukunaAccent = new THREE.PointLight(0xff4d5e, 1.0, 3.5, 2);
+scene.add(gojoAccent, sukunaAccent);
+
+// ---------- arena floor (radial gradient stage) ----------
+function arenaTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(256, 256, 20, 256, 256, 256);
+  grad.addColorStop(0, '#1a2030');
+  grad.addColorStop(0.45, '#10141d');
+  grad.addColorStop(1, '#080a10');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const floorMat = new THREE.MeshBasicMaterial({ map: arenaTexture() });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), floorMat);
 floor.rotation.x = -Math.PI / 2;
 scene.add(floor);
+const grid = new THREE.GridHelper(14, 28, 0x2a3346, 0x181f2b);
+grid.position.y = 0.001;
+grid.material.transparent = true;
+grid.material.opacity = 0.35;
+scene.add(grid);
 
 // ---------- characters ----------
 const gojo = buildGojo();
@@ -67,6 +90,49 @@ function layoutCharacters() {
   sukuna.group.position.x = showBoth ? 0.95 : 0;
   gojo.group.rotation.y = 0;
   sukuna.group.rotation.y = Math.PI; // face each other
+  gojoAccent.position.set(gojo.group.position.x, 1.2, 0.2);
+  sukunaAccent.position.set(sukuna.group.position.x, 1.2, 0.2);
+}
+
+// ---------- contact shadows: dark blob under each character ----------
+function shadowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grad.addColorStop(0, 'rgba(0,0,0,0.55)');
+  grad.addColorStop(0.6, 'rgba(0,0,0,0.28)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  return t;
+}
+const SHADOW_TEX = shadowTexture();
+function makeShadow() {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.1, 1.1),
+    new THREE.MeshBasicMaterial({ map: SHADOW_TEX, transparent: true, depthWrite: false }),
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.002;
+  scene.add(m);
+  return m;
+}
+const gojoShadow = makeShadow();
+const sukunaShadow = makeShadow();
+function updateShadows() {
+  for (const [ch, sh] of [[gojo, gojoShadow], [sukuna, sukunaShadow]]) {
+    if (!ch.group.visible) { sh.visible = false; continue; }
+    sh.visible = true;
+    // scale down when airborne (root lifted), spread when crouching
+    const lift = Math.max(0, ch.group.position.y);
+    const s = 1.0 - Math.min(0.45, lift * 0.8) + Math.max(0, -ch.group.position.y) * 0.4;
+    sh.position.x = ch.group.position.x;
+    sh.position.z = ch.group.position.z;
+    sh.scale.setScalar(s);
+    sh.material.opacity = Math.max(0.15, 0.6 - lift * 0.5);
+  }
 }
 
 // ---------- state ----------
@@ -82,6 +148,8 @@ const state = {
   actionTime: 0,
   vfxEnabled: true,
   postEnabled: true,
+  technique: 'blue',       // blue | red | purple | cleave
+  sequence: false,         // canonical sequence player
 };
 
 // ---------- orbit controls (minimal, pointer + wheel) ----------
@@ -136,6 +204,8 @@ function setMode(mode) {
   scene.overrideMaterial = (mode === 'silhouette') ? silhouetteMat : null;
   key.visible = fill.visible = rim.visible = studio || prop;
   grid.visible = floor.visible = studio || prop;
+  gojoAccent.visible = sukunaAccent.visible = studio || prop;
+  gojoShadow.visible = sukunaShadow.visible = studio || prop;
   renderer.setClearColor(mode === 'silhouette' ? 0xffffff : 0x0a0c12, 1);
   scene.background = new THREE.Color(mode === 'silhouette' ? 0xffffff : 0x0a0c12);
   updateVfxVisibility();
@@ -155,10 +225,12 @@ function setMode(mode) {
 
 // ---------- animation ----------
 let action = ACTIONS.idle;
-function setAction(name) {
+function setAction(name, fromSequence = false) {
   state.action = name;
   action = ACTIONS[name];
   state.actionTime = 0;
+  if (!fromSequence) state.sequence = false;
+  if ($('sequence')) $('sequence').classList.toggle('active', state.sequence);
   applyPose();
 }
 function applyPose() {
@@ -176,11 +248,36 @@ function applyPose() {
   }
 }
 
-// ---------- VFX (restrained: technique mechanics only, spec §4) ----------
-const vfx = { orbs: [], rings: [], lastSpawn: new THREE.Vector3(0, 1, 3), spawnedRelease: false, spawnedDomain: false };
-function makeOrb(color) {
+// canonical sequence: anticipation -> wind-up -> release -> hit -> recovery -> landing
+const SEQUENCE = [
+  ['anticipation', 2.5],
+  ['windup', 2],
+  ['release', 1.2],
+  ['hit', 1.2],
+  ['recovery', 1.5],
+  ['landing', 1.4],
+];
+let seqIndex = 0;
+function tickSequence(dt) {
+  if (!state.sequence) return;
+  const [name, dur] = SEQUENCE[seqIndex];
+  state.actionTime += dt * state.speed;
+  if (state.actionTime >= dur) {
+    state.actionTime -= dur;
+    seqIndex = (seqIndex + 1) % SEQUENCE.length;
+    setAction(SEQUENCE[seqIndex][0], true);
+  }
+}
+
+// ---------- VFX — technique mechanics (spec §4) ----------
+// blue: attract/compress — orb draws inward with compressing rings
+// red:   repel         — shockwave rings push outward
+// purple: combine      — swirling merge ring + pulsing orb
+// cleave: cut          — a cutting arc sweeps forward from the hand
+const vfx = { orbs: [], rings: [], arcs: [], lastSpawn: new THREE.Vector3(0, 1, 3), spawnedRelease: false, spawnedDomain: false };
+function makeOrb(color, r = 0.09) {
   const m = new THREE.Mesh(
-    new THREE.SphereGeometry(0.09, 12, 12),
+    new THREE.SphereGeometry(r, 12, 12),
     new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 }),
   );
   return m;
@@ -188,48 +285,103 @@ function makeOrb(color) {
 function spawnOrb(from, color) {
   const orb = makeOrb(color);
   orb.position.copy(from);
-  orb.userData = { v: new THREE.Vector3(0, 0, -3.2), life: 1.4 };
+  orb.userData = { v: new THREE.Vector3(0, 0, -3.2), life: 1.4, kind: 'orb' };
   scene.add(orb);
   vfx.orbs.push(orb);
 }
-function makeRing() {
+function makeRing(color = 0x8a5cf6, radius = 1.1) {
   const m = new THREE.Mesh(
-    new THREE.TorusGeometry(1.1, 0.03, 8, 40),
-    new THREE.MeshBasicMaterial({ color: 0x8a5cf6, transparent: true, opacity: 0.75 }),
+    new THREE.TorusGeometry(radius, 0.03, 8, 40),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.75 }),
   );
   m.rotation.x = -Math.PI / 2;
   scene.add(m);
   vfx.rings.push(m);
+  return m;
+}
+function makeArc(color) {
+  // a cutting trajectory: partial torus arc, swept forward from the hand
+  const m = new THREE.Mesh(
+    new THREE.TorusGeometry(0.28, 0.02, 8, 24, Math.PI * 0.8),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 }),
+  );
+  m.userData = { kind: 'arc', life: 0.7 };
+  scene.add(m);
+  vfx.arcs.push(m);
+  return m;
+}
+function spawnTechnique(from) {
+  const t = state.technique;
+  if (t === 'blue') {
+    // attract/compress: orb + inward-compressing rings
+    spawnOrb(from, 0x2f6dff);
+    for (let i = 0; i < 2; i++) {
+      const ring = makeRing(0x2f6dff, 0.5);
+      ring.userData.life = 0.9 - i * 0.25;
+      ring.position.copy(from);
+      ring.userData.compress = true;
+    }
+  } else if (t === 'red') {
+    // repel: outward shockwave rings, no projectile
+    for (let i = 0; i < 3; i++) {
+      const ring = makeRing(0xff4d5e, 0.4);
+      ring.userData.life = 1.0 - i * 0.2;
+      ring.position.copy(from);
+    }
+  } else if (t === 'purple') {
+    // combine: swirling merge ring + pulsing orb
+    spawnOrb(from, 0x8a5cf6, 0.12);
+    const ring = makeRing(0x8a5cf6, 0.7);
+    ring.userData.life = 1.3;
+    ring.position.copy(from);
+    ring.userData.swirl = true;
+  } else {
+    // cleave: cutting arc sweeps forward from the hand
+    const arc = makeArc(0xdfe9ff);
+    arc.position.copy(from);
+    arc.rotation.set(Math.PI / 2 - 0.5, 0, 0.6);
+  }
+  vfx.lastSpawn.copy(from);
 }
 function updateVfx(dt) {
   for (let i = vfx.orbs.length - 1; i >= 0; i--) {
     const orb = vfx.orbs[i];
     orb.position.addScaledVector(orb.userData.v, dt);
     orb.userData.life -= dt;
+    const pulse = 1 + 0.12 * Math.sin(performance.now() * 0.02);
+    orb.scale.setScalar(pulse);
     orb.material.opacity = Math.max(0, orb.userData.life) * 0.9;
     if (orb.userData.life <= 0) { scene.remove(orb); orb.geometry.dispose(); orb.material.dispose(); vfx.orbs.splice(i, 1); }
   }
   for (let i = vfx.rings.length - 1; i >= 0; i--) {
     const ring = vfx.rings[i];
     ring.userData.life -= dt;
-    const k = 1 + (1 - Math.max(0, ring.userData.life)) * 1.4;
-    ring.scale.setScalar(k);
+    const k = 1 + (1 - Math.max(0, ring.userData.life)) * (ring.userData.compress ? -0.6 : 1.4); // compress inward, else expand
+    ring.scale.setScalar(Math.max(0.2, k));
     ring.material.opacity = Math.max(0, ring.userData.life) * 0.75;
+    if (ring.userData.swirl) ring.rotation.z += dt * 6;
     if (ring.userData.life <= 0) { scene.remove(ring); ring.geometry.dispose(); ring.material.dispose(); vfx.rings.splice(i, 1); }
   }
-  // technique event triggers: release spawns Blue at the hand, domain spawns a ring
+  for (let i = vfx.arcs.length - 1; i >= 0; i--) {
+    const arc = vfx.arcs[i];
+    arc.userData.life -= dt;
+    arc.position.addScaledVector(new THREE.Vector3(0, 0, -2.6), dt);
+    arc.material.opacity = Math.max(0, arc.userData.life) * 0.95;
+    if (arc.userData.life <= 0) { scene.remove(arc); arc.geometry.dispose(); arc.material.dispose(); vfx.arcs.splice(i, 1); }
+  }
+  // technique event triggers: release spawns the selected mechanic at the hand
   if (state.vfxEnabled) {
     if (state.action === 'release' && state.actionTime > 0.32 && state.actionTime < 0.5 && !vfx.spawnedRelease) {
       vfx.spawnedRelease = true;
       const hand = gojo.joints.handR.getWorldPosition(new THREE.Vector3());
-      vfx.lastSpawn.copy(hand);
-      spawnOrb(hand, 0x2f6dff);
+      spawnTechnique(hand);
     }
     if (state.action === 'domain' && state.actionTime > 0.8 && !vfx.spawnedDomain) {
       vfx.spawnedDomain = true;
-      makeRing();
-      vfx.rings[vfx.rings.length - 1].userData.life = 1.6;
-      vfx.rings[vfx.rings.length - 1].position.set(gojo.group.position.x, 0.02, gojo.group.position.z);
+      const ring = makeRing(0x8a5cf6, 1.1);
+      ring.userData.life = 1.6;
+      ring.position.set(gojo.group.position.x, 0.02, gojo.group.position.z);
+      ring.userData.swirl = true;
     }
   }
   if (state.action !== 'release') vfx.spawnedRelease = false;
@@ -239,6 +391,7 @@ function updateVfxVisibility() {
   const vis = state.mode === 'studio' && state.vfxEnabled;
   vfx.orbs.forEach((o) => (o.visible = vis));
   vfx.rings.forEach((r) => (r.visible = vis));
+  vfx.arcs.forEach((a) => (a.visible = vis));
 }
 
 // ---------- post pipeline: screen-space ink (outline), spec §4 ----------
@@ -330,14 +483,13 @@ function captureCell(ch, viewName, mode) {
   scene.traverse((o) => { if (o !== ch.group && o.visible) { o.visible = false; prevVis.push([o, true]); } });
   ch.group.visible = true;
   ch.group.position.x = 0;
-  const savedVis = ch.group.visible;
-  void savedVis;
   scene.overrideMaterial = mode === 'silhouette' ? silhouetteMat : null;
   scene.background = new THREE.Color(mode === 'silhouette' ? 0xffffff : 0x0a0c12);
   renderer.setRenderTarget(rt);
   renderer.setClearColor(mode === 'silhouette' ? 0xffffff : 0x0a0c12, 1);
   key.visible = fill.visible = rim.visible = mode !== 'silhouette';
   grid.visible = floor.visible = mode !== 'silhouette';
+  gojoAccent.visible = sukunaAccent.visible = mode !== 'silhouette';
   const bb = new THREE.Box3().setFromObject(ch.group);
   const center = new THREE.Vector3(); bb.getCenter(center);
   const size = new THREE.Vector3(); bb.getSize(size);
@@ -355,6 +507,7 @@ function captureCell(ch, viewName, mode) {
   for (const [o] of prevVis) o.visible = true;
   key.visible = fill.visible = rim.visible = true;
   grid.visible = floor.visible = true;
+  gojoAccent.visible = sukunaAccent.visible = true;
   rt.dispose();
   layoutCharacters();
   applyPose();
@@ -433,11 +586,11 @@ function renderGates(receipt) {
 function runGates() {
   try {
     const receipt = runAllGates({
-      renderer, scene, fov: camera.fov,
+      renderer, scene, fog: camera.fov,
       characters: { gojo, sukuna },
       state, consoleErrors, threeRevision: THREE.REVISION,
       vfxEnabled: state.vfxEnabled,
-      hideVfx: () => vfx.orbs.forEach((o) => (o.visible = false)) || vfx.rings.forEach((r) => (r.visible = false)),
+      hideVfx: () => vfx.orbs.forEach((o) => (o.visible = false)) || vfx.rings.forEach((r) => (r.visible = false)) || vfx.arcs.forEach((a) => (a.visible = false)),
       showVfx: updateVfxVisibility,
       vfx,
     });
@@ -459,16 +612,29 @@ $('character').addEventListener('change', (e) => {
   layoutCharacters();
 });
 $('turntable').addEventListener('change', (e) => { state.turntable = e.target.checked; });
-$('tspeed').addEventListener('input', (e) => { state.turntableSpeed = parseFloat(e.target.value); });
+$('tspeed').addEventListener('input', (e) => { state.turntableSpeed = parseFloat(e.target.value); $('tspeed-v').textContent = state.turntableSpeed.toFixed(2); });
 $('action').addEventListener('change', (e) => setAction(e.target.value));
 $('play').addEventListener('click', () => { state.playing = !state.playing; $('play').textContent = state.playing ? 'Pause' : 'Play'; });
-$('speed').addEventListener('input', (e) => { state.speed = parseFloat(e.target.value); });
+$('speed').addEventListener('input', (e) => { state.speed = parseFloat(e.target.value); $('speed-v').textContent = state.speed.toFixed(1); });
 $('vfx').addEventListener('change', (e) => { state.vfxEnabled = e.target.checked; updateVfxVisibility(); });
 $('post').addEventListener('change', (e) => { state.postEnabled = e.target.checked; });
 $('eyes').addEventListener('change', (e) => {
   showEyes = e.target.checked;
   gojo.group.getObjectByName('eyes').visible = showEyes && (state.character === 'both' || state.character === 'gojo');
   sukuna.group.getObjectByName('eyes').visible = showEyes && (state.character === 'both' || state.character === 'sukuna');
+});
+$('technique').addEventListener('change', (e) => { state.technique = e.target.value; });
+$('sequence').addEventListener('click', () => {
+  state.sequence = !state.sequence;
+  $('sequence').classList.toggle('active', state.sequence);
+  if (state.sequence) {
+    seqIndex = 0;
+    setAction(SEQUENCE[0][0], true);
+    setStatus(`Sequence playing — ${SEQUENCE.map((s) => s[0]).join(' → ')}`);
+  } else {
+    setAction('idle');
+    setStatus('Sequence stopped');
+  }
 });
 $('rungates').addEventListener('click', runGates);
 $('capture').addEventListener('click', captureContactSheet);
@@ -500,6 +666,13 @@ setMode('studio');
 applyPose();
 $('action').innerHTML = Object.entries(ACTIONS).map(([k, a]) => `<option value="${k}">${a.label}</option>`).join('');
 $('action').value = 'idle';
+$('technique').innerHTML = [
+  ['blue', 'Blue — attract/compress'],
+  ['red', 'Red — repel'],
+  ['purple', 'Purple — combine'],
+  ['cleave', 'Cleave — cut'],
+].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+$('technique').value = state.technique;
 
 const clock = new THREE.Clock();
 function loop() {
@@ -508,12 +681,16 @@ function loop() {
   if (state.turntable && state.mode !== 'proportion') {
     turntable.rotation.y += state.turntableSpeed * dt;
   }
-  if (state.playing) {
+  if (state.sequence) {
+    tickSequence(dt);
+    applyPose();
+  } else if (state.playing) {
     state.actionTime += dt * state.speed;
     if (state.actionTime > action.duration) state.actionTime -= action.duration;
     applyPose();
   }
   updateVfx(dt);
+  updateShadows();
   renderFrame();
 }
 loop();

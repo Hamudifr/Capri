@@ -4,10 +4,12 @@
 // measure what the blockouts actually are and report honestly.
 import * as THREE from './vendor/three.module.js';
 
-// Shared 4-step toon ramp — deliberate shadow bands for the look-dev gate.
+// Shared 6-step toon ramp — deliberate shadow bands for the look-dev gate.
+// Six bands give finer cel shading than the 4-step v1 ramp while staying
+// deliberately stylized (spec §4: anime cel-shading, not photoreal).
 export const GRADIENT_MAP = (() => {
-  const data = new Uint8Array([96, 96, 96, 255, 160, 160, 160, 255, 224, 224, 224, 255, 255, 255, 255, 255]);
-  const tex = new THREE.DataTexture(data, 4, 1, THREE.RGBAFormat);
+  const data = new Uint8Array([70, 70, 70, 255, 120, 120, 120, 255, 170, 170, 170, 255, 205, 205, 205, 255, 235, 235, 235, 255, 255, 255, 255, 255]);
+  const tex = new THREE.DataTexture(data, 6, 1, THREE.RGBAFormat);
   tex.minFilter = tex.magFilter = THREE.NearestFilter;
   tex.needsUpdate = true;
   return tex;
@@ -114,7 +116,8 @@ export function createRig(spec) {
     addPart(hd, `hand${side}`, box(0.05, 0.065, 0.03), skin, [0, -0.025, 0]);
   });
 
-  // --- legs: ankle group rotates with the shin so the foot never detaches
+  // --- legs: ankle group rotates with the shin so the foot never detaches,
+  // and is registered in the joints map so poses can drive heel-toe roll.
   [['L', joints.thighL, joints.kneeL, 1], ['R', joints.thighR, joints.kneeR, -1]].forEach(([side, th, kn, s]) => {
     addPart(th, `thigh${side}`, cyl(0.075, 0.06, dims.thigh), cloth, [0, -0.02, 0]);
     addPart(kn, `shin${side}`, cyl(0.055, 0.045, dims.shin), cloth, [0, -dims.shin / 2, 0]);
@@ -122,6 +125,7 @@ export function createRig(spec) {
     ankle.name = `ankle${side}`;
     ankle.position.set(0, -dims.shin, 0);
     kn.add(ankle);
+    joints[`ankle${side}`] = ankle;
     addPart(ankle, `shoe${side}`, box(0.085, 0.05, 0.15), dark, [0, -0.01, 0.03]);
   });
 

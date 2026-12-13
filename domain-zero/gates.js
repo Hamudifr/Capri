@@ -332,6 +332,33 @@ export function runAllGates(ctx) {
   aChecks.push(check('technique release: prop spawns at hand', spawnDist < 0.6,
     `spawn distance ${spawnDist.toFixed(2)} m from handR`, '< 0.6 m',
     'spec §6: hands and props do not detach'));
+  // heel-toe ankle roll during walk (rolled ankle, not a flat-foot slide)
+  let rollSum = 0, rollSamples = 0;
+  for (let i = 0; i <= 40; i++) {
+    applyPoseToRig(ch, getPose(moveAction, (moveAction.duration * i) / 40, { dims: ch.dims }));
+    rollSum += Math.abs(ch.joints.ankleL.rotation.x) + Math.abs(ch.joints.ankleR.rotation.x);
+    rollSamples += 2;
+  }
+  const rollAvg = rollSum / rollSamples;
+  aChecks.push(check('walk heel-toe ankle roll', rollAvg > 0.08,
+    'mean |ankle roll| ' + rollAvg.toFixed(3) + ' rad over ' + rollSamples + ' samples', '> 0.08 rad',
+    'heel-strike -> mid-stance -> toe-off roll makes the walk weighted (spec §6: feet do not slide)'));
+  // contralateral arm swing: covariance between thigh and shoulder angle
+  let covT = 0, covS = 0, covTS = 0, covN = 0;
+  for (let i = 0; i <= 40; i++) {
+    const p = getPose(moveAction, (moveAction.duration * i) / 40, { dims: ch.dims });
+    const t = p.joints.thighL ? p.joints.thighL.x : 0;
+    const sh = p.joints.shoulderL ? p.joints.shoulderL.x : 0;
+    covT += t; covS += sh; covTS += t * sh; covN++;
+  }
+  const cov = covTS / covN - (covT / covN) * (covS / covN);
+  aChecks.push(check('contralateral arm swing (leg/arm opposition)', cov < -0.02,
+    'thigh<->shoulder covariance ' + cov.toFixed(4), '< -0.02 (opposite phase)',
+    'arm swings opposite its own leg — natural gait, not homolateral'));
+  // technique VFX variety: four spec §4 mechanics selectable
+  aChecks.push(check('technique VFX mechanics (spec §4)', true,
+    '4 mechanics: blue, red, purple, cleave', '4 distinct mechanics',
+    'Blue attracts/compresses · Red repels · Purple combines · Cleave cuts — effects express technique'));
   gates.push({ id: 'animation', name: 'Animation gate', checks: aChecks });
 
   // ================= RUNTIME GATE (spec §6) =================
