@@ -4,7 +4,7 @@ PromptSpec is Capri's first executable, deterministic image-brief intermediate r
 
 ## Scope
 
-This release accepts a structured brief (Python objects or a JSON-compatible mapping), validates its consistency, and renders a readable model-neutral prompt. It does **not** yet parse arbitrary prose, call an image generator, inspect pixels, or claim any generator-specific behavior.
+This release accepts typed Python objects, JSON-compatible mappings, and a deliberately narrow line-oriented brief grammar. It validates structure and renders a readable model-neutral prompt. It does **not** claim general natural-language understanding, call an image generator, inspect pixels, or infer missing facts.
 
 ## Minimal use
 
@@ -30,7 +30,7 @@ print(result.text)
 print(result.issues)
 ```
 
-A JSON-compatible input can be converted with `prompt_spec_from_dict(payload)`.
+A JSON-compatible input can be converted with `prompt_spec_from_dict(payload)`. The constrained text grammar can be parsed with `parse_brief(text)`; its result contains a `PromptSpec` plus verbatim unresolved lines and line numbers. Unknown prose is not guessed into entities or requirements.
 
 ## Implemented behavior
 
@@ -40,16 +40,17 @@ A JSON-compatible input can be converted with `prompt_spec_from_dict(payload)`.
 - Validation for duplicate IDs across all record types, empty identities/text, missing owners, dangling relations, missing/invalid coordinate frames, crop/visibility contradictions, invalid priorities/categories/visibility targets and ambiguous multi-mode rendering.
 - Strict input typing: text cannot masquerade as a sequence, string values are not coerced into booleans, and record collections reject the wrong record type.
 - Compiler profiles reject unknown or duplicate section names and defensively freeze their section order.
+- `parse_brief` recognizes explicit `entity`, `relation`, `requirement`, `reference`, `shot_size`, `include`, `exclude`, `style`, `environment`, `lighting` and `allow_hybrid_style` directives. Malformed, duplicate-singleton and unknown lines remain visible in `unresolved` with their original text and source line.
 - Strict compilation rejects errors; non-strict compilation retains diagnostics for inspection.
 - Explicit compiler profile labeling. Profiles currently control presentation order only; an evidence label is metadata, not proof of model compatibility.
 
 ## Evidence boundary
 
-The focused test module now contains 24 test methods. The original 14-test implementation passed the repository quality workflow and CodeQL on commit `bfb6eec`; the additional 10 adversarial schema/immutability tests and hardening changes are on a later commit and require a fresh exact-head CI run. No image generation or visual comparison has been performed by this implementation.
+The focused test module now contains 29 test methods, including adversarial schema/immutability tests and constrained-parser tests. The original 14-test implementation passed the repository quality workflow and CodeQL on commit `bfb6eec`; later hardening/parser commits require a fresh exact-head CI run. No image generation or visual comparison has been performed by this implementation.
 
 ## Known limitations and next work
 
-1. Natural-language parsing is not implemented. Next, define a constrained extraction interface that preserves exact source spans and returns unresolved ambiguity rather than inventing entities.
+1. General natural-language parsing is not implemented. The current line grammar is intentionally explicit; a future extraction layer must preserve exact source spans and return unresolved ambiguity rather than inventing entities.
 2. Contradiction checks are rule-based and intentionally narrow. Expand them only with explicit, testable predicates.
 3. The compiler does not yet express detailed camera optics, anatomy, contact mechanics, material models or reference precedence as first-class types.
 4. No generator-specific profiles are validated. Add a profile only after matched trials on the exact exposed model/version.
