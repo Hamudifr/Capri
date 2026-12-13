@@ -9,6 +9,7 @@ from capri_core.promptspec import (
     Reference,
     Requirement,
     compile_prompt,
+    parse_brief,
     prompt_spec_from_dict,
     validate,
 )
@@ -167,6 +168,51 @@ class PromptSpecValidationTests(unittest.TestCase):
     def test_empty_requirement_identifier_is_reported(self):
         issues = validate(PromptSpec(requirements=(Requirement("", "show face"),)))
         self.assertIn("empty_requirement_id", {item.code for item in issues})
+
+
+    def test_parser_extracts_explicit_entities_relations_and_requirements(self):
+        result = parse_brief(
+            "entity: id=lead | name=Mira | hair=violet\n"
+            "entity: id=friend | name=Noah | hair=white\n"
+            "relation: id=r1 | source=lead | kind=left_of | target=friend | frame=camera\n"
+            "requirement: id=face | text=Preserve the reference face | priority=P0 | owner=lead | visible=face,eyes\n"
+            "shot_size: full body\n"
+            "include: feet, ground contact\n"
+            "style: cel-shaded anime"
+        )
+        self.assertEqual(len(result.spec.entities), 2)
+        self.assertEqual(result.spec.entities[0].attributes["hair"], "violet")
+        self.assertEqual(result.spec.relations[0].frame, "camera")
+        self.assertEqual(result.spec.requirements[0].source_span, "line:4")
+        self.assertEqual(result.spec.requirements[0].requires_visible, ("face", "eyes"))
+        self.assertEqual(result.spec.shot_size, "full body")
+        self.assertEqual(result.unresolved, ())
+
+    def test_parser_preserves_unrecognized_prose_instead_of_guessing(self):
+        line = "A mysterious figure watches the city from above."
+        result = parse_brief(line)
+        self.assertEqual(result.spec.entities, ())
+        self.assertEqual(len(result.unresolved), 1)
+        self.assertEqual(result.unresolved[0].text, line)
+        self.assertEqual(result.unresolved[0].line_number, 1)
+
+    def test_parser_reports_malformed_directives_with_source_line(self):
+        result = parse_brief(
+            "entity: id=lead | name=Mira\n"
+            "requirement: id=face | priority=P0"
+        )
+        self.assertEqual(len(result.spec.entities), 1)
+        self.assertEqual(result.unresolved[0].line_number, 2)
+
+    def test_parser_does_not_silently_overwrite_duplicate_singletons(self):
+        result = parse_brief("shot_size: portrait\nshot_size: full body")
+        self.assertEqual(result.spec.shot_size, "portrait")
+        self.assertEqual(result.unresolved[0].line_number, 2)
+
+    def test_parser_invalid_hybrid_boolean_is_unresolved(self):
+        result = parse_brief("allow_hybrid_style: sometimes")
+        self.assertFalse(result.spec.allow_hybrid_style)
+        self.assertEqual(result.unresolved[0].line_number, 1)
 
 
 if __name__ == "__main__":
