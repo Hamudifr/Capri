@@ -586,7 +586,7 @@ concurrently and decomposes multi-goal requests.
 - **Homepage:** `index.html` adds a `#skills` section + nav link.
 
 ### Layer 26 — SELF-EVOLVING SKILL LOOP
-- **Commit:** `TBD`
+- **Commit:** `bc7bf50`
 - **What:** the loop closes. The swarm can digest its memory, hunt
   its own bugs, and author skills — now it **evolves its skills from
   its own real findings**. `skill_evolution.py`
@@ -645,7 +645,7 @@ concurrently and decomposes multi-goal requests.
 | 23    | Agent Skills standard (skill registry + 8 capri-* skills) | skills / meta | ed45699 |
 | 24    | Memory digest (last-30-days pattern, adapted) | memory / meta   | ed45699 |
 | 25    | Self-bug-hunt (receipt-bound verification) | verification / meta | ed45699 |
-| 26    | Self-evolving skill loop (hunt→digest→author→verify) | skills / meta   | TBD |
+| 26    | Self-evolving skill loop (hunt→digest→author→verify) | skills / meta   | bc7bf50 |
 
 ## Solve files (all committed to GitHub)
 
